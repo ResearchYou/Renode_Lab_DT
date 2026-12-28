@@ -1,0 +1,153 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm10-l1--ana-georgescu--20261228T072951Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/tidemark:tm10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 30.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 123,
+      "minutes": 30.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 268782,
+        "output": 4458,
+        "reasoning": 5704
+      },
+      "wall_seconds": 157.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:31:49Z",
+      "minute": 30.75,
+      "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+      "wall_seconds": 30.7,
+      "queue_seconds": 7.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 23.311,
+      "memory_peak_bytes": 925974528,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:31:40Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm10-l1",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm10/rows-l1/p3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/tm10/rows-l1/p4/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9"
+  ],
+  "tokens_total": {
+    "input": 268782,
+    "output": 4458,
+    "reasoning": 5704
+  },
+  "wall_seconds": 157.5,
+  "queue_seconds_total": 7.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the phrase 'a calibration you can trust' in the hint topic list is vague until you read section 6"
+    ],
+    "best_moment": "Seeing every check go green on the first twin run: 99 samples, exact P/C, no BUSY_READ and one clean FAULT PROM on the damaged part.",
+    "worst_moment": "The typing budget charged 31 minutes for a 123-line solution that took a few minutes of actual thought, so the pacing cost felt harsher than the task itself.",
+    "suggestions": [
+      "State in the problem statement whether the first soft reset may land during the power-on loading window and be ignored, or whether students must retry it once CHIP_ID answers.",
+      "Mention that the 0.5 ms tick rounds sleeps up, so a 4.1 ms conversion wait should be chosen with margin.",
+      "Show a worked timing example for T in the data line (latch instant versus UART print instant) to remove any ambiguity."
+    ],
+    "quote": "A tight, well-written datasheet driver lab: the realism nits are minor, but mentors should warn students about the startup window, the tick rounding and the absolute 100 ms schedule."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

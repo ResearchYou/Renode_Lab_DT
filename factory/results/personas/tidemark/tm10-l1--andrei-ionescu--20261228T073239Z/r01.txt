@@ -1,0 +1,33 @@
+[PASS] Your driver builds: the driver built
+[PASS] The pure functions return the datasheet's values: 34 of 34 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+TM_SEED=1132301365 (replays this run)
+renode run a: {'exit_code': 0, 'wall_seconds': 6.125, 'cpu_seconds': 6.593, 'cpu_budget_seconds': 60.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.083, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 10.0, 'virtual_seconds': 10.0}
+renode run b: {'exit_code': 0, 'wall_seconds': 4.619, 'cpu_seconds': 4.736, 'cpu_budget_seconds': 20.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.004, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 2.0, 'virtual_seconds': 2.0}
+[PASS] The simulation runs to the end of its plan: run A: Renode reached 10 s; run B: Renode reached 2 s
+[PASS] Soft reset first, then the quiet time: reset frame 1 CS rise 104 us -> frame 2 CS_EDGE 0 5503 us: gap 5399 us >= 2800 us (margin 92.82%)
+[PASS] CHIP_ID is checked before anything else: CHIP_ID frame 2 at 5503 us returns rx=0x24 before PROM/config at 5503 us (PROM read frame 3)
+[PASS] The PROM is read in one frame and its CRC is obeyed: run A: PROM frame 3 25 bytes after CHIP_ID frame 2 and before any configuration write, 100 data lines, no FAULT PROM; run B: PROM frame 3 25 bytes, one FAULT PROM at 5504 us, no T= line, no write after the PROM read
+[PASS] Conversions every 100 ms, never read while busy: no BUSY_READ; worst trigger->raw wait 6500 us >= 4100 us (margin 58.54%); worst trigger period deviation 1001 us <= 5000 us
+[PASS] Pressure and temperature of one sample: one 7-byte 0x90 frame per sample: 100 frames = 100 LATCH = 100 samples
+[PASS] One line every 100 ms: 100 data lines >= 75; worst consecutive period deviation 1001 us <= 5000 us (margin 79.98%)
+[PASS] Each line carries its sample's time and values: 100 lines: P/C exact; worst T error 503 us <= 1500 us (margin 66.47%)
+[PASS] Frames stay inside the protocol: 0 RESERVED_WRITE/FRAME_OVER/BAD_CMD; largest frame 25 bytes <= 97 (margin 74.23%)
+wall seconds: {'build': 12.0, 'host': 0.1, 'run_a': 6.125, 'run_b': 4.619, 'validator': 0.006, 'total': 24.1}
+LAB_RESULT scenario=stm32f4-tidemark variant=level-1 passed=1 score=18/18 checks=12/12 task=10/10 verdict=pass
+=== Report ===
+18 of 18 points; task progress 10 of 10 checks beyond the starter
+[PASS] Your driver builds
+[PASS] The pure functions return the datasheet's values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end of its plan
+[PASS] Soft reset first, then the quiet time
+[PASS] CHIP_ID is checked before anything else
+[PASS] The PROM is read in one frame and its CRC is obeyed
+[PASS] Conversions every 100 ms, never read while busy
+[PASS] Pressure and temperature of one sample
+[PASS] One line every 100 ms
+[PASS] Each line carries its sample's time and values
+[PASS] Frames stay inside the protocol
+Full log: logs/run-01.log
+Full report: output/report.html

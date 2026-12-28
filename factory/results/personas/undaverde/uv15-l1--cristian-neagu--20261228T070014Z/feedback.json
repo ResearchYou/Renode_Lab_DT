@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Pedestrian phase when two button presses arrived in the same cycle: I only consumed one pending request per CROSS green, then back-to-back walks had no PED-red gap and the grader did not count the second one.", "minutes": 25, "resolved_by": "run report and log timestamps"}
+  ],
+  "confusing_terms": ["clearance_ms vs flashing green wording", "preempt_group", "host-tests vs twin report"],
+  "best_moment": "Getting 18/18 on the twin after adding the 50 ms red gap between back-to-back pedestrian phases.",
+  "worst_moment": "The typing-line meter charging me 38 minutes for rewriting the 100-line control loop and making me strip comments to fit the allowance.",
+  "suggestions": [
+    "Show the last failing press timestamp directly in the pedestrian failure message and whether it was missed or late.",
+    "Do not charge the typing allowance for rewriting a whole starter file.",
+    "Show the console log tail for all four controllers in the run summary, not just controller 0."
+  ],
+  "quote": "The twin loop is fast and the lamp checks are clear, but the typing meter and the hidden four-controller console logs slow you down more than the actual embedded bug."
+}

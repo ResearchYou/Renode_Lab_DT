@@ -1,0 +1,329 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l1--darius-stan--20261228T064710Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 100.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 225092,
+        "output": 3195,
+        "reasoning": 5256
+      },
+      "wall_seconds": 127.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 323354,
+        "output": 1901,
+        "reasoning": 7866
+      },
+      "wall_seconds": 197.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 25,
+      "minutes": 25.0,
+      "runs": 4,
+      "checks": 2,
+      "tokens": {
+        "input": 988031,
+        "output": 4152,
+        "reasoning": 13993
+      },
+      "wall_seconds": 447.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:50:43Z",
+      "minute": 73.0,
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 19.3,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.284,
+      "memory_peak_bytes": 687353856,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:51:27Z",
+      "minute": 75.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 61.7,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 56.369,
+      "memory_peak_bytes": 1018302464,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:53:24Z",
+      "minute": 97.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 79.7,
+      "queue_seconds": 26.0,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 53.738,
+      "memory_peak_bytes": 1031831552,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:55:56Z",
+      "minute": 99.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 59.6,
+      "queue_seconds": 5.7,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 53.932,
+      "memory_peak_bytes": 1030029312,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:57:41Z",
+      "minute": 100.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 60.6,
+      "queue_seconds": 5.8,
+      "n": 5,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 54.814,
+      "memory_peak_bytes": 1034125312,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:58:57Z",
+      "minute": 100.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 59.5,
+      "queue_seconds": 5.6,
+      "n": 6,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 53.943,
+      "memory_peak_bytes": 1034366976,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T06:48:44Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T06:48:58Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-28T06:49:07Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-28T06:50:32Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2026-12-28T06:53:13Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 3,
+      "started": "2026-12-28T06:55:47Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 6,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l1b-r2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l1b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7"
+  ],
+  "tokens_total": {
+    "input": 1536477,
+    "output": 9248,
+    "reasoning": 27115
+  },
+  "wall_seconds": 771.9,
+  "queue_seconds_total": 54.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 100,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "guessing the fail-flash lamp mask for the host test",
+        "minutes": 8,
+        "resolved_by": "reading the test error and guessing same as start-up flash"
+      },
+      {
+        "what": "pedestrian presses: missed presses, merged back-to-back walks, and a clearance cut off by MAIN green",
+        "minutes": 45,
+        "resolved_by": "reading the twin report and fixing the state logic myself"
+      }
+    ],
+    "confusing_terms": [
+      "bench milliseconds",
+      "all red vs fail flash",
+      "preempt_group",
+      "host-tests vs graded simulation"
+    ],
+    "best_moment": "seeing the green checks climb from 2 to 15 to 18 on the twin report.",
+    "worst_moment": "the pedestrian check failing three times in a row while the report only showed counts and not which press was missed.",
+    "suggestions": [
+      "Show the expected lamp mask when a host aspect test fails.",
+      "Include the press timestamps in the pedestrian failure message.",
+      "The problem statement is too much text; a small table of phase lamp masks would help."
+    ],
+    "quote": "Cool sim, annoying C but it actually felt like submitting to a judge."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

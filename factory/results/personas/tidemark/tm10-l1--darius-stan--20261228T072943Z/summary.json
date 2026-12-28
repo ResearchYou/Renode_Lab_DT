@@ -1,0 +1,215 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm10-l1--darius-stan--20261228T072943Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 57.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 140209,
+        "output": 1961,
+        "reasoning": 621
+      },
+      "wall_seconds": 43.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 37,
+      "minutes": 37.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 264333,
+        "output": 3623,
+        "reasoning": 6013
+      },
+      "wall_seconds": 146.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:31:54Z",
+      "minute": 56.0,
+      "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+      "wall_seconds": 14.2,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 8.119,
+      "memory_peak_bytes": 647110656,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:32:11Z",
+      "minute": 57.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+      "wall_seconds": 33.7,
+      "queue_seconds": 10.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 23.369,
+      "memory_peak_bytes": 928321536,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 2,
+      "block": 1,
+      "at": "2026-12-28T07:29:59Z"
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "at": "2026-12-28T07:30:30Z"
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "at": "2026-12-28T07:30:30Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:30:14Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm10-l1",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm10/rows-l1/p3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/tm10/rows-l1/p4/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9"
+  ],
+  "tokens_total": {
+    "input": 404542,
+    "output": 5584,
+    "reasoning": 6634
+  },
+  "wall_seconds": 189.6,
+  "queue_seconds_total": 16.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 57,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 5
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Forgot to include tm24_regs.h so TM24_REG_RESET was undeclared, build failed",
+        "minutes": 4,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "PROM",
+      "oversampling",
+      "latch",
+      "quiet time",
+      "CRC",
+      "SPI frame",
+      "compensation"
+    ],
+    "best_moment": "Seeing 18/18 PASS on the second run after only one missing include error.",
+    "worst_moment": "The build failed on the first submit with an undeclared register name because the starter file did not include the regs header.",
+    "suggestions": [
+      "Starter file should already include tm24_regs.h so the first build does not fail on a trivial include.",
+      "Problem statement is way too long, put the frame format and output line example at the top.",
+      "Explain in one line what tx/rx bytes look like in a tiny example."
+    ],
+    "quote": "Too much text at first, but the twin report is super clear and getting all green feels like an AC on Codeforces."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

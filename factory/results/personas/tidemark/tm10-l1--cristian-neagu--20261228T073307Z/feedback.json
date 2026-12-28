@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 32,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["PROM", "quiet time", "latch"],
+  "best_moment": "One check then one Run and all 18 points were green on the first try.",
+  "worst_moment": "The typing allowance charged me 32 minutes for a 20-minute block just because I wrote the whole file at once.",
+  "suggestions": ["Show the typing cost before I write a big block of code, not only when I run check or run-twin."],
+  "quote": "It's basically paste the datasheet formulas into C and hit Run, green on the first shot, fun hackathon vibe."
+}

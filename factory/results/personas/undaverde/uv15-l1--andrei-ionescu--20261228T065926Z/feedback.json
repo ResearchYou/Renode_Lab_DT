@@ -1,0 +1,33 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 55,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Two button presses during MAIN green were queued one-per-cycle, so the second walk came after more than one cycle", "minutes": 5, "resolved_by": "reading the pedestrian failure message and serving both walks in the same CROSS green"},
+    {"what": "Starting the second walk immediately after clearance merged the two pedestrian phases, giving 4 walks for 5 presses and a huge clearance deviation", "minutes": 4, "resolved_by": "results.json clear_dev clue; added a 100 ms PED-red gap between phases"}
+  ],
+  "confusing_terms": [
+    "R7 wording about dark halves versus R1 saying pedestrian lamps are dark during the startup flash",
+    "What lamps PH_FAIL_FLASH and PH_PREEMPT_G are supposed to show (only guessed from the header comment)"
+  ],
+  "best_moment": "Seeing 18/18 after the second pedestrian fix, with the cycle drift at 2 ms and yellow/all-red edges within 0.4 ms.",
+  "worst_moment": "The pedestrian check failing twice in a row because the report only told me the walk count and not where my lamp sequence merged the phases.",
+  "suggestions": [
+    "Include the observed lamp transitions around a failed pedestrian window in the report, not just the count and the worst deviation.",
+    "Specify the exact expected masks for PH_FAIL_FLASH and PH_PREEMPT_G in the problem statement.",
+    "The 50 ms sleep cap I used to drain the button ring feels like a workaround; an edge callback or a documented way to block on the harness ring would match bare-metal EXTI style."
+  ],
+  "quote": "It is a decent signal-plan exercise and the twin is fast enough, but I expected STM32/Zephyr-style tooling and got a black-box lamp checker that only tells you the count, not the waveform."
+}

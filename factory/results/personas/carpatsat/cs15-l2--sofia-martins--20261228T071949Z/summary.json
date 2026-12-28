@@ -1,0 +1,208 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs15-l2--sofia-martins--20261228T071949Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/carpatsat:cs15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 68.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 218357,
+        "output": 3013,
+        "reasoning": 11529
+      },
+      "wall_seconds": 188.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 26.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 167894,
+        "output": 1952,
+        "reasoning": 1625
+      },
+      "wall_seconds": 31.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 33,
+      "minutes": 22.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 558795,
+        "output": 2618,
+        "reasoning": 11276
+      },
+      "wall_seconds": 271.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:23:50Z",
+      "minute": 65.34,
+      "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+      "wall_seconds": 21.4,
+      "queue_seconds": 7.5,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.854,
+      "memory_peak_bytes": 715431936,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:26:06Z",
+      "minute": 68.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+      "wall_seconds": 95.6,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 90.722,
+      "memory_peak_bytes": 1050566656,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs15-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs15/matrix-l2-1957/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs15/starter-l2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0"
+  ],
+  "tokens_total": {
+    "input": 945046,
+    "output": 7583,
+    "reasoning": 24430
+  },
+  "wall_seconds": 491.8,
+  "queue_seconds_total": 12.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 75,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The planner reserve wording ('reserve from 8 to 24 points above the floor plus one eclipse') and the 3.60 W vs 4.00 W payload contradiction; I was not sure whether the reserve and eclipse were both added to the 46% floor or whether the projection should include payload draw.",
+        "minutes": 15,
+        "resolved_by": "host suite test planner-on-at-140-with-20-s-to-eclipse"
+      },
+      {
+        "what": "record_store restarted generation at 1 after both MRAM copies were damaged, while the repair test expected generation 3 to continue from the previous successful store.",
+        "minutes": 5,
+        "resolved_by": "host suite error record-repair-store"
+      }
+    ],
+    "confusing_terms": [
+      "u8, u16, u32 (not defined in the glossary)",
+      "MRAM (glossary only says non-volatile memory, not what it stands for)",
+      "payload power 3.60 W in planner.c comment vs 4.00 W in the statement",
+      "reserve wording: 'above the floor plus one eclipse' is ambiguous",
+      "latch-up, inrush and transient are used before they are defined in the statement"
+    ],
+    "best_moment": "Seeing run 2 pass all 34/34 points and 16/16 checks, especially energy floor 60.9% and payload yield 62.3%.",
+    "worst_moment": "Run 1 failed the host suite on two subtle cases, so I had to wait for another full twin run before any bench checks were judged.",
+    "suggestions": [
+      "Fix the 3.60 W comment in planner.c to match the 4.00 W payload in the statement.",
+      "State explicitly that the reserve is extra charge kept at the end of the next eclipse, so the target at eclipse entry is floor + reserve + eclipse cost.",
+      "Define u8/u16/u32 and expand MRAM in the glossary.",
+      "State that record_store keeps its generation counter across a store even when both copies are damaged."
+    ],
+    "quote": "The maths of the energy planner was clear once I wrote the Wh and percentage equations, but I lost time on contradictory wording and undefined notation."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

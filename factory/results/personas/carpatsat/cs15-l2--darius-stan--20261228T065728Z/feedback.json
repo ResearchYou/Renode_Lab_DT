@@ -1,0 +1,28 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 4, 3, 4, 3, 3, 2, 4, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "planner formula too strict on the eclipse prediction; failed the 70% / 20 s host case", "minutes": 20, "resolved_by": "hint 4 plus switching to fixed threshold"}
+  ],
+  "confusing_terms": ["eclipse_entry_ds units", "reserve above floor plus one eclipse", "0.5% SoC units", "MRAM copy generation", "CRC bytes before crc"],
+  "best_moment": "Seeing 102 of 103 host cases pass on the first try and then all 16 bench checks go green.",
+  "worst_moment": "The one host case failed and the run stopped before the simulation, so I wasted a whole run on a threshold guess.",
+  "suggestions": [
+    "Too much text in problem.md; put the planner reserve formula near the top.",
+    "Show the planner host test inputs in the failure message so I don't have to guess."
+  ],
+  "quote": "It's mostly a wall of text, but once you fix the planner threshold the twin goes green and it's pretty cool."
+}

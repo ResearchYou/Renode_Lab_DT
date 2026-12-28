@@ -1,0 +1,292 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l2--darius-stan--20261228T070617Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/timecage:tc11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 119.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 126012,
+        "output": 2200,
+        "reasoning": 777
+      },
+      "wall_seconds": 84.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 319372,
+        "output": 1669,
+        "reasoning": 17590
+      },
+      "wall_seconds": 270.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 545015,
+        "output": 3424,
+        "reasoning": 2315
+      },
+      "wall_seconds": 65.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 25,
+      "minutes": 25.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 219563,
+        "output": 1384,
+        "reasoning": 3871
+      },
+      "wall_seconds": 125.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 437617,
+        "output": 1949,
+        "reasoning": 824
+      },
+      "wall_seconds": 84.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:06:54Z",
+      "minute": 18.0,
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 41.2,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.28,
+      "memory_peak_bytes": 945827840,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:13:28Z",
+      "minute": 93.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 52.5,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 46.495,
+      "memory_peak_bytes": 946679808,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:15:48Z",
+      "minute": 119.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 49.5,
+      "queue_seconds": 6.0,
+      "n": 3,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 43.455,
+      "memory_peak_bytes": 997031936,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 2,
+      "at": "2026-12-28T07:07:48Z"
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "at": "2026-12-28T07:07:49Z"
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "at": "2026-12-28T07:07:50Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:06:41Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l2",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l2",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94"
+  ],
+  "tokens_total": {
+    "input": 1647579,
+    "output": 10626,
+    "reasoning": 25377
+  },
+  "wall_seconds": 628.9,
+  "queue_seconds_total": 17.9,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 119,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      5,
+      2,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Figuring out that a thread can hang forever inside cage_step and needs a watchdog with runtime stats to abort it",
+        "minutes": 30,
+        "resolved_by": "reading cage.c and the problem rules"
+      },
+      {
+        "what": "Emergency table was applied when the job started instead of when the release was due",
+        "minutes": 15,
+        "resolved_by": "run verdict on mode-change"
+      },
+      {
+        "what": "False miss reports from tick rounding at the deadline boundary",
+        "minutes": 10,
+        "resolved_by": "run verdict on miss-report"
+      }
+    ],
+    "confusing_terms": [
+      "deadline-monotonic",
+      "ticks vs microseconds",
+      "relative deadline in ticks",
+      "budget_steps",
+      "absolute ticks in K_TIMEOUT_ABS_TICKS",
+      "release owed",
+      "TOKEN_SPIN",
+      "mode_period"
+    ],
+    "best_moment": "Seeing 34/34 and all 15 checks green after the last run, especially the watchdog working on the first try.",
+    "worst_moment": "The first run had eight red checks and I had no idea how to schedule C threads; that big rewrite felt like too much.",
+    "suggestions": [
+      "Show one tiny working thread example in the starter or problem statement for people new to Zephyr",
+      "Explain ticks vs microseconds with a concrete example early on",
+      "The verdict text is good but the problem statement is too long to skim"
+    ],
+    "quote": "It was scary for my first C firmware, but once the watchdog clicked it felt like getting AC on a hard Codeforces problem."
+  },
+  "feedback_problems": [],
+  "sus": 25.0
+}

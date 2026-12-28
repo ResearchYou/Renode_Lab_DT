@@ -1,0 +1,27 @@
+[PASS] The firmware builds: the firmware built
+[FAIL] Your functions return the right values on the host: 100 of 103 cases right; planner-on-at-140-with-20-s-to-eclipse: expected 1, 1, got 0, 0; record-repair-store: expected 0300000066000000070000001a851887, 0300000066000000070000001a851887, got 010000006600000007000000851b236b, 010000006600000007000000851b236b; record-load-after-repair: expected 1, 3, 102, 7, 0, 0, 2266531098, got 1, 1, 102, 7, 0, 0, 1797462917
+[PASS] The grader's own files are unchanged after your code was built and tested: 104931 trusted files unchanged
+[NOT RUN] 13 checks not run because the host suite failed
+LAB_RESULT scenario=carpatsat variant=level-2 passed=0 score=2/34 checks=2/16 task=0/14 verdict=fail
+=== Report ===
+2 of 34 points; 1 required check failed; 13 checks not run because the host suite failed; task progress 0 of 14 checks beyond the starter
+[PASS] The firmware builds
+[FAIL] Your functions return the right values on the host: 100 of 103 cases right; planner-on-at-140-with-20-s-to-eclipse: expected 1, 1, got 0, 0; record-repair-store: expected 0300000066000000070000001a851887, 0300000066000000070000001a851887, got 010000006600000007000000851b236b, 010000006600000007000000851b236b; record-load-after-repair: expected 1, 3, 102, 7, 0, 0, 2266531098, got 1, 1, 102, 7, 0, 0, 1797462917
+    hint: Each line names a call and what your function returned; the host suite is the same check the grader runs.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] Housekeeping packets every second with a valid CCSDS header: not run because the host suite failed
+[NOT JUDGED] Housekeeping carries the values the units sent: not run because the host suite failed
+[NOT JUDGED] Accepted telecommands are acknowledged in time: not run because the host suite failed
+[NOT JUDGED] Bad telecommands are refused with the right code and window: not run because the host suite failed
+[NOT JUDGED] SAFE below 40.0 % and leave it only by command at 55.0 %: not run because the host suite failed
+[NOT JUDGED] Modes follow the rate thresholds and switches follow the mode table: not run because the host suite failed
+[NOT JUDGED] Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s: not run because the host suite failed
+[NOT JUDGED] True charge stays above 44.0 % after the first NOMINAL: not run because the host suite failed
+[NOT JUDGED] Payload time is at least 30.0 % of the best schedule: not run because the host suite failed
+[NOT JUDGED] State survives both power cuts and the replay is refused: not run because the host suite failed
+[NOT JUDGED] A latch-up clears the payload and normal transients do not: not run because the host suite failed
+[NOT JUDGED] A silent ADCS is switched off and comes back: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html

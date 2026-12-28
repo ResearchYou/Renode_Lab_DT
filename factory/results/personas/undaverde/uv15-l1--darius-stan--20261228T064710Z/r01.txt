@@ -1,0 +1,23 @@
+[PASS] Your three files build: the 3 files built
+[FAIL] The pure functions return the stated values: 65 of 67 cases right; aspects_fail_flash_on: aspects returned 82; aspects_fail_flash_off: aspects returned 64
+       expected every host suite case returns the value of the statement, got 65 of 67 cases right; aspects_fail_flash_on: aspects returned 82; aspects_fail_flash_off: aspects returned 64
+[PASS] The grader's own files are unchanged after your build: 104853 trusted files unchanged
+[NOT RUN] 8 checks not run because the host suite failed
+LAB_RESULT scenario=stm32f4-undaverde variant=level-1 passed=0 score=2/18 checks=2/11 task=0/9 verdict=fail
+wall seconds: {'build': 11.9, 'host': 0.1, 'total': 13.2}
+LAB_RESULT scenario=stm32f4-undaverde variant=level-1 passed=0 score=2/18 checks=2/11 task=0/9 verdict=fail
+=== Report ===
+2 of 18 points; 1 required check failed; 8 checks not run because the host suite failed; task progress 0 of 9 checks beyond the starter
+[PASS] Your three files build
+[FAIL] The pure functions return the stated values: 65 of 67 cases right; aspects_fail_flash_on: aspects returned 82; aspects_fail_flash_off: aspects returned 64
+[PASS] The grader's own files are unchanged after your build
+[NOT JUDGED] Flashing yellow, all red, then MAIN green: not run because the host suite failed
+[NOT JUDGED] No conflicting lamps at any instant: not run because the host suite failed
+[NOT JUDGED] Phase order, yellow and all red: not run because the host suite failed
+[NOT JUDGED] Minimum green: not run because the host suite failed
+[NOT JUDGED] The plan's cycle and MAIN green: not run because the host suite failed
+[NOT JUDGED] Pedestrian phase on request: not run because the host suite failed
+[NOT JUDGED] No lamp group dark: not run because the host suite failed
+[NOT JUDGED] The simulation runs to the end on the given tick: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html

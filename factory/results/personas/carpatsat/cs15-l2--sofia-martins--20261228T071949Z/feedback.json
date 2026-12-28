@@ -1,0 +1,37 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 75,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 3, 3, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The planner reserve wording ('reserve from 8 to 24 points above the floor plus one eclipse') and the 3.60 W vs 4.00 W payload contradiction; I was not sure whether the reserve and eclipse were both added to the 46% floor or whether the projection should include payload draw.", "minutes": 15, "resolved_by": "host suite test planner-on-at-140-with-20-s-to-eclipse"},
+    {"what": "record_store restarted generation at 1 after both MRAM copies were damaged, while the repair test expected generation 3 to continue from the previous successful store.", "minutes": 5, "resolved_by": "host suite error record-repair-store"}
+  ],
+  "confusing_terms": [
+    "u8, u16, u32 (not defined in the glossary)",
+    "MRAM (glossary only says non-volatile memory, not what it stands for)",
+    "payload power 3.60 W in planner.c comment vs 4.00 W in the statement",
+    "reserve wording: 'above the floor plus one eclipse' is ambiguous",
+    "latch-up, inrush and transient are used before they are defined in the statement"
+  ],
+  "best_moment": "Seeing run 2 pass all 34/34 points and 16/16 checks, especially energy floor 60.9% and payload yield 62.3%.",
+  "worst_moment": "Run 1 failed the host suite on two subtle cases, so I had to wait for another full twin run before any bench checks were judged.",
+  "suggestions": [
+    "Fix the 3.60 W comment in planner.c to match the 4.00 W payload in the statement.",
+    "State explicitly that the reserve is extra charge kept at the end of the next eclipse, so the target at eclipse entry is floor + reserve + eclipse cost.",
+    "Define u8/u16/u32 and expand MRAM in the glossary.",
+    "State that record_store keeps its generation counter across a store even when both copies are damaged."
+  ],
+  "quote": "The maths of the energy planner was clear once I wrote the Wh and percentage equations, but I lost time on contradictory wording and undefined notation."
+}

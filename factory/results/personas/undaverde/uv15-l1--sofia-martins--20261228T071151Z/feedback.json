@@ -1,0 +1,47 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 158,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 3, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Pedestrian rule R6: did not know that two presses queued in the same cycle must both be served in one CROSS green, and my first fixed condition started late walks that were cut off at the cycle boundary. The report said '0 walks seen' which did not tell me two presses were queued; I found them in results.json console log.",
+      "minutes": 40,
+      "resolved_by": "own analysis of console log and rule R6"
+    },
+    {
+      "what": "seq_aspects for start-up flash: R1 says pedestrian lamps dark while R7 exempts only the dark halves of the flashing, and PH_FAIL_FLASH / PH_WAIT_ALIGN are not defined in problem.md.",
+      "minutes": 10,
+      "resolved_by": "chose R1 literally and guessed the undefined phase masks"
+    }
+  ],
+  "confusing_terms": [
+    "R1 'pedestrian lamps dark' during start-up flashing versus R7 'except in the dark halves of the start-up flashing'",
+    "PH_FAIL_FLASH and PH_WAIT_ALIGN lamp masks are not defined anywhere in problem.md",
+    "preempt_group argument of seq_aspects and ped_clear_ms argument (unused in level 1)",
+    "R6 'begin it within one cycle of the press' and 'A press during a walk or its clearance is a new request' - unclear whether several walks may run in one CROSS green and whether PED red is required between them",
+    "R6 'The phase begins during CROSS green' - unclear if it means at the start of CROSS green or at any time during it",
+    "seq_step 'consume' wording: 'the step from PH_AR_MAIN to PH_G_CROSS with a request pending takes it'"
+  ],
+  "best_moment": "Seeing all 11 checks green with 18/18 points after the pedestrian queue fix, with cycle error only 1.91 ms.",
+  "worst_moment": "Run 2 failing with '0 walks seen' even though the button log clearly had presses, and having to read results.json to discover two presses queued in one cycle.",
+  "suggestions": [
+    "Define the lamp mask expected for every enum phase, including PH_FAIL_FLASH, PH_PREEMPT_G and PH_WAIT_ALIGN.",
+    "Resolve the R1/R7 contradiction about pedestrian lamps during start-up flashing explicitly.",
+    "State clearly in R6 whether multiple pending presses are served back-to-back in the same CROSS green, the minimum PED red gap, and that a phase must fit before MAIN green.",
+    "Make the pedestrian failure message include how many presses were pending and when each walk started/ended.",
+    "Give a small worked example of a press arriving during MAIN green twice in the same cycle."
+  ],
+  "quote": "The timing maths is clear once you write the equations, but the pedestrian rules need a precise definition before students can code them without guessing."
+}

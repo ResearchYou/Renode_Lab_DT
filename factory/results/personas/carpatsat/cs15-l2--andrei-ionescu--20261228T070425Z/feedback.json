@@ -1,0 +1,38 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 53,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 3, 4, 2, 3, 4, 3, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The host planner expectations at soc=140 with 20 s to eclipse and the random-low-with-sun case did not match the reserve-plus-one-eclipse wording; I had to guess the reference planner from failure names, and the MRAM generation counter after a corrupted copy also tripped me up.",
+      "minutes": 25,
+      "resolved_by": "hints 2, 3 and 4 plus several run-twin reports"
+    }
+  ],
+  "confusing_terms": [
+    "reserve 8 to 24 points above the floor plus one eclipse (does the eclipse get added separately to the threshold?)",
+    "eclipse_entry_ds called seconds of sun left",
+    "payload_w10 being 0 when the payload is off, which makes raw power prediction think the battery is charging"
+  ],
+  "best_moment": "Seeing all 34/34 checks green with 88.6% payload yield and clean latch-up/ADCS recovery in one run.",
+  "worst_moment": "Staring at a host failure that only said expected 1, 1, got 0, 0 without showing the test inputs, after already burning all three hints.",
+  "suggestions": [
+    "Show the failing host case inputs or a short description alongside expected/got values.",
+    "Reword the planner reserve paragraph so the exact threshold formula (floor + eclipse + reserve) is unambiguous.",
+    "Expose a fast native test command like `check` to participants so they do not burn twin runs on host-suite failures.",
+    "Print hex record bytes in host failures as named fields (generation, counter, seq, mode, crc) instead of one long hex string."
+  ],
+  "quote": "It is a solid satellite-firmware problem with a weird Zephyr/Renode toolchain, but once the planner model clicks it is actually fun and the bench report is brutally detailed."
+}

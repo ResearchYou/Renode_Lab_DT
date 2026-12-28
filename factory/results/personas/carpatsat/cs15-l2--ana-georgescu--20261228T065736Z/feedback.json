@@ -1,0 +1,37 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 23,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Planner predictive model: I projected payload drain to eclipse entry and failed the single host boundary case planner-on-at-140-with-20-s-to-eclipse.",
+      "minutes": 5,
+      "resolved_by": "host suite case name and reasoning about charging surplus before eclipse"
+    }
+  ],
+  "confusing_terms": [
+    "\"reserve from 8 to 24 points above the floor plus one eclipse\" reads ambiguously as either reserve-above-floor including eclipse or in addition to eclipse",
+    "\"the check asks for it when 84 % or more is reported in sun and NOMINAL for 5 s\" in the latch-up rules"
+  ],
+  "best_moment": "Seeing the second twin run come back with all 16 checks and 14 task checks green after fixing the one planner boundary case.",
+  "worst_moment": "The first run passing 102 of 103 host cases and leaving the whole bench unjudged because of one planner boundary; the report was clear enough, but it cost a full twin cycle.",
+  "suggestions": [
+    "State the predictive planner criterion explicitly in the contract or remove the single boundary case that only the surplus interpretation satisfies.",
+    "Let the twin run the bench even when a non-build host test fails, or split host checks so bench-only failures are visible in the same run.",
+    "Clarify whether the 46 % floor and the 20-point reserve are evaluated at eclipse entry or after eclipse exit, since the prose mentions both.",
+    "Make the latch-up probe condition (84 % for 5 s) part of the planner contract so students do not discover it only from the grader."
+  ],
+  "quote": "Good realistic satellite firmware lab with a clean record and fault design, but the planner reserve wording will trip even experienced engineers unless they read the footnotes carefully."
+}

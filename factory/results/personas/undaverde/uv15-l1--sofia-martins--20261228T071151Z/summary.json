@@ -1,0 +1,263 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l1--sofia-martins--20261228T071151Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 114.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 232612,
+        "output": 3325,
+        "reasoning": 7514
+      },
+      "wall_seconds": 134.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 20.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 113213,
+        "output": 1233,
+        "reasoning": 6149
+      },
+      "wall_seconds": 101.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 39,
+      "minutes": 26.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 141672,
+        "output": 1131,
+        "reasoning": 1921
+      },
+      "wall_seconds": 32.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 55,
+      "minutes": 36.7,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 1003503,
+        "output": 4904,
+        "reasoning": 8352
+      },
+      "wall_seconds": 349.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:16:44Z",
+      "minute": 111.33,
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 58.5,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 52.506,
+      "memory_peak_bytes": 1036636160,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:18:34Z",
+      "minute": 111.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 57.5,
+      "queue_seconds": 7.3,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 50.197,
+      "memory_peak_bytes": 1028276224,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:21:00Z",
+      "minute": 114.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 58.5,
+      "queue_seconds": 4.7,
+      "n": 3,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 53.775,
+      "memory_peak_bytes": 1023639552,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:13:50Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T07:14:18Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l1b-r2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l1b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7"
+  ],
+  "tokens_total": {
+    "input": 1491000,
+    "output": 10593,
+    "reasoning": 23936
+  },
+  "wall_seconds": 617.4,
+  "queue_seconds_total": 18.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 158,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Pedestrian rule R6: did not know that two presses queued in the same cycle must both be served in one CROSS green, and my first fixed condition started late walks that were cut off at the cycle boundary. The report said '0 walks seen' which did not tell me two presses were queued; I found them in results.json console log.",
+        "minutes": 40,
+        "resolved_by": "own analysis of console log and rule R6"
+      },
+      {
+        "what": "seq_aspects for start-up flash: R1 says pedestrian lamps dark while R7 exempts only the dark halves of the flashing, and PH_FAIL_FLASH / PH_WAIT_ALIGN are not defined in problem.md.",
+        "minutes": 10,
+        "resolved_by": "chose R1 literally and guessed the undefined phase masks"
+      }
+    ],
+    "confusing_terms": [
+      "R1 'pedestrian lamps dark' during start-up flashing versus R7 'except in the dark halves of the start-up flashing'",
+      "PH_FAIL_FLASH and PH_WAIT_ALIGN lamp masks are not defined anywhere in problem.md",
+      "preempt_group argument of seq_aspects and ped_clear_ms argument (unused in level 1)",
+      "R6 'begin it within one cycle of the press' and 'A press during a walk or its clearance is a new request' - unclear whether several walks may run in one CROSS green and whether PED red is required between them",
+      "R6 'The phase begins during CROSS green' - unclear if it means at the start of CROSS green or at any time during it",
+      "seq_step 'consume' wording: 'the step from PH_AR_MAIN to PH_G_CROSS with a request pending takes it'"
+    ],
+    "best_moment": "Seeing all 11 checks green with 18/18 points after the pedestrian queue fix, with cycle error only 1.91 ms.",
+    "worst_moment": "Run 2 failing with '0 walks seen' even though the button log clearly had presses, and having to read results.json to discover two presses queued in one cycle.",
+    "suggestions": [
+      "Define the lamp mask expected for every enum phase, including PH_FAIL_FLASH, PH_PREEMPT_G and PH_WAIT_ALIGN.",
+      "Resolve the R1/R7 contradiction about pedestrian lamps during start-up flashing explicitly.",
+      "State clearly in R6 whether multiple pending presses are served back-to-back in the same CROSS green, the minimum PED red gap, and that a phase must fit before MAIN green.",
+      "Make the pedestrian failure message include how many presses were pending and when each walk started/ended.",
+      "Give a small worked example of a press arriving during MAIN green twice in the same cycle."
+    ],
+    "quote": "The timing maths is clear once you write the equations, but the pedestrian rules need a precise definition before students can code them without guessing."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

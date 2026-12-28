@@ -1,0 +1,48 @@
+[PASS] Your two files build: the 2 files built
+[PASS] The pure functions return the stated values: 68 of 68 cases right
+[PASS] The grader's own files are unchanged after your build: 104851 trusted files unchanged
+seeds [529974866, 1283269655] (TC_SEED=<n> replays one)
+renode run1 seed 529974866: {'exit_code': 0, 'wall_seconds': 12.156, 'cpu_seconds': 12.899, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 3.965, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.0, 'virtual_seconds': 20.01}
+renode run2 seed 1283269655: {'exit_code': 0, 'wall_seconds': 11.653, 'cpu_seconds': 12.47, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 3.79, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.0, 'virtual_seconds': 20.01}
+[PASS] The analysis of every table: passed with seed 529974866 and seed 1283269655
+[PASS] Every release runs exactly once: passed with seed 529974866 and seed 1283269655
+[FAIL] Releases start on their grid: seed 1283269655, job 3 release 39: the processor was idle 505 us while it was due, limit 500 us (at 3.544 s)
+       expected the processor is never idle for more than 500 us while a release is due, got seed 1283269655, job 3 release 39: the processor was idle 505 us while it was due, limit 500 us (at 3.544 s)
+[FAIL] Every release meets its deadline: seed 529974866, job 0 release 3: completed 169262 us after it was due, limit 144000 us (at 0.722 s); seed 1283269655, job 3 release 9: completed 126117 us after it was due, limit 65000 us (at 0.812 s)
+       expected every release that does not overrun completes within its relative deadline, got seed 529974866, job 0 release 3: completed 169262 us after it was due, limit 144000 us (at 0.722 s); seed 1283269655, job 3 release 9: completed 126117 us after it was due, limit 65000 us (at 0.812 s)
+[FAIL] Deadline-monotonic pre-emption: seed 529974866, job 3 release 251: 48 steps of lower priority jobs while it was due and unfinished, limit 1 (at 5.022 s); seed 1283269655, job 1 release 74: 30 steps of lower priority jobs while it was due and unfinished, limit 1 (at 2.370 s)
+       expected at most one step of a lower priority job while a higher one is due and unfinished, got seed 529974866, job 3 release 251: 48 steps of lower priority jobs while it was due and unfinished, limit 1 (at 5.022 s); seed 1283269655, job 1 release 74: 30 steps of lower priority jobs while it was due and unfinished, limit 1 (at 2.370 s)
+[FAIL] The critical job never misses: seed 529974866, critical job 2 release 8: completed 136752 us after it was due, limit 59000 us (at 0.722 s); seed 1283269655, critical job 3 release 9: completed 126117 us after it was due, limit 65000 us (at 0.812 s)
+       expected every release of the critical job meets its deadline while others overrun, got seed 529974866, critical job 2 release 8: completed 136752 us after it was due, limit 59000 us (at 0.722 s); seed 1283269655, critical job 3 release 9: completed 126117 us after it was due, limit 65000 us (at 0.812 s)
+[FAIL] An overrunning release is cut at its budget: seed 529974866, job 1 release 20 overruns: 1617 steps done, cut allowed from 119 to 129 steps (at 0.722 s); seed 1283269655, job 2 release 18 overruns: 1590 steps done, cut allowed from 203 to 213 steps (at 0.812 s)
+       expected an overrun is cut from its budget to one tick later; a release that behaves is never cut, got seed 529974866, job 1 release 20 overruns: 1617 steps done, cut allowed from 119 to 129 steps (at 0.722 s); seed 1283269655, job 2 release 18 overruns: 1590 steps done, cut allowed from 203 to 213 steps (at 0.812 s)
+[FAIL] Each cut is reported once: seed 529974866, job 1 release 20: 0 overrun reports, exactly 1 asked (at 0.722 s); seed 1283269655, job 2 release 18: 0 overrun reports, exactly 1 asked (at 0.812 s)
+       expected one report for each cut release, within 500 us of the cut, and no other, got seed 529974866, job 1 release 20: 0 overrun reports, exactly 1 asked (at 0.722 s); seed 1283269655, job 2 release 18: 0 overrun reports, exactly 1 asked (at 0.812 s)
+[FAIL] The emergency table: seed 529974866, job 0 release 21: 267 steps although the table at its due time drops it, limit 0 (at 5.042 s); seed 1283269655, job 2 release 111: 146 steps although the table at its due time drops it, limit 0 (at 4.997 s)
+       expected from a trigger the emergency table applies to releases due one critical period later, got seed 529974866, job 0 release 21: 267 steps although the table at its due time drops it, limit 0 (at 5.042 s); seed 1283269655, job 2 release 111: 146 steps although the table at its due time drops it, limit 0 (at 4.997 s)
+[FAIL] The return to the normal table: seed 529974866, the emergency table was owed and the firmware never ran a release on it: every release it drops was run or no release of its job ran again, at least 1 left out asked (at 4.945 s); seed 1283269655, the emergency table was owed and the firmware never ran a release on it: every release it drops was run or no release of its job ran again, at least 1 left out asked (at 4.855 s)
+       expected from command 0 the normal table applies to releases due one critical period later, got seed 529974866, the emergency table was owed and the firmware never ran a release on it: every release it drops was run or no release of its job ran again, at least 1 left out asked (at 4.945 s); seed 1283269655, the emergency table was owed and the firmware never ran a release on it: every release it drops was run or no release of its job ran again, at least 1 left out asked (at 4.855 s)
+[FAIL] Late releases are reported: seed 529974866, job 3 release 36: 0 miss reports, exactly 1 asked (at 0.742 s); seed 1283269655, job 1 release 26: 0 miss reports, exactly 1 asked (at 0.866 s)
+       expected one miss report for each late release, from its deadline to 1 ms after completion, got seed 529974866, job 3 release 36: 0 miss reports, exactly 1 asked (at 0.742 s); seed 1283269655, job 1 release 26: 0 miss reports, exactly 1 asked (at 0.866 s)
+[PASS] The simulation runs to its end: passed with seed 529974866 and seed 1283269655
+wall seconds: {'build': 11.9, 'host': 0.1, 'run1': 12.156, 'run2': 11.653, 'total': 37.6}
+LAB_RESULT scenario=stm32f4-timecage variant=level-2 passed=0 score=10/34 checks=6/15 task=4/13 verdict=fail
+=== Report ===
+10 of 34 points; 9 required checks failed; task progress 4 of 13 checks beyond the starter
+[PASS] Your two files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The analysis of every table
+[PASS] Every release runs exactly once
+[FAIL] Releases start on their grid: seed 1283269655, job 3 release 39: the processor was idle 505 us while it was due, limit 500 us (at 3.544 s)
+[FAIL] Every release meets its deadline: seed 529974866, job 0 release 3: completed 169262 us after it was due, limit 144000 us (at 0.722 s); seed 1283269655, job 3 release 9: completed 126117 us after it was due, limit 65000 us (at 0.812 s)
+[FAIL] Deadline-monotonic pre-emption: seed 529974866, job 3 release 251: 48 steps of lower priority jobs while it was due and unfinished, limit 1 (at 5.022 s); seed 1283269655, job 1 release 74: 30 steps of lower priority jobs while it was due and unfinished, limit 1 (at 2.370 s)
+[FAIL] The critical job never misses: seed 529974866, critical job 2 release 8: completed 136752 us after it was due, limit 59000 us (at 0.722 s); seed 1283269655, critical job 3 release 9: completed 126117 us after it was due, limit 65000 us (at 0.812 s)
+[FAIL] An overrunning release is cut at its budget: seed 529974866, job 1 release 20 overruns: 1617 steps done, cut allowed from 119 to 129 steps (at 0.722 s); seed 1283269655, job 2 release 18 overruns: 1590 steps done, cut allowed from 203 to 213 steps (at 0.812 s)
+[FAIL] Each cut is reported once: seed 529974866, job 1 release 20: 0 overrun reports, exactly 1 asked (at 0.722 s); seed 1283269655, job 2 release 18: 0 overrun reports, exactly 1 asked (at 0.812 s)
+[FAIL] The emergency table: seed 529974866, job 0 release 21: 267 steps although the table at its due time drops it, limit 0 (at 5.042 s); seed 1283269655, job 2 release 111: 146 steps although the table at its due time drops it, limit 0 (at 4.997 s)
+[FAIL] The return to the normal table: seed 529974866, the emergency table was owed and the firmware never ran a release on it: every release it drops was run or no release of its job ran again, at least 1 left out asked (at 4.945 s); seed 1283269655, the emergency table was owed and the firmware never ran a release on it: every release it drops was run or no release of its job ran again, at least 1 left out asked (at 4.855 s)
+[FAIL] Late releases are reported: seed 529974866, job 3 release 36: 0 miss reports, exactly 1 asked (at 0.742 s); seed 1283269655, job 1 release 26: 0 miss reports, exactly 1 asked (at 0.866 s)
+[PASS] The simulation runs to its end
+Full log: logs/run-01.log
+Full report: output/report.html

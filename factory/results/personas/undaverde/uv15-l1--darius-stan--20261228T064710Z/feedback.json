@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 100,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "guessing the fail-flash lamp mask for the host test", "minutes": 8, "resolved_by": "reading the test error and guessing same as start-up flash"},
+    {"what": "pedestrian presses: missed presses, merged back-to-back walks, and a clearance cut off by MAIN green", "minutes": 45, "resolved_by": "reading the twin report and fixing the state logic myself"}
+  ],
+  "confusing_terms": ["bench milliseconds", "all red vs fail flash", "preempt_group", "host-tests vs graded simulation"],
+  "best_moment": "seeing the green checks climb from 2 to 15 to 18 on the twin report.",
+  "worst_moment": "the pedestrian check failing three times in a row while the report only showed counts and not which press was missed.",
+  "suggestions": ["Show the expected lamp mask when a host aspect test fails.", "Include the press timestamps in the pedestrian failure message.", "The problem statement is too much text; a small table of phase lamp masks would help."],
+  "quote": "Cool sim, annoying C but it actually felt like submitting to a judge."
+}

@@ -1,0 +1,38 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Deciding whether the soft reset may be sent while the chip is still loading its PROM at power-on (up to 200 ms) and whether waiting before the first frame would break the 'soft reset first' rule.",
+      "minutes": 10,
+      "resolved_by": "re-reading datasheet section 10 and the rule text; decided to wait 250 ms then send reset, which the report accepted"
+    }
+  ],
+  "confusing_terms": [
+    "W1C in the STATUS register table was not spelled out",
+    "whether waiting before the reset frame is allowed by 'write the soft reset first'",
+    "'at least us microseconds' in the sleep helper description (double unit wording)"
+  ],
+  "best_moment": "Seeing all 18 points turn green on the first emulation run, with the worked-example pressure and temperature matching exactly.",
+  "worst_moment": "Realising the typing-line allowance counted my rewritten lines and being charged 38.7 minutes for one block of code.",
+  "suggestions": [
+    "Expand W1C once in the register map, in the same style as the other abbreviations.",
+    "State explicitly whether a delay before the reset frame is allowed, or mention the power-on load in rule R1.",
+    "Show the session-time cost before I start typing, not only when I run check or run-twin, so I can budget lines within the 20-minute pace.",
+    "Fix the sleep helper comment from 'at least us microseconds' to 'at least us microseconds (us)' or similar."
+  ],
+  "quote": "The datasheet was actually clear enough to write the whole driver in one go, but I lost almost a whole extra block because the editor charged me for rewriting my own lines."
+}

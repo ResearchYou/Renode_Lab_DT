@@ -1,0 +1,156 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l2--andrei-ionescu--20261228T071253Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/timecage:tc11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 20.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 73,
+      "minutes": 20.9,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 319460,
+        "output": 4042,
+        "reasoning": 17804
+      },
+      "wall_seconds": 329.1,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:17:30Z",
+      "minute": 20.86,
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 41.2,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 34.886,
+      "memory_peak_bytes": 943439872,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:16:48Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l2",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l2",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94"
+  ],
+  "tokens_total": {
+    "input": 319460,
+    "output": 4042,
+    "reasoning": 17804
+  },
+  "wall_seconds": 329.1,
+  "queue_seconds_total": 6.3,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 21,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      3,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "cage_table_next and why two tables are exposed through one struct",
+      "mode_period wording for the release grid",
+      "budget in steps versus microseconds of processor time"
+    ],
+    "best_moment": "Seeing all 15 checks and both seeds go green on the first run after writing the budget cut as a simple step counter.",
+    "worst_moment": "Realising there is no west/Kconfig build or debugger here, only the black-box run-twin command, so I could not inspect registers or step through the scheduler like in CubeIDE.",
+    "suggestions": [
+      "Show the Renode log or table registers so I can debug timing without guessing from the report.",
+      "Document clearly whether the release_owed grid rule is multiplication or modulo, with one non-multiple example.",
+      "Allow a normal Zephyr build command locally instead of only run-twin.",
+      "Keep the report per-check with measured values visible even on pass."
+    ],
+    "quote": "It is a neat Zephyr scheduler exercise and I passed it first try, but the black-box run tool feels like a step down from CubeIDE and a real debugger."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

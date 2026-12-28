@@ -1,0 +1,35 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 100,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Reading the emergency mode before sleeping meant each release used the table from one release earlier, so release 40 was skipped and release 61 ran when it should have been dropped.", "minutes": 20, "resolved_by": "report messages and rerunning the twin"},
+    {"what": "The status job starts late after its sleeping step; I was choosing the table at the start time instead of the release's due time, so release 27 and release 51 followed the wrong table.", "minutes": 25, "resolved_by": "rereading problem.md and adding a mode history"}
+  ],
+  "confusing_terms": [
+    "releases due from then on versus a release already made",
+    "one due within 1 ms before the trigger may follow either",
+    "the grid does not move",
+    "one critical period after the trigger"
+  ],
+  "best_moment": "Seeing all 15 checks turn green at once, 34 of 34, after the due-time mode history fixed five failures together.",
+  "worst_moment": "The run where mode-return was fixed but the emergency table broke on the other seed, because I did not understand that delayed releases are judged by their due time.",
+  "suggestions": [
+    "In the problem statement, say explicitly that a late release decides its table by its due time, not by the time it actually starts.",
+    "The error text 'owed under the table at its due time' is good; putting the release's due time and the trigger time next to it would make the timing mistake easier to see.",
+    "A small worked example of a delayed release across a command would help."
+  ],
+  "quote": "It was frustrating in the middle because the check failures were all timing bugs, but the report pointed me to the exact release and once I understood due time versus start time everything clicked."
+}

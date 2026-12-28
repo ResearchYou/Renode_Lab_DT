@@ -1,0 +1,29 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 31,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "the phrase 'a calibration you can trust' in the hint topic list is vague until you read section 6"
+  ],
+  "best_moment": "Seeing every check go green on the first twin run: 99 samples, exact P/C, no BUSY_READ and one clean FAULT PROM on the damaged part.",
+  "worst_moment": "The typing budget charged 31 minutes for a 123-line solution that took a few minutes of actual thought, so the pacing cost felt harsher than the task itself.",
+  "suggestions": [
+    "State in the problem statement whether the first soft reset may land during the power-on loading window and be ignored, or whether students must retry it once CHIP_ID answers.",
+    "Mention that the 0.5 ms tick rounds sleeps up, so a 4.1 ms conversion wait should be chosen with margin.",
+    "Show a worked timing example for T in the data line (latch instant versus UART print instant) to remove any ambiguity."
+  ],
+  "quote": "A tight, well-written datasheet driver lab: the realism nits are minor, but mentors should warn students about the startup window, the tick rounding and the absolute 100 ms schedule."
+}

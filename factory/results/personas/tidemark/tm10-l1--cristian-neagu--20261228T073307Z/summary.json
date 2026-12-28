@@ -1,0 +1,153 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm10-l1--cristian-neagu--20261228T073307Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 32.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 81,
+      "minutes": 32.4,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 152242,
+        "output": 2575,
+        "reasoning": 2053
+      },
+      "wall_seconds": 77.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:33:53Z",
+      "minute": 32.4,
+      "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+      "wall_seconds": 29.7,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 24.711,
+      "memory_peak_bytes": 925868032,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:33:44Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm10-l1",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm10/rows-l1/p3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/tm10/rows-l1/p4/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9"
+  ],
+  "tokens_total": {
+    "input": 152242,
+    "output": 2575,
+    "reasoning": 2053
+  },
+  "wall_seconds": 77.9,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "PROM",
+      "quiet time",
+      "latch"
+    ],
+    "best_moment": "One check then one Run and all 18 points were green on the first try.",
+    "worst_moment": "The typing allowance charged me 32 minutes for a 20-minute block just because I wrote the whole file at once.",
+    "suggestions": [
+      "Show the typing cost before I write a big block of code, not only when I run check or run-twin."
+    ],
+    "quote": "It's basically paste the datasheet formulas into C and hit Run, green on the first shot, fun hackathon vibe."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

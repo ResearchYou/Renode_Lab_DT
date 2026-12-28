@@ -1,0 +1,39 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 79,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Two button presses during the same MAIN green: my loop consumed only one pending request per CROSS green, so the second walk missed the one-cycle deadline. Then a back-to-back walk immediately after clearance was not counted as a separate walk until I left a PED-red gap between phases.",
+      "minutes": 20,
+      "resolved_by": "own diagnosis from the run report and console button log"
+    }
+  ],
+  "confusing_terms": [
+    "seq_step width_mm argument is unused for phase durations; clearance duration is driven by control.c",
+    "seq_aspects ped_clear_ms argument is unused because flash_on already carries the flashing state",
+    "PH_FAIL_FLASH, PH_PREEMPT_G and PH_WAIT_ALIGN lamp masks are not specified in detail for level 1",
+    "whether a pedestrian phase must return to PED red between queued requests"
+  ],
+  "best_moment": "The first full twin run showed all safety and timing checks passing within a millisecond on all four controllers.",
+  "worst_moment": "Seeing 3 walks for 4 presses on every controller and having to infer the phase-separation rule from the evidence rather than from the statement.",
+  "suggestions": [
+    "State explicitly how multiple pending pedestrian requests in one cycle should be queued and whether a PED-red gap is required between consecutive phases.",
+    "Document the expected lamp masks for PH_FAIL_FLASH, PH_PREEMPT_G and PH_WAIT_ALIGN in corridor.h or problem.md.",
+    "Explain in the statement why width_mm is passed to seq_step and ped_clear_ms to seq_aspects, or note that they are reserved for the control loop.",
+    "Mention in section 3 that the clearance time starts dark-first so the last partial half-period can end lit; a gap rule avoids ambiguity."
+  ],
+  "quote": "It is a compact, realistic signal-controller exercise, but the pedestrian queueing semantics need one more paragraph in the statement."
+}

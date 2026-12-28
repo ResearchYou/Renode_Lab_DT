@@ -1,0 +1,191 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm10-l1--ioana-popescu--20261228T073435Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 51.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 161500,
+        "output": 1442,
+        "reasoning": 3730
+      },
+      "wall_seconds": 75.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 256228,
+        "output": 3291,
+        "reasoning": 2449
+      },
+      "wall_seconds": 96.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:36:52Z",
+      "minute": 51.2,
+      "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+      "wall_seconds": 28.6,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 23.195,
+      "memory_peak_bytes": 970174464,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:35:33Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T07:36:44Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm10-l1",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm10/rows-l1/p3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/tm10/rows-l1/p4/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9"
+  ],
+  "tokens_total": {
+    "input": 417728,
+    "output": 4733,
+    "reasoning": 6179
+  },
+  "wall_seconds": 171.4,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 51,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The block typing allowance refused check because my first version of tm24_run was 63 lines; I had to compress it to 39 lines.",
+        "minutes": 8,
+        "resolved_by": "typing-left and editing the code myself"
+      },
+      {
+        "what": "Deciding whether to wait before the soft reset because the power-on PROM load can ignore writes for up to 200 ms.",
+        "minutes": 10,
+        "resolved_by": "re-reading datasheet section 10"
+      }
+    ],
+    "confusing_terms": [
+      "quiet time",
+      "oversampling code",
+      "arithmetic right shift on negative values",
+      "latch and CS rising",
+      "POR_SEEN"
+    ],
+    "best_moment": "Seeing all 12 checks pass on the very first full run after the pure functions already worked.",
+    "worst_moment": "The block counter said my tm24_run was 13 lines over the allowance and check would not start until I shortened the code I had just written.",
+    "suggestions": [
+      "Show the typed-line count before the first run so I can see the allowance while editing.",
+      "Add one worked SPI frame example for the reset and CHIP_ID read to the datasheet."
+    ],
+    "quote": "It was a lot of datasheet details at once, but once the CRC and compensation formulas were written the driver itself was surprisingly manageable and the report told me exactly what was happening."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

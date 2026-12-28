@@ -1,0 +1,214 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs15-l2--ioana-popescu--20261228T071621Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 58.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 36,
+      "minutes": 28.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 520010,
+        "output": 3786,
+        "reasoning": 14363
+      },
+      "wall_seconds": 213.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 509766,
+        "output": 2816,
+        "reasoning": 6940
+      },
+      "wall_seconds": 266.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:20:16Z",
+      "minute": 55.2,
+      "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+      "wall_seconds": 19.3,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.47,
+      "memory_peak_bytes": 718389248,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:21:59Z",
+      "minute": 59.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+      "wall_seconds": 20.5,
+      "queue_seconds": 7.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.373,
+      "memory_peak_bytes": 711024640,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:22:41Z",
+      "minute": 58.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+      "wall_seconds": 93.6,
+      "queue_seconds": 4.3,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 89.3,
+      "memory_peak_bytes": 1041391616,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs15-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs15/matrix-l2-1957/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs15/starter-l2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0"
+  ],
+  "tokens_total": {
+    "input": 1029776,
+    "output": 6602,
+    "reasoning": 21303
+  },
+  "wall_seconds": 480.0,
+  "queue_seconds_total": 17.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The typing allowance counted all three files together, so run-twin refused and I had to undo fault.c and planner.c and write them again next block.",
+        "minutes": 10,
+        "resolved_by": "typing-left"
+      },
+      {
+        "what": "The host test planner-on-at-140-with-20-s-to-eclipse failed because I forecasted the battery draining with the payload on instead of using the charging rate.",
+        "minutes": 8,
+        "resolved_by": "host test message"
+      },
+      {
+        "what": "The record repair test expected generation 3 instead of 1 because I reset the generation counter when both copies were invalid.",
+        "minutes": 6,
+        "resolved_by": "host test message"
+      }
+    ],
+    "confusing_terms": [
+      "predictive planner",
+      "reserve",
+      "hysteresis",
+      "generation",
+      "CCSDS primary header",
+      "predictive schedule without reserve"
+    ],
+    "best_moment": "Seeing all 16 bench checks pass and the energy floor and payload yield well above the limits.",
+    "worst_moment": "When typing-left said I was 40 lines over the allowance after I had written all three modules, and run-twin would not start.",
+    "suggestions": [
+      "Show the typed-line allowance visibly while editing instead of only when I type typing-left.",
+      "Give a little more detail in the error messages about which planner input the host test used."
+    ],
+    "quote": "The energy planner and the two MRAM copies were hard but once the tests passed it felt very rewarding."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

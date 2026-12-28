@@ -1,0 +1,37 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The spinning release just hung the job 3 thread; the report said 0 steps done, 119 asked, and only listed one failure per check so I had to infer a timer/watchdog cut was needed.",
+      "minutes": 12,
+      "resolved_by": "I added a runtime-stats watchdog thread to abort and cut a step that spins past its budget"
+    }
+  ],
+  "confusing_terms": [
+    "release owed under the emergency table",
+    "budget plus ten steps",
+    "TOKEN_SPIN"
+  ],
+  "best_moment": "Seeing 34/34 go green on both seeds after adding the watchdog abort for the spinning release.",
+  "worst_moment": "Realizing the job 3 thread was simply stuck forever and the report only showed one failing detail per check.",
+  "suggestions": [
+    "Show all failing releases for a check, not just the first one.",
+    "Mention explicitly in the report when a release is stuck inside a step rather than completed.",
+    "Give a little more allowance on the first block when the starter has several TODOs."
+  ],
+  "quote": "It's a fun little scheduler puzzle, but the red report only shows you the first error so you spend time guessing the rest."
+}

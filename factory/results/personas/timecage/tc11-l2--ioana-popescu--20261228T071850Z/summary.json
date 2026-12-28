@@ -1,0 +1,237 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l2--ioana-popescu--20261228T071850Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/timecage:tc11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 60.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 41,
+      "minutes": 32.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 480352,
+        "output": 3023,
+        "reasoning": 12411
+      },
+      "wall_seconds": 250.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 27.2,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 526972,
+        "output": 2489,
+        "reasoning": 9166
+      },
+      "wall_seconds": 254.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:21:11Z",
+      "minute": 32.8,
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 43.2,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 36.629,
+      "memory_peak_bytes": 949231616,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:23:08Z",
+      "minute": 32.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 43.3,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 37.516,
+      "memory_peak_bytes": 947044352,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:24:31Z",
+      "minute": 38.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 41.2,
+      "queue_seconds": 6.7,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 34.499,
+      "memory_peak_bytes": 957628416,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:26:25Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 43.2,
+      "queue_seconds": 6.1,
+      "n": 4,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 37.081,
+      "memory_peak_bytes": 949452800,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:19:27Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l2",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l2",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94"
+  ],
+  "tokens_total": {
+    "input": 1007324,
+    "output": 5512,
+    "reasoning": 21577
+  },
+  "wall_seconds": 505.2,
+  "queue_seconds_total": 25.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 100,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Reading the emergency mode before sleeping meant each release used the table from one release earlier, so release 40 was skipped and release 61 ran when it should have been dropped.",
+        "minutes": 20,
+        "resolved_by": "report messages and rerunning the twin"
+      },
+      {
+        "what": "The status job starts late after its sleeping step; I was choosing the table at the start time instead of the release's due time, so release 27 and release 51 followed the wrong table.",
+        "minutes": 25,
+        "resolved_by": "rereading problem.md and adding a mode history"
+      }
+    ],
+    "confusing_terms": [
+      "releases due from then on versus a release already made",
+      "one due within 1 ms before the trigger may follow either",
+      "the grid does not move",
+      "one critical period after the trigger"
+    ],
+    "best_moment": "Seeing all 15 checks turn green at once, 34 of 34, after the due-time mode history fixed five failures together.",
+    "worst_moment": "The run where mode-return was fixed but the emergency table broke on the other seed, because I did not understand that delayed releases are judged by their due time.",
+    "suggestions": [
+      "In the problem statement, say explicitly that a late release decides its table by its due time, not by the time it actually starts.",
+      "The error text 'owed under the table at its due time' is good; putting the release's due time and the trigger time next to it would make the timing mistake easier to see.",
+      "A small worked example of a delayed release across a command would help."
+    ],
+    "quote": "It was frustrating in the middle because the check failures were all timing bugs, but the report pointed me to the exact release and once I understood due time versus start time everything clicked."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

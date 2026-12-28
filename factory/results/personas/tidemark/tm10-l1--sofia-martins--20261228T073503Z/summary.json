@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm10-l1--sofia-martins--20261228T073503Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/tidemark:tm10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 58.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 221799,
+        "output": 2990,
+        "reasoning": 1858
+      },
+      "wall_seconds": 56.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 58,
+      "minutes": 38.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 337779,
+        "output": 4066,
+        "reasoning": 6492
+      },
+      "wall_seconds": 136.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:37:42Z",
+      "minute": 58.67,
+      "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+      "wall_seconds": 28.7,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 23.189,
+      "memory_peak_bytes": 926851072,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:35:41Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T07:37:31Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm10-l1",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm10/rows-l1/p3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/tm10/rows-l1/p4/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9"
+  ],
+  "tokens_total": {
+    "input": 559578,
+    "output": 7056,
+    "reasoning": 8350
+  },
+  "wall_seconds": 193.5,
+  "queue_seconds_total": 5.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Deciding whether the soft reset may be sent while the chip is still loading its PROM at power-on (up to 200 ms) and whether waiting before the first frame would break the 'soft reset first' rule.",
+        "minutes": 10,
+        "resolved_by": "re-reading datasheet section 10 and the rule text; decided to wait 250 ms then send reset, which the report accepted"
+      }
+    ],
+    "confusing_terms": [
+      "W1C in the STATUS register table was not spelled out",
+      "whether waiting before the reset frame is allowed by 'write the soft reset first'",
+      "'at least us microseconds' in the sleep helper description (double unit wording)"
+    ],
+    "best_moment": "Seeing all 18 points turn green on the first emulation run, with the worked-example pressure and temperature matching exactly.",
+    "worst_moment": "Realising the typing-line allowance counted my rewritten lines and being charged 38.7 minutes for one block of code.",
+    "suggestions": [
+      "Expand W1C once in the register map, in the same style as the other abbreviations.",
+      "State explicitly whether a delay before the reset frame is allowed, or mention the power-on load in rule R1.",
+      "Show the session-time cost before I start typing, not only when I run check or run-twin, so I can budget lines within the 20-minute pace.",
+      "Fix the sleep helper comment from 'at least us microseconds' to 'at least us microseconds (us)' or similar."
+    ],
+    "quote": "The datasheet was actually clear enough to write the whole driver in one go, but I lost almost a whole extra block because the editor charged me for rewriting my own lines."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

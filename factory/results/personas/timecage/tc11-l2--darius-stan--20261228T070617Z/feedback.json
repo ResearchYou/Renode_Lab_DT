@@ -1,0 +1,52 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 119,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 5, 2, 3, 2, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "Figuring out that a thread can hang forever inside cage_step and needs a watchdog with runtime stats to abort it",
+      "minutes": 30,
+      "resolved_by": "reading cage.c and the problem rules"
+    },
+    {
+      "what": "Emergency table was applied when the job started instead of when the release was due",
+      "minutes": 15,
+      "resolved_by": "run verdict on mode-change"
+    },
+    {
+      "what": "False miss reports from tick rounding at the deadline boundary",
+      "minutes": 10,
+      "resolved_by": "run verdict on miss-report"
+    }
+  ],
+  "confusing_terms": [
+    "deadline-monotonic",
+    "ticks vs microseconds",
+    "relative deadline in ticks",
+    "budget_steps",
+    "absolute ticks in K_TIMEOUT_ABS_TICKS",
+    "release owed",
+    "TOKEN_SPIN",
+    "mode_period"
+  ],
+  "best_moment": "Seeing 34/34 and all 15 checks green after the last run, especially the watchdog working on the first try.",
+  "worst_moment": "The first run had eight red checks and I had no idea how to schedule C threads; that big rewrite felt like too much.",
+  "suggestions": [
+    "Show one tiny working thread example in the starter or problem statement for people new to Zephyr",
+    "Explain ticks vs microseconds with a concrete example early on",
+    "The verdict text is good but the problem statement is too long to skim"
+  ],
+  "quote": "It was scary for my first C firmware, but once the watchdog clicked it felt like getting AC on a hard Codeforces problem."
+}

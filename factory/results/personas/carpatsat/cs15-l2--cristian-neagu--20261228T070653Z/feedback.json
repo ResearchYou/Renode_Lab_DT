@@ -1,0 +1,26 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 2,
+    "report_usefulness": 2,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "record-repair-store host test expected generation 3 but my static generation reset to 0 after both copies were corrupt", "minutes": 6, "resolved_by": "first red check in the report"},
+    {"what": "R14 failed with no judged 4.5 W or 4.0 W transient because my 66% planner threshold switched the payload on at too low a charge", "minutes": 15, "resolved_by": "reading the R14 failure text and raising the threshold to 71%"}
+  ],
+  "confusing_terms": ["predictive planner reserve plus one eclipse", "where a transient can be judged", "generation on record repair after both copies corrupt"],
+  "best_moment": "Seeing all 16 checks go green on the third run and hitting 34/34.",
+  "worst_moment": "Getting 15/16 checks with R14 red because the judge ignored all my payload transients as too low charge.",
+  "suggestions": ["Show the actual charge threshold where R14 judges a transient", "Let me rerun just the host tests from the IDE terminal without a full twin run", "Keep the run result summary shorter so the first failing check is obvious right away"],
+  "quote": "Fast green loop once you know the exact thresholds, but the report makes you guess until R14 finally tells you your planner is too cautious."
+}

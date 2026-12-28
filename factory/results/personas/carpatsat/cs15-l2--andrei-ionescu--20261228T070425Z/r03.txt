@@ -1,0 +1,47 @@
+[PASS] The firmware builds: the firmware built
+[PASS] Your functions return the right values on the host: 103 of 103 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104931 trusted files unchanged
+CS_SEED=1868469747 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 73.849, 'cpu_seconds': 92.493, 'cpu_budget_seconds': 450.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 109.136}
+[PASS] The simulation runs to the end of its plan: Renode reached 109.136 s
+[PASS] Housekeeping packets every second with a valid CCSDS header: R1  PASS worst=19 limit=100 unit=ms t=1019; R2  PASS worst=0 limit=0 unit=packets t=-
+[PASS] Housekeeping carries the values the units sent: R3  PASS worst=97 limit=300 unit=ms t=10020
+[PASS] Accepted telecommands are acknowledged in time: R4  PASS worst=68 limit=250 unit=ms t=57317
+[PASS] Bad telecommands are refused with the right code and window: R5  PASS worst=0 limit=0 unit=wrong answers t=-; R6  PASS worst=0 limit=0 unit=wrong answers t=-
+[PASS] SAFE below 40.0 % and leave it only by command at 55.0 %: R7  PASS worst=3 limit=400 unit=ms t=3210; R8  PASS worst=53 limit=500 unit=ms t=22460
+[PASS] Modes follow the rate thresholds and switches follow the mode table: R9  PASS worst=0 limit=0 unit=wrong packets t=-; R10 PASS worst=53 limit=500 unit=ms t=22407
+[PASS] Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s: 0 foreign frames, longest 0x200 gap 500 ms, most OBC frames 20/s
+[PASS] True charge stays above 44.0 % after the first NOMINAL: R11 PASS worst=60.539 limit=44 unit=% t=27407
+[FAIL] Payload time is at least 30.0 % of the best schedule: R12 FAIL worst=11.2 limit=30 unit=% of best t=108836  3.1 s of payload, best 27.7 s [R12] 3.1 s of payload, best 27.7 s
+       expected >= 30 % of best, got 11.2 % of best
+[PASS] State survives both power cuts and the replay is refused: R13 PASS worst=1020 limit=2000 unit=ms t=56137
+[FAIL] A latch-up clears the payload and normal transients do not: R14 FAIL worst=- limit=500 unit=ms t=-  the run had no inrush, no 4.0 W or no latch-up (reported: [0, 40, 64]); payload switched off at 60127 for a transient of 4.0 W at 60107; payload switched off at 60327 for a transient of 4.0 W at 60307; and 28 more  (transients judged: 0 of 0 of 4.5 W, 30 of 31 of 4.0 W; the others are not judged) [R14] the run had no inrush, no 4.0 W or no latch-up (reported: [0, 40, 64]); payload switched off at 60127 for a transient of 4.0 W at 60107; payload switched off at 60327 for a transient of 4.0 W at 60307; and 28 more
+       expected <= 500 ms, got no value
+[PASS] A silent ADCS is switched off and comes back: R15 PASS worst=504 limit=800 unit=ms t=69627
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 2 -> 29).
+  fixed    native-tests: Your functions return the right values on the host
+LAB_RESULT scenario=carpatsat variant=level-2 passed=0 score=29/34 checks=14/16 task=12/14 verdict=fail
+=== Report ===
+29 of 34 points; 2 required checks failed; task progress 12 of 14 checks beyond the starter
+[PASS] The firmware builds
+[PASS] Your functions return the right values on the host
+    hint: Each line names a call and what your function returned; the host suite is the same check the grader runs.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Housekeeping packets every second with a valid CCSDS header
+[PASS] Housekeeping carries the values the units sent
+[PASS] Accepted telecommands are acknowledged in time
+[PASS] Bad telecommands are refused with the right code and window
+[PASS] SAFE below 40.0 % and leave it only by command at 55.0 %
+[PASS] Modes follow the rate thresholds and switches follow the mode table
+[PASS] Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s
+[PASS] True charge stays above 44.0 % after the first NOMINAL
+[FAIL] Payload time is at least 30.0 % of the best schedule: R12 FAIL worst=11.2 limit=30 unit=% of best t=108836  3.1 s of payload, best 27.7 s [R12] 3.1 s of payload, best 27.7 s
+    hint: Run the payload as early as the charge allows; 30 % of the best schedule is required.
+[PASS] State survives both power cuts and the replay is refused
+[FAIL] A latch-up clears the payload and normal transients do not: R14 FAIL worst=- limit=500 unit=ms t=-  the run had no inrush, no 4.0 W or no latch-up (reported: [0, 40, 64]); payload switched off at 60127 for a transient of 4.0 W at 60107; payload switched off at 60327 for a transient of 4.0 W at 60307; and 28 more  (transients judged: 0 of 0 of 4.5 W, 30 of 31 of 4.0 W; the others are not judged) [R14] the run had no inrush, no 4.0 W or no latch-up (reported: [0, 40, 64]); payload switched off at 60127 for a transient of 4.0 W at 60107; payload switched off at 60327 for a transient of 4.0 W at 60307; and 28 more
+    hint: Three consecutive reports above 4.0 W is a latch-up (6.4 W): payload off for 2 s; 4.5 W inrush and 4.0 W are normal.
+[PASS] A silent ADCS is switched off and comes back
+Full log: logs/run-03.log
+Full report: output/report.html

@@ -1,0 +1,218 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l2--sofia-martins--20261228T072438Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/timecage:tc11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 67.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 1468207,
+        "output": 7179,
+        "reasoning": 24386
+      },
+      "wall_seconds": 429.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 41,
+      "minutes": 27.3,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 465163,
+        "output": 1301,
+        "reasoning": 575
+      },
+      "wall_seconds": 72.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:26:04Z",
+      "minute": 12.0,
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 42.2,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 37.696,
+      "memory_peak_bytes": 944197632,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:32:08Z",
+      "minute": 67.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 43.3,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 37.174,
+      "memory_peak_bytes": 946982912,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:25:49Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T07:31:55Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l2",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l2",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94"
+  ],
+  "tokens_total": {
+    "input": 1933370,
+    "output": 8480,
+    "reasoning": 24961
+  },
+  "wall_seconds": 502.1,
+  "queue_seconds_total": 10.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 67,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Level 1's requirements are said to still hold but are never written in problem.md; I had to infer them from the checks table and the starter code",
+        "minutes": 12,
+        "resolved_by": "inferred from the checks table and the first starter run"
+      },
+      {
+        "what": "Wording around the budget cut and the TOKEN_SPIN comment ('the drawn release that never returns') was unclear; I did not know whether a release could hang inside cage_step",
+        "minutes": 10,
+        "resolved_by": "reading cage.c and observing overruns as long finite step sequences in the report"
+      },
+      {
+        "what": "Typed-line allowance forced me to split one small C file across two blocks and delete working code temporarily",
+        "minutes": 14,
+        "resolved_by": "rewrote the missing functions in block 2"
+      }
+    ],
+    "confusing_terms": [
+      "level 1 requirements (referenced but not stated)",
+      "cut / given up",
+      "time in which higher priority jobs ran does not count",
+      "one due within 1 ms before the trigger may follow either",
+      "TOKEN_SPIN / the drawn release that never returns",
+      "overrun count (is the window cleared on trigger or only on command 0?)",
+      "critical period"
+    ],
+    "best_moment": "Seeing the step-count budget cut make all the deadline, priority and critical-deadline checks turn green at once, because the maths finally matched the implementation.",
+    "worst_moment": "Typing 60 lines in the first block and having to delete the job loop I had just written to fit the allowance, leaving the file not compiling until the next block.",
+    "suggestions": [
+      "State level 1's requirements explicitly in problem.md instead of saying they still hold.",
+      "Define 'cut', 'given up' and the overrun-window reset rule in one short paragraph.",
+      "Say clearly whether cage_step can loop forever (TOKEN_SPIN) and how the bench expects that release to be cut.",
+      "Clarify the exact meaning of 'time in which higher priority jobs ran does not count'."
+    ],
+    "quote": "The scheduling maths is very nice once you decode the statement, but be ready to read every sentence literally and ask what 'cut' and 'the grid does not move' really mean."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

@@ -1,0 +1,45 @@
+[PASS] Your two files build: the 2 files built
+[PASS] The pure functions return the stated values: 68 of 68 cases right
+[PASS] The grader's own files are unchanged after your build: 104851 trusted files unchanged
+seeds [857889777, 1225084691] (TC_SEED=<n> replays one)
+renode run1 seed 857889777: {'exit_code': 0, 'wall_seconds': 18.68, 'cpu_seconds': 19.706, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 3.691, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.0, 'virtual_seconds': 20.01}
+renode run2 seed 1225084691: {'exit_code': 0, 'wall_seconds': 20.71, 'cpu_seconds': 21.4, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 3.759, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.0, 'virtual_seconds': 20.01}
+[PASS] The analysis of every table: passed with seed 857889777 and seed 1225084691
+[PASS] Every release runs exactly once: passed with seed 857889777 and seed 1225084691
+[PASS] Releases start on their grid: passed with seed 857889777 and seed 1225084691
+[PASS] Every release meets its deadline: passed with seed 857889777 and seed 1225084691
+[PASS] Deadline-monotonic pre-emption: passed with seed 857889777 and seed 1225084691
+[PASS] The critical job never misses: passed with seed 857889777 and seed 1225084691
+[PASS] An overrunning release is cut at its budget: passed with seed 857889777 and seed 1225084691
+[PASS] Each cut is reported once: passed with seed 857889777 and seed 1225084691
+[PASS] The emergency table: passed with seed 857889777 and seed 1225084691
+[PASS] The return to the normal table: passed with seed 857889777 and seed 1225084691
+[PASS] Late releases are reported: passed with seed 857889777 and seed 1225084691
+[PASS] The simulation runs to its end: passed with seed 857889777 and seed 1225084691
+wall seconds: {'build': 11.5, 'host': 0.1, 'run1': 18.68, 'run2': 20.71, 'total': 52.7}
+Since the earlier run: 5 fixed, 0 broken, 0 still failing (points 21 -> 34).
+  fixed    release-once: Every release runs exactly once
+  fixed    release-latency: Releases start on their grid
+  fixed    deadline: Every release meets its deadline
+  fixed    mode-change: The emergency table
+  fixed    miss-report: Late releases are reported
+LAB_RESULT scenario=stm32f4-timecage variant=level-2 passed=1 score=34/34 checks=15/15 task=13/13 verdict=pass
+=== Report ===
+34 of 34 points; task progress 13 of 13 checks beyond the starter
+[PASS] Your two files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The analysis of every table
+[PASS] Every release runs exactly once
+[PASS] Releases start on their grid
+[PASS] Every release meets its deadline
+[PASS] Deadline-monotonic pre-emption
+[PASS] The critical job never misses
+[PASS] An overrunning release is cut at its budget
+[PASS] Each cut is reported once
+[PASS] The emergency table
+[PASS] The return to the normal table
+[PASS] Late releases are reported
+[PASS] The simulation runs to its end
+Full log: logs/run-03.log
+Full report: output/report.html

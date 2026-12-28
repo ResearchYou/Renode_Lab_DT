@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l2--ana-georgescu--20261228T070625Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/timecage:tc11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 32.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 128,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 380364,
+        "output": 4047,
+        "reasoning": 19375
+      },
+      "wall_seconds": 370.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:11:22Z",
+      "minute": 32.0,
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 40.1,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.25,
+      "memory_peak_bytes": 950800384,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:11:05Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l2",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l2",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94"
+  ],
+  "tokens_total": {
+    "input": 380364,
+    "output": 4047,
+    "reasoning": 19375
+  },
+  "wall_seconds": 370.9,
+  "queue_seconds_total": 4.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Deciding whether a budget cut can rely on counting returned cage_step() calls, since cage.c has a TOKEN_SPIN path where a step never returns; no seed hit it, so the twin report resolved my doubt about what the grader draws.",
+        "minutes": 5,
+        "resolved_by": "twin report"
+      }
+    ],
+    "confusing_terms": [
+      "how a step that never returns (TOKEN_SPIN) can be cut if the budget is counted in returned steps",
+      "the allowed grace wording for releases due within 1 ms before a mode trigger versus later than one critical period after it"
+    ],
+    "best_moment": "The twin passed all 15 checks and 34/34 points on the first run, with clean measures for cut overshoot, overrun report and miss report latency.",
+    "worst_moment": "The densest part was mapping the mode-change timing rules onto release indexing without moving the release grid.",
+    "suggestions": [
+      "Add a note or an explicit test about a step that blocks or spins past its budget, and whether a timer-based cut is expected rather than call-counting.",
+      "State plainly whether using the mode active at a release's due tick is the intended interpretation of the trigger grace bounds.",
+      "Show the benchmark's step/ticks-to-us accounting in the statement so engineers can judge the 500 us and 1 ms limits without reverse-engineering."
+    ],
+    "quote": "A compact, well-graded RTOS scheduler exercise that respects deadline-monotonic thinking, though students will trip on the exact budget boundary and on mode changes applied to a grid that does not move."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

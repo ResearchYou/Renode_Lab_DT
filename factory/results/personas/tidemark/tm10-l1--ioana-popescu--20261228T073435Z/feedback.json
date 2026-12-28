@@ -1,0 +1,35 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 51,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The block typing allowance refused check because my first version of tm24_run was 63 lines; I had to compress it to 39 lines.", "minutes": 8, "resolved_by": "typing-left and editing the code myself"},
+    {"what": "Deciding whether to wait before the soft reset because the power-on PROM load can ignore writes for up to 200 ms.", "minutes": 10, "resolved_by": "re-reading datasheet section 10"}
+  ],
+  "confusing_terms": [
+    "quiet time",
+    "oversampling code",
+    "arithmetic right shift on negative values",
+    "latch and CS rising",
+    "POR_SEEN"
+  ],
+  "best_moment": "Seeing all 12 checks pass on the very first full run after the pure functions already worked.",
+  "worst_moment": "The block counter said my tm24_run was 13 lines over the allowance and check would not start until I shortened the code I had just written.",
+  "suggestions": [
+    "Show the typed-line count before the first run so I can see the allowance while editing.",
+    "Add one worked SPI frame example for the reset and CHIP_ID read to the datasheet."
+  ],
+  "quote": "It was a lot of datasheet details at once, but once the CRC and compensation formulas were written the driver itself was surprisingly manageable and the report told me exactly what was happening."
+}

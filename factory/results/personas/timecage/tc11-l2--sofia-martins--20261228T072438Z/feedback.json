@@ -1,0 +1,40 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 67,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 3, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Level 1's requirements are said to still hold but are never written in problem.md; I had to infer them from the checks table and the starter code", "minutes": 12, "resolved_by": "inferred from the checks table and the first starter run"},
+    {"what": "Wording around the budget cut and the TOKEN_SPIN comment ('the drawn release that never returns') was unclear; I did not know whether a release could hang inside cage_step", "minutes": 10, "resolved_by": "reading cage.c and observing overruns as long finite step sequences in the report"},
+    {"what": "Typed-line allowance forced me to split one small C file across two blocks and delete working code temporarily", "minutes": 14, "resolved_by": "rewrote the missing functions in block 2"}
+  ],
+  "confusing_terms": [
+    "level 1 requirements (referenced but not stated)",
+    "cut / given up",
+    "time in which higher priority jobs ran does not count",
+    "one due within 1 ms before the trigger may follow either",
+    "TOKEN_SPIN / the drawn release that never returns",
+    "overrun count (is the window cleared on trigger or only on command 0?)",
+    "critical period"
+  ],
+  "best_moment": "Seeing the step-count budget cut make all the deadline, priority and critical-deadline checks turn green at once, because the maths finally matched the implementation.",
+  "worst_moment": "Typing 60 lines in the first block and having to delete the job loop I had just written to fit the allowance, leaving the file not compiling until the next block.",
+  "suggestions": [
+    "State level 1's requirements explicitly in problem.md instead of saying they still hold.",
+    "Define 'cut', 'given up' and the overrun-window reset rule in one short paragraph.",
+    "Say clearly whether cage_step can loop forever (TOKEN_SPIN) and how the bench expects that release to be cut.",
+    "Clarify the exact meaning of 'time in which higher priority jobs ran does not count'."
+  ],
+  "quote": "The scheduling maths is very nice once you decode the statement, but be ready to read every sentence literally and ask what 'cut' and 'the grid does not move' really mean."
+}

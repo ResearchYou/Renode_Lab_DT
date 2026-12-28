@@ -1,0 +1,30 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The typing allowance counted all three files together, so run-twin refused and I had to undo fault.c and planner.c and write them again next block.", "minutes": 10, "resolved_by": "typing-left"},
+    {"what": "The host test planner-on-at-140-with-20-s-to-eclipse failed because I forecasted the battery draining with the payload on instead of using the charging rate.", "minutes": 8, "resolved_by": "host test message"},
+    {"what": "The record repair test expected generation 3 instead of 1 because I reset the generation counter when both copies were invalid.", "minutes": 6, "resolved_by": "host test message"}
+  ],
+  "confusing_terms": ["predictive planner", "reserve", "hysteresis", "generation", "CCSDS primary header", "predictive schedule without reserve"],
+  "best_moment": "Seeing all 16 bench checks pass and the energy floor and payload yield well above the limits.",
+  "worst_moment": "When typing-left said I was 40 lines over the allowance after I had written all three modules, and run-twin would not start.",
+  "suggestions": [
+    "Show the typed-line allowance visibly while editing instead of only when I type typing-left.",
+    "Give a little more detail in the error messages about which planner input the host test used."
+  ],
+  "quote": "The energy planner and the two MRAM copies were hard but once the tests passed it felt very rewarding."
+}

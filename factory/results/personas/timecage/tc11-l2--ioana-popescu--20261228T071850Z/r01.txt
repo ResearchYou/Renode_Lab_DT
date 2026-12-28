@@ -1,0 +1,45 @@
+[PASS] Your two files build: the 2 files built
+[PASS] The pure functions return the stated values: 68 of 68 cases right
+[PASS] The grader's own files are unchanged after your build: 104851 trusted files unchanged
+seeds [323229031, 1848984101] (TC_SEED=<n> replays one)
+renode run1 seed 323229031: {'exit_code': 0, 'wall_seconds': 11.451, 'cpu_seconds': 12.212, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 3.079, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.0, 'virtual_seconds': 20.01}
+renode run2 seed 1848984101: {'exit_code': 0, 'wall_seconds': 11.45, 'cpu_seconds': 12.276, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 3.27, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.0, 'virtual_seconds': 20.01}
+[PASS] The analysis of every table: passed with seed 323229031 and seed 1848984101
+[FAIL] Every release runs exactly once: seed 323229031, job 1 release 40: 0 steps done, exactly 224 asked (at 8.002 s)
+       expected each step once, none after CAGE_DONE, no start earlier than 400 us before it is due, got seed 323229031, job 1 release 40: 0 steps done, exactly 224 asked (at 8.002 s)
+[FAIL] Releases start on their grid: seed 323229031, job 1 release 40: the processor was idle 16933 us while it was due, limit 500 us (at 13.065 s)
+       expected the processor is never idle for more than 500 us while a release is due, got seed 323229031, job 1 release 40: the processor was idle 16933 us while it was due, limit 500 us (at 13.065 s)
+[FAIL] Every release meets its deadline: seed 323229031, job 1 release 40: not completed, 0 of 224 steps, limit 120000 us (at 8.002 s)
+       expected every release that does not overrun completes within its relative deadline, got seed 323229031, job 1 release 40: not completed, 0 of 224 steps, limit 120000 us (at 8.002 s)
+[PASS] Deadline-monotonic pre-emption: passed with seed 323229031 and seed 1848984101
+[PASS] The critical job never misses: passed with seed 323229031 and seed 1848984101
+[PASS] An overrunning release is cut at its budget: passed with seed 323229031 and seed 1848984101
+[PASS] Each cut is reported once: passed with seed 323229031 and seed 1848984101
+[FAIL] The emergency table: seed 323229031, job 1 release 61: 206 steps although the table at its due time drops it, limit 0 (at 12.202 s)
+       expected from a trigger the emergency table applies to releases due one critical period later, got seed 323229031, job 1 release 61: 206 steps although the table at its due time drops it, limit 0 (at 12.202 s)
+[FAIL] The return to the normal table: seed 323229031, job 1 release 40: owed under the table at its due time, 0 of 224 steps done (at 8.002 s)
+       expected from command 0 the normal table applies to releases due one critical period later, got seed 323229031, job 1 release 40: owed under the table at its due time, 0 of 224 steps done (at 8.002 s)
+[FAIL] Late releases are reported: seed 323229031, job 1 release 40: 0 miss reports, exactly 1 asked (at 8.122 s)
+       expected one miss report for each late release, from its deadline to 1 ms after completion, got seed 323229031, job 1 release 40: 0 miss reports, exactly 1 asked (at 8.122 s)
+[PASS] The simulation runs to its end: passed with seed 323229031 and seed 1848984101
+wall seconds: {'build': 11.8, 'host': 0.1, 'run1': 11.451, 'run2': 11.45, 'total': 36.5}
+LAB_RESULT scenario=stm32f4-timecage variant=level-2 passed=0 score=19/34 checks=9/15 task=7/13 verdict=fail
+=== Report ===
+19 of 34 points; 6 required checks failed; task progress 7 of 13 checks beyond the starter
+[PASS] Your two files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The analysis of every table
+[FAIL] Every release runs exactly once: seed 323229031, job 1 release 40: 0 steps done, exactly 224 asked (at 8.002 s)
+[FAIL] Releases start on their grid: seed 323229031, job 1 release 40: the processor was idle 16933 us while it was due, limit 500 us (at 13.065 s)
+[FAIL] Every release meets its deadline: seed 323229031, job 1 release 40: not completed, 0 of 224 steps, limit 120000 us (at 8.002 s)
+[PASS] Deadline-monotonic pre-emption
+[PASS] The critical job never misses
+[PASS] An overrunning release is cut at its budget
+[PASS] Each cut is reported once
+[FAIL] The emergency table: seed 323229031, job 1 release 61: 206 steps although the table at its due time drops it, limit 0 (at 12.202 s)
+[FAIL] The return to the normal table: seed 323229031, job 1 release 40: owed under the table at its due time, 0 of 224 steps done (at 8.002 s)
+[FAIL] Late releases are reported: seed 323229031, job 1 release 40: 0 miss reports, exactly 1 asked (at 8.122 s)
+[PASS] The simulation runs to its end
+Full log: logs/run-01.log
+Full report: output/report.html

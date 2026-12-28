@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The typing-line allowance was confusing and my first block got eaten by rewriting files; the starter didn't explain that blank lines and comments also count.", "minutes": 15, "resolved_by": "reading typing-left output and compressing my code"},
+    {"what": "The startup failed because the all-red interval was zero milliseconds; I forgot to switch the lamps to all-red after the flashing.", "minutes": 10, "resolved_by": "grader report from run-twin"},
+    {"what": "The pedestrian check failed with 0 walks when a press arrived during the same cycle, and later with 3 walks for 4 presses when two queued walks ran back-to-back.", "minutes": 20, "resolved_by": "reading the grader detail and fixing my control loop"}
+  ],
+  "confusing_terms": [
+    "bench milliseconds",
+    "all-red",
+    "clearance",
+    "corridor phase",
+    "slew ppm",
+    "consume in seq_step"
+  ],
+  "best_moment": "Seeing 18/18 and the pedestrian check finally pass after fixing the queued walk and the late press during CROSS green.",
+  "worst_moment": "Getting the startup flash measured as 999.3 ms and failing the 1000 ms minimum because of tick rounding, when it looked correct in my code.",
+  "suggestions": [
+    "Explain in the problem statement how typed lines are counted, including comments and blank lines.",
+    "Make the run report show the actual lamp timeline or the button edges seen, so it is easier to tell why a walk was not counted.",
+    "Give a little tolerance below the nominal minimum on startup flashing duration, or say that exact sleeps may round down by a millisecond."
+  ],
+  "quote": "The lab is fun once the lamp timing starts working, but the typing budget and the run feedback kept surprising me."
+}

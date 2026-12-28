@@ -1,0 +1,255 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l1--ana-georgescu--20261228T064718Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 62.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 87,
+      "minutes": 21.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 175288,
+        "output": 2762,
+        "reasoning": 14258
+      },
+      "wall_seconds": 213.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 149,
+      "minutes": 37.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 559071,
+        "output": 3436,
+        "reasoning": 7649
+      },
+      "wall_seconds": 208.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 704341,
+        "output": 3135,
+        "reasoning": 8983
+      },
+      "wall_seconds": 288.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:51:56Z",
+      "minute": 59.0,
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 85.9,
+      "queue_seconds": 26.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 59.214,
+      "memory_peak_bytes": 1032220672,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:54:47Z",
+      "minute": 60.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 83.8,
+      "queue_seconds": 25.5,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 58.292,
+      "memory_peak_bytes": 1026904064,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:57:55Z",
+      "minute": 62.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 65.7,
+      "queue_seconds": 6.3,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 59.368,
+      "memory_peak_bytes": 1024958464,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T06:50:28Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T06:51:45Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T06:54:40Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-28T06:57:46Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l1b-r2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l1b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7"
+  ],
+  "tokens_total": {
+    "input": 1438700,
+    "output": 9333,
+    "reasoning": 30890
+  },
+  "wall_seconds": 709.3,
+  "queue_seconds_total": 58.5,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 79,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Two button presses during the same MAIN green: my loop consumed only one pending request per CROSS green, so the second walk missed the one-cycle deadline. Then a back-to-back walk immediately after clearance was not counted as a separate walk until I left a PED-red gap between phases.",
+        "minutes": 20,
+        "resolved_by": "own diagnosis from the run report and console button log"
+      }
+    ],
+    "confusing_terms": [
+      "seq_step width_mm argument is unused for phase durations; clearance duration is driven by control.c",
+      "seq_aspects ped_clear_ms argument is unused because flash_on already carries the flashing state",
+      "PH_FAIL_FLASH, PH_PREEMPT_G and PH_WAIT_ALIGN lamp masks are not specified in detail for level 1",
+      "whether a pedestrian phase must return to PED red between queued requests"
+    ],
+    "best_moment": "The first full twin run showed all safety and timing checks passing within a millisecond on all four controllers.",
+    "worst_moment": "Seeing 3 walks for 4 presses on every controller and having to infer the phase-separation rule from the evidence rather than from the statement.",
+    "suggestions": [
+      "State explicitly how multiple pending pedestrian requests in one cycle should be queued and whether a PED-red gap is required between consecutive phases.",
+      "Document the expected lamp masks for PH_FAIL_FLASH, PH_PREEMPT_G and PH_WAIT_ALIGN in corridor.h or problem.md.",
+      "Explain in the statement why width_mm is passed to seq_step and ped_clear_ms to seq_aspects, or note that they are reserved for the control loop.",
+      "Mention in section 3 that the clearance time starts dark-first so the last partial half-period can end lit; a gap rule avoids ambiguity."
+    ],
+    "quote": "It is a compact, realistic signal-controller exercise, but the pedestrian queueing semantics need one more paragraph in the statement."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

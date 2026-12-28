@@ -1,0 +1,231 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l2--cristian-neagu--20261228T071701Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/timecage:tc11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 35.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 89,
+      "minutes": 35.6,
+      "runs": 3,
+      "checks": 2,
+      "tokens": {
+        "input": 1058874,
+        "output": 8204,
+        "reasoning": 15612
+      },
+      "wall_seconds": 437.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:17:17Z",
+      "minute": 0.0,
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 18.3,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.34,
+      "memory_peak_bytes": 704966656,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:19:18Z",
+      "minute": 26.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 43.3,
+      "queue_seconds": 7.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 36.325,
+      "memory_peak_bytes": 950386688,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:23:15Z",
+      "minute": 35.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+      "wall_seconds": 58.7,
+      "queue_seconds": 5.9,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 52.795,
+      "memory_peak_bytes": 945168384,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-28T07:20:30Z"
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "at": "2026-12-28T07:20:32Z"
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "at": "2026-12-28T07:20:33Z"
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "at": "2026-12-28T07:20:35Z"
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "at": "2026-12-28T07:20:36Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:19:05Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T07:23:03Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l2",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l2",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94"
+  ],
+  "tokens_total": {
+    "input": 1058874,
+    "output": 8204,
+    "reasoning": 15612
+  },
+  "wall_seconds": 437.6,
+  "queue_seconds_total": 17.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The spinning release just hung the job 3 thread; the report said 0 steps done, 119 asked, and only listed one failure per check so I had to infer a timer/watchdog cut was needed.",
+        "minutes": 12,
+        "resolved_by": "I added a runtime-stats watchdog thread to abort and cut a step that spins past its budget"
+      }
+    ],
+    "confusing_terms": [
+      "release owed under the emergency table",
+      "budget plus ten steps",
+      "TOKEN_SPIN"
+    ],
+    "best_moment": "Seeing 34/34 go green on both seeds after adding the watchdog abort for the spinning release.",
+    "worst_moment": "Realizing the job 3 thread was simply stuck forever and the report only showed one failing detail per check.",
+    "suggestions": [
+      "Show all failing releases for a check, not just the first one.",
+      "Mention explicitly in the report when a release is stuck inside a step rather than completed.",
+      "Give a little more allowance on the first block when the starter has several TODOs."
+    ],
+    "quote": "It's a fun little scheduler puzzle, but the red report only shows you the first error so you spend time guessing the rest."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

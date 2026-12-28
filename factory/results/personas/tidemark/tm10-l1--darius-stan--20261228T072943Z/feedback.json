@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 57,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 5
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 8,
+  "stuck_points": [{"what": "Forgot to include tm24_regs.h so TM24_REG_RESET was undeclared, build failed", "minutes": 4, "resolved_by": "compiler error"}],
+  "confusing_terms": ["PROM", "oversampling", "latch", "quiet time", "CRC", "SPI frame", "compensation"],
+  "best_moment": "Seeing 18/18 PASS on the second run after only one missing include error.",
+  "worst_moment": "The build failed on the first submit with an undeclared register name because the starter file did not include the regs header.",
+  "suggestions": ["Starter file should already include tm24_regs.h so the first build does not fail on a trivial include.", "Problem statement is way too long, put the frame format and output line example at the top.", "Explain in one line what tx/rx bytes look like in a tiny example."],
+  "quote": "Too much text at first, but the twin report is super clear and getting all green feels like an AC on Codeforces."
+}

@@ -1,0 +1,247 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l1--cristian-neagu--20261228T070014Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 62.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 57,
+      "minutes": 22.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 176712,
+        "output": 2890,
+        "reasoning": 7928
+      },
+      "wall_seconds": 135.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 94,
+      "minutes": 37.6,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 1247624,
+        "output": 6457,
+        "reasoning": 17546
+      },
+      "wall_seconds": 443.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 6,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 417255,
+        "output": 1760,
+        "reasoning": 1893
+      },
+      "wall_seconds": 104.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:03:37Z",
+      "minute": 58.0,
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 56.4,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 51.534,
+      "memory_peak_bytes": 1022427136,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:05:45Z",
+      "minute": 60.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 61.6,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 56.244,
+      "memory_peak_bytes": 1023594496,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:07:10Z",
+      "minute": 60.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 59.6,
+      "queue_seconds": 5.6,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 54.007,
+      "memory_peak_bytes": 1024786432,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:10:35Z",
+      "minute": 62.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+      "wall_seconds": 56.4,
+      "queue_seconds": 6.1,
+      "n": 4,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 50.31,
+      "memory_peak_bytes": 1038061568,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:02:18Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l1b-r2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l1b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7"
+  ],
+  "tokens_total": {
+    "input": 1841591,
+    "output": 11107,
+    "reasoning": 27367
+  },
+  "wall_seconds": 683.1,
+  "queue_seconds_total": 22.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Pedestrian phase when two button presses arrived in the same cycle: I only consumed one pending request per CROSS green, then back-to-back walks had no PED-red gap and the grader did not count the second one.",
+        "minutes": 25,
+        "resolved_by": "run report and log timestamps"
+      }
+    ],
+    "confusing_terms": [
+      "clearance_ms vs flashing green wording",
+      "preempt_group",
+      "host-tests vs twin report"
+    ],
+    "best_moment": "Getting 18/18 on the twin after adding the 50 ms red gap between back-to-back pedestrian phases.",
+    "worst_moment": "The typing-line meter charging me 38 minutes for rewriting the 100-line control loop and making me strip comments to fit the allowance.",
+    "suggestions": [
+      "Show the last failing press timestamp directly in the pedestrian failure message and whether it was missed or late.",
+      "Do not charge the typing allowance for rewriting a whole starter file.",
+      "Show the console log tail for all four controllers in the run summary, not just controller 0."
+    ],
+    "quote": "The twin loop is fast and the lamp checks are clear, but the typing meter and the hidden four-controller console logs slow you down more than the actual embedded bug."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

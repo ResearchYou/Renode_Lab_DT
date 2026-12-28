@@ -1,0 +1,209 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs15-l2--cristian-neagu--20261228T070653Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 34.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 86,
+      "minutes": 34.4,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 491742,
+        "output": 3646,
+        "reasoning": 20388
+      },
+      "wall_seconds": 445.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 161817,
+        "output": 415,
+        "reasoning": 319
+      },
+      "wall_seconds": 102.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:10:34Z",
+      "minute": 34.4,
+      "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+      "wall_seconds": 19.4,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.446,
+      "memory_peak_bytes": 725172224,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:11:11Z",
+      "minute": 34.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+      "wall_seconds": 91.6,
+      "queue_seconds": 4.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 87.363,
+      "memory_peak_bytes": 1050845184,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:14:22Z",
+      "minute": 34.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+      "wall_seconds": 90.5,
+      "queue_seconds": 4.7,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 85.777,
+      "memory_peak_bytes": 1042055168,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs15-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs13-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cs15-l1, cs15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs15/matrix-l2-1957/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs15/starter-l2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f056180b01d6d5b1f705df429fd0dd583389c32107d3273b5dd7453a49fee7b0"
+  ],
+  "tokens_total": {
+    "input": 653559,
+    "output": 4061,
+    "reasoning": 20707
+  },
+  "wall_seconds": 547.9,
+  "queue_seconds_total": 14.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 54,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 2,
+      "report_usefulness": 2,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "record-repair-store host test expected generation 3 but my static generation reset to 0 after both copies were corrupt",
+        "minutes": 6,
+        "resolved_by": "first red check in the report"
+      },
+      {
+        "what": "R14 failed with no judged 4.5 W or 4.0 W transient because my 66% planner threshold switched the payload on at too low a charge",
+        "minutes": 15,
+        "resolved_by": "reading the R14 failure text and raising the threshold to 71%"
+      }
+    ],
+    "confusing_terms": [
+      "predictive planner reserve plus one eclipse",
+      "where a transient can be judged",
+      "generation on record repair after both copies corrupt"
+    ],
+    "best_moment": "Seeing all 16 checks go green on the third run and hitting 34/34.",
+    "worst_moment": "Getting 15/16 checks with R14 red because the judge ignored all my payload transients as too low charge.",
+    "suggestions": [
+      "Show the actual charge threshold where R14 judges a transient",
+      "Let me rerun just the host tests from the IDE terminal without a full twin run",
+      "Keep the run result summary shorter so the first failing check is obvious right away"
+    ],
+    "quote": "Fast green loop once you know the exact thresholds, but the report makes you guess until R14 finally tells you your planner is too cautious."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
