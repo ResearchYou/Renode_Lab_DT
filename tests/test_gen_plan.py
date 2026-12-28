@@ -3,7 +3,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "trusted/tools"))
-from hub import motor  # noqa: E402
+sys.path.insert(0, str(ROOT / "trusted/model"))
+import motor  # noqa: E402
 import gen_plan  # noqa: E402
 
 

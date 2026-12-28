@@ -1,0 +1,11 @@
+--- a/steadycut.c	2026-12-28 12:28:05.871713968 +0200
++++ b/steadycut.c	2026-12-28 12:28:05.871875671 +0200
+@@ -29,7 +29,7 @@
+ 		sc_bridge_off();
+ 		return;
+ 	}
+-	if (!sc_commutate(code, direction, &hi, &lo)) {
++	if (!sc_commutate(code, 1, &hi, &lo)) {
+ 		sc_bridge_off();
+ 		return;
+ 	}

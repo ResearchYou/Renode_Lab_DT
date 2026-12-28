@@ -1,0 +1,28 @@
+--- a/steadycut.c	2026-12-28 12:28:05.853872626 +0200
++++ b/steadycut.c	2026-12-28 12:28:05.853998615 +0200
+@@ -20,6 +20,7 @@
+ static int target;
+ static int want;
+ static uint32_t seq;
++static uint32_t ticks;
+ 
+ static void drive(uint8_t code)
+ {
+@@ -68,6 +69,9 @@
+ 	if (c->number == seq) {
+ 		return;
+ 	}
++	if (ticks % 100 != 0) {
++		return;
++	}
+ 	seq = c->number;
+ 	if (c->rpm == 0) {
+ 		target = 0;
+@@ -95,6 +99,7 @@
+ {
+ 	struct sc_cmd c;
+ 
++	ticks++;
+ 	sc_command(&c);
+ 	command(&c, now);
+ 	if (running) {

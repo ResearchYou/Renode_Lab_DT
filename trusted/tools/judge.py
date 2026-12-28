@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Judge a flown motor.log with the host model's `evaluate`, and compare it with the model's
-own flight of the same variant on the same plan.
+"""Judge a flown motor.log with the tree model's `evaluate` and `idle`, and compare it with the
+model's own flight of the same variant on the same plan.
 
     judge.py motor.log --plan plan.txt [--variant NAME] [--show] [--parting]
 
-NAME is a wrong row of motor.py (or "plain"). Prints the failed checks of both sides and where
+NAME is a wrong row or alternative of trusted/model/motor.py, "reference", "level1" (the level 1
+reference on a level 2 plan) or "never_sleeps". Prints the failed checks of both sides and where
 the H/B/C event sequences part. Exit 0 pass, 1 fail, 3 void.
 """
 import argparse
-import math
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from hub import motor  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+import motor  # noqa: E402
 
-LOAD_LIMIT = 0.50
+LOAD_LIMIT = motor.LOAD_LIMIT
 LOAD_SPAN_US = 500_000
 ORDER = ("no-start", "commutation", "speed-band", "stop", "stall-trip", "hall-trip", "restart",
-         "peak-current", "over-current-time", "overshoot", "run-completes")
+         "peak-current", "over-current-time", "overshoot", "run-completes", "idle")
 
 
 def read_log(path):
@@ -78,11 +78,20 @@ def failed(result):
 
 
 def judge(lines, plan_lines, level=None):
+    """motor.evaluate plus idle from judge.load; void where a trusted line is missing (D3: a
+    complete run without LOAD lines is void). Returns (result, missing, verdict)."""
     if level is None:
         level, _ = plan_info(plan_lines)
     res = motor.evaluate(lines, plan_lines, level)
-    verdict = "pass" if not failed(res) else "fail"
+    ld = load(lines)
+    if ld is not None:
+        instr, cap, _ = ld
+        share = instr / cap
+        res["idle"] = (share <= LOAD_LIMIT, round(share, 4), LOAD_LIMIT, 1)
     miss = missing_trusted(lines, plan_lines)
+    if not miss and ld is None:
+        miss = ["LOAD"]
+    verdict = "pass" if not failed(res) else "fail"
     if miss:
         verdict = "void"
     return res, miss, verdict
@@ -91,12 +100,39 @@ def judge(lines, plan_lines, level=None):
 def variant_options(name):
     if name in ("plain", "reference", ""):
         return {}
-    return motor.WRONG[name][1]
+    if name == "level1":
+        return {"fw_level": 1}
+    if name in motor.NOTHING:
+        return dict(motor.NOTHING[name])
+    if name in motor.WRONG:
+        return dict(motor.WRONG[name][1])
+    if name in motor.ALTERNATIVES:
+        return dict(motor.ALTERNATIVES[name][1])
+    raise KeyError(name)
 
 
 def model_log(plan_lines, variant):
     level, seed = plan_info(plan_lines)
     return motor.simulate(level, seed, variant_options(variant))
+
+
+def model_row(plan_lines, variant):
+    level, _ = plan_info(plan_lines)
+    log = model_log(plan_lines, variant)
+    res = motor.evaluate(log, plan_lines, level)
+    return log, res
+
+
+def judge_dir(directory):
+    """One flown row directory: (plan, result, verdict), void without END or the model's marker."""
+    d = Path(directory)
+    plan = (d / "plan.txt").read_text(encoding="ascii").splitlines()
+    lines = read_log(d / "motor.log") if (d / "motor.log").exists() else []
+    res, miss, verdict = judge(lines, plan)
+    renode = d / "renode.log"
+    if not renode.exists() or "MOTOR_PLANT_FINISHED" not in renode.read_text(errors="replace"):
+        verdict = "void"
+    return plan, res, verdict
 
 
 def hbc(records):
@@ -111,46 +147,43 @@ def hbc(records):
     return out
 
 
-def parting(lines, model_records):
-    twin = motor.parse_log(lines)
-    # parse_log drops C; parse C directly too
-    def allrec(lines_):
-        out = []
-        for line in lines_:
-            p = line.split()
-            if len(p) < 2:
-                continue
-            t, k = int(p[0]), p[1]
-            if k == "H":
-                out.append((t, "H", int(p[2])))
-            elif k == "B":
-                out.append((t, "B", int(p[2]), int(p[3]), int(p[4]), int(p[5])))
-            elif k == "C":
-                out.append((t, "C", p[2], int(p[3]), int(p[4])))
-            elif k == "S":
-                out.append((t, "S", float(p[3]), float(p[9]), int(p[10])))
-        return out
+def allrec(lines_):
+    out = []
+    for line in lines_:
+        p = line.split()
+        if len(p) < 2:
+            continue
+        t, k = int(p[0]), p[1]
+        if k == "H":
+            out.append((t, "H", int(p[2])))
+        elif k == "B":
+            out.append((t, "B", int(p[2]), int(p[3]), int(p[4]), int(p[5])))
+        elif k == "C":
+            out.append((t, "C", p[2], int(p[3]), int(p[4])))
+    return out
 
-    a = allrec(lines)
-    b = [r for r in model_records if r[1] in ("H", "B", "C", "S")]
-    # normalize model S/text records to same tuple shape
-    bn = []
-    for r in b:
-        if r[1] == "S":
-            bn.append((r[0], "S", r[2], r[3], r[4]))
-        elif r[1] == "H":
-            bn.append((r[0], "H", r[2]))
+
+def model_hbc(records):
+    out = []
+    for r in records:
+        t = int(round(r[0]))
+        if r[1] == "H":
+            out.append((t, "H", r[2]))
         elif r[1] == "B":
-            bn.append((r[0], "B", r[2], r[3], r[4], r[5]))
+            out.append((t, "B", r[2], r[3], r[4], r[5]))
         elif r[1] == "C":
-            bn.append((r[0], "C", r[2], r[3], r[4]))
-    ah = [x for x in a if x[1] != "S"]
-    bh = [x for x in bn if x[1] != "S"]
-    for i in range(max(len(ah), len(bh))):
-        x = ah[i] if i < len(ah) else None
-        y = bh[i] if i < len(bh) else None
+            out.append((t, "C", r[2], r[3], r[4]))
+    return out
+
+
+def parting(lines, model_records):
+    a = allrec(lines)
+    b = model_hbc(model_records)
+    for i in range(max(len(a), len(b))):
+        x = a[i] if i < len(a) else None
+        y = b[i] if i < len(b) else None
         if x is None or y is None or x[1:] != y[1:]:
-            return i, x, y, len(ah), len(bh)
+            return i, x, y, len(a), len(b)
     return None
 
 
@@ -185,7 +218,7 @@ def main(argv=None):
                 i, x, y, na, nb = p
                 print(f"HBC parts at event {i} (twin {na}, model {nb}): twin {x} | model {y}")
             else:
-                print(f"same H/B/C sequence ({len([x for x in motor.parse_log(lines)])} records)")
+                print("same H/B/C sequence")
     return {"pass": 0, "fail": 1, "void": 3}[verdict]
 
 

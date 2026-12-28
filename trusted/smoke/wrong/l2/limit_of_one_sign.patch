@@ -1,0 +1,14 @@
+--- a/sc_pure.c	2026-12-28 12:28:05.879457635 +0200
++++ b/sc_pure.c	2026-12-28 12:28:05.879555486 +0200
+@@ -65,7 +65,10 @@
+ 
+ int sc_limit_step(int bound, int32_t ma, int32_t limit_ma)
+ {
+-	/* one millisecond of the limiter: a twentieth of the error in mA, in permille */
++	/* only a ceiling: a floor (a negative limit) is not stepped */
++	if (limit_ma < 0) {
++		return bound;
++	}
+ 	int next = bound + (int)((limit_ma - ma) / 20);
+ 
+ 	if (next < 0) {

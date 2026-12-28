@@ -1,0 +1,19 @@
+--- a/steadycut.c	2026-12-28 12:28:05.876577714 +0200
++++ b/steadycut.c	2026-12-28 12:28:05.876675192 +0200
+@@ -110,12 +110,11 @@
+ 
+ int sc_app(void)
+ {
+-	hall_code = sc_hall();
+-	sc_on_hall(on_hall);
+-	k_timer_start(&tick_timer, K_USEC(PERIOD_US), K_USEC(PERIOD_US));
++	struct sc_cmd c;
++
+ 	for (;;) {
+-		k_timer_status_sync(&tick_timer);
+-		tick(sc_time_us());
++		sc_command(&c);
++		(void)c;
+ 	}
+ 	return 0;
+ }

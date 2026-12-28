@@ -1,0 +1,15 @@
+--- a/steadycut.c	2026-12-28 12:28:05.873530425 +0200
++++ b/steadycut.c	2026-12-28 12:28:05.873628297 +0200
+@@ -111,6 +111,12 @@
+ int sc_app(void)
+ {
+ 	hall_code = sc_hall();
++	running = true;
++	target = 1500;
++	duty = 250;
++	direction = 1;
++	pi.integ = 0;
++	drive(hall_code);
+ 	sc_on_hall(on_hall);
+ 	k_timer_start(&tick_timer, K_USEC(PERIOD_US), K_USEC(PERIOD_US));
+ 	for (;;) {

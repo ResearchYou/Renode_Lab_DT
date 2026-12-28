@@ -1,0 +1,12 @@
+--- a/steadycut.c	2026-12-28 12:28:05.882545081 +0200
++++ b/steadycut.c	2026-12-28 12:28:05.882642160 +0200
+@@ -123,6 +123,9 @@
+ 	int d = c->rpm > 0 ? 1 : -1;
+ 
+ 	target = c->rpm * d;
++	if (tripped) {
++		return;
++	}
+ 	if (!running || d != direction) {
+ 		direction = d;
+ 		tripped = false;

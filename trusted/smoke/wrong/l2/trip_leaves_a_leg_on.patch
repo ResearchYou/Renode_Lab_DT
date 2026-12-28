@@ -1,0 +1,21 @@
+--- a/steadycut.c	2026-12-28 12:28:05.880986012 +0200
++++ b/steadycut.c	2026-12-28 12:28:05.881095579 +0200
+@@ -47,11 +47,17 @@
+ 
+ static void trip(void)
+ {
++	int hi, lo;
++
+ 	tripped = true;
+ 	running = false;
+ 	duty = 0;
+ 	want = 0;
+-	sc_bridge_off();
++	if (sc_commutate(hall_code, direction, &hi, &lo)) {
++		sc_bridge(hi, 3 - hi - lo, 0);
++	} else {
++		sc_bridge_off();
++	}
+ }
+ 
+ static void on_hall(uint8_t code, uint32_t t_us)

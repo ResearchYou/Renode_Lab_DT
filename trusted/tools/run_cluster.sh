@@ -20,7 +20,9 @@ for spec in "$@"; do
     tree="$BUILD/tree_$key"
     rm -rf "$tree"
     cp -r "$WORK/firmware" "$tree"
-    if [ "$src" = smoke ]; then
+    if [ -d "$WORK/src/$src" ]; then
+      cp "$WORK/src/$src"/*.c "$tree/src/"
+    elif [ "$src" = smoke ]; then
       cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/"
     elif [ "$src" != stub ] && [ -d "$WORK/trusted/smoke/$src" ]; then
       cp "$WORK/trusted/smoke/$src"/*.c "$tree/src/"

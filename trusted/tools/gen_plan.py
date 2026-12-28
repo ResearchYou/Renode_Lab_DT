@@ -6,7 +6,9 @@
 import argparse
 from pathlib import Path
 
-from hub import motor
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+import motor
 
 
 def write(level, seed, stem):
