@@ -31,6 +31,12 @@ The design is fixed by the task brief D1 to D10. What was bent is listed at the 
 > (6) The tree's model (`trusted/model/watch.py`, from sw03 on) is the model; `watch.py` here is history.
 > Not explained: why the guard trapped in sw01's probe and not in the harness's job.
 
+> **28 Dec 05:12, after sw05 (reviewer).** Step 4 is built (`18dcfbc1`, images `sw05d-l1/-l2`). Decisions:
+> (13) the store's wait reads the busy register every 32 us; a word's write is 523 us; a level 2 run takes 5 s of
+> wall time; (14) the processor budget is 20 s at both levels; (15) level 1's baseline is `build`,
+> `trusted-inputs`; (16) the level 2 starter is level 1's reference and its run flies: its row must be the same on
+> every seed, by a guarantee of the draw (step sw06). `docs/SPEC-DELTA-sw05.md` in the tree holds the rows.
+>
 > **28 Dec 03:23, after sw04 (reviewer).** R13 is built and proven (`stackwatch/scenario` `79ffd699`; 40 of 40
 > seeds at each level, tests 74 pass). `docs/SPEC-DELTA-sw04.md` in the tree holds the statement's six sentences, R12
 > restated, the check `silent-death`, the draw (9..11 lives, no job in the last 60 ms of any life), ten mutants and

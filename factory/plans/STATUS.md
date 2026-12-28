@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 04:16
+Last update: 2026-12-28 05:12
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,26 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 05:12: sw05 accepted, sw06 out; engine still down.** sw05 (StackWatch step 4, `stackwatch/scenario`
+  `18dcfbc1`, 23 pods): part A, the store's wait reads the busy register once every 32 us instead of in a tight loop:
+  the polling had been 89 % of a level 2 run; wall 39.4 -> 5.0 s, processor 75.0 -> 8.1 s (median); a word's write is
+  523 us in the model now; no limit's number changed. Part B: grader, starters, statements, hints, images
+  `renode-lab/stackwatch:sw05d-l1/-l2` (from `917ac3bb`), budget 20 processor seconds at both levels (most 6.49,
+  ratio 3.08), an evaluation 23 to 25 s of wall time, the rows flown as predicted but one. Rerun by me: tests `100
+  passed` (74 before); `proof.py` on `sw05-proof-l1/-l2`: 40 of 40 at each level, smallest margin 40.0 %, pairs
+  identical; surfaces of both images extracted and the level 2 statement read (no layout of a mark, no kernel
+  primitive named). Not rerun: any pod, the study, the image listings. Preflight refuses the images until the
+  registry knows the scenario (step 5). Found: the level 2 starter (level 1's reference) flies, and three of its
+  checks depend on the seed (`restart-hold` passes on 63 of 200, `quiet-life` 189, `cut` 195), so its score changes
+  from one evaluation to the next. Decided: level 1's baseline `build`, `trusted-inputs` is accepted (as QuietTick's
+  and TimeCage's); the level 2 starter's row must be one row on every seed, by a guarantee of the draw and not by
+  the validator, with a stop if a check cannot be made so. Worker slips: 27 removals of blueprint files rode in a
+  docs commit (`c11e57b3`); tags `sw05`, `sw05b`, `sw05c` are superseded. Out: **w154 sw06** (Sonnet, limit 08:00,
+  brief `w154-sw06.txt`): that repair, every wrong row and alternative of the model as C at two seeds on images
+  `sw06-l1/-l2`, EXPECTED, on-target mutants, `margins.json`, the never-sleeping row's share of the plan at 10 seeds
+  (it was stopped at 0.24 to 0.37; half is where FAIL turns void), the gate. Running beside it: w153 bn04 (limit
+  07:00). Engine at 05:12: health 503, probe 502 (27 hours; the 04:00 restart did not bring it back); token good
+  until 19:37 today; four chains alive and waiting; relay 4 GB of memory available, 166 GB free on /home.
 - **28 Dec 04:16: bn03 accepted, bn04 out.** bn03 (TurnKeeper build step 1, `turnkeeper/scenario` `7ff82793`):
   `BusPeer.cs` (665 lines), the harness, stubs, a smoke firmware with switches, the tools, 8 pods. The spec's first
   risk is settled: on 5 seeds each the twin and the model fail the same checks for the plain firmware (none) and for
