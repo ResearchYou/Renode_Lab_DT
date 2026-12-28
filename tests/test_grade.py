@@ -15,7 +15,7 @@ from labkit import Results
 
 def done(**over):
     run = {"exit_code": 0, "timed_out": False, "cpu_exceeded": False, "output_exceeded": "", "end_reached": True,
-           "wall_seconds": 10.0, "cpu_seconds": 9.0, "cpu_budget_seconds": 50.0, "output_limit_mib": 64.0}
+           "wall_seconds": 10.0, "cpu_seconds": 9.0, "cpu_budget_seconds": 40.0, "output_limit_mib": 64.0}
     run.update(over)
     return run
 
@@ -70,7 +70,7 @@ def stopped(us, level=1):
 def test_stopped_by_the_budget_before_half_of_the_plan_fails(fly):
     code, checks, doc, _ = fly(1, **stopped(3_800_000))
     assert code == 1 and not doc["void"] and checks["run-completes"]["passed"] is False
-    assert "limit is 50 s" in checks["run-completes"]["detail"]
+    assert "limit is 40 s" in checks["run-completes"]["detail"]
     assert "bus.log ends at the line '3800000 STAMP'" in checks["run-completes"]["detail"]
     assert all(checks[c]["passed"] is None for c in table.run_checks(1) if c != "run-completes")
 

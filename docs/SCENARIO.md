@@ -40,7 +40,7 @@ firmware never sees the seed. Frame format, application and requirements R1..R16
 | `build` | 1,2 | 1 | the two files build | `build.log` | |
 | `host-tests` | 1,2 | 1 | 18 / 24 drawn cases | `host_tests.log` | the codec alone |
 | `trusted-inputs` | 1,2 | 1 | no grader file changed | manifest | SANDBOX.md |
-| `run-completes` | 1,2 | 1 | budget 50 / 110 processor s; fails only below half of the plan | `bus.log` `STAMP` | a node that never sleeps |
+| `run-completes` | 1,2 | 1 | budget 40 / 60 processor s; fails only below half of the plan | `bus.log` `STAMP` | a node that never sleeps |
 | `frame-check` | 1,2 | 3 | exact | `RX` | R1 |
 | `retry` | 2 | 3 | one second token, 18..42 ms | `RX`, `TX` | R11 |
 | `search` | 2 | 3 | exact order, 18..42 ms | `RX`, `TX` | R12 |
