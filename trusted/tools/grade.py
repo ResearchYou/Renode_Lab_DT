@@ -61,7 +61,7 @@ STUDENT_FILES = ("src/watch_pure.c", "src/watch.c")
 MAX_FILE_BYTES = 1 << 20
 # Processor seconds of the run: at least 3 times the reference's most on the image, rounded up to
 # 10 s (docs/MEASUREMENTS.md). Never cut by what the evaluation has already used.
-CPU_BUDGET_S = {1: 40.0, 2: 40.0}
+CPU_BUDGET_S = {1: 20.0, 2: 20.0}
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 BUILD_LIMIT_S = 150.0
 STAMP = r"(\d+) STAMP"
