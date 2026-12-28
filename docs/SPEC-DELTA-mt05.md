@@ -24,9 +24,16 @@ level 1 `{stops 2, raised 3, speeds 3, loads 3}`, level 2 `{stops 2, raised 3, s
 jam 1, hall 1, restart_cmds 3, fixed_raise 1}`. All mt04 logs are superseded for plan-dependent
 claims; the proof was flown again (Q1 below).
 
-**D2. The level 2 fixed raise.** Four shapes S1..S4 (load 32; speeds 1700->4400, 1700->4600,
-1400->4200, 1400->4600) were tried in the model over seeds 1..300 with the five tick phases
-0, 200, 400, 600, 800 us (results in `docs/MEASUREMENTS.md`, pod `mt05-d2`). (Filled in below.)
+**D2. The level 2 fixed raise (`mt05-d2`, `mt05-aw`, wall 7141.03 s and 1110.39 s).** Four
+shapes S1..S4 (load 32; speeds 1700->4400, 1700->4600, 1400->4200, 1400->4600) were tried in the
+model over seeds 1..300 with the five tick phases 0, 200, 400, 600, 800 us: `antiwindup_duty_only`'s
+least overshoot was **4.17 % (S1, seed 174 phase 800), 3.81 % (S2, seed 174 phase 400), 5.18 %
+(S3, seed 174 phase 400), 3.21 % (S4, seed 174 phase 600)** — all below the 10.0 % line, so
+**no shape is taken**. (The other two conditions held for all four: reference fails 0/1500 with
+smallest margins 29.2 % peak-current 6.376 A (S1), 26.8 % 6.585 A (S2), 30.9 % 6.217 A (S3),
+27.3 % 6.54 A (S4); each of the six accepted alternatives fails 0/1500.) The raise stays at
+load 32, 1700 -> 4200 and `antiwindup_duty_only`'s row in mt06 is `sometimes=overshoot`. No
+limit and no weight moved.
 
 **D3. `limit_on_the_line` on a limit (`c43a782b`).** Moved from `reference/alternatives-l2/` to
 `trusted/smoke/on-a-limit/l2/limit_on_the_line/`; `motor.ON_A_LIMIT` now holds it beside
@@ -101,7 +108,8 @@ launched with `--plain` and stdin held open, about one CPU, hence the lower budg
 - Section 5 total points: 16 at level 1 and 30 at level 2 with `idle` and `trusted-inputs`
   weight 1; list `trusted-inputs` in the check table.
 - Section 6 level 2 alternatives: `limit_on_the_line` is on a limit (not accepted); six accepted
-  at level 2. `antiwindup_duty_only`'s row is `sometimes=overshoot` (D2 below).
+  at level 2. `antiwindup_duty_only`'s row is `sometimes=overshoot` (none of D2's four shapes
+  reached the 10 % least overshoot).
 - Section 8 build step 4: trial image tags `mt05-l1`/`mt05-l2` and budget image tags
   `mt05b-l1`/`mt05b-l2`; budgets **95** and **70** processor s (decision 19's "near 113 and
   136" came from mt04's console-spinning `time` measurement; on the image the emulator uses

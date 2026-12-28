@@ -14,6 +14,7 @@
 | `trusted/tools/gen_plan.py`, `gen_measure_plans.py`, `gen_resc.py` | plans and the Renode script (import the tree's model) |
 | `trusted/tools/run_cluster.sh`, `stage.sh` | pod build/fly; stages references, alternatives, wrong patches, on-a-limit trees and plans |
 | `trusted/tools/mt05_study.py` | D2's four shapes and Q3's model part |
+| `trusted/tools/q3_twin.py` | Q3 per-seed stop latencies on the twin |
 | `trusted/tools/grade.py`, `table.py` | the grader (sandbox, host suite, trusted inputs, budget, judge, graded result) and its check/weight table |
 | `trusted/native/suite.py`, `driver.c` | the grader's host suite through `labkit.hostjudge`: 16 cases at level 1, 23 at level 2 |
 | `trusted/labkit/labkit/` | labkit 1.6.1, vendored from the hub at 6d1dacd9 (TurnKeeper's source line); replaced into `/opt/labkit` in the image |

@@ -382,3 +382,17 @@ motor.log ends at the line '2869000 S 0.5236 0.000 0.000 0.000 0.000 0.0260 0 0.
 `idle: seed 1: your firmware executed 270000000 of the 270000000 instructions a never-idle processor executes in the 2.7 s simulated, the limit is half: wait in a blocking call or a sleep, not in a loop`.
 Summary: `3 of 16 points; 2 required checks failed; 5 checks not run because the emulated run
 failed; task progress 1 of 8 checks beyond the starter`.
+
+## D2: the four shapes of the level 2 fixed raise (mt05-d2, seeds 1..300 x five phases = 1500 runs each; mt05-aw for the overshoot row)
+
+| Shape | load mN m | from rpm | to rpm | antiwindup_duty_only least overshoot | caught | reference fails | smallest margin | alternatives failing |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| S1 | 32 | 1700 | 4400 | 4.17 % (seed 174 phase 800) | 1462/1500 | 0/1500 | 29.2 % peak-current 6.376 A (seed 117 phase 800) | 0/1500 each (6) |
+| S2 | 32 | 1700 | 4600 | 3.81 % (seed 174 phase 400) | 1462/1500 | 0/1500 | 26.8 % peak-current 6.585 A (seed 74 phase 0) | 0/1500 each (6) |
+| S3 | 32 | 1400 | 4200 | 5.18 % (seed 174 phase 400) | 1462/1500 | 0/1500 | 30.9 % peak-current 6.217 A (seed 260 phase 800) | 0/1500 each (6) |
+| S4 | 32 | 1400 | 4600 | 3.21 % (seed 174 phase 600) | 1464/1500 | 0/1500 | 27.3 % peak-current 6.54 A (seed 74 phase 0) | 0/1500 each (6) |
+
+None reaches the 10.0 % least-overshoot condition, so none is taken; the raise stays load 32,
+1700 -> 4200 and `antiwindup_duty_only` gets `sometimes=overshoot` in mt06. `mt05-d2` pod wall
+7141.03 s (cmd 7137.1 s, includes its own q3 run which matches `mt05-q3` line for line);
+`mt05-aw` wall 1110.39 s measured the same row least overshoots in 6000 runs.
