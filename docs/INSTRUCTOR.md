@@ -4,23 +4,29 @@
 
 **Level 1** is framing and turn taking. The usual failures: the length or header check wrong
 (everything fails: the host suite says which), no drop time for a cut frame, answering frames that are
-not addressed to the node, sleeping before a frame. **Level 2** is liveness by silence alone. The
-usual failures: a search that stops at the first silent address, forgetting to poll for masters, a
-slow read in the thread that serves the bus.
+not addressed to the node, sleeping before a frame, a slow read in the thread that serves the bus
+(since bn08 three of level 1's six requests are for slow points). **Level 2** is liveness by silence
+alone. The usual failures: a search that stops at the first silent address, forgetting to poll for
+masters.
 
 Read the failing checks in the order of the statement: one missing piece often fails seven checks at
 once (a successor that is not searched stops the ring).
 
-## A student asks: why does my level 1 solution fail `turn` at level 2?
+## A student asks: why does my data for a slow point fail `turn`?
 
-Because level 2 asks for slow points (about 300 ms). A level 1 node reads the point where it serves
-the bus, then sends the data: by then the requester has moved on and the token is elsewhere (or the
-node has been passed over and the next frames are queued). The data goes out without the token
-(`turn`), and when the frame before it asked nothing of the node, `ignores` fails too (10 of seeds
-1..20). When the token came while the node was reading, the late data is taken as that token's frame
-and the report sent with it is a second one (`one-frame`, 4 of 20). Level 1 never asks for a slow
-point, so the solution was right there. The cure is level 2's work: Reply Postponed
-at once, the read elsewhere, the data with a later token.
+A slow point takes about 300 ms to read. A node that reads it where it serves the bus sends the
+data when the requester has moved on and the token is elsewhere (or the node has been passed over
+and the next frames are queued): the data goes out without the token (`turn`), the polls and tokens
+of those 300 ms go unanswered (`poll-answer`), and no Reply Postponed was sent (`postponed`,
+`deferred`). That is the row `slow_in_bus_thread`. The cure is level 1's own work since bn08: Reply
+Postponed at once, the read in another thread, the data with a later token. Until bn06 this was
+level 2's work, and all six personas passed the old level 1 at their first run.
+
+## A student asks: what is left for level 2?
+
+Level 1's solution with level 2's two functions written fails exactly the six checks that are new
+at level 2 (`retry`, `search`, `new-master`, `lost-token`, `sole`, `poll-rate`) and passes the rest,
+slow points included (flown at seeds 1 and 2 on `bn08-l2`).
 
 ## Real MS/TP
 
@@ -49,6 +55,8 @@ Flown through the image (docs/MEASUREMENTS.md) and passing every check at seeds 
 | 2 | `regen_by_token` | a lost token remade by a token to the known successor |
 | 2 | `single_reader` | one reader thread and a queue of two requests |
 | 1 | `drop_25ms`, `drop_90ms` | a cut frame dropped after 25 or 90 ms |
+| 1 | `single_reader`, `postpones_all` | as at level 2 (bn08) |
+| 1, 2 | `report_first` | with a report queued and a slow answer ready, the report goes first (bn08) |
 | 2 | `poller_1ms`, `waits_10ms` | as at level 1: every reaction up to 1 ms or 10 ms later |
 | 2 | `cycle_compare` | the deadlines finished on the cycle counter, the last 1.5 ms busy |
 | 2 | `polls_every_25`, `gap_descending` | the gap polled twice as often, or downwards |
@@ -68,7 +76,7 @@ Measured on the twin (bn04), where the reference's second token comes 25.5 to 26
 | `wait_38ms` (over the 30 ms asked) | 37990..38009 | 37997..37998 |
 
 A settle sleep before each frame is not harmless: the sleeps add up over a turn (`sleeps_20ms`
-fails `token`, `turn`, `poll-answer` and more).
+fails `token`, `turn`, `poll-answer`, `deferred` and more).
 
 The lab catches every wrong firmware of the matrix by a run check at both seeds. One host case is
 drawn: a length read from one byte passes the host suite in about one evaluation of nine and then

@@ -231,3 +231,48 @@ Typed lines from the starter: level 1 `drop_25ms` 156, `drop_90ms` 156, `poller_
 161; level 2 `cycle_compare` 194, `gap_descending` 186, `poller_1ms` 191, `polls_every_25` 186,
 `postpones_all` 185, `regen_by_token` 191, `relative_waits` 186, `single_reader` 185,
 `sole_polls_300ms` 186, `sole_polls_40ms` 186, `waits_10ms` 191 (limit 250).
+
+## Step 6 (bn08): the slow point at level 1, on `bn08-l1` / `bn08-l2`
+
+Images from commit c066d3e2: `bn08-l1` sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a,
+`bn08-l2` sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a. Level 1's plan
+asks three slow points among its six requests; `postponed` and `deferred` are level 1 checks; the
+limit of `deferred` is 6 tokens at both levels; level 2's processor budget is 100 s
+([SPEC-DELTA-bn08.md](SPEC-DELTA-bn08.md)). All rows are under `~/lab-runs/bn08/`.
+
+**Matrix** (`matrix-l1` 73 rows: 36 firmwares at seeds 1 and 2 and seed 1 again; `matrix-l2` 65 rows;
+`graded-l1`, `-l2` 13 rows each, drawn seeds): `labkit.matrix compare` mismatch 0 at both levels,
+28 wrong rows of level 1 and 17 of level 2 caught by a run check at both seeds, 2 rows of level 2
+not required, every accepted row passes. One expected row was corrected after the flight, no limit,
+patch or model line: `sleeps_20ms` at level 1 now also fails `deferred` at both seeds, and `reply`
+(seed 2) or `postponed` (seed 1) by turns, because the sleeps add up and the backlog decides which
+request falls outside its 250 ms.
+
+**Single rows** (`single-l1`, `single-l2`):
+
+| Row | Image | Verdict |
+|---|---|---|
+| level 1's solution with level 2's two functions, seeds 1 and 2 | `bn08-l2` | fails `retry`, `search`, `new-master`, `lost-token`, `sole`, `poll-rate`; passes the other sixteen |
+| `single_reader`, seed 8 (two slow requests for one point: the judge defect D10) | `bn08-l2` | pass |
+| `postpones_all`, seed 37 | `bn08-l1` | pass |
+
+**Margins**: [margins.json](margins.json) (`margins-l1`, `-l2`, seeds 1..10 and 50001..50010;
+`tests/margins.py`). All 42 runs pass every check; the pair at seed 1 has equal `bus.log` (11485 and
+42129 lines). Smallest margin: level 1 33.3 % (tokens a report waited: 4 of 6; it was 2 of 6 on
+`bn06-l1`, a ready slow answer goes before a report), level 2 28.6 % (tokens between polls, most:
+50 of 70). `deferred`: 2 of 6 tokens at both levels. Processor seconds (least, median, most): level 1
+8.4, 8.7, 9.2 of 40; level 2 15.9, 17.4, 19.1 of 100. Load: 0.0144 to 0.0184.
+
+**Graded rows**: the starters fail `host-tests` alone (no run flown); the three never-sleeping
+loops fail `idle` (with `k_yield` also `run-completes`); the row that writes the grader's files
+fails `host-tests`; the reference passes.
+
+Typed lines from the starter (same count as above, whole firmware directory): level 1 reference 180
+(`tk_frame.c` 87, `turnkeeper.c` 93), `drop_25ms` 180, `drop_90ms` 180, `poller_1ms` 182,
+`postpones_all` 177, `report_first` 182, `single_reader` 179, `waits_10ms` 185; level 2 reference
+161 (5 and 156), `cycle_compare` 169, `gap_descending` 161, `poller_1ms` 166, `polls_every_25` 161,
+`postpones_all` 162, `regen_by_token` 166, `relative_waits` 161, `report_first` 164,
+`single_reader` 163, `sole_polls_300ms` 161, `sole_polls_40ms` 161, `waits_10ms` 166 (limit 250).
+The gate and `tests/test_statements.py` count 174 for level 1's reference: they compare with the
+reference directory, which holds no test files, so six lines that also stand in the starter's tests
+count as moved there.
