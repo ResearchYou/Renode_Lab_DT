@@ -126,8 +126,7 @@ The host case `sc_stalled(100000, 100005, 60000)` catches the patch, but the run
 ## Q4 (F4, `commutation_polled_1ms`)
 
 - **hall-trip passes on the twin:** twin value **2 us** at both seeds (limit 5000 us) — seed 1
-  `9024740 H 7` then `9024742 B 0 0 7660 0`, seed 2 `9180600 H 7` then bridge off 2 us later at
-  9180602 — because the patch only removes `drive(code)` from `on_hall()`, while the reference
+  `9024740 H 7` then `9024742 B 0 0 7660 0`, seed 2 `9180600 H 7` then `9180602 B 0 89 0 0` — because the patch only removes `drive(code)` from `on_hall()`, while the reference
   invalid-code branch (`if (code == 0 || code == 7) trip()`) is still there and runs in interrupt
   context. Model value is **867000 us** (seed 1) / **805000 us** (seed 2), failing: in
   `motor.simulate` the `poll_comm` path skips `fw.on_hall()` altogether (motor.py:742 `if not
