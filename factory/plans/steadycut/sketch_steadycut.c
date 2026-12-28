@@ -57,7 +57,7 @@ int sc_pi_step(struct sc_pi *s, int32_t target, int32_t rpm, bool hold)
 
 int sc_limit_step(int bound, int32_t ma, int32_t limit_ma)			/* L2 */
 {										/* L2 */
-	int next = bound + (limit_ma - ma) / 40;				/* L2 */
+	int next = bound + (limit_ma - ma) / 20;				/* L2 */
 										/* L2 */
 	if (next < 0) {								/* L2 */
 		return 0;							/* L2 */
@@ -81,7 +81,7 @@ bool sc_stalled(uint32_t now_us, uint32_t last_edge_us, uint32_t limit_us)	/* L2
 #include "sc_pure.h"
 
 #define TICK_US 1000
-#define LIMIT_MA 3000								/* L2 */
+#define LIMIT_MA 2800								/* L2 */
 #define STALL_US 60000								/* L2 */
 #define START_DUTY 80								/* L2 */
 

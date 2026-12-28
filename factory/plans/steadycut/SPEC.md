@@ -103,6 +103,15 @@ firmware reads are those of the model's last step: exact, no noise, no converter
 
 The firmware's console is not graded.
 
+**The current reading (D5).** Three signed values in mA as of the model's last step: exact, no noise,
+no converter's resolution or sampling instant; beside them the over-current line. Three limiters pass
+(duty bound, switch-off, the line) and no limiter fails.
+
+**What the validator says of the spike's flown logs** (`motor.evaluate` reads them; rated 5 A there):
+`mt01-q5` `w1a`, `w2a` pass every check but `stop`, which fails for want of a stop command in the
+spike's plan (its positive condition); `mt01-q6` `x1s1` fails `commutation`, `speed-band`,
+`peak-current`, `over-current-time`; `x6s1` `stall-trip`, `restart`; `x8s1` `speed-band`.
+
 ## 3. Interface and requirements
 
 `prj.conf` (harness): `CONFIG_SYS_CLOCK_TICKS_PER_SEC=10000`, tickless (one machine).
@@ -265,7 +274,7 @@ Worked examples (printed by `motor.py`; A, B, C = 0, 1, 2):
 | `sc_commutate` | `(5, +1)` -> A high, B low; `(3, -1)` -> C high, B low; `(7, +1)` -> false |
 | `sc_rpm` | `(1000, 200)` -> 5000; `(2500, 2500)` -> 2000; `(1000, 20000)` -> 250 |
 | `sc_pi_step` (reference's gains, not checked) | from 0, error 3000 -> integ 3000, duty 727; from 210000, error 0 -> 500; from 420000, error 500, held -> 420000, 1000 |
-| `sc_limit_step` (reference's gain, not checked) | `(500, 1000, 3800)` -> 570; `(500, 5800, 3800)` -> 450; `(0, -5000, -3800)` -> 30 |
+| `sc_limit_step` (reference's gain, not checked) | `(500, 1000, 3800)` -> 640; `(500, 5800, 3800)` -> 400; `(0, -5000, -3800)` -> 60 |
 | `sc_stalled` | `(100000, 30000, 60000)` -> true; `(100000, 50000, 60000)` -> false; `(100000, 100005, 60000)` -> false (the edge came after the clock was read) |
 
 ## 8. Cost and build order

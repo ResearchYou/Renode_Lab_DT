@@ -102,3 +102,11 @@ def test_mt01_plan_lines_are_read():
     events, end = motor.read_plan(["# whole seed 1", "step_us 10", "0 load 20", "500000 cmd 3600",
                                    "9127040 jam", "end_us 13000000"])
     assert [e[1] for e in events] == ["load", "cmd", "jam"] and end == 13_000_000
+
+
+def test_an_invalid_code_of_no_width_is_not_asked(ref):
+    """mt02-p3a seed 15: the model wrote code 7 and 3 in the same instant."""
+    _, events, _ = motor.draw(2, 1)
+    t = next(t for t, k, a, _ in events if k == "hall" and a)
+    log = sorted(ref[2] + [(t, "H", 7), (t, "H", 3)], key=lambda r: r[0])
+    assert judge(2, log)["hall-trip"][0]

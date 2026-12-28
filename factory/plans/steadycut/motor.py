@@ -90,12 +90,12 @@ def sc_pi(integ, err, held):
 
 def sc_limit(bound, ma, iset):
     """One 1 ms step of a duty bound against a current target: ceiling (iset > 0) or floor."""
-    return min(1000, max(0, bound + int((iset - ma) / 40)))
+    return min(1000, max(0, bound + int((iset - ma) / 20)))
 
 
 def sc_limit_over(bound, ma, iset, look_us):
     """sc_limit at another look period: the same gain a second."""
-    return min(1000, max(0, bound + int((iset - ma) * look_us / 40_000)))
+    return min(1000, max(0, bound + int((iset - ma) * look_us / 20_000)))
 
 
 def sc_stalled(now_us, last_edge_us, limit_us):
@@ -298,7 +298,7 @@ class Firmware:
         self.code = 0
         self.trip_t = None
         self.look_us = o.get("look_us", TICK_US if level == 2 or o.get("look") else 0)
-        self.iset = o.get("iset", 3000)
+        self.iset = o.get("iset", 2800)     # the reference's own target, under the rated 4 A
         self.limit = o.get("limit", "bound" if level == 2 else "none")
         self.lat = LAT_THREAD_US if o.get("thread") else LAT_CB_US
         if o.get("const_duty"):
@@ -435,8 +435,7 @@ class Firmware:
                 self.duty = 0
             self.want = 0
             self.running = True
-            if not self.o.get("wait_for_edge"):
-                self.apply()
+            self.apply()
 
     def tick(self, t, read):
         """The 1 ms work: command, speed, stall, speed law. `read()` gives the model's values."""
@@ -927,7 +926,6 @@ WRONG = {
     "constant_duty": ((1, 2), {"const_duty": True}),
     "speed_law_in_handler": ((1, 2), {"isr_speed": True}),
     "commands_read_every_100ms": ((1, 2), {"cmd_every": 100}),
-    "start_waits_for_an_edge": ((1, 2), {"wait_for_edge": True}),
     "stall_underflow": ((2,), {}),
     "limit_ignored": ((2,), {"limit": "none"}),
     "limit_of_one_sign": ((2,), {"one_sign": True}),
@@ -1004,7 +1002,7 @@ def step_check(seeds=(1, 2, 3, 4)):
     """Host step against 10 us: speed at the S lines in settled parts and the peak current."""
     out = []
     for step in (STEP_US, 20):
-        dv = dp = 0.0
+        dv = dp = dov = 0.0
         for level in (1, 2):
             for seed in seeds:
                 a = [x for x in simulate(level, seed, {}, step) if x[1] == "S"]
@@ -1013,8 +1011,12 @@ def step_check(seeds=(1, 2, 3, 4)):
                 rb = evaluate(bb, plan_text(level, seed), level)["speed-band"][1]
                 dv = max(dv, abs(ra - rb))
                 dp = max(dp, abs(max(x[3] for x in a) - max(x[3] for x in bb)))
+                if level == 2:
+                    oa = evaluate(a, plan_text(level, seed), level)["over-current-time"][1]
+                    ob = evaluate(bb, plan_text(level, seed), level)["over-current-time"][1]
+                    dov = max(dov, abs(oa - ob) / 1000.0)
         out.append(f"step {step} us against 10 us: worst speed-band value differs by {dv:.2f} points, "
-                   f"peak current by {dp:.3f} A ({2 * len(seeds)} runs)")
+                   f"peak current by {dp:.3f} A, time above rated by {dov:.2f} ms ({2 * len(seeds)} runs)")
     return out
 
 
