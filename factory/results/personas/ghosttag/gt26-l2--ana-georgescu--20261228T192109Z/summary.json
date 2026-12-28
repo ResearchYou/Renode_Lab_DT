@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l2--ana-georgescu--20261228T192109Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt26-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 37.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 151,
+      "minutes": 37.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 388476,
+        "output": 7466,
+        "reasoning": 10704
+      },
+      "wall_seconds": 278.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 189946,
+        "output": 587,
+        "reasoning": 222
+      },
+      "wall_seconds": 222.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T19:25:51Z",
+      "minute": 37.75,
+      "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+      "wall_seconds": 203.5,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 198.056,
+      "memory_peak_bytes": 1117982720,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T19:25:32Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 5 of 5 passed in budget, 5 on the first run, hints taken: 0; gt24-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa"
+  ],
+  "tokens_total": {
+    "input": 578422,
+    "output": 8053,
+    "reasoning": 10926
+  },
+  "wall_seconds": 501.0,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "The wording for an uncertain slot ('between the newest valid record and the first erased slot') takes a careful second read; the slot-101 edge case is easy to miss."
+    ],
+    "best_moment": "Watching the full swarm pass on the first twin run with energy 75/80 and boot 2 landing at epoch 1728 after the torn rollover record.",
+    "worst_moment": "The first edit tripped the per-block typing allowance and cost 38 minutes for what was a single straightforward implementation pass.",
+    "suggestions": [
+      "Show the line-allowance cost before applying an edit, not only when check or run-twin is invoked.",
+      "Mention in the problem statement that the reference energy 75/80 leaves room for only two records, one erase and three advertisements."
+    ],
+    "quote": "Solid flash-journal and recovery exercise; the contract is tight enough that a Zephyr engineer can implement it once and verify everything in the sample and Renode suites."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

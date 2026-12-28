@@ -4057,3 +4057,13 @@ killed. Lesson for briefs: **the last step of a scenario has the gate as its goa
 into scratch (`registry --sources <copy> --out <scratch>` then `gate <scenario> --registry <file>`); mt08's
 brief does it. Also noticed in review: level 2's statement met the 160-line limit by joining paragraphs into
 single lines (a limit in lines measures the wrong thing; the next brief states it in words).
+
+## 28 Dec 22:32: SteadyCut is built (mt08); a mislabelled batch is moved, not superseded
+
+mt08 (DeepSeek, 21:37 to 22:26, 4 pods): two patches a level that are right on the host and wrong on the target
+(the graded host suite passes 16 of 16 and 23 of 23 on them, the run fails `commutation` and `speed-band`), and
+the margin batches again under `reference@sN` labels: every number equal to mt07's but the processor seconds
+(19.563 to 18.397 s, 22.502 to 20.9 s). The gate, run by the worker in scratch as its goal check, left one item:
+`labkit` refuses a SUPERSEDED line for a pair row, and the worker reported the message instead of bending the
+kit. A batch whose labels the gate cannot read is a wrong run in the sense of the run-directory rule, so it went
+to `~/lab-runs-void/` with a NOTE. Twenty-two scenarios; SteadyCut waits only for its persona rounds.

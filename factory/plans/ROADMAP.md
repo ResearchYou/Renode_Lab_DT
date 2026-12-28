@@ -134,3 +134,4 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > TurnKeeper (28 Dec 21:17): bn07a out (reading-only study of level 1's FAIL-EASY); bn07 follows from it together with level 2's budget (100 s).
 > SteadyCut (28 Dec 21:31): mt07 accepted, images of record `mt07-l1/-l2`, registered as the 22nd scenario. Gate: PASS but (d), (l), (m) (evidence step mt08, no build) and (g) (rounds `mt07-l1/-l2` queued in `chain-day29b`).
 > TurnKeeper (28 Dec 21:37): bn07a accepted. Level 1 gets the slow point (R14, R15) from level 2; design step bn07 written (branch `dev/turnkeeper-l1`), build step bn08 after it. Level 2 budget at least 100 s with that build.
+> SteadyCut (28 Dec 22:32): mt08 accepted; every gate item PASS but (g). Built; persona rounds queued.

@@ -1,0 +1,156 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l2--andrei-ionescu--20261228T192915Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt26-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 37.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 130,
+      "minutes": 37.1,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 1432756,
+        "output": 14996,
+        "reasoning": 23387
+      },
+      "wall_seconds": 1494.9,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T19:50:18Z",
+      "minute": 37.14,
+      "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+      "wall_seconds": 202.5,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 196.041,
+      "memory_peak_bytes": 1130909696,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T19:47:04Z",
+      "exit_code": 0,
+      "wall_seconds": 8.5,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa"
+  ],
+  "tokens_total": {
+    "input": 1432756,
+    "output": 14996,
+    "reasoning": 23387
+  },
+  "wall_seconds": 1494.9,
+  "queue_seconds_total": 6.5,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      2,
+      3,
+      2,
+      4,
+      3,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "the block typing allowance rejected my first implementation (224 typed lines vs 140 allowance) and forced me to compact working code before check would even run",
+        "minutes": 10,
+        "resolved_by": "compacted the implementation myself; no hint"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot (needed the worked slot-101 example to be sure about the other-page slot 0 rule)"
+    ],
+    "best_moment": "The first full Renode run passed all 11 checks with energy 75/80 and the two-lease recovery on tag 1 exactly as expected.",
+    "worst_moment": "Getting blocked by the artificial typing-line meter after writing the whole journal implementation in one go, which no real IDE or compiler does.",
+    "suggestions": [
+      "Show the typing allowance before I write a big patch, or count only the final diff against the block snapshot instead of making me discover it when check refuses to start.",
+      "The journal/flash contract is well specified, but a quick note that ghost_state_next_payload should use build_with_epoch_key instead of ratcheting from seed each call would save people from an O(epoch) implementation."
+    ],
+    "quote": "It is a clean embedded flash-journal problem and the Renode swarm is a nice touch, but the typing-line meter feels like a hackathon rule invented by a TA rather than something from industry."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

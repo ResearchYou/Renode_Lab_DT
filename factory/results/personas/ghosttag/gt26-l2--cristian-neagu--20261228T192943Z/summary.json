@@ -1,0 +1,178 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l2--cristian-neagu--20261228T192943Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt26-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 37.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 93,
+      "minutes": 37.2,
+      "runs": 1,
+      "checks": 3,
+      "tokens": {
+        "input": 555008,
+        "output": 4201,
+        "reasoning": 8525
+      },
+      "wall_seconds": 522.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T19:34:58Z",
+      "minute": 37.2,
+      "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+      "wall_seconds": 199.4,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 194.525,
+      "memory_peak_bytes": 1125343232,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T19:34:14Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T19:34:30Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-28T19:34:48Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa"
+  ],
+  "tokens_total": {
+    "input": 555008,
+    "output": 4201,
+    "reasoning": 8525
+  },
+  "wall_seconds": 522.5,
+  "queue_seconds_total": 4.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "C compiler refused with -Werror=maybe-uninitialized on the struct journal_record best variable",
+        "minutes": 5,
+        "resolved_by": "zero-initialized best"
+      },
+      {
+        "what": "every record showed commit=missing because I wrote 0xffffffff as the commit word instead of JOURNAL_COMMIT",
+        "minutes": 10,
+        "resolved_by": "check output with journal dump"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot vs torn slot",
+      "resume epoch vs RAM epoch vs lease_end"
+    ],
+    "best_moment": "Seeing 11/11 pass on the very first twin run after the sample suite went green.",
+    "worst_moment": "The commit-word bug that made every record fail with commit=missing even though the code looked done.",
+    "suggestions": [
+      "Make encode_record fill the commit word too, or document clearly that the commit bytes must be set separately.",
+      "Put the worked record example and the uncertain-slot rule side by side near the TODO comments."
+    ],
+    "quote": "It's a fast loop once check goes green, and you can shortcut past the theory if you just follow the pseudocode and the sample failures."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

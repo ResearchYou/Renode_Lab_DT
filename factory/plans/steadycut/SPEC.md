@@ -10,6 +10,17 @@ model (`MotorPlant.cs`, written in step 1 from the probes'). Host model [`motor.
 reference of the scenario has flown: every verdict in sections 5 and 6 is the host model's. The
 probe firmware has flown (mt02 P3), judged by `motor.evaluate`.
 
+> **28 Dec 22:32, after mt08 (reviewer).** The evidence step is accepted (`steadycut/scenario` `8a35a8d7`, no build,
+> nothing that goes into an image changed). Rerun by me: compare over `mt07/m1` with `mt08/t1` and `mt07/m2` with
+> `mt08/t2`: `mismatch=0 OK` (15 and 26 mutants; 12 and 24 killed by a run check); the four `*_on_target` rows pass
+> `host-tests` and fail `commutation` / `speed-band` as their rows say; `proof.py` on `mt08/margins-l1` and `-l2`:
+> 20 of 20, 52.0 % and 33.8 %, pairs equal. Not rerun: the 120 tests (the worker's line: `120 passed`), any pod.
+> SUPERSEDED could not retire mt07's margin rows (`l1s1-again is a pair row: cannot be superseded`), so decision
+> (37): the two mislabelled batches `mt07/margins-l1` and `-l2` are moved, unedited, to
+> `~/lab-runs-void/mt07-margins-l1` and `-l2` with a NOTE; `mt08/margins-l*` carry the same 21 rows with equal
+> numbers (processor seconds apart). Gate after it: every item PASS but (g), which waits for the rounds
+> `mt07-l1/-l2` (chain `day29b`). SteadyCut is built.
+>
 > **28 Dec 21:30, after mt07 (reviewer).** The last build step is accepted (`steadycut/scenario` `d26de270`, images
 > of record `mt07-l1` `sha256:fbf9cc21...` and `mt07-l2` `sha256:d11eeace...` from `9b1108e3`). Rerun by me: 114
 > tests pass; compare on `mt07-m1` and `mt07-m2`, each ONE batch: `mismatch=0 OK` at both levels (level 1: 13

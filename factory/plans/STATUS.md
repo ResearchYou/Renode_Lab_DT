@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 21:37
+Last update: 2026-12-28 22:32
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 22:32: mt08 accepted, SteadyCut passes every gate item but the persona round; bn07 out.** mt08
+  (`steadycut/scenario` `8a35a8d7` = origin; 4 pods, no build): four host-right/target-wrong patches, margin
+  batches under the gate's labels. Rerun by me: both compares `mismatch=0 OK`, both proofs 20 of 20 (52.0 %,
+  33.8 %). mt07's two mislabelled margin batches moved unedited to `~/lab-runs-void/` with a NOTE (SUPERSEDED
+  cannot retire a pair row). Gate: all PASS but (g); preflight `may start`, one warning. **Running: w172 bn07**
+  (TurnKeeper level 1 design, limit 01:15 on 29 Dec, task uuid `e99cec68-6d82-4b6b-b523-08186e9c13c9`, worktree
+  `~/lab-wt/turnkeeper-l1`, no pod; goal check a to h in the brief) and chain a on `gt26` (then `qn21`,
+  `qn21-l2`), chain b (SteadyCut rounds) behind it. Memory 3.3 GB at dispatch: one worker.
 - **28 Dec 21:37: bn07a in and accepted (TurnKeeper level 1 study); mt08 out; bn07 written, held for memory.**
   bn07a (`turnkeeper/scenario` `6e0d9d3b` = origin, one file `docs/bn07a-study.md`, 131 lines, seven questions
   answered with quoted lines): level 1 is passed at once because the node is a stateless three-branch handler,

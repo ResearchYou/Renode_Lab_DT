@@ -1,0 +1,43 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 114,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 3, 3, 3, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The block typing allowance refused my edit when I was 6 lines over 50, so I had to revert next_payload and move it to the next block.",
+      "minutes": 10,
+      "resolved_by": "reverting the change and writing it in the next block"
+    },
+    {
+      "what": "check failed to compile with -Werror=misleading-indentation because I put two if statements on one line.",
+      "minutes": 5,
+      "resolved_by": "compiler error message and adding braces"
+    }
+  ],
+  "confusing_terms": [
+    "uncertain slot",
+    "resume epoch versus RAM epoch",
+    "lease_end",
+    "page sentinel offset"
+  ],
+  "best_moment": "When the twin run printed GHOSTTAG FLEET SURVIVED THE APOCALYPSE on the first try.",
+  "worst_moment": "When typing-left said I was 6 lines over the hard block allowance and I had to delete the next_payload I had just written.",
+  "suggestions": [
+    "Show the typed-line counter next to the editor while editing instead of only after the edit.",
+    "Maybe allow a little more typing per block or let a block cost 40 minutes before rejecting it.",
+    "Spell out the uncertain-slot rule with one more small example where the newest record is at slot 101."
+  ],
+  "quote": "The recovery rules are tricky at first, but once you follow the lease table and run the checks it is actually very satisfying."
+}

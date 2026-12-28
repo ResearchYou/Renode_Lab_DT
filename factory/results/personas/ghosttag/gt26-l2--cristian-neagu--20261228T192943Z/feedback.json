@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "C compiler refused with -Werror=maybe-uninitialized on the struct journal_record best variable", "minutes": 5, "resolved_by": "zero-initialized best"},
+    {"what": "every record showed commit=missing because I wrote 0xffffffff as the commit word instead of JOURNAL_COMMIT", "minutes": 10, "resolved_by": "check output with journal dump"}
+  ],
+  "confusing_terms": ["uncertain slot vs torn slot", "resume epoch vs RAM epoch vs lease_end"],
+  "best_moment": "Seeing 11/11 pass on the very first twin run after the sample suite went green.",
+  "worst_moment": "The commit-word bug that made every record fail with commit=missing even though the code looked done.",
+  "suggestions": [
+    "Make encode_record fill the commit word too, or document clearly that the commit bytes must be set separately.",
+    "Put the worked record example and the uncertain-slot rule side by side near the TODO comments."
+  ],
+  "quote": "It's a fast loop once check goes green, and you can shortcut past the theory if you just follow the pseudocode and the sample failures."
+}

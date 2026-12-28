@@ -1,0 +1,38 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 95,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Page rollover: each page holds 102*40 = 4080 bytes of slots plus a 16-byte erased tail, so my next-slot offset was 4080, not 4096; my rollover check compared against a 4096 boundary and wrote into the tail instead of erasing the other page.",
+      "minutes": 15,
+      "resolved_by": "own diagnosis from the check journal dump and page-layout table"
+    }
+  ],
+  "confusing_terms": [
+    "uncertain slot wording when the newest valid record is in slot 101 (which slots of the other page count)",
+    "where the next record is written when there is no valid record at all (my reading was page 0's first erased slot; the text says 'first erased slot after the newest record on its page' without saying which page when no record exists)",
+    "nRF52840, Zephyr and Renode are named but not defined in the words table",
+    "the phrase 'the record written in the same reserve that erases the other page stores the count after that erase' took me two readings"
+  ],
+  "best_moment": "Seeing the check journal dump show the torn slot skipped and the next record written past it, then the full Renode run print GHOSTTAG FLEET SURVIVED THE APOCALYPSE with energy 75/80.",
+  "worst_moment": "Getting 104/108 on check and seeing the page rollover write at offset 4080 with zero erases, because I had forgotten the erased tail is not a slot.",
+  "suggestions": [
+    "Add a sentence to the rollover rule explicitly saying the in-page end-of-slots offset is 102*40 = 4080 and that 4080..4095 is the erased tail, never a slot.",
+    "State explicitly that when no valid record exists, the next write goes to the first erased slot of page 0 (and if page 0 is full, erase page 1).",
+    "Define nRF52840, Zephyr and Renode in the words table for students who have not seen them."
+  ],
+  "quote": "It is a demanding but very well structured lab: the math of the ratchet and lease rules is clear, and once you respect the 16-byte erased tail and the CRC/commit protocol, everything fits together."
+}

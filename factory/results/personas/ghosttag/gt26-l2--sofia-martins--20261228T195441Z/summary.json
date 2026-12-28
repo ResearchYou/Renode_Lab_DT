@@ -1,0 +1,210 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l2--sofia-martins--20261228T195441Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt26-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 78.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 52,
+      "minutes": 34.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 316486,
+        "output": 2357,
+        "reasoning": 9004
+      },
+      "wall_seconds": 300.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 717831,
+        "output": 4464,
+        "reasoning": 6392
+      },
+      "wall_seconds": 336.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 5,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 561893,
+        "output": 1762,
+        "reasoning": 252
+      },
+      "wall_seconds": 302.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T20:05:37Z",
+      "minute": 78.0,
+      "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+      "wall_seconds": 213.8,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 208.791,
+      "memory_peak_bytes": 1136037888,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-28T20:01:27Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T20:03:00Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T20:05:30Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa"
+  ],
+  "tokens_total": {
+    "input": 1596210,
+    "output": 8583,
+    "reasoning": 15648
+  },
+  "wall_seconds": 939.4,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 95,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Page rollover: each page holds 102*40 = 4080 bytes of slots plus a 16-byte erased tail, so my next-slot offset was 4080, not 4096; my rollover check compared against a 4096 boundary and wrote into the tail instead of erasing the other page.",
+        "minutes": 15,
+        "resolved_by": "own diagnosis from the check journal dump and page-layout table"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot wording when the newest valid record is in slot 101 (which slots of the other page count)",
+      "where the next record is written when there is no valid record at all (my reading was page 0's first erased slot; the text says 'first erased slot after the newest record on its page' without saying which page when no record exists)",
+      "nRF52840, Zephyr and Renode are named but not defined in the words table",
+      "the phrase 'the record written in the same reserve that erases the other page stores the count after that erase' took me two readings"
+    ],
+    "best_moment": "Seeing the check journal dump show the torn slot skipped and the next record written past it, then the full Renode run print GHOSTTAG FLEET SURVIVED THE APOCALYPSE with energy 75/80.",
+    "worst_moment": "Getting 104/108 on check and seeing the page rollover write at offset 4080 with zero erases, because I had forgotten the erased tail is not a slot.",
+    "suggestions": [
+      "Add a sentence to the rollover rule explicitly saying the in-page end-of-slots offset is 102*40 = 4080 and that 4080..4095 is the erased tail, never a slot.",
+      "State explicitly that when no valid record exists, the next write goes to the first erased slot of page 0 (and if page 0 is full, erase page 1).",
+      "Define nRF52840, Zephyr and Renode in the words table for students who have not seen them."
+    ],
+    "quote": "It is a demanding but very well structured lab: the math of the ratchet and lease rules is clear, and once you respect the 16-byte erased tail and the CRC/commit protocol, everything fits together."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

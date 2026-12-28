@@ -131,4 +131,4 @@ scenarios:
     title: SteadyCut
     personas: steadycut
     image: steadycut
-    record:    {worktree: steadycut-scn, ref: de4d385b, images: {1: mt07-l1, 2: mt07-l2}}
+    record:    {worktree: steadycut-scn, ref: 8a35a8d7, images: {1: mt07-l1, 2: mt07-l2}}

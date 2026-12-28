@@ -1,0 +1,40 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 125,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 4, 3, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "After the first check, three tests failed with a confusing 'needs a 0 to 1 bit change' flash error; I had written new records over corrupt/torn slots instead of the first erased slot.",
+      "minutes": 10,
+      "resolved_by": "the check output and the flash dump"
+    }
+  ],
+  "confusing_terms": [
+    "torn slot",
+    "uncertain slot",
+    "commit word",
+    "flash only clears bits",
+    "resume epoch vs lease_end",
+    "page rollover"
+  ],
+  "best_moment": "Seeing 11/11 and 'GHOSTTAG FLEET SURVIVED THE APOCALYPSE' on the twin after the sample suite went green.",
+  "worst_moment": "The first check failing on the fake-flash 0-to-1 bit error when I didn't understand why writing to the next slot was illegal.",
+  "suggestions": [
+    "Put a short worked example of a torn slot and where the next record goes right next to the TODO.",
+    "Make the fake-flash error say directly 'write the record at the first erased slot'.",
+    "The problem statement is very long; a short checklist of the two TODOs up front would help."
+  ],
+  "quote": "It looked scary with all that flash and CRC stuff, but the pseudocode was basically copy-paste and the twin is a cool sim tho."
+}

@@ -1,0 +1,231 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l2--ioana-popescu--20261228T193936Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt26-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 104.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 151644,
+        "output": 1359,
+        "reasoning": 7641
+      },
+      "wall_seconds": 553.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 283882,
+        "output": 2166,
+        "reasoning": 2012
+      },
+      "wall_seconds": 179.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 49,
+      "minutes": 39.2,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 393247,
+        "output": 3878,
+        "reasoning": 4494
+      },
+      "wall_seconds": 186.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 14,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 264018,
+        "output": 866,
+        "reasoning": 296
+      },
+      "wall_seconds": 279.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T19:55:24Z",
+      "minute": 104.8,
+      "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+      "wall_seconds": 206.6,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 200.641,
+      "memory_peak_bytes": 1134747648,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 3,
+      "started": "2026-12-28T19:54:01Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "started": "2026-12-28T19:54:33Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 4,
+      "started": "2026-12-28T19:55:02Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa"
+  ],
+  "tokens_total": {
+    "input": 1092791,
+    "output": 8269,
+    "reasoning": 14443
+  },
+  "wall_seconds": 1199.7,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 114,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      3,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The block typing allowance refused my edit when I was 6 lines over 50, so I had to revert next_payload and move it to the next block.",
+        "minutes": 10,
+        "resolved_by": "reverting the change and writing it in the next block"
+      },
+      {
+        "what": "check failed to compile with -Werror=misleading-indentation because I put two if statements on one line.",
+        "minutes": 5,
+        "resolved_by": "compiler error message and adding braces"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot",
+      "resume epoch versus RAM epoch",
+      "lease_end",
+      "page sentinel offset"
+    ],
+    "best_moment": "When the twin run printed GHOSTTAG FLEET SURVIVED THE APOCALYPSE on the first try.",
+    "worst_moment": "When typing-left said I was 6 lines over the hard block allowance and I had to delete the next_payload I had just written.",
+    "suggestions": [
+      "Show the typed-line counter next to the editor while editing instead of only after the edit.",
+      "Maybe allow a little more typing per block or let a block cost 40 minutes before rejecting it.",
+      "Spell out the uncertain-slot rule with one more small example where the newest record is at slot 101."
+    ],
+    "quote": "The recovery rules are tricky at first, but once you follow the lease table and run the checks it is actually very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

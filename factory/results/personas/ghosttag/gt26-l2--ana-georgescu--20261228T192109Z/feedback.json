@@ -1,0 +1,28 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "The wording for an uncertain slot ('between the newest valid record and the first erased slot') takes a careful second read; the slot-101 edge case is easy to miss."
+  ],
+  "best_moment": "Watching the full swarm pass on the first twin run with energy 75/80 and boot 2 landing at epoch 1728 after the torn rollover record.",
+  "worst_moment": "The first edit tripped the per-block typing allowance and cost 38 minutes for what was a single straightforward implementation pass.",
+  "suggestions": [
+    "Show the line-allowance cost before applying an edit, not only when check or run-twin is invoked.",
+    "Mention in the problem statement that the reference energy 75/80 leaves room for only two records, one erase and three advertisements."
+  ],
+  "quote": "Solid flash-journal and recovery exercise; the contract is tight enough that a Zephyr engineer can implement it once and verify everything in the sample and Renode suites."
+}

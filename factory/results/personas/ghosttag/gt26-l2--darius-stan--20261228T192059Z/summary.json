@@ -1,0 +1,220 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l2--darius-stan--20261228T192059Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt26-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 123.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 105425,
+        "output": 917,
+        "reasoning": 4516
+      },
+      "wall_seconds": 118.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 116814,
+        "output": 1013,
+        "reasoning": 177
+      },
+      "wall_seconds": 17.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 136624,
+        "output": 1313,
+        "reasoning": 4740
+      },
+      "wall_seconds": 76.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 330623,
+        "output": 1629,
+        "reasoning": 1968
+      },
+      "wall_seconds": 266.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T19:25:31Z",
+      "minute": 123.0,
+      "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+      "wall_seconds": 199.4,
+      "queue_seconds": 4.4,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 194.987,
+      "memory_peak_bytes": 1111187456,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 4,
+      "started": "2026-12-28T19:24:38Z",
+      "exit_code": 1,
+      "wall_seconds": 5.4,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 4,
+      "started": "2026-12-28T19:25:20Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 5 of 5 passed in budget, 5 on the first run, hints taken: 0; gt24-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56352c9c61c0dc3a4081268be43cb57e2394657d49e703238e3a7d826ea29aaa"
+  ],
+  "tokens_total": {
+    "input": 689486,
+    "output": 4872,
+    "reasoning": 11401
+  },
+  "wall_seconds": 478.9,
+  "queue_seconds_total": 4.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 125,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      3,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After the first check, three tests failed with a confusing 'needs a 0 to 1 bit change' flash error; I had written new records over corrupt/torn slots instead of the first erased slot.",
+        "minutes": 10,
+        "resolved_by": "the check output and the flash dump"
+      }
+    ],
+    "confusing_terms": [
+      "torn slot",
+      "uncertain slot",
+      "commit word",
+      "flash only clears bits",
+      "resume epoch vs lease_end",
+      "page rollover"
+    ],
+    "best_moment": "Seeing 11/11 and 'GHOSTTAG FLEET SURVIVED THE APOCALYPSE' on the twin after the sample suite went green.",
+    "worst_moment": "The first check failing on the fake-flash 0-to-1 bit error when I didn't understand why writing to the next slot was illegal.",
+    "suggestions": [
+      "Put a short worked example of a torn slot and where the next record goes right next to the TODO.",
+      "Make the fake-flash error say directly 'write the record at the first erased slot'.",
+      "The problem statement is very long; a short checklist of the two TODOs up front would help."
+    ],
+    "quote": "It looked scary with all that flash and CRC stuff, but the pseudocode was basically copy-paste and the twin is a cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

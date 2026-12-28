@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [3, 3, 3, 2, 3, 2, 4, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "the block typing allowance rejected my first implementation (224 typed lines vs 140 allowance) and forced me to compact working code before check would even run", "minutes": 10, "resolved_by": "compacted the implementation myself; no hint"}],
+  "confusing_terms": ["uncertain slot (needed the worked slot-101 example to be sure about the other-page slot 0 rule)"],
+  "best_moment": "The first full Renode run passed all 11 checks with energy 75/80 and the two-lease recovery on tag 1 exactly as expected.",
+  "worst_moment": "Getting blocked by the artificial typing-line meter after writing the whole journal implementation in one go, which no real IDE or compiler does.",
+  "suggestions": ["Show the typing allowance before I write a big patch, or count only the final diff against the block snapshot instead of making me discover it when check refuses to start.", "The journal/flash contract is well specified, but a quick note that ghost_state_next_payload should use build_with_epoch_key instead of ratcheting from seed each call would save people from an O(epoch) implementation."],
+  "quote": "It is a clean embedded flash-journal problem and the Renode swarm is a nice touch, but the typing-line meter feels like a hackathon rule invented by a TA rather than something from industry."
+}
