@@ -3943,3 +3943,19 @@ up to 1.8 times, and a budget of three times the reference measured on a free no
 throttled one. For SteadyCut: level 1 95 s (from the throttled proof), level 2 140 s. The same question is open
 for every scenario whose budget came from a free-node proof (QuietTick 50 s, StackWatch, TurnKeeper, TimeCage):
 not checked yet.
+
+### 17:39: correction and a first look at the other budgets
+
+The cause named above is not established. `mt05/b-l1` was throttled as much as `proof-l1` (1667 s of 1099 s x 2
+CPU against 2285 s of 2180 s x 2) on the same node (k8s-worker1) and its references cost 17 to 19.6 s. What
+differed: `proof-l1` flew while a model pod of 4 CPU and the other proof ran. The three nodes are the same
+i5-12400 (6 cores, 12 threads), so a loaded node puts emulators on sibling threads: the likely cause, not measured.
+What is measured: the same firmware on the same seed cost 18.84 s once and 31.17 s once.
+
+Other scenarios, passing rows of runs already on disk (budget over the most a passing row cost): QuietTick
+`qt07` level 1 4.3, level 2 4.2 to 5.9; StackWatch `sw06` 3.3 to 3.7; TurnKeeper `bn06` level 1 4.2 to 4.4,
+level 2 3.2 for the reference but **1.87 for the accepted alternative `cycle_compare`** (30.4 and 32.1 s of 60 s).
+With the factor seen today an accepted TurnKeeper solution of that shape would end at the budget on a loaded
+node. Open: measure one reference alone and beside a 10-CPU load on the same node (one pod pair, no engine
+needed); then the rule (the budget from the costliest accepted firmware on a loaded node) and the budgets of
+TurnKeeper level 2 first.

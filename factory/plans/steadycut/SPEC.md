@@ -19,8 +19,10 @@ probe firmware has flown (mt02 P3), judged by `motor.evaluate`.
 > failing, `commands_read_every_100ms` fails `stop` on each of 20 seeds, never-sleeping firmware FAIL not VOID,
 > stopped at 2.8 s of 8.1 s). Not rerun: any pod, the studies (200 and 100 seeds), the four raise shapes.
 > Decisions: (21) processor time is not a property of the firmware alone. The level 1 reference costs 17.0 to
-> 19.6 s on a free node (`mt05/b-l1`, `l1-ref1`) and 24.5 to 31.2 s on a throttled one (`proof-l1`, 2285 s of
-> throttling): up to 1.8 times. Level 1's 95 s is three times the throttled most and stays. Level 2's 70 s is
+> 19.6 s in `mt05/b-l1` and `l1-ref1` and 24.5 to 31.2 s in `proof-l1`: up to 1.8 times, same seeds, same
+> processors (three i5-12400, 6 cores, 12 threads). The pod's own throttling is not the cause (`b-l1` was throttled
+> as much); `proof-l1` flew while the model pod of 4 CPU and another proof ran, so the likely cause is a loaded
+> node (sibling threads share a core): likely, not measured. Read "throttled" below as "loaded". Level 1's 95 s is three times the throttled most and stays. Level 2's 70 s is
 > three times a free node's most (22.5 s; 25.65 s was then seen in `b-l2`): on a throttled node it would leave
 > about 1.5 times. Level 2's budget becomes 140 s (25.65 s x 1.83 x 3, rounded to 5), on the condition that
 > never-sleeping firmware still stops under half of level 2's plan, flown twice in mt06; if it does not, the

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 17:38
+Last update: 2026-12-28 17:39
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,11 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 17:39: the budget finding corrected.** The 1.8 times between two flights of the same SteadyCut reference
+  is measured; its cause is not the pod's throttling (`b-l1` was throttled as much and cost 17 to 19.6 s) but
+  likely the node's load (reviewer's note "after mt05" amended; LEDGER). Passing rows on disk: TurnKeeper's
+  accepted alternative `cycle_compare` costs 30.4 and 32.1 s of level 2's 60 s (1.87 times): on a loaded node it
+  would end at the budget. Queued, no engine needed: one reference alone and beside a load on the same node.
 - **28 Dec 17:38: mt06a out.** Probe 0.3 s and 1.0 s with four persona sessions flying; 3.5 GB of memory available, so
   one worker. **mt06a** (w167, DeepSeek, limit 19:10, hard: the token ends 19:37; brief
   `~/lab-reports/20261226/briefs/w167-mt06a.txt`): SteadyCut's wrong rows and alternatives as C patches in
