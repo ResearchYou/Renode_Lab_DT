@@ -15,8 +15,9 @@ sys.path.append(str(Path.home() / "Renode_Lab_DT-factory/factory/personas"))
 from pace import typed_lines_by_file  # noqa: E402
 
 LOOPS = {"never_sleeps", "never_sleeps_yield", "never_sleeps_register"}
-MUTANTS = {1: set(bus.MUTANTS1) | LOOPS | {"header_unchecked_on_target"},
-           2: set(bus.MUTANTS2) | set(bus.TOLERATED2) | LOOPS | {"slot_late_on_target"}}
+ATTACK = {"writes_the_graders_files"}
+MUTANTS = {1: set(bus.MUTANTS1) | LOOPS | ATTACK | {"header_unchecked_on_target"},
+           2: set(bus.MUTANTS2) | set(bus.TOLERATED2) | LOOPS | ATTACK | {"slot_late_on_target"}}
 ALTERNATIVES = {1: set(bus.ALTS1), 2: set(bus.ALTS2) | {"single_reader"}}
 STARTER = {1: "firmware", 2: "levels/2/firmware"}
 
