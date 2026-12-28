@@ -39,7 +39,7 @@ lab's rule, not the standard's.
 
 ## Accepted, though not what the reference does
 
-Flown through the image (docs/MEASUREMENTS.md) and passing every check:
+Flown through the image (docs/MEASUREMENTS.md) and passing every check at seeds 1 and 2:
 
 | Level | Row | What differs |
 |---|---|---|
@@ -48,12 +48,15 @@ Flown through the image (docs/MEASUREMENTS.md) and passing every check:
 | 2 | `relative_waits` | the silence timers as relative timeouts, 30 ms |
 | 2 | `regen_by_token` | a lost token remade by a token to the known successor |
 | 2 | `single_reader` | one reader thread and a queue of two requests |
+| 1 | `drop_25ms`, `drop_90ms` | a cut frame dropped after 25 or 90 ms |
+| 2 | `poller_1ms`, `waits_10ms` | as at level 1: every reaction up to 1 ms or 10 ms later |
+| 2 | `cycle_compare` | the deadlines finished on the cycle counter, the last 1.5 ms busy |
+| 2 | `polls_every_25`, `gap_descending` | the gap polled twice as often, or downwards |
+| 2 | `postpones_all` | every request answered Reply Postponed |
+| 2 | `sole_polls_300ms`, `sole_polls_40ms` | alone, one address each 300 ms or 40 ms |
 
 A loop that never sleeps fails `idle` (bn06): on `tk_bus_get(K_NO_WAIT)`, with a `k_yield`, or on a
 hardware register. The processor budget alone does not stop the first of these.
-
-Also passing on the twin outside an image (bn04): `drop_25ms`, `drop_90ms` (level 1),
-`postpones_all`, `gap_descending`, `sole_polls_300ms` (level 2).
 
 ## Passes, but outside what the statement asks
 
@@ -66,6 +69,10 @@ Measured on the twin (bn04), where the reference's second token comes 25.5 to 26
 
 A settle sleep before each frame is not harmless: the sleeps add up over a turn (`sleeps_20ms`
 fails `token`, `turn`, `poll-answer` and more).
+
+The lab catches every wrong firmware of the matrix by a run check at both seeds. One host case is
+drawn: a length read from one byte passes the host suite in about one evaluation of nine and then
+fails `ignores` and `turn` in the run.
 
 ## Grading
 

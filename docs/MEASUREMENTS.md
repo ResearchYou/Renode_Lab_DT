@@ -195,3 +195,39 @@ tokens at 1131453 and 1158533, data at 1161500); then only `turn` fails.
 
 The bus logs of the reference at seeds 1 and 2 are byte for byte those of `bn04-proof2-l<N>`, and seed
 1 in another pod gives the same file again.
+
+## Step 5 (bn06): `idle`, the margins and the matrix on `bn06-l1` / `bn06-l2`
+
+Images from commit 23dffb69: `bn06-l1` sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b,
+`bn06-l2` sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a, 9271 MiB each (du).
+
+**Load** (`bn06-probe-a`, `-b`, on the base image with the new `BusPeer.cs`; seeds 1, 2, 50001; rate
+100 MIPS read from the processor model):
+
+| Firmware | Level 1 | Level 2 |
+|---|---|---|
+| reference | 0.0155 to 0.0164 | 0.0157 to 0.0176 |
+| alternatives flown | 0.0094 to 0.0164 | 0.0143 to 0.0177 |
+| the three never-sleeping loops | 1.0000 | 1.0000 |
+
+The same firmware and seed gave the same counts in another pod (`bn06-probe-c`), and the reference's
+`bus.log` without the `LOAD` lines is byte-equal to bn05's at seeds 1 and 2 of both levels.
+
+**Margins**: [margins.json](margins.json) (`bn06-margins-l1`, `-l2`, seeds 1..10 and 50001..50010;
+`tests/margins.py`). Every run passes every check; the pair at seed 1 has equal `bus.log`. Smallest
+margin: level 1 66.7 % (tokens a report waited), level 2 28.6 % (tokens between polls, most).
+Processor seconds (least, median, most): level 1 8.5, 8.9, 9.5 of 40; level 2 15.9, 17.1, 18.6 of 60.
+
+**Matrix** (`bn06-matrix-l1` 52 rows, `-l2` 70 rows, seeds 1 and 2; `bn06-graded-l1`, `-l2` 13 rows
+each, drawn seeds): `labkit.matrix compare` mismatch 0 at both levels. Tolerated rows at level 2, us:
+
+| Row | Second token | Search poll |
+|---|---|---|
+| reference | 25853..25996 (s1) | 25998..25999 |
+| `wait_20ms` | 19634..19998 | 19998..19999 |
+| `wait_38ms` | 37990..38009 | 37997..37998 |
+
+Typed lines from the starter: level 1 `drop_25ms` 156, `drop_90ms` 156, `poller_1ms` 158, `waits_10ms`
+161; level 2 `cycle_compare` 194, `gap_descending` 186, `poller_1ms` 191, `polls_every_25` 186,
+`postpones_all` 185, `regen_by_token` 191, `relative_waits` 186, `single_reader` 185,
+`sole_polls_300ms` 186, `sole_polls_40ms` 186, `waits_10ms` 191 (limit 250).
