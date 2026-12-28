@@ -6197,14 +6197,31 @@
     {
      "tag": "ps19-l2",
      "level": "2",
-     "last_started": "20261228T083056Z",
-     "sessions": 2,
-     "personas": 2,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": 28.5,
-     "minutes_known": 2,
-     "mean_sus": 68.8,
+     "last_started": "20261228T084950Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 36.5,
+     "minutes_known": 6,
+     "mean_sus": 71.2,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
+    },
+    {
+     "tag": "ps19-l3",
+     "level": "3",
+     "last_started": "20261228T090205Z",
+     "sessions": 1,
+     "personas": 1,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": 75.0,
+     "minutes_known": 1,
+     "mean_sus": 57.5,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
@@ -6950,7 +6967,8 @@
     "persona_rounds": [
      "ps10",
      "ps19-l1",
-     "ps19-l2"
+     "ps19-l2",
+     "ps19-l3"
     ],
     "tree_docs": [
      "ps07"
@@ -23267,19 +23285,36 @@
     {
      "tag": "bn06-l1",
      "level": "1",
-     "last_started": "20261228T083910Z",
-     "sessions": 4,
-     "personas": 4,
-     "passed": 4,
-     "passed_in_budget": 4,
-     "median_minutes_at_pass": 41.4,
-     "minutes_known": 4,
-     "mean_sus": 78.8,
+     "last_started": "20261228T084247Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 53.4,
+     "minutes_known": 6,
+     "mean_sus": 75.8,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
-     "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
+    },
+    {
+     "tag": "bn06-l2",
+     "level": "2",
+     "last_started": "20261228T090726Z",
+     "sessions": 4,
+     "personas": 4,
+     "passed": 4,
+     "passed_in_budget": 3,
+     "median_minutes_at_pass": 38.1,
+     "minutes_known": 4,
+     "mean_sus": 54.4,
+     "hints_taken": 6,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
     }
    ],
    "error": null,
@@ -23970,7 +24005,8 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "bn06-l1"
+     "bn06-l1",
+     "bn06-l2"
     ],
     "tree_docs": [
      "bn05e-l1"
