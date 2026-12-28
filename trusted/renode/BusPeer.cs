@@ -12,8 +12,10 @@
 // Log, one record a line, "<t_us> ..." in virtual time: TX <station> <hex> (a model byte, at the
 // end of its time), RX <hex> [busy] (a firmware byte, when the UART hands it over; busy: inside a
 // model frame), EV <name> ... (planned event), READ <point> <value>, STAMP (every 100 ms), END
-// (at the plan's end, after which nothing more happens). A measurement plan (`measure 1`) also
-// has MARK <value> instr=<n>.
+// (at the plan's end, after which nothing more happens), and after each STAMP
+// LOAD <instructions the processor has executed> <its PerformanceInMips>: the processor sleeps in
+// no instructions, so their share of MIPS * virtual time is how busy the firmware keeps it. A
+// measurement plan (`measure 1`) also has MARK <value> instr=<n>.
 //
 // Registers (byte offsets):
 //   0x000 R  own address          0x004 R  successor at the start
@@ -147,6 +149,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             cpu = machine.SystemBus.GetCPUs().First();
             syncTime = cpu.GetType().GetMethod("SyncTime", Type.EmptyTypes);
             instructions = cpu.GetType().GetProperty("ExecutedInstructions");
+            var rate = cpu.GetType().GetProperty("PerformanceInMips");
+            if(instructions == null || rate == null) throw new InvalidDataException("the processor model counts no instructions");
+            mips = Convert.ToUInt64(rate.GetValue(cpu, null), CultureInfo.InvariantCulture);
             IUART found;
             if(!machine.TryGetByName("sysbus.usart2", out found)) throw new InvalidDataException("no sysbus.usart2");
             uart = found;
@@ -210,7 +215,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 default: throw new InvalidDataException("unknown event " + ev.Kind);
                 }
             }
-            for(var t = StampUs; t <= end; t += StampUs) At(t, () => { Write(Now() + " STAMP"); log.Flush(); });
+            for(var t = StampUs; t <= end; t += StampUs) At(t, () => { Write(Now() + " STAMP"); Write(Now() + " LOAD " + Count() + " " + mips); log.Flush(); });
             At(SlotUs * 1 + NoTokenUs, CheckLost);
             if(masters.Count > 0)
             {
@@ -660,6 +665,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private IUART uart;
         private MethodInfo syncTime;
         private PropertyInfo instructions;
+        private ulong mips;
         private string planPath;
         private long order, lastByte, lastFirmwareByte, epoch, end, seed, reads;
         private int ts, ns, sending, waiting = -1;
