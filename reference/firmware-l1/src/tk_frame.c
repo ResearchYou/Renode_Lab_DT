@@ -112,18 +112,3 @@ bool tk_rx_byte(struct tk_rx *rx, uint8_t byte, uint32_t t_us, struct tk_frame *
 	memcpy(out->data, rx->buf + HEAD, len);
 	return true;
 }
-
-/* Level 2, yours to write: the address after a, round the bus, and never self. */
-uint8_t tk_next_address(uint8_t a, uint8_t self)
-{
-	ARG_UNUSED(a);
-	ARG_UNUSED(self);
-	return 0xFF;
-}
-
-/* Level 2, yours to write: how long the bus is silent before station self may make a new token. */
-uint32_t tk_slot_us(uint8_t self)
-{
-	ARG_UNUSED(self);
-	return 0;
-}
