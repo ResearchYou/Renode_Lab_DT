@@ -16,8 +16,10 @@ once (a successor that is not searched stops the ring).
 Because level 2 asks for slow points (about 300 ms). A level 1 node reads the point where it serves
 the bus, then sends the data: by then the requester has moved on and the token is elsewhere (or the
 node has been passed over and the next frames are queued). The data goes out without the token
-(`turn`), and when the frame before it asked nothing of the node, `ignores` fails too. Level 1 never
-asks for a slow point, so the solution was right there. The cure is level 2's work: Reply Postponed
+(`turn`), and when the frame before it asked nothing of the node, `ignores` fails too (10 of seeds
+1..20). When the token came while the node was reading, the late data is taken as that token's frame
+and the report sent with it is a second one (`one-frame`, 4 of 20). Level 1 never asks for a slow
+point, so the solution was right there. The cure is level 2's work: Reply Postponed
 at once, the read elsewhere, the data with a later token.
 
 ## Real MS/TP
@@ -46,6 +48,10 @@ Flown through the image (docs/MEASUREMENTS.md) and passing every check:
 | 2 | `relative_waits` | the silence timers as relative timeouts, 30 ms |
 | 2 | `regen_by_token` | a lost token remade by a token to the known successor |
 | 2 | `single_reader` | one reader thread and a queue of two requests |
+
+Also passing, and **not** right: a loop on `tk_bus_get(K_NO_WAIT)` that never sleeps. The statement
+forbids it; the processor budget does not stop it (docs/MEASUREMENTS.md). The same loop with a
+`k_yield` is stopped.
 
 Also passing on the twin outside an image (bn04): `drop_25ms`, `drop_90ms` (level 1),
 `postpones_all`, `gap_descending`, `sole_polls_300ms` (level 2).

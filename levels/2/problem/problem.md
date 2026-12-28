@@ -23,10 +23,10 @@ Check them without the simulation: `bash tests/run.sh`.
 ## What the level 1 solution does here
 
 With only the two functions written, the given solution passes most level 1 checks and fails the
-eight new ones. It also fails `turn` on every run, and `ignores` on many: a slow point is read for
-about 300 ms where the bus is served, so its data goes out long after the request, without the
-token, and if the last frame before it asked nothing of you, `ignores` fails too. That is no flaw
-of level 1, which never asks for a slow point.
+eight new ones. It also fails `turn` on every run, `ignores` on about half and `one-frame` on a few: a
+slow point is read for about 300 ms where the bus is served, so its data goes out long after the
+request, when the token is elsewhere or just as if it were the answer to whatever came since. That is
+no flaw of level 1, which never asks for a slow point.
 
 ## Requirements
 
