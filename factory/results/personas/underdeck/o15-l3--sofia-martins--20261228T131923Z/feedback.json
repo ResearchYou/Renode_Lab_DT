@@ -1,0 +1,36 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 84,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The header mentions a 'two-state Kalman filter' and fields p00, p01, p11, and baro_offset, but the problem statement's Words table does not define Kalman filter, covariance or ground-reference error; I had to infer the exact meaning from the header comment and my own control/probability courses.", "minutes": 10, "resolved_by": "own reasoning from fusion.h comments and problem.md"},
+    {"what": "Wording 'ignore such a sample' for the >25 m/s^2 accelerometer spike did not say whether the threshold applies to raw specific force or to acceleration after subtracting gravity and bias.", "minutes": 5, "resolved_by": "own reasoning (chose after subtracting gravity and bias; it worked)"}
+  ],
+  "confusing_terms": [
+    "two-state Kalman filter (not defined in Words)",
+    "covariance p00/p01/p11 (not defined)",
+    "ground-reference error",
+    "ignore such a sample (spike measured before or after subtracting gravity and bias?)",
+    "baro_offset sign convention ('what the barometer shows above the true altitude')"
+  ],
+  "best_moment": "Seeing the first run report come back 30/30 with all 16/16 checks green, including the failsafe landings and the anti-windup check.",
+  "worst_moment": "Reading the mostly empty fusion.h and fusion.c stubs and realising that the statement explained the sensor model well but left the exact filter variables and tuning to my own interpretation.",
+  "suggestions": [
+    "Add 'Kalman filter', 'covariance' and 'process/measurement noise' to the Words table or give the filter update equations briefly.",
+    "State explicitly whether the 25 m/s^2 spike limit is on raw specific force or on the gravity- and bias-corrected acceleration.",
+    "State explicitly in the hardware section that the rangefinder distance to the water is treated as altitude above the platform (z = range_mm / 1000)."
+  ],
+  "quote": "It is a very satisfying lab once you realise it is just a two-state Kalman filter, but keep your notes from control and probability close because the statement leaves some of the jargon to you."
+}

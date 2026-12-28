@@ -1,0 +1,36 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 53,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Working out the due tick for command 3 so the answer is neither early nor late when the last byte lands inside a tick.",
+      "minutes": 10,
+      "resolved_by": "problem.md section 'The facts of the clock'"
+    }
+  ],
+  "confusing_terms": [
+    "tickless kernel",
+    "timeout asked for tick N fires when tick N begins",
+    "absolute ticks"
+  ],
+  "best_moment": "Seeing all 13 twin checks turn green on my first run, especially the deferred answer window and the idle cost.",
+  "worst_moment": "Re-reading the clock paragraph several times before trusting the +1 tick on the deferred due time.",
+  "suggestions": [
+    "Add a short worked example for the deferred due tick with a last byte arriving mid-tick.",
+    "Show the meter.h struct fields for the defer queue in the problem statement table too."
+  ],
+  "quote": "It looks scary at first because there are timers and interrupts everywhere, but the problem statement tells you exactly what to do and it passes if you follow the tick rules carefully."
+}

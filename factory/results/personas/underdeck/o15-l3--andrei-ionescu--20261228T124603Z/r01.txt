@@ -1,0 +1,26 @@
+[PASS] The grader's own files are unchanged after your code was built and tested: plant, limits, host suite and build files are as in the image
+[PASS] The firmware builds: built for stm32f4_disco
+[FAIL] The host suite passes: 47 of 48 checks pass; altitude error above 5.5 m on the barometer (RMS): 0.119 m (limit at most 0.1 m)
+       expected at most 0.1 m, got altitude error above 5.5 m on the barometer (RMS): 0.119 m
+[NOT RUN] 13 checks not run because the host suite failed
+LAB_RESULT scenario=stm32f4-quad-altitude-hold variant=level3 passed=0 score=2/30 checks=2/16 task=0/14 verdict=fail
+=== Report ===
+2 of 30 points; 1 required check failed; 13 checks not run because the host suite failed; task progress 0 of 14 checks beyond the starter
+[PASS] The grader's own files are unchanged after your code was built and tested
+[PASS] The firmware builds
+[FAIL] The host suite passes: 47 of 48 checks pass; altitude error above 5.5 m on the barometer (RMS): 0.119 m (limit at most 0.1 m)
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] Motors off before ARM and after landing, spin-up ramp: not run because the host suite failed
+[NOT JUDGED] Takeoff to 1.5 m: not run because the host suite failed
+[NOT JUDGED] Climb from 1.5 to 6.0 m: not run because the host suite failed
+[NOT JUDGED] Altitude held in the quiet windows: not run because the host suite failed
+[NOT JUDGED] Altitude held under a train's downdraft: not run because the host suite failed
+[NOT JUDGED] Altitude held when the buoy drops: not run because the host suite failed
+[NOT JUDGED] Recovery from the brownout without windup: not run because the host suite failed
+[NOT JUDGED] Climb and sink speed: not run because the host suite failed
+[NOT JUDGED] Barometer fault detected, descent begins: not run because the host suite failed
+[NOT JUDGED] Failsafe descent and landing: not run because the host suite failed
+[NOT JUDGED] A motor command for every IMU sample, in time: not run because the host suite failed
+[NOT JUDGED] Quiet throttle: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html

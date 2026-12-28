@@ -217,10 +217,10 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UnderDeck | `qd05` | 6 | 3 | 3 | n/a | 51.7 | 3 | n/a | 0 |
 | UnderDeck | `o15-l1` (current) | 6 | 6 | 6 | 35.7 | 75.8 | 0 | 0 | 3 |
 | UnderDeck | `o15-l2` (current) | 6 | 6 | 6 | 19.4 | 74.6 | 0 | 0 | 5 |
-| UnderDeck | `o15-l3` (current) | 5 | 5 | 5 | 34 | 72 | 0 | 0 | 2 |
+| UnderDeck | `o15-l3` (current) | 6 | 6 | 6 | 50.2 | 72.1 | 0 | 0 | 3 |
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
-| SkyPatch | no round | | | | | | | | |
+| SkyPatch | `sp19-l1` (current) | 1 | 1 | 1 | 32 | 95 | 0 | 0 | 1 |
 | VanGate | `vg09-l1` | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
 | VanGate | `vg09-l2` | 6 | 6 | 5 | 52.6 | 74.6 | 0 | 1 | 4 |
 | VanGate | `vg09-l3` | 6 | 6 | 6 | 33.1 | 74.2 | 0 | 0 | 4 |
@@ -257,6 +257,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TimeCage | `tc11-l3` (current) | 6 | 6 | 6 | 33.1 | 65.8 | 1 | 0 | 3 |
 | QuietTick | `qt04-l1` | 6 | 6 | 6 | 37.5 | 68.3 | 0 | 0 | 5 |
 | QuietTick | `qt04-l2` | 6 | 6 | 6 | 7.7 | 75.4 | 0 | 0 | 6 |
+| QuietTick | `qt07d-l2` (current) | 6 | 6 | 6 | 44.6 | 64.6 | 0 | 2 | 5 |
+| QuietTick | `qt07d-l1` (current) | 6 | 6 | 6 | 46.2 | 72.5 | 2 | 0 | 2 |
 | StackWatch | `sw06-l1` (current) | 6 | 6 | 6 | 56.8 | 66.2 | 6 | 0 | 2 |
 | StackWatch | `sw06-l2` (current) | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
 | TurnKeeper | `bn06-l1` (current) | 6 | 6 | 6 | 53.4 | 75.8 | 0 | 0 | 6 |
@@ -273,7 +275,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PressGuard | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps07` | none |
 | UnderDeck | `o15-l1`, `o15-l2`, `o15-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
-| SkyPatch | `sp19-l1` | none | none | `sp16-l1` | none |
+| SkyPatch | `sp19-l1` | none | `sp19-l1` | `sp16-l1` | none |
 | VanGate | `vg10-l1`, `vg10-l2`, `vg10-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk17-l2`, `yk17`, `yk17-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs07-l1`, `gs07-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | none |
@@ -284,6 +286,6 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | none |
 | TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
-| QuietTick | `qt07d-l1`, `qt07d-l2` | none | `qt04-l1`, `qt04-l2` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
+| QuietTick | `qt07d-l1`, `qt07d-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw06-l1`, `sw06-l2` | none | `sw06-l1`, `sw06-l2` | `sw05d-lN` | none |
 | TurnKeeper | `bn06-l1`, `bn06-l2` | none | `bn06-l1`, `bn06-l2` | `bn05e-l1` | none |

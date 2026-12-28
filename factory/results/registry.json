@@ -7538,19 +7538,19 @@
     {
      "tag": "o15-l3",
      "level": "3",
-     "last_started": "20261228T130915Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 34.0,
-     "minutes_known": 5,
-     "mean_sus": 72.0,
+     "last_started": "20261228T131923Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 50.2,
+     "minutes_known": 6,
+     "mean_sus": 72.1,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
     }
    ],
    "error": null,
@@ -10490,7 +10490,25 @@
     "sp19-l1"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "sp19-l1",
+     "level": "1",
+     "last_started": "20261228T145518Z",
+     "sessions": 1,
+     "personas": 1,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": 32.0,
+     "minutes_known": 1,
+     "mean_sus": 95.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    }
+   ],
    "error": null,
    "branch": "audit/skypatch",
    "commit": "1dab6759fb58fc1681d49fdcc1de37fe44ea98b7",
@@ -10787,7 +10805,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "sp19-l1"
+    ],
     "tree_docs": [
      "sp16-l1"
     ],
@@ -21368,6 +21388,40 @@
      "blocks_rejected": 0,
      "first_run_passes": 6,
      "first_run_passes_no_hint": 6
+    },
+    {
+     "tag": "qt07d-l2",
+     "level": "2",
+     "last_started": "20261228T143305Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 44.6,
+     "minutes_known": 6,
+     "mean_sus": 64.6,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 2,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5
+    },
+    {
+     "tag": "qt07d-l1",
+     "level": "1",
+     "last_started": "20261228T144757Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 46.2,
+     "minutes_known": 6,
+     "mean_sus": 72.5,
+     "hints_taken": 2,
+     "sessions_with_hints": 2,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
     }
    ],
    "error": null,
@@ -22104,7 +22158,9 @@
    "image_tags": {
     "persona_rounds": [
      "qt04-l1",
-     "qt04-l2"
+     "qt04-l2",
+     "qt07d-l2",
+     "qt07d-l1"
     ],
     "tree_docs": [
      "qt03-lN",

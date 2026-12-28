@@ -124,3 +124,4 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > SteadyCut (28 Dec 11:44): step 1 accepted (the twin's limiter 34 % and 53 % inside its two limits on 40 seeds); steps 2 and 3 out as mt04.
 > SteadyCut (28 Dec 13:51): steps 2 and 3 accepted (references 40 of 40 seeds a level on the twin, smallest margin 32.8 %); mt05 builds harness, starters and a trial image.
 > QuietTick (28 Dec 15:25): level 2's new subject (the deferred answer) is of record on `qt07d-l1/-l2`; gate passes every item but (g); persona rounds queued in chain `day28i`.
+> QuietTick (28 Dec 17:16): persona rounds on `qt07d` in (level 2: 6 of 6 in budget, 5 on the first run; level 1: 6 of 6, 2 on the first run); every gate item passes. Ten scenarios pass every item.

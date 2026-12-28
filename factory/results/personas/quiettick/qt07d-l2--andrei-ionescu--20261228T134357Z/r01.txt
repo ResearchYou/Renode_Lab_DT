@@ -1,0 +1,36 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 74 of 74 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+seed 1536304901 (QT_SEED=<n> replays one)
+renode seed 1536304901: {'exit_code': 0, 'wall_seconds': 7.537, 'cpu_seconds': 8.803, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.024, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 30.0, 'virtual_seconds': 30.01}
+the peer's log of this run: /workspace/output/peer.log
+[PASS] The simulation runs to its end: Renode reached 30 s
+[PASS] Every request is answered once with the right bytes: passed with seed 1536304901
+[PASS] Every answer comes in time: passed with seed 1536304901
+[PASS] A deferred answer comes in its window: passed with seed 1536304901
+[PASS] The pulse count is right: passed with seed 1536304901
+[PASS] The temperature is the last one read: passed with seed 1536304901
+[PASS] The temperature is read on the grid and only there: passed with seed 1536304901
+[PASS] The processor rests when there is nothing to do: passed with seed 1536304901
+[PASS] A burst of pulses is cheap: passed with seed 1536304901
+[PASS] The period command changes the grid without losing a read: passed with seed 1536304901
+wall seconds: {'build': 11.9, 'host': 0.1, 'renode': 7.537, 'total': 20.6}
+LAB_RESULT scenario=stm32f4-quiettick variant=level-2 passed=1 score=29/29 checks=13/13 task=11/11 verdict=pass
+=== Report ===
+29 of 29 points; task progress 11 of 11 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] Every request is answered once with the right bytes
+[PASS] Every answer comes in time
+[PASS] A deferred answer comes in its window
+[PASS] The pulse count is right
+[PASS] The temperature is the last one read
+[PASS] The temperature is read on the grid and only there
+[PASS] The processor rests when there is nothing to do
+[PASS] A burst of pulses is cheap
+[PASS] The period command changes the grid without losing a read
+Full log: logs/run-01.log
+Full report: output/report.html
+The twin was busy for 17 minutes; that wait is not counted.

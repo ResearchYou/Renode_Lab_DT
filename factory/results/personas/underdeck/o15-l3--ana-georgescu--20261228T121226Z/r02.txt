@@ -1,0 +1,47 @@
+QUAD_SEED=233054458 repeats these two flights (seeds 233054458 and 233054459)
+flight 1 of 2, seed 233054458
+flight 2 of 2, seed 233054459
+[PASS] The grader's own files are unchanged after your code was built and tested: plant, limits, host suite and build files are as in the image
+[PASS] The firmware builds: built for stm32f4_disco
+[PASS] The host suite passes: 48 of 48 checks pass
+[PASS] The simulation runs to the end of its plan: Renode reached 60 s
+[PASS] Motors off before ARM and after landing, spin-up ramp: flight 1 (stuck barometer): largest pulse before ARM 1000 us at 0.001 s (limit at most 1000 us); largest pulse rise in 10 ms 30 us at 1.010 s (limit at most 100 us); largest pulse from 1.0 s after landing 1000 us at 52.564 s (limit at most 1000 us); flight 2 (missing barometer): largest pulse before ARM 1000 us at 0.001 s (limit at most 1000 us); largest pulse rise in 10 ms 30 us at 1.010 s (limit at most 100 us); largest pulse from 1.0 s after landing 1000 us at 57.126 s (limit at most 1000 us)
+[PASS] Takeoff to 1.5 m: flight 1 (stuck barometer): time from ARM to 1.5 m +-0.35 m 1.242 s at 2.242 s (limit at most 3 s); overshoot above the settled altitude 0.006 m at 7.215 s (limit at most 0.3 m); flight 2 (missing barometer): time from ARM to 1.5 m +-0.35 m 1.252 s at 2.252 s (limit at most 3 s); overshoot above the settled altitude 0.006 m at 5.927 s (limit at most 0.3 m)
+[PASS] Climb from 1.5 to 6.0 m: flight 1 (stuck barometer): rise from 10 to 90 % of the step 2.178 s at 10.657 s (limit at most 4 s); overshoot above the settled altitude 0.008 m at 13.514 s (limit at most 0.5 m); time after the step until the altitude stays at 6.0 m +-0.35 m 2.768 s at 10.768 s (limit at most 6 s); flight 2 (missing barometer): rise from 10 to 90 % of the step 2.238 s at 10.716 s (limit at most 4 s); overshoot above the settled altitude 0.020 m at 12.755 s (limit at most 0.5 m); time after the step until the altitude stays at 6.0 m +-0.35 m 2.759 s at 10.759 s (limit at most 6 s)
+[PASS] Altitude held in the quiet windows: flight 1 (stuck barometer): RMS deviation from the mean in 5-8 s 0.004 m (limit at most 0.1 m); RMS deviation from the mean in 12-14 s 0.015 m (limit at most 0.1 m); RMS deviation from the mean in 22-26 s 0.037 m (limit at most 0.1 m); mean altitude error in 7-8 s 0.002 m (limit within +-0.2 m); mean altitude error in 13-14 s -0.025 m (limit within +-0.2 m); mean altitude error in 25-26 s -0.082 m (limit within +-0.2 m); flight 2 (missing barometer): RMS deviation from the mean in 5-8 s 0.004 m (limit at most 0.1 m); RMS deviation from the mean in 12-14 s 0.014 m (limit at most 0.1 m); RMS deviation from the mean in 22-26 s 0.059 m (limit at most 0.1 m); mean altitude error in 7-8 s -0.003 m (limit within +-0.2 m); mean altitude error in 13-14 s 0.061 m (limit within +-0.2 m); mean altitude error in 25-26 s 0.057 m (limit within +-0.2 m)
+[PASS] Altitude held under a train's downdraft: flight 1 (stuck barometer): largest deviation from the settled altitude in 14-18 s 0.092 m at 17.744 s (limit at most 0.6 m); mean altitude error in 18-20 s -0.004 m (limit within +-0.2 m); flight 2 (missing barometer): largest deviation from the settled altitude in 14-18 s 0.113 m at 16.189 s (limit at most 0.6 m); mean altitude error in 18-20 s 0.033 m (limit within +-0.2 m)
+[PASS] Altitude held when the buoy drops: flight 1 (stuck barometer): largest deviation from the settled altitude in 20-22 s 0.040 m at 20.618 s (limit at most 0.4 m); mean altitude error in 22-24 s -0.013 m (limit within +-0.2 m); flight 2 (missing barometer): largest deviation from the settled altitude in 20-22 s 0.081 m at 20.000 s (limit at most 0.4 m); mean altitude error in 22-24 s -0.047 m (limit within +-0.2 m)
+[PASS] Recovery from the brownout without windup: flight 1 (stuck barometer): judged on the other flight (this one is already landing: fault at 32.482 s); flight 2 (missing barometer): overshoot above the settled altitude in 27.5-32 s 0.069 m at 31.999 s (limit at most 0.5 m); mean altitude error in 31-32 s 0.020 m (limit within +-0.2 m)
+[PASS] Climb and sink speed: flight 1 (stuck barometer): largest climb speed 1.798 m/s at 28.068 s (limit at most 2.5 m/s); largest sink speed 0.189 m/s at 24.116 s (limit at most 1.2 m/s); flight 2 (missing barometer): largest climb speed 1.796 m/s at 28.073 s (limit at most 2.5 m/s); largest sink speed 0.875 m/s at 36.507 s (limit at most 1.2 m/s)
+[FAIL] Barometer fault detected, descent begins: flight 1 (stuck barometer): mean sink speed from 0.5 to 1.5 s after it 0.197 m/s at 32.580 s (limit at least 0.2 m/s); flight 2 (missing barometer): passes
+       expected at least 0.2 m/s, got flight 1: mean sink speed from 0.5 to 1.5 s after it 0.197 m/s
+[FAIL] Failsafe descent and landing: flight 1 (stuck barometer): slowest descent 0.191 m/s at 33.081 s (limit at least 0.2 m/s); flight 2 (missing barometer): passes
+       expected at least 0.2 m/s, got flight 1: slowest descent 0.191 m/s
+[PASS] A motor command for every IMU sample, in time: flight 1 (stuck barometer): IMU samples with a motor command before the next sample 99.996 % at 51.564 s (limit at least 99 %); median time from an IMU sample to its LOOP write 35 us (limit at most 300 us); flight 2 (missing barometer): IMU samples with a motor command before the next sample 99.996 % at 56.126 s (limit at least 99 %); median time from an IMU sample to its LOOP write 35 us (limit at most 300 us)
+[PASS] Quiet throttle: flight 1 (stuck barometer): total variation of the throttle in 5-8, 12-14 and 22-26 s 2.339 (limit at most 3.5); flight 2 (missing barometer): total variation of the throttle in 5-8, 12-14 and 22-26 s 2.527 (limit at most 3.5)
+Since the earlier run: 1 fixed, 2 broken, 0 still failing (points 29 -> 25).
+  fixed    actuator-smoothness: Quiet throttle
+  BROKEN   baro-fault: Barometer fault detected, descent begins
+  BROKEN   failsafe-landing: Failsafe descent and landing
+  The two runs had different draws (seed, seed_1, seed_2, fault_1, fault_2): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=stm32f4-quad-altitude-hold variant=level3 passed=0 score=25/30 checks=14/16 task=12/14 verdict=fail
+=== Report ===
+25 of 30 points; 2 required checks failed; task progress 12 of 14 checks beyond the starter
+[PASS] The grader's own files are unchanged after your code was built and tested
+[PASS] The firmware builds
+[PASS] The host suite passes
+[PASS] The simulation runs to the end of its plan
+[PASS] Motors off before ARM and after landing, spin-up ramp
+[PASS] Takeoff to 1.5 m
+[PASS] Climb from 1.5 to 6.0 m
+[PASS] Altitude held in the quiet windows
+[PASS] Altitude held under a train's downdraft
+[PASS] Altitude held when the buoy drops
+[PASS] Recovery from the brownout without windup
+[PASS] Climb and sink speed
+[FAIL] Barometer fault detected, descent begins: flight 1 (stuck barometer): mean sink speed from 0.5 to 1.5 s after it 0.197 m/s at 32.580 s (limit at least 0.2 m/s); flight 2 (missing barometer): passes
+[FAIL] Failsafe descent and landing: flight 1 (stuck barometer): slowest descent 0.191 m/s at 33.081 s (limit at least 0.2 m/s); flight 2 (missing barometer): passes
+[PASS] A motor command for every IMU sample, in time
+[PASS] Quiet throttle
+Full log: logs/run-02.log
+Full report: output/report.html

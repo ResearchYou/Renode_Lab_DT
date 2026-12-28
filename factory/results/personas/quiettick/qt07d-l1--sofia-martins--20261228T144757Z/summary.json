@@ -1,0 +1,245 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l1--sofia-martins--20261228T144757Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/quiettick:qt07d-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 78.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 130714,
+        "output": 2565,
+        "reasoning": 2656
+      },
+      "wall_seconds": 147.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 94960,
+        "output": 1284,
+        "reasoning": 4495
+      },
+      "wall_seconds": 59.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 34,
+      "minutes": 22.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 392816,
+        "output": 2458,
+        "reasoning": 4295
+      },
+      "wall_seconds": 130.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 236835,
+        "output": 1218,
+        "reasoning": 1166
+      },
+      "wall_seconds": 54.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:51:31Z",
+      "minute": 40.0,
+      "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+      "wall_seconds": 29.7,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 23.803,
+      "memory_peak_bytes": 925630464,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T14:53:48Z",
+      "minute": 78.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+      "wall_seconds": 27.7,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 22.824,
+      "memory_peak_bytes": 950423552,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 3,
+      "at": "2026-12-28T14:51:27Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T14:48:30Z",
+      "exit_code": 1,
+      "wall_seconds": 106.5,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T14:50:35Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l1",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l1/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l1d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f"
+  ],
+  "tokens_total": {
+    "input": 855325,
+    "output": 7525,
+    "reasoning": 12612
+  },
+  "wall_seconds": 392.3,
+  "queue_seconds_total": 10.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 83,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "I did not know the Zephyr sleep/semaphore API or whether k_sem_give is allowed from a byte interrupt callback, so I was unsure how the main thread should wake up for a request and still sleep until the temperature grid.",
+        "minutes": 25,
+        "resolved_by": "self-study of kernel.h and hint 1"
+      }
+    ],
+    "confusing_terms": [
+      "SOF (not defined)",
+      "nonce (not defined)",
+      "interrupt context (not defined)",
+      "tickless kernel (in prj.conf, not explained; log said MODEL tickless 1 while prj.conf said CONFIG_TICKLESS_KERNEL=n)",
+      "PERRD, OVF, BWIN (only in the log table, not explained)",
+      "level 2 (mentioned but not explained)",
+      "K_TICKS / K_TIMEOUT macros from Zephyr not introduced"
+    ],
+    "best_moment": "Seeing all 20 of 20 pure-function cases pass with check, especially the negative temperature and the large grid time.",
+    "worst_moment": "Realising I had to guess which Zephyr calls let an interrupt wake a sleeping thread without busy-waiting, since the problem statement never names them.",
+    "suggestions": [
+      "Define every abbreviation (SOF, nonce, PERRD, OVF, BWIN, tickless) the first time it appears.",
+      "List the Zephyr primitives students may use for sleeping and waking from interrupts, or show one tiny example of an interrupt-safe wake-up.",
+      "State explicitly whether the first grid instant t0 is included (n = 0)."
+    ],
+    "quote": "The maths and CRC part was clear and satisfying, but I spent a lot of time guessing Zephyr-specific calls that the statement did not introduce."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

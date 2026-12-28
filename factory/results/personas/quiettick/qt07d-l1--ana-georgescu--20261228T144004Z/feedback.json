@@ -1,0 +1,30 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 26,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "tickless kernel locked off in a battery-logger lab",
+    "instruction-count idle metric vs. real current draw"
+  ],
+  "best_moment": "Seeing all ten checks pass on the first twin run with 21 us answer latency and the idle cost at half the limit.",
+  "worst_moment": "Noticing the 500 us tick makes the grid read a full tick late and that an empty for(;;); would look asleep to the bench but not on real hardware.",
+  "suggestions": [
+    "Explain early why CONFIG_TICKLESS_KERNEL is fixed off and how the instruction budget relates to real sleep current.",
+    "Add a short note that the 500 us tick can make an absolute-tick sleep land one tick late, so students schedule from t0 rather than relative sleeps.",
+    "Mention that meter_send uses blocking uart_poll_out so answering from the byte ISR is poor practice even if it fits the deadline."
+  ],
+  "quote": "A compact, well-specified Zephyr timing lab that rewards proper ISR-to-thread handoff and absolute-time scheduling, though the locked tick and tickless settings need a realism caveat."
+}

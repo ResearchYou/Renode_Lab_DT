@@ -1,0 +1,28 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Typing allowance counted my rewritten fusion.c as over the block limit and blocked check until I squeezed the file down", "minutes": 5, "resolved_by": "compacted the file"}
+  ],
+  "confusing_terms": ["baro_offset", "integral windup", "Kalman covariance process noise"],
+  "best_moment": "The first twin run came back 30/30 with all 16 checks green on both flights.",
+  "worst_moment": "The typing-line warning blocked check and cost me an extra chunk of session minutes before I had even run anything.",
+  "suggestions": [
+    "Show the typing allowance in the block-start message upfront, or count only net new lines so compact rewrites do not look like extra typing.",
+    "Put a tiny plot or numeric summary of the estimate vs true altitude in the report rather than only check lines."
+  ],
+  "quote": "Honestly, I copy-pasted a Kalman filter from the spec, ran it once, and got 30/30 - great loop, just don't let the line counter block the Run button."
+}

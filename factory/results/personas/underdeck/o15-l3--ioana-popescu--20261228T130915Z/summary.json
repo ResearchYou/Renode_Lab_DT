@@ -1,0 +1,217 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l3--ioana-popescu--20261228T130915Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:o15-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 66.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 276624,
+        "output": 2724,
+        "reasoning": 4072
+      },
+      "wall_seconds": 199.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 39.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 206553,
+        "output": 1575,
+        "reasoning": 1116
+      },
+      "wall_seconds": 42.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 449402,
+        "output": 1542,
+        "reasoning": 3513
+      },
+      "wall_seconds": 282.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T13:13:20Z",
+      "minute": 64.0,
+      "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+      "wall_seconds": 76.5,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 70.529,
+      "memory_peak_bytes": 1288683520,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T13:16:37Z",
+      "minute": 66.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+      "wall_seconds": 72.2,
+      "queue_seconds": 6.7,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 65.511,
+      "memory_peak_bytes": 1296351232,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T13:12:23Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T13:13:04Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l3-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l3/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1"
+  ],
+  "tokens_total": {
+    "input": 932579,
+    "output": 5841,
+    "reasoning": 8701
+  },
+  "wall_seconds": 524.8,
+  "queue_seconds_total": 12.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "My first flight run failed quiet throttle, hold accuracy and sink speed because my filter was too noisy; I did not know how to tune Kalman filter R and q.",
+        "minutes": 20,
+        "resolved_by": "own experiment with smaller q and larger measurement noise"
+      }
+    ],
+    "confusing_terms": [
+      "two-state Kalman filter covariance p00, p01, p11",
+      "total variation of the throttle",
+      "barometer offset versus barometer drift"
+    ],
+    "best_moment": "Seeing all 16 checks PASS after I made the filter trust the barometer less and the estimate became smooth.",
+    "worst_moment": "The first twin run failed three checks at once and I was not sure if the problem was my filter or the given controller.",
+    "suggestions": [
+      "Give one short example of how q and R change the smoothness of the estimate in the problem statement.",
+      "Show a small graph of estimated versus true altitude in the report so it is easier to see noise.",
+      "Mention in the hints that the throttle variation check is affected by filter noise, not only by the controller."
+    ],
+    "quote": "It was a hard lab because of the Kalman filter, but seeing the altitude estimate actually hold the drone steady was very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

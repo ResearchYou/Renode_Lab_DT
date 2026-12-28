@@ -1,0 +1,23 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 24,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Working out how to schedule deferred answers safely when the last request byte can arrive anywhere inside a 500 us tick; scheduling at floor(tr)+t would send up to 500 us early.", "minutes": 10, "resolved_by": "own analysis of problem.md 'The facts of the clock' (added one tick to the due tick)"}],
+  "confusing_terms": ["'the last temperature read at the answer time' — unclear whether it means the cached grid reading or a fresh sensor read at answer time; cached reading was the right reading."],
+  "best_moment": "The first twin run came back 29/29 with deferred-deadline, period-change and idle-cost all green, confirming that adding one tick for the clock granularity was exactly the intended fix.",
+  "worst_moment": "The native check took over two minutes, long enough that I started wondering whether the harness had hung.",
+  "suggestions": ["Add a hint or statement note pointing out that tick N begins at N*500 us and a request byte can arrive later inside that tick, since this is the main early-answer trap for command 3.", "Say explicitly whether a deferred answer should reuse the cached temperature read or perform a fresh temperature read at answer time.", "Keep the report's failing-check ordering and peer.log references; they are excellent for self-debugging."],
+  "quote": "A genuinely good embedded timing lab: tickless sleep, interrupt-cheap pulse counting and deferred deadlines are realistic problems, though the 500 us tick granularity is a subtle trap worth signposting for students."
+}

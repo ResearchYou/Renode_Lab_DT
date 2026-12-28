@@ -1,0 +1,183 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l2--andrei-ionescu--20261228T134357Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/quiettick:qt07d-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 24.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 87,
+      "minutes": 24.9,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 316310,
+        "output": 3570,
+        "reasoning": 8032
+      },
+      "wall_seconds": 1792.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 218579,
+        "output": 1289,
+        "reasoning": 411
+      },
+      "wall_seconds": 1057.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:13:54Z",
+      "minute": 24.86,
+      "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+      "wall_seconds": 1037.4,
+      "queue_seconds": 1016.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker2",
+      "cmd_seconds": 20.738,
+      "memory_peak_bytes": 919658496,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T13:47:19Z",
+      "exit_code": 0,
+      "wall_seconds": 1584.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l2d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a"
+  ],
+  "tokens_total": {
+    "input": 534889,
+    "output": 4859,
+    "reasoning": 8443
+  },
+  "wall_seconds": 2850.4,
+  "queue_seconds_total": 1016.7,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Choosing the deferred due tick so the answer never fires early after tick-edge rounding (arrival tick + t*2 + 1); I worked it out from the clock facts without hints.",
+        "minutes": 10,
+        "resolved_by": "own reasoning from problem.md clock facts"
+      },
+      {
+        "what": "The twin queue wait of 17 minutes felt like being stuck even though build and simulation were fast once started.",
+        "minutes": 17,
+        "resolved_by": "waited for run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "tickless kernel option restricted to app.conf",
+      "rejected firmware tree snapshot at the end of a block",
+      "DT_NODELABEL and devicetree overlay in Zephyr",
+      "absolute ticks vs relative timeout in K_TIMEOUT_ABS_TICKS"
+    ],
+    "best_moment": "The first twin run came back 29/29 with idle at about 4k instructions per second and deferred answers only 287 us late, zero early.",
+    "worst_moment": "Waiting 17 minutes in the twin queue and getting no progress feedback while run-twin was queued.",
+    "suggestions": [
+      "Show queue position or progress while a twin run waits for the emulator.",
+      "Document the provided meter_io.c timing contracts more explicitly in the problem statement.",
+      "Let Zephyr configuration errors print the Kconfig symbol and the file that rejected them."
+    ],
+    "quote": "It is a clean little Zephyr exercise, though most of my time went into learning Zephyr's timers rather than the meter logic."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

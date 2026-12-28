@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Deferred answer fired 213 us early because I timestamped the last byte with the tick start instead of the actual byte time", "minutes": 5, "resolved_by": "report detail (read run-01.log)"}
+  ],
+  "confusing_terms": ["tickless kernel", "absolute tick timeout vs tick boundary", "due tick vs last-byte time"],
+  "best_moment": "Seeing 29/29 pass after a one-line +1 tick fix on the deferred deadline.",
+  "worst_moment": "Waiting a long time for the twin and check queue while trying to keep the hackathon pace.",
+  "suggestions": [
+    "Make check faster or give an instant host-only compile/test option",
+    "Show tick boundaries in the report when a deferred answer is early or late",
+    "Do not charge rewritten lines equally when refactoring an existing file"
+  ],
+  "quote": "It's a fun speedrun-style embedded puzzle with clear fail lines, but the twin queue wait kills the 2 a.m. hackathon vibe."
+}

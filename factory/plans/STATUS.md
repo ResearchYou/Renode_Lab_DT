@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 15:25
+Last update: 2026-12-28 17:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 17:16: check-in.** Hub = origin. Engine: health ok, probe 16.7 s with five streams (no stream added);
+  token ends 19:37, chains stop launching at 18:00. Finished: persona rounds `qt07d-l2` (6 of 6 in budget, 5 on the
+  first run, no hints, 52 to 95 typed lines), `qt07d-l1` (6 of 6, 2 on the first run, 2 hints), `o15-l3` (6 of 6,
+  3 on the first run); committed. **QuietTick passes every gate item: ten scenarios do** (VoltChain, PressGuard,
+  UnderDeck, GaraVoce, CarpatSat, TideMark, UndaVerde, TimeCage, QuietTick, StackWatch). Running: mt05 on its
+  resumed thread (limit 19:00; last commit `252d5145` 17:06: budgets fixed at 95 and 70 s, images `mt05b-l1/-l2`,
+  proof tables; to check on review: why level 1's budget is the larger); chain `day28i` (pid 3471105) at `sp19-l1`;
+  chain `day28h` (pid 3305295) pilot `ps10`, 4 of 6 in. Pilot so far on the old image: passed on runs 6, 10 and 13
+  (146, 222 and 414 persona minutes of 240; 0, 3 and 6 hints), one did not pass; on 24 Dec 2 of 6 passed.
+  Next: review mt05 when it reports; mt06 brief (rows as C, EXPECTED, matrix) and mt07 (statement, hints, images of
+  record) wait for a new token; commit `sp19-l1` and the pilot when they end; the instrument check's write-up.
+  After 19:37 nothing on the engine runs until the owner mints a token.
 - **28 Dec 15:25: qt07 accepted, QuietTick's new level 2 of record; mt05 resumed.** `quiettick/scenario`
   `a17ed6cd`, images `qt07d-l1/-l2` (reviewer's note "after qt07" in `factory/plans/tickless/SPEC.md`). Rerun by me:
   124 tests, compare `mismatch=0 OK` at both levels, gate: every item PASS but (g) UNKNOWN. Registry sources point

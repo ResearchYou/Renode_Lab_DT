@@ -1,0 +1,38 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 50,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 3, 2, 3, 2, 4, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Host suite failed only on barometer-only RMS above 5.5 m (0.119 vs 0.10), then flight 1's stuck barometer yanked my Kalman filter for 4 samples before health flagged it, and the corrupted vertical-speed estimate made the failsafe climb and falsely declare touchdown.",
+      "minutes": 20,
+      "resolved_by": "report traces and my own fix (innovation gate + offset training only when vz is small + lower process noise)"
+    }
+  ],
+  "confusing_terms": [
+    "settled altitude [7-8 s] bracket notation in the checks table",
+    "altitude error above 5.5 m on the barometer wording in the host suite line",
+    "mean sink speed sign convention in the baro-fault check (negative reading meant climbing)"
+  ],
+  "best_moment": "Getting 30/30 on two different random seed draws after fixing the barometer innovation gate and the offset learning.",
+  "worst_moment": "Run 2 when my filter swallowed the stuck barometer value, the failsafe controller flew upward off a corrupted vz estimate, and the drone cut motors at 47 s and hit the platform at 6.3 m/s.",
+  "suggestions": [
+    "Show a few sample values and the rejected/accepted decision in the host suite failure line instead of only the RMS number.",
+    "Let the report annotate when BARO_P goes stuck and what value it repeats relative to true altitude.",
+    "Merge check and run-twin error formatting so the same failure reads the same way in both places.",
+    "Keep the same seed across reruns by default for debugging, with an explicit new-seed option."
+  ],
+  "quote": "The fusion task and the flight report are actually good, but the check/run-twin tool split feels like two half-finished IDE plugins stitched together, so come for the control theory and tolerate the tooling."
+}

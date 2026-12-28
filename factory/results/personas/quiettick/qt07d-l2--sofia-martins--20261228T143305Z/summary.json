@@ -1,0 +1,184 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l2--sofia-martins--20261228T143305Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/quiettick:qt07d-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 53.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 26,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 332856,
+        "output": 3698,
+        "reasoning": 8432
+      },
+      "wall_seconds": 291.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 33.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 429737,
+        "output": 3127,
+        "reasoning": 4987
+      },
+      "wall_seconds": 88.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:38:54Z",
+      "minute": 53.33,
+      "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+      "wall_seconds": 26.6,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 21.028,
+      "memory_peak_bytes": 926093312,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T14:34:15Z",
+      "exit_code": 0,
+      "wall_seconds": 217.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l2d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a"
+  ],
+  "tokens_total": {
+    "input": 762593,
+    "output": 6825,
+    "reasoning": 13419
+  },
+  "wall_seconds": 380.8,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 53,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Working out the exact deferred timeout tick from a 500 us tick and a last-byte time that falls inside a tick; I was unsure whether T + 2*t + 1 would be early or late within the 1600 us window.",
+        "minutes": 10,
+        "resolved_by": "own reasoning from problem.md 'The facts of the clock' and the worked window example"
+      },
+      {
+        "what": "The `check` command ran for more than 120 seconds and moved to the background before showing any result, so I could not tell whether it was compiling or stuck.",
+        "minutes": 4,
+        "resolved_by": "waiting for the background result, which finally showed 38 of 38 cases right"
+      }
+    ],
+    "confusing_terms": [
+      "BWIN (log mark, not defined in the statement)",
+      "WIN (log mark, not defined in the statement)",
+      "CRC8 (used without explanation; the given code handles it)",
+      "nonce (used in frames but never defined)",
+      "next instant of the old grid (it took me a while to be sure an instant equal to `now` is not the next one)"
+    ],
+    "best_moment": "The first twin run printed 29 of 29 points and 13 of 13 checks passed, including the deferred deadline I had calculated so carefully.",
+    "worst_moment": "The `check` command hung past two minutes with no output before finally completing in the background.",
+    "suggestions": [
+      "Define the log abbreviations BWIN and WIN and the term CRC8 in the problem statement or a small glossary.",
+      "Make `check` stream compiler/test progress or print a short status line while it runs, instead of staying silent for more than a minute.",
+      "State explicitly whether an old grid instant exactly equal to the command arrival time counts as the next instant."
+    ],
+    "quote": "It is a demanding but fair lab once you read the clock paragraph very carefully, and the twin report is excellent at telling you what failed."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

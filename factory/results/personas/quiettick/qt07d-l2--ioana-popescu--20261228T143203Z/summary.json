@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l2--ioana-popescu--20261228T143203Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quiettick:qt07d-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 52.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 26,
+      "minutes": 20.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 148498,
+        "output": 2835,
+        "reasoning": 2464
+      },
+      "wall_seconds": 70.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 149685,
+        "output": 2583,
+        "reasoning": 3001
+      },
+      "wall_seconds": 272.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:33:55Z",
+      "minute": 52.8,
+      "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+      "wall_seconds": 227.8,
+      "queue_seconds": 206.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 20.928,
+      "memory_peak_bytes": 923774976,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T14:32:59Z",
+      "exit_code": 0,
+      "wall_seconds": 10.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l2d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a"
+  ],
+  "tokens_total": {
+    "input": 298183,
+    "output": 5418,
+    "reasoning": 5465
+  },
+  "wall_seconds": 343.6,
+  "queue_seconds_total": 206.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 53,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Working out the due tick for command 3 so the answer is neither early nor late when the last byte lands inside a tick.",
+        "minutes": 10,
+        "resolved_by": "problem.md section 'The facts of the clock'"
+      }
+    ],
+    "confusing_terms": [
+      "tickless kernel",
+      "timeout asked for tick N fires when tick N begins",
+      "absolute ticks"
+    ],
+    "best_moment": "Seeing all 13 twin checks turn green on my first run, especially the deferred answer window and the idle cost.",
+    "worst_moment": "Re-reading the clock paragraph several times before trusting the +1 tick on the deferred due time.",
+    "suggestions": [
+      "Add a short worked example for the deferred due tick with a last byte arriving mid-tick.",
+      "Show the meter.h struct fields for the defer queue in the problem statement table too."
+    ],
+    "quote": "It looks scary at first because there are timers and interrupts everywhere, but the problem statement tells you exactly what to do and it passes if you follow the tick rules carefully."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

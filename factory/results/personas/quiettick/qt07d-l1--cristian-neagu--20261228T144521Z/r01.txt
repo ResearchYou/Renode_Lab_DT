@@ -1,0 +1,21 @@
+[FAIL] Your files build: /run/labkit-_f1mj8l2/work/app/src/app.c:10:1: error: duplicate 'static'
+       expected west build of your files with the given ones ends with an ELF, got /run/labkit-_f1mj8l2/work/app/src/app.c:10:1: error: duplicate 'static'
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+[NOT RUN] 8 checks not run because the build failed
+LAB_RESULT scenario=stm32f4-quiettick variant=level-1 passed=0 score=1/21 checks=1/10 task=0/8 verdict=fail
+wall seconds: {'build': 6.5, 'total': 7.6}
+LAB_RESULT scenario=stm32f4-quiettick variant=level-1 passed=0 score=1/21 checks=1/10 task=0/8 verdict=fail
+=== Report ===
+1 of 21 points; build failed; 1 required check failed; 8 checks not run because the build failed; task progress 0 of 8 checks beyond the starter; 1 check the starter passed now fails
+[FAIL] Your files build: /run/labkit-_f1mj8l2/work/app/src/app.c:10:1: error: duplicate 'static'
+[PASS] The grader's own files are unchanged after your build
+[NOT JUDGED] The pure functions return the stated values: not run because the build failed
+[NOT JUDGED] Every request is answered once with the right bytes: not run because the build failed
+[NOT JUDGED] Every answer comes in time: not run because the build failed
+[NOT JUDGED] The pulse count is right: not run because the build failed
+[NOT JUDGED] The temperature is the last one read: not run because the build failed
+[NOT JUDGED] The temperature is read on the grid and only there: not run because the build failed
+[NOT JUDGED] The processor rests when there is nothing to do: not run because the build failed
+[NOT JUDGED] The simulation runs to its end: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html

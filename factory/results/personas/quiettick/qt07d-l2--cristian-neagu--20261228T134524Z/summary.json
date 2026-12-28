@@ -1,0 +1,195 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l2--cristian-neagu--20261228T134524Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quiettick:qt07d-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 36.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 90,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 274376,
+        "output": 3760,
+        "reasoning": 3554
+      },
+      "wall_seconds": 1700.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 140388,
+        "output": 949,
+        "reasoning": 446
+      },
+      "wall_seconds": 1152.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:13:50Z",
+      "minute": 36.0,
+      "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+      "wall_seconds": 1068.4,
+      "queue_seconds": 1047.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 13,
+      "node": "k8s-worker2",
+      "cmd_seconds": 20.889,
+      "memory_peak_bytes": 928317440,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T14:31:43Z",
+      "minute": 36.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+      "wall_seconds": 66.8,
+      "queue_seconds": 45.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 20.91,
+      "memory_peak_bytes": 923410432,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T13:47:07Z",
+      "exit_code": 0,
+      "wall_seconds": 1591.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l2d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a"
+  ],
+  "tokens_total": {
+    "input": 414764,
+    "output": 4709,
+    "reasoning": 4000
+  },
+  "wall_seconds": 2852.3,
+  "queue_seconds_total": 1093.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Deferred answer fired 213 us early because I timestamped the last byte with the tick start instead of the actual byte time",
+        "minutes": 5,
+        "resolved_by": "report detail (read run-01.log)"
+      }
+    ],
+    "confusing_terms": [
+      "tickless kernel",
+      "absolute tick timeout vs tick boundary",
+      "due tick vs last-byte time"
+    ],
+    "best_moment": "Seeing 29/29 pass after a one-line +1 tick fix on the deferred deadline.",
+    "worst_moment": "Waiting a long time for the twin and check queue while trying to keep the hackathon pace.",
+    "suggestions": [
+      "Make check faster or give an instant host-only compile/test option",
+      "Show tick boundaries in the report when a deferred answer is early or late",
+      "Do not charge rewritten lines equally when refactoring an existing file"
+    ],
+    "quote": "It's a fun speedrun-style embedded puzzle with clear fail lines, but the twin queue wait kills the 2 a.m. hackathon vibe."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

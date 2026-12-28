@@ -1,0 +1,204 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l3--darius-stan--20261228T121223Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:o15-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 75.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 309308,
+        "output": 2341,
+        "reasoning": 6931
+      },
+      "wall_seconds": 1614.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 397319,
+        "output": 2779,
+        "reasoning": 2232
+      },
+      "wall_seconds": 154.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 10,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 238496,
+        "output": 874,
+        "reasoning": 200
+      },
+      "wall_seconds": 176.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T12:43:16Z",
+      "minute": 75.0,
+      "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+      "wall_seconds": 64.0,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 58.188,
+      "memory_peak_bytes": 1226600448,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T12:15:12Z",
+      "exit_code": 1,
+      "wall_seconds": 140.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T12:41:22Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l3-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l3/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1"
+  ],
+  "tokens_total": {
+    "input": 945123,
+    "output": 5994,
+    "reasoning": 9363
+  },
+  "wall_seconds": 1945.5,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "C struct fields and typing the filter compactly; hit the 40-line block limit once and had to revert the rangefinder part",
+        "minutes": 15,
+        "resolved_by": "moved the rangefinder update to the next block and ran check"
+      },
+      {
+        "what": "Understanding where baro_offset should be learned and frozen versus updated",
+        "minutes": 10,
+        "resolved_by": "re-read the fusion.c notes in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "two-state Kalman filter",
+      "covariance p00/p01/p11",
+      "baro_offset meaning",
+      "saturation / windup"
+    ],
+    "best_moment": "The first twin run showed 16/16 checks and 30/30 points without a single failed flight check.",
+    "worst_moment": "Getting the typing limit warning and having to delete the rangefinder code to fit the block.",
+    "suggestions": [
+      "Put a short skeleton or worked example of the struct update in the starter comments.",
+      "Show typed-line count before editing, or allow a bit more lines in the first coding block."
+    ],
+    "quote": "It looks scary with all the drone words, but if you just write the Kalman equations from the notes it passes first try \u2014 cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

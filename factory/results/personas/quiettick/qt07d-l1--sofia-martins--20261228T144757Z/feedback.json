@@ -1,0 +1,37 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 83,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "I did not know the Zephyr sleep/semaphore API or whether k_sem_give is allowed from a byte interrupt callback, so I was unsure how the main thread should wake up for a request and still sleep until the temperature grid.", "minutes": 25, "resolved_by": "self-study of kernel.h and hint 1"}
+  ],
+  "confusing_terms": [
+    "SOF (not defined)",
+    "nonce (not defined)",
+    "interrupt context (not defined)",
+    "tickless kernel (in prj.conf, not explained; log said MODEL tickless 1 while prj.conf said CONFIG_TICKLESS_KERNEL=n)",
+    "PERRD, OVF, BWIN (only in the log table, not explained)",
+    "level 2 (mentioned but not explained)",
+    "K_TICKS / K_TIMEOUT macros from Zephyr not introduced"
+  ],
+  "best_moment": "Seeing all 20 of 20 pure-function cases pass with check, especially the negative temperature and the large grid time.",
+  "worst_moment": "Realising I had to guess which Zephyr calls let an interrupt wake a sleeping thread without busy-waiting, since the problem statement never names them.",
+  "suggestions": [
+    "Define every abbreviation (SOF, nonce, PERRD, OVF, BWIN, tickless) the first time it appears.",
+    "List the Zephyr primitives students may use for sleeping and waking from interrupts, or show one tiny example of an interrupt-safe wake-up.",
+    "State explicitly whether the first grid instant t0 is included (n = 0)."
+  ],
+  "quote": "The maths and CRC part was clear and satisfying, but I spent a lot of time guessing Zephyr-specific calls that the statement did not introduce."
+}

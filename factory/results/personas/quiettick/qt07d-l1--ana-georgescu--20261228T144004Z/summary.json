@@ -1,0 +1,154 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l1--ana-georgescu--20261228T144004Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/quiettick:qt07d-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 22.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 90,
+      "minutes": 22.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 317741,
+        "output": 5208,
+        "reasoning": 7757
+      },
+      "wall_seconds": 247.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:41:53Z",
+      "minute": 22.5,
+      "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+      "wall_seconds": 26.6,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 21.93,
+      "memory_peak_bytes": 927367168,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T14:41:39Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l1",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l1/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l1d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f"
+  ],
+  "tokens_total": {
+    "input": 317741,
+    "output": 5208,
+    "reasoning": 7757
+  },
+  "wall_seconds": 247.6,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 26,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "tickless kernel locked off in a battery-logger lab",
+      "instruction-count idle metric vs. real current draw"
+    ],
+    "best_moment": "Seeing all ten checks pass on the first twin run with 21 us answer latency and the idle cost at half the limit.",
+    "worst_moment": "Noticing the 500 us tick makes the grid read a full tick late and that an empty for(;;); would look asleep to the bench but not on real hardware.",
+    "suggestions": [
+      "Explain early why CONFIG_TICKLESS_KERNEL is fixed off and how the instruction budget relates to real sleep current.",
+      "Add a short note that the 500 us tick can make an absolute-tick sleep land one tick late, so students schedule from t0 rather than relative sleeps.",
+      "Mention that meter_send uses blocking uart_poll_out so answering from the byte ISR is poor practice even if it fits the deadline."
+    ],
+    "quote": "A compact, well-specified Zephyr timing lab that rewards proper ISR-to-thread handoff and absolute-time scheduling, though the locked tick and tickless settings need a realism caveat."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

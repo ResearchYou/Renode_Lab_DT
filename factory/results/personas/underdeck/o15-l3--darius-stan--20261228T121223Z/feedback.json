@@ -1,0 +1,42 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "C struct fields and typing the filter compactly; hit the 40-line block limit once and had to revert the rangefinder part",
+      "minutes": 15,
+      "resolved_by": "moved the rangefinder update to the next block and ran check"
+    },
+    {
+      "what": "Understanding where baro_offset should be learned and frozen versus updated",
+      "minutes": 10,
+      "resolved_by": "re-read the fusion.c notes in problem.md"
+    }
+  ],
+  "confusing_terms": [
+    "two-state Kalman filter",
+    "covariance p00/p01/p11",
+    "baro_offset meaning",
+    "saturation / windup"
+  ],
+  "best_moment": "The first twin run showed 16/16 checks and 30/30 points without a single failed flight check.",
+  "worst_moment": "Getting the typing limit warning and having to delete the rangefinder code to fit the block.",
+  "suggestions": [
+    "Put a short skeleton or worked example of the struct update in the starter comments.",
+    "Show typed-line count before editing, or allow a bit more lines in the first coding block."
+  ],
+  "quote": "It looks scary with all the drone words, but if you just write the Kalman equations from the notes it passes first try — cool sim tho."
+}

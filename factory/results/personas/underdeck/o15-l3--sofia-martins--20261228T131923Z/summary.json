@@ -1,0 +1,214 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l3--sofia-martins--20261228T131923Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/underdeck:o15-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 84.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 184304,
+        "output": 3563,
+        "reasoning": 7148
+      },
+      "wall_seconds": 349.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 21,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 117152,
+        "output": 835,
+        "reasoning": 3858
+      },
+      "wall_seconds": 117.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 127405,
+        "output": 840,
+        "reasoning": 1748
+      },
+      "wall_seconds": 223.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 36,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 275310,
+        "output": 1876,
+        "reasoning": 526
+      },
+      "wall_seconds": 181.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T13:32:26Z",
+      "minute": 84.0,
+      "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+      "wall_seconds": 74.3,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 68.259,
+      "memory_peak_bytes": 1283534848,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 4,
+      "started": "2026-12-28T13:31:05Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l3-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l3/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1"
+  ],
+  "tokens_total": {
+    "input": 704171,
+    "output": 7114,
+    "reasoning": 13280
+  },
+  "wall_seconds": 871.8,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 84,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The header mentions a 'two-state Kalman filter' and fields p00, p01, p11, and baro_offset, but the problem statement's Words table does not define Kalman filter, covariance or ground-reference error; I had to infer the exact meaning from the header comment and my own control/probability courses.",
+        "minutes": 10,
+        "resolved_by": "own reasoning from fusion.h comments and problem.md"
+      },
+      {
+        "what": "Wording 'ignore such a sample' for the >25 m/s^2 accelerometer spike did not say whether the threshold applies to raw specific force or to acceleration after subtracting gravity and bias.",
+        "minutes": 5,
+        "resolved_by": "own reasoning (chose after subtracting gravity and bias; it worked)"
+      }
+    ],
+    "confusing_terms": [
+      "two-state Kalman filter (not defined in Words)",
+      "covariance p00/p01/p11 (not defined)",
+      "ground-reference error",
+      "ignore such a sample (spike measured before or after subtracting gravity and bias?)",
+      "baro_offset sign convention ('what the barometer shows above the true altitude')"
+    ],
+    "best_moment": "Seeing the first run report come back 30/30 with all 16/16 checks green, including the failsafe landings and the anti-windup check.",
+    "worst_moment": "Reading the mostly empty fusion.h and fusion.c stubs and realising that the statement explained the sensor model well but left the exact filter variables and tuning to my own interpretation.",
+    "suggestions": [
+      "Add 'Kalman filter', 'covariance' and 'process/measurement noise' to the Words table or give the filter update equations briefly.",
+      "State explicitly whether the 25 m/s^2 spike limit is on raw specific force or on the gravity- and bias-corrected acceleration.",
+      "State explicitly in the hardware section that the rangefinder distance to the water is treated as altitude above the platform (z = range_mm / 1000)."
+    ],
+    "quote": "It is a very satisfying lab once you realise it is just a two-state Kalman filter, but keep your notes from control and probability close because the statement leaves some of the jargon to you."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

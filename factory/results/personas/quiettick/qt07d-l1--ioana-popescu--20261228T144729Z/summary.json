@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l1--ioana-popescu--20261228T144729Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quiettick:qt07d-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 63.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 25.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 174962,
+        "output": 2642,
+        "reasoning": 1723
+      },
+      "wall_seconds": 176.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 47,
+      "minutes": 37.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 197739,
+        "output": 1639,
+        "reasoning": 12596
+      },
+      "wall_seconds": 214.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:53:20Z",
+      "minute": 63.2,
+      "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+      "wall_seconds": 30.7,
+      "queue_seconds": 6.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 23.91,
+      "memory_peak_bytes": 926699520,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T14:47:52Z",
+      "exit_code": 0,
+      "wall_seconds": 147.7,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l1",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l1/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l1d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f"
+  ],
+  "tokens_total": {
+    "input": 372701,
+    "output": 4281,
+    "reasoning": 14319
+  },
+  "wall_seconds": 391.2,
+  "queue_seconds_total": 6.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "figuring out how to sleep until the next grid tick with k_sem_take and K_TICKS, since I had not used Zephyr kernel APIs before",
+        "minutes": 10,
+        "resolved_by": "read meter_io.c and tried k_sem_take with a tick timeout"
+      }
+    ],
+    "confusing_terms": [
+      "K_TICKS timeout semantics",
+      "interrupt context vs thread context",
+      "tickless kernel option"
+    ],
+    "best_moment": "Seeing all 10 checks pass on the first full run after the pure functions passed 20 of 20 host tests.",
+    "worst_moment": "Worrying that my k_sem_take timeout would wake slightly off the grid tick and fail the temperature grid check.",
+    "suggestions": [
+      "Add a short worked example of sleeping until an absolute tick with k_sem_take or a timer.",
+      "Mention explicitly that ISR callbacks should hand UART sending to a thread."
+    ],
+    "quote": "It was a clear lab and the pure functions were a nice warm-up, but the Zephyr interrupt and sleep part felt a bit like guesswork the first time."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

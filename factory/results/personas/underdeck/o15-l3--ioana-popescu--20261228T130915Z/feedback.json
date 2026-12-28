@@ -1,0 +1,37 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "My first flight run failed quiet throttle, hold accuracy and sink speed because my filter was too noisy; I did not know how to tune Kalman filter R and q.",
+      "minutes": 20,
+      "resolved_by": "own experiment with smaller q and larger measurement noise"
+    }
+  ],
+  "confusing_terms": [
+    "two-state Kalman filter covariance p00, p01, p11",
+    "total variation of the throttle",
+    "barometer offset versus barometer drift"
+  ],
+  "best_moment": "Seeing all 16 checks PASS after I made the filter trust the barometer less and the estimate became smooth.",
+  "worst_moment": "The first twin run failed three checks at once and I was not sure if the problem was my filter or the given controller.",
+  "suggestions": [
+    "Give one short example of how q and R change the smoothness of the estimate in the problem statement.",
+    "Show a small graph of estimated versus true altitude in the report so it is easier to see noise.",
+    "Mention in the hints that the throttle variation check is affected by filter noise, not only by the controller."
+  ],
+  "quote": "It was a hard lab because of the Kalman filter, but seeing the altitude estimate actually hold the drone steady was very satisfying."
+}

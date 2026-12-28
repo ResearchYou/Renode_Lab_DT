@@ -1,0 +1,179 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l1--cristian-neagu--20261228T144521Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quiettick:qt07d-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 29.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 73,
+      "minutes": 29.2,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 188523,
+        "output": 3283,
+        "reasoning": 3141
+      },
+      "wall_seconds": 111.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:46:23Z",
+      "minute": 29.2,
+      "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+      "wall_seconds": 13.2,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.65,
+      "memory_peak_bytes": 657907712,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T14:46:41Z",
+      "minute": 29.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+      "wall_seconds": 27.7,
+      "queue_seconds": 5.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 22.63,
+      "memory_peak_bytes": 931016704,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T14:46:10Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l1",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l1/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l1d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f"
+  ],
+  "tokens_total": {
+    "input": 188523,
+    "output": 3283,
+    "reasoning": 3141
+  },
+  "wall_seconds": 111.8,
+  "queue_seconds_total": 10.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      1,
+      4,
+      2,
+      4,
+      1,
+      4,
+      1,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Build failed with duplicate 'static' because K_MSGQ_DEFINE already expands to a static definition; wasted a twin run on a one-word compile error.",
+        "minutes": 4,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "what exactly is safe to call from the meter_on_byte and meter_on_pulse interrupt callbacks",
+      "grid origin timing relative to meter_start() returning",
+      "non-reflected CRC-8 terminology"
+    ],
+    "best_moment": "The first real twin run came back 21/21 green, so the pattern-matched CRC, ISR queue and sleeping timer thread worked straight away.",
+    "worst_moment": "Blowing a whole twin run on a duplicate 'static' compile error before I even got to see the simulation.",
+    "suggestions": [
+      "Run a quick compile-only check before spending a twin run, or make the twin build failure cheaper.",
+      "Show which functions are allowed in interrupt context in the interface header.",
+      "Mention in the problem statement that K_MSGQ_DEFINE is already static."
+    ],
+    "quote": "It's a quick green-check loop once it compiles, just don't burn a twin run on a macro that already says static."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

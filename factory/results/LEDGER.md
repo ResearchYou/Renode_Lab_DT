@@ -3910,3 +3910,22 @@ The instrument check's second session on the old PressGuard image needed 13 runs
 hints: with the first (6 runs, 146 minutes) it says the old image is as hard for today's personas as it was on
 24 Dec, so the rise in first-run passes since 25 Dec comes from the repaired scenarios, not from the engine.
 Two of six sessions; the round goes on.
+
+## 28 Dec 17:16: QuietTick's second level, from ten typed lines to a level
+
+On 28 Dec 01:20 QuietTick's level 2 was a level of ten typed lines that all six personas passed on their first
+run. Its second subject (an answer deferred to a time the concentrator names, judged in a window of 1.6 ms on a
+tickless kernel) was designed in the host model (qt05), flown on a trial image (qt06) and built with 41 wrong
+firmwares and ten accepted solutions (qt07), all on one day. On the images of record `qt07d` the personas wrote
+52 to 95 lines; six of six passed inside 120 minutes without a hint, five on the first run. The gate passes
+every item; item (g) passes because one persona needed a second run. That is a thin pass: the level is no
+longer trivial by size, and it is still passed at once by five of six. Whether that says "easy" or "clear" is
+what the instrument check is for.
+
+The instrument check so far (old PressGuard image `ps10` of 24 Dec, same hints and budget, four of six sessions
+in): passes on runs 6, 10 and 13 after 146, 222 and 414 persona minutes of 240, with 0, 3 and 6 hints, and one
+session that did not pass. On 24 Dec two of six passed. Today's personas are somewhat better at the old image
+and still far from passing it on the first run; so the first-run passes on the new images are mostly the
+scenarios' doing (statements that say what is judged, host suites, hints) and partly the engine's.
+
+UnderDeck level 3 (`o15-l3`): six of six passed, three on the first run.

@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 78,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The typing limit blocked check/run and I had to squeeze app.c to fit the block allowance", "minutes": 25, "resolved_by": "deleting lines and compacting code"},
+    {"what": "Understanding ticks, interrupts and callbacks in C for the first time", "minutes": 20, "resolved_by": "reading meter_io.c and hint 1"}
+  ],
+  "confusing_terms": ["tick", "interrupt context", "semaphore", "NVIC", "little-endian", "tickless"],
+  "best_moment": "Seeing all 21/21 checks green after one real firmware run.",
+  "worst_moment": "Getting told I typed 45 lines and had to rewrite my code before check would even start.",
+  "suggestions": ["Show the typed-lines counter before editing, not only when check/run is called", "Put a tiny callback example in the starter app.c", "Show a little more of peer.log on screen around the first REQ"],
+  "quote": "It's basically a C logic puzzle with a cool sim, but the hardware words are scary if you've only done Python."
+}

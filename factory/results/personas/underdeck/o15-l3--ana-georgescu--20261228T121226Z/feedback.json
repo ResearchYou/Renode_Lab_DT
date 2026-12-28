@@ -1,0 +1,44 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 52,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "actuator-smoothness failed (throttle total variation 4.8/5.0 vs 3.5) because the barometer-only altitude estimate was too noisy for the cascade; fixed by lowering the Kalman process-noise model (ACC_SIGMA 0.10 to 0.03), not by a hint",
+      "minutes": 22,
+      "resolved_by": "own analysis and fusion.c tuning"
+    },
+    {
+      "what": "on one seed the given failsafe loop barely descended (slowest 0.191 m/s vs 0.2 m/s limit) because the hover integrator was near +0.2 at fault entry; fixed by clamping the integrator on FAILSAFE entry and raising the failsafe velocity gain",
+      "minutes": 8,
+      "resolved_by": "own analysis and control.c failsafe fix"
+    }
+  ],
+  "confusing_terms": [
+    "actuator-smoothness: 'from one millisecond to the next' while the control loop runs at 500 Hz",
+    "barometer 'slow' behaviour: each value delivered four times with pauses; an odd burst-FIFO artifact rather than a realistic sensor mode",
+    "stuck fault time range in the table (30.5 to 52) versus the per-seed fault onset reported by the twin"
+  ],
+  "best_moment": "Seeing all 16 checks and 30/30 points go green after the failsafe fix, with touchdown at 0.35 m/s and zero bounce on both flights.",
+  "worst_moment": "The second run regressing on failsafe descent by 0.009 m/s on a new seed after the throttle fix, which exposed that the supplied failsafe controller was not robust across plant draws.",
+  "suggestions": [
+    "Expose the time series (true altitude, fused estimate, vertical speed, throttle) in the report so students can see noise driving the actuator-smoothness failure.",
+    "Give the slow barometer pattern a more realistic description or add a waveform diagram; the 4-duplicate/0.46 s pattern is only one sample below the stuck threshold and looks like a trick.",
+    "Make the supplied failsafe loop robust across the mass/battery/hover-throttle range instead of leaving a ~0.01 m/s margin on some seeds.",
+    "State explicitly in the task statement that control.c and health.c may also be edited, since the amount of starter code that is actually taken from the student is easy to miss.",
+    "Increase the stuck-fault margin slightly or let HEALTH_STUCK_SAMPLES be explained in the statement so students do not set it to 3 and trip on the slow-barometer duplicates."
+  ],
+  "quote": "A solid Kalman-filter and cascade-control exercise with a good report, but expect students to get stuck on estimator noise and on the over-tight barometer and failsafe margins."
+}

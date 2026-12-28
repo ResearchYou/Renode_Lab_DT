@@ -1,0 +1,159 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l2--ana-georgescu--20261228T133447Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/quiettick:qt07d-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 23.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 23.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 308079,
+        "output": 5583,
+        "reasoning": 10600
+      },
+      "wall_seconds": 603.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T13:43:38Z",
+      "minute": 23.75,
+      "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+      "wall_seconds": 30.6,
+      "queue_seconds": 9.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker2",
+      "cmd_seconds": 20.697,
+      "memory_peak_bytes": 926625792,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T13:36:43Z",
+      "exit_code": 0,
+      "wall_seconds": 358.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l2d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a"
+  ],
+  "tokens_total": {
+    "input": 308079,
+    "output": 5583,
+    "reasoning": 10600
+  },
+  "wall_seconds": 603.4,
+  "queue_seconds_total": 9.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 24,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Working out how to schedule deferred answers safely when the last request byte can arrive anywhere inside a 500 us tick; scheduling at floor(tr)+t would send up to 500 us early.",
+        "minutes": 10,
+        "resolved_by": "own analysis of problem.md 'The facts of the clock' (added one tick to the due tick)"
+      }
+    ],
+    "confusing_terms": [
+      "'the last temperature read at the answer time' \u2014 unclear whether it means the cached grid reading or a fresh sensor read at answer time; cached reading was the right reading."
+    ],
+    "best_moment": "The first twin run came back 29/29 with deferred-deadline, period-change and idle-cost all green, confirming that adding one tick for the clock granularity was exactly the intended fix.",
+    "worst_moment": "The native check took over two minutes, long enough that I started wondering whether the harness had hung.",
+    "suggestions": [
+      "Add a hint or statement note pointing out that tick N begins at N*500 us and a request byte can arrive later inside that tick, since this is the main early-answer trap for command 3.",
+      "Say explicitly whether a deferred answer should reuse the cached temperature read or perform a fresh temperature read at answer time.",
+      "Keep the report's failing-check ordering and peer.log references; they are excellent for self-debugging."
+    ],
+    "quote": "A genuinely good embedded timing lab: tickless sleep, interrupt-cheap pulse counting and deferred deadlines are realistic problems, though the 500 us tick granularity is a subtle trap worth signposting for students."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

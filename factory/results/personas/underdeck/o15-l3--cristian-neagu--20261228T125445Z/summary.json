@@ -1,0 +1,158 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l3--cristian-neagu--20261228T125445Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:o15-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 24.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 61,
+      "minutes": 24.4,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 663413,
+        "output": 5526,
+        "reasoning": 6394
+      },
+      "wall_seconds": 856.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T13:07:10Z",
+      "minute": 24.4,
+      "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+      "wall_seconds": 76.3,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 69.97,
+      "memory_peak_bytes": 1295781888,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T13:06:15Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l3-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l3/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1"
+  ],
+  "tokens_total": {
+    "input": 663413,
+    "output": 5526,
+    "reasoning": 6394
+  },
+  "wall_seconds": 856.5,
+  "queue_seconds_total": 6.3,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Typing allowance counted my rewritten fusion.c as over the block limit and blocked check until I squeezed the file down",
+        "minutes": 5,
+        "resolved_by": "compacted the file"
+      }
+    ],
+    "confusing_terms": [
+      "baro_offset",
+      "integral windup",
+      "Kalman covariance process noise"
+    ],
+    "best_moment": "The first twin run came back 30/30 with all 16 checks green on both flights.",
+    "worst_moment": "The typing-line warning blocked check and cost me an extra chunk of session minutes before I had even run anything.",
+    "suggestions": [
+      "Show the typing allowance in the block-start message upfront, or count only net new lines so compact rewrites do not look like extra typing.",
+      "Put a tiny plot or numeric summary of the estimate vs true altitude in the report rather than only check lines."
+    ],
+    "quote": "Honestly, I copy-pasted a Kalman filter from the spec, ran it once, and got 30/30 - great loop, just don't let the line counter block the Run button."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

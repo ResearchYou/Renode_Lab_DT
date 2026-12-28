@@ -1,0 +1,234 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l3--ana-georgescu--20261228T121226Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:o15-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 34.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 127,
+      "minutes": 31.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 415445,
+        "output": 3910,
+        "reasoning": 15818
+      },
+      "wall_seconds": 1677.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 9,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 690901,
+        "output": 2911,
+        "reasoning": 8758
+      },
+      "wall_seconds": 747.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T12:17:57Z",
+      "minute": 31.75,
+      "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+      "wall_seconds": 510.6,
+      "queue_seconds": 451.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 58.676,
+      "memory_peak_bytes": 1238142976,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T12:41:22Z",
+      "minute": 32.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+      "wall_seconds": 65.2,
+      "queue_seconds": 6.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 58.634,
+      "memory_peak_bytes": 1230745600,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T12:50:00Z",
+      "minute": 34.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+      "wall_seconds": 64.0,
+      "queue_seconds": 5.4,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 58.595,
+      "memory_peak_bytes": 1224138752,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T12:15:18Z",
+      "exit_code": 0,
+      "wall_seconds": 134.4,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T12:40:53Z",
+      "exit_code": 0,
+      "wall_seconds": 5.3,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T12:49:28Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l3-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l3/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1"
+  ],
+  "tokens_total": {
+    "input": 1106346,
+    "output": 6821,
+    "reasoning": 24576
+  },
+  "wall_seconds": 2425.8,
+  "queue_seconds_total": 463.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 52,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "actuator-smoothness failed (throttle total variation 4.8/5.0 vs 3.5) because the barometer-only altitude estimate was too noisy for the cascade; fixed by lowering the Kalman process-noise model (ACC_SIGMA 0.10 to 0.03), not by a hint",
+        "minutes": 22,
+        "resolved_by": "own analysis and fusion.c tuning"
+      },
+      {
+        "what": "on one seed the given failsafe loop barely descended (slowest 0.191 m/s vs 0.2 m/s limit) because the hover integrator was near +0.2 at fault entry; fixed by clamping the integrator on FAILSAFE entry and raising the failsafe velocity gain",
+        "minutes": 8,
+        "resolved_by": "own analysis and control.c failsafe fix"
+      }
+    ],
+    "confusing_terms": [
+      "actuator-smoothness: 'from one millisecond to the next' while the control loop runs at 500 Hz",
+      "barometer 'slow' behaviour: each value delivered four times with pauses; an odd burst-FIFO artifact rather than a realistic sensor mode",
+      "stuck fault time range in the table (30.5 to 52) versus the per-seed fault onset reported by the twin"
+    ],
+    "best_moment": "Seeing all 16 checks and 30/30 points go green after the failsafe fix, with touchdown at 0.35 m/s and zero bounce on both flights.",
+    "worst_moment": "The second run regressing on failsafe descent by 0.009 m/s on a new seed after the throttle fix, which exposed that the supplied failsafe controller was not robust across plant draws.",
+    "suggestions": [
+      "Expose the time series (true altitude, fused estimate, vertical speed, throttle) in the report so students can see noise driving the actuator-smoothness failure.",
+      "Give the slow barometer pattern a more realistic description or add a waveform diagram; the 4-duplicate/0.46 s pattern is only one sample below the stuck threshold and looks like a trick.",
+      "Make the supplied failsafe loop robust across the mass/battery/hover-throttle range instead of leaving a ~0.01 m/s margin on some seeds.",
+      "State explicitly in the task statement that control.c and health.c may also be edited, since the amount of starter code that is actually taken from the student is easy to miss.",
+      "Increase the stuck-fault margin slightly or let HEALTH_STUCK_SAMPLES be explained in the statement so students do not set it to 3 and trip on the slow-barometer duplicates."
+    ],
+    "quote": "A solid Kalman-filter and cascade-control exercise with a good report, but expect students to get stuck on estimator noise and on the over-tight barometer and failsafe margins."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

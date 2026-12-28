@@ -1,0 +1,196 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt07d-l1--andrei-ionescu--20261228T144433Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/quiettick:qt07d-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 23.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 81,
+      "minutes": 23.1,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 382364,
+        "output": 4213,
+        "reasoning": 6132
+      },
+      "wall_seconds": 191.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:45:33Z",
+      "minute": 23.71,
+      "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+      "wall_seconds": 27.6,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 22.057,
+      "memory_peak_bytes": 922406912,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T14:46:50Z",
+      "minute": 23.14,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+      "wall_seconds": 13.2,
+      "queue_seconds": 4.6,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 8.596,
+      "memory_peak_bytes": 640548864,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T14:47:06Z",
+      "minute": 23.14,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+      "wall_seconds": 32.7,
+      "queue_seconds": 9.4,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 23.335,
+      "memory_peak_bytes": 930922496,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt07d-l1",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt07/refd-l1/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt07/graded-l1d/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f"
+  ],
+  "tokens_total": {
+    "input": 382364,
+    "output": 4213,
+    "reasoning": 6132
+  },
+  "wall_seconds": 191.6,
+  "queue_seconds_total": 19.5,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 24,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "two pulses lost at request 6 because uart_poll_out busy-waited in the UART RX ISR and blocked the lower-priority pulse IRQ",
+        "minutes": 8,
+        "resolved_by": "peer.log inspection and moving send to the main thread"
+      },
+      {
+        "what": "first temperature read happened 1000 us before grid point t0 because meter_start returns a tick two ahead",
+        "minutes": 3,
+        "resolved_by": "peer.log TEMPRD/START timestamps"
+      },
+      {
+        "what": "build failed with duplicate 'static' from K_MSGQ_DEFINE thinking the macro was not already static",
+        "minutes": 2,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "meter_start() returns t0 two ticks later than the START write; the header comment is easy to skim past",
+      "level line / masked pulse interrupt semantics and when meter_pulses_take unmasks it"
+    ],
+    "best_moment": "Seeing 44/44 host tests and 21/21 twin checks green after moving the UART answer path out of the ISR, like a proper interrupt-driven design clicking into place.",
+    "worst_moment": "Wasting a whole twin run on a Zephyr macro that already contains static, after already losing a run to the pulse-register timing subtlety.",
+    "suggestions": [
+      "Make the K_MSGQ_DEFINE static expansion obvious or show a minimal Zephyr example in the starter.",
+      "In the run report, point directly at the relevant peer.log lines or summarize the pulse/ISR timing race instead of only giving request numbers."
+    ],
+    "quote": "It feels like a real bring-up debug session once the log exposes the race, but the Zephyr macro surprise and slow twin turnarounds will remind you that CubeIDE is faster to iterate in."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

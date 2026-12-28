@@ -1,0 +1,31 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 44 of 44 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+seed 1182539319 (QT_SEED=<n> replays one)
+renode seed 1182539319: {'exit_code': 0, 'wall_seconds': 9.441, 'cpu_seconds': 10.431, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.023, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 30.0, 'virtual_seconds': 30.01}
+the peer's log of this run: /workspace/output/peer.log
+[PASS] The simulation runs to its end: Renode reached 30 s
+[PASS] Every request is answered once with the right bytes: passed with seed 1182539319
+[PASS] Every answer comes in time: passed with seed 1182539319
+[FAIL] The pulse count is right: seed 1182539319, request 6: count 76, the pulses of the log allow 78..78 (peer.log 8698514 us)
+       expected every pulse up to the request, at most every pulse up to the answer, got seed 1182539319, request 6: count 76, the pulses of the log allow 78..78 (peer.log 8698514 us)
+[PASS] The temperature is the last one read: passed with seed 1182539319
+[FAIL] The temperature is read on the grid and only there: seed 1182539319, grid read 1: 0 reads for the grid point 2005 us (at none), limit -600/+2000 us (peer.log 2005 us)
+       expected one read from 600 us before to 2000 us after each grid instant, no other, got seed 1182539319, grid read 1: 0 reads for the grid point 2005 us (at none), limit -600/+2000 us (peer.log 2005 us)
+[PASS] The processor rests when there is nothing to do: passed with seed 1182539319
+wall seconds: {'build': 11.4, 'host': 0.1, 'renode': 9.441, 'total': 22.0}
+LAB_RESULT scenario=stm32f4-quiettick variant=level-1 passed=0 score=15/21 checks=8/10 task=6/8 verdict=fail
+=== Report ===
+15 of 21 points; 2 required checks failed; task progress 6 of 8 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] Every request is answered once with the right bytes
+[PASS] Every answer comes in time
+[FAIL] The pulse count is right: seed 1182539319, request 6: count 76, the pulses of the log allow 78..78 (peer.log 8698514 us)
+[PASS] The temperature is the last one read
+[FAIL] The temperature is read on the grid and only there: seed 1182539319, grid read 1: 0 reads for the grid point 2005 us (at none), limit -600/+2000 us (peer.log 2005 us)
+[PASS] The processor rests when there is nothing to do
+Full log: logs/run-01.log
+Full report: output/report.html
