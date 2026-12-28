@@ -1,0 +1,45 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 81,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The first reading was slow because many abbreviations (MS/TP, BACnet, CRC, RS-485, ISR) were never defined, and R7 'sent once, with a token' was ambiguous until I read the frame format and decided the report must go before passing the token.",
+      "minutes": 10,
+      "resolved_by": "re-reading problem.md worked examples and the frame table"
+    }
+  ],
+  "confusing_terms": [
+    "MS/TP",
+    "BACnet",
+    "CRC / reflected polynomial",
+    "RS-485",
+    "ISR",
+    "with a token (R7)",
+    "bit times",
+    "broadcast request (used in R8 without a definition)",
+    "zero configuration",
+    "postponed (type 7 listed but never explained for level 1)"
+  ],
+  "best_moment": "My CRC bit loops matched every worked example on the first host check.",
+  "worst_moment": "I re-read the requirement table several times trying to be sure whether the queued report goes before or after the token, because 'sent once, with a token' can be read both ways.",
+  "suggestions": [
+    "Add a short glossary at the top defining every abbreviation on first use.",
+    "State explicitly that a queued report is sent before passing the token.",
+    "Give one worked CRC example with the intermediate crc values so the bit loop is less magic.",
+    "Add a small state diagram for the receiver (preamble, header, data, skip, timeout)."
+  ],
+  "quote": "The framing and the worked examples are clean and the maths is nice, but bring a glossary for all the unexplained abbreviations."
+}

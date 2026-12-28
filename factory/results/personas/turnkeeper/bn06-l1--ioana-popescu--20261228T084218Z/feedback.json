@@ -1,0 +1,28 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 64,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding the reflected CRC loops and what value should be returned before inversion", "minutes": 5, "resolved_by": "problem.md frame examples and host sample tests"}
+  ],
+  "confusing_terms": ["reflected polynomial", "usage delay", "reply postponed"],
+  "best_moment": "Seeing all 14 checks and 32 of 32 points pass on the very first twin run.",
+  "worst_moment": "Typing the codec took 50 lines and made the first block cost 40 minutes, which made me anxious about time.",
+  "suggestions": [
+    "Show a short worked example of the bitwise CRC loop so students who have not seen CRC before do not have to guess.",
+    "Clarify whether a poll reply carries any data or is always an empty type 2 frame."
+  ],
+  "quote": "The frame format looks scary at first but if you follow the statement carefully it actually works on the first run."
+}

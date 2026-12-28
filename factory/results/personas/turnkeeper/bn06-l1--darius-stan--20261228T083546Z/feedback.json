@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 95,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "my tk_rx_byte was 62 lines and the typing meter said I was over the 40-line allowance", "minutes": 5, "resolved_by": "typing-left"}
+  ],
+  "confusing_terms": ["reflected polynomial", "header check/data check before inversion", "successor ring", "outbox queue"],
+  "best_moment": "Seeing 18 of 18 host tests pass after writing the receiver state machine.",
+  "worst_moment": "The typing meter yelling that my compact-looking C was 62 lines and I had to squash it into one-liners.",
+  "suggestions": ["Put a tiny C types cheat sheet for people who only know Python", "Show a couple more worked examples of the receiver bytes", "Make the typing allowance message clearer before I submit code"],
+  "quote": "It looked like way too much text for a Saturday night, but once I copied the byte format it was like a judge with instant verdicts and I passed first try."
+}

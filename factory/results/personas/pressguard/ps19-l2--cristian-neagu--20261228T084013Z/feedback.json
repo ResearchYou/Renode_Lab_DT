@@ -1,0 +1,37 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The typing-line allowance rejected check at 137 and then 112 lines, so I spent time compacting already-working code into fewer lines before I could run anything.",
+      "minutes": 5,
+      "resolved_by": "compressed the code until the counter was under the 100-line allowance"
+    }
+  ],
+  "confusing_terms": [
+    "controller share",
+    "passivation vs reintegration",
+    "equivalent pair vs antivalent pair"
+  ],
+  "best_moment": "The sample suite going from 24 red to 24/24 green in one pass after filling in pg_codec and supervision.",
+  "worst_moment": "Getting the whole block charged 40 minutes at 99 typed lines just because I was two lines over the 50-line pace.",
+  "suggestions": [
+    "Do not charge double time for finishing a 99-line block when the hard allowance is 100; it punishes writing the obvious code in one go.",
+    "Show the real twin check results on the first run even if the hidden native suite fails, instead of 16 checks not run.",
+    "Make the typed-line counter visible before the block almost ends."
+  ],
+  "quote": "Two C files, one run, 100/100, and I beat the pizza queue."
+}

@@ -1,0 +1,29 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "controller share",
+    "position switches consistent in the mute zone"
+  ],
+  "best_moment": "The full twin run came back 17/17 and 100/100 on the first attempt, with the host suite at 167/167.",
+  "worst_moment": "The twin took several minutes to run and I had no way to see the trusted-node logs until it finished.",
+  "suggestions": [
+    "Show the live n2/n3/n4 logs or a short summary while the twin run is in progress.",
+    "Give the participant a way to run the native suite with more diagnostics than the 24 sample checks."
+  ],
+  "quote": "It is a clean black-channel safety protocol exercise that I would recommend to anyone who wants to practise CRC, sequencing and watchdog logic, though the Zephyr part is mostly hidden away."
+}

@@ -1,0 +1,204 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l2--sofia-martins--20261228T084950Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/pressguard:ps19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 54.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 57,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 857924,
+        "output": 5461,
+        "reasoning": 8942
+      },
+      "wall_seconds": 205.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 366676,
+        "output": 2104,
+        "reasoning": 3072
+      },
+      "wall_seconds": 441.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:54:10Z",
+      "minute": 54.67,
+      "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+      "wall_seconds": 378.1,
+      "queue_seconds": 3.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 374.21,
+      "memory_peak_bytes": 1104838656,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:50:17Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T08:52:56Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T08:53:59Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l2",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l2/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l2/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a"
+  ],
+  "tokens_total": {
+    "input": 1224600,
+    "output": 7565,
+    "reasoning": 12014
+  },
+  "wall_seconds": 646.9,
+  "queue_seconds_total": 3.9,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 62,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "How exactly the implicit connection id is folded into the CRC-32 and what 'unsynchronised' means for the first telegram after boot or an error; the worked example in problem.md settled it.",
+        "minutes": 12,
+        "resolved_by": "problem.md worked example"
+      },
+      {
+        "what": "The typing allowance: I wrote pg_codec.c in one go and did not realise 57 typed lines would make the 20-minute block cost 38 minutes; I had to split supervision.c more carefully.",
+        "minutes": 18,
+        "resolved_by": "typing-left and check output"
+      },
+      {
+        "what": "Some boundary wording (30 ms watchdog counts at exactly 30 ms, discrepancy faults at 51 ms not 50 ms) was only clear after rereading the time-limits table several times.",
+        "minutes": 8,
+        "resolved_by": "problem.md time limits table and glossary"
+      }
+    ],
+    "confusing_terms": [
+      "antivalent pair (defined in the glossary, but the 'E2 case' in the INPUT rules is only explained later)",
+      "C1 in the checks versus F11 in the fault table (same fault, two names)",
+      "typed lines / hard allowance (how rewriting versus deleting is counted was not obvious before trying)",
+      "PDU, OSSD, TDC, BDC and 1oo2 are defined only in the glossary, not on first use",
+      "VALVE_A_CLOSED reading open from boot versus the gate model closing both switches at boot"
+    ],
+    "best_moment": "Seeing all seventeen checks turn green and the report show 100/100 on the first full run after the sample suite went to pass=24 fail=0.",
+    "worst_moment": "Discovering that my first block of codec edits was 57 typed lines and had already consumed 38 minutes of my session time.",
+    "suggestions": [
+      "Show the expected typed-line count before applying an edit or at least explain clearly how typing pace is charged.",
+      "Define abbreviations such as PDU and OSSD at their first use in the main text instead of only in the glossary.",
+      "Use one consistent name for the crosslink delay fault (F11 versus C1).",
+      "Give one more small sample test for pg_classify error transitions (sequence error clears sync, next good telegram resynchronises)."
+    ],
+    "quote": "It is a demanding but fair lab: the maths and the protocol rules fit together, and the report tells you exactly what went wrong."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

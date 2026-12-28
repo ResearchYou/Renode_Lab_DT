@@ -1,0 +1,38 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 62,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "How exactly the implicit connection id is folded into the CRC-32 and what 'unsynchronised' means for the first telegram after boot or an error; the worked example in problem.md settled it.", "minutes": 12, "resolved_by": "problem.md worked example"},
+    {"what": "The typing allowance: I wrote pg_codec.c in one go and did not realise 57 typed lines would make the 20-minute block cost 38 minutes; I had to split supervision.c more carefully.", "minutes": 18, "resolved_by": "typing-left and check output"},
+    {"what": "Some boundary wording (30 ms watchdog counts at exactly 30 ms, discrepancy faults at 51 ms not 50 ms) was only clear after rereading the time-limits table several times.", "minutes": 8, "resolved_by": "problem.md time limits table and glossary"}
+  ],
+  "confusing_terms": [
+    "antivalent pair (defined in the glossary, but the 'E2 case' in the INPUT rules is only explained later)",
+    "C1 in the checks versus F11 in the fault table (same fault, two names)",
+    "typed lines / hard allowance (how rewriting versus deleting is counted was not obvious before trying)",
+    "PDU, OSSD, TDC, BDC and 1oo2 are defined only in the glossary, not on first use",
+    "VALVE_A_CLOSED reading open from boot versus the gate model closing both switches at boot"
+  ],
+  "best_moment": "Seeing all seventeen checks turn green and the report show 100/100 on the first full run after the sample suite went to pass=24 fail=0.",
+  "worst_moment": "Discovering that my first block of codec edits was 57 typed lines and had already consumed 38 minutes of my session time.",
+  "suggestions": [
+    "Show the expected typed-line count before applying an edit or at least explain clearly how typing pace is charged.",
+    "Define abbreviations such as PDU and OSSD at their first use in the main text instead of only in the glossary.",
+    "Use one consistent name for the crosslink delay fault (F11 versus C1).",
+    "Give one more small sample test for pg_classify error transitions (sequence error clears sync, next good telegram resynchronises)."
+  ],
+  "quote": "It is a demanding but fair lab: the maths and the protocol rules fit together, and the report tells you exactly what went wrong."
+}

@@ -1,0 +1,218 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn06-l1--darius-stan--20261228T083546Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 95.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 14,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 171671,
+        "output": 1872,
+        "reasoning": 4466
+      },
+      "wall_seconds": 75.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 101431,
+        "output": 721,
+        "reasoning": 455
+      },
+      "wall_seconds": 17.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 205535,
+        "output": 2552,
+        "reasoning": 1920
+      },
+      "wall_seconds": 47.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 166606,
+        "output": 1075,
+        "reasoning": 1178
+      },
+      "wall_seconds": 52.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:38:25Z",
+      "minute": 95.0,
+      "image_digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
+      "wall_seconds": 27.6,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 22.485,
+      "memory_peak_bytes": 925880320,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-28T08:37:10Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "started": "2026-12-28T08:37:56Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn06-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn06/ref-l1",
+    "starter_run": "/home/ultra/lab-runs/bn06/graded-l1/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b"
+  ],
+  "tokens_total": {
+    "input": 645243,
+    "output": 6220,
+    "reasoning": 8019
+  },
+  "wall_seconds": 192.6,
+  "queue_seconds_total": 5.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 95,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "my tk_rx_byte was 62 lines and the typing meter said I was over the 40-line allowance",
+        "minutes": 5,
+        "resolved_by": "typing-left"
+      }
+    ],
+    "confusing_terms": [
+      "reflected polynomial",
+      "header check/data check before inversion",
+      "successor ring",
+      "outbox queue"
+    ],
+    "best_moment": "Seeing 18 of 18 host tests pass after writing the receiver state machine.",
+    "worst_moment": "The typing meter yelling that my compact-looking C was 62 lines and I had to squash it into one-liners.",
+    "suggestions": [
+      "Put a tiny C types cheat sheet for people who only know Python",
+      "Show a couple more worked examples of the receiver bytes",
+      "Make the typing allowance message clearer before I submit code"
+    ],
+    "quote": "It looked like way too much text for a Saturday night, but once I copied the byte format it was like a judge with instant verdicts and I passed first try."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

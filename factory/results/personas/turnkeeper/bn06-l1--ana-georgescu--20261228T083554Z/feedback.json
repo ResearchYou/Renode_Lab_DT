@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 49,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [5, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Deciding whether a >16-byte frame should be delivered truncated or silently counted through; the test expectation only implied it.", "minutes": 2, "resolved_by": "host tests (test_frame.c)"}
+  ],
+  "confusing_terms": [
+    "broadcast address value (addresses are 0..15, but the broadcast destination is never stated)",
+    "whether >16-byte frames for other stations are dropped or delivered",
+    "how R9's 20-90 ms pass window relates to the 60 ms drop rule"
+  ],
+  "best_moment": "The whole codec passed 18/18 host cases on the first compile, and the node then passed all 14 twin checks on its first run.",
+  "worst_moment": "Spotting that a 300.5 ms slow point read cannot meet R6's 250 ms reply limit even though level 1 only polled fast points.",
+  "suggestions": [
+    "State the broadcast address explicitly in the frame section.",
+    "Say plainly that frames longer than 16 data bytes are counted through and not delivered to the application.",
+    "Reconcile the 300.5 ms slow sensor read with the 250 ms request reply limit, or state how slow-point requests should be handled.",
+    "Optionally model byte-time TX and RS-485 driver-enable turnaround so passing code is closer to real hardware."
+  ],
+  "quote": "A clean, well-scoped token-bus lab: I wrote both files in one sitting and everything passed the first run, though the twin's instant UART hides the real RS-485 timing problems."
+}

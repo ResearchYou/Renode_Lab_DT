@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn06-l1--ioana-popescu--20261228T084218Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 64.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 208682,
+        "output": 4213,
+        "reasoning": 7211
+      },
+      "wall_seconds": 118.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 30,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 130628,
+        "output": 1380,
+        "reasoning": 768
+      },
+      "wall_seconds": 49.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:44:29Z",
+      "minute": 64.0,
+      "image_digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
+      "wall_seconds": 28.7,
+      "queue_seconds": 6.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 22.009,
+      "memory_peak_bytes": 932286464,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:44:02Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn06-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn06/ref-l1",
+    "starter_run": "/home/ultra/lab-runs/bn06/graded-l1/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b"
+  ],
+  "tokens_total": {
+    "input": 339310,
+    "output": 5593,
+    "reasoning": 7979
+  },
+  "wall_seconds": 167.3,
+  "queue_seconds_total": 6.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 64,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the reflected CRC loops and what value should be returned before inversion",
+        "minutes": 5,
+        "resolved_by": "problem.md frame examples and host sample tests"
+      }
+    ],
+    "confusing_terms": [
+      "reflected polynomial",
+      "usage delay",
+      "reply postponed"
+    ],
+    "best_moment": "Seeing all 14 checks and 32 of 32 points pass on the very first twin run.",
+    "worst_moment": "Typing the codec took 50 lines and made the first block cost 40 minutes, which made me anxious about time.",
+    "suggestions": [
+      "Show a short worked example of the bitwise CRC loop so students who have not seen CRC before do not have to guess.",
+      "Clarify whether a poll reply carries any data or is always an empty type 2 frame."
+    ],
+    "quote": "The frame format looks scary at first but if you follow the statement carefully it actually works on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

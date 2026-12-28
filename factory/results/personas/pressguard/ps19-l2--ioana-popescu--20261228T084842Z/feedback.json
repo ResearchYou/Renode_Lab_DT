@@ -1,0 +1,29 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 93,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "CRC-32 reflection and folding the connection id before the payload in pg_codec.c", "minutes": 15, "resolved_by": "problem.md worked example and sample test"},
+    {"what": "understanding how pg_sup has to combine synced, valid_run, timed_out and passivated", "minutes": 12, "resolved_by": "supervision.h comments and sample test"}
+  ],
+  "confusing_terms": ["black channel", "passivation vs reintegration", "antivalent pair", "controller share", "OSSD"],
+  "best_moment": "Seeing all 24 sample tests pass and then the full twin report show 17/17 checks and 100/100 points.",
+  "worst_moment": "Reading the long CRC-32 and connection-id section and waiting for the first twin run while not being sure the code was right.",
+  "suggestions": [
+    "Give a slightly shorter worked example for CRC-32 with connection id so the little-endian folding is clearer.",
+    "Show the sample test results immediately in the report summary so it is easier to see which module is failing."
+  ],
+  "quote": "It is a long but well-made lab: once the codec makes sense, the rest of the safety logic falls into place and the sample tests help a lot."
+}

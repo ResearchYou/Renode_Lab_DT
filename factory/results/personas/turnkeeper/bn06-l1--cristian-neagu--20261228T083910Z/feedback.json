@@ -1,0 +1,27 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["CRC-8 reflected polynomial and sent inverted wording", "usage delay / reply delay vs byte times", "why a 300 ms slow read fits a 250 ms reply limit"],
+  "best_moment": "Typing the whole codec and node in one go and watching check go 18/18 green on the first try.",
+  "worst_moment": "Finding out my 99 typed lines got billed as 40 minutes instead of 20, so half my session vanished on the first block.",
+  "suggestions": [
+    "Show the typing allowance live or break the hard limit warning before I write the whole file",
+    "Keep the pacing cost linear or round less aggressively so a near-pace block does not cost double",
+    "Put a minimal example of tk_rx_byte state handling in the header comments"
+  ],
+  "quote": "One shot, all green, 32/32, but the typing meter charged me double for going one line under the cap."
+}

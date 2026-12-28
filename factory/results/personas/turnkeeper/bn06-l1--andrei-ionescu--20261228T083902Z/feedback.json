@@ -1,0 +1,29 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 42,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "R9 wording: 'drop after 60 ms' vs '20 to 90 ms pass' took a reread to see it means the threshold must lie in that range",
+    "outbox wording 'at most 6 tokens of yours pass while it waits' was unclear before seeing the bus log"
+  ],
+  "best_moment": "The first run-twin came back with all 14 checks green and 32/32 points, no fix cycle needed.",
+  "worst_moment": "Writing both files in one pass hit the 140-line block allowance and turned a 20-minute block into 40 minutes.",
+  "suggestions": [
+    "Let a fast participant type more lines per block, or count only changed lines rather than the initial full-file write.",
+    "Show the bus.log excerpt for the failing event directly in the run summary."
+  ],
+  "quote": "It is a clean MS/TP-style token-bus exercise with a working emulator, and if you already know C and bare-metal embedded you will pass it on the first run."
+}

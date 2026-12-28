@@ -1,0 +1,205 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l2--ana-georgescu--20261228T083056Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 31.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 123,
+      "minutes": 30.8,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 625224,
+        "output": 5216,
+        "reasoning": 3084
+      },
+      "wall_seconds": 98.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 310324,
+        "output": 1302,
+        "reasoning": 382
+      },
+      "wall_seconds": 425.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:32:36Z",
+      "minute": 30.75,
+      "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+      "wall_seconds": 20.4,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.013,
+      "memory_peak_bytes": 719020032,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:33:05Z",
+      "minute": 31.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+      "wall_seconds": 380.2,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 374.23,
+      "memory_peak_bytes": 1069821952,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:31:37Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T08:32:16Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l2",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-HARD on ps10: 0 of 6 passed in budget, 0 on the first run, hints taken: 8 (the persona image is now ps19-l1, ps19-l2, ps19-l3, ps19-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l2/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l2/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a"
+  ],
+  "tokens_total": {
+    "input": 935548,
+    "output": 6518,
+    "reasoning": 3466
+  },
+  "wall_seconds": 523.8,
+  "queue_seconds_total": 12.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "pg_sup_ok(): I included !passivated, but the hidden native suite expects pg_sup_ok() to be true after two valid telegrams while the connection is still passivated; scan.c checks !passivated separately.",
+        "minutes": 5,
+        "resolved_by": "twin run report (hidden native suite failure detail)"
+      }
+    ],
+    "confusing_terms": [
+      "pg_sup_ok 'valve may run' wording versus pg_sup_passivated: the function is true while passivated, only the caller combines them",
+      "reintegration edge wording: two valid telegrams must arrive before the RESET falling edge, an edge after only one is lost",
+      "why the hidden native suite blocks all board checks: no board evidence until 167/167 host tests pass"
+    ],
+    "best_moment": "Seeing all 17 checks pass on the twin with 7.0 ms controller share and clean fault classification across every injected network, input, valve and channel-loss case.",
+    "worst_moment": "The first twin run was blocked entirely by two hidden native-suite assertions about pg_sup_ok and passivation, so I got zero board feedback for a one-word semantic mismatch.",
+    "suggestions": [
+      "Run the board segments even when a small number of hidden native tests fail, or show the board checks as provisional instead of all not run.",
+      "State explicitly in supervision.h that pg_sup_ok() ignores passivated and that scan.c ANDs !pg_sup_passivated separately.",
+      "In the spec, put the exact boundary conditions (30 ms watchdog, 50 ms discrepancy, 20 ms cross-monitor, 500 ms two-hand) together in one table near the module contracts rather than scattered across sections.",
+      "Mention early that contacts, spool switches and OSSD transitions are bounce-free in the twin; embedders will look for debounce logic that is not needed.",
+      "Show a concrete worked example of a native test failure message so participants know the hidden suite checks edge semantics like pg_sup_ok while passivated."
+    ],
+    "quote": "A solid protocol-codec and supervision exercise with great fault coverage, once you get past the hidden native gate that withholds all board feedback for two subtle supervision semantics."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

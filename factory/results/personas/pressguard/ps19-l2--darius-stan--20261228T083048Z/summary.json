@@ -1,0 +1,196 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l2--darius-stan--20261228T083048Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 26.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 615057,
+        "output": 5365,
+        "reasoning": 4444
+      },
+      "wall_seconds": 117.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 163737,
+        "output": 699,
+        "reasoning": 263
+      },
+      "wall_seconds": 409.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:32:49Z",
+      "minute": 26.0,
+      "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+      "wall_seconds": 393.6,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 387.08,
+      "memory_peak_bytes": 1090883584,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:31:00Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T08:32:15Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-28T08:32:34Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l2",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-HARD on ps10: 0 of 6 passed in budget, 0 on the first run, hints taken: 8 (the persona image is now ps19-l1, ps19-l2, ps19-l3, ps19-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l2/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l2/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a"
+  ],
+  "tokens_total": {
+    "input": 778794,
+    "output": 6064,
+    "reasoning": 4707
+  },
+  "wall_seconds": 526.8,
+  "queue_seconds_total": 6.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "gcc misleading-indentation errors from my compact one-liners in pg_codec.c",
+        "minutes": 5,
+        "resolved_by": "added braces around the if bodies"
+      }
+    ],
+    "confusing_terms": [
+      "antivalent",
+      "equivalent pair discrepancy",
+      "passivation",
+      "falling edge reintegration",
+      "implicit connection id",
+      "black channel"
+    ],
+    "best_moment": "The twin came back with 17/17 checks and 100/100 on the first full run.",
+    "worst_moment": "The huge problem.md wall of text and the first compile failing on indentation warnings from one-liners.",
+    "suggestions": [
+      "Put the PDU tables and worked example first and cut the long prose.",
+      "Give a tiny Python-like or example-based quickstart for the state machine instead of paragraphs.",
+      "The compiler warnings should look less like real logic errors."
+    ],
+    "quote": "Too much text at the start, but the example PDU and the fast sample checks made the actual code pretty straightforward; cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

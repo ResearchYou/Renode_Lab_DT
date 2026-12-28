@@ -1,0 +1,209 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn06-l1--sofia-martins--20261228T084247Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/turnkeeper:bn06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 80.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 21.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 244238,
+        "output": 3485,
+        "reasoning": 6177
+      },
+      "wall_seconds": 105.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 156574,
+        "output": 1680,
+        "reasoning": 2386
+      },
+      "wall_seconds": 36.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 35,
+      "minutes": 23.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 350755,
+        "output": 2242,
+        "reasoning": 2320
+      },
+      "wall_seconds": 79.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:45:36Z",
+      "minute": 80.66,
+      "image_digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
+      "wall_seconds": 28.6,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 22.012,
+      "memory_peak_bytes": 927764480,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:44:16Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T08:44:55Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn06-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn06/ref-l1",
+    "starter_run": "/home/ultra/lab-runs/bn06/graded-l1/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b"
+  ],
+  "tokens_total": {
+    "input": 751567,
+    "output": 7407,
+    "reasoning": 10883
+  },
+  "wall_seconds": 222.3,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 81,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The first reading was slow because many abbreviations (MS/TP, BACnet, CRC, RS-485, ISR) were never defined, and R7 'sent once, with a token' was ambiguous until I read the frame format and decided the report must go before passing the token.",
+        "minutes": 10,
+        "resolved_by": "re-reading problem.md worked examples and the frame table"
+      }
+    ],
+    "confusing_terms": [
+      "MS/TP",
+      "BACnet",
+      "CRC / reflected polynomial",
+      "RS-485",
+      "ISR",
+      "with a token (R7)",
+      "bit times",
+      "broadcast request (used in R8 without a definition)",
+      "zero configuration",
+      "postponed (type 7 listed but never explained for level 1)"
+    ],
+    "best_moment": "My CRC bit loops matched every worked example on the first host check.",
+    "worst_moment": "I re-read the requirement table several times trying to be sure whether the queued report goes before or after the token, because 'sent once, with a token' can be read both ways.",
+    "suggestions": [
+      "Add a short glossary at the top defining every abbreviation on first use.",
+      "State explicitly that a queued report is sent before passing the token.",
+      "Give one worked CRC example with the intermediate crc values so the bit loop is less magic.",
+      "Add a small state diagram for the receiver (preamble, header, data, skip, timeout)."
+    ],
+    "quote": "The framing and the worked examples are clean and the maths is nice, but bring a glossary for all the unexplained abbreviations."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

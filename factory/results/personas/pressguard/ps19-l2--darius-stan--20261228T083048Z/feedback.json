@@ -1,0 +1,40 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "gcc misleading-indentation errors from my compact one-liners in pg_codec.c",
+      "minutes": 5,
+      "resolved_by": "added braces around the if bodies"
+    }
+  ],
+  "confusing_terms": [
+    "antivalent",
+    "equivalent pair discrepancy",
+    "passivation",
+    "falling edge reintegration",
+    "implicit connection id",
+    "black channel"
+  ],
+  "best_moment": "The twin came back with 17/17 checks and 100/100 on the first full run.",
+  "worst_moment": "The huge problem.md wall of text and the first compile failing on indentation warnings from one-liners.",
+  "suggestions": [
+    "Put the PDU tables and worked example first and cut the long prose.",
+    "Give a tiny Python-like or example-based quickstart for the state machine instead of paragraphs.",
+    "The compiler warnings should look less like real logic errors."
+  ],
+  "quote": "Too much text at the start, but the example PDU and the fast sample checks made the actual code pretty straightforward; cool sim tho."
+}

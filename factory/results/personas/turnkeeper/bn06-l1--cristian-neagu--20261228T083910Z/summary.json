@@ -1,0 +1,171 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn06-l1--cristian-neagu--20261228T083910Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 39.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 39.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 214060,
+        "output": 4261,
+        "reasoning": 6157
+      },
+      "wall_seconds": 137.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 89818,
+        "output": 369,
+        "reasoning": 52
+      },
+      "wall_seconds": 33.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:41:31Z",
+      "minute": 39.6,
+      "image_digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
+      "wall_seconds": 25.6,
+      "queue_seconds": 4.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 21.249,
+      "memory_peak_bytes": 928792576,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:41:15Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn06-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn06/ref-l1",
+    "starter_run": "/home/ultra/lab-runs/bn06/graded-l1/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b"
+  ],
+  "tokens_total": {
+    "input": 303878,
+    "output": 4630,
+    "reasoning": 6209
+  },
+  "wall_seconds": 170.8,
+  "queue_seconds_total": 4.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "CRC-8 reflected polynomial and sent inverted wording",
+      "usage delay / reply delay vs byte times",
+      "why a 300 ms slow read fits a 250 ms reply limit"
+    ],
+    "best_moment": "Typing the whole codec and node in one go and watching check go 18/18 green on the first try.",
+    "worst_moment": "Finding out my 99 typed lines got billed as 40 minutes instead of 20, so half my session vanished on the first block.",
+    "suggestions": [
+      "Show the typing allowance live or break the hard limit warning before I write the whole file",
+      "Keep the pacing cost linear or round less aggressively so a near-pace block does not cost double",
+      "Put a minimal example of tk_rx_byte state handling in the header comments"
+    ],
+    "quote": "One shot, all green, 32/32, but the typing meter charged me double for going one line under the cap."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -1,0 +1,39 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 3, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "pg_sup_ok(): I included !passivated, but the hidden native suite expects pg_sup_ok() to be true after two valid telegrams while the connection is still passivated; scan.c checks !passivated separately.",
+      "minutes": 5,
+      "resolved_by": "twin run report (hidden native suite failure detail)"
+    }
+  ],
+  "confusing_terms": [
+    "pg_sup_ok 'valve may run' wording versus pg_sup_passivated: the function is true while passivated, only the caller combines them",
+    "reintegration edge wording: two valid telegrams must arrive before the RESET falling edge, an edge after only one is lost",
+    "why the hidden native suite blocks all board checks: no board evidence until 167/167 host tests pass"
+  ],
+  "best_moment": "Seeing all 17 checks pass on the twin with 7.0 ms controller share and clean fault classification across every injected network, input, valve and channel-loss case.",
+  "worst_moment": "The first twin run was blocked entirely by two hidden native-suite assertions about pg_sup_ok and passivation, so I got zero board feedback for a one-word semantic mismatch.",
+  "suggestions": [
+    "Run the board segments even when a small number of hidden native tests fail, or show the board checks as provisional instead of all not run.",
+    "State explicitly in supervision.h that pg_sup_ok() ignores passivated and that scan.c ANDs !pg_sup_passivated separately.",
+    "In the spec, put the exact boundary conditions (30 ms watchdog, 50 ms discrepancy, 20 ms cross-monitor, 500 ms two-hand) together in one table near the module contracts rather than scattered across sections.",
+    "Mention early that contacts, spool switches and OSSD transitions are bounce-free in the twin; embedders will look for debounce logic that is not needed.",
+    "Show a concrete worked example of a native test failure message so participants know the hidden suite checks edge semantics like pg_sup_ok while passivated."
+  ],
+  "quote": "A solid protocol-codec and supervision exercise with great fault coverage, once you get past the hidden native gate that withholds all board feedback for two subtle supervision semantics."
+}

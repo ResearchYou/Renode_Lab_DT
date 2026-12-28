@@ -1,0 +1,247 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l2--ioana-popescu--20261228T084842Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 88.8,
+  "passed_in_budget": false,
+  "overrun_minutes": 28.8,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 21.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 306237,
+        "output": 2147,
+        "reasoning": 3750
+      },
+      "wall_seconds": 108.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 47,
+      "minutes": 37.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 236530,
+        "output": 1667,
+        "reasoning": 389
+      },
+      "wall_seconds": 32.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 330881,
+        "output": 1536,
+        "reasoning": 2951
+      },
+      "wall_seconds": 66.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 291477,
+        "output": 717,
+        "reasoning": 287
+      },
+      "wall_seconds": 418.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:49:08Z",
+      "minute": 0.0,
+      "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+      "wall_seconds": 20.4,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.924,
+      "memory_peak_bytes": 711536640,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:52:13Z",
+      "minute": 88.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+      "wall_seconds": 401.8,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 396.946,
+      "memory_peak_bytes": 1073999872,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:48:58Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T08:50:49Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T08:51:52Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l2",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l2/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l2/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a"
+  ],
+  "tokens_total": {
+    "input": 1165125,
+    "output": 6067,
+    "reasoning": 7377
+  },
+  "wall_seconds": 625.7,
+  "queue_seconds_total": 11.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 93,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "CRC-32 reflection and folding the connection id before the payload in pg_codec.c",
+        "minutes": 15,
+        "resolved_by": "problem.md worked example and sample test"
+      },
+      {
+        "what": "understanding how pg_sup has to combine synced, valid_run, timed_out and passivated",
+        "minutes": 12,
+        "resolved_by": "supervision.h comments and sample test"
+      }
+    ],
+    "confusing_terms": [
+      "black channel",
+      "passivation vs reintegration",
+      "antivalent pair",
+      "controller share",
+      "OSSD"
+    ],
+    "best_moment": "Seeing all 24 sample tests pass and then the full twin report show 17/17 checks and 100/100 points.",
+    "worst_moment": "Reading the long CRC-32 and connection-id section and waiting for the first twin run while not being sure the code was right.",
+    "suggestions": [
+      "Give a slightly shorter worked example for CRC-32 with connection id so the little-endian folding is clearer.",
+      "Show the sample test results immediately in the report summary so it is easier to see which module is failing."
+    ],
+    "quote": "It is a long but well-made lab: once the codec makes sense, the rest of the safety logic falls into place and the sample tests help a lot."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
