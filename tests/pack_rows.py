@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""The packs `lab batch` flies on a level's image (mt06, D5).
+
+    PYTHONPATH=trusted python3 -B tests/pack_rows.py --level 1 --part matrix --out PACK
+
+matrix: the reference, every wrong patch of the level (never_sleeps as @a/@b) and every accepted
+alternative, at seeds 1 and 2 with SC_SEED and SC_RUN_ANYWAY=1.  The patches are on the
+reference's src/; labkit.matrix.prepare wants a whole firmware tree with the patch path at its
+root, so the patch headers are staged with src/ and the reference is a firmware tree carrying
+the reference's two files.  b2: never_sleeps@a/@b and reference@1/@2 (level 2, item 5).
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GIVEN = {1: ROOT / "firmware", 2: ROOT / "levels/2/firmware"}
+ON_A_LIMIT = {"limit_every_10ms_same_step", "bang_bang_law", "limit_on_the_line"}
+ALT_TREES = {1: ("speed_from_count_10ms", "feed_forward_law", "commutation_in_thread"),
+             2: ("speed_from_count_10ms", "feed_forward_law", "commutation_in_thread",
+                 "stall_by_current_and_speed", "limit_off_until_look", "limit_every_200us")}
+
+
+def stage_tree(dest: Path, level: int, student_dir: Path | None = None) -> None:
+    shutil.copytree(GIVEN[level], dest, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+    src = student_dir or (ROOT / f"reference/firmware-l{level}/src")
+    for f in src.glob("*.c"):
+        shutil.copyfile(f, dest / "src" / f.name)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--level", type=int, required=True, choices=(1, 2))
+    ap.add_argument("--part", required=True, choices=("matrix", "b2"))
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args(argv)
+    pack = a.out.resolve()
+    build = pack.parent / (pack.name + "-stage")
+    if build.exists():
+        raise SystemExit(f"{build} exists: use a fresh --out")
+    build.mkdir(parents=True)
+    ref = build / "ref"
+    stage_tree(ref, a.level)
+    patches = build / "patches"
+    patches.mkdir()
+    names = []
+    if a.part == "matrix":
+        for p in sorted((ROOT / f"trusted/mutations/l{a.level}").glob("*.patch")):
+            if p.stem in ON_A_LIMIT:
+                continue
+            text = p.read_text()
+            text = re.sub(r"^--- a/(?!/?src/)", "--- a/src/", text, flags=re.M)
+            text = re.sub(r"^\+\+\+ b/(?!/?src/)", "+++ b/src/", text, flags=re.M)
+            (patches / p.name).write_text(text)
+            names.append(p.stem)
+        trees = []
+        for name in ALT_TREES[a.level]:
+            d = build / f"alt-{name}"
+            stage_tree(d, a.level, ROOT / f"reference/alternatives-l{a.level}/{name}")
+            trees += ["--tree", f"{name}={d}"]
+        settings = ["--setting", "s1:SC_SEED=1 SC_RUN_ANYWAY=1",
+                    "--setting", "s2:SC_SEED=2 SC_RUN_ANYWAY=1"]
+    else:
+        trees = []
+        d = build / "alt-never_sleeps"
+        stage_tree(d, a.level)
+        (d / "src/steadycut.c").write_bytes(
+            (ROOT / f"reference/firmware-l{a.level}/src/steadycut.c").read_bytes())
+        subprocess.run(["git", "apply", str(ROOT / f"trusted/mutations/l{a.level}/never_sleeps.patch")],
+                       cwd=d / "src", check=True,
+                       env={**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+                            "GIT_CEILING_DIRECTORIES": str(d)})
+        trees = ["--tree", f"never_sleeps={d}"]
+        settings = ["--setting", "1:SC_SEED=1", "--setting", "2:SC_SEED=2"]
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "trusted/labkit"), "PYTHONDONTWRITEBYTECODE": "1"}
+    cmd = [sys.executable, "-B", "-m", "labkit.matrix", "prepare", "--reference", str(ref),
+           "--patches", str(patches), "--out", str(pack), *settings, *trees]
+    subprocess.run(cmd, check=True, env=env)
+    rows = (pack / "ROWS.tsv").read_text().splitlines()
+    out = [rows[0]]
+    for line in rows[1:]:
+        label, tree, envs = line.split("\t")
+        if label.startswith("never_sleeps@"):
+            if a.part == "matrix":
+                label = "never_sleeps@" + ("a" if label.endswith("@s1") else "b")
+            else:
+                label = "never_sleeps@" + ("a" if label.endswith("@1") else "b")
+            out.append(f"{label}\t{tree}")
+        else:
+            out.append(line)
+    (pack / "ROWS.tsv").write_text("\n".join(out) + "\n")
+    print(f"{len(out) - 1} rows in {pack}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
