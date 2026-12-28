@@ -38,7 +38,7 @@ def stage_tree(dest: Path, level: int, student_dir: Path | None = None) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--level", type=int, required=True, choices=(1, 2))
-    ap.add_argument("--part", required=True, choices=("matrix", "b2"))
+    ap.add_argument("--part", required=True, choices=("matrix", "b2", "proof", "graded"))
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     pack = a.out.resolve()
@@ -46,6 +46,35 @@ def main(argv=None) -> int:
     if build.exists():
         raise SystemExit(f"{build} exists: use a fresh --out")
     build.mkdir(parents=True)
+    if a.part in ("proof", "graded"):
+        pack.mkdir(parents=True)
+        ref = pack / "ref"
+        stage_tree(ref, a.level)
+        rows = []
+        if a.part == "proof":
+            for seed in range(1, 21):
+                rows.append(f"l{a.level}s{seed}-reference\tref\tSC_SEED={seed}")
+            rows.append(f"l{a.level}s1-again\tref\tSC_SEED=1")
+        else:
+            never = pack / "never_sleeps"
+            stage_tree(never, a.level)
+            subprocess.run(["git", "apply",
+                            str(ROOT / f"trusted/mutations/l{a.level}/never_sleeps.patch")],
+                           cwd=never / "src", check=True,
+                           env={**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+                                "GIT_CEILING_DIRECTORIES": str(never)})
+            starter = pack / "starter"
+            shutil.copytree(GIVEN[a.level], starter,
+                            ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            for label in ("a", "b", "c", "d"):
+                rows.append(f"starter@{label}\tstarter\t")
+            for label in ("a", "b"):
+                rows.append(f"reference@{label}\tref\t")
+            for label in ("a", "b"):
+                rows.append(f"never_sleeps@{label}\tnever_sleeps\t")
+        (pack / "ROWS.tsv").write_text("# label\ttree\tenvironment\n" + "\n".join(rows) + "\n")
+        print(f"{len(rows)} rows in {pack}")
+        return 0
     ref = build / "ref"
     stage_tree(ref, a.level)
     patches = build / "patches"
