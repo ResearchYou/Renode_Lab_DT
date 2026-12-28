@@ -55,3 +55,29 @@ for a reply only for the request it sent, passes over a successor that stayed si
 and makes a lost token in its own slot by a poll. A station that joins makes no token before it
 was given one. Planned events happen when a model master next holds the token, except death of the
 whole ring and joins.
+
+## Measured against assumed
+
+| What | Assumed | Measured | Run |
+|---|---|---|---|
+| model byte | 260 us | 260 us | `bn03-q2` |
+| reaction, blocking `tk_bus_get` | 16 us | 14 us median, 17 most | `bn03-q2` |
+| slow point | 300.0 ms | 300.497 ms | `bn03-q2` |
+| successor wait, absolute sleep / relative | W-0.5..W / W..W+0.5 ms | W-0.45..W / W+0.1..W+0.5 ms, W = 20, 25, 30, 38 | `bn03-q4` |
+| lost-token slot, absolute / relative | early / late by up to 0.5 ms | -459..0 us / +20..+494 us | `bn03-q4` |
+| processor seconds, plain smoke, L1 / L2 | 60 / 135 budget | 16.5 / 35.8 most | `bn03-q5` |
+
+The rest, and what it means for the SPEC: [SPEC-DELTA-bn03.md](SPEC-DELTA-bn03.md).
+Not measured: collisions, byte times of the firmware's bytes, turnaround (not observable here).
+
+## Running it
+
+```bash
+bash trusted/tools/stage.sh STAGE          # firmware, model, tools and plans; nothing else
+lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware STAGE --firmware-path /work/p \
+  --collect /workspace/output --id ID --out OUT \
+  --cmd 'cd /work/p && bash trusted/tools/run_cluster.sh l1s1-plain:l1s1:120:smoke:SMOKE_LEVEL=1'
+python -B trusted/tools/judge.py OUT/output/output/l1s1-plain/bus.log \
+  --plan OUT/output/output/l1s1-plain/plan.json --variant reference --show
+python -B -m pytest -q tests              # needs the hub's bus.py and SPEC.md (TK_HUB)
+```
