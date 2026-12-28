@@ -1,46 +1,70 @@
 <script setup lang="ts">
-import type { ReportData } from './types'
+import { readReport } from './report'
 import ReportHeader from './components/ReportHeader.vue'
-import OverallResult from './components/OverallResult.vue'
-import ValidationChecks from './components/ValidationChecks.vue'
+import CheckList from './components/CheckList.vue'
 import WaveformCard from './components/WaveformCard.vue'
 import CrossReference from './components/CrossReference.vue'
 import UartTimeline from './components/UartTimeline.vue'
-import RawUartOutput from './components/RawUartOutput.vue'
+import RawOutput from './components/RawOutput.vue'
 
-const data: ReportData = window.__REPORT_DATA__
+const data = window.__REPORT_DATA__
+const report = data && readReport(data)
+if (report) document.title = `${report.headline}: ${report.title}`
+const simulated = report && report.end !== 'build' && report.end !== 'void'
 </script>
 
 <template>
-  <ReportHeader :generated-at="data.generated_at" />
-  <div class="grid">
-    <OverallResult :all-pass="data.all_pass" />
-    <ValidationChecks :checks="data.checks" />
-    <WaveformCard :waveform-b64="data.waveform_b64" />
-    <CrossReference
-      :gpio-log-found="data.gpio_log_found"
-      :xref-rows="data.xref_rows"
-    />
-    <UartTimeline :events="data.uart_events" />
-    <RawUartOutput :raw-uart="data.raw_uart" />
-  </div>
+  <!-- Order: verdict, what to mend, then the evidence for it (docs/ui/design.md, D12). -->
+  <main v-if="data && report">
+    <ReportHeader :report="report" :void-reason="data.void_reason" />
+    <CheckList :report="report" />
+    <RawOutput v-if="data.build && !data.build.ok" title="End of the compiler output" :text="data.build.log_tail.join('\n')" />
+    <template v-if="simulated">
+      <WaveformCard v-if="data.waveform_b64" :waveform-b64="data.waveform_b64" />
+      <CrossReference v-if="data.xref_rows?.length || !data.gpio_log_found" :gpio-log-found="!!data.gpio_log_found" :xref-rows="data.xref_rows ?? []" />
+      <UartTimeline v-if="!data.gpio_log_found && data.uart_events?.length" :events="data.uart_events" />
+      <RawOutput title="UART output" :text="data.raw_uart || 'The firmware printed nothing.'" />
+    </template>
+  </main>
+  <main v-else><p>This page holds no report data. Run the lab again.</p></main>
 </template>
 
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0d0d1a; color: #dde1f0; padding: 28px; }
-h1 { color: #00d4ff; font-size: 1.6em; border-bottom: 2px solid #00d4ff22; padding-bottom: 10px; margin-bottom: 6px; }
-h2 { color: #7eb8f7; font-size: 1.05em; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .06em; }
-.meta { color: #666; font-size: 0.82em; margin-bottom: 24px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
-.card { background: #141428; border: 1px solid #252545; border-radius: 8px; padding: 18px 20px; }
-.card.full { grid-column: 1 / -1; }
-.card-note { font-size: 0.82em; color: #888; margin-bottom: 10px; }
-.card-note.warn { color: #e67e22; }
-table { border-collapse: collapse; width: 100%; font-size: 0.9em; }
-th, td { padding: 7px 12px; border: 1px solid #252545; text-align: left; }
-th { background: #1a1a35; color: #7eb8f7; }
-pre { background: #090917; border: 1px solid #252545; padding: 14px; border-radius: 6px;
-      font-size: 0.82em; color: #90d090; overflow-x: auto; white-space: pre-wrap; }
-img { width: 100%; border-radius: 6px; border: 1px solid #252545; }
+/* The colours are those of the panel beside the editor (ide/panel/panel.css). */
+:root {
+  color-scheme: light;
+  --bg: #f3f6f6; --raised: #ffffff; --line: #c5d1d3; --text: #13282e; --soft: #46606a;
+  --pass: #35690e; --fail: #ab2015; --void: #735000;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #00212b; --raised: #06303c; --line: #1d4b58; --text: #dde6e6; --soft: #a3b8bb;
+    --pass: #9bcf5e; --fail: #ff9a86; --void: #ecc25a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+section { margin-top: 32px; }
+h1 { margin: 4px 0 6px; font-size: 28px; line-height: 1.2; }
+h2 { margin: 0 0 10px; font-size: 18px; line-height: 1.3; }
+p { margin: 0 0 10px; }
+.soft { color: var(--soft); }
+.pass { color: var(--pass); } .fail, .build { color: var(--fail); } .void { color: var(--void); }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { color: var(--soft); font-weight: 600; }
+pre { margin: 0; padding: 12px 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 5px;
+  font: 13px/1.5 ui-monospace, 'DejaVu Sans Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+code { font: .92em ui-monospace, 'DejaVu Sans Mono', monospace; }
+img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 5px; }
+@media print {
+  :root { --bg: #ffffff; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  li, tr, img { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
 </style>

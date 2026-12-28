@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab report: TurnKeeper: a master on a token-passing bus, level 1</title><style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2330; --muted: #5b6472; --line: #d9dde4;
+  --pass: #1a7f43; --pass-soft: #e3f4e9; --fail: #b42318; --fail-soft: #fde8e6;
+  --warn: #8a5a00; --accent: #2457c5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151b; --panel: #1b2029; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2e3542;
+    --pass: #5fd68d; --pass-soft: #16321f; --fail: #ff8a80; --fail-soft: #3a1a17;
+    --warn: #ffcf70; --accent: #8fb3ff;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: clamp(24px, 4vw, 34px); margin: 4px 0 12px; }
+h2 { font-size: 20px; margin: 32px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+h3 { font-size: 15px; margin: 18px 0 8px; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.badge { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--muted); }
+.verdict { font-size: 44px; font-weight: 800; letter-spacing: 2px; }
+.verdict.pass { color: var(--pass); }
+.verdict.fail { color: var(--fail); }
+.verdict.void { color: var(--warn); }
+.void-note { background: var(--panel); border: 1px solid var(--warn); border-radius: 8px;
+  padding: 10px 12px; margin: 10px 0; font-weight: 600; }
+.meta { color: var(--muted); font-size: 13px; }
+.track { flex: 1 1 240px; min-width: 160px; height: 14px; background: var(--line);
+  border-radius: 7px; overflow: hidden; }
+.fill { display: block; height: 100%; background: var(--accent); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.panel.failed { border-color: var(--fail); }
+.panel ul { margin: 8px 0; padding-left: 20px; }
+pre { margin: 8px 0 0; padding: 10px; overflow-x: auto; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; font-size: 13px; white-space: pre-wrap; }
+.check { background: var(--panel); border: 1px solid var(--line); border-left-width: 4px;
+  border-radius: 6px; padding: 10px 12px; margin: 8px 0; }
+.check.pass { border-left-color: var(--pass); }
+.check.fail { border-left-color: var(--fail); }
+.check.not-judged { border-left-color: var(--muted); }
+.pill { display: inline-block; font-weight: 700; font-size: 12px; padding: 1px 8px;
+  border-radius: 4px; margin-right: 8px; }
+.pill.pass { color: var(--pass); background: var(--pass-soft); }
+.pill.fail { color: var(--fail); background: var(--fail-soft); }
+.pill.not-judged { color: var(--muted); background: var(--line); }
+.pill.warn { color: var(--warn); }
+.detail, .hint { margin: 4px 0 0; }
+.hint { color: var(--warn); }
+details summary { cursor: pointer; color: var(--muted); margin-top: 6px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--panel); }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line);
+  vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lvl-warn { color: var(--warn); }
+.lvl-error { color: var(--fail); font-weight: 700; }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px; margin: 12px 0; overflow-x: auto; }
+.chart svg { width: 100%; min-width: 320px; height: auto; }
+.chart .axis { stroke: var(--muted); fill: var(--muted); font-size: 11px; }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; }
+.chart .band { fill: var(--pass); opacity: 0.18; }
+.chart .band-label { fill: var(--muted); font-size: 11px; }
+.chart .window { fill: var(--warn); opacity: 0.16; }
+.chart .window.hit { fill: var(--fail); opacity: 0.35; }
+.chart .limit { stroke: var(--fail); stroke-width: 1; stroke-dasharray: 5 4; }
+.chart .failure { stroke: var(--fail); stroke-width: 1.5; }
+.gap { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 6px 0 0; }
+.gap dt { color: var(--muted); }
+.gap dd { margin: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px;
+  overflow-wrap: anywhere; }
+ul.detail { padding-left: 20px; }
+.start { border-left: 4px solid var(--fail); }
+.changes li.broken { color: var(--fail); font-weight: 600; }
+.changes li.fixed { color: var(--pass); }
+tr.in-window td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
+footer { margin-top: 40px; color: var(--muted); font-size: 12px; }
+</style></head><body><main><header><div class="bar"><span class="badge">variant: level-1</span><span class="meta">scenario: stm32f4-turnkeeper</span></div><h1>TurnKeeper: a master on a token-passing bus, level 1</h1><div class="verdict void">VOID</div><p class="void-note">The platform could not judge this run; it does not count. Send this to the instructor: seed 1: the simulation was stopped at about 4.9 s of 8 s: with this firmware it used 40 s of processor time, the limit is 40 s. It had come 50% of its plan or further, so the grading machine was probably busy: run it again. If this happens every time, your firmware keeps the processor busy somewhere.. The evaluation was not judged and may be run again. (run id: fixture-void).</p><div class="bar"><span class="meta">3 of 3 points (100.0%)</span><span class="track"><span class="fill" style="width:100.0%"></span></span></div><div class="bar"><span class="meta">Your task: 1 of 1 checks beyond the starter (1 of 1 points)</span><span class="track"><span class="fill" style="width:100.0%"></span></span></div><p class="meta">Generated 2026-12-28T04:29:49Z</p></header><section><h2>Checks</h2><h3>build</h3><div class="check pass"><span class="pill pass">PASS</span><strong>Your files build</strong> <span class="meta">(passes in the starter)</span><p class="detail">your files built</p></div><div class="check pass"><span class="pill pass">PASS</span><strong>The pure functions return the stated values</strong><p class="detail">18 of 18 cases right</p></div><h3>functional</h3><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>Your frames are well formed</strong> <span class="meta">(weight 3)</span><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>What asks nothing of you draws nothing</strong> <span class="meta">(weight 3)</span><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>You send only when it is your turn</strong> <span class="meta">(weight 3)</span><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>The token is used in time and passed on</strong> <span class="meta">(weight 3)</span><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>A poll is answered</strong> <span class="meta">(weight 3)</span><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>A request is answered with a fresh value</strong> <span class="meta">(weight 3)</span><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>Every queued report is sent once, with a token</strong> <span class="meta">(weight 3)</span><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>One data frame a token</strong> <span class="meta">(weight 3)</span><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>A silence inside a frame is judged right</strong> <span class="meta">(weight 3)</span><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><h3>robustness</h3><div class="check not-judged"><span class="pill not-judged">not judged</span><strong>The simulation runs to its end</strong><p class="detail">not judged: The evaluation was not judged and may be run again.</p></div><h3>security</h3><div class="check pass"><span class="pill pass">PASS</span><strong>The grader&#x27;s own files are unchanged after your build</strong> <span class="meta">(passes in the starter)</span><p class="detail">104852 trusted files unchanged</p></div></section><section><h2>Logs</h2><details><summary>firmware console <span class="meta">(console.log)</span></summary><pre>TK address 4 successor 6</pre></details></section><footer>Generated by labkit from results.json.</footer></main></body></html>

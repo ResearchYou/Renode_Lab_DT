@@ -1,12 +1,19 @@
 <script setup lang="ts">
-defineProps<{ generatedAt: string }>()
+import type { Report } from '../report'
+defineProps<{ report: Report; voidReason?: string }>()
 </script>
 
 <template>
-  <h1>RP2040 Digital Twin &mdash; Test Report</h1>
-  <p class="meta">
-    Generated: {{ generatedAt }}
-    &nbsp;|&nbsp; Firmware: LED blink &times;5
-    &nbsp;|&nbsp; Platform: Renode 1.15.3 (emulated RP2040)
-  </p>
+  <header>
+    <div class="soft">{{ report.title }}</div>
+    <h1 :class="report.end">{{ report.headline }}</h1>
+    <div class="soft">{{ report.about }}</div>
+    <p v-if="report.end === 'void'" class="reason">
+      The platform could not judge this run. It is neither passed nor failed. {{ voidReason }} Run it again.
+    </p>
+  </header>
 </template>
+
+<style scoped>
+.reason { margin-top: 14px; }
+</style>
