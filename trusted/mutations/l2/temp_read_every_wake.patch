@@ -1,13 +1,16 @@
 temp_read_every_wake (level 2): reads the sensor at every wake
 --- a/src/app.c
 +++ b/src/app.c
-@@ -69,8 +69,8 @@
+@@ -98,11 +98,11 @@
  		k_poll(ev, 2, K_FOREVER);
  		ev[0].state = K_POLL_STATE_NOT_READY;
  		ev[1].state = K_POLL_STATE_NOT_READY;
 +		temperature = meter_temp_read();
+ 		int64_t now = k_uptime_ticks();
+ 
  		if (k_sem_take(&grid_due, K_NO_WAIT) == 0) {
--			temperature = meter_temp_read();
- 			k_timer_start(&grid_timer,
- 				      K_TIMEOUT_ABS_TICKS(meter_grid_next(&grid, k_uptime_ticks())),
- 				      K_NO_WAIT);
+ 			if (now >= next_read) {
+-				temperature = meter_temp_read();
+ 				next_read = meter_grid_next(&grid, now);
+ 			}
+ 			uint16_t nonce;

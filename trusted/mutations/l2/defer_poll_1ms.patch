@@ -1,0 +1,59 @@
+defer_poll_1ms (level 2): polls with k_msleep(1) while an answer is pending
+--- a/src/app.c
++++ b/src/app.c
+@@ -40,12 +40,7 @@
+ 
+ static void arm_timer(void)
+ {
+-	int64_t at = next_read;
+-
+-	if (pending_n > 0 && pending[0].due < at) {
+-		at = pending[0].due;
+-	}
+-	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(at), K_NO_WAIT);
++	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(next_read), K_NO_WAIT);
+ }
+ 
+ static void send_answer(const struct meter_request *rq)
+@@ -95,9 +90,13 @@
+ 	next_read = grid.origin = meter_start();
+ 	arm_timer();
+ 	for (;;) {
+-		k_poll(ev, 2, K_FOREVER);
+-		ev[0].state = K_POLL_STATE_NOT_READY;
+-		ev[1].state = K_POLL_STATE_NOT_READY;
++		if (pending_n > 0) {
++			k_msleep(1);
++		} else {
++			k_poll(ev, 2, K_FOREVER);
++			ev[0].state = K_POLL_STATE_NOT_READY;
++			ev[1].state = K_POLL_STATE_NOT_READY;
++		}
+ 		int64_t now = k_uptime_ticks();
+ 
+ 		if (k_sem_take(&grid_due, K_NO_WAIT) == 0) {
+@@ -105,18 +104,14 @@
+ 				temperature = meter_temp_read();
+ 				next_read = meter_grid_next(&grid, now);
+ 			}
+-			uint16_t nonce;
++			arm_timer();
++		}
++		uint16_t nonce;
+ 
+-			while (meter_defer_take(pending, &pending_n, now, &nonce)) {
+-				struct meter_request rq = {
+-					.cmd = METER_CMD_DEFER,
+-					.arg = 0,
+-					.nonce = nonce,
+-				};
++		while (meter_defer_take(pending, &pending_n, now, &nonce)) {
++			struct meter_request rq = { .cmd = METER_CMD_DEFER, .arg = 0, .nonce = nonce };
+ 
+-				send_answer(&rq);
+-			}
+-			arm_timer();
++			send_answer(&rq);
+ 		}
+ 		while (k_msgq_get(&frames, frame, K_NO_WAIT) == 0) {
+ 			answer(frame);

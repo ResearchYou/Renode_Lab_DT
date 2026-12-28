@@ -1,0 +1,15 @@
+defer_single_slot (level 2): one pending slot, the second overwrites the first
+--- a/src/app.c
++++ b/src/app.c
+@@ -71,8 +71,9 @@
+ 	} else if (rq.cmd == METER_CMD_DEFER) {
+ 		int64_t due = k_uptime_ticks() + rq.arg * METER_TICKS_PER_MS + 2;
+ 
+-		pending_n = meter_defer_insert(pending, pending_n, METER_DEFER_MAX,
+-					       rq.nonce, due);
++		pending[0].nonce = rq.nonce;
++		pending[0].due = due;
++		pending_n = 1;
+ 		arm_timer();
+ 	} else {
+ 		send_answer(&rq);

@@ -2,7 +2,7 @@ uart_polled_by_timer (level 2): the UART drained by a 10 ms k_timer
 --- a/src/app.c
 +++ b/src/app.c
 @@ -1,4 +1,6 @@
- /* One thread that sleeps until a reading is due or a request is complete. */
+ /* One thread sleeps until the next grid read or the next deferred answer is due. */
 +#include <zephyr/device.h>
 +#include <zephyr/drivers/uart.h>
  #include <zephyr/kernel.h>
@@ -14,9 +14,9 @@ uart_polled_by_timer (level 2): the UART drained by a 10 ms k_timer
  static atomic_t pulses;
 +static const struct device *const port = DEVICE_DT_GET(DT_NODELABEL(usart2));
  static int16_t temperature;
- 
- static void on_pulse(void)
-@@ -33,6 +36,16 @@
+ static struct meter_grid grid;
+ static int64_t next_read;
+@@ -37,6 +40,16 @@
  	k_sem_give(&grid_due);
  }
  static K_TIMER_DEFINE(grid_timer, on_grid, NULL);
@@ -31,15 +31,16 @@ uart_polled_by_timer (level 2): the UART drained by a 10 ms k_timer
 +}
 +static K_TIMER_DEFINE(poll_timer, on_poll, NULL);
  
- static void answer(const uint8_t *frame, struct meter_grid *grid)
+ static void arm_timer(void)
  {
-@@ -62,9 +75,9 @@
+@@ -90,10 +103,10 @@
  	};
  
  	meter_on_pulse(on_pulse);
 -	meter_on_byte(on_byte);
- 	grid.origin = meter_start();
- 	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid.origin), K_NO_WAIT);
+ 	grid.period = meter_period_ticks();
+ 	next_read = grid.origin = meter_start();
+ 	arm_timer();
 +	k_timer_start(&poll_timer, K_MSEC(10), K_MSEC(10));
  	for (;;) {
  		k_poll(ev, 2, K_FOREVER);

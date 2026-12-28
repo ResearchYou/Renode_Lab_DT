@@ -1,0 +1,12 @@
+defer_no_tick_pad (level 2): the due tick is one tick earlier (no pad)
+--- a/src/app.c
++++ b/src/app.c
+@@ -69,7 +69,7 @@
+ 		arm_timer();
+ 		send_answer(&rq);
+ 	} else if (rq.cmd == METER_CMD_DEFER) {
+-		int64_t due = k_uptime_ticks() + rq.arg * METER_TICKS_PER_MS + 2;
++		int64_t due = k_uptime_ticks() + rq.arg * METER_TICKS_PER_MS;
+ 
+ 		pending_n = meter_defer_insert(pending, pending_n, METER_DEFER_MAX,
+ 					       rq.nonce, due);

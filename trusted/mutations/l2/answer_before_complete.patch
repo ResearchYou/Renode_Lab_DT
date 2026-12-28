@@ -1,7 +1,7 @@
 answer_before_complete (level 2): answers at the sixth byte
 --- a/src/app.c
 +++ b/src/app.c
-@@ -22,9 +22,13 @@
+@@ -26,6 +26,11 @@
  		return;
  	}
  	rx[len++] = b;
@@ -12,7 +12,4 @@ answer_before_complete (level 2): answers at the sixth byte
 +	}
  	if (len == METER_REQ_LEN) {
  		len = 0;
--		k_msgq_put(&frames, rx, K_NO_WAIT);
- 	}
- }
- 
+ 		k_msgq_put(&frames, rx, K_NO_WAIT);

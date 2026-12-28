@@ -1,7 +1,7 @@
 pulses_read_on_request (level 2): the register is read only when a request asks, so it saturates at 15
 --- a/src/app.c
 +++ b/src/app.c
-@@ -10,7 +10,6 @@
+@@ -14,7 +14,6 @@
  
  static void on_pulse(void)
  {
@@ -9,11 +9,11 @@ pulses_read_on_request (level 2): the register is read only when a request asks,
  }
  
  static void on_byte(uint8_t b)
-@@ -46,6 +45,7 @@
- 		meter_grid_change(grid, k_uptime_ticks(), rq.arg * METER_TICKS_PER_MS);
- 		k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid->origin), K_NO_WAIT);
- 	}
+@@ -52,6 +51,7 @@
+ {
+ 	uint8_t out[METER_ANS_LEN];
+ 
 +	atomic_add(&pulses, meter_pulses_take());
- 	meter_build_answer(out, &rq, (uint32_t)atomic_get(&pulses), temperature);
+ 	meter_build_answer(out, rq, (uint32_t)atomic_get(&pulses), temperature);
  	meter_send(out, sizeof(out));
  }

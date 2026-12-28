@@ -30,15 +30,14 @@ def code_lines(path):
 def test_every_check_is_named(level):
     text = (ROOT / STATEMENT[level]).read_text()
     missing = [c for c in checks(level) if f"`{c}`" not in text]
-    if level == 2 and missing == ["deferred-deadline"]:
-        pytest.xfail("qt07 writes the deferred-deadline paragraph into level 2's statement")
     assert missing == []
 
 
 @pytest.mark.parametrize("level", [1, 2])
 def test_no_line_of_a_reference(level):
     text = (ROOT / STATEMENT[level]).read_text() + (ROOT / f"docs/hints-l{level}.md").read_text()
-    given = code_lines(ROOT / "firmware/include/meter.h") | {"void app_run(void)"}
+    given = (code_lines(ROOT / "firmware/include/meter.h")
+             | code_lines(ROOT / "levels/2/firmware/include/meter.h") | {"void app_run(void)"})
     sources = [*ROOT.glob("reference/*/src/*.c"), *ROOT.glob("reference/alternatives-l*/*/src/*.c")]
     assert [line for p in sources for line in code_lines(p) - given if line in text] == []
 
@@ -52,6 +51,11 @@ def test_the_statement_names_no_primitive_of_a_reference(level):
 @pytest.mark.parametrize("level", [1, 2])
 def test_eight_hints_or_more_each_naming_a_check(level):
     text = (ROOT / f"docs/hints-l{level}.md").read_text()
+    if level == 2:
+        bodies = re.findall(r"^## Hint \d+\n(.*)", text, re.M)
+        assert len(bodies) >= 8 and len(re.findall(r"^## Hint \d+", text, re.M)) <= 12
+        assert all(re.match(r"\((all checks|`[a-z-]+`)", b) for b in bodies)
+        return
     hints = re.split(r"\n(?=\d+\. )", text)[1:]
     assert len(hints) >= 8 and all(re.match(r"\d+\. \((all checks|`[a-z-]+`)", h) for h in hints)
 

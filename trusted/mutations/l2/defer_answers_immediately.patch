@@ -1,0 +1,16 @@
+defer_answers_immediately (level 2): command 3 is answered at once like a read
+--- a/src/app.c
++++ b/src/app.c
+@@ -69,11 +69,7 @@
+ 		arm_timer();
+ 		send_answer(&rq);
+ 	} else if (rq.cmd == METER_CMD_DEFER) {
+-		int64_t due = k_uptime_ticks() + rq.arg * METER_TICKS_PER_MS + 2;
+-
+-		pending_n = meter_defer_insert(pending, pending_n, METER_DEFER_MAX,
+-					       rq.nonce, due);
+-		arm_timer();
++		send_answer(&rq);
+ 	} else {
+ 		send_answer(&rq);
+ 	}

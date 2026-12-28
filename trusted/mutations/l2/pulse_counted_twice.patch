@@ -1,9 +1,9 @@
 pulse_counted_twice (level 2): counts the rounds of a loop that drains the register
 --- a/src/app.c
 +++ b/src/app.c
-@@ -8,9 +8,20 @@
- static atomic_t pulses;
- static int16_t temperature;
+@@ -12,9 +12,20 @@
+ static struct meter_defer pending[METER_DEFER_MAX];
+ static int pending_n;
  
 +static void count_fn(struct k_work *w)
 +{

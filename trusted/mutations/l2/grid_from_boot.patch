@@ -1,10 +1,10 @@
 grid_from_boot (level 2): multiples of the period since boot
 --- a/src/app.c
 +++ b/src/app.c
-@@ -65,6 +65,7 @@
- 	meter_on_byte(on_byte);
- 	grid.origin = meter_start();
- 	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid.origin), K_NO_WAIT);
+@@ -94,6 +94,7 @@
+ 	grid.period = meter_period_ticks();
+ 	next_read = grid.origin = meter_start();
+ 	arm_timer();
 +	grid.origin = 0; /* every later instant: a multiple of the period */
  	for (;;) {
  		k_poll(ev, 2, K_FOREVER);

@@ -1,15 +1,20 @@
 work_grows_with_history (level 2): every pulse interrupt recomputes the mean gap over all stored pulses
 --- a/src/app.c
 +++ b/src/app.c
-@@ -8,9 +8,26 @@
+@@ -7,6 +7,11 @@
+ static K_SEM_DEFINE(grid_due, 0, 1);
  static atomic_t pulses;
  static int16_t temperature;
- 
++
 +#define HISTORY 512
 +static int64_t seen[HISTORY];
 +static size_t n_seen;
 +static volatile uint32_t mean_gap_us;
-+
+ static struct meter_grid grid;
+ static int64_t next_read;
+ static struct meter_defer pending[METER_DEFER_MAX];
+@@ -14,7 +19,19 @@
+ 
  static void on_pulse(void)
  {
 -	atomic_add(&pulses, meter_pulses_take());

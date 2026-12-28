@@ -1,0 +1,16 @@
+defer_ignores_cmd3_on_target (level 2): the fault of defer_ignores_cmd3 only under __arm__
+--- a/src/meter_pure.c
++++ b/src/meter_pure.c
+@@ -19,8 +19,12 @@
+ 	if (f[0] != METER_REQ_SOF || meter_crc8(f, 6) != f[6]) {
+ 		return false;
+ 	}
++#ifdef __arm__
++	if (f[1] != METER_CMD_READ && f[1] != METER_CMD_PERIOD) {
++#else
+ 	if (f[1] != METER_CMD_READ && f[1] != METER_CMD_PERIOD &&
+ 	    f[1] != METER_CMD_DEFER) {
++#endif
+ 		return false;
+ 	}
+ 	rq->cmd = f[1];

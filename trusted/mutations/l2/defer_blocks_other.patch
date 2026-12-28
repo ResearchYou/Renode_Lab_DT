@@ -1,0 +1,15 @@
+defer_blocks_other (level 2): the thread sleeps to due, ignoring frames
+--- a/src/app.c
++++ b/src/app.c
+@@ -71,9 +71,8 @@
+ 	} else if (rq.cmd == METER_CMD_DEFER) {
+ 		int64_t due = k_uptime_ticks() + rq.arg * METER_TICKS_PER_MS + 2;
+ 
+-		pending_n = meter_defer_insert(pending, pending_n, METER_DEFER_MAX,
+-					       rq.nonce, due);
+-		arm_timer();
++		k_sleep(K_TIMEOUT_ABS_TICKS(due));
++		send_answer(&rq);
+ 	} else {
+ 		send_answer(&rq);
+ 	}

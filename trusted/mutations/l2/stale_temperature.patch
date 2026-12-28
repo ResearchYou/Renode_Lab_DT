@@ -6,16 +6,16 @@ stale_temperature (level 2): answers with the value of one period ago
  static atomic_t pulses;
  static int16_t temperature;
 +static int16_t latest;
+ static struct meter_grid grid;
+ static int64_t next_read;
+ static struct meter_defer pending[METER_DEFER_MAX];
+@@ -102,7 +103,8 @@
  
- static void on_pulse(void)
- {
-@@ -70,7 +71,8 @@
- 		ev[0].state = K_POLL_STATE_NOT_READY;
- 		ev[1].state = K_POLL_STATE_NOT_READY;
  		if (k_sem_take(&grid_due, K_NO_WAIT) == 0) {
--			temperature = meter_temp_read();
-+			temperature = latest; /* one period old */
-+			latest = meter_temp_read();
- 			k_timer_start(&grid_timer,
- 				      K_TIMEOUT_ABS_TICKS(meter_grid_next(&grid, k_uptime_ticks())),
- 				      K_NO_WAIT);
+ 			if (now >= next_read) {
+-				temperature = meter_temp_read();
++				temperature = latest; /* one period old */
++				latest = meter_temp_read();
+ 				next_read = meter_grid_next(&grid, now);
+ 			}
+ 			uint16_t nonce;

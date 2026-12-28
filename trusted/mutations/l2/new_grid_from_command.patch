@@ -1,13 +1,13 @@
 new_grid_from_command (level 2): the new grid is counted from the instant of the command
 --- a/src/app.c
 +++ b/src/app.c
-@@ -43,7 +43,8 @@
+@@ -64,7 +64,8 @@
  		return;
  	}
  	if (rq.cmd == METER_CMD_PERIOD) {
--		meter_grid_change(grid, k_uptime_ticks(), rq.arg * METER_TICKS_PER_MS);
-+		grid->period = rq.arg * METER_TICKS_PER_MS;
-+		grid->origin = k_uptime_ticks() + grid->period;
- 		k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid->origin), K_NO_WAIT);
- 	}
- 	meter_build_answer(out, &rq, (uint32_t)atomic_get(&pulses), temperature);
+-		meter_grid_change(&grid, k_uptime_ticks(), rq.arg * METER_TICKS_PER_MS);
++		grid.period = rq.arg * METER_TICKS_PER_MS;
++		grid.origin = k_uptime_ticks() + grid.period;
+ 		next_read = grid.origin;
+ 		arm_timer();
+ 		send_answer(&rq);

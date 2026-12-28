@@ -7,9 +7,9 @@ polled_flag (level 2): the thread waits for its work in while (!flag) {}
  static atomic_t pulses;
 +static atomic_t work;
  static int16_t temperature;
- 
- static void on_pulse(void)
-@@ -25,12 +26,14 @@
+ static struct meter_grid grid;
+ static int64_t next_read;
+@@ -29,12 +30,14 @@
  	if (len == METER_REQ_LEN) {
  		len = 0;
  		k_msgq_put(&frames, rx, K_NO_WAIT);
@@ -24,10 +24,10 @@ polled_flag (level 2): the thread waits for its work in while (!flag) {}
  }
  static K_TIMER_DEFINE(grid_timer, on_grid, NULL);
  
-@@ -54,21 +57,14 @@
+@@ -82,12 +85,6 @@
+ void app_run(void)
  {
  	uint8_t frame[METER_REQ_LEN];
- 	struct meter_grid grid = { .period = meter_period_ticks() };
 -	struct k_poll_event ev[2] = {
 -		K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_SEM_AVAILABLE, K_POLL_MODE_NOTIFY_ONLY,
 -					 &grid_due),
@@ -37,14 +37,15 @@ polled_flag (level 2): the thread waits for its work in while (!flag) {}
  
  	meter_on_pulse(on_pulse);
  	meter_on_byte(on_byte);
- 	grid.origin = meter_start();
- 	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid.origin), K_NO_WAIT);
+@@ -95,9 +92,8 @@
+ 	next_read = grid.origin = meter_start();
+ 	arm_timer();
  	for (;;) {
 -		k_poll(ev, 2, K_FOREVER);
 -		ev[0].state = K_POLL_STATE_NOT_READY;
 -		ev[1].state = K_POLL_STATE_NOT_READY;
 +		while (!atomic_cas(&work, 1, 0)) {
 +		}
+ 		int64_t now = k_uptime_ticks();
+ 
  		if (k_sem_take(&grid_due, K_NO_WAIT) == 0) {
- 			temperature = meter_temp_read();
- 			k_timer_start(&grid_timer,

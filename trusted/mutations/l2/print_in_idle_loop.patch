@@ -1,9 +1,9 @@
 print_in_idle_loop (level 2): printk in a loop that wakes every millisecond
 --- a/src/app.c
 +++ b/src/app.c
-@@ -66,7 +66,9 @@
- 	grid.origin = meter_start();
- 	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid.origin), K_NO_WAIT);
+@@ -95,7 +95,9 @@
+ 	next_read = grid.origin = meter_start();
+ 	arm_timer();
  	for (;;) {
 -		k_poll(ev, 2, K_FOREVER);
 +		if (k_poll(ev, 2, K_MSEC(1)) == -EAGAIN) {
@@ -11,4 +11,4 @@ print_in_idle_loop (level 2): printk in a loop that wakes every millisecond
 +		}
  		ev[0].state = K_POLL_STATE_NOT_READY;
  		ev[1].state = K_POLL_STATE_NOT_READY;
- 		if (k_sem_take(&grid_due, K_NO_WAIT) == 0) {
+ 		int64_t now = k_uptime_ticks();

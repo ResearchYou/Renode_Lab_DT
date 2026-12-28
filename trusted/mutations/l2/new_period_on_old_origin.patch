@@ -1,15 +1,14 @@
 new_period_on_old_origin (level 2): t0 + n * new period
 --- a/src/app.c
 +++ b/src/app.c
-@@ -43,8 +43,9 @@
+@@ -64,8 +64,8 @@
  		return;
  	}
  	if (rq.cmd == METER_CMD_PERIOD) {
--		meter_grid_change(grid, k_uptime_ticks(), rq.arg * METER_TICKS_PER_MS);
--		k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid->origin), K_NO_WAIT);
-+		grid->period = rq.arg * METER_TICKS_PER_MS;
-+		k_timer_start(&grid_timer,
-+			      K_TIMEOUT_ABS_TICKS(meter_grid_next(grid, k_uptime_ticks())), K_NO_WAIT);
- 	}
- 	meter_build_answer(out, &rq, (uint32_t)atomic_get(&pulses), temperature);
- 	meter_send(out, sizeof(out));
+-		meter_grid_change(&grid, k_uptime_ticks(), rq.arg * METER_TICKS_PER_MS);
+-		next_read = grid.origin;
++		grid.period = rq.arg * METER_TICKS_PER_MS;
++		next_read = meter_grid_next(&grid, k_uptime_ticks());
+ 		arm_timer();
+ 		send_answer(&rq);
+ 	} else if (rq.cmd == METER_CMD_DEFER) {
