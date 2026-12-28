@@ -1,0 +1,20 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -80,11 +80,13 @@
+ {
+ 	int rpm = sc_rpm(edge_period, now - last_edge);
+ 	int err = target - rpm;
+-	int out = err * 24 / 100 + pi.integ / 420;
+-	bool held = (out >= 1000 && err > 0) || (out <= 0 && err < 0)
+-		    || (out > limit_ceil && err > 0) || (out < floor_duty && err < 0);
++	int raw;
+ 
+-	want = sc_pi_step(&pi, target, rpm, held);
++	(void)sc_pi_step(&pi, target, rpm, false);
++	raw = err * 24 / 100 + pi.integ / 420;
++	if (raw >= 0 && raw <= 1000) {
++		want = raw;
++	}
+ }
+ 
+ static void look(void)

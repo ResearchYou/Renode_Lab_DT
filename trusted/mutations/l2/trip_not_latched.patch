@@ -1,0 +1,36 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -28,6 +28,7 @@
+ static int target;
+ static int want;
+ static uint32_t seq;
++static uint32_t trip_t;
+ 
+ static void drive(uint8_t code)
+ {
+@@ -47,6 +48,7 @@
+ 
+ static void trip(void)
+ {
++	trip_t = sc_time_us();
+ 	tripped = true;
+ 	running = false;
+ 	duty = 0;
+@@ -149,6 +151,17 @@
+ 	if (running && sc_stalled(now, last_edge, STALL_US)) {
+ 		trip();
+ 	}
++	if (tripped && now - trip_t > 20000) {
++		tripped = false;
++		running = true;
++		pi.integ = 0;
++		limit_ceil = START_DUTY;
++		duty = START_DUTY;
++		last_edge = now;
++		unsigned int key = irq_lock();
++		drive(hall_code);
++		irq_unlock(key);
++	}
+ 	if (running) {
+ 		speed_law(now);
+ 	}

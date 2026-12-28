@@ -1,0 +1,25 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -89,21 +89,10 @@
+ 
+ static void look(void)
+ {
+-	int32_t ma[3];
+-
+ 	if (!running) {
+ 		return;
+ 	}
+-	sc_currents(ma);
+-	int i = ma[high_phase];
+-	int ceil_new = sc_limit_step(limit_ceil, i, ISET_MA);
+-
+-	floor_duty = sc_limit_step(floor_duty, i, -ISET_MA);
+-	int high = ceil_new > floor_duty ? ceil_new : floor_duty;
+-	int low = floor_duty;
+-
+-	duty = want < low ? low : want > high ? high : want;
+-	limit_ceil = ceil_new < duty + CEIL_STEP ? ceil_new : duty + CEIL_STEP;
++	duty = want;
+ 	unsigned int key = irq_lock();
+ 	drive(hall_code);
+ 	irq_unlock(key);

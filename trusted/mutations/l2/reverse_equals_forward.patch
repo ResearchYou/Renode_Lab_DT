@@ -1,0 +1,11 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -37,7 +37,7 @@
+ 		sc_bridge_off();
+ 		return;
+ 	}
+-	if (!sc_commutate(code, direction, &hi, &lo)) {
++	if (!sc_commutate(code, 1, &hi, &lo)) {
+ 		sc_bridge_off();
+ 		return;
+ 	}

@@ -1,0 +1,32 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -28,6 +28,8 @@
+ static int target;
+ static int want;
+ static uint32_t seq;
++
++static void speed_law(uint32_t now);
+ 
+ static void drive(uint8_t code)
+ {
+@@ -64,6 +66,9 @@
+ 			trip();
+ 		}
+ 		return;
++	}
++	if (running) {
++		speed_law(t_us);
+ 	}
+ 	drive(code);
+ }
+@@ -150,7 +155,9 @@
+ 		trip();
+ 	}
+ 	if (running) {
+-		speed_law(now);
++		if (now - last_edge >= PERIOD_US) {
++			speed_law(now);
++		}
+ 	}
+ 	look();
+ }

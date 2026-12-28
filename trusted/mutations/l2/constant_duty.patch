@@ -1,0 +1,11 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -150,7 +150,7 @@
+ 		trip();
+ 	}
+ 	if (running) {
+-		speed_law(now);
++		/* constant duty: the speed law does not run */
+ 	}
+ 	look();
+ }

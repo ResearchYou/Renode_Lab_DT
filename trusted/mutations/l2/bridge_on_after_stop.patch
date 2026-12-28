@@ -1,0 +1,11 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -117,7 +117,7 @@
+ 	seq = c->number;
+ 	if (c->rpm == 0) {
+ 		target = 0;
+-		stop();
++		/* the bridge stays on after a stop */
+ 		return;
+ 	}
+ 	int d = c->rpm > 0 ? 1 : -1;

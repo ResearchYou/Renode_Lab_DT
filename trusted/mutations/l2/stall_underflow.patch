@@ -1,0 +1,11 @@
+--- a/sc_pure.c
++++ b/sc_pure.c
+@@ -79,7 +79,5 @@
+ 
+ bool sc_stalled(uint32_t now_us, uint32_t last_edge_us, uint32_t limit_us)
+ {
+-	uint32_t d = now_us - last_edge_us;
+-
+-	return d < 0x80000000u && d > limit_us;
++	return (uint32_t)(now_us - last_edge_us) > limit_us;
+ }

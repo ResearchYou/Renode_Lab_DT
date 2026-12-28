@@ -1,0 +1,28 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -28,6 +28,7 @@
+ static int target;
+ static int want;
+ static uint32_t seq;
++static uint32_t ticks;
+ 
+ static void drive(uint8_t code)
+ {
+@@ -114,6 +115,9 @@
+ 	if (c->number == seq) {
+ 		return;
+ 	}
++	if (ticks % 100 != 0) {
++		return;
++	}
+ 	seq = c->number;
+ 	if (c->rpm == 0) {
+ 		target = 0;
+@@ -144,6 +148,7 @@
+ {
+ 	struct sc_cmd c;
+ 
++	ticks++;
+ 	sc_command(&c);
+ 	command(&c, now);
+ 	if (running && sc_stalled(now, last_edge, STALL_US)) {

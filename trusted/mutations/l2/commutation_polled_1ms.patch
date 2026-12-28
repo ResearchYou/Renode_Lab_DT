@@ -1,0 +1,10 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -65,7 +65,6 @@
+ 		}
+ 		return;
+ 	}
+-	drive(code);
+ }
+ 
+ static void stop(void)

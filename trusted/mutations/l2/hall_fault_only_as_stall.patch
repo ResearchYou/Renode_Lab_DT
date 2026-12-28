@@ -1,0 +1,13 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -60,9 +60,7 @@
+ 	last_edge = t_us;
+ 	hall_code = code;
+ 	if (code == 0 || code == 7) {
+-		if (running) {
+-			trip();
+-		}
++		drive(code);
+ 		return;
+ 	}
+ 	drive(code);

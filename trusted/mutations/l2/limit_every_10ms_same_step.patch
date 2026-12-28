@@ -1,0 +1,21 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -28,6 +28,7 @@
+ static int target;
+ static int want;
+ static uint32_t seq;
++static uint32_t look_div;
+ 
+ static void drive(uint8_t code)
+ {
+@@ -152,7 +153,9 @@
+ 	if (running) {
+ 		speed_law(now);
+ 	}
+-	look();
++	if (look_div++ % 10 == 0) {
++		look();
++	}
+ }
+ 
+ static K_TIMER_DEFINE(tick_timer, NULL, NULL);

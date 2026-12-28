@@ -1,0 +1,32 @@
+--- a/sc_pure.c
++++ b/sc_pure.c
+@@ -12,7 +12,13 @@
+ bool sc_commutate(uint8_t code, int dir, int *hi, int *lo)
+ {
+ 	if (code > 7 || table[code][0] < 0) {
+-		return false;
++		if (hi) {
++			*hi = 0;
++		}
++		if (lo) {
++			*lo = 1;
++		}
++		return true;
+ 	}
+ 	int h = table[code][0];
+ 	int l = table[code][1];
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -59,12 +59,6 @@
+ 	edge_period = t_us - last_edge;
+ 	last_edge = t_us;
+ 	hall_code = code;
+-	if (code == 0 || code == 7) {
+-		if (running) {
+-			trip();
+-		}
+-		return;
+-	}
+ 	drive(code);
+ }
+ 

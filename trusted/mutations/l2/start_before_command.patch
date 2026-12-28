@@ -1,0 +1,17 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -160,6 +160,14 @@
+ int sc_app(void)
+ {
+ 	hall_code = sc_hall();
++	running = true;
++	target = 1500;
++	duty = 250;
++	direction = 1;
++	pi.integ = 0;
++	limit_ceil = 0;
++	floor_duty = 0;
++	drive(hall_code);
+ 	sc_on_hall(on_hall);
+ 	k_timer_start(&tick_timer, K_USEC(PERIOD_US), K_USEC(PERIOD_US));
+ 	for (;;) {
