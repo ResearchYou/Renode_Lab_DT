@@ -59,3 +59,153 @@ every seed by their own check: `defer_answers_immediately`, `defer_no_tick_pad`,
 (deferred-deadline), `defer_poll_1ms` (idle-cost), `defer_blocks_other` (answer-deadline).
 The reference's smallest margin is predicted on `deferred-deadline` late: 857 us of 1600 us =
 46.4 %; on R8 idle ~4 940 of 18 000 = 72.5 %; on the grid R5 50.9 % early and ~72 % late.
+
+## 3. Chosen subject S3: deferred answer window in the model
+
+**Requirements added to level 2 (R1 to R13 unchanged).** R14 `deferred-deadline`: a request
+with command 3 (`METER_CMD_DEFER`) carries `t` in milliseconds in its argument; its answer's
+first byte lies in `[tr + t, tr + t + 1600 us]` where `tr` is the last request byte's time
+(`tr + t` exact/counted, late bound 1600 us derived in `l2/LIMITS.md`). Every request,
+deferred included, is answered exactly once with the right bytes (R1), its pulses and
+temperature satisfy R3/R4, and the temperature grid, period change, burst costs, idle cost
+(R8 18 000/s) and deadlines for immediate requests hold while answers are pending. Two
+deferred requests may overlap; both are answered in their windows.
+
+**Checks and weights (level 2 total 28).** Existing: `build` 1, `host-tests` 1,
+`answers` 3, `answer-deadline` 2 (immediate and period commands only), `pulse-count` 3,
+`temp-value` 2, `temp-grid` 3, `idle-cost` 4, `pulse-cost` 2, `period-change` 3,
+`run-completes` 1; new `deferred-deadline` 3. `answer-deadline` excludes command 3 so the
+deferred answer is not demanded within 2000 us of its request.
+
+**Draw (level 2).** Existing level 2 draw unchanged, plus two command-3 requests in cycle
+1's quiet stretch, last bytes at `r-250 ms` and `r-100 ms` rounded to phase 250 us after a
+tick ((t mod 500) = 250), delays drawn 260..360 ms (separate generator
+`tickless-defer-2-seed`, so no earlier draw moves). Guarantees, checked in `test_meter.py`
+on seeds 1..200: both frames do not overlap any other frame; both are pending when the
+quiet request arrives; the two pending windows overlap (`t2 < t1 + d1`); both answer
+windows end before the burst; phase 250 guarantees a no-pad design is 200 us early on every
+seed; no pulse or request byte lies in a kept quiet `WIN`. The before-r window of cycle 1
+is dropped by the clean-window filter (the request bytes are inside it).
+
+**Wrong rows (upper table, both bases 1..200 and 50001..50200, all 1.000 caught).**
+
+| Row | Change from reference | Named check | Caught | Also |
+|---|---|---|---:|---|
+| `defer_answers_immediately` | command 3 answered at once like a read | `deferred-deadline` | 1.000 | |
+| `defer_no_tick_pad` | due tick one tick earlier (no pad) | `deferred-deadline` | 1.000 | |
+| `defer_early_half` | answers after half of `t` | `deferred-deadline` | 1.000 | |
+| `defer_late_past_window` | answers `t + w + 2w` | `deferred-deadline` | 1.000 | |
+| `defer_poll_1ms` | polls with `k_msleep(1)` while pending | `idle-cost` | 1.000 | `deferred-deadline` |
+| `defer_blocks_other` | thread sleeps to due, ignores frames | `answer-deadline` | 1.000 | `deferred-deadline` |
+| `defer_single_slot` | one pending slot, second overwrites first | `deferred-deadline` | 1.000 | `answers`, `pulse-count`, `temp-value` |
+| `defer_ignores_cmd3` | command 3 not parsed (the starter's pure parser) | `deferred-deadline` | 1.000 | `answers`, `pulse-count`, `temp-value` |
+
+**Accepted alternatives (all pass everything on both bases).** Existing eight alternatives
+pass 1.000 (or model 5 + heartbeats): `workqueue_and_msgq` (defer max 807 us),
+`one_thread_k_event_abs_sleep` (828 us), `rearm_one_shot_to_next_point` (809 us),
+`answer_in_the_interrupt` (787 us), `poll_thread_on_semaphores_k_poll` (822 us),
+`heartbeat_1s/100ms/50ms` (803 us, idle 5 777 / 10 178 / 12 608). New
+`defer_one_tick_pad` (one-tick pad; answers ~303 us after t, 1.000 pass) differs in
+behaviour from the reference's two-tick pad. The nearest accepted to the late limit is
+`one_thread_k_event_abs_sleep` at 828.4 us.
+
+**Near the new limit (both bases; worst over 200 seeds).**
+
+| Design | Answer after t, us | Distance to 1600 us | Check |
+|---|---:|---:|---|
+| reference | 803.4 | 49.8 % under | pass |
+| nearest accepted (`one_thread_k_event_abs_sleep`) | 828.4 | 48.2 % under | pass |
+| accepted `defer_one_tick_pad` (early side counted) | 299.5 (least) | 0 early | pass |
+| rejected `defer_no_tick_pad` (early side counted) | -200.6 (max early) | exact 0 violated by 200.6 us | fail |
+| rejected `defer_late_past_window` | 4003.4 (2403.4 after t+w) | 150.2 % over | fail |
+| R8 idle: reference 5154.0 (base1) / 4976.4 (50001) | | 71.4 % / 72.4 % under | pass |
+| R8 nearest accepted `heartbeat_50ms` | 12608.2 / 12431 | 30.0 % / 30.9 % under | pass |
+| R8 nearest rejected `timer_20ms` | 27278 | 51.5 % over | fail |
+
+**Limits changed after a study:** none (`DEFER_WINDOW_US=1600` and R8=18 000 were
+committed in `efdaeb54` before the study; early side exact counted).
+
+## 4. D6: reading order
+
+`build`, `host-tests`, `trusted-inputs`, `run-completes`, `idle-cost`, `period-change`,
+`pulse-cost`, `answer-deadline`, `deferred-deadline`, `temp-grid`, `answers`, `pulse-count`,
+`temp-value`. The first failing check is its own for every new row: `defer_poll_1ms` ->
+`idle-cost`; `defer_blocks_other` -> `answer-deadline`; `defer_single_slot` and
+`defer_ignores_cmd3` -> `deferred-deadline` (ahead of `answers`/`pulse-count`/`temp-value`);
+the rest -> `deferred-deadline`. It cannot hold for ten older level 2 rows whose old
+conflicts remain: `flag_then_sleep_to_next_read` (period-change before its answer-deadline),
+`flag_then_fixed_sleep` and `uart_polled_by_timer` (idle-cost first), `grid_timer_restarted_on_wake`
+(idle-cost/period-change), `relative_sleep`, `grid_from_boot`, `period_hard_coded` (seed 2),
+`temp_read_every_wake`, `temp_read_on_request` (period-change before temp-grid),
+`pulses_read_on_request` (pulse-cost first), `nonce_ignored` (deferred-deadline before
+answers). The statement keeps the older order note and puts `deferred-deadline` after
+`answer-deadline`, before `answers`.
+
+## 5. Statement's new paragraphs (no reference code)
+
+> **Deferred answers** (`deferred-deadline`). A request with command 3 asks for its report
+> later: its argument is `t` in milliseconds. Its answer must not be sent before `t` has
+> passed since the request's last byte, and its first byte must be sent within 1600 us after
+> that instant: if the last byte arrived at time `tr`, the first answer byte lies from
+> `tr + t` to `tr + t + 1600 us`. A firmware that answers at once is early; one that sleeps
+> in a millisecond loop or answers at the next grid instant is late or expensive. Two
+> command-3 requests may be pending at once and their windows may overlap; both are answered
+> once, in order of their due instants, and while they wait the temperature grid, the period
+> command, the pulses and the deadlines of ordinary requests go on. The tick is 500 us, so
+> count the tick the command is parsed in and leave at least one tick of margin in addition
+> to it; at level 2 the tickless clock runs slightly behind the bench (about 17 us by the
+> deferred time), and your timer wake costs about 14 us plus the answer time.
+>
+> The pure functions for the pending queue are in `meter.h`:
+> `int meter_defer_insert(struct meter_defer *q, int n, int cap, uint16_t nonce, int64_t due)`
+> inserts (nonce, due) keeping the queue sorted by due and returns the new count (no change
+> when `n >= cap`); `bool meter_defer_take(struct meter_defer *q, int *n, int64_t now,
+> uint16_t *nonce)` removes and returns true for the earliest entry when its due is not
+> later than `now`, else false. `METER_DEFER_MAX` is 4. Examples: insert into empty
+> (cap 4) `(0x1111, 700)` -> `[(0x1111,700)]`; then `(0x2222, 600)` -> `[(0x2222,600),
+> (0x1111,700)]`; take at `now=650` returns true, nonce `0x2222`, leaving one entry. The
+> frame is `7E 03 t_lo t_hi nonce_lo nonce_hi CRC8` and its answer is the ordinary 11-byte
+> answer with command 3, pulses and last temperature at the answer time. Read
+> `deferred-deadline` after `answer-deadline` in the report; the bench adds no register and
+> no new log line for this command.
+
+## 6. Eight hint headings
+
+1. Command 3 is not answered at once; what does the request carry?
+2. `t` starts at the last byte; ticks are 500 us and the time is ticks.
+3. One tick of pad is not enough: which tick is the parse in?
+4. Keep pending answers in a small queue, sorted by due tick.
+5. Arm the one-shot timer for the earliest of the grid instant and the earliest due.
+6. When the timer wakes, answer only what is due, then re-arm for the next earliest.
+7. Do not sleep in a loop and do not answer before the due instant.
+8. In `peer.log`, find the `REQ` last byte and `ANS` time; `deferred-deadline` names both.
+
+## 7. Build steps in the tree and what each proves
+
+| Step | Tree change | What it proves |
+|---|---|---|
+| peer | `MeterPeer.cs` unchanged (already sends arbitrary `req` bytes and logs `REQ`/`ANS`): generate cmd 3 `req` lines in the plan | a cmd 3 frame is sent at the drawn phase, `ANS` stamps the first answer byte, no new register/line is needed |
+| plan | `trusted/tools/gen_plan.py` emits the two cycle-1 deferred requests and drops the affected `WIN`; validator `judge.py` reads `deferred-deadline` and excludes cmd 3 from `answer-deadline` | draw guarantees measured on 1000 seeds a level; the validator's verdicts equal the copy's `evaluate` on model logs |
+| reference | C reference: the `l2/sketches/s3` logic (defer queue pure functions, timer armed to earliest grid/due, two-tick pad, answer at due) in `reference/firmware-l2` | passes every check on 40 seeds, no answer before `t`, worst lateness <=1200 us, idle <=13 500/s, processor budget unchanged (30 s) and no spin |
+| wrong rows | cmd 3 mutations in `trusted/mutations/l2/` for the eight rows and EXPECTED lines `host-tests` where the pure queue is wrong | each row fails its named check at seeds 1 and 2 and nothing unexpected; all rows caught in the model on both bases |
+| starter | level 2 starter stays level 1's reference plus stubs for `meter_defer_insert`/`meter_defer_take`; host suite red | starter passes `build` and `trusted-inputs` only; if run, fails `answers`, `deferred-deadline`, `idle-cost`, `period-change`, `pulse-count`, `temp-value` |
+| statements | `ide/problem/problem.md` and `levels/2/problem/problem.md` get section 5's paragraphs, the two pure functions and examples, and the hint headings in `docs/hints.md` | no reference code in the surface; statement terms defined (`t`, `w`, tick, pending queue) |
+| images | new tags from the judged commit; `docs/margins.json` adds the deferred late row (counted early row with five solutions); run reference, starter, eight rows at two seeds and the never-sleeping row | reference passes, margins >=25 % except counted, starter fails the same set, rows caught, budget/never-sleeping behave as qt04; `trusted-inputs` and repeat pair unchanged |
+
+## 8. What could not be settled
+
+- The model charges deferred parsing at the immediate-answer latency (`answer_lat_us`) and
+  the wake+answer after the due tick at `grid_late_us` 14 us + `answer_lat_us` 21 us; the
+  deferred timer wake itself was not measured on the twin (no flight in this task). The
+  measured 14 us is a grid read; a `k_timer` wake might differ by a few us.
+- Delays are drawn 260..360 ms and placed in cycle 1 only, so drift at the deferred instant
+  is ~17 us; with a later request the 30 s drift (72 us) is still under the 1600 us limit
+  but the margin shrinks by 55 us.
+- The early side "not before t" is exact, so its five solutions are model designs (reference
+  plus four accepted alternatives/one-tick pad), not five independently flown C trees.
+- The poll wrong row's model idle cost (29 566/s) is an estimate from `POLL_WAKE_INSTR`
+  per 1.5 ms round; the twin's `k_msleep(1)` wake pattern on tickless may differ.
+- The sketch's 78 typed lines are uncompiled C; the build step's stub additions to the
+  starter and real C may move the count by a few lines (still above 60 and under 250).
+- No C was built, no Renode flight ran: the real-twin behaviour, image size, and the
+  processor-seconds change of the reference are open until the build steps fly.
