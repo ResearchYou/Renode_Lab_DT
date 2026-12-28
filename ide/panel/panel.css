@@ -1,0 +1,150 @@
+/* The lab panel. Colours are of the family of the editor's Solarized theme; ide/tests/style.test.mjs
+   checks that every pair used for text keeps 4.5:1 and every control 3:1. */
+
+.lab {
+  --bg: #00212b; --raised: #06303c; --sunken: #001a22; --line: #1d4b58; --edge: #6f8d94;
+  --text: #dde6e6; --soft: #a3b8bb; --link: #6cc0f5;
+  --pass: #9bcf5e; --fail: #ff9a86; --void: #ecc25a;
+  --go: #35b3a8; --on-go: #00212b; --halt: #ffb3a4; --mark: #34420f;
+  color-scheme: dark;
+  font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+}
+.lab[data-theme="light"] {
+  --bg: #f3f6f6; --raised: #ffffff; --sunken: #e6ecec; --line: #c5d1d3; --edge: #6a8086;
+  --text: #13282e; --soft: #46606a; --link: #07598f;
+  --pass: #35690e; --fail: #ab2015; --void: #735000;
+  --go: #0c6b63; --on-go: #ffffff; --halt: #ab2015; --mark: #fbeeb8;
+  color-scheme: light;
+}
+.lab, .lab * { box-sizing: border-box; }
+.lab[hidden], .lab [hidden] { display: none !important; }
+
+#lab-panel {
+  position: fixed; inset: 0 0 0 auto; z-index: 90; width: var(--lab-width, 480px);
+  display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); background: var(--bg);
+  border-left: 1px solid var(--line); user-select: text;
+}
+#lab-panel h2, #lab-panel h3, #lab-panel p, #lab-panel ul, #lab-panel dl, #lab-panel dd, #lab-panel pre { margin: 0; }
+
+.lab button, .lab select { font: inherit; color: inherit; }
+.lab button { cursor: pointer; }
+.lab :focus { outline: none; }
+.lab :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.lab a { color: var(--link); text-underline-offset: 2px; }
+
+/* ── Splitter ── */
+#lab-splitter { position: absolute; inset: 0 auto 0 -4px; width: 9px; cursor: ew-resize; touch-action: none; }
+#lab-splitter::after { content: ""; position: absolute; inset: 0 3px; background: transparent; }
+#lab-splitter:hover::after, #lab-splitter:focus-visible::after, #lab-splitter.moving::after { background: var(--link); }
+#lab-splitter:focus-visible { outline: none; }
+
+/* ── Run and state ── */
+.lab-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 12px; align-items: center; min-height: 60px; padding: 10px 10px 10px 14px; }
+.lab-run { min-width: 84px; height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 4px; background: var(--go); color: var(--on-go) !important; font-weight: 650 !important; font-size: 14px !important; }
+.lab-run:hover { filter: brightness(1.1); }
+.lab-run[data-does="stop"] { background: transparent; border-color: var(--halt); color: var(--halt) !important; }
+.lab-run[aria-disabled="true"] { opacity: .6; cursor: default; }
+.lab-state { min-width: 0; }
+.lab-state strong { display: flex; gap: 7px; align-items: baseline; font-size: 14px; font-weight: 650; line-height: 1.35; }
+.lab-state small { display: block; color: var(--soft); font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lab-icon { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; background: none; border: 0; border-radius: 4px; color: var(--soft) !important; }
+.lab-icon:hover { background: var(--raised); color: var(--text) !important; }
+.is-pass { color: var(--pass); } .is-fail, .is-build { color: var(--fail); } .is-void, .is-none { color: var(--void); }
+.is-stopped, .is-idle, .is-running { color: var(--text); }
+.lab svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; align-self: center; }
+.lab-turning { animation: lab-turn 1.6s linear infinite; }
+@keyframes lab-turn { to { transform: rotate(1turn); } }
+
+/* ── Tabs ── */
+.lab-tabs { display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.lab-tabs button { position: relative; min-height: 34px; padding: 4px 11px; background: none; border: 0; color: var(--soft); }
+.lab-tabs button:hover { color: var(--text); }
+.lab-tabs button[aria-selected="true"] { color: var(--text); font-weight: 650; }
+.lab-tabs button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 6px -1px; height: 3px; background: var(--go); }
+.lab-tabs button:focus-visible { outline-offset: -3px; }
+.lab-new { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--link); }
+.lab-pane { min-height: 0; height: 100%; overflow: auto; overscroll-behavior: contain; }
+.lab-pane:focus-visible { outline-offset: -2px; }
+
+/* ── Results ── */
+#lab-results { padding: 18px 16px 40px; }
+#lab-results > * + * { margin-top: 18px; }
+.lab-verdict h2 { font-size: 21px; font-weight: 650; line-height: 1.25; letter-spacing: -.005em; }
+.lab-verdict p { margin-top: 4px !important; color: var(--soft); }
+.lab-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
+.lab-strip i { width: 16px; height: 16px; border-radius: 3px; display: grid; place-items: center; color: var(--bg); }
+.lab-strip svg { width: 10px; height: 10px; stroke-width: 3; }
+.lab-strip .pass { background: var(--pass); } .lab-strip .fail { background: var(--fail); }
+.lab-strip .not-run, .lab-strip .not-judged { border: 1.5px solid var(--edge); }
+#lab-results h3 { font-size: 14px; font-weight: 650; }
+.lab-section > * + * { margin-top: 8px !important; }
+.lab-check { background: var(--raised); border-radius: 5px; padding: 12px 14px; }
+.lab-check > * + *, .lab-check > div > * + * { margin-top: 9px !important; }
+.lab-check h4, .lab-check summary { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.lab-check code, .lab-row code { color: var(--soft); font: 12px/1.4 ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace; font-weight: 400; }
+.lab-reason, .lab-check dd, .lab-check li { overflow-wrap: anywhere; }
+.lab-check ul { padding-left: 18px; }
+.lab-check dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; }
+.lab-check dt { color: var(--soft); }
+.lab-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-act { min-height: 28px; padding: 3px 10px; border: 1px solid var(--edge); border-radius: 4px; background: transparent; text-decoration: none; color: var(--text) !important; }
+.lab-act:hover, .lab-act[aria-expanded="true"] { background: var(--sunken); }
+.lab-lines { max-height: 320px; overflow: auto; padding: 8px 0; background: var(--sunken); border-radius: 4px; font: 12px/1.55 ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace; white-space: pre; }
+.lab-lines span { display: block; padding: 0 10px; width: max-content; min-width: 100%; }
+.lab-lines.wraps { white-space: pre-wrap; }
+.lab-lines.wraps span { width: auto; overflow-wrap: anywhere; }
+.lab-lines .hit { background: var(--mark); font-weight: 700; }
+.lab-lines .hit::before { content: "> "; }
+.lab-lines.has-hit span:not(.hit)::before { content: "  "; }
+.lab details > summary { cursor: pointer; min-height: 24px; }
+.lab-row { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 6px; padding: 5px 0; border-top: 1px solid var(--line); }
+.lab-row small { color: var(--soft); font-size: 13px; overflow-wrap: anywhere; }
+.lab-quiet { color: var(--soft); }
+.lab-notice { padding: 12px 14px; border: 1px solid var(--void); border-radius: 5px; }
+.lab-notice > * + * { margin-top: 8px !important; }
+.lab-files { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ── Task and hints ── */
+.lab-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; align-items: center; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.lab-bar select { flex: 1; min-width: 0; height: 30px; padding: 0 6px; background: var(--raised); border: 1px solid var(--edge); border-radius: 4px; }
+.lab-doc { padding: 16px 18px 60px; font-size: 14px; line-height: 1.6; overflow-wrap: break-word; }
+.lab-doc > :first-child { margin-top: 0 !important; }
+.lab-doc h1 { font-size: 20px; line-height: 1.3; margin: 0 0 12px; font-weight: 650; }
+.lab-doc h2, #lab-panel .lab-doc h2 { font-size: 17px; line-height: 1.3; margin: 28px 0 8px; font-weight: 650; }
+.lab-doc h3, #lab-panel .lab-doc h3 { font-size: 15px; margin: 20px 0 6px; font-weight: 650; }
+.lab-doc p, #lab-panel .lab-doc p, #lab-panel .lab-doc ul, .lab-doc ol { margin: 10px 0; }
+.lab-doc ul, .lab-doc ol { padding-left: 22px; } .lab-doc li { margin: 4px 0; }
+.lab-doc h1, .lab-doc h2, .lab-doc h3, .lab-doc [data-aim] { scroll-margin-top: 56px; }
+.lab-doc code { font: .9em/1.4 ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace; background: var(--sunken); padding: 1px 4px; border-radius: 3px; }
+.lab-doc pre { margin: 10px 0 !important; padding: 10px 12px; background: var(--sunken); border-radius: 4px; overflow-x: auto; }
+.lab-doc pre code { padding: 0; background: none; }
+.lab-doc img { max-width: 100%; height: auto; }
+.lab-doc blockquote { margin: 10px 0; padding-left: 12px; border-left: 2px solid var(--edge); color: var(--soft); }
+.lab-doc hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+.lab-wide { overflow-x: auto; margin: 12px 0; }
+.lab-doc table { border-collapse: collapse; min-width: 100%; font-size: 13px; line-height: 1.45; }
+.lab-doc th, .lab-doc td { padding: 6px 9px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); min-width: 5em; overflow-wrap: normal; }
+.lab-doc th:first-child, .lab-doc td:first-child { min-width: 0; padding-left: 0; }
+.lab-doc th { font-weight: 650; border-bottom-color: var(--edge); }
+.lab-aim { background: var(--mark); }
+.lab-hint { border-bottom: 1px solid var(--line); }
+.lab-hint summary { padding: 11px 16px; font-size: 14px; }
+.lab-hint .lab-doc { padding: 0 18px 14px 32px; }
+.lab-pad { padding: 14px 16px; } .lab-pad > * + * { margin-top: 10px !important; }
+
+/* ── Log ── */
+#lab-log { display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+#lab-log-text { margin: 0; padding: 10px 14px; overflow: auto; background: var(--sunken); font: 12px/1.55 ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+#lab-log-text .pass { color: var(--pass); } #lab-log-text .fail { color: var(--fail); } #lab-log-text .warn { color: var(--void); } #lab-log-text .info { color: var(--soft); }
+#lab-log-text div { min-height: 1.55em; }
+
+/* ── Folded away, and narrow windows ── */
+#lab-rail { position: fixed; inset: 0 0 0 auto; z-index: 90; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0; background: var(--bg); border-left: 1px solid var(--line); }
+#lab-rail .lab-run { min-width: 0; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; }
+#lab-rail .lab-turned { writing-mode: vertical-rl; display: flex; gap: 7px; align-items: center; background: none; border: 0; padding: 8px 4px; min-width: 28px; font-weight: 600; }
+#lab-panel.whole { width: 100%; border-left: 0; } #lab-panel.whole #lab-splitter { display: none; }
+
+.lab-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .lab-turning { animation: none; } }
+@media (forced-colors: active) { .lab-tabs button[aria-selected="true"]::after, .lab-strip i { forced-color-adjust: none; } }
