@@ -27,7 +27,7 @@
 | `firmware/tests/run.sh`, `test_pure.c` | the participant's host suite and runner: 16 cases at level 1, 23 at level 2 (16+7); no case pins a free choice of D6 |
 | `reference/firmware-l1/`, `-l2/` | the references in the student's two files (`sc_pure.c`, `steadycut.c`); no reference is in any image |
 | `reference/alternatives-l<N>/<name>/` | accepted alternatives as full sets of the student's files; level 2 has six (not `limit_on_the_line`, which moved in D3) |
-| `trusted/smoke/wrong/l<N>/*.patch` | wrong firmware patches on the level's reference |
+| `trusted/mutations/l<N>/*.patch` | wrong firmware patches on the level's reference |
 | `trusted/smoke/on-a-limit/l2/limit_on_the_line/` | the level 2 design on the speed-band limit's line (D3), no EXPECTED row rests on it |
 | `tests/data/l1s1-plain.*` | committed excerpt of an mt04 flown log and its plan (old plan, kept for `test_tools.py`) |
 | `tests/data/l1s1-reference.*`, `l2s1-reference.*`, `l1s1-commands_read_every_100ms.*` | committed excerpts of the new plans (model logs of seed 1) the grader's tests read |

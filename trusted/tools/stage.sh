@@ -38,8 +38,8 @@ for level in 1 2; do
     cp "$ROOT/reference/firmware-l$level/src"/*.c "$1/src/$name/"
     cp "$d"/*.c "$1/src/$name/"
   done
-  [ -d "$ROOT/trusted/smoke/wrong/l$level" ] || continue
-  for p in "$ROOT/trusted/smoke/wrong/l$level"/*.patch; do
+  [ -d "$ROOT/trusted/mutations/l$level" ] || continue
+  for p in "$ROOT/trusted/mutations/l$level"/*.patch; do
     [ -f "$p" ] || continue
     name="l${level}-$(basename "$p" .patch)"
     mkdir -p "$1/src/$name"
