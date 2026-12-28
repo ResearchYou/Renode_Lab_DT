@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 13:51
+Last update: 2026-12-28 14:46
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 14:46: both workers killed at 14:39 by a machine-wide out-of-memory kill.** The kernel log says
+  `global_oom`; it killed the opencode server of the delegates (the process with the highest score), so w163 qt07
+  and w164 mt05 ended "stopped by the provider". The four persona sessions and both chains lived. Cause: 15.8 GB of
+  RAM, no swap, and `/tmp` is a tmpfs that held 5.6 GB (old temp directories of many sessions, mine and other
+  projects'), beside a 2.1 GB virtual machine that is not ours, four sessions and two workers. Done: nine stale temp
+  directories of this project (24 to 26 Dec, 0.96 GB) moved to `~/lab-scratch/tmp-moved-20261228/` (nothing
+  deleted); available memory 2.1 GB -> 4.5 GB. Not touched: other projects' files in `/tmp` (about 1.5 GB: `pkgrel`,
+  `phpsrc*`, `fpkg`, `liviarepos`, `pkgmeta`) and the virtual machine: the owner's.
+  What the workers left. qt07: tree `ccb510a3` with four uncommitted doc files, images `qt07d-l1/-l2` (budget 50 s at
+  both levels, commit `c8af3dd2`), all runs collected; my compare: level 1 `mismatch=0 OK`, level 2 `mismatch=7`
+  (seven rows fail more or other checks than EXPECTED says; none survives). mt05: tree clean at `57085534` (stop
+  pair, harness, starters, grader, images `mt05-l1/-l2`), one model pod still running. Continuation briefs
+  `w165-mt05b.txt` and `w166-qt07b.txt` are written. Not relaunched yet: the engine's first token is 17 to 25 s with
+  four sessions on it (rule: add a stream only under 5 s).
 - **28 Dec 13:51: mt04 accepted, mt05 out.** SteadyCut steps 2 and 3 accepted (reviewer's note "after mt04" in
   `factory/plans/steadycut/SPEC.md`, decisions 14 to 20; tree `0a268f69`): model in the tree with `idle`, references
   of both levels in the student's files (139 and 65 typed lines), 40 of 40 seeds a level pass on the twin, smallest
