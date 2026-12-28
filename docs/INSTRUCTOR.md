@@ -1,0 +1,69 @@
+# TurnKeeper: notes for the instructor
+
+## What each level is about
+
+**Level 1** is framing and turn taking. The usual failures: the length or header check wrong
+(everything fails: the host suite says which), no drop time for a cut frame, answering frames that are
+not addressed to the node, sleeping before a frame. **Level 2** is liveness by silence alone. The
+usual failures: a search that stops at the first silent address, forgetting to poll for masters, a
+slow read in the thread that serves the bus.
+
+Read the failing checks in the order of the statement: one missing piece often fails seven checks at
+once (a successor that is not searched stops the ring).
+
+## A student asks: why does my level 1 solution fail `turn` at level 2?
+
+Because level 2 asks for slow points (about 300 ms). A level 1 node reads the point where it serves
+the bus, then sends the data: by then the requester has moved on and the token is elsewhere (or the
+node has been passed over and the next frames are queued). The data goes out without the token
+(`turn`), and when the frame before it asked nothing of the node, `ignores` fails too. Level 1 never
+asks for a slow point, so the solution was right there. The cure is level 2's work: Reply Postponed
+at once, the read elsewhere, the data with a later token.
+
+## Real MS/TP
+
+BACnet MS/TP (ASHRAE 135 clause 9) uses the same ideas with its own numbers: masters 0..127, a
+usage timeout of 20 ms (up to 35 allowed), a slot of 10 ms, no-token time 500 ms, reply delay up to
+250 ms, a poll for new masters every 50 tokens, baud rates 9600 to 115200 with a turnaround of 40
+bit times, 2047-byte and later extended frames. The lab's numbers and differences are in the
+statement; the lab grades those.
+
+## A bus on which you are alone
+
+With every other station gone there is no successor, no token to receive and no silence to hear but
+your own. The node takes turns of its own, sends its reports and keeps polling one address at least
+every 300 ms; the first station that answers gets the token and the ring is two again. R16 is this
+lab's rule, not the standard's.
+
+## Accepted, though not what the reference does
+
+Flown through the image (docs/MEASUREMENTS.md) and passing every check:
+
+| Level | Row | What differs |
+|---|---|---|
+| 1 | `poller_1ms` | bytes taken by a 1 ms poll with a sleep |
+| 1 | `waits_10ms` | each frame acted on 10 ms after its own end |
+| 2 | `relative_waits` | the silence timers as relative timeouts, 30 ms |
+| 2 | `regen_by_token` | a lost token remade by a token to the known successor |
+| 2 | `single_reader` | one reader thread and a queue of two requests |
+
+Also passing on the twin outside an image (bn04): `drop_25ms`, `drop_90ms` (level 1),
+`postpones_all`, `gap_descending`, `sole_polls_300ms` (level 2).
+
+## Passes, but outside what the statement asks
+
+Measured on the twin (bn04), where the reference's second token comes 25.5 to 26.0 ms after the first:
+
+| Row | Second token, us | Search poll, us |
+|---|---|---|
+| `wait_20ms` (under the 25 ms asked) | 19634..19998 | 19998..19999 |
+| `wait_38ms` (over the 30 ms asked) | 37990..38009 | 37997..37998 |
+
+A settle sleep before each frame is not harmless: the sleeps add up over a turn (`sleeps_20ms`
+fails `token`, `turn`, `poll-answer` and more).
+
+## Grading
+
+One evaluation flies one drawn seed. A red host suite ends it before the simulation. It is void (run
+it again) when the emulator or the grader fails, when a run stopped at its budget had come half of
+its plan or further, or when a trusted event of the stations is missing.
