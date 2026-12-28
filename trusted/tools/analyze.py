@@ -127,9 +127,74 @@ def q5(root):
             print(f"{name}: n={len(vals)} least={min(vals)} median={statistics.median(vals)} most={max(vals)}")
 
 
+
+def q3_oc(root):
+    root = Path(root)
+    for d in run_dirs(root):
+        lines = judge.read_log(d / "motor.log")
+        rows = [x.split() for x in lines]
+        rises = [int(w[0]) for w in rows if len(w) > 2 and w[1] == "O" and w[2] == "1"]
+        bs = [(int(w[0]), int(w[2])) for w in rows if len(w) > 2 and w[1] == "B"]
+        lats = []
+        for t in rises:
+            nxt = next((tb for tb, mask in bs if tb >= t and mask == 0), None)
+            if nxt is not None and nxt - t < 5000:
+                lats.append(nxt - t)
+        if lats:
+            lats.sort()
+            print(f"{d.name}: rises={len(rises)} matched={len(lats)} least={lats[0]} "
+                  f"median={lats[len(lats)//2]} most={lats[-1]} us")
+        else:
+            print(f"{d.name}: rises={len(rises)} matched=0")
+
+
+def q3_boot(root):
+    root = Path(root)
+    for d in run_dirs(root):
+        text = (d / "console.log").read_text(errors="replace") if (d / "console.log").exists() else ""
+        marks = [x for x in text.splitlines() if "SC_MARK" in x or "OCPROBE" in x or "RAW " in x]
+        print(f"{d.name}: console_lines={len(text.splitlines())} marks={marks[:20]}")
+
+
+def q3_raw(root):
+    root = Path(root)
+    for d in run_dirs(root):
+        text = (d / "console.log").read_text(errors="replace") if (d / "console.log").exists() else ""
+        print(f"== {d.name} console:")
+        for x in text.splitlines():
+            if "RAW" in x or "SC_MARK" in x:
+                print("  ", x)
+        rows = [x.split() for x in judge.read_log(d / "motor.log")]
+        print(f"  B lines (n={sum(1 for w in rows if len(w)>1 and w[1]=='B')}):")
+        for w in rows:
+            if len(w) > 1 and w[1] == "B":
+                print("  ", " ".join(w))
+
+
+def q5mem(root):
+    root = Path(root)
+    for d in sorted(run_dirs(root)):
+        mem = d / "mem.tsv"
+        if not mem.exists():
+            continue
+        rows = [x.split() for x in mem.read_text().splitlines() if x.strip()]
+        if not rows:
+            continue
+        print(f"== {d.name}: samples={len(rows)}")
+        prev = None
+        for r in rows:
+            el, rss, jif, stamp, lbytes = float(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4])
+            vt = stamp / 1e6
+            rate = ""
+            if prev and vt > prev[1]:
+                rate = f" rate={(rss - prev[0]) / 1024 / (vt - prev[1]):.1f} MB/vs"
+            print(f"  real={el:5.0f}s rss={rss/1024:7.1f}MB proc={jif/100:6.1f}s vt={vt:5.2f}s{rate}")
+            prev = (rss, vt)
+
+
 def main():
     cmd, root = sys.argv[1], sys.argv[2]
-    {"q2": q2, "q1": q1, "q4": q4, "q5": q5}[cmd](root)
+    {"q2": q2, "q1": q1, "q4": q4, "q5": q5, "q3oc": q3_oc, "q3boot": q3_boot, "q3raw": q3_raw, "q5mem": q5mem}[cmd](root)
 
 
 if __name__ == "__main__":
