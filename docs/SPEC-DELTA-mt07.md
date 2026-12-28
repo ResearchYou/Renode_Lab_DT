@@ -48,11 +48,20 @@ image.
   "proposed, not measured".
 - **D6.** `personas/pace.py`: level 1 141 typed lines (`sc_pure.c` 43 + `steadycut.c` 98),
   level 2 65 (`14 + 51`), both under 250.
-- **D7.** Images of record `renode-lab/steadycut:mt07-l1` and `:mt07-l2` from one commit
-  with a clean tree; see `docs/MEASUREMENTS.md` for commit, digests and build seconds.
+- **D7.** Images of record from clean commit `9b1108e3` (`pytest` before the build:
+  `114 passed in 596.13s`): `renode-lab/steadycut:mt07-l1`
+  `sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f` (27.1 s) and
+  `renode-lab/steadycut:mt07-l2`
+  `sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1` (338.4 s).
+  `mt07-m1` (36/36) and `mt07-m2` (64/64) compare `mismatch=0 OK`; no EXPECTED line changed.
 - **D8.** `docs/margins.json` written by `tests/margins.py` from the reference rows at seeds
-  1 to 20 a level on the images of record, all margins at least 25 %; smallest margins are in
-  `docs/MEASUREMENTS.md`.
+  1 to 20 a level on the images of record (`mt07-margins-l1`, `-l2`: 20 of 20 seeds pass and
+  the pair `motor.log` is equal). Smallest margins: level 1 `overshoot` 52.0 % (worst 3.84 %
+  at seed 5), level 2 `peak-current` 33.8 % (worst 5.955 A at seed 14); no margin under 25 %.
+- **Graded rows.** `mt07-graded-l1`/`-l2`: starters 2/16 and 2/30 (`host-tests` only);
+  references pass (16/16 and 30/30); never_sleeps stops at 2.8 s of 7.875 s and 3.1 s of
+  8.06 s at level 1 (95.063 and 95.145 processor s) and 5.0 s of 11.073 s and 4.6 s of
+  10.997 s at level 2 (155.126 and 155.058 processor s): under half the plan, FAIL not VOID.
 
 ## What the reviewer should change in SPEC.md
 

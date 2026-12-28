@@ -21,7 +21,10 @@
 | `trusted/labkit/SOURCE` | the hub commit and why the image replaces the base image's `/opt/labkit` |
 | `scenario.yaml` | id `stm32f4-steadycut`, title "SteadyCut: the drive of a spindle motor", checks in `motor.ORDER`, baseline `[build, trusted-inputs]`, evidence `motor.log` |
 | `levels/2/firmware/` | level 2's starter: level 1's reference (`src/steadycut.c`, `src/sc_pure.c`) plus stubs of `sc_limit_step` and `sc_stalled` |
-| `ide/problem/problem.md`, `levels/2/problem/problem.md` | placeholders of at most 10 lines (the statement is written later) |
+| `ide/problem/problem.md`, `levels/2/problem/problem.md` | the two statements (level 1 138 lines by `wc -l`, 139 when the last line is counted; level 2 145/146); `tests/test_statements.py` checks every check name, number against `motor.py`, worked example and log excerpt |
+| `docs/hints-l1.md`, `docs/hints-l2.md` | the hint ladders (10 and 11 hints, each naming a check) |
+| `docs/SCENARIO.md`, `docs/INSTRUCTOR.md` | design, check table with weights/evidence/can-write, budget ratios, known limits, persona questions |
+| `docs/margins.json`, `tests/margins.py` | lab.margins/1 over the reference rows at seeds 1..20 a level on `mt07-l1`/`mt07-l2`; written by `tests/margins.py` |
 | `renode/README.md` | the emulated hardware for the participant (no model or plan) |
 | `docker/Dockerfile`, `docker/scripts/entrypoint.sh` | one scenario image per level from `zephyr4.4.1-renode1.16.1-kit1.6.1`; `/workspace/scripts/entrypoint.sh` runs `grade.py` |
 | `firmware/tests/run.sh`, `test_pure.c` | the participant's host suite and runner: 16 cases at level 1, 23 at level 2 (16+7); no case pins a free choice of D6 |
@@ -32,6 +35,9 @@
 | `tests/data/l1s1-plain.*` | committed excerpt of an mt04 flown log and its plan (old plan, kept for `test_tools.py`) |
 | `tests/data/l1s1-reference.*`, `l2s1-reference.*`, `l1s1-commands_read_every_100ms.*` | committed excerpts of the new plans (model logs of seed 1) the grader's tests read |
 | `tests/test_grade.py` | the grader's rules on those excerpts and a fake sandbox: complete pass, failed check, void, budget under half and past half, busy idle, red host suite |
+| `tests/test_motor_verdicts.py`, `tests/data/mt07-before.tsv` | D2: the failed set of every wrong firmware and never_sleeps at seeds 1 to 20 is the same before and after the reason text (800 runs); the failed precondition names the condition and time |
+| `tests/pack_rows.py` | the matrix packs (`--part matrix`), never_sleeps rows (`--part b2`), the proof pack (`--part proof`, 21 rows a level) and the graded pack (`--part graded`) |
+| `tests/margins.py` | writes `docs/margins.json` from the proof batches |
 
 ## The host model's changes from the hub (D1 to D3)
 
@@ -106,10 +112,36 @@ Renode logs) are copied to `/workspace/output`; the run is judged by `trusted/to
 before half the plan fails `run-completes` (and `idle` with load 1.0), past half is void unless
 `idle` fails. The Dockerfile builds one level per image from
 `10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1`; it copies only the named
-harness files, the level's starter and the placeholder statement, never `reference/`, an
+harness files, the level's starter and the statement, never `reference/`, an
 alternative, a wrong patch, `.git-credentials` or the model's plan. The image's `/workspace`
-holds the participant tree in `/workspace/firmware` (`firmware_seed` the same), the placeholder in
+holds the participant tree in `/workspace/firmware` (`firmware_seed` the same), the statement in
 `/workspace/problem` (`problem_seed` the same), the README in `/workspace/renode` and the entry
 in `/workspace/scripts/entrypoint.sh`; `/workspace/harness` is root's alone (`drwx------`).
 `scenario.yaml`'s `evidence_files` is `motor.log`. The tables and the budget are in
 `docs/MEASUREMENTS.md` and `docs/SPEC-DELTA-mt05.md`.
+
+
+## mt07: images of record and what changed after mt06
+
+- **D1.** `trusted/tools/grade.py` `CPU_BUDGET_S` is `{1: 95.0, 2: 155.0}` (commit `b2f19fca`,
+  only that number; level 2 was 140.0).
+- **D2.** `trusted/model/motor.py` `evaluate` returns a fifth element per check: a reason
+  sentence when a precondition besides the number failed, with the condition and virtual
+  time; `trusted/tools/grade.py` prints it. `PRE_US`, `START_US`, `STOP_PRE_US`,
+  `OVER_WINDOW_US` and `BAND_SAMPLES` are named constants for the literals already in
+  `evaluate`; no verdict or value changed (verified by `tests/test_motor_verdicts.py`,
+  800 runs equal to `tests/data/mt07-before.tsv`).
+- **D3-D5.** Statements, hints, `docs/SCENARIO.md`, `docs/INSTRUCTOR.md`,
+  `docs/SPEC-DELTA-mt07.md`; `tests/test_statements.py` 19 passed.
+- **D7.** Images of record `renode-lab/steadycut:mt07-l1`
+  (`sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f`, 27.1 s) and
+  `mt07-l2` (`sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1`,
+  338.4 s), both from clean commit `9b1108e3`. The full suite before the build was
+  `114 passed in 596.13s`.
+- **D8.** `docs/margins.json`: smallest margins 52.0 % (L1 `overshoot`, worst 3.84 % at seed
+  5) and 33.8 % (L2 `peak-current`, worst 5.955 A at seed 14); no margin under 25 %.
+- **Flights.** `mt07-m1` 36/36 rows, compare `mismatch=0 OK`; `mt07-m2` 64/64 rows, compare
+  `mismatch=0 OK`; `mt07-margins-l1` and `-l2` 20 of 20 seeds pass every check and the pair
+  `motor.log` is equal; graded rows in `docs/MEASUREMENTS.md` (mt07 section): starters 2/16
+  and 2/30 (`host-tests` only), references pass, never_sleeps FAIL not VOID under half the
+  plan at both levels (`run-completes,idle`, 3 points).

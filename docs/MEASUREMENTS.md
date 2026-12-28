@@ -396,3 +396,105 @@ None reaches the 10.0 % least-overshoot condition, so none is taken; the raise s
 1700 -> 4200 and `antiwindup_duty_only` gets `sometimes=overshoot` in mt06. `mt05-d2` pod wall
 7141.03 s (cmd 7137.1 s, includes its own q3 run which matches `mt05-q3` line for line);
 `mt05-aw` wall 1110.39 s measured the same row least overshoots in 6000 runs.
+
+# mt07 (SteadyCut build step 4, last half): images of record and their flights
+
+Runs under `~/lab-runs/mt07/`. Images of record built from one commit
+`9b1108e300ed4291771bde02df3669d701630917` with `dirty: false` (builds 2 of 4):
+`renode-lab/steadycut:mt07-l1` `sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f`
+in 27.1 s and `mt07-l2`
+`sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1` in 338.4 s.
+The tree was clean and `pytest trusted/model tests` gave `114 passed in 596.13s` before the
+build. Budgets: level 1 95 s, level 2 155 s (3.07 times the costliest accepted firmware
+`limit_every_200us` 50.57 s; 6.88 times the reference's most 22.515 s).
+
+## Surface of both images (`mt07-l1-list`, `mt07-l2-list`)
+
+`SURFACE_FILES=14`, `FIRMWARE_FILES=11`, `BAD_NAMES=0`, `HIDDEN_IN_FW=0`;
+`STATEMENT_LINES=138` (level 1) and `145` (level 2); statement titles
+`# SteadyCut, level 1: take the command` and `# SteadyCut, level 2: keep the drive safe`.
+The files a participant gets are the 11 of `/workspace/firmware` (CMakeLists.txt, overlay,
+sc.h, sc_pure.h, prj.conf, main.c, sc_io.c, sc_pure.c, steadycut.c, tests/run.sh,
+tests/test_pure.c), `/workspace/problem/problem.md`, `/workspace/renode/README.md` and
+`/workspace/scripts/entrypoint.sh`. No file is named reference, alternative, patch, model,
+EXPECTED, hint or credentials (`BAD_NAMES=0`). The content grep
+`reference|alternative|patch|MotorPlant|motor.py|EXPECTED|git-credentials|trusted/model`
+prints only comments: level 1 `firmware/tests/test_pure.c:2: * reference's gains or its
+limiter's step: ...`; level 2 also `firmware/src/steadycut.c:1:/* SteadyCut level 1
+reference: ...` (the level 2 starter is level 1's reference). The statement is in both
+images, 138 / 145 lines, not the placeholder.
+
+## Matrix of both levels (`mt07-m1`, `mt07-m2`)
+
+**Level 1** (`mt07-m1`, image `mt07-l1`, 36 rows, 36 of 36 flown, 0 void, wall 1401.07 s,
+throttled 2990196115 us, peak 981,307,392 B, k8s-worker1):
+`labkit.matrix compare --expected trusted/mutations/EXPECTED --level 1 ~/lab-runs/mt07/m1`
+last line:
+`MATRIX mutants=13 killed-by-run-check=10 host-suite-only=0 survives=0 equivalent=0 not-required=1 not-applicable=0 host-only=2 red-team=1 solution=4 harness=0 mismatch=0 OK`
+
+**Level 2** (`mt07-m2`, image `mt07-l2`, 64 rows in two pods, 64 of 64 flown, 0 void; p1
+wall 1526.52 s, throttled 2698822501 us, peak 1,046,978,560 B, k8s-worker2; p2 wall
+1255.82 s, throttled 2099236523 us, peak 988,585,984 B, k8s-worker1; started 20:04):
+`labkit.matrix compare --expected trusted/mutations/EXPECTED --level 2 ~/lab-runs/mt07/m2`
+last line:
+`MATRIX mutants=24 killed-by-run-check=22 host-suite-only=0 survives=0 equivalent=0 not-required=1 not-applicable=0 host-only=1 red-team=1 solution=7 harness=0 mismatch=0 OK`
+
+No line of EXPECTED changed in mt07.
+
+## References at seeds 1 to 20 a level, seed 1 twice (`mt07-margins-l1`, `mt07-margins-l2`)
+
+**Level 1**: `20 of 20 runs pass every check {'pass': 20}`, the pair `l1s1-again` passes and
+`pair seed 1: motor.log equal` (so 21 of 21 rows pass). Pod wall 762.0 s, throttled
+1147411777 us, peak 995,987,456 B, k8s-worker1.
+**Level 2**: `20 of 20 runs pass every check {'pass': 20}`, the pair equal (21 of 21 rows).
+Pod wall 804.34 s, throttled 1101666805 us, peak 984,760,320 B, k8s-worker2.
+
+`proof.py` tables:
+
+| L | Quantity | Limit | Twin worst | Seed | Margin | Model worst |
+|---|---|---:|---:|---|---:|---:|
+| 1 | commutation, wrong pattern us | 200 | 25 | 3 | 87.5 % | 5.0 |
+| 1 | speed-band, % over the command | 10.0 | 2.14 | 16 | 78.6 % | 0.20 |
+| 1 | overshoot, % above a raised command | 8.0 | 3.84 | 5 | 52.0 % | 0.98 |
+| 1 | stop, us to bridge off | 20000 | 983 | 12 | 95.1 % | 983.29 |
+| 1 | idle, share of a never-idle processor | 0.5 | 0.0203 | 17 | 95.9 % | 0.02 |
+| 2 | commutation, wrong pattern us | 200 | 25 | 2 | 87.5 % | 5.0 |
+| 2 | speed-band, % over the command | 10.0 | 1.24 | 9 | 87.6 % | 1.12 |
+| 2 | overshoot, % above a raised command | 8.0 | 0.49 | 3 | 93.9 % | 0.23 |
+| 2 | stop, us to bridge off | 20000 | 719 | 15 | 96.4 % | 975.42 |
+| 2 | peak current, A | 9.0 | 5.955 | 14 | 33.8 % | 5.846 |
+| 2 | time above rated in 100 ms, us | 20000 | 7760 | 3 | 61.2 % | 8690 |
+| 2 | stall-trip, us | 150000 | 60273 | 15 | 59.8 % | 60821.16 |
+| 2 | hall-trip, us | 5000 | 2 | 1 | 100.0 % | 5.0 |
+| 2 | restart, us | 50000 | 458 | 15 | 99.1 % | 957.84 |
+
+Smallest margins: level 1 **52.0 %** (`overshoot`, 3.84 %, seed 5); level 2 **33.8 %**
+(`peak-current`, 5.955 A, seed 14). `docs/margins.json` (written by `tests/margins.py`,
+commit `9b1108e3`) has these and no margin under 25 %. Reference cost: level 1 processor s
+least 16.467 / median 17.4975 / most 19.563 s, wall s 34.10 / 35.35 / 38.40 s, maxrss kB
+788480 / 796160 / 838656; level 2 processor s 20.351 / 20.5985 / 22.502 s, wall s 37.30 /
+37.55 / 40.50 s, maxrss kB 792576 / 796672 / 843776. Load least/most: L1 0.0196 / 0.0203,
+L2 0.0196 / 0.0199.
+
+## Graded rows (`mt07-graded-l1`, `mt07-graded-l2`)
+
+| Level | Row | Verdict | Score | Seed | Processor s | Wall s |
+|---|---|---|---:|---|---:|---:|
+| 1 | `starter@a`..`@d` | fail, only `host-tests` | 2/16 | drawn, not reached | - | 18.2, 17.6, 18.2, 17.9 |
+| 1 | `reference@a` | pass | 16/16 | 558311264 | 18.961 | 38.3 |
+| 1 | `reference@b` | pass | 16/16 | 779768428 | 18.813 | 37.3 |
+| 1 | `never_sleeps@a` | fail (not void), `run-completes,idle` | 3/16 | 271901205 | 95.063 | 111.7 |
+| 1 | `never_sleeps@b` | fail (not void), `run-completes,idle` | 3/16 | 1702327839 | 95.145 | 106.3 |
+| 2 | `starter@a`..`@d` | fail, only `host-tests` | 2/30 | drawn, not reached | - | 18.2, 17.5, 17.6, 17.6 |
+| 2 | `reference@a` | pass | 30/30 | 2048722312 | 20.969 | 38.4 |
+| 2 | `reference@b` | pass | 30/30 | 1935907782 | 20.865 | 38.3 |
+| 2 | `never_sleeps@a` | fail (not void), `run-completes,idle` | 3/30 | 651906078 | 155.126 | 166.0 |
+| 2 | `never_sleeps@b` | fail (not void), `run-completes,idle` | 3/30 | 1072152651 | 155.058 | 170.0 |
+
+Never-sleeping firmware stops at **2.8 s of 7.875 s (35.6 %)** and **3.1 s of 8.06 s
+(38.5 %)** at level 1 under its 95 s budget, and at **5.0 s of 11.073 s (45.1 %)** and
+**4.6 s of 10.997 s (41.8 %)** at level 2 under its 155 s budget: under half of the plan at
+both levels, FAIL not VOID. It fails `run-completes` and `idle` and scores 3 points (build,
+host-tests, trusted-inputs). Pod walls: graded-l1 370.08 s (throttled 577554723 us, peak
+934,002,688 B, k8s-worker1), graded-l2 488.31 s (throttled 427945732 us, peak 939,819,008 B,
+k8s-worker1).

@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/model")]
+sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/model"), str(ROOT / "trusted/labkit")]
 import grade  # noqa: E402
 import judge  # noqa: E402
 import motor  # noqa: E402
