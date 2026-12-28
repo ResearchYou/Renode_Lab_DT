@@ -42,5 +42,18 @@ one, then pass the token. The pass comes last: once you have passed it, you may 
 answer with the same point and tag. A value you read earlier is not an answer to this request.
 
 ## Hint 10
+(`postponed`) A slow point takes about 300 ms; answer the request at once with Reply Postponed
+(type 7) and let another thread do `tk_point_read`.
+
+## Hint 11
+(`deferred`) Keep ready slow answers in a queue; with the token send one deferred answer, for
+example before a queued report, and only while holding the token; two requests can be waiting at
+once.
+
+## Hint 12
+(`one-frame`) One data frame a token: if a deferred answer and a queued report are both ready,
+send one of them this turn and the other with a later token.
+
+## Hint 13
 (`token`) Do not sleep before a frame. A sleep of some milliseconds is inside one limit and still
 adds up over a turn, frames wait behind it, and the token is used late.

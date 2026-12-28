@@ -57,6 +57,14 @@ A request is a type 5 frame with the data `01 point tag`. Your answer is a type 
 requester with the data `81 point tag value_hi value_lo`, the value read for this request. A report
 from the queue is a type 6 frame to the address the queue gives, with the data as given.
 
+A slow point (`0x80`..`0xFF`; the runs ask for `0x80`..`0xEF`) cannot be read in time:
+`tk_point_read` sleeps about 300.5 ms for it. Answer such a request at once with Reply Postponed
+(type 7, no data) and send the value later, while you hold the token, as a type 6 frame with the same
+data as any other answer. Two requests for slow points can be waiting at once.
+
+At most six of your tokens may pass while a report is queued or a slow answer is ready; which of the
+two goes first is yours to choose. A broadcast request is a request to address 255.
+
 ## Requirements
 
 | # | Requirement | Limit | Where the number comes from | Check |
@@ -67,17 +75,20 @@ from the queue is a type 6 frame to the address the queue gives, with the data a
 | R4 | At most one queued data frame per token | 1 | MS/TP's default of one frame per turn | `one-frame` |
 | R5 | A poll for you is answered within 15 ms | 15 ms | MS/TP's usage delay | `poll-answer` |
 | R6 | A request for you is answered, with a value read after the request, within 250 ms | 250 ms | MS/TP's reply delay | `reply` |
-| R7 | A queued report is sent once, with a token | at most 6 tokens of yours pass while it waits | this lab's count, with room over what a correct node needs | `outbox` |
+| R7 | A queued report is sent once, while you hold the token (before you pass it on) | at most 6 tokens of yours pass while it waits | this lab's count, with room over what a correct node needs | `outbox` |
 | R8 | A frame with a wrong header or data check, a frame for another station, a broadcast request and anything inside another frame's data draw nothing | exact | the rule of a token bus | `ignores` |
-| R9 | An unfinished frame is dropped after 60 ms without a byte; 20 to 90 ms pass | gaps of 2 to 12 ms inside a frame are kept, 130 to 200 ms are dropped | this lab's number | `frame-gap` |
+| R9 | An unfinished frame is dropped after a silence of your choice between 20 and 90 ms (the reference uses 60 ms) | gaps of 2 to 12 ms inside a frame are kept, 130 to 200 ms are dropped | this lab's number | `frame-gap` |
+| R14 | A request for a slow point is answered with Reply Postponed | 250 ms | MS/TP's reply delay | `postponed` |
+| R15 | Its data then goes out while you hold the token, once it is ready, with a value read after the request | at most 6 tokens of yours pass while it is ready | this lab's count, the same as R7's | `deferred` |
 | R17 | Your node waits without keeping the processor busy: it is idle for at least half of the run | the instructions executed are at most half of those a processor that is never idle executes in the time simulated | this lab's limit: a node that waits in blocking calls or sleeps uses a few percent, a loop that never sleeps 100 % | `idle` |
 
 ## The run
 
 The other stations are a model. Level 1 is 8 virtual seconds, and the times are drawn anew for
-every evaluation. In a run three other masters pass the token round; they ask you for values of fast
-points (six requests); they send frames that owe nothing (a token and a poll with a wrong header
-check, a request with a wrong data check, a broadcast request, a request and a poll for another
+every evaluation. In a run three other masters pass the token round; they ask you for values (six
+requests, three of them for slow points, two of those at the same instant from one station); they
+send frames that owe nothing (a token and a poll with a wrong header check, a request with a wrong
+data check, a broadcast request, a request and a poll for another
 station, a 300-byte frame with a token frame inside its data); they send frames with a silence inside
 them (short ones you must keep, long ones you must drop, with a poll for you after); they poll you
 a few more times; and the report queue fills seven times, twice at once at the end.
@@ -111,9 +122,11 @@ One mistake often fails several checks. Read them in this order and fix the firs
 9. `token` (R3)
 10. `poll-answer` (R5)
 11. `reply` (R6)
-12. `outbox` (R7)
-13. `one-frame` (R4)
-14. `frame-gap` (R9)
+12. `postponed` (R14)
+13. `deferred` (R15)
+14. `outbox` (R7)
+15. `one-frame` (R4)
+16. `frame-gap` (R9)
 
 A red host suite ends the evaluation before the simulation. Every reason names the event and its
 time: look for that time in `bus.log` (in the output folder).

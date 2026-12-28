@@ -2,12 +2,12 @@
 
 You have solved level 1, or you are given a solution of it: the two files you start from are
 correct for level 1. Now the bus misbehaves. Tokens get lost, the station you pass yours to dies,
-new masters appear, some values take 300 ms to read, and in the end you are the only one left.
+new masters appear, and in the end you are the only one left.
 
 **This statement is the standard**, as at level 1: the rules are in the style of MS/TP, the lab
 grades these rules, and the frame format, the application, the interface, `bus.log`, the known
-differences from MS/TP and the requirements R1 to R9 are those of level 1 (they are repeated in
-short below). Every requirement of level 1 still counts.
+differences from MS/TP and the requirements R1 to R9, R14 and R15 are those of level 1 (they are
+repeated in short below). Every requirement of level 1 still counts.
 
 ## What you write
 
@@ -22,16 +22,15 @@ Check them without the simulation: `bash tests/run.sh`.
 
 ## What the level 1 solution does here
 
-With only the two functions written, the given solution passes most level 1 checks and fails the
-eight new ones. It also fails `turn` on every run, `ignores` on about half and `one-frame` on a few: a
-slow point is read for about 300 ms where the bus is served, so its data goes out long after the
-request, when the token is elsewhere or just as if it were the answer to whatever came since. That is
-no flaw of level 1, which never asks for a slow point.
+With only the two functions written, the given solution fails the six new checks: `lost-token`,
+`retry`, `search`, `new-master`, `poll-rate` and `sole`. It already answers requests for slow points
+as R14 and R15 ask: Reply Postponed at once, the value later while it holds the token.
 
 ## Requirements
 
 R1 to R9 as at level 1: `frame-check`, `turn`, `token`, `one-frame`, `poll-answer`, `reply`,
-`outbox`, `ignores`, `frame-gap`. New:
+`outbox`, `ignores`, `frame-gap`; R14 and R15 as at level 1: `postponed`, `deferred` (at most 6
+tokens of yours pass while a report is queued or a slow answer is ready). New:
 
 | # | Requirement | Limit | Where the number comes from | Check |
 |---|---|---|---|---|
@@ -39,14 +38,8 @@ R1 to R9 as at level 1: `frame-check`, `turn`, `token`, `one-frame`, `poll-answe
 | R11 | If the successor does not start within 25 to 30 ms of your token, send the token once more, and only once | each wait from 18 to 42 ms | MS/TP's usage timeout | `retry` |
 | R12 | Then poll upwards from the silent station, address by address (15 is followed by 0, never your own), one each 25 to 30 ms; the first station that answers is your successor | each wait from 18 to 42 ms, the order exact | MS/TP's successor search | `search` |
 | R13 | Every 50 tokens, or oftener but not oftener than every 25, poll one address between you and your successor; a master that answers gets your token | 16 to 70 tokens of yours between polls; a new master has your token within 300 tokens of yours | MS/TP polls every 50 tokens | `new-master`, `poll-rate` |
-| R14 | A request for a slow point (`0x80..0xFF`): answer Reply Postponed | 250 ms | MS/TP's reply delay | `postponed` |
-| R15 | Its data then goes with a token, when it is ready, with a value read after the request | at most 4 tokens of yours pass while it is ready | this lab's count | `deferred` |
 | R16 | Alone on the bus, keep sending your reports and poll one address at least every 300 ms; a new master gets the token | a report goes out within 600 ms; a new master has your token within 7 s | this lab's own rule | `sole` |
 | R17 | Your node waits without keeping the processor busy: it is idle for at least half of the run | the instructions executed are at most half of those a processor that is never idle executes in the time simulated | this lab's limit: a node that waits in blocking calls or sleeps uses a few percent, a loop that never sleeps 100 % | `idle` |
-
-R14 cannot be met if the thread that serves the bus does the slow read. Several requests for slow
-points can be waiting at once. `tk_point_read` may be called from any thread; each call makes its
-caller sleep.
 
 ## The run
 
@@ -76,15 +69,15 @@ successor, the ring stands still. Read them in this order and fix the first one 
 8. `search` (R12)
 9. `new-master` (R13)
 10. `lost-token` (R10)
-11. `postponed` (R14)
-12. `deferred` (R15)
-13. `sole` (R16)
-14. `poll-rate` (R13)
-15. `ignores` (R8)
-16. `turn` (R2)
-17. `token` (R3)
-18. `poll-answer` (R5)
-19. `reply` (R6)
+11. `sole` (R16)
+12. `poll-rate` (R13)
+13. `ignores` (R8)
+14. `turn` (R2)
+15. `token` (R3)
+16. `poll-answer` (R5)
+17. `reply` (R6)
+18. `postponed` (R14)
+19. `deferred` (R15)
 20. `outbox` (R7)
 21. `one-frame` (R4)
 22. `frame-gap` (R9)
@@ -92,7 +85,7 @@ successor, the ring stands still. Read them in this order and fix the first one 
 A red host suite ends the evaluation before the simulation. Every reason names the event and its
 time: look for that time in `bus.log`.
 
-**Processor budget.** A run that uses more than 60 processor seconds of the emulator is stopped; a
+**Processor budget.** A run that uses more than 100 processor seconds of the emulator is stopped; a
 node that waits properly uses well under half of that. A sleep before each frame adds up over a
 turn.
 

@@ -1,7 +1,8 @@
 """The TurnKeeper check table (SPEC section 5): level, group, weight and title of every check.
 
 The rows are in the order the statements give for reading them: a mistake shows first in the check it
-belongs to. Weights are the SPEC's plus one for trusted-inputs: 32 points at level 1, 55 at level 2.
+belongs to. Weights are the SPEC's plus one for trusted-inputs: 38 points at level 1 (32 plus
+postponed and deferred), 55 at level 2.
 """
 from __future__ import annotations
 
@@ -38,10 +39,6 @@ ROWS = (
         "a station that joins gets your token within 300 tokens of yours"),
     Row("lost-token", "functional", 3, 2, "A lost token is made in your slot",
         "the first byte 4 ms before to 6 ms after the start of your slot, and no other station making it first"),
-    Row("postponed", "functional", 3, 2, "A slow point is postponed",
-        "Reply Postponed within 250 ms of the request"),
-    Row("deferred", "functional", 3, 2, "The postponed data follows with a token",
-        "the data once, freshly read, with at most 4 tokens passing while it is ready"),
     Row("sole", "functional", 3, 2, "Alone on the bus you go on",
         "reports within 600 ms, a new master given the token within 7 s"),
     Row("poll-rate", "functional", 2, 2, "New masters are polled for, not too often",
@@ -55,6 +52,10 @@ ROWS = (
     Row("poll-answer", "functional", 3, 1, "A poll is answered", "the reply to a poll for you within 15 ms"),
     Row("reply", "functional", 3, 1, "A request is answered with a fresh value",
         "the answer within 250 ms, with a value read after the request"),
+    Row("postponed", "functional", 3, 1, "A slow point is postponed",
+        "Reply Postponed within 250 ms of the request"),
+    Row("deferred", "functional", 3, 1, "The postponed data follows with a token",
+        "the data once, freshly read, with at most 6 tokens passing while it is ready"),
     Row("outbox", "functional", 3, 1, "Every queued report is sent once, with a token",
         "each report once, while you hold the token, with at most 6 tokens passing before"),
     Row("one-frame", "functional", 3, 1, "One data frame a token", "at most one data frame in one token"),

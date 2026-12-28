@@ -35,14 +35,5 @@ silence again. When your slot comes, you are the token holder and you do not kno
 find one.
 
 ## Hint 8
-(`postponed`) Send Reply Postponed at once for a slow point and hand the read to something else that
-may sleep 300 ms. The kernel has queues and threads for that.
-
-## Hint 9
-(`deferred`, `one-frame`) The finished answer waits until you hold the token; then it is the one data
-frame of that turn, ahead of a report. Several may be waiting, and two requests may be open at once:
-leave room for more than one.
-
-## Hint 10
 (`turn`, `ignores`) The thing that reads must not send. Only the part of your node that knows whether
 it holds the token puts bytes on the bus.

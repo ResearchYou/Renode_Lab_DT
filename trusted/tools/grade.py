@@ -60,8 +60,12 @@ TITLE = "TurnKeeper: a master on a token-passing bus"
 STUDENT_FILES = ("src/tk_frame.c", "src/turnkeeper.c")
 MAX_FILE_BYTES = 1 << 20
 # Processor seconds of the run: three times the reference's most on the image over 20 seeds, rounded
-# up to 10 s (docs/MEASUREMENTS.md). Never cut by what the evaluation has already used.
-CPU_BUDGET_S = {1: 40.0, 2: 60.0}
+# up to 10 s (docs/MEASUREMENTS.md). Level 1: 40 s, from the highest sample seen on bn06-l1
+# (10.471 s); to be measured again on the image with the slow point. Level 2: 100 s, three times
+# the costliest accepted alternative (cycle_compare, 32.1 s on bn06-l2: 96.3 s). A run stopped at
+# 100 processor seconds is an estimated 100 to 120 s of wall time, inside EVAL_LIMIT_S; not yet
+# measured. Never cut by what the evaluation has already used.
+CPU_BUDGET_S = {1: 40.0, 2: 100.0}
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 BUILD_LIMIT_S = 150.0
 STAMP = r"(\d+) STAMP"

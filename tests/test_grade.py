@@ -219,12 +219,8 @@ def test_the_host_suite_is_given_the_level(tmp_path, monkeypatch, level):
 @pytest.mark.parametrize("level", [1, 2])
 def test_the_table_is_the_models(level):
     checks = bus.CHECKS1 + (bus.CHECKS2 if level >= 2 else ())
-    # bn07: the model's level 1 now has postponed and deferred; the grader table, the statements
-    # and scenario.yaml get them in bn08 (D5 leaves ide/ to bn08).
-    bn08 = {"postponed", "deferred"} if level == 1 else set()
-    assert set(table.run_checks(level)) == (set(checks) | {"idle"}) - bn08
-    assert bn08 <= set(checks) and all(table.BY_ID[c].level == 2 for c in bn08)
-    assert sum(r.weight for r in table.rows(level)) == (32 if level == 1 else 55)
+    assert set(table.run_checks(level)) == set(checks) | {"idle"}
+    assert sum(r.weight for r in table.rows(level)) == (38 if level == 1 else 55)
     for name in checks:
         assert table.BY_ID[name].weight == bus.WEIGHT[name]
 

@@ -31,8 +31,6 @@ checks:
   - search
   - new-master
   - lost-token
-  - postponed
-  - deferred
   - sole
   - poll-rate
   - ignores
@@ -40,6 +38,8 @@ checks:
   - token
   - poll-answer
   - reply
+  - postponed
+  - deferred
   - outbox
   - one-frame
   - frame-gap
@@ -55,6 +55,8 @@ checks_level1:
   - token
   - poll-answer
   - reply
+  - postponed
+  - deferred
   - outbox
   - one-frame
   - frame-gap
@@ -69,8 +71,6 @@ checks_level2:
   - search
   - new-master
   - lost-token
-  - postponed
-  - deferred
   - sole
   - poll-rate
   - ignores
@@ -78,6 +78,8 @@ checks_level2:
   - token
   - poll-answer
   - reply
+  - postponed
+  - deferred
   - outbox
   - one-frame
   - frame-gap

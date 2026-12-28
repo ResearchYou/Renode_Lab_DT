@@ -1,12 +1,18 @@
 """Each statement names every check of its level and gives them in the table's order; no statement
 or hint holds a line of a reference's node or names what the references wait with."""
 import re
+import sys
+from pathlib import Path
 
 import pytest
 
 from conftest import ROOT
 
+import bus
 import table
+
+sys.path.append(str(Path.home() / "Renode_Lab_DT-factory/factory/personas"))
+from pace import typed_lines_by_file  # noqa: E402
 
 STATEMENT = {1: "ide/problem/problem.md", 2: "levels/2/problem/problem.md"}
 PRIMITIVES = ("k_poll", "k_msgq", "k_sem", "k_timer", "K_TIMEOUT_ABS", "k_event", "K_MSGQ", "K_SEM", "K_TIMER",
@@ -82,3 +88,39 @@ def test_the_statement_says_what_the_twin_cannot_see_and_how_to_wait(level):
     text = (ROOT / STATEMENT[level]).read_text()
     assert "What this twin cannot see" in text and "K_NO_WAIT" in text
     assert "called from any thread" in text or level == 2
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_no_line_of_a_statement_outside_a_table_is_longer_than_110(level):
+    lines = (ROOT / STATEMENT[level]).read_text().splitlines()
+    assert max(len(x) for x in lines if not x.startswith("|")) <= 110
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_statement_numbers_match_the_models_constants(level):
+    raw = (ROOT / STATEMENT[level]).read_text()
+    text = " ".join(raw.split())
+    assert "300.5 ms" in text and round(bus.SLOW_READ / 1000, 1) == 300.5
+    assert f"at most {bus.V_OUTBOX_TOKENS} tokens" in text
+    assert f"at most {bus.V_DEFERRED_TOKENS} tokens" in text
+    assert bus.V_OUTBOX_TOKENS == bus.V_DEFERRED_TOKENS == 6
+    if level == 1:
+        assert "250 ms" in text and bus.REPLY_LIMIT == 250_000
+        assert "At most six of your tokens may pass while a report is queued or a slow answer is ready" in text
+        assert "15 ms" in text and bus.USE_LIMIT == 15_000
+        assert "`0x80`..`0xFF`" in text and "`0x80`..`0xEF`" in text
+        assert "20 and 90 ms" in text and "60 ms" in text
+        assert "2 to 12 ms" in text and bus.KEEP_GAP == (2_000, 12_000)
+        assert "130 to 200 ms" in text and bus.DROP_GAP == (130_000, 200_000)
+        assert "40 processor seconds" in text
+    else:
+        assert "100 processor seconds" in text
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_typed_lines_of_each_level_are_within_60_and_250(level):
+    start = ROOT / ("firmware" if level == 1 else "levels/2/firmware")
+    end = ROOT / f"reference/firmware-l{level}"
+    typed = sum(typed_lines_by_file(start, end).values())
+    assert 60 <= typed <= 250, (level, typed)
+    print(f"level {level}: {typed} typed lines")
