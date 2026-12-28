@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write docs/margins.json (lab.margins/1) from the reference rows flown through each image.
 
-    python3 -B tests/margins.py ~/lab-runs/qt07      # holds margins-l1, margins-l2 (lab batch --full-output)
+    python3 -B tests/margins.py ~/lab-runs/qt07      # holds marginsd-l1, marginsd-l2 (lab batch --full-output)
 
 Every value is read from the run's results.json or counted again from its peer.log and plan.txt.
 """
@@ -22,7 +22,7 @@ SEEDS = (*range(1, 11), *range(50001, 50011))
 SOLUTIONS = ["answer_in_the_interrupt", "one_thread_k_event_abs_sleep", "poll_thread_on_semaphores_k_poll",
              "thread_per_source", "workqueue_and_msgq"]  # flown at seeds 1 and 2 on the images, all pass
 SOLUTIONS_L2 = ["answer_in_the_interrupt", "defer_one_tick_pad", "defer_relative_work",
-                "one_thread_k_event_abs_sleep", "workqueue_and_msgq"]  # flown at seeds 1 and 2 on qt07-l2
+                "one_thread_k_event_abs_sleep", "workqueue_and_msgq"]  # flown at seeds 1 and 2 on qt07d-l2
 
 
 def counts(folder: Path, level: int) -> dict:
@@ -60,7 +60,7 @@ def main(runs: Path):
     margins, counted, cpus = [], [], {}
     commit = None
     for level in (1, 2):
-        batch = runs / f"margins-l{level}/output/batch"
+        batch = runs / f"marginsd-l{level}/output/batch"
         m, c, cpu = {}, {}, {}
         for seed in SEEDS:
             folder = batch / f"reference@s{seed}"
@@ -69,7 +69,7 @@ def main(runs: Path):
             m[seed], cpu[seed] = doc["run"]["measures"], doc["run"]["renode_cpu_seconds"]
             c[seed] = counts(folder / "output", level)
         cpus[level] = (min(cpu.values()), statistics.median(cpu.values()), max(cpu.values()))
-        drawn = f"qt07-margins-l{level}, image quiettick:qt07-l{level}, seeds 1..10 and 50001..50010"
+        drawn = f"qt07-marginsd-l{level}, image quiettick:qt07d-l{level}, seeds 1..10 and 50001..50010"
 
         def of(key, source=m):
             return {s: v[key] for s, v in source.items()}
@@ -109,10 +109,10 @@ def main(runs: Path):
             count("deferred-deadline", "deferred answer before t", "us", 0, of("defer_early"),
                   "Its answer must not be sent before t has passed since the request's last byte.",
                   solutions=SOLUTIONS_L2)
-    images = [f"quiettick:qt07-l{level}" for level in (1, 2)]
-    record = json.loads(next((Path.home() / "lab-runs/_builds").glob("*quiettick-qt07-l1-*.json")).read_text()) \
-        if list((Path.home() / "lab-runs/_builds").glob("*quiettick-qt07-l1-*.json")) else {}
-    commit = str(record.get("revision", "9d96d40c"))[:8]
+    images = [f"quiettick:qt07d-l{level}" for level in (1, 2)]
+    record = json.loads(next((Path.home() / "lab-runs/_builds").glob("*quiettick-qt07d-l1-*.json")).read_text()) \
+        if list((Path.home() / "lab-runs/_builds").glob("*quiettick-qt07d-l1-*.json")) else {}
+    commit = str(record.get("revision", "c8af3dd2"))[:8]
     doc = {"schema": "lab.margins/1", "commit": commit, "image": images, "margins": margins, "counted": counted,
            "not_numeric": ["build", "host-tests", "trusted-inputs"]}
     (ROOT / "docs/margins.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
