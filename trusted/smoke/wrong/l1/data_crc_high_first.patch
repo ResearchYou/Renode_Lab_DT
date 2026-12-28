@@ -1,0 +1,13 @@
+--- a/tk_frame.c
++++ b/tk_frame.c
+@@ -47,8 +47,8 @@
+ 	uint16_t check = ~tk_data_crc(data, len);
+ 
+ 	memcpy(out + HEAD, data, len);
+-	out[HEAD + len] = check & 0xFF;
+-	out[HEAD + len + 1] = check >> 8;
++	out[HEAD + len] = check >> 8;
++	out[HEAD + len + 1] = check & 0xFF;
+ 	return HEAD + len + 2;
+ }
+ 

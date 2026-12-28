@@ -1,0 +1,15 @@
+# Wrong firmware as patches on the level's reference (wrong/l<N>/<name>.patch), flown through the
+# image at seeds 1 and 2 with TK_RUN_ANYWAY=1 (docs/bn05-prediction.md). Rows as factory/kit/README.md.
+# The full matrix of SPEC section 6 is step 5.
+host-suite: host-tests
+[level 1]
+data_crc_high_first: always=frame-check,host-tests sometimes=-
+header_unchecked: always=host-tests,ignores,turn sometimes=-
+stale_value: always=frame-gap,reply sometimes=-
+never_sleeps: always=run-completes sometimes=-
+[level 2]
+no_regen: always=lost-token sometimes=-
+search_stops: always=deferred,lost-token,outbox,poll-rate,postponed,search,sole sometimes=-
+one_deferred_slot: always=deferred sometimes=-
+sole_never_polls: always=sole sometimes=-
+never_sleeps: always=run-completes sometimes=-

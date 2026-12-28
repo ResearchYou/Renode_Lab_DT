@@ -1,0 +1,28 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -30,7 +30,7 @@
+ 
+ struct asked { uint8_t src, point, tag; };
+ 
+-K_MSGQ_DEFINE(to_read, sizeof(struct asked), 4, 1);
++K_MSGQ_DEFINE(to_read, sizeof(struct asked), 2, 1);
+ K_MSGQ_DEFINE(to_send, sizeof(struct tk_msg), 4, 1);
+ 
+ static void send(uint8_t type, uint8_t dst, const uint8_t *data, size_t len)
+@@ -55,7 +55,7 @@
+ 				.data = { TK_OP_REPLY, point, tag, v >> 8, v & 0xFF } };
+ }
+ 
+-/* slow points are read away from the bus; two, so that two answers can be on their way */
++/* slow points are read away from the bus, one after the other */
+ static void reader(void *a, void *b, void *c)
+ {
+ 	struct asked r;
+@@ -72,7 +72,6 @@
+ 	}
+ }
+ K_THREAD_DEFINE(reader_a, 1024, reader, NULL, NULL, NULL, K_PRIO_PREEMPT(5), 0, 0);
+-K_THREAD_DEFINE(reader_b, 1024, reader, NULL, NULL, NULL, K_PRIO_PREEMPT(5), 0, 0);
+ 
+ /* at most one data frame a token: a postponed answer first, else a queued report */
+ static void send_queued(void)
