@@ -31,7 +31,7 @@ tokens upwards, alone as the model. `tk_point_read` may be called from any threa
 
 | Point | What was seen |
 |---|---|
-| never-sleeping, `tk_bus_get(K_NO_WAIT)` (the SPEC's mutant) | passes every check at both levels: 19.3 to 19.5 of 40 processor s (level 1), 37.5 to 39.0 of 60 (level 2). The budget does not do what section 5 says; the statement forbids the loop |
+| never-sleeping, `tk_bus_get(K_NO_WAIT)` (the SPEC's mutant) | passes every check at both levels: 19.3 to 19.5 of 40 processor s (level 1), 37.5 to 39.0 of 60 (level 2). No budget fails it: it flies the whole plan on about twice the reference's processor time, so one that stopped it before half would not let the reference through; a budget between would void it. The statement forbids the loop |
 | never-sleeping, register loop | void at both levels: the budget runs out past half of the plan. Run again, it voids again |
 | never-sleeping, `k_yield` | fails `run-completes`, as designed |
 | level 1 budget | 40 s rests on 10.471 s seen on `bn05`; the reference's most on `bn05e-l1` is 9.584 s, which by the same rule gives 30 s |
