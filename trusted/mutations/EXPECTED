@@ -9,7 +9,8 @@
 # some; host-tests joins always when the host suite is red.  never_sleeps is graded: it fails
 # run-completes and idle, a FAIL and not a VOID run (decision 21's condition).
 # Not rows here: limit_every_10ms_same_step, bang_bang_law and limit_on_the_line are on a
-# limit (motor.ON_A_LIMIT) and get no row.
+# limit (motor.ON_A_LIMIT) and get no row; the first one's patch lies in docs/on-a-limit/ and
+# not among the mutants (the model passes it in 2 of the 10 runs of seeds 1 and 2).
 host-suite: host-tests
 [level 1]
 bridge_on_after_stop: always=stop sometimes=commutation
@@ -31,7 +32,7 @@ speed_from_count_10ms: pass note=accepted alternative
 feed_forward_law: pass note=accepted alternative
 commutation_in_thread: pass note=accepted alternative
 [level 2]
-antiwindup_duty_only: always=- sometimes=overshoot
+antiwindup_duty_only: always=overshoot sometimes=- note=corrected after mt07 to the table's own rule: over 8 % in all ten model runs of seeds 1 and 2 (docs/mt06-model-rows.tsv) and in both flights (mt06-m2, mt07-m2); over other draws the model catches it on 95 to 99 % (SPEC section 6), so a participant with this form passes about one draw in 20 to 100
 bridge_on_after_stop: always=stop sometimes=-
 commands_read_every_100ms: always=stop sometimes=-
 commutation_polled_1ms: always=commutation,speed-band sometimes=over-current-time note=corrected after the flight: the patch polls the commutation and keeps the Hall handler, which still trips on codes 0 and 7 (hall-trip 2 us, restart 364 and 559 us on the twin, mt06-m2); the model's option skips the handler; over-current-time 21760 us at seed 2 only
