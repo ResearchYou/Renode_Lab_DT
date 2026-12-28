@@ -418,10 +418,10 @@ async function finish(before, exitCode, stopped) {
   }
 }
 
-/** Keep the outcome of each check, to say after the next run what changed. */
+/** Keep the outcome of each check, to say after the next run what changed. A failed build judges nothing: skip it. */
 function remember(result) {
   state.delta = null;
-  if (!["pass", "fail", "build"].includes(result.end) || !result.checks.length) return;
+  if (!["pass", "fail"].includes(result.end) || !result.checks.length) return;
   const key = `${result.scenario}/${result.level ?? ""}`;
   const kept = memory.get("runs", null);
   const same = kept?.key === key ? kept : null;
@@ -573,10 +573,10 @@ function notice(result) {
 }
 
 function changed(result) {
-  if (!state.delta || result.end === "void") return null;
+  if (!state.delta) return null;
   const { fixed, broken } = state.delta;
   const names = (cs) => cs.map((c) => c.title).join("; ");
-  return h("div", { class: "lab-section" }, h("h3", {}, "Since your last run"),
+  return h("div", { class: "lab-section" }, h("h3", {}, "Since the last judged run"),
     fixed.length > 0 && h("p", {}, h("span", { class: "is-pass" }, "Now passes: "), names(fixed)),
     broken.length > 0 && h("p", {}, h("span", { class: "is-fail" }, "Passed before, fails now: "), names(broken)),
     !fixed.length && !broken.length && h("p", { class: "lab-quiet" }, "The same checks pass and fail."));

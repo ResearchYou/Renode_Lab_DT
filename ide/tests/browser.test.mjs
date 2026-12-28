@@ -94,6 +94,15 @@ test("void, passed, second level, build failure and a stop by the harness each s
   }
 });
 
+test("changes are counted from the last run that was judged, not from a failed build", async () => {
+  await open();
+  await run(recordedRun("fail", 1));
+  await run(recordedRun("build-failed", 1));
+  assert.doesNotMatch(await text("#lab-results"), /Since the last/);
+  await run(recordedRun("pass", 0));
+  assert.match(await text("#lab-results"), /Since the last judged run\s+Now passes: What asks nothing[^;]*; You send only/);
+});
+
 test("a run that leaves no result does not show the result of an earlier one", async () => {
   await open({ output: recorded("pass") });
   assert.equal(await headline(), "All 14 checks passed");

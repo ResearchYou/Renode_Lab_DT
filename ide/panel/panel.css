@@ -88,6 +88,7 @@
 .lab-check dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; }
 .lab-check dt { color: var(--soft); }
 .lab-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-acts:empty, .lab-check > div > div:empty { display: none; }
 .lab-act { min-height: 28px; padding: 3px 10px; border: 1px solid var(--edge); border-radius: 4px; background: transparent; text-decoration: none; color: var(--text) !important; }
 .lab-act:hover, .lab-act[aria-expanded="true"] { background: var(--sunken); }
 .lab-lines { max-height: 320px; overflow: auto; padding: 8px 0; background: var(--sunken); border-radius: 4px; font: 12px/1.55 ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace; white-space: pre; }
