@@ -10,6 +10,17 @@ sketch for the line count [`sketch_turnkeeper.c`](sketch_turnkeeper.c). Numbers 
 `mstp-probe/MSTP-FACTS.md`. No model, harness or reference of the scenario has flown: every verdict
 below is the host model's.
 
+> **28 Dec 03:40, after bn02 (reviewer).** Accepted as the design. Rerun: `pytest` 76 passed;
+> `bus.py --runs 40` on bases 1 and 50001 gives the summary lines below (the two 1000-seed runs are
+> the worker's, 30 minutes each, not rerun). Decisions: (1) the scenario branch is
+> `turnkeeper/scenario`, not `stm32f4/turnkeeper`; (2) `wait_20ms` (8 % over the window's lower edge)
+> and a 38 ms wait pass but are outside what the statement asks: they are "tolerated", not accepted
+> alternatives, and no row of EXPECTED may rest on them passing; (3) `relative_waits` is no
+> alternative at level 1, where nothing waits by a timer; (4) the never-sleeping row's 25 processor
+> seconds a virtual second is an assumption that StackWatch measured at 95: step 1 measures it before
+> a budget is named; (5) the statement always says which check to read first. Nothing of the scenario
+> has flown: sections 5 and 6 are the host model's verdicts until step 1's first risk is settled.
+
 The design is fixed by the task brief D1 to D10. What was bent is listed at the end.
 
 ## 1. Story, goals, what the student writes
