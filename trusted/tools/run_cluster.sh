@@ -3,7 +3,8 @@
 #   run_cluster.sh "label:plan:limit_s:src:defs" ...
 # plan: $WORK/plans/<plan>.txt; limit_s: wall seconds Renode may take (timeout by pid);
 # src: a directory of trusted/smoke (smoke, measure, spin) whose *.c are laid over the smoke
-# firmware, or "stub" for firmware/ as it is; defs: -D macros joined by "+" (may be empty).
+# firmware, a directory of the stage's src/ (a reference or a patched one) laid over firmware/,
+# or "stub" for firmware/ as it is; defs: -D macros joined by "+" (may be empty).
 set -u
 WORK=${TK_WORK:-/work/p}
 OUT=/workspace/output
@@ -20,7 +21,9 @@ for spec in "$@"; do
     tree="$BUILD/tree_$key"
     rm -rf "$tree"
     cp -r "$WORK/firmware" "$tree"
-    if [ "$src" != stub ]; then
+    if [ -d "$WORK/src/$src" ]; then
+      cp "$WORK/src/$src"/*.c "$tree/src/"
+    elif [ "$src" != stub ]; then
       cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/"
       cp "$WORK/trusted/smoke/$src"/*.c "$tree/src/"
     fi
