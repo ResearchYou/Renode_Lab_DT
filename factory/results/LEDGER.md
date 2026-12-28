@@ -3850,3 +3850,24 @@ a pilot is never a gate result. The preflight refused the old images at first (c
 record), which cost nothing but two minutes. If the old images now pass on the first run, item (g)'s ceiling
 is measuring the engine and not the level, and the rule needs a second measure (minutes against the budget,
 typed lines against the floor) before TurnKeeper level 1 is changed for it.
+
+## 28 Dec 11:44: SteadyCut step 1 accepted; what Renode's memory does
+
+**mt03 (accepted).** The motor model `MotorPlant.cs`, the harness firmware, a smoke firmware with switches and
+the tools are on `steadycut/scenario` (`7c40d9e0`). Rerun by me: 6 tests pass; `judge.py` on the 40 level 2 logs
+of `mt03-q1` (40 pass), on the eight switches at seed 1, and on the two repaired rows at seeds 1 to 5: the twin
+fails the checks the model fails. Not rerun: any pod. The first risk is settled: on the twin the limiter's peak
+is at most 5.93 A of 9.0 A (34 % inside) and the worst 100 ms window 9.3 ms of 20 ms (53 % inside).
+Measured against what the spec assumed: over-current line to handler 1 us (assumed 5), reset to the first wait
+64 us (assumed 200), the 1 ms tick drifts against the model's fixed phase, writes of 8 and 16 bits to the timer
+and the port are not seen by the model. Load: plain 0.020, a look every 200 us 0.083, never sleeping 1.0000.
+Decisions 9 to 13 are in the note at the head of `factory/plans/steadycut/SPEC.md`. Steps 2 and 3 are out as
+mt04 (model into the tree, the plan's two guarantees, host suite, both references on 40 seeds).
+
+**Engine finding: Renode's memory grows with executed instructions.** About 6.5 MB a processor second (12 MB a
+wall second), whatever the firmware does: 22.5 MB a virtual second for a firmware that sleeps, 346 MB for one
+that never does. Turning the model's log lines off or changing the register the loop reads does not change it.
+That is why a never-sleeping firmware killed a 3 GiB pod within 5 virtual seconds on 28 Dec. The cause inside
+Renode is not found. What follows for every scenario: the processor budget is also the memory limit (three
+times a reference of 36 s holds about 1.4 GB), and a scenario whose reference runs for minutes of processor
+time needs its pod sized from this slope.
