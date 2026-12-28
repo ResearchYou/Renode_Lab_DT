@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 03:41
+Last update: 2026-12-28 04:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,19 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 04:16: bn03 accepted, bn04 out.** bn03 (TurnKeeper build step 1, `turnkeeper/scenario` `7ff82793`):
+  `BusPeer.cs` (665 lines), the harness, stubs, a smoke firmware with switches, the tools, 8 pods. The spec's first
+  risk is settled: on 5 seeds each the twin and the model fail the same checks for the plain firmware (none) and for
+  `two_frames`, `slot_late`, `no_retry`, `successor_unwatched`, `search_skips` (each its own row). Rerun by me: tests
+  `12 passed`; `judge.py` on all 35 parity runs' logs gives the reported failed checks. Not rerun: any pod, the
+  measurement tables. Measured: a model byte 260 us (as assumed); first firmware byte 5..17 us; a slow read 300.497 ms;
+  tokens a second 41..47 at level 1 and 60..75 at level 2, twin and model within 0.2 %; a plain run 8.7 s and 17.3 s
+  of wall time (median); a firmware that never sleeps costs 34 processor seconds a virtual second by a register loop
+  and 75 by a yielding loop (the spec assumed 25) and takes 1.8 GB. Out: **w153 bn04** (Sonnet, limit 07:00, brief
+  `w153-bn04.txt`): the model into the tree with the measured constants, rows split into wrong, accepted and
+  tolerated, level 1's wrong rows predicted at level 2, the host suite, both references in the student's files on 40
+  seeds a level, what level 1's reference does on a level 2 plan (the future baseline of level 2), nine accepted and
+  nine wrong rows as C. Running beside it: w151 sw05 (limit 06:00).
 - **28 Dec 03:41: bn02 accepted and merged, bn03 out.** bn02 (`dev/turnkeeper-spec` `a48c13c6`, merged as
   `f7e125be`): three probes on the twin in one pod (a successor wait lands within half a tick of what was asked, by
   either wait method; a gap inside a frame is visible in the log; a master alone makes its token at 550 ms and polls),
