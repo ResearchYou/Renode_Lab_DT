@@ -3,7 +3,10 @@
 # ~/lab-wt/quiettick-scn; the hub's copy at 0d3514a5 lacks the one-instant pulses).
 # Copied into the tree in qt06 from the hub Renode_Lab_DT-factory at commit a6c3be5a
 # (factory/plans/tickless/l2/meter.py), which was qt05's extension of 8fe434aa. From here the
-# tree's copy is the model.
+# tree's copy is the model. Repaired in qt06 from the twin: POLL_WAKE_INSTR 1331 -> 1453
+# (qt06-variants, F3) and deferred wake 14 us -> 0 us (qt06-ref20, F1); the poll wrong
+# row computes each due from its own parse time, not from the time the previous poll
+# answered.
 # Changed for qt05 (level 2 second subject S3, deferred answers): parse_request accepts
 # CMD_DEFER=3; DEFER_WINDOW_US, DEFER_PAD_TICKS; level 2 draw adds two overlapping deferred
 # requests in cycle 1 at phase 250 us with delays 260..360 ms; Design.defer* fields and Sim
@@ -37,7 +40,8 @@ TICK_US = 500                   # fixed by the harness's prj.conf (2000 ticks a 
 TICK_INSTR = 153                # measured qt01-main1: 306 000/s asleep with the grid timer (276 000 without; spike 154 a tick)
 TICKLESS_IDLE_INSTR_S = 2326    # measured qt01-main1: asleep, no timer (spike 4400 with boot inside)
 BOOT_INSTR = 10647              # measured qt01-cost2, qt01-fix1: boot to START, 10 417..10 876
-POLL_WAKE_INSTR = 1331          # measured qt01-probe1: one k_msleep(1) round with uart_poll_in (spike 1310)
+POLL_WAKE_INSTR = 1453          # qt01-probe1 measured 1331; qt06-variants F3 measured 19 939/s against
+                                # 18 602/s here, so the poll round is 1453 (was 1331)
 POLL_MS1_PERIOD_US = 1500       # measured sk01b-q5b, qt01-probe1: k_msleep(1) rounds 1.5 ms apart
 TIMER_EXPIRY_INSTR = 454        # measured qt01-main1: tickless expiry, nothing woken, median of 4 periods (373..502)
 # measured qt01-spin1, qt01-probe1: instructions a second with `main` in `for(;;);` (not counted)
@@ -115,6 +119,7 @@ REQ_SOF, ANS_SOF = 0x7E, 0x7F
 CMD_READ, CMD_PERIOD, CMD_DEFER = 0x01, 0x02, 0x03
 DEFER_WINDOW_US = 1600       # late bound of a deferred answer after t; early side is exact
 DEFER_PAD_TICKS = 2          # the reference wakes two ticks after the tick the command is parsed in
+DEFER_WAKE_US = 0.0          # qt06-ref20 F1: answer first byte 20/21/23 us after the due tick (answer_lat 21)
 
 
 def request_build(cmd: int, arg: int, nonce: int) -> bytes:
@@ -599,7 +604,7 @@ class Sim:
                     if sleep_until is not None and proc < sleep_until:
                         proc = sleep_until + d.answer_lat_us
                     due = self.defer_due(proc, r)
-                    wake = due + d.grid_late_us
+                    wake = due + DEFER_WAKE_US
                     ans = wake + d.answer_lat_us + d.defer_late_us
                     self.charge(wake, wake_cost)
                     self.charge(ans, instrs[i])
@@ -628,7 +633,7 @@ class Sim:
         if d.defer == "twice":
             for i, r, proc, n in deferred:
                 due = self.defer_due(proc, r)
-                wake = due + d.grid_late_us
+                wake = due + DEFER_WAKE_US
                 ans = wake + d.answer_lat_us + d.defer_late_us
                 wake_cost = THREAD_WAKE_TICKLESS_INSTR if d.tickless else THREAD_WAKE_TICKING_INSTR
                 self.charge(wake, wake_cost)
@@ -640,20 +645,42 @@ class Sim:
             return out
 
         if d.defer == "poll":
-            busy = 0.0
-            for i, r, proc, n in sorted(deferred, key=lambda x: x[2]):
-                proc = max(proc, busy)
-                due = self.defer_due(proc, r)
-                tp = proc
-                while True:
-                    tp = self.service(max(tp + 1, tp)) if False else tp + d.defer_poll_us
-                    self.charge(tp, POLL_WAKE_INSTR)
-                    if tp >= due:
-                        break
-                ans = tp + d.answer_lat_us + d.defer_late_us
-                self.charge(ans, n)
-                out.append((i, ans))
-                busy = ans
+            # k_msleep(1) wakes three ticks after the tick it is called in (the tick alignment
+            # of the kernel timeout), and a frame that arrives while the loop sleeps is parsed
+            # at the next wake; its due tick is counted from there (twin qt06-variants, seed 5).
+            items = sorted(deferred, key=lambda x: x[2])
+            if items:
+                pending = []
+                step = max(1, int(round(d.defer_poll_us / TICK_US)))
+                i0, r0, proc0, n0 = items[0]
+                idx = 1
+                pending.append((i0, n0, self.defer_due(proc0, r0)))
+                w_tick = self.tick_of(proc0) + step
+                w = self.kernel_time(w_tick * TICK_US)
+                while pending or idx < len(items):
+                    if not pending:
+                        i, r, proc, n = items[idx]
+                        idx += 1
+                        pending.append((i, n, self.defer_due(proc, r)))
+                        w_tick = self.tick_of(proc) + step
+                        w = self.kernel_time(w_tick * TICK_US)
+                        continue
+                    self.charge(w, POLL_WAKE_INSTR)
+                    keep = []
+                    for i, n, due in pending:
+                        if due <= w:
+                            ans = w + d.answer_lat_us + d.defer_late_us
+                            self.charge(ans, n)
+                            out.append((i, ans))
+                        else:
+                            keep.append((i, n, due))
+                    pending = keep
+                    while idx < len(items) and items[idx][2] <= w:
+                        i, r, proc, n = items[idx]
+                        idx += 1
+                        pending.append((i, n, self.defer_due(w, r)))
+                    w_tick += step
+                    w = self.kernel_time(w_tick * TICK_US)
             out.sort()
             return out
 
@@ -671,7 +698,7 @@ class Sim:
             if d.defer in ("immediate", "ignores"):
                 continue
             due = self.defer_due(proc, r)
-            wake = due + d.grid_late_us
+            wake = due + DEFER_WAKE_US
             ans = wake + d.answer_lat_us + d.defer_late_us
             self.charge(wake, wake_cost)
             self.charge(ans, n)

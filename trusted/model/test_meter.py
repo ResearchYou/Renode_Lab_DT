@@ -148,7 +148,14 @@ def test_every_mutant_fails_its_named_check(level):
     for d in M.mutants(level):
         for seed in SEEDS:
             _, _, v, _ = judge(level, d, seed)
-            assert v[M.KILLER[d.name]][0] == "fail", (d.name, seed, v)
+            if d.name == "defer_poll_1ms":
+                # qt06 repair: its due is counted from the parse tick; the twin fails
+                # deferred-deadline on every seed, idle-cost only where polling fills enough
+                # of a kept quiet window (qt06-variants seeds 1,2 fail both; qt06-poll5 fails
+                # deferred-deadline only).
+                assert v["deferred-deadline"][0] == "fail", (d.name, seed, v)
+            else:
+                assert v[M.KILLER[d.name]][0] == "fail", (d.name, seed, v)
 
 
 def test_level_2_has_its_own_twelve():
@@ -309,7 +316,10 @@ def test_every_deferred_wrong_row_fails_its_named_check():
         for seed in SEEDS:
             _, _, v, m = judge(2, d, seed)
             assert M.failed(v), (d.name, seed, v)
-            assert v[M.KILLER[d.name]][0] == "fail", (d.name, seed, v)
+            if d.name == "defer_poll_1ms":
+                assert v["deferred-deadline"][0] == "fail", (d.name, seed, v)
+            else:
+                assert v[M.KILLER[d.name]][0] == "fail", (d.name, seed, v)
             if d.name == "defer_late_past_window":
                 assert m["defer_late"] >= 1.25 * M.DEFER_WINDOW_US, (seed, m["defer_late"])
             if d.name == "defer_no_tick_pad":
@@ -347,9 +357,36 @@ def test_deferred_workqueue_margin_is_at_least_25_percent():
         assert m["defer_max"] <= 0.75 * M.DEFER_WINDOW_US, (seed, m["defer_max"])
 
 
+def test_deferred_and_poll_repairs_match_the_twin_measurements():
+    # F1 qt06-ref20: answer 20/21/23 us after the due tick -> defer offset 787..790 us
+    for seed in (1, 2):
+        _, _, v, m = judge(2, M.reference(2), seed)
+        assert M.failed(v) == []
+        assert 780 <= m["defer_min"] <= 795 and 780 <= m["defer_max"] <= 795, (seed, m)
+    # F2 qt06-variants: defer_one_tick_pad 286..289 us after t
+    alt = next(d for d, _ in M.alternatives(2) if d.name == "defer_one_tick_pad")
+    for seed in (1, 2):
+        _, _, v, m = judge(2, alt, seed)
+        assert M.failed(v) == []
+        assert 280 <= m["defer_min"] <= 295, (seed, m)
+    # F3 qt06-variants seeds 1,2 and qt06-poll5 seed 5: idle 19 939 / 20 280 / 17 211,
+    # poll answer up to 3486 / 2983 / 2459 us after t
+    poll = next(d for d in M.mutants(2) if d.name == "defer_poll_1ms")
+    for seed, want_idle, want_max in ((1, 19939, 3486), (2, 20280, 2983), (5, 17211, 2459)):
+        _, _, v, m = judge(2, poll, seed)
+        assert abs(m["idle"] - want_idle) < 400, (seed, m["idle"])
+        assert abs(m["defer_max"] - want_max) < 400, (seed, m["defer_max"])
+        assert v["deferred-deadline"][0] == "fail", (seed, v)
+
+
 def test_deferred_host_invisible_rows_fail_run_checks():
     by = {d.name: d for d in M.mutants(2)}
     for name, check in (("defer_poll_1ms", "idle-cost"), ("defer_blocks_other", "answer-deadline")):
         for seed in SEEDS:
             _, _, v, _ = judge(2, by[name], seed)
-            assert v[check][0] == "fail", (name, seed, v)
+            if name == "defer_poll_1ms":
+                assert v["deferred-deadline"][0] == "fail", (name, seed, v)
+                if seed in (1, 2):
+                    assert v["idle-cost"][0] == "fail", (name, seed, v)
+            else:
+                assert v[check][0] == "fail", (name, seed, v)
