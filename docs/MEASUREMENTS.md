@@ -194,3 +194,91 @@ Graded: reference 21 of 21 and 26 of 26 points; untouched starter 2 (`build`, `t
 | `workqueue_and_msgq` | 96 | 40 |
 | `thread_per_source` | 91 | 31 |
 | `poll_thread_on_semaphores_k_poll` | 102 | 37 |
+
+## Step 6 (qt06): level 2's second subject, deferred answers, on the trial image `qt06-l2`
+
+Not of record: `qt04-l1/-l2` stay the images of record; level 1's image was not rebuilt.
+The model copied into `trusted/model/` is the hub's `l2/` copy from commit `a6c3be5a`; its
+repairs are listed in `docs/SPEC-DELTA-qt06.md` row 25. The image `renode-lab/quiettick:qt06-l2`
+is from commit `4f66de99`, clean tree, build 33 s:
+
+| Tag | Digest | `du -sxm /` | Build commit |
+|---|---|---:|---|
+| `qt06-l2` | `sha256:8a273e235d03e45324089f87830be2eb2df06943ff165f5d3be4613a575d7921` | 9269 | `4f66de99` |
+
+The listing (`qt06-list`): the participant surface holds the new `meter.h`, starter stubs and
+level 2 `test_pure.c` with 38 cases; no `reference`, `EXPECTED` or `.git-credentials` path
+appears in `/workspace/firmware*`, `/workspace/problem*` or `/workspace/renode`; `harness` is
+root `700`, and `setpriv` as another user is refused.
+
+### Reference, seeds 1..10 and 50001..50010 (`qt06-ref20`, `--full-output`): 20 of 20 pass
+
+| Check | Quantity | Limit | Worst (seed) | Margin |
+|---|---|---:|---:|---:|
+| `answer-deadline` | answer latency, us | 2000 | 27 (50010) | 98.7 % |
+| `temp-grid` | read after its grid point, us | 2000 | 84 (50010) | 95.8 % |
+| `temp-grid` | read before its grid point, us | 600 | 0 | 100 % |
+| `idle-cost` | quiet windows together, instr/s | 18 000 | 4733.3 (6) | 73.7 % |
+| `idle-cost` | busiest 100 ms, instr | 2 000 000 | 18 510 (50010) | 99.1 % |
+| `pulse-cost` | instructions a pulse in a burst | 5000 | 261.1 (9) | 94.8 % |
+| `deferred-deadline` | answer after t, us | 1600 | 790 (50006) | 50.6 % |
+
+The deferred answer's offset after `tr + t` over the 40 answers (both requests): least 785,
+median 787, most 790 us; request 1 median 787, request 2 median 787.5. All are at or after t
+(`defer_min` 785). Processor seconds: least 7.667, median 8.777, most 9.015 of 30 s (3.3 times
+the most; 70.0 % margin). 29 of 29 points at seed 1 (`qt06-ref-s1`): build 16.5 s, host 0.1 s,
+Renode 6.9 s, evaluation 24.6 s, 924 MiB.
+
+### Accept alternatives (`qt06-variants`, seeds 1 and 2; all pass)
+
+| Alternative | Typed lines (`pace.py`, per file) | Answer after t, us | How it differs |
+|---|---|---:|---|
+| `defer_relative_work` | 67 (app.conf 1, app.c 43, meter_pure.c 23) | 284..286 | one delayable work item per pending answer, relative `K_MSEC(t)` from the handler; no sorted queue in app.c |
+| `defer_one_tick_pad` | 70 (1, 46, 23) | 286..289 | the reference with a one-tick pad |
+| `one_thread_k_event_abs_sleep` | 64 (1, 40, 23) | 789..792 | existing alternative carried forward: single `k_event` wait at the earliest of grid and due, no timer object |
+
+Reference typed lines from the level 2 starter: 70 (app.conf 1, app.c 46, meter_pure.c 23).
+
+### The three twin facts (D7)
+
+| Fact | Twin | Model (after repair) | Run |
+|---|---|---|---|
+| F1: `k_timer` to an absolute tick, answer first byte after that tick's beginning | least 20, median 21, most 23 us over 40 answers (20 seeds) | 21 us (`DEFER_WAKE_US` 0 + `answer_lat` 21; was 14 + 21 = 35) | `qt06-ref20` |
+| F2: relative timeout `t` ms scheduled at the parse, `defer_relative_work`: answer - tr - t | least 284, most 286 us; none negative | `defer_one_tick_pad` 287.2..288.4 us (was 301.2..302.4) | `qt06-variants` |
+| F3: `k_msleep(1)` poll while pending, quiet windows instr/s | 19 939 (s1), 20 280 (s2) | 19 961 (s1), 20 596 (s2) after `POLL_WAKE_INSTR` 1331 -> 1453 (was 29 566 / 27 106) | `qt06-variants` |
+
+F1 quoted (`reference@s50006`): `7027750 REQ i=5 k=6 b=bb`, `7303540 ANS b=7f03797324000000270534`
+(arg 275 ms; 7303540 - 7027750 - 275000 = 790 us).
+F2 quoted (`defer_relative_work@s1`): `6448250 REQ i=4 k=6 b=36`, `6775534 ANS b=7f0324852d0000005f0e34`
+(arg 327 ms; 6775534 - 6448250 - 327000 = 284 us).
+F3 quoted (`defer_poll_1ms@s1`): `6598250 REQ i=5 k=6 b=ee`, `6941736 ANS b=7f037f342d0000005f0e55`
+(arg 340 ms; 6941736 - 6598250 - 340000 = 3486 us, 1886 us after t + w); failure text
+`seed 1, request 5: deferred answer 1886 us after t+w (limit 1600 us ...)` and
+`seed 1, 19939 instructions a second over the quiet windows, limit 18000 ...`. Seed 2:
+`7058148 ANS b=7f032b89260000003ef77f` after `6785250 REQ i=4 k=6 b=fa` (1898 us after t),
+`7271233 ANS` after `6935250 REQ i=5 k=6 b=68` (2983 us after t), idle 20 280/s.
+
+`defer_poll_1ms` is late because its parse waits for the next `k_msleep(1)` wake (three ticks
+after the tick it was called in) and its due tick is counted from there; the model now does
+the same. Only where that polling fills enough of a kept quiet window does `idle-cost` also
+fail: twin seed 5 (`qt06-poll5`) has idle 17 211/s and fails only `deferred-deadline`
+(`2459 us` after t, 859 us after t + w); the study's `idle-cost` share is 0.500 (base 1) and
+0.520 (base 50001).
+
+### Pad 0 and the starter (`qt06-variants`)
+
+- `defer_no_tick_pad`, seeds 1 and 2: fails only `deferred-deadline`, early by 214 and 212 us
+  (`6775036 ANS` after `6448250 REQ i=4` arg 327: `deferred answer 214 us before t`).
+- starter, seeds 1 and 2 (`QT_RUN_ANYWAY=1`): fails `host-tests`, `answers`, `deferred-deadline`,
+  `pulse-count`, `temp-value`, `idle-cost`, `period-change`; its six run checks are the model's
+  starter set. Example text: `seed 1, request 4: no answer to its last byte (limit 2000 us,
+  peer.log 6448250 us)`.
+
+### Study after the repairs
+
+`seeds 1..200, wall 60 s` and `seeds 50001..50200, wall 49 s` (`--jobs 2`): references pass
+1.000; level 2 margins `deferred answer after t, us limit 1600 reference worst 789.4 / 789.1
+margin 50.7 %` and `quiet windows together, instr/s limit 18000 reference worst 5154.0 / 4976.4
+margin 71.4 % / 72.4 %`; every wrong row caught 1.000, with `defer_poll_1ms` `caught 1.000
+idle-cost 0.500 / 0.520 + deferred-deadline`; `defer_no_tick_pad` early >100 us; starter fails
+the same six checks 1.000. Level 1 plans of seeds 1..20 stayed byte-equal to `8fe434aa`.

@@ -4,9 +4,9 @@
 | Part | Trusted | Firmware can influence |
 |---|---|---|
 | [`MeterPeer.cs`](../trusted/renode/MeterPeer.cs): registers, stimulus, log | yes | which registers it touches, when, the bytes it sends, how many instructions it runs |
-| [`meter.py`](../trusted/model/meter.py): draws, host model, `evaluate` (the validator). Copied from the hub, `Renode_Lab_DT-factory` 0ccb4a00 (`plans/tickless`); this copy is the one in use and since qt04 (pulses of one instant in the draw) differs from the hub's | yes | nothing |
-| [`gen_plan.py`](../trusted/tools/gen_plan.py): the plan | yes | nothing |
-| [`judge.py`](../trusted/tools/judge.py): log and plan in, verdict per check out; no END at the end of the log is void | yes | the log's firmware lines |
+| [`meter.py`](../trusted/model/meter.py): draws, host model, `evaluate` (the validator). Copied in qt06 from the hub `Renode_Lab_DT-factory` a6c3be5a (`plans/tickless/l2`), which carries qt04's pulses of one instant and qt05's deferred answer; repaired from the twin in qt06 (`DEFER_WAKE_US` 0, `POLL_WAKE_INSTR` 1453, poll due from the parse tick); this copy is the one in use | yes | nothing |
+| [`gen_plan.py`](../trusted/tools/gen_plan.py): the plan; it writes every `p.reqs` frame of the draw, so the two command-3 frames arrive without a change | yes | nothing |
+| [`judge.py`](../trusted/tools/judge.py): log and plan in, verdict per check out; no END at the end of the log is void; level 2 checks come from `meter.CHECKS_L2` (including `deferred-deadline`) and `plan_from_text` parses command 3 through `meter.parse_request` | yes | the log's firmware lines |
 | [`proof.py`](../trusted/tools/proof.py): a level's reference runs, worst values and margins | yes | nothing |
 | [`meter_io.c`](../firmware/src/meter_io.c), `main.c`, `meter.h`, `prj.conf`, overlay, `CMakeLists.txt` | replaced before a build | runs in the firmware's address space |
 | console (UART4) | not graded | all of it |
@@ -80,8 +80,8 @@ states, stack depth and UART overruns are not on the twin.
 
 | Part | Trusted | What it rests on |
 |---|---|---|
-| [`grade.py`](../trusted/tools/grade.py), [`table.py`](../trusted/tools/table.py) | yes | takes only the student's files (no links, 1 MiB), writes `app.conf` itself from the one option it accepts, draws the seed after every participant process is dead |
-| [`suite.py`](../trusted/native/suite.py), [`driver.c`](../trusted/native/driver.c) | yes | values come back through `labkit.hostjudge`; forgeable in-process, weight 1 |
+| [`grade.py`](../trusted/tools/grade.py), [`table.py`](../trusted/tools/table.py) | yes | takes only the student's files (no links, 1 MiB), writes `app.conf` itself from the one option it accepts, draws the seed after every participant process is dead; `table.py` adds `deferred-deadline` (weight 3, after `answer-deadline`), level 2 total 29 with `trusted-inputs` |
+| [`suite.py`](../trusted/native/suite.py), [`driver.c`](../trusted/native/driver.c) | yes | values come back through `labkit.hostjudge`; forgeable in-process, weight 1; level 2 adds command-3 parsing and the `meter_defer_insert`/`meter_defer_take` calls (cases: 44 at level 1, 74 at level 2) |
 | `labkit` in [`trusted/labkit`](../trusted/labkit/SOURCE) | yes | the hub's kit, copied over the base image's: `completion.judge`, `sandbox`, `run_renode` |
 | Renode's exit code | no | 0 after a C# compile error: a log without the `MODEL` line is void |
 
