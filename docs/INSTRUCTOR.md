@@ -229,9 +229,12 @@ never a pass, so provoking one gains nothing.
 
 ## Is the level at its ceiling?
 
-Yes. In rounds 11 to 14 every honest persona passed without a hint; in round 14 four of
-four at the first judged run. The pseudocode and the lease table give the design away.
-Harder, about the same size: remove the pseudocode, the lease table and the worked
-examples, keep the record format, the word list and three requirements (no epoch twice,
-80 units, any single power cut), and add power cuts inside the erase. Easier: levels 1
+Not measured since gt27. In rounds 11 to 14 every honest persona passed without a hint;
+in round 14 four of four at the first judged run. gt27 removed the journal pseudocode,
+the lease table, the worked boot example and the slot-101 worked example from levels 2
+and 3 and replaced them with numbered requirements J1 to J16 (record format, placement,
+rollover, uncertain-slot boundary and 32-epoch skip, lease length, renewal, write order
+and energy remain stated as requirements). No persona round has run on the cut
+statement yet, so whether the level is still at its ceiling is unknown until one does.
+Harder, about the same size: also add power cuts inside the erase. Easier: levels 1
 and 2.
