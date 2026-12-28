@@ -1,0 +1,275 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn21-l2--ioana-popescu--20261228T221914Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn21-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 128.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 843402,
+        "output": 7909,
+        "reasoning": 8970
+      },
+      "wall_seconds": 182.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 612157,
+        "output": 3170,
+        "reasoning": 5311
+      },
+      "wall_seconds": 185.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 7,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 6,
+      "tokens": {
+        "input": 1375757,
+        "output": 3551,
+        "reasoning": 11035
+      },
+      "wall_seconds": 280.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 35,
+      "minutes": 28.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 855449,
+        "output": 4581,
+        "reasoning": 2520
+      },
+      "wall_seconds": 266.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T22:30:52Z",
+      "minute": 128.0,
+      "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+      "wall_seconds": 208.8,
+      "queue_seconds": 8.1,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 200.7,
+      "memory_peak_bytes": 1235566592,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T22:22:01Z",
+      "exit_code": 1,
+      "wall_seconds": 8.4,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T22:24:11Z",
+      "exit_code": 1,
+      "wall_seconds": 9.3,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T22:26:07Z",
+      "exit_code": 1,
+      "wall_seconds": 10.3,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-28T22:27:30Z",
+      "exit_code": 1,
+      "wall_seconds": 9.3,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2026-12-28T22:27:59Z",
+      "exit_code": 1,
+      "wall_seconds": 9.3,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 3,
+      "started": "2026-12-28T22:28:16Z",
+      "exit_code": 1,
+      "wall_seconds": 9.3,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 3,
+      "started": "2026-12-28T22:28:43Z",
+      "exit_code": 1,
+      "wall_seconds": 10.3,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 3,
+      "started": "2026-12-28T22:29:10Z",
+      "exit_code": 1,
+      "wall_seconds": 11.4,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 4,
+      "started": "2026-12-28T22:30:15Z",
+      "exit_code": 0,
+      "wall_seconds": 7.3,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn21-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "6978183f2fed84df8943b0771ac8d0c6243b1411",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn21s2/l2-rest/p3/output/batch/reference@s10001-audit",
+    "starter_run": "/home/ultra/lab-runs/qn21/batch-l2-1418/p2/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f"
+  ],
+  "tokens_total": {
+    "input": 3686765,
+    "output": 19211,
+    "reasoning": 27836
+  },
+  "wall_seconds": 914.5,
+  "queue_seconds_total": 8.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 128,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Copying the level 2 test file into firmware/tests used more typed lines than one block allowed, and then the include path failed.",
+        "minutes": 20,
+        "resolved_by": "wrote a compact local test file instead"
+      },
+      {
+        "what": "Pd was huge after double integration because the high-pass overwrote the integrator state and left a permanent offset from gravity.",
+        "minutes": 45,
+        "resolved_by": "kept separate integrator and filter-output states"
+      }
+    ],
+    "confusing_terms": [
+      "Pd high-pass corner placement",
+      "the difference between typed-line allowance and normal editing",
+      "beacon resync expectations"
+    ],
+    "best_moment": "Seeing the network run pass all the checks with the Pd values close to the true ones.",
+    "worst_moment": "Spending several blocks debugging why the displacement was tens of thousands of micrometres even with no ground motion.",
+    "suggestions": [
+      "Do not count copying the provided test files against the typed-lines pace.",
+      "Explain more clearly that filters after an integration must not overwrite the integrator state."
+    ],
+    "quote": "The lab is hard but satisfying once the parser and displacement filter finally click."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

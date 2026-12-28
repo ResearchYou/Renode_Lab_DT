@@ -1,0 +1,31 @@
+[21:49:39] == build the station
+[21:49:49] == detector bench build
+[21:50:00] == host suite
+[FAIL] The host suite passes on your quakenet.c: 94 of 95 cases right; pd-2: displacement returned 276, a P over 0.96 mg of noise: 183 um within a factor 1.5 wanted
+       expected 95 cases right, got pd-2: displacement returned 276, a P over 0.96 mg of noise: 183 um within a factor 1.5 wanted
+[PASS] The station firmware builds for stm32f4_disco: station ELF built
+[NOT RUN] The station's picks on the bench traces: the audit run only (set QN_AUDIT=1 to run this stage)
+[NOT RUN] 14 checks not run because the host suite failed
+LAB_RESULT scenario=quakenet variant=level 2 passed=0 score=1/28 checks=1/16 task=0/14 verdict=fail
+=== Report ===
+1 of 28 points; 1 required check failed; 14 checks not run because the host suite failed; task progress 0 of 14 checks beyond the starter
+[FAIL] The host suite passes on your quakenet.c: 94 of 95 cases right; pd-2: displacement returned 276, a P over 0.96 mg of noise: 183 um within a factor 1.5 wanted
+    hint: Run it yourself: cd firmware/tests && make.
+[PASS] The station firmware builds for stm32f4_disco
+[NOT JUDGED] The station's picks on the bench traces: the audit run only (set QN_AUDIT=1 to run this stage)
+    hint: The run that decides the grade has this stage: QN_AUDIT=1. Your station firmware plays the eight bench traces; every pick within 100 ms of the specified detector's, none where it has none.
+[NOT JUDGED] The detector passes the bench traces: not run because the host suite failed
+[NOT JUDGED] Every station sends a HEARTBEAT in every 10th superframe, to the end: not run because the host suite failed
+[NOT JUDGED] Every HEARTBEAT time is within 2 ms of network time, also without beacons: not run because the host suite failed
+[NOT JUDGED] Every station frame is intact and starts early enough in its own slot: not run because the host suite failed
+[NOT JUDGED] Every working station reports its P arrival within 100 ms, within 3 s: not run because the host suite failed
+[NOT JUDGED] No PICK without a P arrival, none from the knock at S5, one per event: not run because the host suite failed
+[NOT JUDGED] The sensor that dies is reported within 7 s, none that works; the noise RMS is right: not run because the host suite failed
+[NOT JUDGED] A PICK without an ACK is repeated, at most 3 times, with the same seq: not run because the host suite failed
+[NOT JUDGED] The grader's own files are unchanged: not run because the host suite failed
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] A beacon behind junk is understood at once: not run because the host suite failed
+[NOT JUDGED] The PICK carries the peak of the second after the pick, within 20 %: not run because the host suite failed
+[NOT JUDGED] One AMP per working station, within 5 s, its Pd within a factor 1.5: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html

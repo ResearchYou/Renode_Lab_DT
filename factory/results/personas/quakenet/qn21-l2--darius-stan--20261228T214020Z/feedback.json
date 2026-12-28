@@ -1,0 +1,37 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 162,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "copying the level2 test files and Makefile kept counting as typed lines so check refused to start", "minutes": 20, "resolved_by": "wrote a shortened header and my own tiny test main"},
+    {"what": "link error no main because my test_level2.c copy was only a placeholder", "minutes": 15, "resolved_by": "replaced it with a small test main"},
+    {"what": "Pd was just outside the 1.5x limit with one high-pass; noise after two integrations too big", "minutes": 25, "resolved_by": "twin report hint, then cascaded two 0.95 Hz high-passes"}
+  ],
+  "confusing_terms": [
+    "biquad / high-pass corner",
+    "STA/LTA and confirmation samples",
+    "header files and linking",
+    "TDMA slot and superframe",
+    "Pd and AMP fields"
+  ],
+  "best_moment": "The third twin run printing ALL PASS 28/28 and the AMP values landing right next to the true Pd.",
+  "worst_moment": "The run where AMP S3 Pd was 355 um against a 353 um limit, two micrometres over.",
+  "suggestions": [
+    "Give me a simple file copy step that does not eat my typing budget, or count given files as zero lines.",
+    "Put a small Python-like or pseudocode example of the parser and the filter chain because the C wording is a lot.",
+    "Shorten the problem statement and move the examples to the top; too much text before the first run."
+  ],
+  "quote": "Cool sim once it runs, but the statement is way too long and C pointer/filter stuff is a wall for a Python guy."
+}

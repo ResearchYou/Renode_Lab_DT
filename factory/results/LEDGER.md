@@ -4102,3 +4102,14 @@ written in this ledger, in STATUS, in reports under ~/lab-reports and in run dir
 OLD id; `factory/results/scrub-map-20261229.tsv` gives the new one. Lesson: at the start of a session read the
 instruction files the owner's own instructions point to, not only the ones loaded automatically.
 
+## 29 Dec 00:51: a question in a brief found a judge defect; a line limit in a brief destroyed tables
+
+Two lessons from bn08. (1) The brief asked the worker to explain one odd number (a deferred answer waiting 20
+tokens at one seed in 200). The answer was a defect of the judge, not of the firmware: two requests for the same
+point were both counted from the first sensor read. An accepted firmware failed about one level 2 run in 200 in
+the model, also on the image of record. Odd single numbers in a study are worth a question each. (2) The brief
+said "no line of a statement is longer than 110 characters"; the worker met it by turning every table into a
+list. A formatting rule in a brief names its exceptions, or it is left out. Also seen in the full read of the
+diff, and in no goal check: a patch that removed more than its row's fault, and two rows that were one firmware.
+Reading the whole diff found four things the goal check would have passed.
+

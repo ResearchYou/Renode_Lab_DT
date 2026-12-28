@@ -1,0 +1,35 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 75,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The supplied level2 test file could not be included from the check sandbox path, and copying it blew the 140-line block allowance; I had to write a compact local equivalent before check worked.", "minutes": 8, "resolved_by": "rewrote a compact test_level2.c in firmware/tests"},
+    {"what": "Pd was 0 first because I forgot the mg-to-um/s^2 factor 9806.65, then S5 Pd was 329 um vs 197 um because double-integrating 2 mg white noise still leaves huge displacement even with a 0.75 Hz high-pass.", "minutes": 18, "resolved_by": "own noise probe plus twin report; raised Pd high-pass to a 10th-order Butterworth at 1.0 Hz"}
+  ],
+  "confusing_terms": [
+    "exact off-by-one meaning of 'confirmation of 140 samples' in the detector bench vs level 1's 51-sample wording",
+    "whether a Butterworth corner at 1.0 Hz counts as between 0.7 and 1.0 Hz",
+    "Pd 'peak vertical displacement' relative to the pick baseline vs raw absolute value"
+  ],
+  "best_moment": "Seeing the second twin run pass 28/28 with all five working stations' Pd inside a factor 1.5 after tuning the high-pass.",
+  "worst_moment": "Discovering that my 'properly filtered' double integration still turned 1-2 mg of white noise into 100-240 um of fake displacement.",
+  "suggestions": [
+    "Do not charge the block typing budget for the supplied test file, or split it into smaller files/chunks for copying.",
+    "Make the check sandbox include the problem directory or accept a relative include of the supplied tests.",
+    "Give one explicit numerical example of the new confirmation rule, like level 1 did for 51 samples.",
+    "Say clearly in the Pd section that higher-order/multi-section high-passes at the chosen corner are allowed."
+  ],
+  "quote": "It feels like a real embedded DSP lab and the twin reports are useful, but the sandbox path and line-count accounting are more annoying than any STM32 HAL surprise."
+}

@@ -1,0 +1,26 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 128,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Copying the level 2 test file into firmware/tests used more typed lines than one block allowed, and then the include path failed.", "minutes": 20, "resolved_by": "wrote a compact local test file instead"},
+    {"what": "Pd was huge after double integration because the high-pass overwrote the integrator state and left a permanent offset from gravity.", "minutes": 45, "resolved_by": "kept separate integrator and filter-output states"}
+  ],
+  "confusing_terms": ["Pd high-pass corner placement", "the difference between typed-line allowance and normal editing", "beacon resync expectations"],
+  "best_moment": "Seeing the network run pass all the checks with the Pd values close to the true ones.",
+  "worst_moment": "Spending several blocks debugging why the displacement was tens of thousands of micrometres even with no ground motion.",
+  "suggestions": ["Do not count copying the provided test files against the typed-lines pace.", "Explain more clearly that filters after an integration must not overwrite the integrator state."],
+  "quote": "The lab is hard but satisfying once the parser and displacement filter finally click."
+}

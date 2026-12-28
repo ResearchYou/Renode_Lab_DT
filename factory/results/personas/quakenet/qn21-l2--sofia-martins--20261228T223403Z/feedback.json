@@ -1,0 +1,41 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 99,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding what 'confirmation of 140 samples' meant and where the pick index comes from (pick_n vs pending_n)", "minutes": 15, "resolved_by": "rereading problem.md detector-bench section"},
+    {"what": "Choosing the high-pass corner and order for Pd so noise does not blow up after two integrations", "minutes": 10, "resolved_by": "re-reading the Pd section and testing with check"}
+  ],
+  "confusing_terms": [
+    "n7",
+    "ACK bitmap",
+    "pick_n / pending_n",
+    "confirmation of 140 samples",
+    "the corner of your high-passes belongs between 0.7 and 1.0 Hz",
+    "beacon of n7",
+    "F7/F8",
+    "AMP / Pd",
+    "LTA / STA group delay"
+  ],
+  "best_moment": "Seeing run 1 pass every check and the Pd values land close to the true displacement (S1 77/93 um, S2 52/47 um) after carefully deriving the two integrations.",
+  "worst_moment": "The level-2 statement used many abbreviations and referred to the detector rule of 140 samples only inside the detector-bench paragraph, so I had to reread several times to be sure what was required.",
+  "suggestions": [
+    "Define n7, ACK bitmap and pick_n explicitly in the level-2 glossary instead of referring back to level 1.",
+    "State the required confirmation count (140 samples) in the detector section itself, not only in the detector-bench description.",
+    "Make the check command print the test summary and number of failed checks, not just the compile line and exit code.",
+    "Give one short worked example of the STA/LTA ratio and pick index for level 2."
+  ],
+  "quote": "It was dense to read, but once the equations and the 140-sample rule are clear, the maths-to-code link is very satisfying and the report is detailed."
+}

@@ -1,0 +1,329 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn21-l2--darius-stan--20261228T214020Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn21-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 162.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 336841,
+        "output": 5834,
+        "reasoning": 2528
+      },
+      "wall_seconds": 196.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 37,
+      "minutes": 37.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 157402,
+        "output": 1075,
+        "reasoning": 1436
+      },
+      "wall_seconds": 108.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 222677,
+        "output": 1758,
+        "reasoning": 3467
+      },
+      "wall_seconds": 153.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 288587,
+        "output": 1594,
+        "reasoning": 1191
+      },
+      "wall_seconds": 47.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 3,
+      "checks": 3,
+      "tokens": {
+        "input": 629418,
+        "output": 3307,
+        "reasoning": 4329
+      },
+      "wall_seconds": 580.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T21:49:37Z",
+      "minute": 158.0,
+      "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+      "wall_seconds": 26.6,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 21.259,
+      "memory_peak_bytes": 701038592,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T21:50:26Z",
+      "minute": 159.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+      "wall_seconds": 199.2,
+      "queue_seconds": 4.0,
+      "n": 2,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 195.152,
+      "memory_peak_bytes": 1112657920,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T21:54:12Z",
+      "minute": 162.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+      "wall_seconds": 203.3,
+      "queue_seconds": 5.3,
+      "n": 3,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 197.998,
+      "memory_peak_bytes": 1118613504,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T21:42:48Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T21:45:08Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T21:47:48Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 4,
+      "started": "2026-12-28T21:48:16Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-28T21:48:26Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 5,
+      "started": "2026-12-28T21:49:28Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 5,
+      "started": "2026-12-28T21:50:15Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 5,
+      "started": "2026-12-28T21:54:03Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn21-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "437144e07a808ddc54e64fdeffa5a5ca5b6133ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: qn21: 3 of 3 passed in budget, 3 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn21s2/l2-rest/p3/output/batch/reference@s10001-audit",
+    "starter_run": "/home/ultra/lab-runs/qn21/batch-l2-1418/p2/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f"
+  ],
+  "tokens_total": {
+    "input": 1634925,
+    "output": 13568,
+    "reasoning": 12951
+  },
+  "wall_seconds": 1086.1,
+  "queue_seconds_total": 14.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 162,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "copying the level2 test files and Makefile kept counting as typed lines so check refused to start",
+        "minutes": 20,
+        "resolved_by": "wrote a shortened header and my own tiny test main"
+      },
+      {
+        "what": "link error no main because my test_level2.c copy was only a placeholder",
+        "minutes": 15,
+        "resolved_by": "replaced it with a small test main"
+      },
+      {
+        "what": "Pd was just outside the 1.5x limit with one high-pass; noise after two integrations too big",
+        "minutes": 25,
+        "resolved_by": "twin report hint, then cascaded two 0.95 Hz high-passes"
+      }
+    ],
+    "confusing_terms": [
+      "biquad / high-pass corner",
+      "STA/LTA and confirmation samples",
+      "header files and linking",
+      "TDMA slot and superframe",
+      "Pd and AMP fields"
+    ],
+    "best_moment": "The third twin run printing ALL PASS 28/28 and the AMP values landing right next to the true Pd.",
+    "worst_moment": "The run where AMP S3 Pd was 355 um against a 353 um limit, two micrometres over.",
+    "suggestions": [
+      "Give me a simple file copy step that does not eat my typing budget, or count given files as zero lines.",
+      "Put a small Python-like or pseudocode example of the parser and the filter chain because the C wording is a lot.",
+      "Shorten the problem statement and move the examples to the top; too much text before the first run."
+    ],
+    "quote": "Cool sim once it runs, but the statement is way too long and C pointer/filter stuff is a wall for a Python guy."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}

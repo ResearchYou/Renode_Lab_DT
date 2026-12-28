@@ -1,0 +1,188 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn21-l2--cristian-neagu--20261228T215902Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn21-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 68.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 92,
+      "minutes": 36.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 1187676,
+        "output": 11104,
+        "reasoning": 10908
+      },
+      "wall_seconds": 763.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 80,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 571017,
+        "output": 4566,
+        "reasoning": 1563
+      },
+      "wall_seconds": 424.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T22:15:23Z",
+      "minute": 68.8,
+      "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+      "wall_seconds": 200.6,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 194.012,
+      "memory_peak_bytes": 1115828224,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-28T22:14:33Z",
+      "exit_code": 1,
+      "wall_seconds": 10.4,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T22:14:46Z",
+      "exit_code": 1,
+      "wall_seconds": 10.4,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn21-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "437144e07a808ddc54e64fdeffa5a5ca5b6133ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn21s2/l2-rest/p3/output/batch/reference@s10001-audit",
+    "starter_run": "/home/ultra/lab-runs/qn21/batch-l2-1418/p2/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f"
+  ],
+  "tokens_total": {
+    "input": 1758693,
+    "output": 15670,
+    "reasoning": 12471
+  },
+  "wall_seconds": 1187.9,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 69,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 2,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Copying the level 2 test files counted as typed lines and put the block over the allowance, so check refused to run.",
+        "minutes": 12,
+        "resolved_by": "split the work across blocks"
+      },
+      {
+        "what": "The displacement filter corner and double integration were new to me; picking 0.8 Hz and cascading two high-passes worked on the first run.",
+        "minutes": 10,
+        "resolved_by": "read the statement's 0.7-1.0 Hz hint and tried it"
+      }
+    ],
+    "confusing_terms": [
+      "STA/LTA confirmation count",
+      "Pd and double-integrated displacement",
+      "high-pass corner",
+      "AMP slot sharing"
+    ],
+    "best_moment": "The first network run came back 28/28 green, including the detector bench and Pd checks.",
+    "worst_moment": "Getting blocked by the typed-lines allowance after copying the provided test files.",
+    "suggestions": [
+      "Copying the provided level 2 files into firmware should not count against the block typing allowance.",
+      "Show the first failing check inline with a one-line diff-like hint instead of making me dig through the report."
+    ],
+    "quote": "It's a fun sprint to green checks if you don't mind the parser and filter details biting you at 2 a.m."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

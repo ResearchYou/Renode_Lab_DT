@@ -1,0 +1,43 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 102,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Copying the provided 203-line level2 test file through the editor counted as typed lines and blew the 160-line hard block allowance, forcing two extra blocks; check also could not see ../../problem/level2 because it builds in a sandbox.",
+      "minutes": 25,
+      "resolved_by": "split the copy across blocks and put test_level2.c directly in firmware/tests"
+    },
+    {
+      "what": "The wording 'confirmation of 140 samples' could mean 140 consecutive samples or 140 more after the first crossing (141); I chose 140 consecutive and it matched the bench.",
+      "minutes": 5,
+      "resolved_by": "own reading and detector-bench result"
+    }
+  ],
+  "confusing_terms": [
+    "confirmation of 140 samples (140 vs 141 consecutive ratios)",
+    "the corner of your high-passes (plural: one section or cascaded sections)",
+    "Pd is the displacement at the station (absolute peak vs signed peak)"
+  ],
+  "best_moment": "The first network run passed every graded check, with the detector bench and the AMP/Pd values matching on the first try.",
+  "worst_moment": "Discovering that copying the supplied 235-line test file counted as ~203 typed lines and that check could not find a relative path outside firmware/tests.",
+  "suggestions": [
+    "Ship the level2 test files already in firmware/tests, or do not count copying provided files toward the typed-line allowance.",
+    "Let check's build sandbox see the workspace problem/ directory, or state that only paths inside firmware/ work.",
+    "Say explicitly '140 consecutive samples at or above 4.0' to remove the 140/141 ambiguity.",
+    "Keep the realism notes in the statement visible to mentors; the Pd noise/bandwidth tradeoff is the best part of the lab."
+  ],
+  "quote": "The DSP core is a realistic, well-posed embedded exercise and worth adopting, but fix the copy/check tooling friction before giving it to students."
+}

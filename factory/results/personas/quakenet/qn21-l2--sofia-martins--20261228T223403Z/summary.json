@@ -1,0 +1,203 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn21-l2--sofia-martins--20261228T223403Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/quakenet:qn21-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 98.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 58,
+      "minutes": 38.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 715113,
+        "output": 7312,
+        "reasoning": 21382
+      },
+      "wall_seconds": 186.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 589956,
+        "output": 5090,
+        "reasoning": 9461
+      },
+      "wall_seconds": 84.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 29,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 370040,
+        "output": 2809,
+        "reasoning": 1214
+      },
+      "wall_seconds": 224.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T22:38:51Z",
+      "minute": 98.0,
+      "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+      "wall_seconds": 199.2,
+      "queue_seconds": 4.3,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 194.934,
+      "memory_peak_bytes": 1116946432,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-28T22:38:06Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn21-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "6978183f2fed84df8943b0771ac8d0c6243b1411",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn21s2/l2-rest/p3/output/batch/reference@s10001-audit",
+    "starter_run": "/home/ultra/lab-runs/qn21/batch-l2-1418/p2/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f"
+  ],
+  "tokens_total": {
+    "input": 1675109,
+    "output": 15211,
+    "reasoning": 32057
+  },
+  "wall_seconds": 495.5,
+  "queue_seconds_total": 4.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 99,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding what 'confirmation of 140 samples' meant and where the pick index comes from (pick_n vs pending_n)",
+        "minutes": 15,
+        "resolved_by": "rereading problem.md detector-bench section"
+      },
+      {
+        "what": "Choosing the high-pass corner and order for Pd so noise does not blow up after two integrations",
+        "minutes": 10,
+        "resolved_by": "re-reading the Pd section and testing with check"
+      }
+    ],
+    "confusing_terms": [
+      "n7",
+      "ACK bitmap",
+      "pick_n / pending_n",
+      "confirmation of 140 samples",
+      "the corner of your high-passes belongs between 0.7 and 1.0 Hz",
+      "beacon of n7",
+      "F7/F8",
+      "AMP / Pd",
+      "LTA / STA group delay"
+    ],
+    "best_moment": "Seeing run 1 pass every check and the Pd values land close to the true displacement (S1 77/93 um, S2 52/47 um) after carefully deriving the two integrations.",
+    "worst_moment": "The level-2 statement used many abbreviations and referred to the detector rule of 140 samples only inside the detector-bench paragraph, so I had to reread several times to be sure what was required.",
+    "suggestions": [
+      "Define n7, ACK bitmap and pick_n explicitly in the level-2 glossary instead of referring back to level 1.",
+      "State the required confirmation count (140 samples) in the detector section itself, not only in the detector-bench description.",
+      "Make the check command print the test summary and number of failed checks, not just the compile line and exit code.",
+      "Give one short worked example of the STA/LTA ratio and pick index for level 2."
+    ],
+    "quote": "It was dense to read, but once the equations and the 140-sample rule are clear, the maths-to-code link is very satisfying and the report is detailed."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

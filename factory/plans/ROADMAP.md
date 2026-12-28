@@ -138,3 +138,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > GhostTag (28 Dec 23:17): rounds on `gt26-l1`, `gt26-l2`, `gt26` done: six of six at the first run at every level, gate (g) FAIL-EASY. Study gt27a written (reading only), then a change step.
 > TurnKeeper (28 Dec 23:47): bn07 (level 1 design with the slow point) accepted with one correction: `deferred` limit 6 at both levels, `report_first` accepted. bn08 building (`dev/turnkeeper-l1`), bn09 after 04:30.
 > QuakeNet (28 Dec 23:47): `qn21` round done: six of six in budget, four at the first run; (g) PASS for level 1; `qn21-l2` flying.
+> TurnKeeper (29 Dec 00:51): bn08 committed by the reviewer (c066d3e2), images `bn08-l1/-l2` built, references pass at seeds 1 and 2; matrices flying; then margins, docs, gate, and the turn of `turnkeeper/scenario` to the new head.
+> QuakeNet (29 Dec 00:51): `qn21-l2` round done (six of six in budget, four at the first run): every gate item PASS.
+> UI (29 Dec 00:51): redesign of panel and report on `dev/ui-redesign`, draft PR #4; open: a run in the real container, a test with people, bringing the panel to the scenario branches.
