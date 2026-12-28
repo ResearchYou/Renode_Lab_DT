@@ -1,0 +1,258 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l4--darius-stan--20261228T100720Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps19-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 68.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 554331,
+        "output": 2751,
+        "reasoning": 12688
+      },
+      "wall_seconds": 227.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 630754,
+        "output": 1886,
+        "reasoning": 2514
+      },
+      "wall_seconds": 506.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 526372,
+        "output": 1257,
+        "reasoning": 1665
+      },
+      "wall_seconds": 910.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T10:11:44Z",
+      "minute": 65.0,
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 400.6,
+      "queue_seconds": 4.3,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 396.276,
+      "memory_peak_bytes": 1069326336,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T10:19:38Z",
+      "minute": 67.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 424.4,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 418.859,
+      "memory_peak_bytes": 1063206912,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T10:27:16Z",
+      "minute": 68.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 440.9,
+      "queue_seconds": 6.0,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 434.884,
+      "memory_peak_bytes": 1074487296,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T10:09:45Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T10:10:56Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T10:11:30Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-28T10:18:49Z",
+      "exit_code": 0,
+      "wall_seconds": 38.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l4",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l4/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l4/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432"
+  ],
+  "tokens_total": {
+    "input": 1711457,
+    "output": 5894,
+    "reasoning": 16867
+  },
+  "wall_seconds": 1643.9,
+  "queue_seconds_total": 15.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 87,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      4,
+      2,
+      3,
+      2,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The press stayed in STOPPED at boot because the first scan had all-zero inputs, which looked like an open e-stop before any telegram arrived.",
+        "minutes": 15,
+        "resolved_by": "run-twin report boot-ready detail"
+      },
+      {
+        "what": "After an input fault where an e-stop contact opened first, reset left the old e-stop latch set, so every later two-hand start did nothing.",
+        "minutes": 15,
+        "resolved_by": "run-twin report on E1-E3 and X1"
+      }
+    ],
+    "confusing_terms": [
+      "antivalent pair",
+      "1oo2",
+      "passivation and reintegration",
+      "equivalent pair",
+      "falling edge of RESET",
+      "controller share"
+    ],
+    "best_moment": "Seeing the score jump from 45 to 89 and then 100 after fixing one line, and watching the ram actually do a full stroke with the dwell at BDC.",
+    "worst_moment": "The very first twin run failed everything in P because my e-stop check fired on the all-zero boot inputs, and typing a lot of lines ate my whole block time.",
+    "suggestions": [
+      "Show the input examples earlier and make the long spec more skimmable with a small state diagram in the starter comments.",
+      "Count typed lines more gently or tell me the block time cost before I type 38 lines."
+    ],
+    "quote": "It is basically a big if/elif state machine in C, the twin gives cool feedback, but there is way too much text and the line budget is brutal."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

@@ -1,0 +1,226 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l4--ioana-popescu--20261228T111106Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps19-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 21.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 986362,
+        "output": 7238,
+        "reasoning": 17740
+      },
+      "wall_seconds": 596.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 2,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 899453,
+        "output": 1716,
+        "reasoning": 2381
+      },
+      "wall_seconds": 970.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T11:13:27Z",
+      "minute": 19.2,
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 444.5,
+      "queue_seconds": 25.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 418.605,
+      "memory_peak_bytes": 1075638272,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:21:11Z",
+      "minute": 20.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 444.3,
+      "queue_seconds": 39.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 404.42,
+      "memory_peak_bytes": 1076633600,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:29:06Z",
+      "minute": 21.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 475.5,
+      "queue_seconds": 65.3,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 410.204,
+      "memory_peak_bytes": 1073520640,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T11:13:07Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T11:13:15Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l4",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l4/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l4/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432"
+  ],
+  "tokens_total": {
+    "input": 1885815,
+    "output": 8954,
+    "reasoning": 20121
+  },
+  "wall_seconds": 1567.3,
+  "queue_seconds_total": 131.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After my first full run both channels got stuck in STOPPED from the very first scan because my E-stop check treated the empty boot input as an open E-stop.",
+        "minutes": 12,
+        "resolved_by": "run-01 report boot-ready detail"
+      },
+      {
+        "what": "Strokes stopped at p=394.29 mm right at the mute-zone edge because I checked button release before MUTE_ZONE in CLOSING.",
+        "minutes": 10,
+        "resolved_by": "run-02 report production/mute-and-return details"
+      }
+    ],
+    "confusing_terms": [
+      "passivation",
+      "antivalent pair",
+      "falling edge of RESET",
+      "discrepancy time",
+      "moving edge vs level for the reset button"
+    ],
+    "best_moment": "Seeing all 17 checks turn green with 100/100 after fixing the mute-zone ordering and watching the ram complete a full 7-stroke production run.",
+    "worst_moment": "The first twin run where every operator event was skipped and both channels reported state 6 at 0.004 s, so I thought my whole state machine was wrong.",
+    "suggestions": [
+      "Show the first few scan states or raw input bits in the report when boot-ready fails, so it is clearer that raw=0 before the first INPUT is not a real E-stop.",
+      "Mention explicitly in the state table that MUTE_ZONE takes priority over a two-hand release in the same scan.",
+      "The typing allowance made me compress the state machine into very long lines, which felt unnatural; a higher per-block line pace would be nicer."
+    ],
+    "quote": "It was stressful at first because the state machine is big, but the report told me exactly where my transitions were wrong and passing all 17 checks felt great."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

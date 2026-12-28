@@ -122,3 +122,4 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > QuietTick (28 Dec 11:35): level 2 is rebuilt around a deferred answer (qt05 design, qt06 and qt07 build); `qt04-l1/-l2` stay of record until qt07 is accepted.
 > Personas (28 Dec 11:35): every session since 25 Dec passes; two rounds of 24 Dec are flown again as pilots to tell the lab's repairs from the instrument's drift; item (g)'s ceiling is reviewed with that result.
 > SteadyCut (28 Dec 11:44): step 1 accepted (the twin's limiter 34 % and 53 % inside its two limits on 40 seeds); steps 2 and 3 out as mt04.
+> SteadyCut (28 Dec 13:51): steps 2 and 3 accepted (references 40 of 40 seeds a level on the twin, smallest margin 32.8 %); mt05 builds harness, starters and a trial image.

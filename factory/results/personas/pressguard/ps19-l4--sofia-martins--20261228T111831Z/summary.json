@@ -1,0 +1,191 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l4--sofia-martins--20261228T111831Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/pressguard:ps19-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 25.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 936779,
+        "output": 5596,
+        "reasoning": 33210
+      },
+      "wall_seconds": 1267.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T11:23:32Z",
+      "minute": 25.33,
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 536.2,
+      "queue_seconds": 112.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 424.132,
+      "memory_peak_bytes": 1086328832,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:32:44Z",
+      "minute": 25.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 403.8,
+      "queue_seconds": 5.7,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 398.057,
+      "memory_peak_bytes": 1073770496,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T11:22:15Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T11:23:24Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l4",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l4/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l4/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432"
+  ],
+  "tokens_total": {
+    "input": 936779,
+    "output": 5596,
+    "reasoning": 33210
+  },
+  "wall_seconds": 1267.7,
+  "queue_seconds_total": 117.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Taking 'e-stop in every state except LOCKOUT and SAFE' literally made BOOT enter STOPPED at 0.004 s, before the first INPUT telegram, because the raw input word was still zero; excluding BOOT fixed boot-ready and the operator sequence.",
+        "minutes": 5,
+        "resolved_by": "twin report detail 'first status state=6 at 0.004 s' and rereading the BOOT row in the state table"
+      }
+    ],
+    "confusing_terms": [
+      "PDU",
+      "black channel",
+      "OSSD",
+      "antivalent pair",
+      "passivation",
+      "reintegration",
+      "TDC/BDC",
+      "the parenthetical 'Reporting 1 IDLE once both buttons are released is also right'",
+      "e-stop wording for BOOT versus the BOOT transition rule"
+    ],
+    "best_moment": "Seeing the sample native suite go from 19/24 to 24/24 right after writing the state machine, and then seeing 17/17 on the second twin run.",
+    "worst_moment": "The first twin run scoring 50/100 because the channels latched STOPPED at 0.004 s from the zero input word before the first telegram arrived.",
+    "suggestions": [
+      "State explicitly that BOOT waits for the E-stop pair to be closed instead of applying the immediate e-stop stop there, since the input word reads zero before the first INPUT.",
+      "For the post-abort STOPPED behavior, pick one required behavior instead of saying that reporting IDLE after release is 'also right'; a literal reader cannot tell which transitions the hidden tests expect.",
+      "Include a small timing diagram for the normal cycle and the reset-edge behavior; the formulas helped, but the timing of the dwell and mute-zone transition needed careful reading."
+    ],
+    "quote": "It is a demanding but very well structured embedded lab; if you read the state table literally, be careful with BOOT and the emergency-stop rule."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

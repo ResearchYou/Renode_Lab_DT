@@ -1,0 +1,36 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 87,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 2, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The press stayed in STOPPED at boot because the first scan had all-zero inputs, which looked like an open e-stop before any telegram arrived.", "minutes": 15, "resolved_by": "run-twin report boot-ready detail"},
+    {"what": "After an input fault where an e-stop contact opened first, reset left the old e-stop latch set, so every later two-hand start did nothing.", "minutes": 15, "resolved_by": "run-twin report on E1-E3 and X1"}
+  ],
+  "confusing_terms": [
+    "antivalent pair",
+    "1oo2",
+    "passivation and reintegration",
+    "equivalent pair",
+    "falling edge of RESET",
+    "controller share"
+  ],
+  "best_moment": "Seeing the score jump from 45 to 89 and then 100 after fixing one line, and watching the ram actually do a full stroke with the dwell at BDC.",
+  "worst_moment": "The very first twin run failed everything in P because my e-stop check fired on the all-zero boot inputs, and typing a lot of lines ate my whole block time.",
+  "suggestions": [
+    "Show the input examples earlier and make the long spec more skimmable with a small state diagram in the starter comments.",
+    "Count typed lines more gently or tell me the block time cost before I type 38 lines."
+  ],
+  "quote": "It is basically a big if/elif state machine in C, the twin gives cool feedback, but there is way too much text and the line budget is brutal."
+}

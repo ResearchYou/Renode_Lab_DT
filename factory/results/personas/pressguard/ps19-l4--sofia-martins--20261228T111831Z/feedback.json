@@ -1,0 +1,29 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 31,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Taking 'e-stop in every state except LOCKOUT and SAFE' literally made BOOT enter STOPPED at 0.004 s, before the first INPUT telegram, because the raw input word was still zero; excluding BOOT fixed boot-ready and the operator sequence.", "minutes": 5, "resolved_by": "twin report detail 'first status state=6 at 0.004 s' and rereading the BOOT row in the state table"}
+  ],
+  "confusing_terms": ["PDU", "black channel", "OSSD", "antivalent pair", "passivation", "reintegration", "TDC/BDC", "the parenthetical 'Reporting 1 IDLE once both buttons are released is also right'", "e-stop wording for BOOT versus the BOOT transition rule"],
+  "best_moment": "Seeing the sample native suite go from 19/24 to 24/24 right after writing the state machine, and then seeing 17/17 on the second twin run.",
+  "worst_moment": "The first twin run scoring 50/100 because the channels latched STOPPED at 0.004 s from the zero input word before the first telegram arrived.",
+  "suggestions": [
+    "State explicitly that BOOT waits for the E-stop pair to be closed instead of applying the immediate e-stop stop there, since the input word reads zero before the first INPUT.",
+    "For the post-abort STOPPED behavior, pick one required behavior instead of saying that reporting IDLE after release is 'also right'; a literal reader cannot tell which transitions the hidden tests expect.",
+    "Include a small timing diagram for the normal cycle and the reset-edge behavior; the formulas helped, but the timing of the dwell and mute-zone transition needed careful reading."
+  ],
+  "quote": "It is a demanding but very well structured embedded lab; if you read the state table literally, be careful with BOOT and the emergency-stop rule."
+}

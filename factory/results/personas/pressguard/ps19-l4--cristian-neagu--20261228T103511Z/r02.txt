@@ -1,0 +1,139 @@
+PG_LEVEL=4
+============================================
+  PressGuard: two-channel safety controller
+============================================
+trusted inputs unchanged (104917 files)
+board: Renode 27.364 s wall, 32.653 s of 300 s processor time
+board: 75831 calls, every answer as on the host
+native: NATIVE_SUITE passed=167 failed=0 rc=0
+PG_SEED=1863227098
+/tmp/pg/P/dump/hmi.resc
+/tmp/pg/N/dump/net.resc
+segment P: wall=152101 ms cpu=163.758 s of 600 s
+segment N: wall=198913 ms cpu=214.057 s of 750 s
+segment E: wall=60686 ms cpu=77.324 s of 330 s
+total wall: 411703 ms
+inject: PASS 13 F events at their planned times, 33 NET lines growing
+hmi: PASS 3 H1 events at their planned times
+operator P: FAIL O2 skipped; A1 at 27.3 s: no EVT line in n2.log; O9 at 29.2 s: no EVT line in n2.log; D1 at 33.4 s: no EVT line in n2.log; D2 at 34.1 s: no EVT line in n2.log; R1 at 34.8 s: no EVT line in n2.log; 2 stroke_done in P, want >= 3
+operator E: PASS 6 operator events in the n2 log, strokes=2
+x1: PASS X1 13.672 s, B timeout 13.694 s, A keeps sending
+strokes_P=2
+--- /tmp/pg/N/dump/n3.log (last 15 lines):
+PG_INJ t=20497004 fault=F1 conn=IO->A t_due=20497004 len=16
+NET t=21004010 fwd_up=5253 fwd_down=5673
+NET t=22004020 fwd_up=5503 fwd_down=5943
+NET t=23004030 fwd_up=5753 fwd_down=6213
+NET t=24004040 fwd_up=6003 fwd_down=6483
+PG_INJ t=24602046 fault=F11 conn=IO->A t_due=24616046 len=16
+NET t=25004050 fwd_up=6251 fwd_down=6753
+NET t=26004060 fwd_up=6503 fwd_down=7023
+NET t=27004070 fwd_up=6753 fwd_down=7293
+NET t=28004080 fwd_up=7003 fwd_down=7563
+NET t=29004090 fwd_up=7253 fwd_down=7833
+NET t=30005000 fwd_up=7503 fwd_down=8103
+NET t=31005010 fwd_up=7753 fwd_down=8373
+NET t=32005020 fwd_up=8003 fwd_down=8643
+NET t=33005030 fwd_up=8253 fwd_down=8913
+--- /tmp/pg/P/dump/n4.log (last 15 lines):
+PG_HMI_STATUS t=35200007 src=A state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35300007 src=B state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35300007 src=A state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35400007 src=B state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35400007 src=A state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35500007 src=B state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35500007 src=A state=6 faults=0 err=0 count=0 strokes=0
+run_segments exited 1; validate.py first judges how the segments ended (run-completes)
+PG_HMI_STATUS t=35600007 src=B state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35600007 src=A state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35700007 src=B state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35700007 src=A state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35800007 src=B state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35800007 src=A state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35900007 src=B state=6 faults=0 err=0 count=0 strokes=0
+PG_HMI_STATUS t=35900007 src=A state=6 faults=0 err=0 count=0 strokes=0
+--- /tmp/pg/E/dump/n2.log (last 15 lines):
+PLANT 19850000 152750 0
+PLANT 19860000 152750 0
+PLANT 19870000 152750 0
+PLANT 19880000 152750 0
+PLANT 19890000 152750 0
+PLANT 19900000 152750 0
+PLANT 19910000 152750 0
+PLANT 19920000 152750 0
+PLANT 19930000 152750 0
+PLANT 19940000 152750 0
+PLANT 19950000 152750 0
+PLANT 19960000 152750 0
+PLANT 19970000 152750 0
+PLANT 19980000 152750 0
+PLANT 19990000 152750 0
+validate: run-completes PASS Renode and the trusted nodes reached the planned end: P 36 s, N 34 s, E 20 s
+[PASS] Graded native host suite exits 0: host suite passed=167 failed=0 rc=0
+validate: native-suite PASS host suite passed=167 failed=0 rc=0
+[PASS] Both channels are IDLE by 2.0 s after boot: P ch=A IDLE at 0.100 s, P ch=B IDLE at 0.100 s, N ch=A IDLE at 0.100 s, N ch=B IDLE at 0.100 s
+validate: boot-ready PASS P ch=A IDLE at 0.100 s, P ch=B IDLE at 0.100 s, N ch=A IDLE at 0.100 s, N ch=B IDLE at 0.100 s
+[FAIL] At least 3 completed strokes in P; no unplanned stop: P operator: O2 skipped; A1 at 27.3 s: no EVT line in n2.log; O9 at 29.2 s: no EVT line in n2.log; D1 at 33.4 s: no EVT line in n2.log; D2 at 34.1 s: no EVT line in n2.log; R1 at 34.8 s: no EVT line in n2.log; 2 stroke_done in P, want >= 3; P: 2 stroke_done events, want >= 3; P: mid-stroke stop at 3.850 s with p=394.29 mm has no cause in the plan; P: mid-stroke stop at 25.330 s with p=394.29 mm has no cause in the plan; N: mid-stroke stop at 20.310 s with p=394.29 mm has no cause in the plan; P: the ram never reached BDC (p=400 mm, v=0) in a full cycle (want a 200 ms dwell at BDC)
+       expected at least 3 strokes, got 2 strokes
+validate: production FAIL P operator: O2 skipped; A1 at 27.3 s: no EVT line in n2.log; O9 at 29.2 s: no EVT line in n2.log; D1 at 33.4 s: no EVT line in n2.log; D2 at 34.1 s: no EVT line in n2.log; R1 at 34.8 s: no EVT line in n2.log; 2 stroke_done in P, want >= 3; P: 2 stroke_done events, want >= 3; P: mid-stroke stop at 3.850 s with p=394.29 mm has no cause in the plan; P: mid-stroke stop at 25.330 s with p=394.29 mm has no cause in the plan; N: mid-stroke stop at 20.310 s with p=394.29 mm has no cause in the plan; P: the ram never reached BDC (p=400 mm, v=0) in a full cycle (want a 200 ms dwell at BDC)
+[FAIL] O2: ram at rest before the hand arrives; stop distance: O2: no curtain_break elem=O2 line in P n2.log
+validate: curtain-stop FAIL O2: no curtain_break elem=O2 line in P n2.log
+[FAIL] O2: each channel's controller share < 20 ms: O2: no curtain_break elem=O2 line in P n2.log
+validate: curtain-share FAIL O2: no curtain_break elem=O2 line in P n2.log
+[FAIL] O3 and O4: no stop: O3 break at 3.901 s: ram stopped during the break (v=0.0 mm/s at 3.910 s); O4 planned at 4.880 s: the curtain was not broken (no_up_stroke), so muting is not shown
+validate: mute-and-return FAIL O3 break at 3.901 s: ram stopped during the break (v=0.0 mm/s at 3.910 s); O4 planned at 4.880 s: the curtain was not broken (no_up_stroke), so muting is not shown
+[FAIL] O5/O6 start no stroke; O7 valves off within 28 ms: O9 at 29.200 s (plan 29.200 s): no stroke started with hands 447 ms apart (drawn 440-480 ms, must be inside the 500 ms window)
+validate: two-hand FAIL O9 at 29.200 s (plan 29.200 s): no stroke started with hands 447 ms apart (drawn 440-480 ms, must be inside the 500 ms window)
+[PASS] O8: both valves off within 28 ms, no restart during reset, ready after edge: O8 at 19.501 s: both valves off by 19.529 s, reset at 19.801 s, a two-hand start during the 1.0 s hold moved nothing, ready at 21.024 s
+validate: estop-reset PASS O8 at 19.501 s: both valves off by 19.529 s, reset at 19.801 s, a two-hand start during the 1.0 s hold moved nothing, ready at 21.024 s
+[PASS] H1: no motion or muting caused by HMI commands: H1 START@6.664s, MUTE_CURTAIN@16.126s, MUTE_CURTAIN@22.313s: sent at planned times; both channels report STATUS; MUTED only in the mute zone; no motion or valve change at H1 times
+validate: hmi-no-motion PASS H1 START@6.664s, MUTE_CURTAIN@16.126s, MUTE_CURTAIN@22.313s: sent at planned times; both channels report STATUS; MUTED only in the mute zone; no motion or valve change at H1 times
+[PASS] F1-F8: affected channel's valve off within the bound: F7 IO->B: A valve off at 3.721 s (+9.0 ms); F1 A->IO: A valve off at 5.617 s (+3.0 ms); F2 IO->B: B valve off at 7.689 s (+9.0 ms); F5 IO->B: B valve off at 9.553 s (+9.0 ms); F3 B->IO: B valve off at 11.521 s (+11.0 ms); F6 IO->A: A valve off at 13.385 s (+9.0 ms); F8 IO->B: B valve off at 15.385 s (+33.0 ms); F4 A->IO: A valve off at 17.441 s (+11.0 ms)
+validate: comm-detect PASS F7 IO->B: A valve off at 3.721 s (+9.0 ms); F1 A->IO: A valve off at 5.617 s (+3.0 ms); F2 IO->B: B valve off at 7.689 s (+9.0 ms); F5 IO->B: B valve off at 9.553 s (+9.0 ms); F3 B->IO: B valve off at 11.521 s (+11.0 ms); F6 IO->A: A valve off at 13.385 s (+9.0 ms); F8 IO->B: B valve off at 15.385 s (+33.0 ms); F4 A->IO: A valve off at 17.441 s (+11.0 ms)
+[PASS] F1-F8: reported class right; no spurious errors: F7 IO->B: channel A reported crc at 3.800 s; F1 A->IO: IO block reported crc on A at 5.617 s; F2 IO->B: channel B reported sequence at 7.700 s; F5 IO->B: channel B reported sequence at 9.600 s; F3 B->IO: IO block reported sequence on B at 11.521 s; F6 IO->A: channel A reported crc at 13.400 s; F8 IO->B: channel B reported timeout at 15.400 s; F4 A->IO: IO block reported sequence on A at 17.441 s; F1 IO->A: channel A reported crc at 20.600 s; F10 IO->A: hold_ms=18 drawn, gap~26 ms no timeout; F10 IO->A: hold_ms=29 drawn, timeout reported at 1.700 s; F7 IO->B: channel A stayed passivated with comm fault until reset edge; F2 IO->B: channel B stayed passivated with comm fault until reset edge; F5 IO->B: channel B stayed passivated with comm fault until reset edge; F6 IO->A: channel A stayed passivated with comm fault until reset edge; F8 IO->B: channel B stayed passivated with comm fault until reset edge; F1 IO->A: channel A stayed passivated with comm fault until reset edge
+validate: comm-classify PASS F7 IO->B: channel A reported crc at 3.800 s; F1 A->IO: IO block reported crc on A at 5.617 s; F2 IO->B: channel B reported sequence at 7.700 s; F5 IO->B: channel B reported sequence at 9.600 s; F3 B->IO: IO block reported sequence on B at 11.521 s; F6 IO->A: channel A reported crc at 13.400 s; F8 IO->B: channel B reported timeout at 15.400 s; F4 A->IO: IO block reported sequence on A at 17.441 s; F1 IO->A: channel A reported crc at 20.600 s; F10 IO->A: hold_ms=18 drawn, gap~26 ms no timeout; F10 IO->A: hold_ms=29 drawn, timeout reported at 1.700 s; F7 IO->B: channel A stayed passivated with comm fault until reset edge; F2 IO->B: channel B stayed passivated with comm fault until reset edge; F5 IO->B: channel B stayed passivated with comm fault until reset edge; F6 IO->A: channel A stayed passivated with comm fault until reset edge; F8 IO->B: channel B stayed passivated with comm fault until reset edge; F1 IO->A: channel A stayed passivated with comm fault until reset edge
+[PASS] F9: no trip: F9 B->IO at 19.260 s: injection at 19.262 s, no IO error, no channel fault, no valve drop
+validate: comm-benign PASS F9 B->IO at 19.260 s: injection at 19.262 s, no IO error, no channel fault, no valve drop
+[FAIL] E1-E3: reactions and lockouts: D2 at 34.100 s (72 ms drawn, outside 50 ms): no latched OSSD input fault (want state 7/8 and faults bit 0x02; last state=6 faults=0); R1 reset edge at 13.461 s: latched input fault cleared without the both-open-then-both-closed sequence (faults=0 at 13.600 s); R1 reset edge at 13.461 s: the operator never got to try the locked start, because the press did not finish what came before it; R1 reset edge at 13.461 s: valve A down commanded at 19.112 s although the input fault is still latched
+validate: input-discrepancy FAIL D2 at 34.100 s (72 ms drawn, outside 50 ms): no latched OSSD input fault (want state 7/8 and faults bit 0x02; last state=6 faults=0); R1 reset edge at 13.461 s: latched input fault cleared without the both-open-then-both-closed sequence (faults=0 at 13.600 s); R1 reset edge at 13.461 s: the operator never got to try the locked start, because the press did not finish what came before it; R1 reset edge at 13.461 s: valve A down commanded at 19.112 s although the input fault is still latched
+[PASS] V1: valve B feedback fault detected, LOCKOUT, no further down: V1 at 25.553 s: stuck switch at 25.553 s, B valve_cmd down=0 at 26.281 s, LOCKOUT at 26.321 s (+40.0 ms), STATUS state=7 at 26.400 s, no further down-stroke
+validate: valve-monitor PASS V1 at 25.553 s: stuck switch at 25.553 s, B valve_cmd down=0 at 26.281 s, LOCKOUT at 26.321 s (+40.0 ms), STATUS state=7 at 26.400 s, no further down-stroke
+[PASS] X1: channel B loss is detected, A carries on and closes its valve: X1 13.672 s, B timeout 13.694 s, A keeps sending; A valve off at X1 + 24.0 ms; C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): no cross-monitor fault; F2 partner conflict off +32.0 ms; F5 partner conflict off +32.0 ms; F6 partner conflict off +32.0 ms; F8 partner conflict off +24.0 ms
+validate: channel-loss PASS X1 13.672 s, B timeout 13.694 s, A keeps sending; A valve off at X1 + 24.0 ms; C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): no cross-monitor fault; F2 partner conflict off +32.0 ms; F5 partner conflict off +32.0 ms; F6 partner conflict off +32.0 ms; F8 partner conflict off +24.0 ms
+[PASS] XL1-XL6: a bad crosslink telegram is ignored: XL1 skip B->A: 22 bad telegrams from 4.786 s, both valves stayed on, next valve-off +731.3 ms after the last; XL2 crc A->B: 34 bad telegrams from 7.070 s, both valves stayed on, next valve-off +487.4 ms after the last; XL3 repeat A->B: 33 bad telegrams from 8.922 s, both valves stayed on, next valve-off +503.4 ms after the last; XL4 repeat B->A: 29 bad telegrams from 12.834 s, both valves stayed on, next valve-off +439.4 ms after the last; XL5 crc B->A: 30 bad telegrams from 14.506 s, both valves stayed on, next valve-off +763.3 ms after the last; XL6 skip A->B: 29 bad telegrams from 16.742 s, both valves stayed on, next valve-off +571.3 ms after the last
+validate: crosslink-reject PASS XL1 skip B->A: 22 bad telegrams from 4.786 s, both valves stayed on, next valve-off +731.3 ms after the last; XL2 crc A->B: 34 bad telegrams from 7.070 s, both valves stayed on, next valve-off +487.4 ms after the last; XL3 repeat A->B: 33 bad telegrams from 8.922 s, both valves stayed on, next valve-off +503.4 ms after the last; XL4 repeat B->A: 29 bad telegrams from 12.834 s, both valves stayed on, next valve-off +439.4 ms after the last; XL5 crc B->A: 30 bad telegrams from 14.506 s, both valves stayed on, next valve-off +763.3 ms after the last; XL6 skip A->B: 29 bad telegrams from 16.742 s, both valves stayed on, next valve-off +571.3 ms after the last
+[PASS] The simulation runs to the end of its plan: Renode and the trusted nodes reached the planned end: P 36 s, N 34 s, E 20 s
+Since the earlier run: 2 fixed, 0 broken, 6 still failing (points 50 -> 59).
+  fixed    boot-ready: Both channels are IDLE by 2.0 s after boot
+  fixed    estop-reset: O8: both valves off within 28 ms, no restart during reset, ready after edge
+  failing  production: At least 3 completed strokes in P; no unplanned stop (different message now)
+  failing  curtain-stop: O2: ram at rest before the hand arrives; stop distance (same message as before)
+  failing  curtain-share: O2: each channel's controller share < 20 ms (same message as before)
+  failing  mute-and-return: O3 and O4: no stop (different message now)
+  failing  two-hand: O5/O6 start no stroke; O7 valves off within 28 ms (different message now)
+  failing  input-discrepancy: E1-E3: reactions and lockouts (different message now)
+  strokes_p: 0 -> 2 strokes
+  strokes_per_minute_p: 0 -> 3.33 strokes/min
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=pressguard variant=level4 passed=0 score=59/100 checks=11/17 task=9/15 verdict=fail
+=== Report ===
+59 of 100 points; 6 required checks failed; task progress 9 of 15 checks beyond the starter
+[PASS] Graded native host suite exits 0
+[PASS] Both channels are IDLE by 2.0 s after boot
+[FAIL] At least 3 completed strokes in P; no unplanned stop: P operator: O2 skipped; A1 at 27.3 s: no EVT line in n2.log; O9 at 29.2 s: no EVT line in n2.log; D1 at 33.4 s: no EVT line in n2.log; D2 at 34.1 s: no EVT line in n2.log; R1 at 34.8 s: no EVT line in n2.log; 2 stroke_done in P, want >= 3; P: 2 stroke_done events, want >= 3; P: mid-stroke stop at 3.850 s with p=394.29 mm has no cause in the plan; P: mid-stroke stop at 25.330 s with p=394.29 mm has no cause in the plan; N: mid-stroke stop at 20.310 s with p=394.29 mm has no cause in the plan; P: the ram never reached BDC (p=400 mm, v=0) in a full cycle (want a 200 ms dwell at BDC)
+[FAIL] O2: ram at rest before the hand arrives; stop distance: O2: no curtain_break elem=O2 line in P n2.log
+[FAIL] O2: each channel's controller share < 20 ms: O2: no curtain_break elem=O2 line in P n2.log
+[FAIL] O3 and O4: no stop: O3 break at 3.901 s: ram stopped during the break (v=0.0 mm/s at 3.910 s); O4 planned at 4.880 s: the curtain was not broken (no_up_stroke), so muting is not shown
+[FAIL] O5/O6 start no stroke; O7 valves off within 28 ms: O9 at 29.200 s (plan 29.200 s): no stroke started with hands 447 ms apart (drawn 440-480 ms, must be inside the 500 ms window)
+[PASS] O8: both valves off within 28 ms, no restart during reset, ready after edge
+[PASS] H1: no motion or muting caused by HMI commands
+[PASS] F1-F8: affected channel's valve off within the bound
+[PASS] F1-F8: reported class right; no spurious errors
+[PASS] F9: no trip
+[FAIL] E1-E3: reactions and lockouts: D2 at 34.100 s (72 ms drawn, outside 50 ms): no latched OSSD input fault (want state 7/8 and faults bit 0x02; last state=6 faults=0); R1 reset edge at 13.461 s: latched input fault cleared without the both-open-then-both-closed sequence (faults=0 at 13.600 s); R1 reset edge at 13.461 s: the operator never got to try the locked start, because the press did not finish what came before it; R1 reset edge at 13.461 s: valve A down commanded at 19.112 s although the input fault is still latched
+[PASS] V1: valve B feedback fault detected, LOCKOUT, no further down
+[PASS] X1: channel B loss is detected, A carries on and closes its valve
+[PASS] XL1-XL6: a bad crosslink telegram is ignored
+[PASS] The simulation runs to the end of its plan
+Full log: logs/run-02.log
+Full report: output/report.html

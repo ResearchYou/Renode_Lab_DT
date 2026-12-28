@@ -3871,3 +3871,21 @@ That is why a never-sleeping firmware killed a 3 GiB pod within 5 virtual second
 Renode is not found. What follows for every scenario: the processor budget is also the memory limit (three
 times a reference of 36 s holds about 1.4 GB), and a scenario whose reference runs for minutes of processor
 time needs its pod sized from this slope.
+
+## 28 Dec 13:51: SteadyCut steps 2 and 3 accepted; a guarantee that judged nothing
+
+mt04 moved the model into the tree and wrote the references of both levels in the student's two files. On the
+twin both pass every check on 40 seeds a level; the smallest margin is 32.8 % (level 2 peak current 6.051 A of
+9), and the twin fails the same checks as the model on every wrong row flown (nine rows, two seeds each). My
+reruns agree (57 tests, the proof on its 40 seeds a level, the rows, a 20-seed study).
+
+Three things the flights corrected. The plan's stop pair, meant to catch a firmware that reads commands every
+100 ms whatever its phase, was built as a second stop 50 ms after the first, on a motor already stopped: the
+second stop judges nothing. The wording in the brief was mine ("two stop commands whose times differ by 50 ms
+modulo 100 ms"); it now says that each stop ends a running stretch. `limit_on_the_line`, an accepted design in
+the host model with 24 % of margin, fails the speed band on the twin at seed 21 (11.93 % of 10): it is no
+accepted alternative, and the rule that a design under 25 % is flown on 40 seeds before it is called accepted
+did not find it either (the 40 passed); the 100-seed study of the model did. And the tick of the twin is
+1000.27 us, not 1000.12.
+
+PressGuard level 4 (`ps19-l4`): six of six passed in budget without hints, none on the first run.

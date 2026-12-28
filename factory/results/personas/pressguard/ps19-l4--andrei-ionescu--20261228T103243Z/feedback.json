@@ -1,0 +1,34 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "First twin run: both channels latched state 6 STOPPED at 0.004 s because raw inputs are 0 before the first INPUT telegram, so my e-stop check fired in BOOT", "minutes": 15, "resolved_by": "own fix after reading the run log"},
+    {"what": "Strokes stopped at p=394.29 mm right at the mute zone because I checked the two-hand release before mute_zone_ok in CLOSING", "minutes": 10, "resolved_by": "own fix from the validator's stop position"}
+  ],
+  "confusing_terms": [
+    "BOOT vs emergency-stop latching during the first scan before any INPUT telegram",
+    "MUTE_ZONE vs two-hand release priority in the same scan",
+    "return_from_cycle semantics for stroke counting after a stop"
+  ],
+  "best_moment": "Seeing the full twin report jump from 54 to 100/100 with 17/17 checks green after one ordering fix.",
+  "worst_moment": "The first twin run where everything failed because both channels sat in STOPPED from the very first 4 ms scan.",
+  "suggestions": [
+    "Show the measured typed lines before the block starts, or let a fast writer use the next block's allowance without being charged 40 minutes.",
+    "Print the first scan's raw inputs and state transition reason in the twin summary when boot fails.",
+    "Make the sample suite include a BOOT-with-zero-inputs scan so the initial-raw trap is visible natively."
+  ],
+  "quote": "It is a solid safety state-machine lab, but the pacing charge and the slow Renode loop will annoy anyone used to Keil and a real debugger."
+}

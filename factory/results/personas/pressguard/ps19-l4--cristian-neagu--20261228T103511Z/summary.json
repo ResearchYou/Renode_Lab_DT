@@ -1,0 +1,199 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l4--cristian-neagu--20261228T103511Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps19-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 31.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 79,
+      "minutes": 31.6,
+      "runs": 3,
+      "checks": 1,
+      "tokens": {
+        "input": 1015932,
+        "output": 7835,
+        "reasoning": 18681
+      },
+      "wall_seconds": 2136.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T10:39:34Z",
+      "minute": 31.6,
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 484.0,
+      "queue_seconds": 26.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 457.744,
+      "memory_peak_bytes": 1073569792,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T10:47:51Z",
+      "minute": 31.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 562.1,
+      "queue_seconds": 107.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 455.046,
+      "memory_peak_bytes": 1083138048,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T10:57:37Z",
+      "minute": 31.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+      "wall_seconds": 786.2,
+      "queue_seconds": 353.3,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 432.932,
+      "memory_peak_bytes": 1073352704,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T10:39:19Z",
+      "exit_code": 0,
+      "wall_seconds": 11.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l4",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l4/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l4/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432"
+  ],
+  "tokens_total": {
+    "input": 1015932,
+    "output": 7835,
+    "reasoning": 18681
+  },
+  "wall_seconds": 2136.3,
+  "queue_seconds_total": 486.7,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "At boot the inputs were all zero before the first telegram, so my e-stop check latched STOPPED instead of letting BOOT reach IDLE.",
+        "minutes": 10,
+        "resolved_by": "read the report's first status state=6 at 0.004 s and moved the BOOT check before the e-stop check"
+      },
+      {
+        "what": "The ram stopped at p=394.29 mm right at the mute-zone edge because I checked two-hand release before MUTE_ZONE, and the operator lets go as the zone turns on.",
+        "minutes": 8,
+        "resolved_by": "swapped the CLOSING transition order and reran the twin"
+      }
+    ],
+    "confusing_terms": [
+      "antivalent pair",
+      "TDC/BDC naming",
+      "controller share wording in the report"
+    ],
+    "best_moment": "Swapping two lines in CLOSING and watching the whole 17-check report flip to 100/100.",
+    "worst_moment": "Waiting several minutes for the twin just to find my one-scan STOPPED state at boot.",
+    "suggestions": [
+      "Show the first failing check plus one or two lines of the relevant trusted log right in the run summary.",
+      "Keep the fast native check loop as the default first step; it saved me from wasting twin runs."
+    ],
+    "quote": "Honestly the loop is fast once you use the native check, and fixing one ordering bug in stroke.c got me 100/100."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -1,0 +1,30 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "After my first full run both channels got stuck in STOPPED from the very first scan because my E-stop check treated the empty boot input as an open E-stop.", "minutes": 12, "resolved_by": "run-01 report boot-ready detail"},
+    {"what": "Strokes stopped at p=394.29 mm right at the mute-zone edge because I checked button release before MUTE_ZONE in CLOSING.", "minutes": 10, "resolved_by": "run-02 report production/mute-and-return details"}
+  ],
+  "confusing_terms": ["passivation", "antivalent pair", "falling edge of RESET", "discrepancy time", "moving edge vs level for the reset button"],
+  "best_moment": "Seeing all 17 checks turn green with 100/100 after fixing the mute-zone ordering and watching the ram complete a full 7-stroke production run.",
+  "worst_moment": "The first twin run where every operator event was skipped and both channels reported state 6 at 0.004 s, so I thought my whole state machine was wrong.",
+  "suggestions": [
+    "Show the first few scan states or raw input bits in the report when boot-ready fails, so it is clearer that raw=0 before the first INPUT is not a real E-stop.",
+    "Mention explicitly in the state table that MUTE_ZONE takes priority over a two-hand release in the same scan.",
+    "The typing allowance made me compress the state machine into very long lines, which felt unnatural; a higher per-block line pace would be nicer."
+  ],
+  "quote": "It was stressful at first because the state machine is big, but the report told me exactly where my transitions were wrong and passing all 17 checks felt great."
+}
