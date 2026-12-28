@@ -12,7 +12,8 @@ processor does between them.
 
 One machine, 30 virtual s a run, one drawn seed an evaluation. Level 1 is the event-driven logger on
 a ticking kernel; level 2 adds tickless operation, the cost of a pulse and a period changed in
-flight. Registers, frames and the draw: [TRUSTED.md](TRUSTED.md),
+flight, and the deferred answer window: a command-3 request carries `t` ms and its
+first answer byte lies in `[tr + t, tr + t + 1600 us]`. Registers, frames and the draw: [TRUSTED.md](TRUSTED.md),
 [meter.h](../firmware/include/meter.h), [meter.py](../trusted/model/meter.py). Every draw holds 3 or 4 instants at which two or three pulses
 are raised together, one of them in a quiet stretch (`meter.together`).
 
@@ -39,9 +40,10 @@ with `meter.evaluate`. A red host suite ends the evaluation before Renode.
 | `idle-cost` | 1/2 | 4 | L1 600 000, L2 18 000 instr/s in the quiet windows, while 90 % answered and half the reads made; never over 2 000 000 in 100 ms | `WIN`, `SAMPLE`, `CUT` (CPU counter) | no |
 | `pulse-cost` | 2 | 2 | 5000 instr a pulse over the idle rate, 90 % taken in the burst | `BWIN`, `WIN`, `PRD` | no |
 | `period-change` | 2 | 3 | the next old instant, then the new period from it | `START`, `REQ`, `TEMPRD`, `ANS` | only by reading in time |
+| `deferred-deadline` | 2 | 3 | first answer byte from `tr + t` to `tr + t + 1600 us`; two requests may overlap; `answer-deadline` excludes command 3 | `REQ` last byte and `ANS` first byte (model time) | the bytes and timing only |
 | `run-completes` | 1/2 | 1 | the 30 s were flown within the processor budget | `SAMPLE` stamps, `END`, Renode's exit code, script marker | no |
 
-Level 1 sums to 21 points, level 2 to 26.
+Level 1 sums to 21 points, level 2 to 29.
 
 ## Completion and the processor budget
 

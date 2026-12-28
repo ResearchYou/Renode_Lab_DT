@@ -1,9 +1,16 @@
 # QuietTick, level 2: deeper sleep, cheap bursts, a new period
 
 You have solved level 1, or you are given a solution of it: the `firmware/` you start from is
-correct for level 1. The same logger now has to last much longer on its battery, and the
-concentrator may change the measurement period while the device runs. The frames, the given
-functions, the grid, the run, `peer.log` and `renode/README.md` are as at level 1.
+correct for level 1. The same logger now has to last much longer on its battery, the
+concentrator may change the measurement period while the device runs, and some requests ask
+for their answer later. The frames, the given functions, the grid, the run, `peer.log` and
+`renode/README.md` are as at level 1.
+
+Three terms used below. A **burst** is a group of pulses the bench raises close together in one
+interval (the log marks it `BWIN`). A **quiet window** is an interval the bench keeps free of
+pulses and request bytes (the log marks it `WIN`), where the cost of doing nothing is measured.
+A **tickless kernel** is a kernel with the periodic tick turned off, so the processor sleeps
+until the next event or timer instead of waking on every tick.
 
 ## What is new
 
@@ -20,7 +27,20 @@ functions, the grid, the run, `peer.log` and `renode/README.md` are as at level 
    new period in ms. It is answered like every request (within 2000 us). The next instant of the old
    grid is still read; every instant after it is one new period after the one before. No instant is
    lost, doubled or added.
-4. Requests during a burst and in the middle of a quiet stretch of several seconds are still answered
+4. **Deferred answers** (`deferred-deadline`). A request with command 3 asks for its report
+   later: its argument is `t` in milliseconds. Its answer must not be sent before `t` has passed
+   since the request's last byte, and its first byte must be sent within 1600 us after that
+   instant: if the last byte arrived at time `tr`, the first answer byte lies from `tr + t` to
+   `tr + t + 1600 us`. A firmware that answers at once is early; one that answers much later is
+   late. The check names the request and, in `peer.log`, the last request byte and the first
+   answer byte. Two command-3 requests may be pending at once and their windows may overlap; both
+   are answered once, in order of their due instants, and while they wait the temperature grid,
+   the period command, the pulses and the deadlines of ordinary requests go on. `answer-deadline`
+   judges immediate requests (read and period), not command 3. The frame is
+   `7E 03 t_lo t_hi nonce_lo nonce_hi CRC8` (t little-endian in ms) and its answer is the ordinary
+   11-byte answer with command 3, the pulses and the last temperature read at the answer time.
+   The bench adds no register and no new log line for this command.
+5. Requests during a burst and in the middle of a quiet stretch of several seconds are still answered
    within 2000 us (`answer-deadline`), and `answers`, `pulse-count`, `temp-value`, `temp-grid`,
    `run-completes`, `build`, `host-tests` and `trusted-inputs` are judged as at level 1. `temp-grid`
    covers the old grid, `period-change` everything from the first instant of the new one.
@@ -43,11 +63,43 @@ instant of the old grid becomes the new origin, and `period` the new period.
 
 `bash tests/run.sh` checks it on the host; the level 1 cases must stay right.
 
+## The deferred queue's pure functions
+
+The pending answers are kept in `meter.h`'s `struct meter_defer` (`nonce` and due tick `due`);
+`METER_DEFER_MAX` is 4. Two functions are yours:
+
+```c
+int meter_defer_insert(struct meter_defer *q, int n, int cap,
+                       uint16_t nonce, int64_t due);
+bool meter_defer_take(struct meter_defer *q, int *n, int64_t now,
+                      uint16_t *nonce);
+```
+
+`meter_defer_insert` inserts `(nonce, due)` keeping the queue sorted by `due` and returns the new
+count (`n` unchanged and the queue untouched when `n >= cap`). `meter_defer_take` removes and
+returns `true` for the earliest entry when its `due` is not later than `now`, else returns `false`
+with the queue unchanged; the removed entry's nonce is written to `*nonce` and the new count to
+`*n`.
+
+Worked examples: insert into an empty queue of capacity 4, `(0x1111, 700)` -> `[(0x1111, 700)]`;
+then insert `(0x2222, 600)` -> `[(0x2222, 600), (0x1111, 700)]`; take at `now = 650` returns
+`true`, sets nonce `0x2222`, and leaves one entry.
+
+## The facts of the clock
+
+The kernel tick is 500 us, and a request's last byte falls anywhere inside a tick. A timeout
+asked for tick N fires when tick N begins.
+
 ## Reading the report
 
-When several checks fail, read them in this order: `build`, `host-tests`, `run-completes`,
-`idle-cost`, `period-change`, `pulse-cost`, then the rest. Every failing check names the request,
-read or burst, the measured value, the limit and the time to look for in `peer.log`.
+When several checks fail, read them in this order: `build`, `host-tests`, `trusted-inputs`,
+`run-completes`, `idle-cost`, `period-change`, `pulse-cost`, `answer-deadline`,
+`deferred-deadline`, `temp-grid`, `answers`, `pulse-count`, `temp-value`. Every failing check
+names the request, read or burst, the measured value, the limit and the time to look for in
+`peer.log`. For a deferred answer the report already says how early or late it was, for example
+`request 5: deferred answer 1886 us after t+w (limit 1600 us; allowed 6938250..6939850 us,
+peer.log 6941736 us)` when it was late, or `request 4: deferred answer 214 us before t (limit
+0 us; allowed 6775250..6776850 us, peer.log 6775036 us)` when it was early.
 
 The simulation has a processor budget: a firmware that never sleeps makes it so slow that it is
 stopped, and `run-completes` fails.
