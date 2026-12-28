@@ -140,3 +140,18 @@ The host case `sc_stalled(100000, 100005, 60000)` catches the patch, but the run
   the 50 ms limit, but `restart` also requires `not on_at(tr - 1000)` and fails `fine`: the fault
   restart command has the bridge still on 1 ms before it (9886000 / 9984000), since the hall fault
   did not trip.
+
+## Q5 (message of `stop`, F3)
+
+In `evaluate` (motor.py:922-928) `stop` fails if any of `stops >= 1`, `had`, or `worst <= STOP_US`
+is false, where `had = had and off_span(t - 100_000, t) > 0` for every stop command (`a == 0`),
+i.e. the bridge must have been on during the 100 ms before the stop. `grade.py:203` prints
+`time from a stop to the bridge off is {worst} us (limit 20000 us)` and ignores `had`. In
+`stall_underflow` the failing condition is **`had`** (bridge already off/tripped in the 100 ms
+before the first stop: seed 1 bridge off since 5817387 before stop 6692000, worst 0 us; seed 2
+bridge off since 6738607 before stop 6881000, worst 589 us at the second stop). Both `worst`
+values are well under 20000 us, so the message reads as if 0 us failed a 20000 us limit. The
+message should say that the bridge was already off for the 100 ms before a stop (no stop was
+made from a running bridge), e.g. `the bridge was already off in the 100 ms before every stop
+command (worst off time after a stop 0 us; limit 20000 us)`; the analogous precondition for
+`stall-trip` is `turning` (failed at seed 1/2 with value 0 us because speed at jam-1000 is 0.000).
