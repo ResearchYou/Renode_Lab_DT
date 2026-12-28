@@ -523,8 +523,9 @@ class SeqRestarts(Ref):
     name = "sequence_restarts_at_boot"
 
     def next_seq(self, store):
-        self.ram["seq"] = self.ram.get("seq", 0) + 1
-        return self.ram["seq"]
+        # its own word of RAM: "seq" is the mark's (R13), which holds the store's newest number
+        self.ram["count"] = self.ram.get("count", 0) + 1
+        return self.ram["count"]
 
 
 class OverwriteNewest(Ref):
