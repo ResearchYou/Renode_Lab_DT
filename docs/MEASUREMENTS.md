@@ -116,3 +116,82 @@ Level 1 is under 220, so the two check-value functions stay the student's.
 
 Cases: `tk_header_crc` 3, `tk_data_crc` 3, `tk_frame_build` 4, `tk_rx_byte` 8, `tk_next_address` 3,
 `tk_slot_us` 3: 24 at level 2, 18 at level 1. Stubs: all red (0 of 24). References: all green.
+
+# Step 4: the grader through the two images (bn05)
+
+Runs under `~/lab-runs/bn05/`. Images of record: `renode-lab/turnkeeper:bn05e-l1` and `-l2`, both
+from commit `cca7fbf6`, each built from a `git archive` export of it (build record: `dirty` null).
+`bn05` to `bn05d` are superseded by statement and reason-text changes.
+
+| Image | Digest | Size |
+|---|---|---|
+| `bn05e-l1` | `sha256:a8c8607965eb…` | 9270 MiB |
+| `bn05e-l2` | `sha256:49c89457a873…` | 9063 MiB |
+
+Build: 28 / 225 s for the first pair (`bn05`), 22 / 64 s for `bn05e` (cached layers).
+
+## Cost of one evaluation (`bn05-e-rows-l<N>`, least / median / most)
+
+The reference, seeds 1..20 and one drawn seed:
+
+| | Level 1 | Level 2 |
+|---|---|---|
+| processor s of the run | 8.07 / 8.58 / 9.58 | 15.11 / 16.26 / 17.28 |
+| evaluation wall s | 24.7 / 25.6 / 26.9 | 31.2 / 32.5 / 33.7 |
+| peak MiB of the row | 773 / 780 / 823 | 766 / 783 / 827 |
+
+One whole graded evaluation of the reference: level 1 26.5 s (build 17.1, host 0.1, Renode 8.3);
+level 2 32.2 s (build 16.3, host 0.1, Renode 14.9). A firmware that never sleeps: level 1 56 s, 768 MiB; level 2 75 s, 769 MiB (`k_yield` loop).
+
+## Processor budgets
+
+Three times the most processor seconds of the reference over 20 seeds, up to 10 s. The most seen on
+any bn05 image: level 1 10.471 s (`bn05-seeds-l1`), ×3 = 31.4 → **40 s** (3.82 × the most); level 2
+19.595 s (`bn05-seeds-l2`), ×3 = 58.8 → **60 s** (3.06). The level 1 figure varies between pods: the
+most on `bn05e-l1` alone is 9.584 s, which would give 30 s.
+
+## What the untouched starters score
+
+Level 1 (`bn05-e-rows-l1`, seeds 1..20 and graded): `host-tests` fails, nothing is run, 2 of 31 (`build`,
+`trusted-inputs`) on every seed. Level 2: the same, `host-tests` fails on every seed, 2 of 54 (`build`, `trusted-inputs`). These are `scenario.yaml`'s baselines.
+
+Run anyway, level 1 (seeds 1, 2): `host-tests`, `frame-check`, `ignores`, `turn`, `token`,
+`poll-answer`, `reply`, `outbox`, `one-frame`, `frame-gap` fail; `run-completes` passes; 3 of 31.
+
+Run anyway, level 2 (that is level 1's solution, seeds 1..20):
+
+| Check | Passes of 20 |
+|---|---|
+| `host-tests`, `lost-token`, `retry`, `search`, `new-master`, `poll-rate`, `postponed`, `deferred`, `sole`, `turn` | 0 |
+| `ignores` | 10 (fails at seeds 1, 2, 3, 7, 8, 9, 11, 14, 16, 20) |
+| `one-frame` | 16 (fails at seeds 7, 10, 15, 19) |
+| `build`, `trusted-inputs`, `frame-check`, `token`, `poll-answer`, `reply`, `outbox`, `frame-gap`, `run-completes` | 20 |
+
+The score is 21 to 27 of 54. `turn` and `ignores`: a slow point is read in the only thread and its
+data is sent 300 ms later without the token. `ignores` fails where the last frame before that late
+data is a noise frame (seed 1: request at 818354, a poll of another station as noise at 1097954, data
+at 1121500) and passes where it is a token for the node, sent again while it was reading (seed 4:
+tokens at 1131453 and 1158533, data at 1161500); then only `turn` fails.
+
+## Rows through the images (seeds 1 and 2 run anyway, and once graded)
+
+| Level | Firmware | Failed checks | Score |
+|---|---|---|---|
+| 1 | reference, `poller_1ms`, `waits_10ms` | none | 31/31 |
+| 1 | `header_unchecked` | `host-tests`, `ignores`, `turn` (graded: `host-tests`) | 24/31, graded 2/31 |
+| 1 | `stale_value` | `reply`, `frame-gap` | 25/31 |
+| 1 | `data_crc_high_first` | `host-tests`, `frame-check` (graded: `host-tests`) | 27/31, graded 2/31 |
+| 1 | never sleeps, `K_NO_WAIT` | **none** (19.3 to 19.5 of 40 processor s) | 31/31 |
+| 1 | never sleeps, `k_yield` | `run-completes`, stopped at about 1.0 of 8 s | 3/31 |
+| 1 | never sleeps, register loop | **void**: stopped at about 4.9 of 8 s, past half | void |
+| 2 | reference, `relative_waits`, `regen_by_token`, `single_reader` | none | 54/54 |
+| 2 | `no_regen` | `lost-token` | 51/54 |
+| 2 | `search_stops` | `search`, `lost-token`, `postponed`, `deferred`, `sole`, `poll-rate`, `outbox` | 34/54 |
+| 2 | `one_deferred_slot` | `deferred` | 51/54 |
+| 2 | `sole_never_polls` | `sole` | 51/54 |
+| 2 | never sleeps, `K_NO_WAIT` | **none** (37.5 to 39.0 of 60 processor s) | 54/54 |
+| 2 | never sleeps, `k_yield` | `run-completes`, stopped at about 2.3 of 26 s | 3/54 |
+| 2 | never sleeps, register loop | **void**: past half of the plan | void |
+
+The bus logs of the reference at seeds 1 and 2 are byte for byte those of `bn04-proof2-l<N>`, and seed
+1 in another pod gives the same file again.
