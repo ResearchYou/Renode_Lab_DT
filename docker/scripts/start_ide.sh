@@ -38,7 +38,8 @@ cat > "${WORKSPACE_FILE}" <<'JSON'
 {
   "folders": [
     { "path": "/home/coder/challenge/firmware" },
-    { "path": "/home/coder/challenge/problem" }
+    { "path": "/home/coder/challenge/problem" },
+    { "path": "/home/coder/challenge/output" }
   ],
   "settings": {
     "workbench.colorTheme": "Solarized Dark",
