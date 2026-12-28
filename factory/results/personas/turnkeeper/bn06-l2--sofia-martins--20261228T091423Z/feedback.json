@@ -1,0 +1,57 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 144,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 2
+  },
+  "sus": [4, 4, 3, 3, 4, 2, 3, 2, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The wording \"poll upwards from the silent station\" was ambiguous: I first started at the silent address, and after a full unanswered cycle I sent a token to the old dead successor.",
+      "minutes": 15,
+      "resolved_by": "run 1 and run 2 reports pointed to the exact bus.log time; fixed start address and stopped sending a token before any station answered"
+    },
+    {
+      "what": "Reply Postponed frame payload was not specified anywhere; I guessed a header-only frame (len 0).",
+      "minutes": 5,
+      "resolved_by": "run 1 report showed the postponed and deferred checks passed"
+    },
+    {
+      "what": "The statement says R1-R9 are repeated in short, but they are not in problem.md, and many abbreviations were unexplained.",
+      "minutes": 10,
+      "resolved_by": "reading the starter code and hint 1"
+    }
+  ],
+  "confusing_terms": [
+    "MS/TP",
+    "TK",
+    "EV lines in bus.log",
+    "slot time",
+    "CRC",
+    "no-token time",
+    "usage timeout",
+    "Reply Postponed payload format",
+    "R1-R9 said to be repeated but missing from problem.md",
+    "poll upwards from the silent station",
+    "Every 50 tokens, or oftener but not oftener than every 25"
+  ],
+  "best_moment": "When the fifth run's report showed all 22 checks green and 55/55 points after the search fix.",
+  "worst_moment": "Getting the search check red twice because the wording about where to start polling and when to send a token was unclear to me.",
+  "suggestions": [
+    "Actually include the level-1 rules R1-R9 and the Reply Postponed frame payload format in problem.md.",
+    "Define TK, MS/TP, EV, slot time and no-token time, or add a short glossary.",
+    "Say explicitly that successor search starts at the address after the silent station and that no token is sent until a station answers a poll.",
+    "Rewrite R13's sentence \"Every 50 tokens, or oftener but not oftener than every 25\" to match the 16..70 token limit in the table.",
+    "Show the typed-line limit before an edit is made, not only after it overflows."
+  ],
+  "quote": "It is a good lab for understanding timers and state machines, but read the starter code carefully because several details of the statement are missing or ambiguous."
+}

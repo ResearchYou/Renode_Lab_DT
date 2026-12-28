@@ -1,0 +1,285 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn06-l2--darius-stan--20261228T084800Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 152.0,
+  "passed_in_budget": false,
+  "overrun_minutes": 32.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 781497,
+        "output": 4405,
+        "reasoning": 18911
+      },
+      "wall_seconds": 385.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 392666,
+        "output": 2317,
+        "reasoning": 5147
+      },
+      "wall_seconds": 78.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 31,
+      "minutes": 31.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 274386,
+        "output": 844,
+        "reasoning": 905
+      },
+      "wall_seconds": 19.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 282953,
+        "output": 834,
+        "reasoning": 1061
+      },
+      "wall_seconds": 20.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 23,
+      "minutes": 23.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 441074,
+        "output": 1447,
+        "reasoning": 940
+      },
+      "wall_seconds": 65.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:48:35Z",
+      "minute": 6.0,
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 27.6,
+      "queue_seconds": 4.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 23.444,
+      "memory_peak_bytes": 928313344,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:56:43Z",
+      "minute": 152.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 40.0,
+      "queue_seconds": 8.0,
+      "n": 2,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.962,
+      "memory_peak_bytes": 940142592,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-28T08:49:26Z"
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "at": "2026-12-28T08:49:27Z"
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "at": "2026-12-28T08:49:28Z"
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "at": "2026-12-28T08:49:32Z"
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "at": "2026-12-28T08:49:33Z"
+    },
+    {
+      "n": 6,
+      "block": 1,
+      "at": "2026-12-28T08:49:35Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:48:19Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn06-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bn06-l1: 4 of 4 passed in budget, 4 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn06/matrix-l2/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn06/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a"
+  ],
+  "tokens_total": {
+    "input": 2172576,
+    "output": 9847,
+    "reasoning": 26964
+  },
+  "wall_seconds": 569.2,
+  "queue_seconds_total": 12.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 152,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      2,
+      5,
+      3,
+      4,
+      4,
+      2,
+      3,
+      4,
+      4,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Problem statement is way too long and level 2 is in another file I never saw. Only the two example functions were obvious.",
+        "minutes": 15,
+        "resolved_by": "hint 1"
+      },
+      {
+        "what": "The starter blocked the bus thread for 300 ms on a slow point read, which broke turn and one-frame and made the verdicts look random.",
+        "minutes": 20,
+        "resolved_by": "problem.md line about tk_point_read may be called from any thread"
+      },
+      {
+        "what": "Building the silence timeouts / retry / search / alone state machine without knowing how it all fits together.",
+        "minutes": 40,
+        "resolved_by": "hints 2-6"
+      }
+    ],
+    "confusing_terms": [
+      "Reply Postponed frame payload (I guessed empty data)",
+      "slot / regen in bus.log",
+      "poll one address between you and your successor",
+      "check names vs requirements R1-R17 mapping"
+    ],
+    "best_moment": "The second twin run went 55/55 with every timing check green on the first full compile.",
+    "worst_moment": "The first twin run showed 10 red checks with long messages pointing at bus.log line numbers I had to decode.",
+    "suggestions": [
+      "Put the level 1 frame format and message payloads (especially Reply Postponed) in problem.md instead of saying 'as at level 1'.",
+      "Show a small bus.log excerpt next to the failing check so I don't have to read 500 bytes myself.",
+      "Keep the two example functions as the first thing on the page, not at line 116 of the code."
+    ],
+    "quote": "It's a crazy hard hardware protocol lab for a Python guy, but the twin gives fast verdicts and I got 55/55, so kinda worth it."
+  },
+  "feedback_problems": [],
+  "sus": 40.0
+}

@@ -1,0 +1,287 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn06-l2--sofia-martins--20261228T091423Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/turnkeeper:bn06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 144.0,
+  "passed_in_budget": false,
+  "overrun_minutes": 24.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 278036,
+        "output": 3331,
+        "reasoning": 17563
+      },
+      "wall_seconds": 294.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 45,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 194647,
+        "output": 1564,
+        "reasoning": 9055
+      },
+      "wall_seconds": 135.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 1002302,
+        "output": 5234,
+        "reasoning": 10330
+      },
+      "wall_seconds": 164.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 30,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 220941,
+        "output": 1137,
+        "reasoning": 1996
+      },
+      "wall_seconds": 33.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 51,
+      "minutes": 34.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 819967,
+        "output": 3142,
+        "reasoning": 3644
+      },
+      "wall_seconds": 165.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T09:25:07Z",
+      "minute": 142.0,
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 34.8,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 21,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 29.114,
+      "memory_peak_bytes": 930746368,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:25:48Z",
+      "minute": 143.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 34.9,
+      "queue_seconds": 5.7,
+      "n": 2,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 21,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 29.174,
+      "memory_peak_bytes": 933199872,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:26:52Z",
+      "minute": 144.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 35.9,
+      "queue_seconds": 5.5,
+      "n": 3,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 30.434,
+      "memory_peak_bytes": 930934784,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-28T09:19:11Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T09:18:53Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn06-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bn06-l1: 4 of 4 passed in budget, 4 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn06/matrix-l2/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn06/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a"
+  ],
+  "tokens_total": {
+    "input": 2515893,
+    "output": 14408,
+    "reasoning": 42588
+  },
+  "wall_seconds": 792.3,
+  "queue_seconds_total": 16.9,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 144,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 2
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The wording \"poll upwards from the silent station\" was ambiguous: I first started at the silent address, and after a full unanswered cycle I sent a token to the old dead successor.",
+        "minutes": 15,
+        "resolved_by": "run 1 and run 2 reports pointed to the exact bus.log time; fixed start address and stopped sending a token before any station answered"
+      },
+      {
+        "what": "Reply Postponed frame payload was not specified anywhere; I guessed a header-only frame (len 0).",
+        "minutes": 5,
+        "resolved_by": "run 1 report showed the postponed and deferred checks passed"
+      },
+      {
+        "what": "The statement says R1-R9 are repeated in short, but they are not in problem.md, and many abbreviations were unexplained.",
+        "minutes": 10,
+        "resolved_by": "reading the starter code and hint 1"
+      }
+    ],
+    "confusing_terms": [
+      "MS/TP",
+      "TK",
+      "EV lines in bus.log",
+      "slot time",
+      "CRC",
+      "no-token time",
+      "usage timeout",
+      "Reply Postponed payload format",
+      "R1-R9 said to be repeated but missing from problem.md",
+      "poll upwards from the silent station",
+      "Every 50 tokens, or oftener but not oftener than every 25"
+    ],
+    "best_moment": "When the fifth run's report showed all 22 checks green and 55/55 points after the search fix.",
+    "worst_moment": "Getting the search check red twice because the wording about where to start polling and when to send a token was unclear to me.",
+    "suggestions": [
+      "Actually include the level-1 rules R1-R9 and the Reply Postponed frame payload format in problem.md.",
+      "Define TK, MS/TP, EV, slot time and no-token time, or add a short glossary.",
+      "Say explicitly that successor search starts at the address after the silent station and that no token is sent until a station answers a poll.",
+      "Rewrite R13's sentence \"Every 50 tokens, or oftener but not oftener than every 25\" to match the 16..70 token limit in the table.",
+      "Show the typed-line limit before an edit is made, not only after it overflows."
+    ],
+    "quote": "It is a good lab for understanding timers and state machines, but read the starter code carefully because several details of the statement are missing or ambiguous."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

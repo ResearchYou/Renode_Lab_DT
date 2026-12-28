@@ -1,0 +1,26 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 122,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "A slow point read blocked the bus thread for 300 ms, so tokens were missed and I sent two tokens in a row", "minutes": 20, "resolved_by": "problem.md R14/R15 and the report"},
+    {"what": "Renode build failed on 'static' before K_MSGQ_DEFINE although the host check passed", "minutes": 10, "resolved_by": "compiler error message"}
+  ],
+  "confusing_terms": ["what data TK_POSTPONED should carry", "whether the 25 to 30 ms poll wait is from the end of my frame or the start of the next byte", "between you and your successor for the new-master poll"],
+  "best_moment": "All 22 checks turned green after adding the periodic poll between me and my successor.",
+  "worst_moment": "The Renode build failed with a duplicate 'static' error after the host check had just passed, which felt like a waste of a run.",
+  "suggestions": ["Say explicitly that TK_POSTPONED has no payload, or show its format", "State whether the poll interval wording 'not oftener than every 25' or the check's 16 to 70 tokens is the rule", "Mention that Zephyr macros like K_MSGQ_DEFINE already include static"],
+  "quote": "It is a hard lab but the bus log and report tell you exactly where you went wrong, and seeing all 22 checks pass felt great."
+}

@@ -1,0 +1,292 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn06-l2--ioana-popescu--20261228T091114Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 114.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 1.6,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 633148,
+        "output": 4064,
+        "reasoning": 16393
+      },
+      "wall_seconds": 294.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 30.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 257789,
+        "output": 1135,
+        "reasoning": 2015
+      },
+      "wall_seconds": 47.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 995021,
+        "output": 4409,
+        "reasoning": 5526
+      },
+      "wall_seconds": 171.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 348302,
+        "output": 997,
+        "reasoning": 286
+      },
+      "wall_seconds": 55.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T09:14:24Z",
+      "minute": 4.8,
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 28.7,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 23.488,
+      "memory_peak_bytes": 925872128,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:18:36Z",
+      "minute": 100.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 14.2,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 8.067,
+      "memory_peak_bytes": 683900928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:19:01Z",
+      "minute": 101.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 34.9,
+      "queue_seconds": 4.6,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 20,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 30.306,
+      "memory_peak_bytes": 928473088,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:19:59Z",
+      "minute": 114.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 34.8,
+      "queue_seconds": 6.6,
+      "n": 4,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.239,
+      "memory_peak_bytes": 977149952,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T09:11:37Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T09:15:59Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T09:16:41Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-28T09:18:22Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn06-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bn06-l1: 4 of 4 passed in budget, 4 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn06/matrix-l2/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn06/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a"
+  ],
+  "tokens_total": {
+    "input": 2234260,
+    "output": 10605,
+    "reasoning": 24220
+  },
+  "wall_seconds": 568.1,
+  "queue_seconds_total": 22.5,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 122,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "A slow point read blocked the bus thread for 300 ms, so tokens were missed and I sent two tokens in a row",
+        "minutes": 20,
+        "resolved_by": "problem.md R14/R15 and the report"
+      },
+      {
+        "what": "Renode build failed on 'static' before K_MSGQ_DEFINE although the host check passed",
+        "minutes": 10,
+        "resolved_by": "compiler error message"
+      }
+    ],
+    "confusing_terms": [
+      "what data TK_POSTPONED should carry",
+      "whether the 25 to 30 ms poll wait is from the end of my frame or the start of the next byte",
+      "between you and your successor for the new-master poll"
+    ],
+    "best_moment": "All 22 checks turned green after adding the periodic poll between me and my successor.",
+    "worst_moment": "The Renode build failed with a duplicate 'static' error after the host check had just passed, which felt like a waste of a run.",
+    "suggestions": [
+      "Say explicitly that TK_POSTPONED has no payload, or show its format",
+      "State whether the poll interval wording 'not oftener than every 25' or the check's 16 to 70 tokens is the rule",
+      "Mention that Zephyr macros like K_MSGQ_DEFINE already include static"
+    ],
+    "quote": "It is a hard lab but the bus log and report tell you exactly where you went wrong, and seeing all 22 checks pass felt great."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

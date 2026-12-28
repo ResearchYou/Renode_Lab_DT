@@ -1,0 +1,36 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 152,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [2, 5, 3, 4, 4, 2, 3, 4, 4, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Problem statement is way too long and level 2 is in another file I never saw. Only the two example functions were obvious.", "minutes": 15, "resolved_by": "hint 1"},
+    {"what": "The starter blocked the bus thread for 300 ms on a slow point read, which broke turn and one-frame and made the verdicts look random.", "minutes": 20, "resolved_by": "problem.md line about tk_point_read may be called from any thread"},
+    {"what": "Building the silence timeouts / retry / search / alone state machine without knowing how it all fits together.", "minutes": 40, "resolved_by": "hints 2-6"}
+  ],
+  "confusing_terms": [
+    "Reply Postponed frame payload (I guessed empty data)",
+    "slot / regen in bus.log",
+    "poll one address between you and your successor",
+    "check names vs requirements R1-R17 mapping"
+  ],
+  "best_moment": "The second twin run went 55/55 with every timing check green on the first full compile.",
+  "worst_moment": "The first twin run showed 10 red checks with long messages pointing at bus.log line numbers I had to decode.",
+  "suggestions": [
+    "Put the level 1 frame format and message payloads (especially Reply Postponed) in problem.md instead of saying 'as at level 1'.",
+    "Show a small bus.log excerpt next to the failing check so I don't have to read 500 bytes myself.",
+    "Keep the two example functions as the first thing on the page, not at line 116 of the code."
+  ],
+  "quote": "It's a crazy hard hardware protocol lab for a Python guy, but the twin gives fast verdicts and I got 55/55, so kinda worth it."
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "figuring out what to send for Reply Postponed and how the deferred reply should be carried with the next token", "minutes": 5, "resolved_by": "problem.md"}],
+  "confusing_terms": ["Reply Postponed payload", "slot time wording", "deferred reply timing"],
+  "best_moment": "Seeing the second run go from 29/55 to 55/55 in one shot after writing the state machine.",
+  "worst_moment": "The first run report only told me one failure at a time and I had to parse the bus.log timestamps to see what went wrong.",
+  "suggestions": ["Show all failing checks with their expected vs actual timing in one summary at the end of the run."],
+  "quote": "It's a fun hackathon-style debugging loop once you pattern-match the starter, but the state machine is bigger than the report makes it look."
+}

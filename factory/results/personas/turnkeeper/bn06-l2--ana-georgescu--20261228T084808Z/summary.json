@@ -1,0 +1,222 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn06-l2--ana-georgescu--20261228T084808Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/turnkeeper:bn06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 39.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 156,
+      "minutes": 39.0,
+      "runs": 4,
+      "checks": 1,
+      "tokens": {
+        "input": 2689370,
+        "output": 16602,
+        "reasoning": 57502
+      },
+      "wall_seconds": 1136.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:57:54Z",
+      "minute": 38.75,
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 41.0,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 19,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 35.281,
+      "memory_peak_bytes": 934666240,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:00:54Z",
+      "minute": 38.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 36.0,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 19,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 29.818,
+      "memory_peak_bytes": 930635776,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:05:04Z",
+      "minute": 39.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 36.9,
+      "queue_seconds": 5.7,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 21,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.245,
+      "memory_peak_bytes": 942059520,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:06:11Z",
+      "minute": 39.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+      "wall_seconds": 40.1,
+      "queue_seconds": 8.3,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.798,
+      "memory_peak_bytes": 931930112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:57:45Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn06-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bn06-l1: 4 of 4 passed in budget, 4 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn06/matrix-l2/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn06/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a"
+  ],
+  "tokens_total": {
+    "input": 2689370,
+    "output": 16602,
+    "reasoning": 57502
+  },
+  "wall_seconds": 1136.5,
+  "queue_seconds_total": 25.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 39,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      5,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Successor search wording: it must start at the address after the silent station, not at the silent station, and continue polling into sole mode without a 27 ms extra gap.",
+        "minutes": 12,
+        "resolved_by": "run report"
+      },
+      {
+        "what": "After a corrupt badhdr frame from the successor the retry looked like a reply to a frame that asks nothing; had to treat any successor byte as the successor starting and cancel retry.",
+        "minutes": 10,
+        "resolved_by": "run report"
+      }
+    ],
+    "confusing_terms": [
+      "poll upwards from the silent station",
+      "badhdr",
+      "each wait from 18 to 42 ms vs the stated 25 to 30 ms",
+      "typed-line allowance charge"
+    ],
+    "best_moment": "Seeing 55/55 after the sole-poll timing fix finally made the whole state machine line up.",
+    "worst_moment": "Getting ignores and turn failures for a token retry that was a perfectly reasonable timer action but looked to the grader like a reply to injected noise.",
+    "suggestions": [
+      "Say explicitly that successor search starts at the address after the silent station and skips both self and the old silent station.",
+      "State clearly whether the checked retry/search wait is the stated 25-30 ms or the wider 18-42 ms tolerance.",
+      "Explain that a corrupt frame from the successor still counts as the successor starting, so retry should be cancelled.",
+      "Show the typed-line budget before a large edit, not only via typing-left; the first rewrite charging 39 minutes was surprising."
+    ],
+    "quote": "A genuinely good embedded token-ring exercise; the twin hides real UART timing, but the state-machine and concurrency traps are exactly what students need to hit."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

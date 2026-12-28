@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 3, 3, 2, 5, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Successor search wording: it must start at the address after the silent station, not at the silent station, and continue polling into sole mode without a 27 ms extra gap.", "minutes": 12, "resolved_by": "run report"},
+    {"what": "After a corrupt badhdr frame from the successor the retry looked like a reply to a frame that asks nothing; had to treat any successor byte as the successor starting and cancel retry.", "minutes": 10, "resolved_by": "run report"}
+  ],
+  "confusing_terms": ["poll upwards from the silent station", "badhdr", "each wait from 18 to 42 ms vs the stated 25 to 30 ms", "typed-line allowance charge"],
+  "best_moment": "Seeing 55/55 after the sole-poll timing fix finally made the whole state machine line up.",
+  "worst_moment": "Getting ignores and turn failures for a token retry that was a perfectly reasonable timer action but looked to the grader like a reply to injected noise.",
+  "suggestions": [
+    "Say explicitly that successor search starts at the address after the silent station and skips both self and the old silent station.",
+    "State clearly whether the checked retry/search wait is the stated 25-30 ms or the wider 18-42 ms tolerance.",
+    "Explain that a corrupt frame from the successor still counts as the successor starting, so retry should be cancelled.",
+    "Show the typed-line budget before a large edit, not only via typing-left; the first rewrite charging 39 minutes was surprising."
+  ],
+  "quote": "A genuinely good embedded token-ring exercise; the twin hides real UART timing, but the state-machine and concurrency traps are exactly what students need to hit."
+}
