@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-# Copied from the hub, Renode_Lab_DT-factory 0ccb4a00 (factory/plans/tickless/meter.py, last changed 3475595c). This is the copy in use.
+# Copy of QuietTick's trusted/model/meter.py at commit 8fe434aa (the tree of record,
+# ~/lab-wt/quiettick-scn; the hub's copy at 0d3514a5 lacks the one-instant pulses).
+# Copied into the tree in qt06 from the hub Renode_Lab_DT-factory at commit a6c3be5a
+# (factory/plans/tickless/l2/meter.py), which was qt05's extension of 8fe434aa. From here the
+# tree's copy is the model.
+# Changed for qt05 (level 2 second subject S3, deferred answers): parse_request accepts
+# CMD_DEFER=3; DEFER_WINDOW_US, DEFER_PAD_TICKS; level 2 draw adds two overlapping deferred
+# requests in cycle 1 at phase 250 us with delays 260..360 ms; Design.defer* fields and Sim
+# defer_due/tick_of plus deferred scheduling in answer_times; evaluate adds the
+# deferred-deadline check and its measurements (answer-deadline no longer covers cmd 3);
+# CHECKS_L2/WEIGHTS add deferred-deadline (weight 3, level 2 total 28); nine defer_*
+# mutants, one defer_one_tick_pad alternative, starter(2), study/report rows. Level 1 draw,
+# evaluation and summary lines are unchanged (l2/level1-study.txt).
 """Tickless host model: the draws, the trusted peer's log, an event simulation of a firmware
 design with measured and assumed costs, the reference built from the participant's pure
 functions, the validator's measurements from the log alone, mutants and accepted alternatives.
@@ -79,11 +91,11 @@ POSITIVE = 0.90                 # share of requests answered (idle-cost) and of 
 POSITIVE_READS = 0.50           # share of the expected temperature reads that idle-cost demands
 
 CHECKS_L1 = ["answers", "answer-deadline", "pulse-count", "temp-value", "temp-grid", "idle-cost"]
-CHECKS_L2 = CHECKS_L1 + ["pulse-cost", "period-change"]
+CHECKS_L2 = CHECKS_L1 + ["pulse-cost", "period-change", "deferred-deadline"]
 CHECK_ALL = CHECKS_L2 + ["run-completes"]
 WEIGHTS = {"build": 1, "host-tests": 1, "answers": 3, "answer-deadline": 2, "pulse-count": 3,
            "temp-value": 2, "temp-grid": 3, "idle-cost": 4, "pulse-cost": 2, "period-change": 3,
-           "run-completes": 1}
+           "deferred-deadline": 3, "run-completes": 1}
 
 
 # =============================================================================================
@@ -100,7 +112,9 @@ def crc8(data) -> int:
 
 
 REQ_SOF, ANS_SOF = 0x7E, 0x7F
-CMD_READ, CMD_PERIOD = 0x01, 0x02
+CMD_READ, CMD_PERIOD, CMD_DEFER = 0x01, 0x02, 0x03
+DEFER_WINDOW_US = 1600       # late bound of a deferred answer after t; early side is exact
+DEFER_PAD_TICKS = 2          # the reference wakes two ticks after the tick the command is parsed in
 
 
 def request_build(cmd: int, arg: int, nonce: int) -> bytes:
@@ -111,7 +125,7 @@ def request_build(cmd: int, arg: int, nonce: int) -> bytes:
 
 def parse_request(f: bytes):
     """(cmd, arg, nonce) or None when the frame is not a request."""
-    if len(f) != REQ_LEN or f[0] != REQ_SOF or f[1] not in (CMD_READ, CMD_PERIOD) or crc8(f[:6]) != f[6]:
+    if len(f) != REQ_LEN or f[0] != REQ_SOF or f[1] not in (CMD_READ, CMD_PERIOD, CMD_DEFER) or crc8(f[:6]) != f[6]:
         return None
     return f[1], f[2] | f[3] << 8, f[4] | f[5] << 8
 
@@ -253,6 +267,7 @@ def draw(seed: int, level: int) -> Plan:
     call_us = round(random.Random(f"tickless-start-{level}-{seed}").uniform(*CALL_US), 1)
     edges, reqs, windows, bursts = [], [], [], []
     singles = []
+    stretches = []
 
     nonces = iter(rng.sample(range(1, 0x10000), 100))
 
@@ -265,6 +280,7 @@ def draw(seed: int, level: int) -> Plan:
     for c in range(6):
         q = rng.uniform(2_600_000, 3_300_000)
         r = start + rng.uniform(0.3, 0.7) * q
+        stretches.append((start, r))
         req(r, "quiet")
         if level == 2 and c >= cmd_cycle and not commanded:
             tc = command_time(rng, period_ms * 1000, new_period_ms * 1000, start, start + q, r,
@@ -302,7 +318,25 @@ def draw(seed: int, level: int) -> Plan:
             req(t, "burst")
             t += rng.uniform(3_000, 9_000)
         start = max(start + 4_850_000, t + 50_000)
-    last = max(edges[-1] + 600_000, reqs[-1].t + 50_000, 29_700_000.0)
+    last_req_t = reqs[-1].t
+    if level == 2:
+        # Two deferred requests in cycle 1's quiet stretch, before its quiet request: their
+        # last bytes lie a quarter of a tick after a tick edge (the draw guarantee that a
+        # design without a tick pad is early on every seed), they overlap each other and
+        # both are still pending when the quiet request arrives.
+        _, r1 = stretches[1]
+        drng = random.Random(f"tickless-defer-{level}-{seed}")
+
+        def phase250(x):
+            return int(round((x - 250.0) / 500.0)) * 500 + 250
+
+        t1 = phase250(r1 - 250_000.0)
+        t2 = phase250(r1 - 100_000.0)
+        d1 = drng.randint(260, 360)
+        d2 = drng.randint(260, 360)
+        req(t1, "defer", CMD_DEFER, d1)
+        req(t2, "defer", CMD_DEFER, d2)
+    last = max(edges[-1] + 600_000, last_req_t + 50_000, 29_700_000.0)
     req(min(last, RUN_US - 200_000), "last")
     reqs.sort(key=lambda x: x.t)
     # a quiet window must hold no request byte and no edge
@@ -357,6 +391,11 @@ class Design:
     start_waits: bool = True       # the given meter_start() waits for a tick edge
     parked: bool = False           # main ends in for(;;); and never waits
     lock_us: float = 0.0           # irq_lock() held over k_busy_wait() after each pulse
+    # level 2 second subject (S3): what the firmware does with a command-3 deferred request
+    defer: str = "timer"           # timer | immediate | half | poll | single | ignores | blocks | twice
+    defer_pad: int = DEFER_PAD_TICKS
+    defer_late_us: float = 0.0
+    defer_poll_us: float = POLL_MS1_PERIOD_US
 
 
 def reference(level: int) -> Design:
@@ -486,11 +525,29 @@ class Sim:
         k = bisect_right(self.locks, (t, float("inf")))
         return self.locks[k - 1][1] if k and self.locks[k - 1][1] > t else t
 
+    def tick_of(self, t):
+        """The kernel's tick number at virtual time t (the tickless clock is slow)."""
+        ppb = TICKLESS_PPB if self.d.tickless else self.p.ppb
+        x = self.k0 + (t - self.k0) / (1 - ppb * 1e-9)
+        return int(x // TICK_US)
+
+    def defer_due(self, proc_t, r):
+        """Virtual time at which the deferred answer's timer is due."""
+        d = self.d
+        ticks = r.arg * 2
+        if d.defer == "half":
+            ticks //= 2
+            pad = 0
+        else:
+            pad = d.defer_pad
+        return self.kernel_time((self.tick_of(proc_t) + ticks + pad) * TICK_US)
+
     def answer_times(self):
         """[(request index, time of the first answer byte)]."""
         d, p = self.d, self.p
         out = []
         free = 0.0
+        base_t, instrs = [], []
         for i, r in enumerate(p.reqs):
             for bt in r.byte_times():
                 self.charge(bt, RX_BYTE_INSTR)
@@ -517,8 +574,109 @@ class Sim:
             t = max(t, self.unlocked(done) + d.answer_lat_us if self.locks else t, free)
             n = d.answer_instr or (ANSWER_TICKLESS_INSTR if d.tickless else ANSWER_TICKING_INSTR)
             free = t + n / MIPS
-            self.charge(t, n)
+            base_t.append(t)
+            instrs.append(n)
+
+        def immediate(i, t):
+            self.charge(t, instrs[i])
             out.append((i, t))
+
+        deferred = []
+        for i, r in enumerate(p.reqs):
+            if r.cmd != CMD_DEFER:
+                continue
+            deferred.append((i, r, base_t[i], instrs[i]))
+
+        if d.defer == "blocks":
+            wake_cost = THREAD_WAKE_TICKLESS_INSTR if d.tickless else THREAD_WAKE_TICKING_INSTR
+            events = [(base_t[i], i) for i in range(len(p.reqs))]
+            events.sort()
+            sleep_until = None
+            for _, i in events:
+                r = p.reqs[i]
+                if r.cmd == CMD_DEFER:
+                    proc = base_t[i]
+                    if sleep_until is not None and proc < sleep_until:
+                        proc = sleep_until + d.answer_lat_us
+                    due = self.defer_due(proc, r)
+                    wake = due + d.grid_late_us
+                    ans = wake + d.answer_lat_us + d.defer_late_us
+                    self.charge(wake, wake_cost)
+                    self.charge(ans, instrs[i])
+                    out.append((i, ans))
+                    sleep_until = ans
+                else:
+                    t = base_t[i]
+                    if sleep_until is not None and t < sleep_until:
+                        t = sleep_until + d.answer_lat_us
+                    immediate(i, t)
+            out.sort()
+            return out
+
+        for i, r in enumerate(p.reqs):
+            if r.cmd == CMD_DEFER:
+                if d.defer == "immediate":
+                    immediate(i, base_t[i])
+                elif d.defer == "ignores":
+                    pass
+                elif d.defer == "twice":
+                    pass        # scheduled with the other deferred answers
+                # timer, half, poll, single handled below
+            else:
+                immediate(i, base_t[i])
+
+        if d.defer == "twice":
+            for i, r, proc, n in deferred:
+                due = self.defer_due(proc, r)
+                wake = due + d.grid_late_us
+                ans = wake + d.answer_lat_us + d.defer_late_us
+                wake_cost = THREAD_WAKE_TICKLESS_INSTR if d.tickless else THREAD_WAKE_TICKING_INSTR
+                self.charge(wake, wake_cost)
+                self.charge(ans, n)
+                self.charge(ans + n / MIPS, n)
+                out.append((i, ans))
+                out.append((i, ans + n / MIPS))
+            out.sort()
+            return out
+
+        if d.defer == "poll":
+            busy = 0.0
+            for i, r, proc, n in sorted(deferred, key=lambda x: x[2]):
+                proc = max(proc, busy)
+                due = self.defer_due(proc, r)
+                tp = proc
+                while True:
+                    tp = self.service(max(tp + 1, tp)) if False else tp + d.defer_poll_us
+                    self.charge(tp, POLL_WAKE_INSTR)
+                    if tp >= due:
+                        break
+                ans = tp + d.answer_lat_us + d.defer_late_us
+                self.charge(ans, n)
+                out.append((i, ans))
+                busy = ans
+            out.sort()
+            return out
+
+        if d.defer == "single":
+            pending = None
+            for i, r, proc, n in deferred:
+                pending = (i, r, proc, n)
+            if pending is not None:
+                deferred = [pending]
+            else:
+                deferred = []
+
+        wake_cost = THREAD_WAKE_TICKLESS_INSTR if d.tickless else THREAD_WAKE_TICKING_INSTR
+        for i, r, proc, n in deferred:
+            if d.defer in ("immediate", "ignores"):
+                continue
+            due = self.defer_due(proc, r)
+            wake = due + d.grid_late_us
+            ans = wake + d.answer_lat_us + d.defer_late_us
+            self.charge(wake, wake_cost)
+            self.charge(ans, n)
+            out.append((i, ans))
+        out.sort()
         return out
 
     def kernel_time(self, t):
@@ -760,20 +918,45 @@ def evaluate(lines, plan: Plan, reasons: dict = None):
     temps = log["temprd"]
     tt = [t for t, _ in temps]
     worst_lat = 0.0
+    defer_max = -1e18
+    defer_min = 1e18
+    defer_early = 0.0
+    defer_late = 0.0
     for i, (end, (cmd, arg, nonce)) in enumerate(reqs):
         if i not in got:
-            for c in ("answers", "answer-deadline", "pulse-count", "temp-value"):
+            cs = ("answers", "pulse-count", "temp-value")
+            if cmd == CMD_DEFER:
+                cs += ("deferred-deadline",)
+            else:
+                cs += ("answer-deadline",)
+            for c in cs:
                 fail[c].append(f"request {i}: no answer to its last byte (limit {ANSWER_DEADLINE_US} us, "
                                f"peer.log {end:.0f} us)")
             continue
         t, frame = got[i]
         lat = t - end
-        worst_lat = max(worst_lat, lat)
+        if cmd == CMD_DEFER:
+            earliest = end + arg * 1000
+            latest = earliest + DEFER_WINDOW_US
+            defer_max = max(defer_max, t - earliest)
+            defer_min = min(defer_min, t - earliest)
+            if t < earliest:
+                defer_early = max(defer_early, earliest - t)
+                fail["deferred-deadline"].append(
+                    f"request {i}: deferred answer {earliest - t:.0f} us before t (limit 0 us; "
+                    f"allowed {earliest:.0f}..{latest:.0f} us, peer.log {t:.0f} us)")
+            if t > latest:
+                defer_late = max(defer_late, t - latest)
+                fail["deferred-deadline"].append(
+                    f"request {i}: deferred answer {t - latest:.0f} us after t+w (limit {DEFER_WINDOW_US} us; "
+                    f"allowed {earliest:.0f}..{latest:.0f} us, peer.log {t:.0f} us)")
+        else:
+            worst_lat = max(worst_lat, lat)
+            if lat > ANSWER_DEADLINE_US:
+                fail["answer-deadline"].append(f"request {i}: answered {lat:.0f} us after its last byte, limit {ANSWER_DEADLINE_US} us "
+                                              f"(peer.log {t:.0f} us)")
         if lat < 0:
             fail["answers"].append(f"request {i}: answered {-lat:.0f} us before its last byte, limit 0 (peer.log {t:.0f} us)")
-        if lat > ANSWER_DEADLINE_US:
-            fail["answer-deadline"].append(f"request {i}: answered {lat:.0f} us after its last byte, limit {ANSWER_DEADLINE_US} us "
-                                          f"(peer.log {t:.0f} us)")
         a = parse_answer(frame)
         if a is None or a[0] != cmd or a[1] != nonce:
             fail["answers"].append(f"request {i}: frame {frame.hex()} is not the answer to nonce {nonce:04x} "
@@ -792,6 +975,12 @@ def evaluate(lines, plan: Plan, reasons: dict = None):
             fail["temp-value"].append(f"request {i}: temperature {a[3]}, the last read allows {sorted(allowed)} "
                                       f"(peer.log {t:.0f} us)")
     m["answer_lat"] = worst_lat
+    if defer_max > -1e17:
+        m["defer_max"], m["defer_min"] = defer_max, defer_min
+        m["defer_early"], m["defer_late"] = defer_early, defer_late
+    else:
+        m["defer_max"] = m["defer_min"] = 0.0
+        m["defer_early"] = m["defer_late"] = 0.0
     if len(got) == 0:
         fail["answers"].append(f"no answer to any of the {len(reqs)} requests, limit 0 missing "
                                f"(peer.log {ends[0]:.0f} us)")
@@ -940,6 +1129,15 @@ def mutants(level: int):
             ("main_parks_in_empty_loop", dict(parked=True, answer_lat_us=5.0)),
             ("busy_wait_to_the_grid", dict(busy_before_grid_us=1000.0)),
             ("grid_timer_restarted_on_wake", dict(grid="restart")),
+            # level 2 second subject S3 (deferred answers)
+            ("defer_answers_immediately", dict(defer="immediate")),
+            ("defer_no_tick_pad", dict(defer_pad=0)),
+            ("defer_early_half", dict(defer="half")),
+            ("defer_late_past_window", dict(defer_late_us=2 * DEFER_WINDOW_US)),
+            ("defer_poll_1ms", dict(defer="poll")),
+            ("defer_blocks_other", dict(defer="blocks")),
+            ("defer_single_slot", dict(defer="single")),
+            ("defer_ignores_cmd3", dict(defer="ignores")),
         ] + rows
     return [mutant(level, n, **kw) for n, kw in rows]
 
@@ -970,6 +1168,8 @@ def alternatives(level: int):
         rows.append(("heartbeat_1s", timer(1000), "a harmless 1 s timer"))
         rows.append(("heartbeat_100ms", timer(100), "a 100 ms timer: inside the budget"))
         rows.append(("heartbeat_50ms", timer(50), "a 50 ms timer: inside the budget"))
+        rows.append(("defer_one_tick_pad", dict(defer_pad=1),
+                     "one-tick pad: the deferred answer comes ~285 us after t, still in the window"))
     return [(mutant(level, n, **kw), why) for n, kw, why in rows]
 
 
@@ -1005,6 +1205,11 @@ def dead_designs(level: int):
     return [mutant(level, "sleeps_forever", dead="sleep"), mutant(level, "dead_at_boot", dead="fault")]
 
 
+def starter(level: int) -> Design:
+    """Level 2's starter is level 1's reference: ticking, cmd 2 ignored, cmd 3 not parsed."""
+    return Design(name="starter", tickless=False, change="ignore", defer="ignores")
+
+
 # =============================================================================================
 # The study
 # =============================================================================================
@@ -1018,6 +1223,8 @@ def study_seeds(seeds):
         designs += [("alt", d) for d, _ in alternatives(level)]
         designs += [("dead", d) for d in dead_designs(level)]
         designs += [("near", d) for d in neighbours(level)]
+        if level == 2:
+            designs.append(("starter", starter(level)))
         for seed in seeds:
             plan = draw(seed, level)
             for kind, d in designs:
@@ -1077,6 +1284,10 @@ KILLER = {
     "new_period_on_old_origin": "period-change", "change_loses_a_point": "period-change",
     "work_grows_with_history": "pulse-cost",
     "busy_wait_to_the_grid": "idle-cost", "grid_timer_restarted_on_wake": "temp-grid",
+    "defer_answers_immediately": "deferred-deadline", "defer_no_tick_pad": "deferred-deadline",
+    "defer_early_half": "deferred-deadline", "defer_late_past_window": "deferred-deadline",
+    "defer_poll_1ms": "idle-cost", "defer_blocks_other": "answer-deadline",
+    "defer_single_slot": "deferred-deadline", "defer_ignores_cmd3": "deferred-deadline",
 }
 
 
@@ -1094,6 +1305,8 @@ def margin_rows(worst, level):
     if level == 2:
         rows.append(("instructions a pulse in a burst", EDGE_LIMIT_INSTR, r("edge_cost"), "max",
                      "varies with the draw (answers inside the burst)"))
+        rows.append(("deferred answer after t, us", DEFER_WINDOW_US, r("defer_max"), "max",
+                     "tick pad, clock drift, wake + answer latency"))
     rows.append(("instructions in 100 ms (the cap)", CAP_INSTR, r("busiest"), "max",
                  "varies; the busiest interval holds a burst"))
     return rows
@@ -1132,6 +1345,9 @@ def report(res, worst, first, runs, wall):
                   f"{100 * (limit - value) / limit:6.1f} %  [{cls}]")
         r = res[(level, "ref", "reference")]
         print(f"reference passes all on {r['pass'] / r['n']:.3f}")
+        if level == 2:
+            dmin = worst[level].get(("ref", "reference", "defer_min"), 0.0)
+            print(f"deferred answer after t: least {dmin:.1f} us, last allowed early 0 us (counted exact)")
         print(f"\n== level {level}: mutants (share of seeds caught; named check; other checks that fail)")
         for d in mutants(level):
             r = res[(level, "mutant", d.name)]
@@ -1143,9 +1359,10 @@ def report(res, worst, first, runs, wall):
         print(f"\n== level {level}: accepted alternatives (share passing everything)")
         for d, why in alternatives(level):
             r = res[(level, "alt", d.name)]
-            vals = [worst[level].get(("alt", d.name, k), 0) for k in ("answer_lat", "grid_late", "idle")]
+            vals = [worst[level].get(("alt", d.name, k), 0) for k in ("answer_lat", "grid_late", "idle", "defer_max")]
+            extra = f", defer max {vals[3]:.0f} us" if level == 2 else ""
             print(f"{d.name:34s} {r['pass'] / r['n']:.3f}  lat {vals[0]:.0f} us, grid late {vals[1]:.0f} us, "
-                  f"idle {vals[2]:.0f}/s  ({why})")
+                  f"idle {vals[2]:.0f}/s{extra}  ({why})")
         print(f"\n== level {level}: designs near a limit (share failing each check; worst values)")
         for d in neighbours(level):
             r = res[(level, "near", d.name)]
@@ -1155,6 +1372,10 @@ def report(res, worst, first, runs, wall):
             print(f"{d.name:34s} lat {vals['answer_lat']:6.0f} us idle {vals['idle']:8.0f}/s "
                   f"edge {vals['edge_cost']:6.0f} (least: idle {vals['idle_min']:.0f}, edge {vals['edge_cost_min']:.0f}) "
                   f"early {vals['grid_early']:4.0f}  fails: {fails}")
+        if level == 2:
+            sr = res[(2, "starter", "starter")]
+            bad = ", ".join(f"{c} {v / sr['n']:.3f}" for c, v in sorted(sr["fail"].items())) or "none"
+            print(f"\n== level 2 starter (level 1 reference): passes {sr['pass'] / sr['n']:.3f}; fails: {bad}")
         print(f"\n== level {level}: nothing done")
         for d in dead_designs(level):
             r = res[(level, "dead", d.name)]

@@ -1,7 +1,8 @@
 """The QuietTick check table (SPEC section 5): level, group, weight and title of every check.
 
-Level 2 lists every check of level 1. Weights are the SPEC's plus one for trusted-inputs:
-21 points at level 1, 26 at level 2.
+Level 2 lists every check of level 1 plus pulse-cost, period-change and deferred-deadline
+(SPEC section 5 and L2-SUBJECT section 3). Weights are the SPEC's plus one for trusted-inputs:
+21 points at level 1, 29 at level 2.
 """
 from __future__ import annotations
 
@@ -29,6 +30,8 @@ ROWS = (
         "one answer to each request, after its last byte, with its nonce and check value"),
     Row("answer-deadline", "functional", 2, 1, "Every answer comes in time",
         "the first answer byte within 2000 us of the request's last byte"),
+    Row("deferred-deadline", "functional", 3, 2, "A deferred answer comes in its window",
+        "the first answer byte from t to t + 1600 us after the request's last byte"),
     Row("pulse-count", "functional", 3, 1, "The pulse count is right",
         "every pulse up to the request, at most every pulse up to the answer"),
     Row("temp-value", "functional", 2, 1, "The temperature is the last one read",

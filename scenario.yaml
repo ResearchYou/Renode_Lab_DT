@@ -26,6 +26,7 @@ checks:
   - trusted-inputs
   - answers
   - answer-deadline
+  - deferred-deadline
   - pulse-count
   - temp-value
   - temp-grid
@@ -50,6 +51,7 @@ checks_level2:
   - trusted-inputs
   - answers
   - answer-deadline
+  - deferred-deadline
   - pulse-count
   - temp-value
   - temp-grid
