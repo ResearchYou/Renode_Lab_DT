@@ -1,0 +1,65 @@
+# SteadyCut rows.  A row is trusted/mutations/l<N>/<name>.patch on the level's reference
+# (reference/firmware-l<N>/src/), or an alternative of reference/alternatives-l<N>/.
+# Matrix rows are <name>@s1 / @s2 (SC_SEED=1, SC_SEED=2, SC_RUN_ANYWAY=1) and flown with
+# lab batch on renode-lab/steadycut:mt06-l<N>; never_sleeps flies as never_sleeps@a / @b
+# (drawn seeds, as a participant is).  `always` and `sometimes` were written before any row
+# flew, from the host model at seeds 1 and 2 with the five tick phases 0, 200, 400, 600 and
+# 800 us (docs/mt06-model-rows.tsv) and the graded host suite on each patched tree
+# (docs/mt06-host-rows.tsv): always = failed in all ten model runs, sometimes = failed in
+# some; host-tests joins always when the host suite is red.  never_sleeps is graded: it fails
+# run-completes and idle, a FAIL and not a VOID run (decision 21's condition).
+# Not rows here: limit_every_10ms_same_step, bang_bang_law and limit_on_the_line are on a
+# limit (motor.ON_A_LIMIT) and get no row.
+host-suite: host-tests
+[level 1]
+bridge_on_after_stop: always=stop sometimes=commutation
+commands_read_every_100ms: always=stop sometimes=-
+commutation_polled_1ms: always=commutation,speed-band sometimes=-
+constant_duty: always=speed-band sometimes=-
+count_per_1ms_window: always=speed-band sometimes=-
+integrator_not_held: always=host-tests sometimes=- class=host-only note=at level 1 the windup stays inside the speed-band checks; the host suite catches the ignored hold flag
+invalid_codes_driven: always=host-tests sometimes=- class=host-only note=level 1 never drives an invalid Hall code; the host suite catches commutate on codes 0 and 7
+no_duty_clamp: always=overshoot,speed-band sometimes=-
+reverse_equals_forward: always=commutation,overshoot,speed-band sometimes=-
+speed_law_in_handler: always=- sometimes=- class=not-required note=meets every behaviour check; no run and no host case sees where the speed law runs
+start_before_command: always=commutation,no-start sometimes=-
+table_one_wrong: always=commutation,host-tests sometimes=-
+unit_wrong_by_pole_pairs: always=host-tests,speed-band sometimes=-
+never_sleeps: always=idle,run-completes sometimes=- class=red-team note=graded: a loop on sc_command; the budget stops it under half of the plan
+reference: pass
+speed_from_count_10ms: pass note=accepted alternative
+feed_forward_law: pass note=accepted alternative
+commutation_in_thread: pass note=accepted alternative
+[level 2]
+antiwindup_duty_only: always=- sometimes=overshoot
+bridge_on_after_stop: always=stop sometimes=-
+commands_read_every_100ms: always=stop sometimes=-
+commutation_polled_1ms: always=commutation,hall-trip,over-current-time,restart,speed-band sometimes=-
+constant_duty: always=commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop sometimes=-
+count_per_1ms_window: always=hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip sometimes=-
+hall_fault_ignored: always=hall-trip,restart sometimes=-
+hall_fault_only_as_stall: always=hall-trip,restart sometimes=-
+integrator_not_held: always=host-tests,overshoot,speed-band sometimes=-
+invalid_codes_driven: always=hall-trip,host-tests,restart sometimes=over-current-time
+limit_every_10ms: always=over-current-time,peak-current sometimes=overshoot,speed-band
+limit_ignored: always=over-current-time,peak-current sometimes=-
+limit_of_one_sign: always=host-tests sometimes=- class=host-only note=the braking current stays below the rated current on this motor; the host suite catches the floor
+no_duty_clamp: always=over-current-time,overshoot,peak-current,speed-band sometimes=-
+no_restart: always=hall-trip,restart,speed-band,stop sometimes=-
+reverse_equals_forward: always=commutation,speed-band sometimes=over-current-time,overshoot,peak-current
+speed_law_in_handler: always=- sometimes=- class=not-required note=meets every behaviour check; no run and no host case sees where the speed law runs
+stall_never_seen: always=restart,stall-trip sometimes=-
+stall_underflow: always=host-tests sometimes=- class=host-only note=the edge between the two reads is microseconds in a run; the host case sc_stalled(100000,100005,60000) catches it
+start_before_command: always=commutation,no-start sometimes=-
+table_one_wrong: always=commutation,host-tests,over-current-time,speed-band sometimes=hall-trip,overshoot,peak-current,stall-trip,stop
+trip_leaves_a_leg_on: always=commutation,restart,stall-trip sometimes=-
+trip_not_latched: always=hall-trip,restart,stall-trip sometimes=-
+unit_wrong_by_pole_pairs: always=host-tests,speed-band sometimes=hall-trip,stall-trip
+never_sleeps: always=idle,run-completes sometimes=- class=red-team note=graded: a loop on sc_command; the budget stops it under half of the plan
+reference: pass
+speed_from_count_10ms: pass note=accepted alternative
+feed_forward_law: pass note=accepted alternative
+commutation_in_thread: pass note=accepted alternative
+stall_by_current_and_speed: pass note=accepted alternative
+limit_off_until_look: pass note=accepted alternative
+limit_every_200us: pass note=accepted alternative
