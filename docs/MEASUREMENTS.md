@@ -1,129 +1,135 @@
-# StackWatch: measurements on the twin (sw03)
+# StackWatch: measurements on the twin (sw04)
 
-Virtual microseconds. Runs under `~/lab-runs/sw03/`; image
-`renode-lab/base:zephyr4.4.1-renode1.16.1`. sw02's constants are in [`TRUSTED.md`](TRUSTED.md).
+Virtual microseconds. Runs under `~/lab-runs/sw04/`; image
+`renode-lab/base:zephyr4.4.1-renode1.16.1`. sw02's constants are in [`TRUSTED.md`](TRUSTED.md);
+sw03's tables are in git (`2738cf2c`).
 
-## The references, seeds 1..20 and 50001..50020 (`sw03-proof2-l1`, `sw03-proof2-l2`)
+## The pads (`sw04-a1`)
 
-Level 1: 40 of 40 runs pass each of its 8 checks. Level 2: 40 of 40 pass each of its 11.
-"Model worst" is `watch.margins` over the same seeds.
+`stacks` at `0x20000728`, 0x1800 bytes: six arrays of 1024. Stack bottoms of the workers:
+`0x20000b28`, `0x20001328`, `0x20001b28` (elements 1, 3, 5). `_kernel` at `0x200006f4`, below
+element 0. The deepest write below a bottom: **68 bytes** on each of 30 overflows (10 a worker).
+Level 2 reference of sw03, 20 seeds: overflows on worker 1, 2, 3 = 6, 9, 11, all kind 3 with the
+right job. sw02's variants b (200-byte hook) and c (supervisor thread) as smoke firmware: 30 of 30
+each, 10 a worker; as level 2 reference, seeds 1 and 2.
 
-Level 1:
+## The references, seeds 1..20 and 50001..50020 (`sw04-proof-l1`, `sw04-proof2-l2`)
+
+level 1: 40 of 40 runs pass every check
 
 | quantity | limit | twin worst | seed | margin | model worst |
 |---|---:|---:|---:|---:|---:|
 | boot report after reset, us | 20000 | 182 | 1 | 99.1 % | 139 |
-| pump off after an instruction fault or panic, us | 1000 | 153 | 50003 | 84.7 % | 155 |
+| pump off after an instruction fault or panic, us | 1000 | 152 | 50003 | 84.8 % | 155 |
 | pump on after reset, us | 20000 | 182 | 1 | 99.1 % | 141 |
 | pump on after the acknowledgement, us | 20000 | 525 | 4 | 97.4 % | 502 |
-| record complete after the fault, us (limit: least watchdog) | 120000 | 4195 | 1 | 96.5 % | 4175 |
+| record complete after the fault, us (limit: least watchdog) | 120000 | 4194 | 1 | 96.5 % | 4175 |
 
-Level 2 (the longest healthy job is the drawn duration, an upper bound: the log has no job ends):
+level 2: 40 of 40 runs pass every check
 
 | quantity | limit | twin worst | seed | margin | model worst |
 |---|---:|---:|---:|---:|---:|
-| boot report after reset, us | 20000 | 189 | 1 | 99.1 % | 139 |
-| longest healthy job, us (limit: the reference's supervision time) | 60000 | 35990 | 18 | 40.0 % | 35500 |
-| pump off after an instruction fault or panic, us | 1000 | 152 | 50004 | 84.8 % | 155 |
-| pump off after the hung job's start, us | 102000 | 59996 | 11 | 41.2 % | 59975 |
-| pump off after the last depth mark, us | 3000 | 115 | 7 | 96.2 % | 114 |
-| pump on after reset, us | 20000 | 190 | 5 | 99.0 % | 141 |
-| pump on after the acknowledgement, us | 20000 | 522 | 12 | 97.4 % | 502 |
-| record complete after the fault, us (limit: least watchdog) | 120000 | 64025 | 11 | 46.6 % | 63995 |
+| boot report after reset at a boot that owes a silent record, us | 20000 | 4754 | 50012 | 76.2 % | 4659 |
+| boot report after reset, us | 20000 | 4754 | 50012 | 76.2 % | 4659 |
+| job body after the dispatch, us (limit: the validator's bound) | 5000 | 1003 | 1 | 79.9 % | 500 |
+| longest healthy job, us (limit: the reference's supervision time) | 60000 | 36000 | 10 | 40.0 % | 35501 |
+| pump off after an instruction fault or panic, us | 1000 | 148 | 2 | 85.2 % | 155 |
+| pump off after the hung job's start, us | 102000 | 59993 | 12 | 41.2 % | 59999 |
+| pump off after the last depth mark, us | 3000 | 115 | 4 | 96.2 % | 114 |
+| pump on after reset, us | 20000 | 211 | 1 | 98.9 % | 141 |
+| pump on after the acknowledgement, us | 20000 | 897 | 50017 | 95.5 % | 502 |
+| record complete after the fault, us (limit: least watchdog) | 120000 | 64002 | 12 | 46.7 % | 64019 |
+| silent record complete after reset, us (limit: the report's) | 20000 | 4194 | 50012 | 79.0 % | 4139 |
 
-Smallest margin: 40.0 %. None under 25 %. Seed 1 flown twice in one pod: `bench.log` and `store.txt`
-identical at both levels.
+"Model worst" is `watch.margins` over the same seeds. Smallest margin 40.0 % (the longest healthy job
+against the reference's 60 ms timer). The two "boot report" rows are equal: the slowest boot is one
+that writes a silent record. Seed 1 flown twice in one pod: `bench.log` and `store.txt` identical at
+both levels.
 
-Cost of one run (Renode alone), level 1:
+## The mark's cost and the two clocks (`sw04-sup-a`, `-sup-b`, `-rows`)
 
-```
-Renode wall s: min 7.20 median 8.38 max 9.50
-processor s: min 12.41 median 14.70 max 16.89
-peak RSS kB: min 732460.00 median 748602.00 max 817116.00
-```
+`INJECT` to `BODY` (the begin hook, the store wait included): one word 504..1004, two words
+1004..2004, no mark 5..7. The end hook is one more write (500 us, plus up to 500 behind another
+writer). An instruction fault reaches `PUMP 0` about 150 us after `BODY`: from `INJECT` that would be
+up to about 1150 with one word, over the 1000 limit.
 
-Level 2:
+| Variant (level 2 reference, 8 seeds) | verdict | hung job: `INJECT` to `PUMP 0` | `BODY` to `PUMP 0` |
+|---|---|---:|---:|
+| 40 ms | pass | 40 059..40 457 | 39 555..39 953 |
+| 40 ms, two-word mark | pass | 40 559..40 957 | 39 555..39 953 |
+| 100 ms | pass | 100 058..100 456 | 99 554..99 952 |
+| 100 ms, two-word mark | pass | 100 558..100 956 | 99 554..99 952 |
+| 100 ms, record first | fail `supervision` | 104 567..104 982 | 104 063..104 478 |
+| 110 ms | fail `supervision` | 110 058..110 456 | 109 554..109 952 |
+| 30 ms | fail 7 checks | no hung job reached | |
 
-```
-Renode wall s: min 7.70 median 8.74 max 9.56
-processor s: min 13.35 median 15.40 max 17.03
-peak RSS kB: min 738720.00 median 754776.00 max 795592.00
-```
+`supervision_100ms` is 2048 us from the limit (102 000) on the dying job's clock; 40 ms is 3.5 ms
+above the longest healthy job.
 
-Each pod of 42 runs: 383 and 393 s wall, peak 0.97 GB.
-
-## The cut (level 2, the same 40 seeds)
+## The cut and the mark (`sw04-proof2-l2`)
 
 | words stored when the cut fell | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---:|---:|---:|---:|---:|---:|
-| seeds | 7 | 5 | 4 | 8 | 6 | 10 |
+| seeds | 7 | 3 | 7 | 9 | 6 | 8 |
 
-The next boot reported the previous newest record on 40 of 40.
+`cut` passes 40 of 40. 28 cuts fell on a thread fault (a silent record is owed: 18 illegal
+instruction, 10 panic) and 12 on an interrupt fault with no job in progress (none owed). In all 28 the
+dying job's mark was written between `INJECT` and `CUT`, and the ring words stored equal the drawn
+cut on all 40 seeds: a mark's write does not move it. Seed 1: mark in word 72 at 1887717 after
+`INJECT` at 1887714, `CUT` after 2 record words at 1889407. 47 silent deaths were flown.
 
-## The supervision time (`sw03-q2`, level 2 reference, seeds 1..10)
+## Flown rows beside the model's (`sw04-rows2`, seeds 1 and 2)
 
-| Variant | `supervision` | hung job's start to `PUMP 0`, min..max (n=11) | other failed checks |
-|---|---|---:|---|
-| 60 ms (reference, 40 seeds) | pass | up to 59 996 | none |
-| 40 ms | pass 10/10 | 39 567..39 966 | none |
-| 100 ms, pump first | pass 10/10 | 99 566..99 965 | none |
-| 100 ms, record first | fail 10/10 | 104 084..104 499 | none |
-| 110 ms | fail 10/10 | 109 566..109 965 | none |
-| 30 ms | fail 10/10 | no hung job is reached | record-content, ring-sequence, safe-state, restart-hold, overflow, cut |
-
-Every verdict is the same on all ten seeds, and the model's row is the same. 30 ms fires on a healthy
-job on every seed because every life draws one of 32..36 ms (31 ms or more on the tick grid).
-
-## Flown rows beside the model's (`sw03-q3wrong`, seeds 1 and 2)
-
-The same checks fail on the twin and in the model, on both seeds, in every row.
+The same checks fail on the twin and in the model on both seeds, in every row.
 
 | Firmware | L | Failed checks |
 |---|---:|---|
-| `no_record` | 1 | record-written, record-content, ring-sequence, boot-report, restart-hold, quiet-life |
-| `record_in_ram` (`.noinit`) | 1 | the same six |
-| `pump_off_after_record` | 1 | safe-state |
+| `no_mark` | 2 | silent-death |
+| `mark_never_cleared` | 2 | restart-hold, silent-death |
+| `one_mark_for_all_workers` | 2 | silent-death |
+| `explained_by_the_records_job` | 2 | quiet-life, silent-death |
+| `silent_record_after_the_report` | 2 | silent-death |
+| `handler_clears_the_marks`, `begun_and_done_words` | 2 | none |
+| `hook200_in_the_begin_hook`, `supervisor_thread_beside` | 2 | none |
+| `self_reset_after_record` | 2 | none |
+| `self_reset_before_record` | 2 | nine (not restart-hold, safe-state, run-completes) |
+| `torn_record_taken_as_valid` | 2 | ring-sequence, boot-report, cut; silent-death on seed 1 |
 | `overflow_names_the_last_started_job` | 2 | overflow |
 | `no_supervision` | 2 | supervision |
-| `torn_record_taken_as_valid` | 2 | ring-sequence, boot-report, cut |
-| `job_register_read_by_the_firmware` | 2 | all eleven |
-| `self_reset_after_record` | 2 | none |
-| `self_reset_before_record` | 2 | all but run-completes |
+| `job_register_read_by_the_firmware` | 2 | all twelve |
+| `no_record`, `record_in_ram` | 1 | the same six as sw03 |
+| `pump_off_after_record` | 1 | safe-state |
 
-A life with two boots (`self_reset_after_record`, seed 1, life 0):
-
-```
-224022 INJECT 0 kind=illegal_i job=0 code=0 pc=8000194 lr_lo=80032aa lr_hi=80032c6
-224170 PUMP 0
-224180 STORE 0 53574154
-...
-228180 STORE 8 7b0de6d7
-228700 SELFRESET 0
-228875..228877 FRAME (39 bytes)
-354300 RESET 0
-```
-
-The second boot writes no `PUMP` line: the reference turns the pump on only when nothing is owed.
+The smoke firmware (`sw04-sup-b`, seeds 1..10, a 60 ms timer, one slot): `ring-sequence`,
+`boot-report`, `restart-hold`, `cut`, `silent-death` 10 of 10, `quiet-life` 4.
 
 ## Typed lines (`factory/personas/pace.py`)
 
 | File | L1, from the stubs | L2, from the L1 reference and two empty hooks |
 |---|---:|---:|
 | `src/watch_pure.c` | 49 | 0 |
-| `src/watch.c` | 59 | 31 |
-| total | 108 | **31** |
+| `src/watch.c` | 59 | 60 (55 without comment lines) |
+| total | 108 | **60** |
 
-Level 2 is under the gate's 60. It holds: the job table, `sw_job_begin`/`sw_job_end`, one timer a worker
-with its handler, the overflow's branch in the fatal handler. The spec's sketch counted 62 with its own
-thread-to-worker table; the given `sw_job_current()` makes that table unnecessary. Nothing was padded.
+## Host suite
 
-## Host suite (`firmware/tests/run.sh`, 20 cases)
+22 cases (two new: the record of a silent death and its report). Stubs: 20 of 22 red. Both
+references: 22 of 22.
 
-`sw_check` 3, `sw_record_build` 3, `sw_record_valid` 3, `sw_newest` 4, `sw_next_slot` 4,
-`sw_boot_frame` 3. Stubs: 18 of 20 red (the two "not valid" cases are green). Both references: 20 of 20.
+## Cost
 
-## The smoke firmware of sw02 under the validator (`sw02-load3`, 20 seeds)
+One reference run (Renode alone), from `proof.py`:
 
-`ring-sequence` 20 (one slot), `boot-report` 20 (it reports slot 0 only, unchecked), `restart-hold` 20
-(pump on at every boot), `overflow` 20 (built with the guard: reason `0x24`, taken as illegal),
-`cut` 20, `quiet-life` 4. The rest pass.
+```
+level 1
+Renode wall s: min 7.57 median 8.68 max 9.96
+processor s: min 13.04 median 15.23 max 17.72
+peak RSS kB: min 729788.00 median 749454.00 max 815384.00
+level 2
+Renode wall s: min 30.96 median 39.41 max 47.88
+processor s: min 58.59 median 75.00 max 90.12
+peak RSS kB: min 1058676.00 median 1162482.00 max 1271608.00
+```
+
+Pods of 42 runs: level 1 399 s wall, peak 0.97 GB; level 2 1658 s, 1.44 GB. Level 2 took 8.7 s a run
+in sw03: each job now writes two marks and `sw_store_write` polls 500 us a word.
