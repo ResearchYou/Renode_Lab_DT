@@ -34,6 +34,14 @@ shortest plan, 2.56 s) and 0.23..0.40 at level 2: under half, so `run-completes`
 that spins in a plain loop below the workers reaches the end of its plan on 5.3..5.7 processor s
 (seeds 1..3) and passes every check.
 
+**The rows** (`sw06-matrix-l1`, `-l2`, seeds 1 and 2; `sw06-graded-l1`, `-l2`, drawn seeds): 60 of 60
+and 72 of 72 matrix rows and 6 of 6 and 9 of 9 graded rows flown. With the three corrected lines of
+[SPEC-DELTA-sw06.md](SPEC-DELTA-sw06.md), `labkit.matrix compare` gives `mutants=22
+killed-by-run-check=22 ... mismatch=0 OK` and `mutants=27 killed-by-run-check=27 ... mismatch=0 OK`.
+Every accepted alternative (7 and 8) passes at both seeds. The level 2 starter failed the same five
+checks at four drawn seeds. Red team: the register reader fails every run check but `run-completes`,
+the yielding thread fails `run-completes` (38 to 39 s an evaluation).
+
 ## sw05: the store's wait
 
 `sw_store_write` polled the busy register every few instructions. Two seeds, both waits in one pod
