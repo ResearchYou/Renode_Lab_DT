@@ -3881,19 +3881,36 @@
     {
      "tag": "gt26-l1",
      "level": "1",
-     "last_started": "20261228T190828Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 32.0,
-     "minutes_known": 5,
-     "mean_sus": 75.5,
+     "last_started": "20261228T190836Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 42.4,
+     "minutes_known": 6,
+     "mean_sus": 72.9,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 5
+    },
+    {
+     "tag": "gt26-l2",
+     "level": "2",
+     "last_started": "20261228T192109Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 80.4,
+     "minutes_known": 2,
+     "mean_sus": 63.8,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
-     "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
     }
    ],
    "error": null,
@@ -4725,7 +4742,8 @@
      "gt24-l1",
      "gt24-l2",
      "gt24",
-     "gt26-l1"
+     "gt26-l1",
+     "gt26-l2"
     ],
     "tree_docs": [
      "gt15",
@@ -24570,6 +24588,807 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "steadycut",
+   "title": "SteadyCut",
+   "basis": "record",
+   "worktree": "steadycut-scn",
+   "image": "steadycut",
+   "images": {
+    "1": "mt07-l1",
+    "2": "mt07-l2"
+   },
+   "persona_images": [
+    "mt07-l1",
+    "mt07-l2"
+   ],
+   "candidate_images": [],
+   "rounds": [],
+   "error": null,
+   "branch": "steadycut/scenario",
+   "commit": "de4d385bf6c254ecfb8c55696ffcd5b04d34220f",
+   "manifest": {
+    "present": true,
+    "id": "stm32f4-steadycut",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "host-tests",
+     "trusted-inputs",
+     "run-completes",
+     "no-start",
+     "commutation",
+     "speed-band",
+     "stop",
+     "stall-trip",
+     "hall-trip",
+     "restart",
+     "peak-current",
+     "over-current-time",
+     "overshoot",
+     "idle"
+    ],
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "run-completes",
+      "no-start",
+      "commutation",
+      "speed-band",
+      "stop",
+      "overshoot",
+      "idle"
+     ],
+     "checks_level2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "run-completes",
+      "no-start",
+      "commutation",
+      "speed-band",
+      "stop",
+      "stall-trip",
+      "hall-trip",
+      "restart",
+      "peak-current",
+      "over-current-time",
+      "overshoot",
+      "idle"
+     ]
+    },
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "trusted-inputs"
+     ]
+    },
+    "evidence_files": [
+     "motor.log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 141,
+     "files": {
+      "src/sc_pure.c": 43,
+      "src/steadycut.c": 98
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 65,
+     "files": {
+      "src/sc_pure.c": 14,
+      "src/steadycut.c": 51
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 39,
+    "mutants": 24,
+    "red_team": [
+     {
+      "name": "never_sleeps",
+      "level": "1"
+     },
+     {
+      "name": "never_sleeps",
+      "level": "2"
+     }
+    ],
+    "solutions": [
+     {
+      "name": "speed_from_count_10ms",
+      "level": "1"
+     },
+     {
+      "name": "feed_forward_law",
+      "level": "1"
+     },
+     {
+      "name": "commutation_in_thread",
+      "level": "1"
+     },
+     {
+      "name": "speed_from_count_10ms",
+      "level": "2"
+     },
+     {
+      "name": "feed_forward_law",
+      "level": "2"
+     },
+     {
+      "name": "commutation_in_thread",
+      "level": "2"
+     },
+     {
+      "name": "stall_by_current_and_speed",
+      "level": "2"
+     },
+     {
+      "name": "limit_off_until_look",
+      "level": "2"
+     },
+     {
+      "name": "limit_every_200us",
+      "level": "2"
+     }
+    ],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 10,
+      "host_only": 2,
+      "survives": 1,
+      "red_team": 1,
+      "solution": 3
+     },
+     "2": {
+      "killed": 22,
+      "host_only": 1,
+      "survives": 1,
+      "red_team": 1,
+      "solution": 6
+     }
+    },
+    "classes": {
+     "host_only": [
+      "integrator_not_held",
+      "invalid_codes_driven",
+      "limit_of_one_sign"
+     ],
+     "not_required": [
+      "speed_law_in_handler"
+     ]
+    },
+    "excused": [
+     {
+      "name": "integrator_not_held",
+      "level": "1",
+      "class": "host_only"
+     },
+     {
+      "name": "invalid_codes_driven",
+      "level": "1",
+      "class": "host_only"
+     },
+     {
+      "name": "speed_law_in_handler",
+      "level": "1",
+      "class": "not_required"
+     },
+     {
+      "name": "limit_of_one_sign",
+      "level": "2",
+      "class": "host_only"
+     },
+     {
+      "name": "speed_law_in_handler",
+      "level": "2",
+      "class": "not_required"
+     }
+    ],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [],
+    "host_suite": [
+     "host-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/SCENARIO.md",
+    "header": "| Check | L | W | Threshold | Evidence source | Participant can write it | Why |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:137"
+    ],
+    "kit_version": "1.6.1",
+    "kit_from": "the tree",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:9",
+     "trusted/tools/grade.py:50"
+    ],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/tools/grade.py:148",
+     "trusted/tools/run_cluster.sh:34",
+     "trusted/tools/run_memory.sh:29",
+     "trusted/tools/table.py:24"
+    ],
+    "trusted_record": [
+     "trusted/tools/grade.py:132",
+     "trusted/tools/grade.py:332",
+     "trusted/tools/table.py:27",
+     "trusted/tools/table.py:57",
+     "trusted/tools/table.py:65"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/grade.py:15",
+     "trusted/tools/grade.py:47"
+    ],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/tools/grade.py:255",
+     "trusted/tools/run_cluster.sh:49",
+     "trusted/tools/run_memory.sh:43"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:313"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": false,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "9b1108e300ed4291771bde02df3669d701630917",
+     "image": [
+      "steadycut:mt07-l1",
+      "steadycut:mt07-l2"
+     ],
+     "margins": [
+      {
+       "check": "commutation",
+       "level": 1,
+       "quantity": "wrong pattern with the bridge on, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 200,
+       "worst": 25,
+       "worst_draw": "seed 3",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l1, seeds 1..20",
+       "margin": 0.875
+      },
+      {
+       "check": "speed-band",
+       "level": 1,
+       "quantity": "worst 10 ms mean error over the command, %",
+       "unit": "%",
+       "sense": "max",
+       "limit": 10.0,
+       "worst": 2.14,
+       "worst_draw": "seed 16",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l1, seeds 1..20",
+       "margin": 0.786
+      },
+      {
+       "check": "overshoot",
+       "level": 1,
+       "quantity": "highest speed above a raised command, %",
+       "unit": "%",
+       "sense": "max",
+       "limit": 8.0,
+       "worst": 3.84,
+       "worst_draw": "seed 5",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l1, seeds 1..20",
+       "margin": 0.52
+      },
+      {
+       "check": "stop",
+       "level": 1,
+       "quantity": "time from a stop to the bridge off, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 983,
+       "worst_draw": "seed 12",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l1, seeds 1..20",
+       "margin": 0.9508
+      },
+      {
+       "check": "idle",
+       "level": 1,
+       "quantity": "share of a never-idle processor's instructions",
+       "unit": "share",
+       "sense": "max",
+       "limit": 0.5,
+       "worst": 0.0203,
+       "worst_draw": "seed 17",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l1, seeds 1..20",
+       "margin": 0.9594
+      },
+      {
+       "check": "run-completes",
+       "level": 1,
+       "quantity": "processor seconds of a run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 95.0,
+       "worst": 19.563,
+       "worst_draw": "seed 20",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l1, seeds 1..20",
+       "margin": 0.7941
+      },
+      {
+       "check": "commutation",
+       "level": 2,
+       "quantity": "wrong pattern with the bridge on, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 200,
+       "worst": 25,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.875
+      },
+      {
+       "check": "speed-band",
+       "level": 2,
+       "quantity": "worst 10 ms mean error over the command, %",
+       "unit": "%",
+       "sense": "max",
+       "limit": 10.0,
+       "worst": 1.24,
+       "worst_draw": "seed 9",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.876
+      },
+      {
+       "check": "overshoot",
+       "level": 2,
+       "quantity": "highest speed above a raised command, %",
+       "unit": "%",
+       "sense": "max",
+       "limit": 8.0,
+       "worst": 0.49,
+       "worst_draw": "seed 3",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.9387
+      },
+      {
+       "check": "stop",
+       "level": 2,
+       "quantity": "time from a stop to the bridge off, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 719,
+       "worst_draw": "seed 15",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.964
+      },
+      {
+       "check": "peak-current",
+       "level": 2,
+       "quantity": "highest phase current, A",
+       "unit": "A",
+       "sense": "max",
+       "limit": 9.0,
+       "worst": 5.955,
+       "worst_draw": "seed 14",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.3383
+      },
+      {
+       "check": "over-current-time",
+       "level": 2,
+       "quantity": "longest time above the rated current in 100 ms, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 7760,
+       "worst_draw": "seed 3",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.612
+      },
+      {
+       "check": "stall-trip",
+       "level": 2,
+       "quantity": "time from the jam to the bridge off, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 150000,
+       "worst": 60273,
+       "worst_draw": "seed 15",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.5982
+      },
+      {
+       "check": "hall-trip",
+       "level": 2,
+       "quantity": "time from the first invalid code to the bridge off, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 5000,
+       "worst": 2,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.9996
+      },
+      {
+       "check": "restart",
+       "level": 2,
+       "quantity": "time from a restart command to the bridge on, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 50000,
+       "worst": 458,
+       "worst_draw": "seed 15",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.9908
+      },
+      {
+       "check": "idle",
+       "level": 2,
+       "quantity": "share of a never-idle processor's instructions",
+       "unit": "share",
+       "sense": "max",
+       "limit": 0.5,
+       "worst": 0.0199,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.9602
+      },
+      {
+       "check": "run-completes",
+       "level": 2,
+       "quantity": "processor seconds of a run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 155.0,
+       "worst": 22.502,
+       "worst_draw": "seed 15",
+       "draws": 20,
+       "drawn": "mt07 proof, image steadycut:mt07-l2, seeds 1..20",
+       "margin": 0.8548
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "no-start"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "mt05-l1",
+     "mt06-l",
+     "mt06-l1",
+     "mt06-l2",
+     "mt07-l1",
+     "mt07-l2"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "mt07-l1",
+     "level": "1",
+     "built_from": "9b1108e300ed4291771bde02df3669d701630917",
+     "built_from_how": "recorded by lab build",
+     "changed_since": [],
+     "digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+     "build_log": "/home/ultra/lab-runs/_builds/steadycut-mt07-l1-20261228T175833Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 2,
+      "passed_ids": [
+       [
+        "build",
+        "commutation",
+        "host-tests",
+        "idle",
+        "no-start",
+        "overshoot",
+        "run-completes",
+        "speed-band",
+        "stop",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 4,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/mt07/graded-l1/output/batch/starter@a",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 13,
+      "judged": 13,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 1,
+       "judged": 1,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "commutation_in_thread",
+        "feed_forward_law",
+        "speed_from_count_10ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [
+       "l1s1-again",
+       "l1s1-reference",
+       "l1s10-reference",
+       "l1s11-reference",
+       "l1s12-reference",
+       "l1s13-reference",
+       "l1s14-reference",
+       "l1s15-reference",
+       "l1s16-reference",
+       "l1s17-reference",
+       "l1s18-reference",
+       "l1s19-reference",
+       "l1s2-reference",
+       "l1s20-reference",
+       "l1s3-reference",
+       "l1s4-reference",
+       "l1s5-reference",
+       "l1s6-reference",
+       "l1s7-reference",
+       "l1s8-reference",
+       "l1s9-reference"
+      ],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "mt07-l2",
+     "level": "2",
+     "built_from": "9b1108e300ed4291771bde02df3669d701630917",
+     "built_from_how": "recorded by lab build",
+     "changed_since": [],
+     "digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+     "build_log": "/home/ultra/lab-runs/_builds/steadycut-mt07-l2-20261228T180414Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 2,
+      "passed_ids": [
+       [
+        "build",
+        "commutation",
+        "hall-trip",
+        "host-tests",
+        "idle",
+        "no-start",
+        "over-current-time",
+        "overshoot",
+        "peak-current",
+        "restart",
+        "run-completes",
+        "speed-band",
+        "stall-trip",
+        "stop",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 4,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/mt07/graded-l2/output/batch/starter@a",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 24,
+      "judged": 24,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 1,
+       "judged": 1,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "commutation_in_thread",
+        "feed_forward_law",
+        "limit_every_200us",
+        "limit_off_until_look",
+        "speed_from_count_10ms",
+        "stall_by_current_and_speed"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [
+       "l2s1-again",
+       "l2s1-reference",
+       "l2s10-reference",
+       "l2s11-reference",
+       "l2s12-reference",
+       "l2s13-reference",
+       "l2s14-reference",
+       "l2s15-reference",
+       "l2s16-reference",
+       "l2s17-reference",
+       "l2s18-reference",
+       "l2s19-reference",
+       "l2s2-reference",
+       "l2s20-reference",
+       "l2s3-reference",
+       "l2s4-reference",
+       "l2s5-reference",
+       "l2s6-reference",
+       "l2s7-reference",
+       "l2s8-reference",
+       "l2s9-reference"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],

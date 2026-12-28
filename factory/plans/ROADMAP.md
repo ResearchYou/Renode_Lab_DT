@@ -132,3 +132,4 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 
 > GridSync, VanGate, ColdGate (28 Dec 21:17): persona rounds on the images of record done (`gs07-l1/-l2`, `vg10-l1..l3`, `cg15-l1/-l2`), gate item (g) PASS, every gate item PASS. Fourteen of 21 scenarios pass the gate.
 > TurnKeeper (28 Dec 21:17): bn07a out (reading-only study of level 1's FAIL-EASY); bn07 follows from it together with level 2's budget (100 s).
+> SteadyCut (28 Dec 21:31): mt07 accepted, images of record `mt07-l1/-l2`, registered as the 22nd scenario. Gate: PASS but (d), (l), (m) (evidence step mt08, no build) and (g) (rounds `mt07-l1/-l2` queued in `chain-day29b`).

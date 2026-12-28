@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 75,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "C pointers and the int/uint8_t types in the starter were weird at first", "minutes": 5, "resolved_by": "reading the given helpers and guessing"},
+    {"what": "the problem text was long, I skipped most of it and just copied the formulas for SipHash and the packet", "minutes": 5, "resolved_by": "examples in problem.md"}
+  ],
+  "confusing_terms": ["EID", "ratchet", "domain-separated", "MAC", "little-endian", "SipHash lanes"],
+  "best_moment": "Seeing 70/70 green on check after only two edits, and then the twin printing FLEET SURVIVED.",
+  "worst_moment": "The first check had 69 red lines and the problem statement was huge, I almost closed it.",
+  "suggestions": [
+    "Too much text in problem.md, put a short TL;DR with the 4 formulas first",
+    "The check output is fine but explain what a failed known answer means in one line"
+  ],
+  "quote": "Pretty cool sim honestly, felt like Codeforces but the judge runs a whole fake Bluetooth city."
+}

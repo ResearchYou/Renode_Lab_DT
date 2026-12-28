@@ -1,0 +1,44 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 89,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "SipHash-2-4 initial state constants and rotation amounts were not written in the statement; hint 2 did not provide them either, so I had to reconstruct the constants from the post-key-setup checkpoint by XOR with the key and guess the rotation amounts.",
+      "minutes": 10,
+      "resolved_by": "deriving the constants from the checkpoint equation in problem.md and checking the round-1/block-done checkpoints"
+    },
+    {
+      "what": "The bullet 'reject malformed headers and epochs above 1,000,000' sits under build_with_epoch_key, which returns void; I was unsure whether build should reject anything or only ghost_verify_payload should.",
+      "minutes": 5,
+      "resolved_by": "reading TODO 4 and the verify function comment"
+    }
+  ],
+  "confusing_terms": [
+    "SipRound (used but never defined)",
+    "canonical SipHash-2-4 (constants and rotations not listed)",
+    "compression rounds vs final rounds",
+    "reject malformed headers in a void function (build_with_epoch_key)",
+    "MAC key domain separation wording"
+  ],
+  "best_moment": "Seeing all 64 SipHash vectors pass on the first check after reconstructing the initial state constants from the checkpoint.",
+  "worst_moment": "Reading hint 2 and finding it did not contain the SipHash constants I was missing, so I had to derive them from the checkpoint algebra myself.",
+  "suggestions": [
+    "Give the SipHash-2-4 initial constants, rotation amounts and SipRound definition in the problem statement or in hint 2.",
+    "State explicitly that header and epoch rejection applies to ghost_verify_payload, since build_with_epoch_key returns void.",
+    "Make the hint topics indicate whether hint 2 is only a pointer at level 1."
+  ],
+  "quote": "The protocol maths is clear and satisfying once you have the SipHash constants, but you shouldn't have to derive those constants from a checkpoint to start the lab."
+}

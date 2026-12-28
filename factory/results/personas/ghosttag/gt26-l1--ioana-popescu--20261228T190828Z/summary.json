@@ -1,0 +1,206 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l1--ioana-popescu--20261228T190828Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 52.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 120938,
+        "output": 1812,
+        "reasoning": 1420
+      },
+      "wall_seconds": 51.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 29,
+      "minutes": 23.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 89761,
+        "output": 1326,
+        "reasoning": 748
+      },
+      "wall_seconds": 28.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 106937,
+        "output": 592,
+        "reasoning": 120
+      },
+      "wall_seconds": 184.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T19:09:55Z",
+      "minute": 52.8,
+      "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+      "wall_seconds": 130.1,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker1",
+      "cmd_seconds": 123.128,
+      "memory_peak_bytes": 995749888,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T19:09:08Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T19:09:38Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gt24: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c"
+  ],
+  "tokens_total": {
+    "input": 317636,
+    "output": 3730,
+    "reasoning": 2288
+  },
+  "wall_seconds": 264.9,
+  "queue_seconds_total": 7.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 73,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The SipHash final block with the length shifted into the top byte was hard to get right from the description alone.",
+        "minutes": 10,
+        "resolved_by": "problem.md SipHash checkpoints"
+      },
+      {
+        "what": "I was unsure whether verifying the MAC should re-derive the expected bytes using the flags from the received packet.",
+        "minutes": 5,
+        "resolved_by": "sample check on tampered flags"
+      }
+    ],
+    "confusing_terms": [
+      "domain separation",
+      "constant-time comparison",
+      "ratchet",
+      "little-endian key halves"
+    ],
+    "best_moment": "Seeing all 70 sample checks pass and then the whole 6-tag Renode fleet pass 8/8 on the first run.",
+    "worst_moment": "Seeing the wire packet failures after my first check and worrying that my SipHash tail handling was wrong.",
+    "suggestions": [
+      "Include the SipHash initialization constants and round rotations explicitly in the problem statement, not only the checkpoints.",
+      "Give one tiny worked example for the final SipHash block with length 8."
+    ],
+    "quote": "It is a bit heavy on cryptographic details at first, but once SipHash works the rest follows and watching the simulated fleet survive was really satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

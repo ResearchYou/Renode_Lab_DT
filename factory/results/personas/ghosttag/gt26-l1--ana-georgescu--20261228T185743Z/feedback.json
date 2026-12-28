@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "problem.md says tag 1 loses power at second 3, but level 1 runs with power_cuts=0 and recovered=0, so I checked the logs expecting a reset that never comes", "minutes": 4, "resolved_by": "reading validation.json and the tag log"}
+  ],
+  "confusing_terms": [
+    "power cut / recovered=0 at level 1 while the narrative says tag 1 loses power at second 3",
+    "replay rejected by the gateway rather than by ghost_verify_payload",
+    "energy budget 80 when level 1 uses 4 units"
+  ],
+  "best_moment": "First `check` passed 70/70 and the first twin run hit 8/8 with the fleet surviving, with no hint needed.",
+  "worst_moment": "Realising the level-1 scenario does not exercise the flash journal, lease or power-cut recovery the problem statement spends so much text on.",
+  "suggestions": [
+    "Make the level-1 narrative match the scenario: state clearly that power cuts, journal and leases start at level 2 and that level 1 runs with power_cuts=0.",
+    "Clarify explicitly that replay rejection is done by the gateway's address history and cannot be done in ghost_verify_payload.",
+    "Trim the 1:00-7:00 schedule or add a harder level-1 check; an expert finishes the four TODOs in about ten minutes.",
+    "Reduce or summarise the Renode unhandled-radio-register warnings in the logs shown to students."
+  ],
+  "quote": "It is a clean, well-specified SipHash and packet-authentication exercise that passes on the first try, but for an 8-hour hackathon framing level 1 is a very light warm-up."
+}

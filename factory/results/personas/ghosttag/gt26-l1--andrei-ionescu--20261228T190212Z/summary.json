@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l1--andrei-ionescu--20261228T190212Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 22.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 77,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 295809,
+        "output": 4474,
+        "reasoning": 1919
+      },
+      "wall_seconds": 324.9,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T19:02:59Z",
+      "minute": 22.0,
+      "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+      "wall_seconds": 131.2,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker2",
+      "cmd_seconds": 125.725,
+      "memory_peak_bytes": 1019326464,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T19:02:49Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gt24: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c"
+  ],
+  "tokens_total": {
+    "input": 295809,
+    "output": 4474,
+    "reasoning": 1919
+  },
+  "wall_seconds": 324.9,
+  "queue_seconds_total": 5.5,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 22,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "twin",
+      "journal record",
+      "replay attacker",
+      "gateway evidence"
+    ],
+    "best_moment": "The 28-byte packet came out byte-for-byte identical to the worked vector on the first try and the whole 8/8 swarm passed in one run.",
+    "worst_moment": "The terminal-only workflow with no debugger or breakpoints and a 90-second Renode wait just to see the result felt worse than CubeIDE.",
+    "suggestions": [
+      "Expose real Zephyr devicetree/Kconfig work instead of hiding everything behind a fixed main.c and one protocol file.",
+      "Give a proper IDE or at least a way to inspect build/flash state instead of only reading logs."
+    ],
+    "quote": "The protocol spec is crystal clear and you finish in one shot if you know SipHash, but level 1 barely touches Zephyr or flash so it felt more like a C crypto exercise than firmware."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

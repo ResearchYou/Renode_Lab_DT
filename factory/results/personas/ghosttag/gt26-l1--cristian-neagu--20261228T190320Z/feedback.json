@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 5,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["domain separation wording took a second read", "MAC key mask details", "why the packet wire contract mentions level 2 journal fields in a level-1 problem"],
+  "best_moment": "All green on the very first check and then 8/8 on the twin with zero debugging.",
+  "worst_moment": "Realizing the twin run takes a couple of minutes after the native check was already instant.",
+  "suggestions": ["Put the SipHash round constants directly in the starter comments so nobody has to remember them at 2 a.m.", "Show the twin score summary earlier in the output so I do not have to scroll past the whole gateway log."],
+  "quote": "Honestly it was a clean quick win: write the crypto, hit check, hit Run, 8/8, now where is the pizza?"
+}

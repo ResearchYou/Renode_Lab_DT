@@ -4036,3 +4036,24 @@ sessions passed, so none of these levels has shown its ceiling; item (g) only as
 once and that somebody passes. Five of six at the first run (`gs07-l2`, `cg15-l1`) is one session away from
 FAIL-EASY: these two levels are the next candidates for a study like bn07a if their next image's round repeats it.
 Dispatched: bn07a (reading-only study of TurnKeeper level 1, where six of six passed at once).
+
+## 28 Dec 21:31: SteadyCut's last build step accepted; what the gate found that the brief had not asked
+
+mt07 (DeepSeek, 19:20 to about 21:15, 9 pods, 2 builds) delivered statements, hints, documents, images of record,
+both matrices (`mismatch=0 OK`, 36 and 64 rows), proofs (20 of 20, margins 52.0 % and 33.8 %) and graded rows
+(starters 2/16 and 2/30, never-sleeping firmware FAIL and not VOID at 35.6 to 45.1 % of the plan). All of its
+numbers that I reran held. The hub's gate, run after registration, was not part of its goal check, and found:
+
+| Item | Finding | Who fixes |
+|---|---|---|
+| (c) level 2 | `antiwindup_duty_only` was `sometimes=overshoot` without a class | me: `always=overshoot` (the table's own rule; ten of ten model runs, both flights) |
+| (c) | a patch among the mutants without a row (`limit_every_10ms_same_step`, on a limit by design) | me: moved to `docs/on-a-limit/` |
+| (d) | no patch is right on the host and wrong on the target | mt08 |
+| (l), (m) | margin rows are labelled `l1s10-reference`; the gate reads `reference@s10` and `reference@s1-again` | mt08 (reflight, old rows in SUPERSEDED) |
+
+I first tried `class=not-required` for the anti-windup row; `labkit.matrix` refused it (`declared not-required,
+but it is killed-by-run-check`), which is right: a row killed at every flown setting is not excused, it is
+killed. Lesson for briefs: **the last step of a scenario has the gate as its goal check**, run by the worker
+into scratch (`registry --sources <copy> --out <scratch>` then `gate <scenario> --registry <file>`); mt08's
+brief does it. Also noticed in review: level 2's statement met the 160-line limit by joining paragraphs into
+single lines (a limit in lines measures the wrong thing; the next brief states it in words).

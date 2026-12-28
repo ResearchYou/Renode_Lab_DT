@@ -27,6 +27,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | QuietTick | record a17ed6c (quiettick/scenario), level 1: qt07d-l1, level 2: qt07d-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record 1c421f6 (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TurnKeeper | record 0075865 (turnkeeper/scenario), level 1: bn06-l1, level 2: bn06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
+| SteadyCut | record de4d385 (steadycut/scenario), level 1: mt07-l1, level 2: mt07-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -86,6 +87,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | StackWatch | 1c421f6 | 2 | `sw06-l2` | 85e0cd892d02 | 259fafc | no, but nothing that goes into the image differs |
 | TurnKeeper | 0075865 | 1 | `bn06-l1` | 1b9f0bd375ce | 23dffb6 | no, but nothing that goes into the image differs |
 | TurnKeeper | 0075865 | 2 | `bn06-l2` | 4407e8391886 | 23dffb6 | no, but nothing that goes into the image differs |
+| SteadyCut | de4d385 | 1 | `mt07-l1` | fbf9cc214682 | 9b1108e | no, but nothing that goes into the image differs |
+| SteadyCut | de4d385 | 2 | `mt07-l2` | d11eeace7d50 | 9b1108e | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
@@ -166,7 +169,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 3 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 2: PASS. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **FAIL-EASY**. gt26-l1: 5 of 5 passed in budget, 5 on the first run, hints taken: 0; gt24-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)
+- (g) ceiling and floor: **FAIL-EASY**. gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on gt26, gt26-l1, gt26-l2; smallest margin: run-completes processor time of Renode 61% (worst 369.989, limit 960.0 s, 4 draws); counted limits, no margin asked: every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (14 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (14 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (18 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (18 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (18 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at docker/scripts/participant_build.py:8, docker/scripts/participant_build.py:219, docker/scripts/participant_build.py:296; the trusted files are compared at docker/scripts/participant_build.py:302, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at docker/scripts/validate_swarm.py:898; run-completes is a check
@@ -716,3 +719,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (m) repeatable: **PASS**.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; bn06-l1: bn06/margins-l1 reference@s1 and bn06/margins-l1 reference@s1-again left the same evidence: bus.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; bn06-l2: bn06/margins-l2 reference@s1 and bn06/margins-l2 reference@s1-again left the same evidence: bus.log
+
+## SteadyCut: record de4d385 (steadycut/scenario), level 1: mt07-l1, level 2: mt07-l2
+
+- (a) size: **PASS**.
+  - level 1: PASS. 141 typed lines (firmware to reference/firmware-l1); limit 250
+  - level 2: PASS. 65 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+- (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / L / W / Threshold / Evidence source / Participant can write it / Why /
+- (c) mutants: **PASS**.
+  - level 1: PASS. 13 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: integrator_not_held, invalid_codes_driven; not_required: speed_law_in_handler); 2 of 13 rows are host-only (15%); beside the mutants 1 red-team rows, 3 solutions
+  - level 2: PASS. 24 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: limit_of_one_sign; not_required: speed_law_in_handler); 1 of 24 rows are host-only (4%); beside the mutants 1 red-team rows, 6 solutions
+- (d) host/target split: **UNKNOWN**. no patch contains __arm__; the host suite check is host-tests
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:137
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (h) reference margin: **PASS**. measured on mt07-l1, mt07-l2; smallest margin: peak-current highest phase current, A 34% (worst 5.955, limit 9.0 A, 20 draws)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:50; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:15, trusted/tools/grade.py:47; run-completes is a check
+- (k) image = commit: **PASS**.
+  - level 1: PASS. mt07-l1 = commit 9b1108e, digest fbf9cc214682 (recorded by lab build); not the head de4d385, but nothing that goes into the image differs
+  - level 2: PASS. mt07-l2 = commit 9b1108e, digest d11eeace7d50 (recorded by lab build); not the head de4d385, but nothing that goes into the image differs
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. mt07-l1 fbf9cc214682: reference passed 4, starter failed 4, 13 of 13 mutants judged; 1 of 1 red-team rows judged; solutions passed: commutation_in_thread, feed_forward_law, speed_from_count_10ms; runs without a row in EXPECTED: l1s1-again, l1s1-reference, l1s10-reference, l1s11-reference and 17 more
+  - level 2: UNKNOWN. mt07-l2 d11eeace7d50: reference passed 4, starter failed 4, 24 of 24 mutants judged; 1 of 1 red-team rows judged; solutions passed: commutation_in_thread, feed_forward_law, limit_every_200us, limit_off_until_look, speed_from_count_10ms, stall_by_current_and_speed; runs without a row in EXPECTED: l2s1-again, l2s1-reference, l2s10-reference, l2s11-reference and 17 more
+- (m) repeatable: **UNKNOWN**.
+  - level 1: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; mt07-l1: no two reference rows with the same environment in one batch
+  - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; mt07-l2: no two reference rows with the same environment in one batch

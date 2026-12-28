@@ -1,0 +1,162 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l1--ana-georgescu--20261228T185743Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 23.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 23.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 288496,
+        "output": 5041,
+        "reasoning": 1530
+      },
+      "wall_seconds": 247.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:59:14Z",
+      "minute": 23.75,
+      "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+      "wall_seconds": 133.2,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker2",
+      "cmd_seconds": 127.399,
+      "memory_peak_bytes": 1292640256,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T18:59:04Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gt24: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c"
+  ],
+  "tokens_total": {
+    "input": 288496,
+    "output": 5041,
+    "reasoning": 1530
+  },
+  "wall_seconds": 247.9,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "problem.md says tag 1 loses power at second 3, but level 1 runs with power_cuts=0 and recovered=0, so I checked the logs expecting a reset that never comes",
+        "minutes": 4,
+        "resolved_by": "reading validation.json and the tag log"
+      }
+    ],
+    "confusing_terms": [
+      "power cut / recovered=0 at level 1 while the narrative says tag 1 loses power at second 3",
+      "replay rejected by the gateway rather than by ghost_verify_payload",
+      "energy budget 80 when level 1 uses 4 units"
+    ],
+    "best_moment": "First `check` passed 70/70 and the first twin run hit 8/8 with the fleet surviving, with no hint needed.",
+    "worst_moment": "Realising the level-1 scenario does not exercise the flash journal, lease or power-cut recovery the problem statement spends so much text on.",
+    "suggestions": [
+      "Make the level-1 narrative match the scenario: state clearly that power cuts, journal and leases start at level 2 and that level 1 runs with power_cuts=0.",
+      "Clarify explicitly that replay rejection is done by the gateway's address history and cannot be done in ghost_verify_payload.",
+      "Trim the 1:00-7:00 schedule or add a harder level-1 check; an expert finishes the four TODOs in about ten minutes.",
+      "Reduce or summarise the Renode unhandled-radio-register warnings in the logs shown to students."
+    ],
+    "quote": "It is a clean, well-specified SipHash and packet-authentication exercise that passes on the first try, but for an 8-hour hackathon framing level 1 is a very light warm-up."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,26 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 22,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 3, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["twin", "journal record", "replay attacker", "gateway evidence"],
+  "best_moment": "The 28-byte packet came out byte-for-byte identical to the worked vector on the first try and the whole 8/8 swarm passed in one run.",
+  "worst_moment": "The terminal-only workflow with no debugger or breakpoints and a 90-second Renode wait just to see the result felt worse than CubeIDE.",
+  "suggestions": [
+    "Expose real Zephyr devicetree/Kconfig work instead of hiding everything behind a fixed main.c and one protocol file.",
+    "Give a proper IDE or at least a way to inspect build/flash state instead of only reading logs."
+  ],
+  "quote": "The protocol spec is crystal clear and you finish in one shot if you know SipHash, but level 1 barely touches Zephyr or flash so it felt more like a C crypto exercise than firmware."
+}

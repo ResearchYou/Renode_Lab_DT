@@ -10,6 +10,30 @@ model (`MotorPlant.cs`, written in step 1 from the probes'). Host model [`motor.
 reference of the scenario has flown: every verdict in sections 5 and 6 is the host model's. The
 probe firmware has flown (mt02 P3), judged by `motor.evaluate`.
 
+> **28 Dec 21:30, after mt07 (reviewer).** The last build step is accepted (`steadycut/scenario` `d26de270`, images
+> of record `mt07-l1` `sha256:fbf9cc21...` and `mt07-l2` `sha256:d11eeace...` from `9b1108e3`). Rerun by me: 114
+> tests pass; compare on `mt07-m1` and `mt07-m2`, each ONE batch: `mismatch=0 OK` at both levels (level 1: 13
+> mutants, 10 killed by a run check, 2 host-only, 1 not-required; level 2: 24, 22, 1, 1), which closes the compare
+> owed since the reflight; `proof.py` on `mt07/margins-l1` and `-l2`: 20 of 20 at both levels, pairs
+> `motor.log equal`, smallest margins 52.0 % (overshoot 3.84 %, seed 5) and 33.8 % (peak 5.955 A, seed 14); the
+> failed sets of the model before and after decision 29's text change on 51 runs of ten rows (seeds 3, 11, 17):
+> 0 differ; both statements read against `motor.py`'s limits (every limit and precondition is the model's). Not
+> rerun: any pod, the 800-run verdict file as a whole. The hub's gate then showed what the brief had not asked
+> for. Decisions: (32) `antiwindup_duty_only` is `always=overshoot`: decision 22's `sometimes=` was written
+> against the table's own rule (all ten model runs of seeds 1 and 2 fail it, and both flights); over other draws
+> the model catches it on 95 to 99 %, which the note says (`de4d385b`); (33) the patch of
+> `limit_every_10ms_same_step` lies in `docs/on-a-limit/`, not among the mutants: no row rests on it (the model
+> passes it in 2 of 10 runs); (34) one more step, mt08, without a build: two patches a level that are right on
+> the host and wrong on the target (gate item (d)), the margin batches flown again under the labels the gate
+> reads (`reference@sN`, `reference@s1-again`; items (l) and (m)), mt07's margin rows retired in SUPERSEDED;
+> (35) the persona rounds do not wait for mt08: preflight says `may start` on both images (the three items are
+> warnings) and nothing mt08 does goes into an image; (36) not done and left for the next image: decision 24's
+> `trusted-inputs` text, and level 2's statement, which met the line limit by joining four paragraphs into four
+> long lines (47, 51, 105, 131): to be wrapped, and the limit is to be stated in words, not lines; the worked
+> example `sc_stalled(100000, 30000, 60000)` uses the reference's own 60 ms, which is a choice and not a limit:
+> to be changed to another number. Lesson for briefs: a last step's goal check is the gate itself, run by the
+> worker into scratch (`registry --sources <copy> --out <scratch>`, `gate <scenario> --registry <file>`).
+>
 > **28 Dec 19:11, after mt06b and the reflight (reviewer).** The four mismatches of level 2 are explained
 > (`docs/mt06b-findings.md` in the tree) and closed: (a), (b) the C of `limit_off_until_look` and of
 > `limit_ignored` left the start's ceiling in the speed law's hold; both rewritten by me (`14a04d11`) and flown

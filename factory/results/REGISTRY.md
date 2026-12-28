@@ -30,6 +30,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | QuietTick | record | `quiettick/scenario` | `a17ed6c` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 42 (L1: 19 killed, 2 red_team, 7 solution; L2: 41 killed, 2 red_team, 9 solution) |
 | StackWatch | record | `stackwatch/scenario` | `1c421f6` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 48 (L1: 22 killed, 2 red_team, 9 solution; L2: 27 killed, 2 red_team, 10 solution) |
 | TurnKeeper | record | `turnkeeper/scenario` | `0075865` | 22 | L1: 2, L2: 2 | L1: 153, L2: 184 | n/a | 44 (L1: 21 killed, 4 red_team, 5 solution; L2: 21 killed, 4 red_team, 12 solution, 2 survives) |
+| SteadyCut | record | `steadycut/scenario` | `de4d385` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 24 (L1: 2 host_only, 10 killed, 1 red_team, 3 solution, 1 survives; L2: 1 host_only, 22 killed, 1 red_team, 6 solution, 1 survives) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -94,6 +95,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | StackWatch | 2 | `sw06-l2` | 259fafc | 85e0cd892d02 | 23 of 23 | 4 of 4 | 27 of 27 | 0 | 0 |
 | TurnKeeper | 1 | `bn06-l1` | 23dffb6 | 1b9f0bd375ce | 24 of 24 | 4 of 4 | 21 of 21 | 0 | 0 |
 | TurnKeeper | 2 | `bn06-l2` | 23dffb6 | 4407e8391886 | 24 of 24 | 4 of 4 | 23 of 23 | 0 | 0 |
+| SteadyCut | 1 | `mt07-l1` | 9b1108e | fbf9cc214682 | 4 of 4 | 4 of 4 | 13 of 13 | 0 | 0 |
+| SteadyCut | 2 | `mt07-l2` | 9b1108e | d11eeace7d50 | 4 of 4 | 4 of 4 | 24 of 24 | 0 | 0 |
 
 ## Task size per file
 
@@ -149,6 +152,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | StackWatch | 2 | firmware with levels/2/firmware | 57 | `src/watch.c` 57 |
 | TurnKeeper | 1 | firmware | 153 | `src/tk_frame.c` 86, `src/turnkeeper.c` 67 |
 | TurnKeeper | 2 | firmware with levels/2/firmware | 184 | `src/turnkeeper.c` 179, `src/tk_frame.c` 5 |
+| SteadyCut | 1 | firmware | 141 | `src/steadycut.c` 98, `src/sc_pure.c` 43 |
+| SteadyCut | 2 | firmware with levels/2/firmware | 65 | `src/steadycut.c` 51, `src/sc_pure.c` 14 |
 
 ## Checks and baseline
 
@@ -176,6 +181,7 @@ baseline is given per level).
 - QuietTick: **build**, host-tests, **trusted-inputs**, answers, answer-deadline, deferred-deadline, pulse-count, temp-value, temp-grid, idle-cost, pulse-cost, period-change, run-completes
 - StackWatch: **build**, host-tests, **trusted-inputs**, record-written, record-content, ring-sequence, boot-report, safe-state, restart-hold, quiet-life, overflow, supervision, cut, silent-death, run-completes
 - TurnKeeper: **build**, host-tests, **trusted-inputs**, run-completes, idle, frame-check, retry, search, new-master, lost-token, postponed, deferred, sole, poll-rate, ignores, turn, token, poll-answer, reply, outbox, one-frame, frame-gap
+- SteadyCut: **build**, host-tests, **trusted-inputs**, run-completes, no-start, commutation, speed-band, stop, stall-trip, hall-trip, restart, peak-current, over-current-time, overshoot, idle
 
 ## Persona rounds
 
@@ -205,7 +211,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GhostTag | `gt24-l1` | 6 | 6 | 6 | 47.5 | 61.2 | 1 | 0 | 3 |
 | GhostTag | `gt24-l2` | 6 | 6 | 6 | 49.7 | 71.2 | 0 | 0 | 5 |
 | GhostTag | `gt24` | 6 | 6 | 6 | 61.4 | 54.6 | 0 | 1 | 2 |
-| GhostTag | `gt26-l1` (current) | 5 | 5 | 5 | 32 | 75.5 | 0 | 0 | 5 |
+| GhostTag | `gt26-l1` (current) | 6 | 6 | 6 | 42.4 | 72.9 | 1 | 0 | 6 |
+| GhostTag | `gt26-l2` (current) | 2 | 2 | 2 | 80.4 | 63.8 | 0 | 0 | 2 |
 | HALO | `hc06-l1` | 6 | 6 | 6 | n/a | 67.5 | 0 | n/a | 2 |
 | HALO | `hc07-l2` | 6 | 6 | 6 | n/a | 69.2 | 0 | n/a | 1 |
 | HALO | `hc12-l1` (current) | 6 | 6 | 6 | n/a | 64.2 | 1 | n/a | 0 |
@@ -271,6 +278,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | StackWatch | `sw06-l2` (current) | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
 | TurnKeeper | `bn06-l1` (current) | 6 | 6 | 6 | 53.4 | 75.8 | 0 | 0 | 6 |
 | TurnKeeper | `bn06-l2` (current) | 6 | 6 | 4 | 76.7 | 56.7 | 7 | 0 | 0 |
+| SteadyCut | no round | | | | | | | | |
 
 ## Image tags seen
 
@@ -278,7 +286,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 |---|---|---|---|---|---|
 | AquaLine | `aql21`, `aql21-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
 | VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
-| GhostTag | `gt26-l1`, `gt26-l2`, `gt26` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
+| GhostTag | `gt26-l1`, `gt26-l2`, `gt26` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps07` | none |
 | UnderDeck | `o15-l1`, `o15-l2`, `o15-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
@@ -297,3 +305,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuietTick | `qt07d-l1`, `qt07d-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw06-l1`, `sw06-l2` | none | `sw06-l1`, `sw06-l2` | `sw05d-lN` | none |
 | TurnKeeper | `bn06-l1`, `bn06-l2` | none | `bn06-l1`, `bn06-l2` | `bn05e-l1` | none |
+| SteadyCut | `mt07-l1`, `mt07-l2` | none | none | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |

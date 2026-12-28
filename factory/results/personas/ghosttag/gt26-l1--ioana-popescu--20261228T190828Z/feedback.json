@@ -1,0 +1,26 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 73,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The SipHash final block with the length shifted into the top byte was hard to get right from the description alone.", "minutes": 10, "resolved_by": "problem.md SipHash checkpoints"},
+    {"what": "I was unsure whether verifying the MAC should re-derive the expected bytes using the flags from the received packet.", "minutes": 5, "resolved_by": "sample check on tampered flags"}
+  ],
+  "confusing_terms": ["domain separation", "constant-time comparison", "ratchet", "little-endian key halves"],
+  "best_moment": "Seeing all 70 sample checks pass and then the whole 6-tag Renode fleet pass 8/8 on the first run.",
+  "worst_moment": "Seeing the wire packet failures after my first check and worrying that my SipHash tail handling was wrong.",
+  "suggestions": ["Include the SipHash initialization constants and round rotations explicitly in the problem statement, not only the checkpoints.", "Give one tiny worked example for the final SipHash block with length 8."],
+  "quote": "It is a bit heavy on cryptographic details at first, but once SipHash works the rest follows and watching the simulated fleet survive was really satisfying."
+}

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 21:17
+Last update: 2026-12-28 21:31
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 21:31: mt07 accepted, SteadyCut registered (22 scenarios); its persona rounds queued; mt08 written, held
+  for memory.** `steadycut/scenario` `de4d385b` = origin (mt07's `d26de270` plus my table fix), images of record
+  `mt07-l1/-l2`. Rerun by me: 114 tests; compare `mismatch=0 OK` at both levels, each on one batch; `proof.py` 20
+  of 20 twice, margins 52.0 % and 33.8 %; 51 model runs before/after the text change, 0 differ; both statements
+  read against the model's limits. Not rerun: any pod. Gate for SteadyCut: PASS but (d), (l), (m) UNKNOWN and (g)
+  (no round yet); (c) passes after my fix (reviewer's note "after mt07", decisions 32 to 36). Hints copied
+  (`steadycut-mt07-l1.md` 10, `-l2.md` 11), surfaces extracted, preflight `may start` on both. Chain
+  `chain-day29b.sh` (pid 3695247) waits for chain a (pid 3626603, now on `gt26-l2`) and then flies `mt07-l1`
+  (180 min budget) and `mt07-l2` (120). **mt08** (two host-right/target-wrong patches a level, margin batches
+  under the gate's labels, SUPERSEDED for mt07's margin rows, the worker's own gate in scratch; no build; limit two
+  hours from dispatch) is written (`~/lab-reports/20261226/briefs/w171-mt08.txt`) and NOT dispatched: 3.3 GB of
+  memory available with bn07a (limit 22:45) and two sessions running; it goes out when bn07a is back.
 - **28 Dec 21:17: check-in.** Hub = origin before it. Engine: token ends 29 Dec 18:11:12; chain `chain-day29a.sh`
   (pid 3626603, guard 29 Dec 16:30) flew seven rounds since 19:15, six sessions each, every session passed in
   budget (passes on the first run in brackets): `gs07-l1` (3), `gs07-l2` (5), `vg10-l1` (1), `vg10-l2` (4),

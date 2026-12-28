@@ -1,0 +1,246 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l1--sofia-martins--20261228T190836Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 69.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 93640,
+        "output": 1567,
+        "reasoning": 2009
+      },
+      "wall_seconds": 58.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 169325,
+        "output": 1864,
+        "reasoning": 2320
+      },
+      "wall_seconds": 196.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 44,
+      "minutes": 29.3,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 206230,
+        "output": 2079,
+        "reasoning": 1555
+      },
+      "wall_seconds": 144.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 167363,
+        "output": 737,
+        "reasoning": 446
+      },
+      "wall_seconds": 181.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T19:15:22Z",
+      "minute": 69.33,
+      "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+      "wall_seconds": 130.1,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker1",
+      "cmd_seconds": 123.164,
+      "memory_peak_bytes": 995774464,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 2,
+      "block": 2,
+      "at": "2026-12-28T19:09:38Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T19:08:51Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T19:11:51Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T19:13:57Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-28T19:15:01Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gt24: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c"
+  ],
+  "tokens_total": {
+    "input": 636558,
+    "output": 6247,
+    "reasoning": 6330
+  },
+  "wall_seconds": 581.1,
+  "queue_seconds_total": 6.9,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 89,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "SipHash-2-4 initial state constants and rotation amounts were not written in the statement; hint 2 did not provide them either, so I had to reconstruct the constants from the post-key-setup checkpoint by XOR with the key and guess the rotation amounts.",
+        "minutes": 10,
+        "resolved_by": "deriving the constants from the checkpoint equation in problem.md and checking the round-1/block-done checkpoints"
+      },
+      {
+        "what": "The bullet 'reject malformed headers and epochs above 1,000,000' sits under build_with_epoch_key, which returns void; I was unsure whether build should reject anything or only ghost_verify_payload should.",
+        "minutes": 5,
+        "resolved_by": "reading TODO 4 and the verify function comment"
+      }
+    ],
+    "confusing_terms": [
+      "SipRound (used but never defined)",
+      "canonical SipHash-2-4 (constants and rotations not listed)",
+      "compression rounds vs final rounds",
+      "reject malformed headers in a void function (build_with_epoch_key)",
+      "MAC key domain separation wording"
+    ],
+    "best_moment": "Seeing all 64 SipHash vectors pass on the first check after reconstructing the initial state constants from the checkpoint.",
+    "worst_moment": "Reading hint 2 and finding it did not contain the SipHash constants I was missing, so I had to derive them from the checkpoint algebra myself.",
+    "suggestions": [
+      "Give the SipHash-2-4 initial constants, rotation amounts and SipRound definition in the problem statement or in hint 2.",
+      "State explicitly that header and epoch rejection applies to ghost_verify_payload, since build_with_epoch_key returns void.",
+      "Make the hint topics indicate whether hint 2 is only a pointer at level 1."
+    ],
+    "quote": "The protocol maths is clear and satisfying once you have the SipHash constants, but you shouldn't have to derive those constants from a checkpoint to start the lab."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

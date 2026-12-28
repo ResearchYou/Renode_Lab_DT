@@ -1,0 +1,208 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26-l1--darius-stan--20261228T185735Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 75.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 176168,
+        "output": 2128,
+        "reasoning": 431
+      },
+      "wall_seconds": 91.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 240922,
+        "output": 2323,
+        "reasoning": 895
+      },
+      "wall_seconds": 226.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T19:00:21Z",
+      "minute": 75.0,
+      "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+      "wall_seconds": 146.0,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker1",
+      "cmd_seconds": 140.727,
+      "memory_peak_bytes": 1282686976,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T18:58:34Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T18:58:56Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T19:00:00Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-28T19:00:13Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gt24: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ef267c108a196ee9233298e8bfc3a09ddf5c02533057a1d4723c1bfa8b6a750c"
+  ],
+  "tokens_total": {
+    "input": 417090,
+    "output": 4451,
+    "reasoning": 1326
+  },
+  "wall_seconds": 318.1,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 75,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "C pointers and the int/uint8_t types in the starter were weird at first",
+        "minutes": 5,
+        "resolved_by": "reading the given helpers and guessing"
+      },
+      {
+        "what": "the problem text was long, I skipped most of it and just copied the formulas for SipHash and the packet",
+        "minutes": 5,
+        "resolved_by": "examples in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "EID",
+      "ratchet",
+      "domain-separated",
+      "MAC",
+      "little-endian",
+      "SipHash lanes"
+    ],
+    "best_moment": "Seeing 70/70 green on check after only two edits, and then the twin printing FLEET SURVIVED.",
+    "worst_moment": "The first check had 69 red lines and the problem statement was huge, I almost closed it.",
+    "suggestions": [
+      "Too much text in problem.md, put a short TL;DR with the 4 formulas first",
+      "The check output is fine but explain what a failed known answer means in one line"
+    ],
+    "quote": "Pretty cool sim honestly, felt like Codeforces but the judge runs a whole fake Bluetooth city."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
