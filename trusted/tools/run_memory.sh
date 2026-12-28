@@ -24,7 +24,7 @@ for spec in "$@"; do
     fi
     flags=""
     if [ -n "$defs" ]; then
-      for d in ${defs//+/ }; do flags="$flags -D$d"; done
+      for d in ${defs//+/ }; do case "$d" in -D*) flags="$flags $d";; *) flags="$flags -D$d";; esac; done
     fi
     if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- "-DEXTRA_CFLAGS=$flags" \
          > "$OUT/build_$key.log" 2>&1; then
