@@ -2,7 +2,7 @@
 
 Three points the bn01 spike left open ([../mstp-probe/README.md](../mstp-probe/README.md)). One pod,
 `bn02-p1` (2 CPU, 3 Gi, 74 wall s, peak 1.07 GB), four rows. Prediction:
-[PREDICTION.md](PREDICTION.md), commit `2487d68c`, 01:49:20 on 28 Dec; pod started 01:49:47.
+[PREDICTION.md](PREDICTION.md), commit `2487d68c`, 01:49:20 on 28 Dec; pod created 01:49:46.
 Firmware: the spike's with the wait method, usage wait, frame-abort time and a P1 mode set by a
 proprietary frame of the model (`fw/src/main.c`); `BusPeer.cs` is the spike's (only `#` plan lines
 added); plans from `gen_plan.py`; logs in `~/lab-runs/bn02/p1/output/output/`.
