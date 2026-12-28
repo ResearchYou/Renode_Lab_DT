@@ -178,7 +178,7 @@ def where(reason: str) -> tuple[str, int]:
 
 def record_run(results: Results, seed: int, verdicts: dict, level: int) -> None:
     for check in table.run_checks(level):
-        if check == "run-completes":
+        if check in ("run-completes", "idle"):     # recorded by record_completes and record_idle
             continue
         reason = verdicts[check]
         if reason:
@@ -187,6 +187,22 @@ def record_run(results: Results, seed: int, verdicts: dict, level: int) -> None:
             record(results, check, False, detail, evidence=[detail], at=[t / 1e6])
         else:
             record(results, check, True, f"passed with seed {seed}")
+
+
+def record_idle(results: Results, seed: int, load: tuple, at_s: float) -> bool:
+    """The check `idle` from judge.load's figures; returns whether it passed."""
+    executed, possible, seconds = load
+    share = executed / possible
+    results.run_info(load=round(share, 4))
+    figures = (f"your node executed {executed} of the {possible} instructions a never-idle processor "
+               f"executes in the {seconds:.1f} s simulated")
+    ok = share <= run_judge.LOAD_LIMIT
+    if ok:
+        record(results, "idle", True, f"seed {seed}: {figures} ({share:.0%}), the limit is half")
+    else:
+        detail = f"seed {seed}: {figures}, the limit is half: wait in a blocking call or a sleep, not in a loop"
+        record(results, "idle", False, detail, evidence=[detail], at=[at_s])
+    return ok
 
 
 def draw_seed() -> int:
@@ -230,11 +246,27 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
     ending = completion.judge(done, [completion.TrustedLog("bus log", log, stamp=STAMP, reached=False)],
                               planned_s=planned_s)
     lines = run_judge.read_log(log) if log.is_file() else []
+    load = run_judge.load(lines)
+    # where the log stands: the last STAMP (the LOAD line follows it)
+    last_line = next((x for x in reversed(lines) if x.split()[1:2] != ["LOAD"]), "")
+    last = f" bus.log ends at the line '{last_line}'." if lines else ""
     if ending.cause == "firmware":
-        last = f" bus.log ends at the line '{lines[-1]}'." if lines else ""
         record(results, "run-completes", False, f"seed {seed}: {ending.text}{last}", evidence=ending.evidence,
                at=[ending.reached_s or 0.0])
+        if load:
+            record_idle(results, seed, load, ending.reached_s or 0.0)
         return results.stop_after("emulated run", table.table(level), OUT)
+    # A run stopped by its budget past half of its plan is void by processor seconds, which a busy
+    # host adds to. A load over the limit is the firmware's own on any host: it fails.
+    if ending.cause == "platform" and done["cpu_exceeded"] and load and load[0] / load[1] > run_judge.LOAD_LIMIT:
+        record_idle(results, seed, load, ending.reached_s or 0.0)
+        code = results.stop_after("check idle", table.table(level), OUT)
+        # run-completes is "not run", not failed: it only says where the run stood. labkit has no
+        # call for a text of its own there (a check recorded as None would void the run).
+        next(c for c in results._checks if c["id"] == "run-completes")["detail"] = (
+            f"seed {seed}: the simulation was stopped at its processor budget at about "
+            f"{ending.reached_s:.1f} s of {planned_s:g} s.{last}")
+        return code
     renode_log = folder / "renode.log"
     # Renode exits 0 after a C# compile error: without the stations' finishing line nothing flew
     if ending.cause == "platform" or not lines or not renode_log.is_file() \
@@ -250,7 +282,11 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
             "bus.log lacks END or stamps of the stations"
         void(results, level, f"seed {seed}: {what}")
         return results.write(OUT)
+    if load is None:
+        void(results, level, f"seed {seed}: the stations wrote no instruction counts in bus.log")
+        return results.write(OUT)
     record(results, "run-completes", True, ending.text)
+    record_idle(results, seed, load, planned_s)
     record_run(results, seed, verdicts, level)
     return None
 

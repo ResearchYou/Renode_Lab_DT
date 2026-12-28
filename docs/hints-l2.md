@@ -6,9 +6,10 @@ your node waits for when the bus is silent: a successor to start, a polled stati
 slot, its next turn when alone. Each is one deadline and one thing to do when it passes.
 
 ## Hint 2
-(`retry`, `search`, `lost-token`) `tk_bus_get` takes a timeout: waiting for the next byte and
+(`retry`, `search`, `lost-token`, `idle`) `tk_bus_get` takes a timeout: waiting for the next byte and
 waiting for silence are one wait. Remember what you sent last and when the last byte or frame was.
-A deadline is measured from that, not from when you happened to start waiting.
+A deadline is measured from that, not from when you happened to start waiting. Do not look and look
+again until it has passed (`idle`): sleep in that one wait.
 
 ## Hint 3
 (`retry`) After you pass the token, the successor has 25 to 30 ms to send its first byte. Any byte

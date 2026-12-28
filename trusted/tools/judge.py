@@ -22,6 +22,20 @@ def read_log(path):
         return [x.rstrip("\n") for x in f if x.endswith("\n")]
 
 
+LOAD_LIMIT = 0.5             # the processor is idle for at least half of the run
+LOAD_SPAN_US = 500_000       # virtual time between the first and the last STAMP to judge it on
+
+
+def load(lines):
+    """(instructions executed, instructions a never-idle processor executes, seconds) between the
+    first and the last LOAD line, which the bench writes with every STAMP; None under LOAD_SPAN_US."""
+    rows = [w for w in (x.split() for x in lines) if len(w) == 4 and w[1] == "LOAD"]
+    if len(rows) < 2 or int(rows[-1][0]) - int(rows[0][0]) < LOAD_SPAN_US:
+        return None
+    span = int(rows[-1][0]) - int(rows[0][0])
+    return int(rows[-1][2]) - int(rows[0][2]), span * int(rows[0][3]), span / 1e6
+
+
 def failed(result):
     return tuple(c for c, why in result.items() if why)
 

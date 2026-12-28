@@ -25,6 +25,7 @@ checks:
   - host-tests
   - trusted-inputs
   - run-completes
+  - idle
   - frame-check
   - retry
   - search
@@ -47,6 +48,7 @@ checks_level1:
   - host-tests
   - trusted-inputs
   - run-completes
+  - idle
   - frame-check
   - ignores
   - turn
@@ -61,6 +63,7 @@ checks_level2:
   - host-tests
   - trusted-inputs
   - run-completes
+  - idle
   - frame-check
   - retry
   - search

@@ -49,9 +49,8 @@ Flown through the image (docs/MEASUREMENTS.md) and passing every check:
 | 2 | `regen_by_token` | a lost token remade by a token to the known successor |
 | 2 | `single_reader` | one reader thread and a queue of two requests |
 
-Also passing, and **not** right: a loop on `tk_bus_get(K_NO_WAIT)` that never sleeps. The statement
-forbids it; the processor budget does not stop it (docs/MEASUREMENTS.md). The same loop with a
-`k_yield` is stopped.
+A loop that never sleeps fails `idle` (bn06): on `tk_bus_get(K_NO_WAIT)`, with a `k_yield`, or on a
+hardware register. The processor budget alone does not stop the first of these.
 
 Also passing on the twin outside an image (bn04): `drop_25ms`, `drop_90ms` (level 1),
 `postpones_all`, `gap_descending`, `sole_polls_300ms` (level 2).
@@ -72,4 +71,4 @@ fails `token`, `turn`, `poll-answer` and more).
 
 One evaluation flies one drawn seed. A red host suite ends it before the simulation. It is void (run
 it again) when the emulator or the grader fails, when a run stopped at its budget had come half of
-its plan or further, or when a trusted event of the stations is missing.
+its plan or further (unless `idle` fails on it: then it fails), or when a trusted event of the stations is missing.

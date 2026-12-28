@@ -70,6 +70,7 @@ from the queue is a type 6 frame to the address the queue gives, with the data a
 | R7 | A queued report is sent once, with a token | at most 6 tokens of yours pass while it waits | this lab's count, with room over what a correct node needs | `outbox` |
 | R8 | A frame with a wrong header or data check, a frame for another station, a broadcast request and anything inside another frame's data draw nothing | exact | the rule of a token bus | `ignores` |
 | R9 | An unfinished frame is dropped after 60 ms without a byte; 20 to 90 ms pass | gaps of 2 to 12 ms inside a frame are kept, 130 to 200 ms are dropped | this lab's number | `frame-gap` |
+| R17 | Your node waits without keeping the processor busy: it is idle for at least half of the run | the instructions executed are at most half of those a processor that is never idle executes in the time simulated | this lab's limit: a node that waits in blocking calls or sleeps uses a few percent, a loop that never sleeps 100 % | `idle` |
 
 ## The run
 
@@ -92,6 +93,7 @@ Every line starts with the virtual time in microseconds.
 | `EV <kind> ...` | something that happens by the plan, or a station's recovery: `noise <what>`, `req <seq> <point> <station>`, `keep` (a request with a kept silence), `cut` and `cutpoll` (dropped frames), `regen <station>` (it had to make a new token) |
 | `READ <point> <value>` | you fetched the value of a point you asked for |
 | `STAMP` | every 100 ms of the model's clock |
+| `LOAD <n> <mips>` | with each `STAMP`: instructions your processor has executed so far, and its million instructions a second |
 | `END` | the end of the plan |
 
 ## The checks, and which to read first
@@ -102,24 +104,28 @@ One mistake often fails several checks. Read them in this order and fix the firs
 2. `host-tests`: the codec gives the stated values (the same kind of cases as `tests/run.sh`, drawn anew).
 3. `trusted-inputs`: the grader's files are unchanged.
 4. `run-completes`: the simulation reaches the end of its plan.
-5. `frame-check` (R1)
-6. `ignores` (R8)
-7. `turn` (R2)
-8. `token` (R3)
-9. `poll-answer` (R5)
-10. `reply` (R6)
-11. `outbox` (R7)
-12. `one-frame` (R4)
-13. `frame-gap` (R9)
+5. `idle` (R17): the processor is idle for at least half of the run.
+6. `frame-check` (R1)
+7. `ignores` (R8)
+8. `turn` (R2)
+9. `token` (R3)
+10. `poll-answer` (R5)
+11. `reply` (R6)
+12. `outbox` (R7)
+13. `one-frame` (R4)
+14. `frame-gap` (R9)
 
 A red host suite ends the evaluation before the simulation. Every reason names the event and its
 time: look for that time in `bus.log` (in the output folder).
 
 **Processor budget.** A run that uses more than 40 processor seconds of the emulator is stopped; a
-node that waits properly uses well under half of that. A node that never sleeps can use them up; not
-every such loop does on this emulator, and each is still wrong on a real board: `tk_bus_get` with
-`K_NO_WAIT` is allowed only in a thread that also sleeps. A sleep before each frame adds up over a
+node that waits properly uses well under half of that. A sleep before each frame adds up over a
 turn.
+
+**Waiting (R17).** The bench counts the instructions the processor executes (the `LOAD` lines of
+`bus.log`); a sleeping processor executes none. `idle` compares their number between the first and
+the last `STAMP` with what a never-idle processor executes in that time. Wait in a blocking call or
+a sleep: `tk_bus_get` with `K_NO_WAIT` is allowed only in a thread that also sleeps.
 
 ## What this twin cannot see
 

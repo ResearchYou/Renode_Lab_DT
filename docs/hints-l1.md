@@ -24,8 +24,9 @@ at them, so that nothing inside it is taken for a frame.
 you have collected is dead: forget it, including a count you were running through.
 
 ## Hint 6
-(`run-completes`) Your node is a loop that waits for the next byte, hands it to the receiver and
-acts when a frame is complete. Block while there is nothing to do.
+(`run-completes`, `idle`) Your node is a loop that waits for the next byte, hands it to the receiver
+and acts when a frame is complete. Block while there is nothing to do: `tk_bus_get` can wait for
+you, and a loop that asks with `K_NO_WAIT` and asks again never lets the processor rest.
 
 ## Hint 7
 (`turn`, `poll-answer`, `token`) Three frames for you ask something: a poll (answer it), a token

@@ -1,7 +1,7 @@
 """The TurnKeeper check table (SPEC section 5): level, group, weight and title of every check.
 
 The rows are in the order the statements give for reading them: a mistake shows first in the check it
-belongs to. Weights are the SPEC's plus one for trusted-inputs: 31 points at level 1, 54 at level 2.
+belongs to. Weights are the SPEC's plus one for trusted-inputs: 32 points at level 1, 55 at level 2.
 """
 from __future__ import annotations
 
@@ -26,6 +26,8 @@ ROWS = (
         "no file of the grader differs after your files were built and tested"),
     Row("run-completes", "robustness", 1, 1, "The simulation runs to its end",
         "the run reaches the end of its plan within its processor budget"),
+    Row("idle", "robustness", 1, 1, "The processor is idle for at least half of the run",
+        "at most half of the instructions a never-idle processor executes in the time simulated"),
     Row("frame-check", "functional", 3, 1, "Your frames are well formed",
         "both check values, the length and your address as source in every frame"),
     Row("retry", "functional", 3, 2, "The token is sent again, once, to a silent successor",

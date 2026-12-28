@@ -33,7 +33,7 @@ firmware never sees the seed. Frame format, application and requirements R1..R16
 
 ## Checks and evidence
 
-31 points at level 1, 54 at level 2. The order is the one the statements give for reading.
+32 points at level 1, 55 at level 2. The order is the one the statements give for reading.
 
 | Check | L | W | Threshold | Evidence | Participant can write it | Why |
 |---|---|---:|---|---|---|---|
@@ -41,6 +41,7 @@ firmware never sees the seed. Frame format, application and requirements R1..R16
 | `host-tests` | 1,2 | 1 | 18 / 24 drawn cases | `host_tests.log` | no | the codec alone |
 | `trusted-inputs` | 1,2 | 1 | no grader file changed | manifest | no | SANDBOX.md |
 | `run-completes` | 1,2 | 1 | budget 40 / 60 processor s; fails only below half of the plan | `bus.log` `STAMP` | no | a node that never sleeps |
+| `idle` | 1,2 | 1 | instructions executed at most half of MIPS x virtual time, first to last `STAMP` | `bus.log` `LOAD` | no | R17: a node that never sleeps |
 | `frame-check` | 1,2 | 3 | exact | `RX` | no | R1 |
 | `retry` | 2 | 3 | one second token, 18..42 ms | `RX`, `TX` | no | R11 |
 | `search` | 2 | 3 | exact order, 18..42 ms | `RX`, `TX` | no | R12 |
@@ -64,7 +65,7 @@ and no verdict is read from text the firmware prints. What the node sends decide
 says about it; it cannot write the file. The build and host-suite verdicts come from the exit status
 and from raw values judged outside the participant's process.
 
-Every check but `build`, `host-tests`, `trusted-inputs` and `run-completes` needs at least one (or a
+Every check but `build`, `host-tests`, `trusted-inputs`, `run-completes` and `idle` needs at least one (or a
 few) events of the node, so a node that sends nothing passes none of them.
 
 ## The declared baseline

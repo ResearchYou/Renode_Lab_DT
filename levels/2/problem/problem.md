@@ -42,6 +42,7 @@ R1 to R9 as at level 1: `frame-check`, `turn`, `token`, `one-frame`, `poll-answe
 | R14 | A request for a slow point (`0x80..0xFF`): answer Reply Postponed | 250 ms | MS/TP's reply delay | `postponed` |
 | R15 | Its data then goes with a token, when it is ready, with a value read after the request | at most 4 tokens of yours pass while it is ready | this lab's count | `deferred` |
 | R16 | Alone on the bus, keep sending your reports and poll one address at least every 300 ms; a new master gets the token | a report goes out within 600 ms; a new master has your token within 7 s | this lab's own rule | `sole` |
+| R17 | Your node waits without keeping the processor busy: it is idle for at least half of the run | the instructions executed are at most half of those a processor that is never idle executes in the time simulated | this lab's limit: a node that waits in blocking calls or sleeps uses a few percent, a loop that never sleeps 100 % | `idle` |
 
 R14 cannot be met if the thread that serves the bus does the slow read. Several requests for slow
 points can be waiting at once. `tk_point_read` may be called from any thread; each call makes its
@@ -69,32 +70,36 @@ successor, the ring stands still. Read them in this order and fix the first one 
 2. `host-tests`
 3. `trusted-inputs`
 4. `run-completes`
-5. `frame-check` (R1)
-6. `retry` (R11)
-7. `search` (R12)
-8. `new-master` (R13)
-9. `lost-token` (R10)
-10. `postponed` (R14)
-11. `deferred` (R15)
-12. `sole` (R16)
-13. `poll-rate` (R13)
-14. `ignores` (R8)
-15. `turn` (R2)
-16. `token` (R3)
-17. `poll-answer` (R5)
-18. `reply` (R6)
-19. `outbox` (R7)
-20. `one-frame` (R4)
-21. `frame-gap` (R9)
+5. `idle` (R17): the processor is idle for at least half of the run.
+6. `frame-check` (R1)
+7. `retry` (R11)
+8. `search` (R12)
+9. `new-master` (R13)
+10. `lost-token` (R10)
+11. `postponed` (R14)
+12. `deferred` (R15)
+13. `sole` (R16)
+14. `poll-rate` (R13)
+15. `ignores` (R8)
+16. `turn` (R2)
+17. `token` (R3)
+18. `poll-answer` (R5)
+19. `reply` (R6)
+20. `outbox` (R7)
+21. `one-frame` (R4)
+22. `frame-gap` (R9)
 
 A red host suite ends the evaluation before the simulation. Every reason names the event and its
 time: look for that time in `bus.log`.
 
 **Processor budget.** A run that uses more than 60 processor seconds of the emulator is stopped; a
-node that waits properly uses well under half of that. A node that never sleeps can use them up; not
-every such loop does on this emulator, and each is still wrong on a real board: `tk_bus_get` with
-`K_NO_WAIT` is allowed only in a thread that also sleeps. A sleep before each frame adds up over a
+node that waits properly uses well under half of that. A sleep before each frame adds up over a
 turn.
+
+**Waiting (R17).** The bench counts the instructions the processor executes (the `LOAD` lines of
+`bus.log`); a sleeping processor executes none. `idle` compares their number between the first and
+the last `STAMP` with what a never-idle processor executes in that time. Wait in a blocking call or
+a sleep: `tk_bus_get` with `K_NO_WAIT` is allowed only in a thread that also sleeps.
 
 ## What this twin cannot see
 
