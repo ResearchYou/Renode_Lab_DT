@@ -7,7 +7,7 @@ plans: [`gen_plan.py`](../trusted/tools/gen_plan.py); a flown run is judged by
 [`judge.py`](../trusted/tools/judge.py), a level's seeds by [`proof.py`](../trusted/tools/proof.py),
 variants against the model by [`rows.py`](../trusted/tools/rows.py). Harness firmware: `firmware/`
 (all of it but `src/watch.c`, `src/watch_pure.c`); references: `reference/`. Smoke, wrong firmwares
-and variants: `trusted/smoke/`. Differences from the spec: [`SPEC-DELTA-sw04.md`](SPEC-DELTA-sw04.md);
+and variants: `trusted/smoke/`. Differences from the spec: [`SPEC-DELTA-sw05.md`](SPEC-DELTA-sw05.md);
 numbers: [`MEASUREMENTS.md`](MEASUREMENTS.md).
 
 ## Run it
@@ -25,6 +25,15 @@ python trusted/model/watch.py --runs 300 --jobs 2
 ```
 
 Renode exits 0 after a C# compile error: a run without `MODEL` is a failed run.
+
+## What the grader trusts (sw05)
+
+[`grade.py`](../trusted/tools/grade.py) trusts: the image's own copy of every file but the two it
+takes; `bench.log` and the store dumps, which only the bench writes; the plan it draws after every
+process of the participant is dead; the ELF's symbols only after it has refused a build in which a
+harness name is defined twice; labkit of the hub (`trusted/labkit/SOURCE`) for the sandbox, the
+host suite, the run's limits and the report. It does not trust the console, the participant's
+files by name (links are refused) or the host suite beyond one point.
 
 ## Registers
 
