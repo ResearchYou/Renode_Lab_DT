@@ -3820,3 +3820,33 @@ after the round; the size floor belongs in the gate (item (a) checks only the ce
 Not known yet: whether TurnKeeper level 1 (155 typed lines, four of four on the first run so
 far) is easy or the personas are strong where a host suite pins the codec.
 
+## 28 Dec 11:35: QuietTick level 2 gets a deferred answer; the personas pass everything
+
+**QuietTick level 2 (qt05, accepted).** A worker compared three second subjects on the host model and chose
+the deferred answer: a request with command 3 carries `t` in ms and its answer's first byte must lie in
+`[tr + t, tr + t + 1600 us]`. Record: `factory/plans/tickless/L2-SUBJECT.md`, model and outputs under
+`factory/plans/tickless/l2/`. Rerun by me: 44 tests pass; the study at 40 seeds on bases 1 and 50001 gives the
+worker's lines (both references pass every seed, every wrong row is caught on every seed, deferred answer
+803 us of 1600 us, quiet windows 4785 of 18 000 instructions a second). Not flown: anything; no C compiled.
+Decisions are in the note at the head of `factory/plans/tickless/SPEC.md`. Two of them bend the worker's text:
+the statement gives the clock's facts and not the pad as a recipe, and a delay relative to the parse (the
+short way through the level) is flown as an accepted alternative before the level is called a level.
+Build step qt06 is out (trial image `qt06-l2`); qt07 follows with the wrong rows, statements and images.
+
+**TurnKeeper level 2 (`bn06-l2`).** Six of six passed, none on the first run (two to four judged runs), four
+inside the 120 minute budget and two past it (144 and 152 persona minutes, after one and six hints). Level 1
+stays FAIL-EASY at item (g): six of six on the first run. What the sessions hold: one block of 80 to 171 typed
+lines, ONE host check that passes at once, one judged run that passes at once.
+
+**What that says about the instrument.** Since 25 Dec every one of 241 sessions has passed (165 sessions up to
+24 Dec: 74 %), and the share that passes on the first run without a hint went from 30 % to 48 % and 54 %. No
+image was flown in both periods, so the lab's repairs (statements, hints, starters) and the instrument (the
+engine after its maintenance, the session kit after the swarm) cannot be told apart from these numbers. A
+persona that "barely knows C" writes a correct frame codec in one block: the persona sets the pace and the
+voice, not the error rate. Two rounds of 24 Dec are therefore flown again today as pilots on their old images,
+hints and budgets: PressGuard `ps10` (then 2 of 6 passed, none on the first run) and HALO `hc12-l1` (then 6 of
+6, none on the first run). Results under `factory/results/personas/drift/` (tags `pilot-ps10`, `pilot-hc12-l1`);
+a pilot is never a gate result. The preflight refused the old images at first (correctly: they are not of
+record), which cost nothing but two minutes. If the old images now pass on the first run, item (g)'s ceiling
+is measuring the engine and not the level, and the rule needs a second measure (minutes against the budget,
+typed lines against the floor) before TurnKeeper level 1 is changed for it.

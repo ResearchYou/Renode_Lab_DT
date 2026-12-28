@@ -212,7 +212,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PressGuard | `ps10` | 6 | 2 | 0 | 298.9 | 43.3 | 8 | n/a | 0 |
 | PressGuard | `ps19-l1` (current) | 6 | 6 | 6 | 49.9 | 61.7 | 0 | 0 | 5 |
 | PressGuard | `ps19-l2` (current) | 6 | 6 | 5 | 36.5 | 71.2 | 0 | 0 | 3 |
-| PressGuard | `ps19-l3` (current) | 1 | 1 | 1 | 75 | 57.5 | 0 | 0 | 1 |
+| PressGuard | `ps19-l3` (current) | 3 | 3 | 3 | 49.7 | 70 | 0 | 0 | 1 |
 | UnderDeck | `qd05` | 6 | 3 | 3 | n/a | 51.7 | 3 | n/a | 0 |
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
@@ -256,7 +256,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | StackWatch | `sw06-l1` (current) | 6 | 6 | 6 | 56.8 | 66.2 | 6 | 0 | 2 |
 | StackWatch | `sw06-l2` (current) | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
 | TurnKeeper | `bn06-l1` (current) | 6 | 6 | 6 | 53.4 | 75.8 | 0 | 0 | 6 |
-| TurnKeeper | `bn06-l2` (current) | 4 | 4 | 3 | 38.1 | 54.4 | 6 | 0 | 0 |
+| TurnKeeper | `bn06-l2` (current) | 6 | 6 | 4 | 76.7 | 56.7 | 7 | 0 | 0 |
 
 ## Image tags seen
 
