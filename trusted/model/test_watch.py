@@ -59,7 +59,7 @@ def test_draws_stay_in_their_ranges(level):
     for seed in range(1, 400):
         p = w.draw(seed, level)
         kinds = [x["kind"] for x in p["lives"]]
-        assert 7 <= len(kinds) <= 10 and kinds.count("none") == 2 and kinds[0] != "none"
+        assert (7, 9)[level - 1] <= len(kinds) <= 9 + level and kinds.count("none") == 2 and kinds[0] != "none"
         assert {"illegal_t", "illegal_i", "panic"} <= set(kinds)
         assert w.W_US[0] <= p["w_us"] <= w.W_US[1]
         cuts = [x for x in p["lives"] if x["cut"]]
@@ -194,7 +194,8 @@ def test_a_worker_has_one_job_at_a_time():
 def test_the_supervision_limit_is_102_ms_from_the_injection():
     assert w.HANG_US == 102_000
     plan, lines, dumps = one_run()
-    n, t = next((int(x.split()[2]), int(x.split()[0])) for x in lines if " kind=hang " in x)
+    i = next(i for i, x in enumerate(lines) if " kind=hang " in x)
+    t = next(int(x.split()[0]) for x in lines[i:] if x.split()[1] == "BODY")     # level 2's clock
     at = next(i for i, x in enumerate(lines) if x.split()[1] == "PUMP" and int(x.split()[0]) >= t)
     for late, ok in ((102_000, True), (102_001, False)):
         moved = list(lines)
@@ -227,10 +228,83 @@ def test_a_life_with_two_boots_owes_two_reports_and_holds_the_pump(level):
 
 def test_a_self_reset_before_the_record_fails_the_record_checks():
     got = w.judge(1, 2, w.SelfResetBefore)
-    assert set(w.failed(got)) == set(w.checks(2)) - {"run-completes"}
+    # its second boot finds the mark and writes a silent record, so it holds the pump (R13)
+    assert {"record-written", "record-content", "ring-sequence", "silent-death"} <= set(w.failed(got))
 
 
 def test_after_a_false_alarm_the_drawn_fault_is_not_taken():
     for seed in (1, 2, 3):
         got = w.judge(seed, 2, w.SupShort)
         assert got["record-written"] == "pass" and got["safe-state"] != "pass", seed
+
+
+# ---------------------------------------------------------------- R13, the silent death (sw04)
+def test_the_record_of_a_silent_death_and_its_report():
+    r = w.sw_record_build(8, {"kind": 5, "pc": 0, "lr": 0, "context": 0, "job": 42, "code": 0})
+    assert w.sw_record_valid(r) and r[2:8] == [5, 0, 0, 0, 42, 0]
+    assert w.sw_boot_frame(r)[1:38] == b"\x01" + b"".join(x.to_bytes(4, "little") for x in r)
+
+
+def in_progress(jobs, t):
+    """Jobs begun and not ended at t, the marks' writes included."""
+    return [x for x in jobs if x[0] < t + 1000 and x[0] + x[1] + 1000 > t]
+
+
+def test_the_draws_guarantees():
+    for seed in range(1, 301):
+        p = w.draw(seed, 2)
+        lives = p["lives"]
+        silent = [i for i, x in enumerate(lives) if x["kind"] == "silent"]
+        assert silent and silent[-1] < len(lives) - 1
+        assert any(x["kind"] not in ("none", "silent") for x in lives[: silent[0]])
+        with_interrupted_job = 0
+        for life in lives:
+            t_f, jobs = life["t_f"], life["jobs"]
+            if life["kind"] == "none":
+                assert all(s < t_f + p["w_us"] - w.QUIET_GAP_US for s, _, _ in jobs)
+            elif life["kind"] == "silent":
+                lock = t_f + life["stretch"]
+                assert not in_progress(jobs, lock), seed
+                assert any(t_f < s and s + d + 1000 < lock and j != life["job"] for s, d, j in jobs), seed
+            elif life["cut"] is not None:
+                assert not in_progress(jobs, t_f), seed
+            elif life["kind"] == "illegal_i":
+                with_interrupted_job += bool([x for x in jobs if x[0] + 1000 < t_f < x[0] + x[1]])
+        assert with_interrupted_job, seed
+
+
+class MarkBeforeTheRecord(w.Ref):
+    """Clears a mark in the handler before the record: one more store write before the cut."""
+
+    def pre(self, t, store, rec, base):
+        return [("store", t, w.MARK, 0)], t + w.WORD_US
+
+
+def test_a_marks_write_never_moves_the_cut():
+    seen = 0
+    for seed in range(1, 60):
+        plan = w.draw(seed, 2)
+        n = next(i for i, x in enumerate(plan["lives"]) if x["cut"] is not None)
+        for cls in (w.Ref, MarkBeforeTheRecord):
+            lines, _ = w.run(plan, cls)
+            start = next(i for i, x in enumerate(lines) if x.split()[1:] == ["BOOT", str(n)])
+            at = next(i for i in range(start, len(lines)) if lines[i].split()[1] == "INJECT")
+            end = next(i for i in range(at, len(lines)) if lines[i].split()[1] == "CUT")
+            ring = [x for x in lines[at:end] if x.split()[1] == "STORE" and int(x.split()[2]) < w.RING_WORDS]
+            assert len(ring) == plan["lives"][n]["cut"], (cls.name, seed)
+        seen += 1
+    assert seen
+
+
+def test_a_silent_record_is_owed_after_a_torn_record_only_with_a_job_in_progress():
+    cases = set()
+    for seed in range(1, 80):
+        plan = w.draw(seed, 2)
+        n, life = next((i, x) for i, x in enumerate(plan["lives"]) if x["cut"] is not None)
+        lines, dumps = w.run(plan, w.Ref)
+        new = [w.slot(dumps[n + 1], i) for i in range(w.K)
+               if w.slot(dumps[n + 1], i) not in [w.slot(dumps[n], j) for j in range(w.K)]]
+        silent = [r for r in new if r[2] == 5 and w.sw_record_valid(r)]
+        assert len(silent) == (life["kind"] != "illegal_i"), seed
+        cases.add(life["kind"] == "illegal_i")
+    assert cases == {True, False}

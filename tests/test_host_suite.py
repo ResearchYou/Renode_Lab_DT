@@ -15,13 +15,13 @@ def suite(source: Path, tmp_path):
 
 def test_the_stubs_are_red(tmp_path):
     got = suite(ROOT / "firmware/src/watch_pure.c", tmp_path)
-    assert got.returncode == 1 and got.stdout.splitlines()[-1] == "2 of 20 cases right"
+    assert got.returncode == 1 and got.stdout.splitlines()[-1] == "2 of 22 cases right"
 
 
 @pytest.mark.parametrize("level", [1, 2])
 def test_the_reference_is_green(tmp_path, level):
     got = suite(ROOT / f"reference/firmware-l{level}/src/watch_pure.c", tmp_path)
-    assert got.returncode == 0 and got.stdout.splitlines()[-1] == "20 of 20 cases right"
+    assert got.returncode == 0 and got.stdout.splitlines()[-1] == "22 of 22 cases right"
     assert not got.stderr
 
 
@@ -32,4 +32,4 @@ def test_the_harness_catches_an_overflow_by_the_sentinel():
 
 def test_no_worker_has_the_kernels_variables_below_its_stack():
     jobs = (ROOT / "firmware/src/jobs.c").read_text()
-    assert "stacks, SW_WORKERS + 1, WORKER_STACK" in jobs and "stacks[w + 1]" in jobs
+    assert "stacks, 2 * SW_WORKERS, WORKER_STACK" in jobs and "stacks[2 * w + 1]" in jobs

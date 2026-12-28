@@ -16,11 +16,16 @@ static void verdict(int ok)
 
 static const struct sw_fault illegal = {SW_KIND_ILLEGAL, 0x08000404, 0x08000711, 0, 2, 0};
 static const struct sw_fault panic = {SW_KIND_PANIC, 0x08003012, 0x08000815, 0, 3, 17};
+/* the silent death of job 42 (level 2): kind 5, no pc, lr or code */
+static const struct sw_fault silent = {5, 0, 0, 0, 42, 0};
 
 static const uint32_t rec1[SW_REC_WORDS] = {
 	0x53574154, 1, 1, 0x08000404, 0x08000711, 0, 2, 0, 0x8350B40E};
 static const uint32_t rec7[SW_REC_WORDS] = {
 	0x53574154, 7, 2, 0x08003012, 0x08000815, 0, 3, 17, 0xC20FDA1A};
+
+static const uint32_t rec8[SW_REC_WORDS] = {
+	0x53574154, 8, 5, 0, 0, 0, 42, 0, 0x04079C1A};
 
 static void check(const uint32_t *w, size_t n, uint32_t want)
 {
@@ -121,6 +126,7 @@ int main(void)
 
 	build(1, &illegal, rec1);
 	build(7, &panic, rec7);
+	build(8, &silent, rec8);
 	build_check();
 
 	memcpy(changed, rec1, sizeof(changed));
@@ -140,6 +146,8 @@ int main(void)
 	      "5a0154415753010000000100000004040008110700080000000002000000000000000eb45083ef");
 	frame("record 7", rec7,
 	      "5a0154415753070000000200000012300008150800080000000003000000110000001ada0fc214");
+	frame("record 8, a silent death", rec8,
+	      "5a015441575308000000050000000000000000000000000000002a000000000000001a9c070472");
 
 	printf("%d of %d cases right\n", cases - bad, cases);
 	return bad != 0;

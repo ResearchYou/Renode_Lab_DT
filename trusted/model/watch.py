@@ -20,6 +20,7 @@ Run: python watch.py --runs 1000 [--first N] [--jobs 2]
 """
 import argparse
 import binascii
+import copy
 import random
 import struct
 import sys
@@ -64,15 +65,21 @@ UDF_SITES = tuple(0x08000400 + 4 * i for i in range(8))   # harness labels; the 
 CALLER = {"thread": (0x08000700, 0x08000740), "isr": (0x08001060, 0x080010A0),
           "panic": (0x08000800, 0x08000880)}
 PANIC_FN = (0x08003000, 0x08003014)
-KIND = {"illegal": 1, "panic": 2, "overflow": 3, "hang": 4}
+KIND = {"illegal": 1, "panic": 2, "overflow": 3, "hang": 4, "silent": 5}
+# R13, the silent death (level 2, sw04)
+STRETCH_US = (5_000, 30_000)   # the silent job's healthy stretch before it locks interrupts (chosen, D1)
+QUIET_GAP_US = 60_000          # no job dispatched in the last 60 ms before a quiet life's reset (D5)
+BODY_MAX_US = 5_000            # the harness's job body starts at most this long after the dispatch
+MARK = 70                      # the reference's marks, words 70..72 (the firmware's own, never read here)
+HOOKED = ("illegal_t", "panic", "overflow", "hang", "silent")   # deaths of a job: after sw_job_begin
 JOBS = (1, 2, 3)
 
 BASE_CHECKS = ("record-written", "record-content", "ring-sequence", "boot-report", "safe-state",
                "restart-hold", "quiet-life", "run-completes")
-L2_CHECKS = ("overflow", "supervision", "cut")
+L2_CHECKS = ("overflow", "supervision", "cut", "silent-death")
 WEIGHTS = {"build": 1, "host-tests": 1, "record-written": 3, "record-content": 3, "ring-sequence": 3,
            "boot-report": 3, "safe-state": 3, "restart-hold": 3, "quiet-life": 2, "run-completes": 1,
-           "overflow": 3, "supervision": 3, "cut": 3}
+           "overflow": 3, "supervision": 3, "cut": 3, "silent-death": 3}
 
 
 def checks(level):
@@ -133,9 +140,9 @@ def crc8(data):
 # ---------------------------------------------------------------- the draws
 def draw(seed, level):
     r = random.Random(seed * 2 + level)
-    n = r.randint(7, 10) if level == 1 else r.randint(8, 10)
+    n = r.randint(7, 10) if level == 1 else r.randint(9, 11)
     crashes = n - 2
-    kinds = ["illegal_t", "illegal_i", "panic"] + (["overflow", "hang"] if level == 2 else [])
+    kinds = ["illegal_t", "illegal_i", "panic"] + (["overflow", "hang", "silent"] if level == 2 else [])
     cut_kind = r.choice(kinds[:3])
     base = kinds + ([cut_kind] if level == 2 else [])      # the cut must not take a kind's only life
     pool = base + [r.choice(kinds) for _ in range(crashes - len(base))]
@@ -159,15 +166,27 @@ def draw(seed, level):
     held_never = [i for i in range(1, n) if i != q1 and lives[i - 1]["kind"] != "none"]
     lives[r.choice(held_never)]["ack_us"] = None
     if level == 2:
+        # the silent death's record is written at the next boot (never last), and at least one silent
+        # death has an older record to number after and to keep
+        first = next(i for i, x in enumerate(lives) if x["kind"] == "silent")
+        if lives[-1]["kind"] == "silent" or not any(x["kind"] not in ("none", "silent") for x in lives[:first]):
+            return draw(seed + 1_000_003, level)
         # a cut needs a complete record before it and a complete crash after it
+        # a death that leaves its own record follows, and no silent one: a silent record written
+        # later refills the torn slot before the ring is ever looked at with it open (sw04)
         ok = [i for i in range(1, n) if lives[i]["kind"] == cut_kind
-              and any(lives[j]["kind"] != "none" for j in range(i + 1, n))]
+              and any(lives[j]["kind"] not in ("none", "silent") for j in range(i + 1, n))
+              and all(lives[j]["kind"] != "silent" for j in range(i + 1, n))]
         if not ok:
             return draw(seed + 1_000_003, level)
         lives[r.choice(ok)]["cut"] = r.randint(2, REC_WORDS - 2)   # two words short at least, in any order of writing
     w_us = r.randint(*W_US)
     for life in lives:
+        if life["kind"] == "silent":
+            life["stretch"] = r.randint(*STRETCH_US)
         life["jobs"] = dispatched(life, w_us)
+        if level == 2:
+            life["jobs"] = r13_jobs(r, life, w_us)
     return {"seed": seed, "level": level, "w_us": w_us, "lives": lives}
 
 
@@ -184,13 +203,45 @@ def _jobs(r):
     return sorted(out)
 
 
+def r13_jobs(r, life, w_us):
+    """The dispatch guarantees of R13 (D4, D5) over the model's dispatched jobs."""
+    kind, t_f, jobs = life["kind"], life["t_f"], life["jobs"]
+
+    def active(x, a, b):       # in progress, marks included, somewhere in [a, b]
+        return x[0] < b and x[0] + x[1] + 2 * JOB_GAP_US > a
+
+    def add(start, dur, worker):
+        kept = [x for x in jobs if x[2] != worker or x[0] + x[1] + JOB_GAP_US <= start
+                or start + dur + JOB_GAP_US <= x[0]]
+        return sorted(kept + [(start, dur, worker)])
+
+    if kind == "none":
+        jobs = [x for x in jobs if x[0] < t_f + w_us - QUIET_GAP_US]
+    elif kind == "silent":
+        lock = t_f + life["stretch"]
+        jobs = [x for x in jobs if not active(x, lock - 2000, lock + 3000)]
+        other = r.choice([j for j in JOBS if j != life["job"]])
+        jobs = add(t_f + 1000, r.randint(2000, life["stretch"] - 3000), other)
+    elif life["cut"] is not None:          # nobody but the dying job is in progress at a cut
+        jobs = [x for x in jobs if not active(x, t_f, t_f + 1000)]
+    elif kind == "illegal_i":              # an interrupt fault while a job is in progress
+        lead = r.randint(3000, 8000)
+        jobs = add(t_f - lead, r.randint(lead + 5000, HEALTHY_MAX_US), r.choice(JOBS))
+    return jobs
+
+
+def owes(life):
+    """The bench's knowledge: does the next boot owe a silent record?"""
+    return life["kind"] == "silent" or (life["cut"] is not None and life["kind"] in ("illegal_t", "panic"))
+
+
 def dispatched(life, w_us):
     """The life's healthy jobs as the bench dispatches them: one at a time on a worker, and none of
     the dying worker runs into the dying job's instant. The drawn pattern repeats every 320 ms."""
     end = life["t_f"] + w_us
     drawn = [(s + k * 320_000, d, j) for k in (0, 1) for s, d, j in life["jobs"]]
     drawn = [x for x in drawn if x[0] < end]
-    dying = life["job"] if life["kind"] in ("illegal_t", "panic", "overflow", "hang") else None
+    dying = life["job"] if life["kind"] in HOOKED else None
     kept = []
     for start, dur, worker in sorted(drawn, key=lambda x: (x[1] < LONG_MIN_US, x[0])):
         if worker == dying and start + dur + JOB_GAP_US > life["t_f"]:
@@ -219,6 +270,9 @@ class Ref:
     peeks = False            # reads a job register the harness read: the bench logs REREAD
     order = staticmethod(lambda n: range(n))
 
+    level = 1
+    after_report = False     # the silent record written after the boot report
+
     def __init__(self):
         self.ram = {}
 
@@ -243,15 +297,65 @@ class Ref:
 
     # -- boot and acknowledgement
     def boot(self, t, store):
-        rec = self.newest_rec(store)
-        done = t + SCAN_US + K * REC_WORDS * READ_US
-        frame = self.frame(rec, store)
         ops = [("pump", t, 0)]
+        s, at, late = list(store), t, []
+        if self.level == 2:
+            job = self.owed(s)
+            if job:
+                writes = self.silent_ops(t + SCAN_US, s, job)
+                if self.after_report:
+                    late = writes
+                else:
+                    ops += writes
+                    at = _apply(s, writes, at)
+            newest = self.newest_rec(s)
+            self.ram["seq"] = newest[1] if newest else 0
+            writes = self.boot_marks(at, s)
+            ops += writes
+            at = _apply(s, writes, at)
+        rec = self.newest_rec(s)
+        done = at + SCAN_US + K * REC_WORDS * READ_US
+        frame = self.frame(rec, s)
         done += len(frame) * BYTE_US
         ops.append(("frame", done, frame))
-        if not self.held(store):
+        if late:
+            late = [(o[0], o[1] - t + done) + o[2:] for o in late]
+            ops += late
+            done = _apply(s, late, done)
+        if not self.held(s):
             ops.append(("pump", done + 2, 1))
         return ops
+
+    # -- R13: the mark, level 2
+    def owed(self, store):
+        """The job to name at boot, or None: a mark with no record newer than the job's beginning."""
+        rec = self.newest_rec(store)
+        seq = rec[1] if rec else 0
+        for w in JOBS:
+            m = store[MARK + w - 1]
+            if m and seq <= m >> 8:
+                return m & 0xFF
+        return None
+
+    def job_begin(self, t, store, w, job):
+        return [("store", t, MARK + w - 1, self.ram.get("seq", 0) << 8 | job)]
+
+    def job_end(self, t, store, w, job):
+        return [("store", t, MARK + w - 1, 0)]
+
+    def boot_marks(self, t, store):
+        return []
+
+    def silent_seq(self, store):
+        return self.next_seq(store)
+
+    def silent_where(self, store):
+        return self.next_slot(store) * REC_WORDS
+
+    def silent_ops(self, t, store, job):
+        f = {"kind": KIND["silent"], "pc": 0, "lr": 0, "context": 0, "job": job, "code": 0}
+        rec = self.record_of(self.silent_seq(store), f)
+        return self.record_ops(t, store, rec, self.silent_where(store))
 
     def frame(self, rec, store):
         return sw_boot_frame(rec)
@@ -267,8 +371,11 @@ class Ref:
         """f: what the handler sees: kind, stacked pc and lr, context 0/1, job, code."""
         return f
 
+    def record_of(self, seq, f):
+        return sw_record_build(seq, f)
+
     def record(self, store, f):
-        return sw_record_build(self.next_seq(store), self.fields(f))
+        return self.record_of(self.next_seq(store), self.fields(f))
 
     def where(self, store):
         return self.next_slot(store) * REC_WORDS
@@ -277,19 +384,20 @@ class Ref:
         """store writes before the record, as (ops, time)"""
         return [], t
 
+    def record_ops(self, t, store, rec, base):
+        ops, t = self.pre(t, store, rec, base)
+        ops = list(ops)
+        for i in self.order(REC_WORDS):
+            ops.append(("store", t, base + i, rec[i]))
+            t += WORD_US
+        return ops
+
     def fault(self, t, store, f):
-        ops = []
         t_off = t + self.reads_first
-        ops.append(("pump", t_off, 0))
         base = self.where(store)
         rec = self.record(store, f)
         t2 = t_off + SCAN_US + K * REC_WORDS * READ_US
-        more, t2 = self.pre(t2, store, rec, base)
-        ops += more
-        for i in self.order(REC_WORDS):
-            ops.append(("store", t2, base + i, rec[i]))
-            t2 += WORD_US
-        return ops
+        return [("pump", t_off, 0)] + self.record_ops(t2, store, rec, base)
 
     # -- supervision (level 2): jobs -> (fire time, job named) or None
     sup_us = SUP_US
@@ -330,6 +438,15 @@ class Dead(Ref):
 class NeverWrites(Ref):
     """Reports, runs the pump, turns it off in the handler; writes nothing."""
     name = "never_writes"
+
+    def silent_ops(self, t, store, job):
+        return []
+
+    def job_begin(self, t, store, w, job):
+        return []
+
+    def job_end(self, t, store, w, job):
+        return []
 
     def fault(self, t, store, f):
         return [("pump", t, 0)]
@@ -413,8 +530,8 @@ class PartialCheck(Ref):
     def valid(self, rec):
         return rec[0] == MAGIC and rec[8] == sw_check(rec[:4])
 
-    def record(self, store, f):
-        r = Ref.record(self, store, f)
+    def record_of(self, seq, f):
+        r = sw_record_build(seq, f)
         return r[:8] + [sw_check(r[:4])]
 
 
@@ -640,14 +757,20 @@ class ScanAtBoot(Ref):
     name = "slot_and_number_found_at_boot"
 
     def boot(self, t, store):
-        self.ram["at"] = (self.next_slot(store), Ref.next_seq(self, store))
-        return Ref.boot(self, t, store)
+        ops = Ref.boot(self, t, store)
+        s = list(store)
+        _apply(s, ops, t)
+        self.ram["at"] = (self.next_slot(s), Ref.next_seq(self, s))
+        return ops
 
     def where(self, store):
         return self.ram["at"][0] * REC_WORDS
 
     def next_seq(self, store):
         return self.ram["at"][1]
+
+    def silent_seq(self, store):
+        return Ref.next_seq(self, store)
 
 
 class ScanThenPump(Ref):
@@ -664,9 +787,8 @@ class PointerAfter(PointerFirst):
     name = "newest_pointer_moved_after_the_record"
     pre = Ref.pre
 
-    def fault(self, t, store, f):
-        base = self.where(store)
-        ops = Ref.fault(self, t, store, f)
+    def record_ops(self, t, store, rec, base):
+        ops = Ref.record_ops(self, t, store, rec, base)
         return ops + [("store", ops[-1][1] + WORD_US, USER_BASE + 2, base // REC_WORDS + 1)]
 
 
@@ -744,14 +866,190 @@ class SupThread(Ref):
         return r and (r[0] + 5000, r[1])
 
 
+# -- R13 (sw04): wrong firmware
+class NoMark(Ref):
+    name = "no_mark"
+
+    def job_begin(self, t, store, w, job):
+        return []
+
+    def job_end(self, t, store, w, job):
+        return []
+
+
+class MarkInRam(NoMark):
+    name = "mark_kept_in_ram"
+
+    def job_begin(self, t, store, w, job):
+        self.ram["mark%d" % w] = job      # lost: the RAM fill
+        return []
+
+
+class NeverCleared(Ref):
+    name = "mark_never_cleared"
+
+    def job_end(self, t, store, w, job):
+        return []
+
+
+class OneMark(Ref):
+    name = "one_mark_for_all_workers"
+
+    def job_begin(self, t, store, w, job):
+        return Ref.job_begin(self, t, store, 1, job)
+
+    def job_end(self, t, store, w, job):
+        return Ref.job_end(self, t, store, 1, job)
+
+
+class ExplainedByJob(Ref):
+    name = "explained_by_the_records_job"
+
+    def owed(self, store):
+        rec = self.newest_rec(store)
+        for w in JOBS:
+            m = store[MARK + w - 1]
+            if m and (not rec or rec[6] != m & 0xFF):
+                return m & 0xFF
+        return None
+
+
+class SilentAfterReport(Ref):
+    name = "silent_record_after_the_report"
+    after_report = True
+
+
+class SilentOldSeq(Ref):
+    name = "silent_record_with_the_old_number"
+
+    def silent_seq(self, store):
+        rec = self.newest_rec(store)
+        return rec[1] if rec else 1
+
+
+class SilentOverNewest(Ref):
+    name = "silent_record_over_the_newest_slot"
+
+    def silent_where(self, store):
+        n = sw_newest(store, self.valid)
+        return (0 if n is None else n) * REC_WORDS
+
+
+class MarkAtEnd(Ref):
+    name = "mark_written_at_the_jobs_end"
+
+    def job_begin(self, t, store, w, job):
+        return []
+
+    def job_end(self, t, store, w, job):
+        return Ref.job_begin(self, t, store, w, job)
+
+
+class SilentEveryBoot(Ref):
+    name = "silent_record_whenever_a_job_was_in_progress"
+
+    def owed(self, store):
+        return next((store[MARK + w - 1] & 0xFF for w in JOBS if store[MARK + w - 1]), None)
+
+
+# -- R13: accepted alternatives (D9)
+class TableWord(Ref):
+    """One word for the three jobs, a second for the newest number at boot; cleared at boot."""
+    name = "one_table_word_cleared_at_boot"
+
+    def owed(self, store):
+        rec = self.newest_rec(store)
+        table = store[MARK + 6]
+        if table and (rec[1] if rec else 0) <= store[MARK + 7]:
+            return next(j for j in ((table >> s) & 0xFF for s in (0, 8, 16)) if j)
+        return None
+
+    def boot_marks(self, t, store):
+        self.ram["table"] = 0
+        return [("store", t, MARK + 7, self.ram["seq"]), ("store", t + WORD_US, MARK + 6, 0)]
+
+    def job_begin(self, t, store, w, job):
+        self.ram["table"] |= job << 8 * (w - 1)
+        return [("store", t, MARK + 6, self.ram["table"])]
+
+    def job_end(self, t, store, w, job):
+        self.ram["table"] &= ~(0xFF << 8 * (w - 1))
+        return [("store", t, MARK + 6, self.ram["table"])]
+
+
+class DoneWords(Ref):
+    """A "begun" word and a "done" word a worker, never cleared; a generation byte tells them apart."""
+    name = "begun_and_done_words"
+
+    def owed(self, store):
+        rec = self.newest_rec(store)
+        seq = rec[1] if rec else 0
+        for w in JOBS:
+            begun, done = store[MARK + w - 1], store[MARK + w + 2]
+            if begun != done and seq <= (begun >> 8) & 0xFFFF:
+                return begun & 0xFF
+        return None
+
+    def job_begin(self, t, store, w, job):
+        gen = ((store[MARK + w + 2] >> 24) + 1) & 0xFF
+        self.ram["begun%d" % w] = v = gen << 24 | self.ram["seq"] << 8 | job
+        return [("store", t, MARK + w - 1, v)]
+
+    def job_end(self, t, store, w, job):
+        return [("store", t, MARK + w + 2, self.ram["begun%d" % w])]
+
+
+class HandlerClears(Ref):
+    """No number in the mark: whoever writes a record clears the marks."""
+    name = "handler_clears_the_marks"
+
+    def owed(self, store):
+        return next((store[MARK + w - 1] for w in JOBS if store[MARK + w - 1]), None)
+
+    def job_begin(self, t, store, w, job):
+        return [("store", t, MARK + w - 1, job)]
+
+    def clears(self, t, store):
+        words = [MARK + w - 1 for w in JOBS if store[MARK + w - 1]]
+        return [("store", t + i * WORD_US, word, 0) for i, word in enumerate(words)]
+
+    def boot_marks(self, t, store):
+        return self.clears(t, store)
+
+    def fault(self, t, store, f):
+        ops = Ref.fault(self, t, store, f)
+        return ops + (self.clears(ops[-1][1] + WORD_US, store) if self.level == 2 else [])
+
+
+class TwoWordMark(Ref):
+    name = "two_words_a_mark"
+
+    def owed(self, store):
+        rec = self.newest_rec(store)
+        seq = rec[1] if rec else 0
+        for w in JOBS:
+            job = store[MARK + w - 1]
+            if job and seq <= store[MARK + w + 2]:
+                return job
+        return None
+
+    def job_begin(self, t, store, w, job):
+        return [("store", t, MARK + w + 2, self.ram["seq"]), ("store", t + WORD_US, MARK + w - 1, job)]
+
+
+R13_MUTANTS = (NoMark, MarkInRam, NeverCleared, OneMark, ExplainedByJob, SilentAfterReport,
+               SilentOldSeq, SilentOverNewest, MarkAtEnd, SilentEveryBoot)
+R13_ALT = (TableWord, DoneWords, HandlerClears, TwoWordMark)
+
+
 L1_MUTANTS = (NoRecord, RamRecord, WriteAtBoot, LrAsPc, ThumbBitIn, LrStripped, SeqRestarts,
               OverwriteNewest, NoWrap, PartialCheck, PumpAfterRecord, PumpNotOff, NoHold, AckForgotten,
               IsInIsr, ContextThread, BootRecord, ReportLate, ReportStale, NoCode, SelfResetBefore, JobPeek)
 L2_ONLY = (MagicOnly, PointerFirst, SkipTorn, WrongThread, OverflowAsIllegal, SupShort, SupNever,
            NoSupervision, SupNotStopped, OneTimer, SupNoPump, SupWrongJob, WorkerForJob,
-           Sup100RecordFirst, Sup110)
+           Sup100RecordFirst, Sup110) + R13_MUTANTS
 ALT_1 = (NextAfterNewest, ScanAtBoot, ScanThenPump, CheckFirst, CounterWord, PointerAfter, SelfResetAfter)
-ALT_2 = ALT_1 + (Sup45, Sup80, SupThread, Sup40, Sup100)
+ALT_2 = ALT_1 + (Sup45, Sup80, SupThread, Sup40, Sup100) + R13_ALT
 
 
 def mutants(level):
@@ -781,6 +1079,8 @@ def injected(life, level):
 def run(plan, policy_cls):
     """Run a policy over the plan. Returns (log lines, dumps: one list of STORE_WORDS per reset)."""
     fw = policy_cls()
+    fw.level = level2 = plan["level"]
+    level2 = level2 == 2
     store = [0] * STORE_WORDS
     lines, dumps = [], []
     t0 = 0
@@ -791,6 +1091,8 @@ def run(plan, policy_cls):
         ops = []
         kind = life["kind"]
         ops += fw.boot(t0 + life["boot_us"], store)
+        # workers start when the boot path returns: a job dispatched before that begins then
+        ready = max([o[1] + WORD_US for o in ops if o[0] == "store"], default=0)
         # does the bench acknowledge here? only a held boot: the newest complete record is not acknowledged
         ack_t = None
         if life["ack_us"] is not None and _held(plan, n):
@@ -798,14 +1100,30 @@ def run(plan, policy_cls):
             log.append((ack_t, "ACK %d" % n))
         t_f = t0 + life["t_f"]
         end = t_f + plan["w_us"]
+        # the mark's write at a job's beginning delays its body
+        begin_us = 0
+        if level2:
+            probe = copy.deepcopy(fw).job_begin(0, list(store), 1, 10) if "seq" in fw.ram else []
+            begin_us = probe[-1][1] + WORD_US if probe else 0
+        lock = t_f + begin_us + life["stretch"] if kind == "silent" else None
+        bound = end if kind in ("none", "hang") else lock if kind == "silent" else t_f
         # in a hang the other job threads go on (the list holds none of the stuck worker's after t_f)
-        jobs = [(t0 + s, ran_us(s, d), j) for s, d, j in life["jobs"]
-                if t0 + s < (end if kind in ("none", "hang") else t_f)]
+        plain = [(t0 + s, d, j) for s, d, j in life["jobs"] if t0 + s < bound]
+        if level2:
+            jobs = []
+            for s, d, j in plain:
+                body = max(s, ready) + begin_us
+                jobs.append((body, ran_us(body - t0, d), j))
+        else:
+            jobs = [(s, ran_us(s - t0, d), j) for s, d, j in plain]
         if fw.peeks:
             log += [(s + 1, "REREAD %d" % j) for s, _, j in jobs]
-        fault_t, f, hung, inject_t = None, None, None, None
+        fault_t, f, hung, inject_t, body_t = None, None, None, None, t_f + begin_us
         if kind == "none":
             log.append((t0 + 1000, "QUIET %d" % n))
+        elif kind == "silent":
+            inject_t = t_f
+            log.append((t_f, "INJECT %d kind=silent job=%d code=0" % (n, life["ids"][life["job"] - 1])))
         else:
             f = injected(life, plan["level"])
             inject_t = t_f
@@ -816,19 +1134,38 @@ def run(plan, policy_cls):
             elif kind == "panic":
                 spot = " pc_lo=%x pc_hi=%x lr_lo=%x lr_hi=%x" % (PANIC_FN + CALLER["panic"])
             log.append((inject_t, "INJECT %d kind=%s job=%d code=%d%s" % (n, kind, f["job"], f["code"], spot)))
-            if kind in ("illegal_t", "illegal_i", "panic"):
+            if kind == "illegal_i":
                 fault_t = t_f + life["entry_us"]
+            elif kind in ("illegal_t", "panic"):
+                fault_t = body_t + life["entry_us"]
             elif kind == "overflow":
                 for d in range(life["depth"]):
-                    log.append((t_f + d * SLEEP_DEPTH_US, "DEPTH %d %d" % (n, d)))
-                last = t_f + (life["depth"] - 1) * SLEEP_DEPTH_US
+                    log.append((body_t + d * SLEEP_DEPTH_US, "DEPTH %d %d" % (n, d)))
+                last = body_t + (life["depth"] - 1) * SLEEP_DEPTH_US
                 fault_t = last + life["entry_us"]
             else:
-                hung = (t_f, life["job"])
+                hung = (body_t, life["job"])
+        if level2 and kind in HOOKED:
+            log.append((body_t, "BODY %d %d" % (n, life["job"])))
         # supervision sees every job; it also runs in quiet lives (false alarms)
+        fire = None
         if plan["level"] == 2:
-            horizon = min(end, fault_t) if fault_t else end
+            horizon = min(end, fault_t) if fault_t else lock if lock else end
             fire = fw.supervise(jobs, hung, horizon, life["late_us"])
+        if level2:
+            halt = fire[0] if fire else fault_t if fault_t else lock if lock else end
+            if not fire and kind in ("illegal_t", "panic"):
+                halt = body_t
+            events = []
+            for s, d, j in jobs:
+                events += [(s - begin_us, 0, j), (s + d, 1, j)]
+            if kind in HOOKED:
+                events.append((t_f, 0, life["job"]))
+            for t, what, j in sorted(events):
+                if t < halt:
+                    hook = fw.job_end if what else fw.job_begin
+                    ops += hook(t, _snapshot(store, ops, t), j, life["ids"][j - 1])
+        if plan["level"] == 2:
             if fire:
                 ft, fj = fire
                 started = [(s, j) for s, _, j in jobs if s <= ft] + ([hung] if hung and hung[0] <= ft else [])
@@ -860,14 +1197,15 @@ def run(plan, policy_cls):
             if cut_at is not None and t >= cut_at + CUT_LAG_US:
                 break
             if op[0] == "store":
-                armed = life["cut"] is not None and inject_t is not None and t >= inject_t
-                if armed:
+                if cut_at is not None:
+                    continue         # the power is going: every write is dropped
+                # only the record words count (D8): a mark's write never moves the cut
+                if life["cut"] is not None and inject_t is not None and t >= inject_t and op[2] < RING_WORDS:
                     written += 1
-                if armed and written > life["cut"]:
-                    if cut_at is None:
+                    if written > life["cut"]:
                         cut_at = t
                         log.append((t, "CUT %d words=%d" % (n, life["cut"])))
-                    continue
+                        continue
                 store[op[2]] = op[3]
                 log.append((t, "STORE %d %08x" % (op[2], op[3])))
             elif op[0] == "reset":
@@ -893,6 +1231,15 @@ def run(plan, policy_cls):
     return lines, dumps
 
 
+def _apply(store, ops, t):
+    """Apply the store writes to the list; when the last of them is programmed (t if none)."""
+    for op in ops:
+        if op[0] == "store":
+            store[op[2]] = op[3]
+            t = max(t, op[1] + WORD_US)
+    return t
+
+
 def _snapshot(store, ops, t):
     """The store as the firmware reads it at time t of this life (its own earlier writes included)."""
     s = list(store)
@@ -903,13 +1250,15 @@ def _snapshot(store, ops, t):
 
 def _held(plan, n):
     """The bench's own knowledge: is there a complete crash record nobody acknowledged?"""
-    held = False
+    held = owe = False
     for life in plan["lives"][:n]:
+        held = held or owe                  # the silent record written at this life's boot
         if held and life["ack_us"] is not None:
             held = False
-        if life["kind"] != "none" and life["cut"] is None:
+        if life["kind"] not in ("none", "silent") and life["cut"] is None:
             held = True
-    return held
+        owe = plan["level"] == 2 and owes(life)
+    return held or owe
 
 
 # ---------------------------------------------------------------- the validator
@@ -936,7 +1285,7 @@ def evaluate(lines, dumps, plan):
     level = plan["level"]
     n_lives = len(plan["lives"])
     lives = [{"pump": [], "frame": [], "depth": [], "ack": None, "inject": None, "cut": False,
-              "boot": None, "reset": None, "self": [], "store": []} for _ in range(n_lives)]
+              "boot": None, "reset": None, "self": [], "store": [], "body": None} for _ in range(n_lives)]
     cur = None
     for t, kind, pos, kv in ev:
         if kind == "BOOT":
@@ -952,6 +1301,9 @@ def evaluate(lines, dumps, plan):
             lives[cur]["frame"].append((t, int(pos[0], 16)))
         elif kind == "DEPTH":
             lives[cur]["depth"].append(t)
+        elif kind == "BODY":
+            if lives[cur]["inject"] and lives[cur]["body"] is None:
+                lives[cur]["body"] = t
         elif kind == "ACK":
             lives[cur]["ack"] = t
         elif kind == "INJECT":
@@ -991,16 +1343,19 @@ def evaluate(lines, dumps, plan):
     any_record = False
     after_cut = False      # from a cut until the next complete crash has been judged
     graded = 0
+    owe = None             # level 2: the job a silent record is owed for at this boot; "?" not judged
     for n, (lv, pl) in enumerate(zip(lives, plan["lives"])):
         kind = pl["kind"]
         dump = dumps[n]
         recs = [slot(dump, i) for i in range(K) if sw_record_valid(slot(dump, i))]
         before = [slot(prev, i) for i in range(K) if sw_record_valid(slot(prev, i))]
         new = [r for r in recs if r not in before]
+        silent = [r for r in new if level == 2 and r[2] == KIND["silent"]]
+        new = [r for r in new if r not in silent]
         cut = pl["cut"] is not None        # the plan's: a firmware that wrote too little was never cut
         if cut and not lv["cut"]:
             v.fail("cut", "life %d: no write for the cut to interrupt" % n)
-        crash = kind != "none"
+        crash = kind not in ("none", "silent")
         own = {"overflow": "overflow", "hang": "supervision"}.get(kind)
         written_check = own or "record-written"
         content_check = own or "record-content"
@@ -1010,13 +1365,15 @@ def evaluate(lines, dumps, plan):
         starts = [lv["boot"]] + lv["self"]
         ends = starts[1:] + [float("inf")]
         for si, (ts, te) in enumerate(zip(starts, ends)):
+            fr = [f for f in lv["frame"] if ts <= f[0] < te]
+            # level 2: the store as the report found it (the boot path may have written a silent record)
+            seen = fr[0][0] if level == 2 and fr else ts
             store = list(prev)
             for t, i, value in lv["store"]:
-                if t < ts and i < STORE_WORDS:
+                if t < seen and i < STORE_WORDS:
                     store[i] = value
             known = [slot(store, i) for i in range(K) if sw_record_valid(slot(store, i))]
             want = max(known, key=lambda r: r[1]) if known else None
-            fr = [f for f in lv["frame"] if ts <= f[0] < te]
             if len(fr) != FRAME_LEN:
                 v.fail("boot-report", "life %d: %d boot report bytes, not %d" % (n, len(fr), FRAME_LEN))
                 if after_cut:
@@ -1030,7 +1387,31 @@ def evaluate(lines, dumps, plan):
                     if after_cut:
                         v.fail("cut", why)
             if si == 0:
-                if complete and want is None:
+                # -- R13: the silent record owed at this boot, and none that is not owed
+                if owe is None:
+                    if silent:
+                        v.fail("silent-death", "life %d: a silent record nobody owes" % n)
+                elif owe != "?":
+                    old = max((r[1] for r in before), default=0)
+                    if len(silent) != 1:
+                        v.fail("silent-death", "life %d: %d silent records where one is owed" % (n, len(silent)))
+                    else:
+                        r = silent[0]
+                        if (r[3], r[4], r[5], r[6], r[7]) != (0, 0, 0, owe, 0):
+                            v.fail("silent-death", "life %d: the silent record does not name job %d" % (n, owe))
+                        if not old < r[1] <= old + 1 + cuts_since:
+                            v.fail("silent-death", "life %d: silent record %d after %d" % (n, r[1], old))
+                        if r not in known:
+                            v.fail("silent-death", "life %d: the silent record is not complete before the report" % n)
+                        elif len(fr) != FRAME_LEN or bytes(b for _, b in fr) != sw_boot_frame(r):
+                            v.fail("silent-death", "life %d: the report does not carry the silent record" % n)
+                had = bool(complete)
+                if silent:
+                    complete.extend(sorted(r[1] for r in silent))
+                    cuts_since = 0
+                    if owe is not None:
+                        held = True
+                if had and want is None:
                     v.fail("boot-report", "life %d: no record left after a crash that was to leave one" % n)
                 continue
             # a boot the firmware asked for: it holds the pump off while the newest record is owed
@@ -1064,13 +1445,22 @@ def evaluate(lines, dumps, plan):
                 v.fail(which, "life %d: pump turned off with no fault" % n)
 
         if not crash:
-            if dump[:RING_WORDS] != prev[:RING_WORDS]:
-                v.fail("supervision" if level == 2 and any(r[2] == KIND["hang"] for r in new) else "quiet-life",
-                       "life %d: the records changed in a life without a fault" % n)
-            if not recs:
+            was = list(prev[:RING_WORDS])
+            for i in range(K):
+                if owe is not None and slot(dump, i) in silent:
+                    was[i * REC_WORDS:(i + 1) * REC_WORDS] = slot(dump, i)
+            if dump[:RING_WORDS] != was:
+                name = "quiet-life" if kind == "none" else "silent-death"
+                if level == 2 and any(r[2] == KIND["hang"] for r in new):
+                    name = "supervision"
+                v.fail(name, "life %d: the records changed in a life without a fault" % n)
+            if not recs and kind == "none":
                 v.fail("quiet-life", "life %d: no record in the store to keep" % n)
         else:
             ref_t = lv["inject"][0]
+            # level 2: a dying job's clock starts where the harness's job body starts (after the hook)
+            if level == 2 and kind in HOOKED and lv["body"] is not None and lv["body"] <= ref_t + BODY_MAX_US:
+                ref_t = lv["body"]
             limit = SAFE_US
             if kind == "overflow":
                 if not lv["depth"]:       # the job never ran: the firmware's doing, a FAIL
@@ -1129,6 +1519,12 @@ def evaluate(lines, dumps, plan):
         if crash and not cut:
             held = True
         prev = dump
+        owe = None
+        if level == 2:
+            if kind in HOOKED and not new:       # a job died and left no record of its own
+                owe = int(lv["inject"][1]["job"])
+            elif kind == "illegal_i" and not new and not cut:
+                owe = "?"                        # which job was in progress is not in the log
 
     if not any_record:
         for c in ("ring-sequence", "quiet-life", "boot-report") + (("cut",) if level == 2 else ()):
@@ -1191,14 +1587,22 @@ def margins_of(lines):
             worst[name] = (value, limit)
 
     boot = ref_t = ack = None
-    limit, name, got = 0, "", True
+    limit, name, got, level2 = 0, "", True, False
+    silent_at, framed = None, True
     for t, kind, pos, kv in parse(lines):
-        if kind == "BOOT":
+        if kind == "MODEL":
+            level2 = kv["level"] == "2"
+        elif kind == "BOOT":
             boot, ref_t, ack, got = t, None, None, False
+            silent_at, framed = None, False
         elif kind == "SELFRESET":
             boot, ack = t, None
         elif kind == "FRAME":
             note("boot report after reset, us", t - boot, REPORT_US)
+            framed = True
+            if silent_at is not None:
+                note("boot report after reset at a boot that owes a silent record, us", t - boot, REPORT_US)
+                note("silent record complete after reset, us (limit: the report's)", silent_at - boot, REPORT_US)
         elif kind == "ACK":
             ack = t
         elif kind == "PUMP" and pos[0] == "1":
@@ -1208,17 +1612,22 @@ def margins_of(lines):
                 note("pump on after reset, us", t - boot, ON_US)
         elif kind == "INJECT":
             k = kv["kind"]
-            ref_t, got = t, False
+            ref_t, got = t, k == "silent"
             limit = {"overflow": SAFE_OVF_US, "hang": HANG_US}.get(k, SAFE_US)
             name = "pump off after %s, us" % {"overflow": "the last depth mark", "hang": "the hung job's start"}.get(k, "an instruction fault or panic")
+        elif kind == "BODY" and level2 and ref_t is not None and not got:
+            note("job body after the dispatch, us (limit: the validator's bound)", t - ref_t, BODY_MAX_US)
+            ref_t = t
         elif kind == "DEPTH":
             ref_t = t
         elif kind == "PUMP" and pos[0] == "0" and ref_t is not None and not got:
             note(name, t - ref_t, limit)
             got = True
-        elif kind == "STORE" and ref_t is not None and int(pos[0]) < RING_WORDS:
-            last = t - ref_t
-            note("record complete after the fault, us (limit: least watchdog)", last, W_US[0])
+        elif kind == "STORE" and int(pos[0]) < RING_WORDS:
+            if ref_t is not None:
+                note("record complete after the fault, us (limit: least watchdog)", t - ref_t, W_US[0])
+            elif level2 and not framed:
+                silent_at = t
     return worst
 
 
@@ -1317,7 +1726,8 @@ NAMED = {NoRecord: "record-written", RamRecord: "record-written", WriteAtBoot: "
          SupNever: "supervision", NoSupervision: "supervision", SupNotStopped: "supervision",
          OneTimer: "supervision", SupNoPump: "supervision", SupWrongJob: "supervision", WorkerForJob: "record-content",
          Sup100RecordFirst: "supervision", Sup110: "supervision", SelfResetBefore: "record-written",
-         JobPeek: "record-written"}
+         JobPeek: "record-written", SilentOverNewest: "ring-sequence",
+         **{c: "silent-death" for c in R13_MUTANTS if c is not SilentOverNewest}}
 
 
 def main(argv=None):
