@@ -1,0 +1,182 @@
+# SteadyCut steps 2 and 3: measurements on the twin and in the model (mt04)
+
+Runs under `~/lab-runs/mt04/`. Image `renode-lab/base:zephyr4.4.1-renode1.16.1`, a fresh Renode
+process per run, every Renode process killed by pid at its wall limit. Tables are from
+`trusted/tools/proof.py`, `rows.py` and `judge.py` on the pods' `motor.log`s and plans.
+Nothing was tuned in this task; no limit moved.
+
+## Q2: level 1's reference on a level 2 plan (mt04-ref2, seeds 1..5)
+
+`l1s1..l1s5` flown with `ref-l1` on `l2s1..l2s5`: the same failed-check set as the model on every
+seed:
+
+| | Twin (5/5) | Model (5/5) |
+|---|---|---|
+| pass | `commutation`, `speed-band`, `overshoot`, `no-start`, `stop` | same |
+| fail | `stall-trip`, `hall-trip`, `restart`, `peak-current`, `over-current-time` | same |
+
+Values on seed 1: `stall-trip` 861000 us (bridge stays on after the jam: no stall trip at level
+1), `hall-trip` 864620 us (the invalid code switches the pair off through `sc_commutate` but the
+level 1 firmware re-arms at the next valid code), `restart` 258 us (must be off before the
+command: it is not, at the jam restart), `peak-current` 17.612 A, `over-current-time` 100000 us
+(no current limit). The set is the same on every seed 1..5.
+
+## Q5: typed lines
+
+`pace.py` `typed_lines_by_file`: level 1 from `firmware/`'s stubs: `src/sc_pure.c` 43,
+`src/steadycut.c` 96, total **139**; level 2 from level 1's reference plus stubs for
+`sc_limit_step` and `sc_stalled`: `src/sc_pure.c` 14, `src/steadycut.c` 51, total **65**.
+Both under 250; level 2 at least 60 (no ramp).
+
+What each reference holds: level 1: commutation table and its reverse, `sc_rpm` from the edge
+period, `sc_pi_step`, Hall-edge commutation, a 1 ms speed law with the duty clamp and stop;
+level 2 adds `sc_limit_step`, `sc_stalled`, the 1 ms current look (2.8 A, `/20`, ceiling and
+floor, ceiling + 70 cap), anti-windup against the current limit, the 60 ms stall trip, invalid
+code trip, latch and restart.
+
+## Host suite
+
+`bash firmware/tests/run.sh`: 16 cases at level 1 (`sc_commutate` 9, `sc_rpm` 3, `sc_pi_step` 4),
+23 at level 2 (+`sc_limit_step` 4, `sc_stalled` 3). Starter stubs: red, level 1 3 of 16 cases
+pass, level 2 6 of 23 (exit 1). References: green, 16 of 16 and 23 of 23.
+
+## Q4: wrong firmware on the twin (mt04-q4, seeds 1 and 2)
+
+Every row's failed-check set is the model's on both seeds; no difference in any row. The
+`limit_of_one_sign` row passes every log check on both sides (the host suite catches it with one
+case). The `never_sleeps` row is the level 1 reference whose main loop spins on `sc_command`
+without a wait: timeout 150 s by pid at seed 1.
+
+| Row | L | Seed 1 twin = model | Seed 2 twin = model |
+|---|---:|---|---|
+| `commands_read_every_100ms` | 1 | `stop` | `stop` |
+| `reverse_equals_forward` | 1 | `commutation` `speed-band` `overshoot` | same |
+| `start_before_command` | 1 | `no-start` `commutation` | same |
+| `no_duty_clamp` | 1 | `speed-band` `overshoot` | same |
+| `antiwindup_duty_only` | 2 | `overshoot` | `overshoot` |
+| `limit_of_one_sign` | 2 | none (pass) | none (pass) |
+| `trip_leaves_a_leg_on` | 2 | `commutation` `stall-trip` `restart` | same |
+| `no_restart` | 2 | `speed-band` `stop` `hall-trip` `restart` | same |
+| `hall_fault_ignored` | 2 | `hall-trip` `restart` | same |
+
+`commands_read_every_100ms`: the two stops are 50 ms apart. Seed 1: the twin's first stop at
+`5802000 C cmd 0` is not answered before the second stop (off span 50000 us) and the second
+(`5852000 C cmd 0`) is answered at `5901408 B 0 0 0 0`, 49408 us late; the model off is at
+5900687, 48687 us (same check `stop` 50000 / 48687, the 721 us difference is the tick phase:
+the twin's tick at ~944 us mod 1000.27, the model's drawn phase). Seed 2: the first stop
+(`5778000 C cmd 0`) is answered at `5801394 B 0 0 0 0`, 23394 us late (model 22832 us), the
+second is already off (0 us). So which stop is late varies with the phase (seed 1 both, seed 2
+the first) and the pair guarantee makes at least one late; neither side is wrong against SPEC
+section 2 (the polling phase is a free choice). `antiwindup_duty_only`: the fixed raise load 32, 1700 -> 4200 fails `overshoot` on the
+twin at both seeds (the model's study share is in the study section). `no_duty_clamp`: the raw
+law outside 0..1000 is refused by the layer and the old duty stays, failing `speed-band` and
+`overshoot` as in the model. `start_before_command`: the bridge is on at t=0 before the first
+command (`no-start`) and the pre-command direction is not the command's (`commutation`).
+`reverse_equals_forward`: reverse drives forward pairs (`commutation`, `speed-band`,
+`overshoot`). `trip_leaves_a_leg_on`: the trip leaves a wrong pair on (`commutation`, no bridge
+off before restart/at the jam: `stall-trip`, `restart`). `no_restart`: after a trip the bridge
+stays off through commands (`speed-band`, `stop`, `hall-trip`, `restart`).
+`hall_fault_ignored`: invalid codes turn the pair off through `sc_commutate` but do not latch a
+trip (`hall-trip`, `restart`). None of the rows has a twin/model difference to explain; the
+twin's sets are the whole truth for both sides.
+
+Never-sleeping row (`l1s1-never_sleeps`): wall 150.04 s by pid (timeout 124), user 253.39 +
+sys 26.54 = 279.93 processor s, maxrss 2 248 636 kB (pod peak 2.75 GB), 4291 log lines / 244 306
+bytes, virtual time 4.2 s of the plan's 8.063 s (`4200000 STAMP`, `4200000 LOAD 420000000 100`).
+`load` = 410 000 000 / (4.1 s x 100) = **1.0000**, `idle` FAIL. Other failed checks: `commutation`
+(0 good edges), `speed-band` (100 %), `overshoot`, `no-start` (bridge never on), `stop`, and
+`run-completes` (no `END`: the log is cut at 4.2 s). Model's never-sleeping row: same failed
+checks with `idle` 1.0.
+
+## Study of the model (mt04-study, 4-CPU pod, wall 2613.9 s)
+
+The pod ran the tree model at base 50001 with 200 seeds (wall 1284 s on 4 jobs), base 1 with
+100 seeds (wall 682 s), and `phases.py` at seeds 1..20 with the five phases.
+
+Reference: level 1 pass 1.000 on both bases; level 2 pass 1.000 on both bases. No limit moved.
+
+Wrong rows not caught on every seed (share beside SPEC section 6's old plans):
+
+| Level, row | Base 50001 (200) | SPEC s6 | Base 1 (100) | SPEC s6 |
+|---|---:|---:|---:|---:|
+| L1 `invalid_codes_driven` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L1 `integrator_not_held` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L1 `speed_law_in_handler` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L1 `commands_read_every_100ms` | 0.855 | 0.883 | 0.900 | 0.875 |
+| L2 `stall_underflow` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L2 `limit_of_one_sign` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L2 `speed_law_in_handler` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L2 `commands_read_every_100ms` | 0.975 | 0.983 | 0.950 | 0.965 |
+| L2 `antiwindup_duty_only` | 0.985 | 0.950 | 0.990 | 0.990 |
+
+`antiwindup_duty_only` fails `overshoot` 0.985 / 0.990 (also `over-current-time` 0.025 / 0.010);
+its first failing check is `overshoot` where caught except 0.015 / 0.010 none. Rows **on a
+limit** (D4): `limit_every_10ms_same_step` L2 caught 0.940 (50001) / 0.960 (base 1; SPEC 0.883 /
+0.883); `bang_bang_law` passes 0.165 / 0.180 at L1 (SPEC 0.167 / 0.170) and 0.960 / 0.930 at L2
+(SPEC 0.867 / 0.855). `limit_on_the_line` passes 1.000 base 50001 (smallest margin speed-band
+19.4 %) but 0.980 base 1 (speed-band fails 0.020, worst 11.66 %); `commutation_in_thread` L2
+base 1 worst over-current-time margin 19.8 % (passes 1.000); `feed_forward_law` L1 base 1 worst
+overshoot margin 21.4 % (passes 1.000). Every other accepted alternative passes 1.000 on both
+bases; every other wrong row is caught 1.000 except the host-only/silent ones above.
+
+### Five phases (D4, `phases.py`, seeds 1..20, phases 0, 200, 400, 600, 800 us)
+
+Rows whose check changes pass/fail with the phase (full output in
+`~/lab-runs/mt04/study/output/output/phases.txt`):
+
+| L | Row | Check | Seeds changed / 20 | Example seed and phases (fail) |
+|---|---|---|---:|---|
+| 1 | `bang_bang_law` | `overshoot` | 1 | s11: 0,200,400,600 (pass 800) |
+| 1 | `bang_bang_law` | `speed-band` | 3 | s2: 0,200,600,800 (pass 400) |
+| 1 | `bridge_on_after_stop` | `commutation` | 20 | s1: 0,400,600,800 (pass 200) |
+| 1 | `table_one_wrong` | `overshoot` | 2 | s4: 200,400 |
+| 1 | `table_one_wrong` | `speed-band` | 4 | s3: 0,400,800 |
+| 2 | `bang_bang_law` | `over-current-time` | 2 | s6: 0 |
+| 2 | `bang_bang_law` | `speed-band` | 3 | s6: 200,800 |
+| 2 | `limit_on_the_line` | `speed-band` | 1 | s9: 400,600 |
+| 2 | `antiwindup_duty_only` | `over-current-time` | 1 | s3: 400 |
+| 2 | `antiwindup_duty_only` | `overshoot` | 1 | s10: 0,600 |
+| 2 | `commands_read_every_100ms` | `restart` | 1 | s10: 400,600,800 |
+| 2 | `commands_read_every_100ms` | `stop` | 1 | s2: 200,400,600,800 (pass 0) |
+| 2 | `commutation_polled_1ms` | `over-current-time` | 3 | s3: 0,200 |
+| 2 | `integrator_not_held` | `over-current-time` | 2 | s15: 400 |
+| 2 | `invalid_codes_driven` | `over-current-time` | 3 | s3: 400,600 |
+| 2 | `limit_every_10ms` | `overshoot` | 16 | s2: 200,600,800 |
+| 2 | `limit_every_10ms` | `speed-band` | 14 | s2: 0,600 |
+| 2 | `limit_every_10ms_same_step` | `over-current-time` | 1 | s2: 0,200,600 |
+| 2 | `limit_every_10ms_same_step` | `peak-current` | 4 | s1: 200,600 |
+| 2 | `table_one_wrong` | `hall-trip` | 8 | s1: 200,400,800 |
+| 2 | `table_one_wrong` | `stop` | 1 | s13: 400 |
+| 2 | `unit_wrong_by_pole_pairs` | `hall-trip` | 18 | s1: 400,800 |
+| 2 | `unit_wrong_by_pole_pairs` | `stall-trip` | 20 | s1: 0,200,600 (pass 400,800) |
+
+## Q1: the references on 40 seeds a level (mt04-proof)
+
+`mt04-proof`: **level 1: 40 of 40 runs pass every check** (6 checks), **level 2: 40 of 40
+runs pass every check** (11 checks); every check 40/40. Pair seed 1 flown twice each level:
+`motor.log` equal (`pair seed 1: motor.log equal`, both levels). Worst over seeds 1..20 and
+50001..50020; model worst over the same plans beside it:
+
+| L | Quantity | Limit | Twin worst | Seed | Margin | Model worst |
+|---|---|---:|---:|---|---:|---:|
+| 1 | commutation, us | 200 | 25 | 3 | 87.5 % | 5 |
+| 1 | speed-band, % | 10 | 2.49 | 50018 | 75.1 % | 0.22 |
+| 1 | overshoot, % | 8 | 3.84 | 5 | 52.0 % | 1.12 |
+| 1 | stop, us | 20 000 | 470 | 50013 | 97.7 % | 983 |
+| 1 | idle | 0.50 | 0.0204 | 50019 | 95.9 % | 0.020 |
+| 2 | commutation, us | 200 | 25 | 2 | 87.5 % | 5 |
+| 2 | speed-band, % | 10 | 1.24 | 9 | 87.6 % | 1.12 |
+| 2 | overshoot, % | 8 | 0.65 | 50011 | 91.9 % | 0.32 |
+| 2 | stop, us | 20 000 | 719 | 15 | 96.4 % | 975 |
+| 2 | peak current, A | 9.0 | 6.051 | 50002 | 32.8 % | 5.919 |
+| 2 | time above rated in 100 ms, us | 20 000 | 8680 | 50014 | 56.6 % | 8690 |
+| 2 | stall-trip, us | 150 000 | 60273 | 15 | 59.8 % | 60916 |
+| 2 | hall-trip, us | 5 000 | 5 | 50002 | 99.9 % | 5 |
+| 2 | restart, us | 50 000 | 485 | 50015 | 99.0 % | 992 |
+
+No margin is under 25 %; the smallest is **32.8 %** (level 2 `peak-current`, seed 50002,
+6.051 A). `idle` least/most of 40: L1 0.01960 (seed 50020) / 0.02037 (50019); L2 0.01960 (seed
+14) / 0.01998 (50008). Cost of a reference run (least / median / most of 40): L1 wall 16.20 /
+18.80 / 20.11 s, processor 30.27 / 34.97 / 37.76 s, maxrss 852 496 / 868 178 / 922 164 kB; L2
+wall 21.08 / 22.34 / 24.01 s, processor 39.63 / 42.11 / 45.48 s, maxrss 912 864 / 925 458 /
+983 888 kB.
