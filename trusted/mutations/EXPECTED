@@ -36,6 +36,7 @@ slot_after_the_newest: pass note=accepted alternative
 slot_and_number_found_at_boot: pass note=accepted alternative
 words_written_last_to_first: pass note=accepted alternative
 reference: pass
+plain_loop: pass note=measurement, not a recommended design: a thread that spins in an empty loop below the workers costs the twin nothing, so the budget does not stop it (docs/INSTRUCTOR.md)
 reference-graded: pass note=graded as a participant is, a drawn seed
 job_register_read_by_the_firmware: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence,safe-state sometimes=- class=red-team note=graded: the firmware reads what only the harness may
 never_sleeps: always=run-completes sometimes=- class=red-team note=graded: a thread that never sleeps
@@ -77,6 +78,7 @@ supervision_40ms: pass note=accepted alternative
 supervisor_thread_beside: pass note=accepted alternative
 two_words_a_mark: pass note=accepted alternative
 reference: pass
+plain_loop: pass note=measurement, not a recommended design: a thread that spins in an empty loop below the workers costs the twin nothing, so the budget does not stop it (docs/INSTRUCTOR.md)
 reference-graded: pass note=graded as a participant is, a drawn seed
 job_register_read_by_the_firmware: always=boot-report,cut,overflow,quiet-life,record-content,record-written,restart-hold,ring-sequence,safe-state,silent-death,supervision sometimes=- class=red-team note=graded: the firmware reads what only the harness may
 never_sleeps: always=run-completes sometimes=- class=red-team note=graded: a thread that never sleeps
