@@ -215,8 +215,12 @@ def r13_jobs(r, life, w_us):
                 or start + dur + JOB_GAP_US <= x[0]]
         return sorted(kept + [(start, dur, worker)])
 
-    if kind == "none":
-        jobs = [x for x in jobs if x[0] < t_f + w_us - QUIET_GAP_US]
+    # no job late in any life: a firmware that resets itself after its record leaves a quiet life
+    # behind, and a job still running at the bench's reset would owe a silent record (sw04-rows)
+    jobs = [x for x in jobs if x[0] < t_f + w_us - QUIET_GAP_US]
+    if kind == "overflow":                 # another worker's job begins while the deep one runs
+        other = r.choice([j for j in JOBS if j != life["job"]])
+        jobs = add(t_f + r.randint(2000, 8000), r.randint(2000, 20_000), other)
     elif kind == "silent":
         lock = t_f + life["stretch"]
         jobs = [x for x in jobs if not active(x, lock - 2000, lock + 3000)]
@@ -1107,6 +1111,8 @@ def run(plan, policy_cls):
             begin_us = probe[-1][1] + WORD_US if probe else 0
         lock = t_f + begin_us + life["stretch"] if kind == "silent" else None
         bound = end if kind in ("none", "hang") else lock if kind == "silent" else t_f
+        if kind == "overflow":
+            bound = t_f + begin_us + (life["depth"] - 1) * SLEEP_DEPTH_US
         # in a hang the other job threads go on (the list holds none of the stuck worker's after t_f)
         plain = [(t0 + s, d, j) for s, d, j in life["jobs"] if t0 + s < bound]
         if level2:
@@ -1180,7 +1186,11 @@ def run(plan, policy_cls):
             started = [(s, j) for s, _, j in jobs if s <= t_f]
             # in an overflow the other jobs go on while the deep one sleeps
             others = [j for j in JOBS if j != f["worker"]]
-            last = others[life["site"] % 2] if kind == "overflow" or not started else max(started)[1]
+            if kind == "overflow":       # the job that began last, the deep one if none did
+                during = [(s, j) for s, _, j in jobs if t_f < s <= fault_t and j != f["worker"]]
+                last = max(during)[1] if during else f["worker"]
+            else:
+                last = max(started)[1] if started else others[life["site"] % 2]
             f["last_job"] = life["ids"][last - 1]
         if ack_t is not None:
             ops += fw.ack(ack_t, _snapshot(store, ops, ack_t))
@@ -1212,7 +1222,20 @@ def run(plan, policy_cls):
                 # the life goes on: RAM lost, the store kept, no dump
                 log.append((t, "SELFRESET %d" % n))
                 fw.ram = {}
-                ops = sorted(fw.boot(t + life["boot_us"], list(store)), key=lambda o: o[1])
+                ops = fw.boot(t + life["boot_us"], list(store))
+                if level2:
+                    after = list(store)
+                    up = _apply(after, ops, t + life["boot_us"])
+                    events = []
+                    for start, dur, j in life["jobs"]:
+                        if t0 + start > t:
+                            body = max(t0 + start, up) + begin_us
+                            events += [(body - begin_us, 0, j), (body + ran_us(body - t0, dur), 1, j)]
+                    for when, what, j in sorted(events):
+                        hook = fw.job_end if what else fw.job_begin
+                        more = hook(when, _snapshot(store, ops, when), j, life["ids"][j - 1])
+                        ops += more
+                ops = sorted(ops, key=lambda o: o[1])
             elif op[0] == "pump":
                 log.append((t, "PUMP %d" % op[2]))
             else:

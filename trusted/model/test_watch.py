@@ -260,8 +260,11 @@ def test_the_draws_guarantees():
         with_interrupted_job = 0
         for life in lives:
             t_f, jobs = life["t_f"], life["jobs"]
+            assert all(s < t_f + p["w_us"] - w.QUIET_GAP_US for s, _, _ in jobs)
+            if life["kind"] == "overflow":
+                assert any(t_f < s <= t_f + 8000 and j != life["job"] for s, _, j in jobs), seed
             if life["kind"] == "none":
-                assert all(s < t_f + p["w_us"] - w.QUIET_GAP_US for s, _, _ in jobs)
+                pass
             elif life["kind"] == "silent":
                 lock = t_f + life["stretch"]
                 assert not in_progress(jobs, lock), seed
