@@ -40,3 +40,49 @@ P-only law `duty = err * 24 / 100`, whose balance with the load is 438 permille 
 (42.65 % error). The model's `{"limit": "none"}` only adds the `limit_ceil` hold for limits `bound`
 and `comp` (`held_by_limit`, motor.py 410–412 and 422–426 return False for `none`), so the
 integrator keeps integrating until the duty clamps and the steady-state error is 0.12–0.18 %.
+## Q2 (F1, `limit_off_until_look`)
+
+**Same event as F2:** yes. `limit_off_until_look@s1` has its worst window at 3680000–3689000 us
+(42.74 %, mean -2404.7 rpm against cmd -4200 at `2730000 C cmd -4200 0`; seed 2 43.5 %), one
+segment earlier inside the same command segment as F2's 3750000–3759000 (42.65 %; seed 2 43.46 %).
+Both C variants delete the only calls that update `limit_ceil`/`floor_duty` (`sc_limit_step` in
+`look()`), leave `limit_ceil = START_DUTY` (80) from `command()` (alternative steadycut.c:135) and
+keep `speed_law()`'s `(out > limit_ceil && err > 0)` (alternative steadycut.c:86). The integrator
+is therefore held and the duty is P-only, `err*24/100`, parking the motor at ~2405 rpm (duty
+~438 permille) instead of 4200 rpm. In the alternative `chopped` is never set at steady state
+(2.3 A < 3500 mA), so it is not what holds the integrator. Model `limit_off_until_look`
+(`{"limit": "chop", "look_us": 200, "iset": 3500}`), seed 1: speed-band 0.30 % at `phase_us=0`
+and 0.49 % at `phase_us=400` (same segment 0.11 % / 0.14 %; seed 2 0.36 % / 0.14 %).
+
+**Does the C do what the model's option does?** The chopping test itself matches (all three
+phases, |i| > 3500 mA, every 200 us), but no, the two differ in what they hand to `speed_law` and
+in bridge re-enabling:
+
+- `reference/alternatives-l2/limit_off_until_look/steadycut.c:85-87` keeps the stale
+  `(out > limit_ceil && err > 0) || (out < floor_duty && err < 0)` terms in `held`, with
+  `limit_ceil` fixed at 80 (`:135`) and `floor_duty` at 0 (`:136`), because its `look()` (`:93-115`)
+  never writes them. The model with `limit == "chop"` does **not** call `held_by_limit`
+  (motor.py:410 `if self.limit in ("bound", "comp")`), so its `held` (motor.py:406-412) has only
+  the output-clamp terms `out >= 1000 && err > 0`, `out <= 0 && err < 0`, and `chopped && err > 0`.
+  That single stale C term is the 42.74 % failure.
+- C `look()` `:101-102` tests `ma[k] > 3500 || ma[k] < -3500` for k=0..2; model motor.py:523 tests
+  `any(x > iset or (x < -iset and not one_sign) ...)` with `iset=3500` (identical when `one_sign`
+  is false, as here), on `int(i*1000)` mA from `read()` (motor.py:606-607).
+- C `:104-110` sets `duty = want`, on over sets `chopped = 1`, calls `sc_bridge_off()` in an
+  irq-locked section and returns without driving; model motor.py:522-527 sets `self.cut = over`,
+  `self.chopped |= over`, `self.duty = self.want`, then `self.apply()`, which turns the bridge off
+  while `self.cut` is true (motor.py:330) and back on when `cut` is false.
+- Bridge re-enable while chopped: C's `on_hall()` still calls `drive(code)` unconditionally (same
+  as reference, alternative `:73`), so a Hall edge between two looks re-enables the bridge even
+  when the last look chopped; model `on_hall` calls `apply()` (motor.py:372), which checks
+  `self.cut`, and `cut` is only cleared at the next look (`self.cut = over`, motor.py:524), so it
+  stays off until then.
+- C `tick()` `:148-160` only does command/stall/speed_law; driving happens in the 200 us `look`
+  timer (`:176`) and on Hall edges. Model `tick()` drives every tick when `limit != "bound"`
+  (motor.py:504-505 `self.apply()`), so a new `want` reaches the bridge at the 1 ms tick as well.
+- Look phase: C starts a free-running 200 us `k_timer` (`:176`); model puts `next_look` at
+  `BOOT_US + phase % 200` where `phase` is the tick phase (motor.py:615), i.e. tied to the 1 ms
+  tick, plus `look_us=200` (`motor.py:319`).
+- C clears `chopped = 0` at the end of `speed_law()` (`:90`); model clears `self.chopped = False`
+  at motor.py:420, same place. C has no `cut`; its bridge-off lasts only until the next
+  on_hall/look.
