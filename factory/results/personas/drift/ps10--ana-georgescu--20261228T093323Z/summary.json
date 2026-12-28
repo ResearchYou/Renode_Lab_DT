@@ -1,0 +1,339 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps10--ana-georgescu--20261228T093323Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps10",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 146.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 228,
+      "minutes": 57.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 1329397,
+        "output": 8486,
+        "reasoning": 34508
+      },
+      "wall_seconds": 507.1,
+      "launcher_exit": 0,
+      "allowance": 240,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 235,
+      "minutes": 58.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 1125653,
+        "output": 9220,
+        "reasoning": 3372
+      },
+      "wall_seconds": 101.6,
+      "launcher_exit": 0,
+      "allowance": 240,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 106,
+      "minutes": 30.0,
+      "runs": 4,
+      "checks": 3,
+      "tokens": {
+        "input": 8003111,
+        "output": 8247,
+        "reasoning": 73316
+      },
+      "wall_seconds": 2906.4,
+      "launcher_exit": 0,
+      "allowance": 240,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 2,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1745446,
+        "output": 1132,
+        "reasoning": 4507
+      },
+      "wall_seconds": 1061.8,
+      "launcher_exit": 0,
+      "allowance": 240,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T09:44:55Z",
+      "minute": 140.5,
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 380.0,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 374.111,
+      "memory_peak_bytes": 2886090752,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:56:23Z",
+      "minute": 141.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 351.2,
+      "queue_seconds": 4.0,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 347.226,
+      "memory_peak_bytes": 2846146560,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T10:08:56Z",
+      "minute": 142.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 348.1,
+      "queue_seconds": 5.0,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 343.102,
+      "memory_peak_bytes": 2790293504,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T10:15:02Z",
+      "minute": 142.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 379.1,
+      "queue_seconds": 7.0,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 372.081,
+      "memory_peak_bytes": 2832904192,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T10:32:06Z",
+      "minute": 145.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 435.9,
+      "queue_seconds": 4.4,
+      "n": 5,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 431.544,
+      "memory_peak_bytes": 3163844608,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T10:40:28Z",
+      "minute": 146.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 544.0,
+      "queue_seconds": 141.7,
+      "n": 6,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 402.34,
+      "memory_peak_bytes": 2961313792,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T09:41:35Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T09:43:21Z",
+      "exit_code": 1,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T09:43:58Z",
+      "exit_code": 0,
+      "wall_seconds": 53.2,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-28T09:56:12Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2026-12-28T10:29:09Z",
+      "exit_code": 0,
+      "wall_seconds": 160.8,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 6,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps10",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+    "reasons": [
+      "The registry names ps19-l1, ps19-l2, ps19-l3, ps19-l4 for pressguard, not ps10.",
+      "No starter run of exactly this build (a75276c1f5ac) is on disk."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0; ps19-l3: 1 of 1 passed in budget, 1 on the first run, hints taken: 0.",
+      "The tag was pushed more than once (2 builds have runs on disk); only runs of the newest, a75276c1f5ac, count."
+    ],
+    "pilot": "instrument check: a round of 24 Dec flown again on its old image, hints and budget, to compare the sessions of then and now",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps11/pre-ref-s1"
+  },
+  "pilot": "instrument check: a round of 24 Dec flown again on its old image, hints and budget, to compare the sessions of then and now",
+  "image_digests": [
+    "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8"
+  ],
+  "tokens_total": {
+    "input": 12203607,
+    "output": 27085,
+    "reasoning": 115703
+  },
+  "wall_seconds": 4576.9,
+  "queue_seconds_total": 168.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 176,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Hidden native supervision checks failed until pg_sup_ok excluded passivation and timeout re-sync clearly waited for the reset edge; the failure names alone did not say which expectation was missed.",
+        "minutes": 20,
+        "resolved_by": "read the supervision header contract and reasoned about the hidden test names"
+      },
+      {
+        "what": "Production dwell vs the plant slow-down cam: waiting for the BDC bit gives an 800 ms mute-to-upstroke dwell, while the validator wants 350-500 ms; entering DWELL after 200 ms then stopped the ram at ~396 mm and triggered mid-stroke-stop failures.",
+        "minutes": 25,
+        "resolved_by": "kept VALVE_DOWN on in DWELL while BDC was still false, letting the dwell timer drive the up-stroke"
+      }
+    ],
+    "confusing_terms": [
+      "MUTE_ZONE-to-up-stroke dwell seems inconsistent with the stated 0.6 s slow-down-cam travel to BDC",
+      "pg_sup_ok vs pg_sup_passivated: whether ok already includes passivation",
+      "'DWELL at BDC' when the plant slow-down cam only covers 2 mm in the 200 ms MUTED timer"
+    ],
+    "best_moment": "Seeing all 15 checks go green with 425 ms dwell measurements after fixing the DWELL valve hold.",
+    "worst_moment": "The three consecutive mid-stroke stops at p=396.29 mm after the dwell change, when the produced report only showed truncated node-log tails.",
+    "suggestions": [
+      "Make the native suite failure details print expected vs actual values for supervision and STATUS checks.",
+      "Clarify whether DWELL occurs after a 200 ms MUTED timer, at the BDC bit, or both, and reconcile it with the 350-500 ms dwell check.",
+      "Include more of the early P-segment node logs in report.html so timing failures around the operator events are easier to diagnose."
+    ],
+    "quote": "A solid realistic safety-controller lab, but the DWELL/BDC timing contract needs one sentence of clarification before students hit the same trap."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

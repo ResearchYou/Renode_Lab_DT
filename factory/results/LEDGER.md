@@ -3992,3 +3992,27 @@ times the most the reference or an accepted alternative used. Against the change
 level 2 only (needs 100 s); it is corrected with TurnKeeper's next build, not by a build of its own. SteadyCut
 level 2: 140 s stands for mt06's flights; the number of record is set from the matrix (three times the most an
 accepted firmware costs there, not under 80 s).
+
+## 28 Dec 18:48: the persona check is complete; SteadyCut's table meets the twin
+
+Persona check (`factory/results/personas/drift/`, pilot, image `ps10` of 24 Dec, same hints, budget 240 minutes):
+
+| persona | result | judged runs | persona minutes | hints |
+|---|---|---|---|---|
+| Ana Georgescu | passed in budget | 6 | 146 | 0 |
+| Andrei Ionescu | passed in budget | 10 | 222 | 3 |
+| Cristian Neagu | passed in budget | 11 | 236 | 3 |
+| Sofia Martins | passed past the budget | 6 | 392 | 6 |
+| Darius Stan | passed past the budget | 13 | 414 | 6 |
+| Ioana Popescu | did not pass | 3 | (out) | 3 |
+
+24 Dec, same image: two of six passed. Nobody passed on the first run then or now. So the first-run passes of
+the newer images are the scenarios' doing (and their statements'), not an engine that has become able to pass
+anything at once; item (g)'s FAIL-EASY keeps its meaning.
+
+SteadyCut: the table of 39 rows was written from the model and the host suite before any row flew. Level 1: 12
+of 13 wrong rows as predicted, one row caught on fewer checks than predicted. Level 2: 21 of 25 as predicted;
+four mismatches, of which one is an accepted alternative that fails on the twin (speed band 42.7 % against 10 %)
+and one a row declared invisible to runs that the twin catches at once. Explanations are out (mt06b); no line is
+corrected before its reason is known. The costliest accepted firmware (a current limit looked at every 200 us)
+costs 2.2 times the reference: the reason the contract's budget sentence was changed an hour ago.

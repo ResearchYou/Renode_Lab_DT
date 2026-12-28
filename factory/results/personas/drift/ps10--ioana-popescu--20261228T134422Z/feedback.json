@@ -1,0 +1,39 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": false,
+  "minutes_spent": 480,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 3, 3, 2, 4, 2, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "The typed-line allowance per block kept rejecting my edits; I had to undo and rewrite pg_codec.c and twohand.c across blocks.", "minutes": 40, "resolved_by": "typing-left and splitting the work across blocks"},
+    {"what": "The first twin run stopped the stroke right at MUTE_ZONE (p=394.21) and O2/O3/O9 all failed; releasing the hands at the mute zone was checked before the MUTE_ZONE transition.", "minutes": 30, "resolved_by": "reordered the CLOSING checks, then hit 13/15"},
+    {"what": "Still stuck on a spurious mid-stroke stop at 29.280 s near O9; the O9 two-hand start never became a CLOSING stroke and the dwell interval was not measured.", "minutes": 33, "resolved_by": "not resolved, ran out of the 480-minute budget"}
+  ],
+  "confusing_terms": [
+    "antivalent / equivalent pair",
+    "passivation and reintegration",
+    "black channel",
+    "OSSD",
+    "1oo2",
+    "stop category 0"
+  ],
+  "best_moment": "When the sample suite finally printed SUMMARY pass=24 fail=0 and then the twin showed all the network and input-fault checks passing.",
+  "worst_moment": "Opening the twin report after all that coding and seeing 13/15 with the same stop at 29.280 s after two different attempts and the session time almost gone.",
+  "suggestions": [
+    "Show the line-limit warning before I write the whole file, or count only the added lines so a big rewrite does not eat a whole block.",
+    "Put the operator plan events and input words around the failed time in the report so I can see which button changed at 29.28 s.",
+    "Give the native sample tests a fast way to simulate the full segment P timeline without waiting 5 minutes for Renode.",
+    "Clarify in one short example how the mute-zone hand release, O9 and anti-tie-down interact during a stroke."
+  ],
+  "quote": "It is a lot of work and the twin takes forever, but when the network checks all turned green I actually understood the protocol and the safety state machine a lot better."
+}

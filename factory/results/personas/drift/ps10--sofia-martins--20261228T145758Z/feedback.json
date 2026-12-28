@@ -1,0 +1,38 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 421,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 3, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "D2 OSSD discrepancy pulse was missed because the 60 ms pulse only covered 48 ms between discrepant samples; the fault did not latch until I checked the discrepancy on the agreeing sample too", "minutes": 15, "resolved_by": "run report and checking the inputs.c timer logic"},
+    {"what": "O9 two-hand start failed and an unplanned stop at 29.28 s appeared because the cycle timing was about 375 ms too slow; fixing the MUTE_ZONE-to-up-stroke dwell also fixed the timing cascade", "minutes": 45, "resolved_by": "temporary console debug logging and run report"},
+    {"what": "DWELL at BDC versus the 350-500 ms MUTE_ZONE-to-up-stroke check: waiting for the BDC bit gave about 800 ms, while leaving MUTED at 200 ms with valves off was flagged as a mid-stroke stop at p=396 mm", "minutes": 30, "resolved_by": "run-twin results after keeping VALVE_DOWN on during DWELL"}
+  ],
+  "confusing_terms": [
+    "FC in the scan.h comment (never defined; probably channel?)",
+    "two-hand control type IIIC (ISO 13851) is named but not explained",
+    "the 'E2 case' is referenced in the INPUT rules before the E2 fault table defines it",
+    "the channel state table says DWELL is 'at BDC' and 'valves off', but the production check wants MUTE_ZONE-to-up-stroke 350-500 ms while the plant takes about 600 ms to reach BDC at 10 mm/s",
+    "O7/F1-F7/C1 are used in the time-limit table before their fault tables"
+  ],
+  "best_moment": "Seeing run-twin print PASS on all 15 checks with 100/100 and dwell times of 423.0, 432.9 and 426.0 ms.",
+  "worst_moment": "Staring at the 90-typed-line allowance while rewriting scan.c and stroke.c into very dense code, then still getting the DWELL/BDC wording contradiction wrong.",
+  "suggestions": [
+    "Align the DWELL/BDC wording in the specification with the production check's 350-500 ms dwell window, or explain that the down valve stays on during DWELL.",
+    "Give a higher typed-line allowance per block for the eight-module task, or split the work into smaller labs; 45 lines per 30 minutes forces unreadably dense C.",
+    "Define every abbreviation and forward reference on first use (FC, IIIC, E2, O7, F1-F7, C1).",
+    "Mention in the starter that console debugging lines in main.c are not graded and show the recovery timing if a twin run fails early."
+  ],
+  "quote": "It is a lot of work and the line budget is stressful, but once the state machine and codec click, seeing the twin pass every safety check is very satisfying."
+}

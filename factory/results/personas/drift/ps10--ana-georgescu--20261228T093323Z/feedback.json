@@ -1,0 +1,42 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 176,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Hidden native supervision checks failed until pg_sup_ok excluded passivation and timeout re-sync clearly waited for the reset edge; the failure names alone did not say which expectation was missed.",
+      "minutes": 20,
+      "resolved_by": "read the supervision header contract and reasoned about the hidden test names"
+    },
+    {
+      "what": "Production dwell vs the plant slow-down cam: waiting for the BDC bit gives an 800 ms mute-to-upstroke dwell, while the validator wants 350-500 ms; entering DWELL after 200 ms then stopped the ram at ~396 mm and triggered mid-stroke-stop failures.",
+      "minutes": 25,
+      "resolved_by": "kept VALVE_DOWN on in DWELL while BDC was still false, letting the dwell timer drive the up-stroke"
+    }
+  ],
+  "confusing_terms": [
+    "MUTE_ZONE-to-up-stroke dwell seems inconsistent with the stated 0.6 s slow-down-cam travel to BDC",
+    "pg_sup_ok vs pg_sup_passivated: whether ok already includes passivation",
+    "'DWELL at BDC' when the plant slow-down cam only covers 2 mm in the 200 ms MUTED timer"
+  ],
+  "best_moment": "Seeing all 15 checks go green with 425 ms dwell measurements after fixing the DWELL valve hold.",
+  "worst_moment": "The three consecutive mid-stroke stops at p=396.29 mm after the dwell change, when the produced report only showed truncated node-log tails.",
+  "suggestions": [
+    "Make the native suite failure details print expected vs actual values for supervision and STATUS checks.",
+    "Clarify whether DWELL occurs after a 200 ms MUTED timer, at the BDC bit, or both, and reconcile it with the 350-500 ms dwell check.",
+    "Include more of the early P-segment node logs in report.html so timing failures around the operator events are easier to diagnose."
+  ],
+  "quote": "A solid realistic safety-controller lab, but the DWELL/BDC timing contract needs one sentence of clarification before students hit the same trap."
+}

@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 414,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 4, 3, 4, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "figuring out why the ram stopped at 29.2s around O9 and why the starter checks failed", "minutes": 150, "resolved_by": "debugging the STATUS fields myself and trial-and-error with the twin"},
+    {"what": "the typing line meter cutting off modules every block", "minutes": 40, "resolved_by": "squashing code onto fewer lines"}
+  ],
+  "confusing_terms": ["antivalent pair", "passivation", "1oo2", "cross-monitor", "MUTE_ZONE slow-down cam timing"],
+  "best_moment": "Seeing 15/15 checks pass and 100/100 after spending forever on the O9 stop timing.",
+  "worst_moment": "The typing meter blocked me from writing more than one module per block and the O9 failure looked like the same stop every run.",
+  "suggestions": ["Show which two-hand hand was held/released in the failure report", "Give a bit more typing allowance per block so one module fits"],
+  "quote": "It's a cool simulator once it works, but be ready to debug tiny timing bugs and budget your typed lines carefully."
+}

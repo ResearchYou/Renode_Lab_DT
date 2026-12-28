@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 17:55
+Last update: 2026-12-28 18:48
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 18:48: mt06a accepted; level 2's matrix flown by me, four mismatches; mt06b out; the persona check is
+  complete.** SteadyCut `e17d8d0c`: 40 patches (14 + 26), alternatives as C, EXPECTED committed before the first
+  flight, images `mt06-l1/-l2`. Rerun: 91 tests, every patch applies, the model's table reproduced on six rows,
+  level 1 compare (one mismatch, `commutation_polled_1ms` passes `speed-band` at seed 2). `mt06-m2` (mine, 64 rows,
+  1527 and 1318 s in two pods): 19 of 25 killed as predicted, six alternatives' rows with one failing
+  (`limit_off_until_look`, `speed-band` 42.7 %), four mismatches (reviewer's note "after mt06a", decisions 26 to
+  29). Out: **mt06b** (w168, DeepSeek, limit 19:22, hard; `briefs/w168-mt06b.txt`): the four mismatches explained
+  from the logs and the model, no pod, nothing but a findings file changed. Persona check on the old PressGuard
+  image `ps10` (24 Dec's hints and budget of 240 minutes), six sessions: three passed in budget (runs 6, 10, 11;
+  146, 222, 236 minutes), two passed past it (392 and 414 minutes), one did not pass; nobody on the first run.
+  On 24 Dec two of six passed. Reading: today's personas are a little better and nowhere near passing the old
+  image at once, so a round in which every session passes at once says something about the scenario. Item (g)
+  stays as it is; TurnKeeper level 1 (FAIL-EASY) gets a build step after the new token, with level 2's budget.
+  Chain `day28h` ended at the token guard (18:47); `sp19-l1` has five of six in (all passed, three at once).
 - **28 Dec 17:55: processor time beside a load, measured; contract sentence changed.** `~/lab-runs/orch-load3` (mine,
   one pod, SteadyCut level 1 reference): alone 16.64 and 16.96 s, beside four busy processes 17.12 and 17.17 s,
   beside eight in a pod of 6 CPU 25.07 s (1.5 times), all passing. The contract already knew the factor

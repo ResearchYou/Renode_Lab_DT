@@ -1,0 +1,35 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 264,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 4, 3, 4, 3, 3, 3, 4, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Strokes stopped right at MUTE_ZONE when hands released; had to reorder the CLOSING checks", "minutes": 20, "resolved_by": "run report"},
+    {"what": "O9 kept colliding with a normal production stroke and the dwell timing was off; the fixed-cycle timing was not obvious from the spec", "minutes": 45, "resolved_by": "reading logs and experimenting"},
+    {"what": "D2 60 ms pulse sometimes did not latch because inputs were updated on the 8 ms telegram instead of the 4 ms scan", "minutes": 25, "resolved_by": "reading check detail"}
+  ],
+  "confusing_terms": [
+    "MUTE_ZONE-to-up-stroke dwell: expected 350-500 ms but BDC is physically ~600 ms after MUTE_ZONE",
+    "passivation vs reintegration reset edge wording in the docs",
+    "the gain from 350-500 ms dwell versus 200 ms PG_DWELL_MS"
+  ],
+  "best_moment": "Seeing LAB_RESULT passed=1 score=100/100 after the last run.",
+  "worst_moment": "The twin being busy for 35 minutes and still blowing the 4-run block cap, plus the 150-line typing squeeze counting every rewritten line.",
+  "suggestions": [
+    "Make the twin run queue not consume a block's run cap when the harness itself stalls for minutes",
+    "Show count of typed lines before writing a whole file, not only after",
+    "Clarify the exact dwell measurement window and MUTE_ZONE/BDC timing in the spec"
+  ],
+  "quote": "It's a pretty cool safety-controller sim once it runs, but the 8 ms network sampling plus the strict block typing cap makes the feedback loop feel slower than a hackathon should."
+}

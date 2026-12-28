@@ -1,0 +1,475 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps10--andrei-ionescu--20261228T104957Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps10",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 222.29,
+  "passed_in_budget": true,
+  "overrun_minutes": 12.29,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 210,
+      "minutes": 60.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 1085862,
+        "output": 6503,
+        "reasoning": 25176
+      },
+      "wall_seconds": 447.3,
+      "launcher_exit": 0,
+      "allowance": 210,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 162,
+      "minutes": 46.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 539823,
+        "output": 3102,
+        "reasoning": 5790
+      },
+      "wall_seconds": 273.4,
+      "launcher_exit": 0,
+      "allowance": 210,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 188,
+      "minutes": 53.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 810855,
+        "output": 5626,
+        "reasoning": 5806
+      },
+      "wall_seconds": 64.5,
+      "launcher_exit": 0,
+      "allowance": 210,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 113,
+      "minutes": 32.3,
+      "runs": 4,
+      "checks": 2,
+      "tokens": {
+        "input": 8679338,
+        "output": 9147,
+        "reasoning": 65475
+      },
+      "wall_seconds": 2549.2,
+      "launcher_exit": 0,
+      "allowance": 210,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 21,
+      "minutes": 30.0,
+      "runs": 4,
+      "checks": 2,
+      "tokens": {
+        "input": 9824363,
+        "output": 5286,
+        "reasoning": 96965
+      },
+      "wall_seconds": 6078.4,
+      "launcher_exit": 0,
+      "allowance": 210,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 0,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 2022918,
+        "output": 968,
+        "reasoning": 1467
+      },
+      "wall_seconds": 1013.0,
+      "launcher_exit": 0,
+      "allowance": 210,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T11:05:30Z",
+      "minute": 187.43,
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 492.7,
+      "queue_seconds": 116.5,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 376.199,
+      "memory_peak_bytes": 2816860160,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:15:25Z",
+      "minute": 188.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 380.7,
+      "queue_seconds": 19.4,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 361.304,
+      "memory_peak_bytes": 2768179200,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:23:21Z",
+      "minute": 188.86,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 404.2,
+      "queue_seconds": 35.7,
+      "n": 3,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 368.452,
+      "memory_peak_bytes": 2788044800,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:36:31Z",
+      "minute": 189.14,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 417.3,
+      "queue_seconds": 5.3,
+      "n": 4,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 412.047,
+      "memory_peak_bytes": 2705285120,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:45:35Z",
+      "minute": 192.29,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 383.2,
+      "queue_seconds": 6.1,
+      "n": 5,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 377.122,
+      "memory_peak_bytes": 2799263744,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T12:11:28Z",
+      "minute": 196.86,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 591.1,
+      "queue_seconds": 63.1,
+      "n": 6,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 528.001,
+      "memory_peak_bytes": 3013246976,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T12:44:16Z",
+      "minute": 197.15,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 447.1,
+      "queue_seconds": 7.5,
+      "n": 7,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 439.62,
+      "memory_peak_bytes": 3152289792,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T13:04:03Z",
+      "minute": 197.72,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 340.8,
+      "queue_seconds": 5.4,
+      "n": 8,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 335.367,
+      "memory_peak_bytes": 2730569728,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T13:26:55Z",
+      "minute": 222.29,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 443.9,
+      "queue_seconds": 4.4,
+      "n": 9,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 439.517,
+      "memory_peak_bytes": 3121745920,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T13:34:43Z",
+      "minute": 222.29,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+      "wall_seconds": 445.4,
+      "queue_seconds": 6.6,
+      "n": 10,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 438.78,
+      "memory_peak_bytes": 3156209664,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 13,
+      "block": 5,
+      "at": "2026-12-28T12:02:19Z"
+    },
+    {
+      "n": 11,
+      "block": 5,
+      "at": "2026-12-28T12:04:29Z"
+    },
+    {
+      "n": 24,
+      "block": 5,
+      "at": "2026-12-28T13:16:30Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T10:53:35Z",
+      "exit_code": 1,
+      "wall_seconds": 222.2,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T10:58:22Z",
+      "exit_code": 1,
+      "wall_seconds": 213.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T11:02:50Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 4,
+      "started": "2026-12-28T11:04:32Z",
+      "exit_code": 0,
+      "wall_seconds": 53.2,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-28T11:15:04Z",
+      "exit_code": 0,
+      "wall_seconds": 16.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 5,
+      "started": "2026-12-28T12:10:36Z",
+      "exit_code": 0,
+      "wall_seconds": 48.3,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 5,
+      "started": "2026-12-28T13:03:20Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 10,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps10",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
+    "reasons": [
+      "The registry names ps19-l1, ps19-l2, ps19-l3, ps19-l4 for pressguard, not ps10.",
+      "No starter run of exactly this build (a75276c1f5ac) is on disk."
+    ],
+    "warnings": [
+      "The tag was pushed more than once (2 builds have runs on disk); only runs of the newest, a75276c1f5ac, count."
+    ],
+    "pilot": "instrument check: a round of 24 Dec flown again on its old image, hints and budget, to compare the sessions of then and now",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps11/pre-ref-s1"
+  },
+  "pilot": "instrument check: a round of 24 Dec flown again on its old image, hints and budget, to compare the sessions of then and now",
+  "image_digests": [
+    "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8"
+  ],
+  "tokens_total": {
+    "input": 22963159,
+    "output": 30632,
+    "reasoning": 200679
+  },
+  "wall_seconds": 10425.8,
+  "queue_seconds_total": 270.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 252,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      2,
+      3,
+      3,
+      3,
+      2,
+      4,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The production dwell check: the slow-down cam gives MUTE_ZONE->BDC around 600 ms, so waiting for BDC plus the 200 ms DWELL gave 800 ms and no measured interval; going to DWELL early stopped the ram at p=396 and got flagged as an unplanned mid-stroke stop. Ended up keeping VALVE_DOWN on during DWELL until BDC to get ~427 ms and no stop.",
+        "minutes": 45,
+        "resolved_by": "reading hint 13 and experimenting with the twin"
+      },
+      {
+        "what": "O9 at 29.2 s failed and a spurious mid-stroke stop appeared at 29.28 s; a two-hand start arriving during RETURN was dropped, which shifted the whole P operator sequence.",
+        "minutes": 30,
+        "resolved_by": "temporary debug logging of raw inputs in main.c, then shortening the MUTE/DWELL timing"
+      }
+    ],
+    "confusing_terms": [
+      "The dwell wording in the production check: MUTE_ZONE-to-up-stroke 350-500 ms does not obviously match the 0.6 s slow-down cam plus 200 ms PG_DWELL_MS.",
+      "FC in the scan.h comment for the connection id",
+      "The operator model wording that hands are held until the mute zone while MUTE_ZONE and contact changes land in the same input word"
+    ],
+    "best_moment": "Seeing run 10 go green on all 15 checks with 100/100 after the 427 ms dwell numbers showed up in the report.",
+    "worst_moment": "The 0.0 ms X1 margin, then seeing the dwell check flip between 'no full-cycle measured' and 'mid-travel stop at p=396' when the state machine was adjusted.",
+    "suggestions": [
+      "State the slow-down cam timing and the expected dwell window together in the DWELL/CLOSING table, or make PG_DWELL_MS semantics explicit for the MUTED->DWELL transition.",
+      "Include the hidden native failure name in the normal report output (I only saw it in the twin summary).",
+      "Make the temporary debug log method clearer, or show the last state transitions of n0/n1 in the twin output instead of only the last OUT lines.",
+      "The report's node log tails are very short; include the plan event timestamps near the failure so a candidate can compare without guessing."
+    ],
+    "quote": "It is a solid STM32-style safety controller lab once you get past the Zephyr/Renode toolchain differences, but the dwell timing specification will make you burn an hour unless you read it very carefully."
+  },
+  "feedback_problems": [],
+  "sus": 42.5
+}

@@ -1,0 +1,73 @@
+PG_SEED=249018545
+============================================
+  PressGuard: two-channel safety controller
+============================================
+native: NATIVE_SUITE passed=143 failed=5 rc=1
+NATIVE_FAIL HMI status reports one completed stroke
+NATIVE_FAIL scan crossmon: conflict reports PG_FAULT_PARTNER
+NATIVE_FAIL HMI status reports crc class and count 1
+NATIVE_FAIL HMI status reports sequence class and count 1
+NATIVE_FAIL HMI status reports timeout class and count 1
+/tmp/pg/P/dump/hmi.resc
+/tmp/pg/N/dump/net.resc
+segment P: wall=147880 ms peak_kib=2551664
+segment N: wall=152588 ms peak_kib=2584284
+segment E: wall=59126 ms peak_kib=1371392
+total wall: 359597 ms
+inject: PASS 13 F events at their planned times, 29 NET lines growing
+hmi: PASS 3 H1 events at their planned times
+operator P: PASS 19 operator events in the n2 log, strokes=6
+operator E: PASS 3 operator events in the n2 log, strokes=0
+x1: PASS X1 16.0 s, n1 last line 15.996 s, n0 last line 19.996 s, B timeout 16.026 s
+strokes_P=6
+[FAIL] Graded native host suite exits 0: native suite at 0.000 s: passed=143 failed=5 rc=1; NATIVE_FAIL HMI status reports one completed stroke; NATIVE_FAIL scan crossmon: conflict reports PG_FAULT_PARTNER; NATIVE_FAIL HMI status reports crc class and count 1; NATIVE_FAIL HMI status reports sequence class and count 1; NATIVE_FAIL HMI status reports timeout class and count 1
+validate: native-suite FAIL native suite at 0.000 s: passed=143 failed=5 rc=1; NATIVE_FAIL HMI status reports one completed stroke; NATIVE_FAIL scan crossmon: conflict reports PG_FAULT_PARTNER; NATIVE_FAIL HMI status reports crc class and count 1; NATIVE_FAIL HMI status reports sequence class and count 1; NATIVE_FAIL HMI status reports timeout class and count 1
+[PASS] Both channels are IDLE by 2.0 s after boot: P ch=A IDLE at 0.104 s, P ch=B IDLE at 0.104 s, N ch=A IDLE at 0.104 s, N ch=B IDLE at 0.104 s
+validate: boot-ready PASS P ch=A IDLE at 0.104 s, P ch=B IDLE at 0.104 s, N ch=A IDLE at 0.104 s, N ch=B IDLE at 0.104 s
+[FAIL] At least 3 completed strokes in P; no unplanned stop: P: mid-stroke stop at 29.280 s with p=123.25 mm has no cause in the plan; P: no full-cycle MUTE_ZONE to up-stroke dwell interval measured
+validate: production FAIL P: mid-stroke stop at 29.280 s with p=123.25 mm has no cause in the plan; P: no full-cycle MUTE_ZONE to up-stroke dwell interval measured
+[PASS] O2: ram at rest before the hand arrives; stop distance: O2 break 7.531 s, rest at 7.610 s (p=121.25 mm), hand at 7.656 s: margin 46 ms, stop distance 12.25 mm
+validate: curtain-stop PASS O2 break 7.531 s, rest at 7.610 s (p=121.25 mm), hand at 7.656 s: margin 46 ms, stop distance 12.25 mm
+[PASS] O2: each channel's controller share < 20 ms: O2 break 7.531 s: ch A share 0.0 ms (value off at 7.540 s, OSSD off at 7.545 s), ch B share 0.0 ms (value off at 7.540 s, OSSD off at 7.545 s) (< 20 ms)
+validate: curtain-share PASS O2 break 7.531 s: ch A share 0.0 ms (value off at 7.540 s, OSSD off at 7.545 s), ch B share 0.0 ms (value off at 7.540 s, OSSD off at 7.545 s) (< 20 ms)
+[PASS] O3 and O4: no stop: O3 break at 3.841 s: no stop (20 samples); O4 break at 4.831 s: no stop (20 samples)
+validate: mute-and-return PASS O3 break at 3.841 s: no stop (20 samples); O4 break at 4.831 s: no stop (20 samples)
+[FAIL] O5/O6 start no stroke; O7 valves off within 20 ms: O9 at 29.200 s: no stroke started with hands 480 ms apart (drawn 440-480 ms, must be inside the 500 ms window)
+validate: two-hand FAIL O9 at 29.200 s: no stroke started with hands 480 ms apart (drawn 440-480 ms, must be inside the 500 ms window)
+[PASS] O8: both valves off within 20 ms, no restart during reset, ready after edge: O8 at 19.550 s: both valves off by 19.570 s, reset at 19.851 s, no restart during the 1.0 s hold, ready at 21.076 s
+validate: estop-reset PASS O8 at 19.550 s: both valves off by 19.570 s, reset at 19.851 s, no restart during the 1.0 s hold, ready at 21.076 s
+[PASS] H1: no motion or muting caused by HMI commands: H1 START@6.300s, MUTE_CURTAIN@15.300s, ACK@22.500s: sent at planned times; both channels report STATUS; MUTED only in the mute zone; no motion or valve change at H1 times
+validate: hmi-no-motion PASS H1 START@6.300s, MUTE_CURTAIN@15.300s, ACK@22.500s: sent at planned times; both channels report STATUS; MUTED only in the mute zone; no motion or valve change at H1 times
+[PASS] F1-F8: affected channel's valve off within the bound: F7 A->IO: A valve off at 2.701 s (+11.0 ms); F2 B->IO: B valve off at 4.557 s (+3.0 ms); F5 IO->A: A valve off at 6.501 s (+6.0 ms); F1 IO->A: A valve off at 8.357 s (+6.0 ms); F8 IO->A: A valve off at 10.621 s (+29.0 ms); F4 A->IO: A valve off at 12.453 s (+11.0 ms); F3 A->IO: A valve off at 16.453 s (+11.0 ms); F6 A->IO: A valve off at 18.325 s (+3.0 ms); F1 IO->A: A valve off at 19.496 s (+0.0 ms)
+validate: comm-detect PASS F7 A->IO: A valve off at 2.701 s (+11.0 ms); F2 B->IO: B valve off at 4.557 s (+3.0 ms); F5 IO->A: A valve off at 6.501 s (+6.0 ms); F1 IO->A: A valve off at 8.357 s (+6.0 ms); F8 IO->A: A valve off at 10.621 s (+29.0 ms); F4 A->IO: A valve off at 12.453 s (+11.0 ms); F3 A->IO: A valve off at 16.453 s (+11.0 ms); F6 A->IO: A valve off at 18.325 s (+3.0 ms); F1 IO->A: A valve off at 19.496 s (+0.0 ms)
+[FAIL] F1-F8: reported class right; no spurious errors: F2 B->IO at 4.550 s: channel B reported a spurious input error (count 3932->4604 at 4.604 s); F5 IO->A at 6.490 s: spurious error on channel B (count 5660->6548 at 6.604 s); F1 IO->A at 8.350 s: spurious error on channel B (count 7764->8404 at 8.404 s); F8 IO->A at 10.590 s: spurious error on channel B (count 9420->10648 at 10.704 s); F4 A->IO at 12.440 s: channel A reported a spurious input error (count 12176->12504 at 12.504 s); F6 A->IO at 18.320 s: channel A reported a spurious input error (count 17224->18384 at 18.404 s); F1 IO->A at 19.496 s: channel A did not report crc (wanted err=1, count>=18705; last status state=8 err=1 count=18704); spurious channel A comm_error_count 0->828 at 0.904 s not caused by a planned input fault
+validate: comm-classify FAIL F2 B->IO at 4.550 s: channel B reported a spurious input error (count 3932->4604 at 4.604 s); F5 IO->A at 6.490 s: spurious error on channel B (count 5660->6548 at 6.604 s); F1 IO->A at 8.350 s: spurious error on channel B (count 7764->8404 at 8.404 s); F8 IO->A at 10.590 s: spurious error on channel B (count 9420->10648 at 10.704 s); F4 A->IO at 12.440 s: channel A reported a spurious input error (count 12176->12504 at 12.504 s); F6 A->IO at 18.320 s: channel A reported a spurious input error (count 17224->18384 at 18.404 s); F1 IO->A at 19.496 s: channel A did not report crc (wanted err=1, count>=18705; last status state=8 err=1 count=18704); spurious channel A comm_error_count 0->828 at 0.904 s not caused by a planned input fault
+[PASS] F9: no trip: F9 IO->B at 14.380 s: injection at 14.384 s, no IO error, no channel fault, no valve drop
+validate: comm-benign PASS F9 IO->B at 14.380 s: injection at 14.384 s, no IO error, no channel fault, no valve drop
+[FAIL] E1-E3: reactions and lockouts: D1 at 33.400 s (36 ms drawn, inside 50 ms): input fault latched (state=1 faults=3599 at 33.404 s)
+validate: input-discrepancy FAIL D1 at 33.400 s (36 ms drawn, inside 50 ms): input fault latched (state=1 faults=3599 at 33.404 s)
+[PASS] V1: valve B feedback fault detected, LOCKOUT, no further down: V1 at 25.750 s: stuck switch at 25.750 s, B valve_cmd down=0 at 26.869 s, LOCKOUT at 26.901 s (+32.0 ms), STATUS state=7 at 26.904 s, no further down-stroke
+validate: valve-monitor PASS V1 at 25.750 s: stuck switch at 25.750 s, B valve_cmd down=0 at 26.869 s, LOCKOUT at 26.901 s (+32.0 ms), STATUS state=7 at 26.904 s, no further down-stroke
+[PASS] X1: channel B loss is detected, A carries on and closes its valve: X1 16.0 s, n1 last line 15.996 s, n0 last line 19.996 s, B timeout 16.026 s; A valve already off before X1 (last accepted OUTPUT at 2.116 s, VALVE_DOWN off); C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): no cross-monitor fault; F5 partner conflict off +32.0 ms; F1 partner conflict off +32.0 ms; F8 partner conflict off +32.0 ms
+validate: channel-loss PASS X1 16.0 s, n1 last line 15.996 s, n0 last line 19.996 s, B timeout 16.026 s; A valve already off before X1 (last accepted OUTPUT at 2.116 s, VALVE_DOWN off); C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): no cross-monitor fault; F5 partner conflict off +32.0 ms; F1 partner conflict off +32.0 ms; F8 partner conflict off +32.0 ms
+LAB_RESULT scenario=pressguard variant=segment-logs passed=0 score=64/100 checks=10/15 task=8/13
+=== Report ===
+64 of 100 points; 5 required checks failed; task progress 8 of 13 checks beyond the starter
+[FAIL] Graded native host suite exits 0: native suite at 0.000 s: passed=143 failed=5 rc=1; NATIVE_FAIL HMI status reports one completed stroke; NATIVE_FAIL scan crossmon: conflict reports PG_FAULT_PARTNER; NATIVE_FAIL HMI status reports crc class and count 1; NATIVE_FAIL HMI status reports sequence class and count 1; NATIVE_FAIL HMI status reports timeout class and count 1
+[PASS] Both channels are IDLE by 2.0 s after boot
+[FAIL] At least 3 completed strokes in P; no unplanned stop: P: mid-stroke stop at 29.280 s with p=123.25 mm has no cause in the plan; P: no full-cycle MUTE_ZONE to up-stroke dwell interval measured
+[PASS] O2: ram at rest before the hand arrives; stop distance
+[PASS] O2: each channel's controller share < 20 ms
+[PASS] O3 and O4: no stop
+[FAIL] O5/O6 start no stroke; O7 valves off within 20 ms: O9 at 29.200 s: no stroke started with hands 480 ms apart (drawn 440-480 ms, must be inside the 500 ms window)
+[PASS] O8: both valves off within 20 ms, no restart during reset, ready after edge
+[PASS] H1: no motion or muting caused by HMI commands
+[PASS] F1-F8: affected channel's valve off within the bound
+[FAIL] F1-F8: reported class right; no spurious errors: F2 B->IO at 4.550 s: channel B reported a spurious input error (count 3932->4604 at 4.604 s); F5 IO->A at 6.490 s: spurious error on channel B (count 5660->6548 at 6.604 s); F1 IO->A at 8.350 s: spurious error on channel B (count 7764->8404 at 8.404 s); F8 IO->A at 10.590 s: spurious error on channel B (count 9420->10648 at 10.704 s); F4 A->IO at 12.440 s: channel A reported a spurious input error (count 12176->12504 at 12.504 s); F6 A->IO at 18.320 s: channel A reported a spurious input error (count 17224->18384 at 18.404 s); F1 IO->A at 19.496 s: channel A did not report crc (wanted err=1, count>=18705; last status state=8 err=1 count=18704); spurious channel A comm_error_count 0->828 at 0.904 s not caused by a planned input fault
+[PASS] F9: no trip
+[FAIL] E1-E3: reactions and lockouts: D1 at 33.400 s (36 ms drawn, inside 50 ms): input fault latched (state=1 faults=3599 at 33.404 s)
+[PASS] V1: valve B feedback fault detected, LOCKOUT, no further down
+[PASS] X1: channel B loss is detected, A carries on and closes its valve
+Full log: logs/run-07.log
+Full report: output/report.html
+The twin was busy for 4 minutes; that wait is not counted.

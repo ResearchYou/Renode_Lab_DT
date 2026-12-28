@@ -10,6 +10,25 @@ model (`MotorPlant.cs`, written in step 1 from the probes'). Host model [`motor.
 reference of the scenario has flown: every verdict in sections 5 and 6 is the host model's. The
 probe firmware has flown (mt02 P3), judged by `motor.evaluate`.
 
+> **28 Dec 18:48, after mt06a (reviewer).** Step 4b's first half accepted (`steadycut/scenario` `e17d8d0c`): every row
+> of the model is a C patch on its level's reference (`trusted/mutations/l1` 14, `l2` 26), the alternatives of the
+> model are C trees, `trusted/mutations/EXPECTED` was committed (`331e4c22`, 17:50:53) before the first row flew
+> (17:52:31), images `mt06-l1`, `mt06-l2` from `6d57c3d8`. Rerun by me: 91 tests pass; all 40 patches apply; the
+> model on six rows (24 runs) gives the committed table; the compare of level 1 on `mt06/m1` (one mismatch, as
+> reported). Flown by me: level 2's matrix `mt06-m2` (64 rows, two pods): `mutants=25 killed-by-run-check=19
+> not-required=1 host-only=1 red-team=1 solution=6 mismatch=4 NOT OK`. The mismatches: (a) the accepted alternative
+> `limit_off_until_look` fails `speed-band` on the twin at both seeds (42.74 %, 43.5 %; limit 10 %); (b)
+> `limit_ignored` fails `speed-band` too (42.65 %, 43.46 %), which the model does not predict; (c) `stall_underflow`,
+> declared host-only, trips at once on the twin (`speed-band` 100 %, `stall-trip`, `stop`); (d)
+> `commutation_polled_1ms` passes `hall-trip` and `restart` on the twin (and at level 1 `speed-band` at seed 2).
+> Decisions: (26) no line of EXPECTED is corrected before its mismatch is explained from the logs (mt06b, out);
+> (27) an accepted alternative that fails on the twin is not accepted until a C form that is the model's option
+> passes 20 seeds; if (a) is the C's fault it is rewritten once, else the row joins the rows on a limit; (28) the
+> costliest accepted firmware at level 2 is `limit_every_200us` (49.3 and 50.6 s; the reference 20.6 and 22.7 s):
+> by the contract's changed sentence level 2's budget of record is 155 s (three times 50.57 s), and never-sleeping
+> firmware, stopped at 4.2 s of 11 s under 140 s, is flown again under it in mt07; (29) a failed check whose
+> number is inside its limit (`stop ... is 0 us (limit 20000 us)`) says which condition failed: mt07's text pass.
+>
 > **28 Dec 17:36, after mt05 (reviewer).** Build step 4a accepted (`steadycut/scenario` `fd63ea28`): the stop pair
 > is two stops that each end a running stretch (seed 1: 5 802 000 and 8 052 000 us, 50 ms apart modulo 100 ms), the
 > harness, grader, table, host suite, starters of both levels and a trial image exist (`mt05b-l1`, `mt05b-l2`, from
