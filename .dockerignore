@@ -1,5 +1,9 @@
-output/
 .git/
+**/.git-credentials
 .claude/
-report-app/node_modules/
-report-app/dist/
+output/
+reference/
+tests/
+docs/
+trusted/smoke/
+**/__pycache__

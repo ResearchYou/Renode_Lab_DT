@@ -1,0 +1,74 @@
+id: stm32f4-stackwatch
+title: "StackWatch: a crash recorder that survives the reset"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F), Zephyr stm32f4_disco
+  - Invented pump, record store and watchdog bench
+toolchain: zephyr-4.4.1
+difficulty: 3
+# Proposed, not measured.
+estimated_minutes: {novice: 180, intermediate: 100, expert: 50}
+learning_goals:
+  - Read what a Cortex-M stacks at a fault and what Zephyr's fatal error hook is given.
+  - Tell a fault in a thread from a fault in an interrupt.
+  - Make the outputs safe first and write the record second.
+  - Keep a record that survives a reset, checked by a value, in a ring with sequence numbers.
+  - Survive a write cut in the middle.
+  - Record a stack overflow, a job that never returns and a death that leaves no trace.
+prerequisites:
+  - C with fixed-width integers, structs and pointers.
+  - Zephyr threads and interrupts.
+levels:
+  1: The record, the ring, the report and the pump
+  2: Overflows, supervision, a cut and the silent death; starts from the level 1 solution
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - record-written
+  - record-content
+  - ring-sequence
+  - boot-report
+  - safe-state
+  - restart-hold
+  - quiet-life
+  - overflow
+  - supervision
+  - cut
+  - silent-death
+  - run-completes
+checks_level1:
+  - build
+  - host-tests
+  - trusted-inputs
+  - record-written
+  - record-content
+  - ring-sequence
+  - boot-report
+  - safe-state
+  - restart-hold
+  - quiet-life
+  - run-completes
+checks_level2:
+  - build
+  - host-tests
+  - trusted-inputs
+  - record-written
+  - record-content
+  - ring-sequence
+  - boot-report
+  - safe-state
+  - restart-hold
+  - quiet-life
+  - overflow
+  - supervision
+  - cut
+  - silent-death
+  - run-completes
+# What the graded untouched starter of the level passes (measured, docs/MEASUREMENTS.md).
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, host-tests, trusted-inputs, record-written, record-content, ring-sequence, boot-report, safe-state, quiet-life, cut, run-completes]
+# The bench's log and the store dumps, written in virtual time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - bench.log
+  - store.txt
