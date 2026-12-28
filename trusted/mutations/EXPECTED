@@ -16,10 +16,10 @@ hangs_on_bad_data: always=frame-gap,host-tests,outbox,poll-answer,reply sometime
 header_span_wrong: always=frame-check,frame-gap,host-tests,ignores,one-frame,outbox,poll-answer,reply,token,turn sometimes=-
 header_start_wrong: always=frame-check,frame-gap,host-tests,ignores,one-frame,outbox,poll-answer,reply,token,turn sometimes=-
 header_unchecked: always=host-tests,ignores,turn sometimes=-
-length_one_byte: always=host-tests,ignores,turn sometimes=outbox
+length_one_byte: always=ignores,turn sometimes=host-tests,outbox,poll-answer note=corrected after the flight: the drawn 300-byte case catches it in 355 of 400 host suites; on the twin the early token pass can cost a poll answer (SPEC-DELTA-bn06)
 no_frame_timeout: always=frame-gap,host-tests sometimes=-
 outbox_never: always=one-frame,outbox sometimes=-
-resync_inside_data: always=host-tests,ignores,turn sometimes=outbox
+resync_inside_data: always=host-tests,ignores,turn sometimes=outbox,poll-answer note=corrected after the flight: on the twin the early token pass can cost a poll answer (SPEC-DELTA-bn06)
 sleeps_20ms: always=frame-gap,ignores,outbox,poll-answer,reply,token,turn sometimes=- note=the C loop sleeps before each frame and the delays add up (bn04)
 source_zero: always=frame-check sometimes=-
 stale_value: always=frame-gap,reply sometimes=-
@@ -41,7 +41,7 @@ starter: always=host-tests sometimes=- class=red-team note=graded: the red host 
 [level 2]
 answer_ignored: always=deferred,lost-token,new-master,poll-rate,postponed,sole,token sometimes=-
 deferred_never: always=deferred sometimes=-
-deferred_without_token: always=deferred sometimes=-
+deferred_without_token: always=deferred sometimes=lost-token note=corrected after the flight: the reader thread sends without restarting the bus thread's wait, so the slot is counted from an older byte (SPEC-DELTA-bn06)
 never_polls_new: always=new-master,poll-rate sometimes=-
 no_regen: always=lost-token sometimes=-
 no_retry: always=retry sometimes=-
@@ -52,7 +52,7 @@ search_skips: always=search sometimes=-
 search_stops: always=deferred,lost-token,outbox,poll-rate,postponed,search,sole sometimes=-
 slot_early: always=host-tests,lost-token sometimes=-
 slot_late: always=host-tests,lost-token sometimes=-
-slow_without_postponed: always=deferred,ignores,postponed,turn sometimes=-
+slow_without_postponed: always=deferred,ignores,postponed,turn sometimes=one-frame,outbox,token note=corrected after the flight: one thread that reads in line also fails what level 1's solution fails on some seeds (SPEC-DELTA-bn06)
 sole_never_polls: always=sole sometimes=-
 sole_stops: always=sole sometimes=-
 successor_unwatched: always=retry,search sometimes=-
