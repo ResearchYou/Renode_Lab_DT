@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 21:31
+Last update: 2026-12-28 21:37
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,23 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 21:37: bn07a in and accepted (TurnKeeper level 1 study); mt08 out; bn07 written, held for memory.**
+  bn07a (`turnkeeper/scenario` `6e0d9d3b` = origin, one file `docs/bn07a-study.md`, 131 lines, seven questions
+  answered with quoted lines): level 1 is passed at once because the node is a stateless three-branch handler,
+  every timed limit has over 99 % margin (19 us of 15 ms) and the local host suite of 18 cases rehearses every
+  codec trap; nine of the 14 checks are not predicted by the host suite and still pass, each being one branch of
+  one statement line. Checked by me: tree state, R7's and R9's wording in the statement, and level 2's first
+  judged runs (read by me: failures are in `search`, `retry`, `lost-token`, `new-master`, `poll-rate` and in
+  unfinished code; Ana and Andrei failed no slow-point check). Not checked: the study's line counts. **Decided:
+  its Option 3**: the slow point (R14, R15, checks `postponed`, `deferred`) moves into level 1, level 2 keeps
+  token management and starts from the new level 1 solution; the sessions' three fairness requests go into the
+  statement (broadcast address named, report before the token, R9 reworded); level 2's budget at least 100 s.
+  Design step **bn07** (spec delta, model, plan, six wrong rows and two alternatives on 400 seeds, sizes; no pod)
+  is written (`~/lab-reports/20261226/briefs/w172-bn07.txt`), worktree `~/lab-wt/turnkeeper-l1` (branch
+  `dev/turnkeeper-l1` from `6e0d9d3b`, pushed) and NOT dispatched: 3.1 GB available. **Running: w171 mt08**
+  (SteadyCut evidence step, limit 23:45, task uuid `e33e09ec-a203-4a22-9d9c-97eb3d7ea3f4`, brief `w171-mt08.txt`,
+  runs `~/lab-runs/mt08/`, goal check: the gate in scratch PASS on every item but (g)). bn07 goes out when mt08 is
+  back or when over 4 GB are available.
 - **28 Dec 21:31: mt07 accepted, SteadyCut registered (22 scenarios); its persona rounds queued; mt08 written, held
   for memory.** `steadycut/scenario` `de4d385b` = origin (mt07's `d26de270` plus my table fix), images of record
   `mt07-l1/-l2`. Rerun by me: 114 tests; compare `mismatch=0 OK` at both levels, each on one batch; `proof.py` 20
