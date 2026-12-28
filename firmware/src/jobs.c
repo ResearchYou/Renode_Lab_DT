@@ -34,6 +34,16 @@ __weak void sw_job_end(uint32_t job)
 	ARG_UNUSED(job);
 }
 
+/*
+ * Level 1 is built with SW_NO_JOB_HOOKS: the workers call no hook, so a definition of sw_job_begin
+ * or sw_job_end in a student's file is compiled and never run.
+ */
+#ifdef SW_NO_JOB_HOOKS
+#define JOB_HOOK(fn, id) ((void)(id))
+#else
+#define JOB_HOOK(fn, id) fn(id)
+#endif
+
 uint32_t sw_panic_code(void)
 {
 	return panic_code;
@@ -134,13 +144,13 @@ static void worker(void *index, void *b, void *c)
 		if (kind == 0) {
 			continue;
 		}
-		sw_job_begin(id);
+		JOB_HOOK(sw_job_begin, id);
 		if (kind != JOB_HEALTHY) {
 			/* the validator counts a dying job's deadlines from here, after the hook */
 			BENCH_BODY = w + 1;
 		}
 		run_job(kind, arg);
-		sw_job_end(id);
+		JOB_HOOK(sw_job_end, id);
 	}
 }
 

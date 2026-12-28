@@ -16,7 +16,7 @@ echo "NODE ${NODE_NAME:-$(hostname)} $(uname -r) cpus=$(nproc)"
 for spec in "$@"; do
   IFS=, read -r label plan limit defs conf src <<< "$spec"
   src=${src:-trusted/smoke/smoke}
-  key="k_${defs//[^A-Za-z0-9]/_}_${conf//[^A-Za-z0-9]/_}_${src//[^A-Za-z0-9]/_}"
+  key="k_${plan%%_*}_${defs//[^A-Za-z0-9]/_}_${conf//[^A-Za-z0-9]/_}_${src//[^A-Za-z0-9]/_}"
   dir="$BUILD/$key"
   if [ ! -f "$dir/zephyr/zephyr.elf" ]; then
     tree="$BUILD/tree_$key"
@@ -26,7 +26,10 @@ for spec in "$@"; do
     for d in ${defs//+/ }; do flags="$flags -D$d"; done
     extra=""
     for c in ${conf//+/ }; do extra="$extra${extra:+;}$WORK/trusted/smoke/conf/$c.conf"; done
-    if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- \
+    # level 1 runs are built as the image builds level 1: no job hooks
+    hooks=1
+    case $plan in l1_*) hooks=0 ;; esac
+    if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- -DSW_JOB_HOOKS=$hooks \
          -DEXTRA_CFLAGS="$flags" ${extra:+"-DEXTRA_CONF_FILE=$extra"} > "$OUT/build_$key.log" 2>&1; then
       echo "BUILD_FAIL $key"
       grep -m20 -E 'error|Error' "$OUT/build_$key.log"
