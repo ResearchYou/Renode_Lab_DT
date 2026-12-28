@@ -1,5 +1,5 @@
 /* The statement's worked examples and a few more, on the host. Each line shows what your function
- * returned. The grader runs these and more. No case fixes how long a silence drops a frame beyond
+ * returned. The grader runs cases like these with values drawn anew each time. No case fixes how long a silence drops a frame beyond
  * what the statement says: 12 ms inside a frame are kept, 130 ms are not.
  */
 #include <stdio.h>
