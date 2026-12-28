@@ -1,0 +1,11 @@
+--- a/sc_pure.c
++++ b/sc_pure.c
+@@ -41,7 +41,7 @@
+ 	if (t < 100) {
+ 		t = 100;
+ 	}
+-	return (int32_t)(5000000u / t);
++	return (int32_t)(5000000u / t) * 2;
+ }
+ 
+ int sc_pi_step(struct sc_pi *s, int32_t target, int32_t rpm, bool hold)

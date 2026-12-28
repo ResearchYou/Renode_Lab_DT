@@ -1,0 +1,32 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -21,6 +21,8 @@
+ static int want;
+ static uint32_t seq;
+ 
++static void speed_law(uint32_t now);
++
+ static void drive(uint8_t code)
+ {
+ 	int hi, lo;
+@@ -42,6 +44,9 @@
+ 	edge_period = t_us - last_edge;
+ 	last_edge = t_us;
+ 	hall_code = code;
++	if (running) {
++		speed_law(t_us);
++	}
+ 	drive(code);
+ }
+ 
+@@ -98,7 +103,9 @@
+ 	sc_command(&c);
+ 	command(&c, now);
+ 	if (running) {
+-		speed_law(now);
++		if (now - last_edge >= PERIOD_US) {
++			speed_law(now);
++		}
+ 		duty = want;
+ 		unsigned int key = irq_lock();
+ 		drive(sc_hall());

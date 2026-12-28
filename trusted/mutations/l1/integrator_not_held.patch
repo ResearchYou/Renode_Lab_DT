@@ -1,0 +1,11 @@
+--- a/sc_pure.c
++++ b/sc_pure.c
+@@ -48,7 +48,7 @@
+ {
+ 	int32_t err = target - rpm;
+ 
+-	if (!hold) {
++	if (true) {
+ 		s->integ += err;
+ 	}
+ 	int32_t out = err * 24 / 100 + s->integ / 420;

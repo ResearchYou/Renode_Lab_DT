@@ -1,0 +1,10 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -42,7 +42,6 @@
+ 	edge_period = t_us - last_edge;
+ 	last_edge = t_us;
+ 	hall_code = code;
+-	drive(code);
+ }
+ 
+ static void stop(void)

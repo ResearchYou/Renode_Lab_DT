@@ -1,0 +1,32 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -16,6 +16,8 @@
+ static uint8_t hall_code;
+ static uint32_t last_edge;
+ static uint32_t edge_period;
++static uint32_t edges;
++static uint32_t window_edges;
+ static struct sc_pi pi;
+ static int target;
+ static int want;
+@@ -42,6 +44,7 @@
+ 	edge_period = t_us - last_edge;
+ 	last_edge = t_us;
+ 	hall_code = code;
++	edges++;
+ 	drive(code);
+ }
+ 
+@@ -55,8 +58,11 @@
+ 
+ static void speed_law(uint32_t now)
+ {
+-	int rpm = sc_rpm(edge_period, now - last_edge);
++	int rpm = (int)(edges - window_edges) * 5000;
+ 	int err = target - rpm;
++
++	(void)now;
++	window_edges = edges;
+ 	int out = err * 24 / 100 + pi.integ / 420;
+ 	bool held = (out >= 1000 && err > 0) || (out <= 0 && err < 0);
+ 

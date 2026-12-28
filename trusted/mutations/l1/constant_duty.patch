@@ -1,0 +1,22 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -82,7 +82,7 @@
+ 		pi.integ = 0;
+ 		last_edge = now;
+ 		edge_period = PERIOD_START;
+-		duty = 0;
++		duty = 400;
+ 		want = 0;
+ 		running = true;
+ 		unsigned int key = irq_lock();
+@@ -98,8 +98,8 @@
+ 	sc_command(&c);
+ 	command(&c, now);
+ 	if (running) {
+-		speed_law(now);
+-		duty = want;
++		/* constant duty: the speed law does not run */
++		duty = 400;
+ 		unsigned int key = irq_lock();
+ 		drive(sc_hall());
+ 		irq_unlock(key);
