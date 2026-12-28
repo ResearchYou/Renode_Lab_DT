@@ -49,7 +49,8 @@ FRAME_LEN = 39          # boot report: 0x5A, found, nine words, CRC-8
 REC_WORDS = 9
 RING_WORDS = K * REC_WORDS
 USER_BASE, STORE_WORDS = 64, 128   # words 64..127 are the firmware's own (the acknowledgement lives there)
-WORD_US = 500           # program time of one store word; exact on the twin, measured, sw01-probe3
+WORD_US = 523           # a word through sw_store_write: 500 us program time and the wait's grain (about
+                        # 32 us a look at the busy flag): 520..523 us flown alone, the most taken; sw05-a1
 MAGIC = 0x53574154
 SAFE_US = 1000          # pump off after an instruction fault or panic
 SAFE_OVF_US = 3000      # ... after the last depth mark of an overflowing job
