@@ -71,8 +71,8 @@ The record's kinds are now 1 illegal instruction, 2 panic, 3 stack overflow, 4 j
 
 **Read the checks in this order** when several fail: `build`, `host-tests`, `run-completes`,
 `record-written`, `record-content`, `ring-sequence`, `boot-report`, `safe-state`, `restart-hold`,
-`quiet-life`, then `overflow`, `supervision`, `cut`, `silent-death`. Level 1's checks are judged
-on every run too: `trusted-inputs`, `build`, `host-tests` and the rest as above.
+`quiet-life`, then `overflow`, `supervision`, `cut`, `silent-death`. `trusted-inputs` fails only if
+something your build did changed a file of the grader.
 
 **The processor budget.** A run has a limit of processor time: firmware that never sleeps fails
 `run-completes`.

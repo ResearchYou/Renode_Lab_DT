@@ -65,6 +65,7 @@ def test_a_complete_run_of_the_reference_passes(tmp_path, monkeypatch):
 def test_stopped_by_the_budget_before_half_of_the_plan_fails(tmp_path, monkeypatch):
     code, checks, _ = evaluate(tmp_path, monkeypatch, keep=0.2, cpu=True)
     assert code == 1 and checks["run-completes"]["passed"] is False
+    assert "bench.log ends at the line '" in checks["run-completes"]["detail"]
 
 
 def test_stopped_by_the_budget_past_half_of_the_plan_is_void(tmp_path, monkeypatch):

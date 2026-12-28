@@ -247,7 +247,10 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
     ending = completion.judge(done, [completion.TrustedLog("bench log", log, stamp=STAMP, reached=False)],
                               planned_s=planned)
     if ending.cause == "firmware":
-        record(results, "run-completes", False, f"seed {seed}: {ending.text}", evidence=ending.evidence,
+        last = log.read_text(encoding="ascii", errors="replace").splitlines()[-1:] if log.is_file() else []
+        quoted = f" bench.log ends at the line '{last[0]}'." if last else ""
+        record(results, "run-completes", False, f"seed {seed}: {ending.text}{quoted}",
+               evidence=[*ending.evidence, *(f"bench.log: {line}" for line in last)],
                at=[ending.reached_s or 0.0])
         results.stop_after("emulated run", table.table(level), OUT)
         return None
