@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 01:48
+Last update: 2026-12-28 03:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 03:14: check-in.** Engine: health 503, probe 502 (down since about 02:17 on 27 Dec, 25 hours); token good
+  until 28 Dec 19:37; four chains alive and waiting (the fourth, QuietTick's, behind the other three). Hub
+  clean and equal to origin (`8610b14f`) before this entry. Relay: 4 GB of memory available, 166 GB free on
+  /home. Both Sonnet workers inside their limit of 04:30 and committing: sw04 (last commit `79ffd699` at
+  03:13, its documents: near its end), bn02 (last commit `a9245ae7` at 02:34). Nothing to collect, nothing
+  cancelled, no slot free (cap 2), so nothing dispatched. Since 01:14: qt04 accepted and QuietTick of record
+  (01:20), bn01 and sw03 accepted (01:44), sw04 and bn02 out (01:48).
 - **28 Dec 01:48: sw04 and bn02 out.** Two Sonnet workers, the cap, both with limit 04:30.
   **sw04** (w149, brief `w149-sw04.txt`, tree `~/lab-wt/stackwatch-scn` from `2738cf2c`, runs
   `~/lab-runs/sw04/`, three pods of 3Gi at most): a pad below every worker's stack; then R13 for level 2: a
