@@ -1350,11 +1350,15 @@ def evaluate(lines, plan):
     def tokens_between(a, b):
         return max(0, bisect_left(tokens_to_us, b) - bisect_right(tokens_to_us, a))
 
-    # deferred: the READ of the request says when the data was ready
+    # deferred: the READ of the request says when the data was ready.  Each READ belongs to one
+    # request: two requests for one point are not both counted from the first read (bn08 D10).
+    taken = set()
     for r in reqs:
         if r.get("postponed"):
-            got = [rt for rt, p, _ in reads if p == r["point"] and rt >= r["t"]]
-            ready = got[0] if got else None
+            got = [i for i, (rt, p, _) in enumerate(reads)
+                   if p == r["point"] and rt >= r["t"] and i not in taken]
+            ready = reads[got[0]][0] if got else None
+            taken.update(got[:1])
             if ready is not None and r["done"] is not None:
                 n = tokens_between(ready + USE_LIMIT, r["done"])
                 j.m("deferred_tokens", n)

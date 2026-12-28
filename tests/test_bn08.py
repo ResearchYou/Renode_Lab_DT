@@ -42,3 +42,15 @@ def test_every_level_1_wrong_row_fails_at_seeds_1_and_2():
             result, _, verdict = bus.evaluate(bus.fly(1, plan, name), plan)
             assert verdict == "fail", (name, seed, result)
             assert any(w for w in result.values()), (name, seed)
+
+
+def test_two_slow_requests_for_one_point_are_each_counted_from_their_own_read():
+    """Level 2, seed 8: the pair asks twice for one point.  A node with one reader answers the
+    second request one read later; counted from the first READ that was 20 tokens."""
+    plan = bus.draw(2, 8)
+    pair = [e["point"] for e in plan["events"] if e["kind"] == "req" and "chain" in e]
+    assert len(pair) == 2 and pair[0] == pair[1] >= 0x80
+    for names in (("single_reader",), ("report_first", "single_reader")):
+        result, meas, verdict = bus.evaluate(bus.Sim(plan, bus.Node(2, names)).run(), plan)
+        assert verdict == "pass", (names, {c: w for c, w in result.items() if w})
+        assert max(meas["deferred_tokens"]) <= bus.V_DEFERRED_TOKENS
