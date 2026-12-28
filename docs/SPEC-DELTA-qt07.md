@@ -32,12 +32,12 @@ level 1 is unmoved.
 10. Section 9, "A question for build step 2" and its measurement paragraph -> "No. Renode reports
     `for (;;);` as waiting for an interrupt (199 of 300 samples, as the sleeping firmware), so the
     state does not separate them (qt02-q1, qt02-parked1)."
-11. "Margins" table: add the twin's worst values of `MEASUREMENTS.md`; note the single read 550 us
-    late (tickless, one tick), which the model (83 us) does not produce. qt07 level 2 on qt07-l2
-    (qt07-margins-l2, 20 seeds): deferred answer after t worst 793 us of 1600 us (50.4 %), idle
-    worst 5024/s of 18 000 (72.1 %), grid late 546 us (seed 8, one tick late), answer latency 27
-    us, edge cost 263 (94.7 %), processor seconds 7.6 / 8.5 / 9.0 of 30 s. Level 1 on qt07-l1
-    is unchanged from qt04: worst idle 308 092/s (48.6 %), grid early 297 us (50.5 %). See
+11. "Margins" table: add the twin's worst values of `MEASUREMENTS.md`. qt07 level 2 on qt07d-l2
+    (qt07-marginsd-l2, 20 seeds): deferred answer after t worst 790 us of 1600 us (50.6 %), idle
+    worst 4733.3/s of 18 000 (73.7 %), grid late 84 us (95.8 %), answer latency 27 us, edge cost
+    261.1 (94.8 %), processor seconds 7.806 / 9.394 / 9.782 of 50 s (5.1 times the most).
+    Level 1 on qt07d-l1 is unchanged from qt04: worst idle 308 091.7/s (48.6 %), grid early
+    297 us (50.5 %), processor seconds 10.317 / 10.791 / 11.468 of 50 s (4.4 times). See
     MEASUREMENTS.md for the flown rows.
 12. Section 5, "A red host suite ends the run before Renode" with the starter passing `run-completes`
     (decision 4, gate item f) -> the graded untouched starter of either level passes `build` and
@@ -50,10 +50,11 @@ level 1 is unmoved.
     a level and on the twin at seeds 1 and 2.
 15. Section 8, "Whole evaluation | about 40 s" -> 27 s (L1), 24 s (L2); the build is 16 of them.
 16. Section 5, processor budget, "90 s stays the estimate" -> 50 s at both levels, at least 3
-    times the reference's most on the images: qt07's first margins runs had 12.131 s at level 1
-    of 40 s (2.95 times) and 11.265 s at level 2 of 30 s (2.66 times), so the budget rose to 50 s
-    at both levels (3.7 and 4.4 times the most on the qt07b images) and the images of record are
-    qt07c-l1/-l2 built with it.
+    times the reference's most on the images: the first qt07 margins runs had 12.131 s at level 1
+    of 40 s (2.95 times) and 11.265 s at level 2 of 30 s (2.66 times), qt07b had 13.531 s at
+    level 1 of 40 s (2.95 times), so the budget rose to 50 s at both levels (4.4 and 5.1 times
+    the most on the qt07d images: 11.468 s and 9.782 s) and the images of record are qt07d-l1/-l2
+    built with it.
 17. Section 5, "about 75 wall s a virtual second of spin" -> with the cap raised a `k_yield` spinner
     reaches 1.1 virtual s in 40 wall s (L1) and 0.8 s in 30 (L2).
 18. Section 9, "Second risk: level 2 is small" -> of three inherited traits only a 5 ms housekeeping
@@ -134,11 +135,13 @@ level 1 is unmoved.
     owed to qt07 and are done (rows 32 to 36). The tree's `.git-credentials` was not opened,
     printed or changed and is in no image.
 
-31. Images of record (qt07, D7): `renode-lab/quiettick:qt07-l1` digest
-    `sha256:bebaeb9792c8446b4adb910d72423bbf36d7faad64c2dd8fce64544163f4bcf0` and
-    `qt07-l2` digest `sha256:756fe1ad43e5897ac331ef6539604dcca24b18672899a724df079be77229c3cb`,
-    both from the one clean commit `9d96d40c`. The level 1 image is rebuilt from that commit and
-    level 1's files are unchanged (row 37).
+31. Images of record (qt07, D7): `renode-lab/quiettick:qt07d-l1` digest
+    `sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f` and
+    `qt07d-l2` digest `sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a`,
+    both from the one clean commit `c8af3dd2` (the first qt07 tags were built with the old 40 s
+    / 30 s budgets; qt07b/qt07c margins showed the reference needed 50 s at both levels, row
+    16). The level 1 image is rebuilt from that commit and level 1's files are unchanged
+    (row 37).
 32. Level 2 statement (`levels/2/problem/problem.md`): defines burst, quiet window and tickless
     kernel; states requirement R14 and the window `[tr + t, tr + t + 1600 us]`, the frame
     `7E 03 t_lo t_hi nonce_lo nonce_hi CRC8` and its answer, two overlapping pending requests,
@@ -156,14 +159,45 @@ level 1 is unmoved.
     `defer_poll_1ms` is `always=deferred-deadline sometimes=idle-cost` (D2), no limit moved.
     All 41 patches, 8 alternatives and the reference compiled in one pod (`qt07-precompile`).
 34. EXPECTED level 2 written anew from the model at seeds 1 and 2 and committed (`879a5e8d`)
-    before the rows flew, with the red-team rows naming `deferred-deadline`; the compare and
-    any correction after the flight are in rows 35 and 36 of this file / MEASUREMENTS.md.
-35. Deferred polls and old rows: the statement's "do not poll" rule is the hint; a `k_msleep(1)`
-    poller while an answer is pending is caught by `deferred-deadline` on every seed and by
-    `idle-cost` on about half; the ms/1 ms wake designs additionally lose the grid on the twin
-    (row 22 still holds at level 2).
-36. D6 graded rows and red-team rows flown on qt07-l1/l2; the starter still scores its
-    baseline 2 points (2 of 29 at level 2, 6.9 %). See MEASUREMENTS.md.
+    before the rows flew, with the red-team rows naming `deferred-deadline`. After the flight
+    on qt07d-l1/-l2 `labkit.matrix compare` prints level 1 `mutants=19 killed-by-run-check=19
+    ... mismatch=0 OK` and level 2 `mutants=41 killed-by-run-check=41 ... red-team=3
+    solution=10 ... mismatch=0 OK`. Seven level 2 rows were corrected after the flight (row 35).
+35. Seven level 2 rows on the twin did not do what the model predicted; the twin is right
+    against the design record (R1, R5, R8, R14) and the model's predictions were wrong. Each
+    EXPECTED row carries the cause in its `note=` (the twin's `peer.log` and the model log on
+    the same plan, `matrixd-l2a/-l2b`):
+    - `grid_timer_restarted_on_wake` also fails `deferred-deadline`: the restart after the
+      command-3 frame overwrites the deferred due timer; twin `10229570 ANS b=7f032485...` vs
+      model `6776037.26 ANS b=7f032485...` at seed 1 (at seed 2 `8235055` vs `7057037.93`).
+    - `defer_blocks_other` at seed 2 also fails `temp-grid` (`sometimes=`): the thread sleeps to
+      the first due across grid point `7202007`, next twin `7391057 TEMPRD` vs model
+      `7201531.28 TEMPRD` (seed 1 has no grid point inside that sleep).
+    - `msleep1_poller`, `flag_checked_every_1ms`, `print_in_idle_loop` also fail `temp-grid` and
+      `period-change` (and `flag_checked_every_1ms` also fails `deferred-deadline`): the 1.5 ms
+      or 1 ms wake with the tick off lets the kernel clock fall behind about 400 us a second;
+      at grid point `5402007` the twin reads at `5404750` (2 743 us late) vs model `5401526.96`.
+    - `flag_then_fixed_sleep` passes `idle-cost` at both seeds: twin 17 087 and 17 035 instr/s
+      (limit 18 000; `WIN 0` open 320000 instr 18195, close 2456202 instr 52814), model 19 464
+      and 19 837 instr/s (meter.py charges `POLL_WAKE_INSTR` 1453 for a 100.5 ms period and the
+      grid wake; the twin's `k_msleep(100)` loop costs less).
+    - `answer_before_complete` also fails `deferred-deadline`: `on_byte` pushes the frame at the
+      sixth byte and again at the seventh, so every answer is sent twice (seed 1 request 0:
+      `2458143 ANS` and `2458225 ANS` both `7f01230b...`; deferred request 4: `6776039` and
+      `6776051 ANS` both `7f032485...`), the duplicate is matched to the next request and
+      request 5 is reported 240 031 us (seed 2: 232 922 us) before `t`.
+    Model faults owed (the model is in the images and was not changed after the build): it has
+    no tickless clock drift at frequent wakes; its `defer="blocks"` delays answers but not grid
+    reads; its `grid="restart"` does not overwrite the deferred timer; its 100 ms sleep idle
+    rate is about 2 400 instr/s high; its `answer_before_complete` sends one frame, not two.
+    `defer_poll_1ms` stays `always=deferred-deadline sometimes=idle-cost` (failed idle-cost at
+    both seeds 1 and 2 in this flight, allowed by `sometimes`).
+36. D6 graded rows (`qt07-graded-l1d`, `-l2d`): reference-graded passes 10/10 checks (21 of 21
+    points) at level 1 and 13/13 (29 of 29) at level 2; untouched starter fails `host-tests`
+    only, its baseline 2 points (2 of 10 checks / 21, 9.5 % at level 1; 2 of 13 / 29, 6.9 % at
+    level 2); `yield_poller-graded@a/@b` and `polled_flag-graded@a/@b` fail every run check
+    (4 points: build, host-tests, trusted-inputs, run-completes; 19.0 % / 13.8 %), wall 22 to
+    27 s. See MEASUREMENTS.md.
 37. D1 level 1 unchanged: `git diff --stat 8fe434aa HEAD` touches no level 1 path; level 1's
     plans of seeds 1..20 are byte-equal to `8fe434aa`, and level 1's matrix on qt07-l1 does
     what it did on qt04-l1 (no row differs).

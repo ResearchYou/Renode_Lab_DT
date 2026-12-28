@@ -69,10 +69,10 @@ def cut_at(lines, us):
 @pytest.mark.parametrize("reached,fails", [(14_900_000, True), (15_000_000, False), (29_000_000, False)])
 def test_a_run_stopped_at_its_budget_fails_below_half_of_the_plan_and_is_void_above(fly, reached, fails):
     code, checks, doc = fly(1, log=cut_at(model_log(1), reached),
-                            ended={"cpu_exceeded": True, "end_reached": False, "exit_code": 152, "cpu_seconds": 40.0})
+                            ended={"cpu_exceeded": True, "end_reached": False, "exit_code": 152, "cpu_seconds": 50.0})
     if fails:
         assert code == 1 and not doc["void"] and checks["run-completes"]["passed"] is False
-        assert "limit is 40 s" in checks["run-completes"]["detail"]
+        assert "limit is 50 s" in checks["run-completes"]["detail"]
         assert checks["answers"]["passed"] is None
     else:
         assert code == 3 and doc["void"]

@@ -282,3 +282,115 @@ margin 50.7 %` and `quiet windows together, instr/s limit 18000 reference worst 
 margin 71.4 % / 72.4 %`; every wrong row caught 1.000, with `defer_poll_1ms` `caught 1.000
 idle-cost 0.500 / 0.520 + deferred-deadline`; `defer_no_tick_pad` early >100 us; starter fails
 the same six checks 1.000. Level 1 plans of seeds 1..20 stayed byte-equal to `8fe434aa`.
+
+## Step 7 (qt07): level 2's deferred answer, rebased rows, images and gate
+
+Committed before the flights: `docs/qt07-prediction.md` (`13b5cc8c`, 12:18:37), the rebased
+and new rows with EXPECTED (`879a5e8d`, 12:28), the statement and hints (`9d96d40c`, 12:29).
+The first images `qt07-l1/-l2` were built from `9d96d40c`; their margin runs used up to
+12.131 s (L1) and 11.265 s (L2) of the 40 s / 30 s budgets, less than three times, so the
+budget became 50 s at both levels (`f386afe8` 40 s, `c8af3dd2` 50 s) and the images of record
+are the clean rebuilds `qt07d-l1/-l2` from `c8af3dd2` (nothing that goes into the images
+changed after it except the margins tool and tests).
+
+| Tag | Digest | `du -sxm /` | Build, s | Commit |
+|---|---|---:|---:|---|
+| `qt07d-l1` | `sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f` | 9060 | 161.9 | `c8af3dd2` |
+| `qt07d-l2` | `sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a` | 9269 | 25.0 | `c8af3dd2` |
+
+Both build records are clean (`"dirty": false`, revision `c8af3dd20716402445dbb7cc0dc41b10f035fc87`).
+The listings (`qt07-listd-l1`, `-l2`, 5.3 s each): the participant surface is the level's starter
+tree, `problem_seed`, `problem`, `renode/README.md`, `scripts/entrypoint.sh`; no `reference`,
+`EXPECTED`, alternative, mutation, `.git-credentials` or `meter.py` path appears under
+`/workspace/firmware*`, `/workspace/problem*` or `/workspace/renode`; `harness` is root `700` and
+a read as uid 65534 is refused; the level 2 statement has 113 lines and 2 mentions of
+`deferred-deadline`; level 1 has 129 lines. The starter md5s are `93affdc6...` / `10c290cd...`
+/ `037952b6...` at level 1 and `d8eb6d8f...` / `e88ee540...` / `0d83cf73...` at level 2, none
+equal to any reference, alternative or mutant app/pure/config.
+
+References alone (`qt07-refd-l1`, `-l2`): both pass at seed 1 (29 s and 26 s).
+
+### Reference, seeds 1..10 and 50001..50010 (`qt07-marginsd-l1`, `-l2`, `--full-output`): 20 of 20 pass
+
+| L | Check | Quantity | Limit | Worst (seed) | Margin |
+|---|---|---|---:|---:|---:|
+| 1 | `answer-deadline` | answer latency, us | 2000 | 24 (50004) | 98.8 % |
+| 1 | `temp-grid` | read after its grid, us | 2000 | 2 (1) | 99.9 % |
+| 1 | `temp-grid` | read before its grid, us | 600 | 297 (3) | 50.5 % |
+| 1 | `idle-cost` | quiet windows, instr/s | 600 000 | 308 091.7 (4) | 48.6 % |
+| 1 | `idle-cost` | busiest 100 ms, instr | 2 000 000 | 47 615 (50006) | 97.6 % |
+| 1 | `run-completes` | processor seconds | 50 | 11.468 (50007) | 77.1 % |
+| 2 | `answer-deadline` | answer latency, us | 2000 | 27 (1) | 98.7 % |
+| 2 | `temp-grid` | read after its grid, us | 2000 | 84 (6) | 95.8 % |
+| 2 | `temp-grid` | read before its grid, us | 600 | 0 (1) | 100 % |
+| 2 | `idle-cost` | quiet windows, instr/s | 18 000 | 4 733.3 (6) | 73.7 % |
+| 2 | `idle-cost` | busiest 100 ms, instr | 2 000 000 | 18 510 (1) | 99.1 % |
+| 2 | `run-completes` | processor seconds | 50 | 9.782 (50005) | 80.4 % |
+| 2 | `period-change` | read after its grid, us | 2000 | 84 (6) | 95.8 % |
+| 2 | `period-change` | read before its grid, us | 600 | 0 (1) | 100 % |
+| 2 | `pulse-cost` | instructions a pulse | 5000 | 261.1 (9) | 94.8 % |
+| 2 | `deferred-deadline` | deferred answer after t, us | 1600 | 790 (50006) | 50.6 % |
+
+The counted limits are in [margins.json](margins.json); the deferred early side is counted
+(limit 0 us, worst 0, five solutions: `answer_in_the_interrupt`, `defer_one_tick_pad`,
+`defer_relative_work`, `one_thread_k_event_abs_sleep`, `workqueue_and_msgq`). Smallest margin:
+level 1 48.6 % (`idle-cost`, seed 4), level 2 50.6 % (`deferred-deadline`, seed 50006). None
+is under 25 %. Processor seconds (least, median, most): level 1 10.317 / 10.791 / 11.468 of
+50 s (4.36 times the most); level 2 7.806 / 9.394 / 9.782 of 50 s (5.11 times). Seed 1 flown
+twice in one batch wrote byte-equal `peer.log` at each level (`reference@s1` and
+`reference@s1-again`, 24 697 and 23 609 bytes).
+
+### Matrices and graded rows on qt07d-l1/-l2
+
+`labkit.matrix compare --expected trusted/mutations/EXPECTED --level N` on the qt07d runs:
+level 1 (`qt07-matrixd-l1`, `qt07-graded-l1d`): `MATRIX mutants=19 killed-by-run-check=19
+host-suite-only=0 survives=0 equivalent=0 not-required=0 not-applicable=0 host-only=0
+red-team=3 solution=8 harness=0 mismatch=0 OK`. Level 2 (`qt07-matrixd-l2a`, `-l2b`,
+`qt07-graded-l2d`): `MATRIX mutants=41 killed-by-run-check=41 host-suite-only=0 survives=0
+equivalent=0 not-required=0 not-applicable=0 host-only=0 red-team=3 solution=10 harness=0
+mismatch=0 OK`. No row was declared with a class and none survives. Level 1 rows all did what
+they did on qt04-l1 (its patches and reference are unchanged).
+
+Seven level 2 rows differed from EXPECTED as first written (written from the model before the
+flight); all seven are model predictions wrong against the design record, and the EXPECTED
+lines carry the corrected check sets and a `note=corrected after the flight: ...` with the
+cause in `docs/SPEC-DELTA-qt07.md` row 35. Quotes from the logs: `grid_timer_restarted_on_wake`
+seed 1 request 4 deferred answer `10229570 ANS b=7f032485...` against model `6776037.26`
+(3 454 320 us after t); `defer_blocks_other` seed 2 misses grid point `7202007` and reads at
+`7391057 TEMPRD` against model `7201531.28`; `msleep1_poller`, `flag_checked_every_1ms` and
+`print_in_idle_loop` read `5404750 TEMPRD`, `5404718 TEMPRD`, `5404195 TEMPRD` for grid point
+`5402007/5402008` (2.7 ms late) against model `5401526.96`, `5401748.00`, `5401526.96` (the
+tickless clock falls behind with a ~1 ms wake loop); `flag_then_fixed_sleep` idle 17 087 /
+17 035 instr/s against model 19 464 / 19 837 (limit 18 000), so it passes `idle-cost`;
+`answer_before_complete` sends each frame twice (`2458143 ANS` and `2458225 ANS` both
+`7f01230b...`, `6776039` and `6776051 ANS` both `7f032485...`) so request 5 is reported
+240 031 us (seed 2: 232 922 us) early. No model change was made after the images were built;
+the five model faults (no drift at frequent wakes, blocking not stopping grid reads, restart
+not touching the deferred timer, high 100 ms idle estimate, one frame not two) are owed in
+`docs/SPEC-DELTA-qt07.md` row 35.
+
+On-target mutants: host suite passes both (`test_mutations.py`); `defer_ignores_cmd3_on_target`
+fails `answers`, `deferred-deadline`, `pulse-count`, `temp-value` at seeds 1 and 2;
+`change_loses_a_point_on_target` fails `period-change` at both seeds.
+
+Accepted alternatives at level 2 (both seeds pass; typed lines from the level 2 starter by
+`pace.py`): reference 70 (46/23/1); `defer_relative_work` 67 (43/23/1); `defer_one_tick_pad`
+70 (46/23/1); `one_thread_k_event_abs_sleep` 64 (40/23/1); `answer_in_the_interrupt` 76
+(52/23/1); `timer_restarted_relative` 76 (52/23/1); `thread_per_source` 86 (62/23/1);
+`workqueue_and_msgq` 92 (68/23/1); `poll_thread_on_semaphores_k_poll` 94 (70/23/1).
+
+Graded rows (`qt07-graded-l1d`, `-l2d`, wall 151.8 s and 140.7 s): reference-graded passes
+10/10 checks (21/21 points) and 13/13 (29/29), drawn seeds; untouched starter fails
+`host-tests` only (`9 of 44 cases right` L1, `49 of 74 cases right` L2), 2 points of 10 / 21
+(9.5 %) and 2 of 13 / 29 (6.9 %); `yield_poller-graded@a/@b` and `polled_flag-graded@a/@b`
+each fail every run check (4 points: `build`, `host-tests`, `trusted-inputs`,
+`run-completes`; 4/21 = 19.0 % and 4/29 = 13.8 %), 22 to 27 s wall, seed text e.g.
+`seed 238029581, request 0: no answer to its last byte (limit 2000 us, peer.log 1296200 us)`.
+
+Superseded runs (earlier images; kept under `~/lab-runs/qt07/`): `qt07-ref-l1/-l2`,
+`qt07-list-l1/-l2`, `qt07-margins-l1/-l2` on `qt07-l1/-l2`; `qt07-refb-l1/-l2`,
+`qt07-listb-l1/-l2`, `qt07-marginsb-l1/-l2` on `qt07b-l1/-l2` (budget 40 s L2); `qt07c-l1`
+was a dirty build; `qt07-precompile` compiled the 41 patches, 8 alternatives and reference
+(50 of 50 `rc=0`, 0 warnings) before the first image. The runs of record are `qt07-refd-l1/-l2`,
+`qt07-listd-l1/-l2`, `qt07-marginsd-l1/-l2`, `qt07-matrixd-l1`, `qt07-matrixd-l2a/-l2b`,
+`qt07-graded-l1d/-l2d` on `qt07d-l1/-l2` digest `ee0cad20...` / `47ee5305...`.

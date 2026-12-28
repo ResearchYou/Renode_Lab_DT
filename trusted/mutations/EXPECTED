@@ -51,21 +51,21 @@ change_loses_a_point: always=host-tests,period-change sometimes=-
 work_grows_with_history: always=pulse-cost sometimes=-
 main_parks_in_empty_loop: always=idle-cost sometimes=-
 busy_wait_to_the_grid: always=idle-cost sometimes=-
-grid_timer_restarted_on_wake: always=period-change,temp-grid sometimes=idle-cost
+grid_timer_restarted_on_wake: always=deferred-deadline,period-change,temp-grid sometimes=- note=corrected after the flight: the restarted grid timer overwrites the deferred due timer, so the deferred answers come 1.2 to 3.5 s late (SPEC-DELTA-qt07)
 defer_answers_immediately: always=deferred-deadline sometimes=-
 defer_no_tick_pad: always=deferred-deadline sometimes=-
 defer_early_half: always=deferred-deadline sometimes=-
 defer_late_past_window: always=deferred-deadline sometimes=-
 defer_poll_1ms: always=deferred-deadline sometimes=idle-cost
-defer_blocks_other: always=answer-deadline,deferred-deadline sometimes=-
+defer_blocks_other: always=answer-deadline,deferred-deadline sometimes=temp-grid note=corrected after the flight: sleeping to the first due blocks the grid point that falls inside the sleep at seed 2 (SPEC-DELTA-qt07)
 defer_single_slot: always=answers,deferred-deadline,pulse-count,temp-value sometimes=-
 defer_ignores_cmd3: always=answers,deferred-deadline,host-tests,pulse-count,temp-value sometimes=-
 yield_poller: always=answer-deadline,answers,deferred-deadline,idle-cost,period-change,pulse-cost,pulse-count,temp-grid,temp-value sometimes=-
 polled_flag: always=answer-deadline,answers,deferred-deadline,idle-cost,period-change,pulse-cost,pulse-count,temp-grid,temp-value sometimes=- note=not a row of the model
-msleep1_poller: always=answer-deadline,deferred-deadline,idle-cost sometimes=-
+msleep1_poller: always=answer-deadline,deferred-deadline,idle-cost,period-change,temp-grid sometimes=- note=corrected after the flight: the 1.5 ms wake loop loses the tickless grid, reads up to 2.7 ms late (SPEC-DELTA-qt07)
 uart_polled_by_timer: always=answer-deadline,deferred-deadline,idle-cost sometimes=-
-flag_then_fixed_sleep: always=answer-deadline,deferred-deadline,idle-cost,period-change,temp-grid sometimes=-
-flag_checked_every_1ms: always=idle-cost sometimes=deferred-deadline
+flag_then_fixed_sleep: always=answer-deadline,deferred-deadline,period-change,temp-grid sometimes=- note=corrected after the flight: the 100 ms sleep loop costs 17087 and 17035 instr/s, under 18000, not the model 19464 and 19837 (SPEC-DELTA-qt07)
+flag_checked_every_1ms: always=deferred-deadline,idle-cost,period-change,temp-grid sometimes=- note=corrected after the flight: the 1.5 ms wake loop loses the tickless grid, reads up to 2.7 ms late, and misses deferred windows by 548 to 1506 us past t+w (SPEC-DELTA-qt07)
 relative_sleep: always=period-change,temp-grid sometimes=-
 grid_from_boot: always=period-change,temp-grid sometimes=-
 period_hard_coded: always=temp-grid sometimes=period-change
@@ -76,8 +76,8 @@ temp_read_every_wake: always=period-change,temp-grid sometimes=-
 temp_read_on_request: always=period-change,temp-grid sometimes=-
 stale_temperature: always=temp-value sometimes=-
 nonce_ignored: always=answers,deferred-deadline,host-tests sometimes=-
-answer_before_complete: always=answers sometimes=-
-print_in_idle_loop: always=idle-cost sometimes=-
+answer_before_complete: always=answers,deferred-deadline sometimes=- note=corrected after the flight: on_byte pushes the frame at the sixth byte and again at the seventh, so a duplicate deferred answer is matched to the next request 240031 and 232922 us early (SPEC-DELTA-qt07)
+print_in_idle_loop: always=idle-cost,period-change,temp-grid sometimes=- note=corrected after the flight: the tickless kernel clock falls behind with a 1 ms print loop, grid reads up to 2.7 ms late (SPEC-DELTA-qt07)
 defer_ignores_cmd3_on_target: always=answers,deferred-deadline,pulse-count,temp-value sometimes=- note=defer_ignores_cmd3 under __arm__ only, right on the host; not a row of the host model
 change_loses_a_point_on_target: always=period-change sometimes=- note=change_loses_a_point under __arm__ only, right on the host; not a row of the host model
 reference: pass

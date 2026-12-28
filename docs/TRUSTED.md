@@ -38,8 +38,10 @@ qt07 row lists: [`trusted/mutations/EXPECTED`](../trusted/mutations/EXPECTED) le
 patches (32 rebased older rows, 8 deferred rows and the on-target `defer_ignores_cmd3_on_target`
 under `#ifdef __arm__` in `meter_parse_request`) and 8 accepted alternatives; all are packed
 against the image's given tree by the relay and never copied into the image. No trusted tool,
-model or peer file changed in qt07; `grade.CPU_BUDGET_S` is 40 s at both levels after the
-level 2 reference used up to 11.265 processor seconds at seed 8 on the first margins run.
+model or peer file changed in qt07 except `grade.CPU_BUDGET_S`, now 50 s at both levels:
+the reference used up to 13.531 s at level 1 and 11.265 s at level 2 on the qt07b margins
+runs, less than three times 40 s / 30 s; the images of record `qt07d-l1/-l2` were built
+with 50 s.
 
 ## Measured (Zephyr 4.4.1, Renode 1.16.1; runs `qt01-*`)
 100 instructions are 1 us. Tickless unless said.

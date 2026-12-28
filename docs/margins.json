@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "949ec47e",
+ "commit": "c8af3dd2",
  "image": [
-  "quiettick:qt04-l1",
-  "quiettick:qt04-l2"
+  "quiettick:qt07d-l1",
+  "quiettick:qt07d-l2"
  ],
  "margins": [
   {
@@ -16,7 +16,7 @@
    "worst": 24.0,
    "worst_draw": "seed 50004",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "margin": 0.988
   },
   {
@@ -29,7 +29,7 @@
    "worst": 2.0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "margin": 0.999
   },
   {
@@ -42,7 +42,7 @@
    "worst": 297.0,
    "worst_draw": "seed 3",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "margin": 0.505
   },
   {
@@ -55,7 +55,7 @@
    "worst": 308091.6883,
    "worst_draw": "seed 4",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "margin": 0.4865
   },
   {
@@ -68,7 +68,7 @@
    "worst": 47615,
    "worst_draw": "seed 50006",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9762
   },
   {
@@ -81,7 +81,7 @@
    "worst": 1.0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -90,12 +90,12 @@
    "quantity": "processor seconds of a run",
    "unit": "s",
    "sense": "max",
-   "limit": 40.0,
-   "worst": 11.386,
-   "worst_draw": "seed 50006",
+   "limit": 50.0,
+   "worst": 11.468,
+   "worst_draw": "seed 50007",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
-   "margin": 0.7154
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
+   "margin": 0.7706
   },
   {
    "check": "answer-deadline",
@@ -104,11 +104,11 @@
    "unit": "us",
    "sense": "max",
    "limit": 2000,
-   "worst": 26.0,
+   "worst": 27.0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.987
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.9865
   },
   {
    "check": "temp-grid",
@@ -117,11 +117,11 @@
    "unit": "us",
    "sense": "max",
    "limit": 2000,
-   "worst": 550.0,
-   "worst_draw": "seed 8",
+   "worst": 84.0,
+   "worst_draw": "seed 6",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.725
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.958
   },
   {
    "check": "temp-grid",
@@ -133,7 +133,7 @@
    "worst": 0.0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -143,11 +143,11 @@
    "unit": "instr/s",
    "sense": "max",
    "limit": 18000,
-   "worst": 4602.0152,
+   "worst": 4733.2631,
    "worst_draw": "seed 6",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.7443
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.737
   },
   {
    "check": "idle-cost",
@@ -156,11 +156,11 @@
    "unit": "instr",
    "sense": "max",
    "limit": 2000000,
-   "worst": 18498,
+   "worst": 18510,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.9908
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.9907
   },
   {
    "check": "idle-cost",
@@ -172,7 +172,7 @@
    "worst": 1.0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -181,12 +181,12 @@
    "quantity": "processor seconds of a run",
    "unit": "s",
    "sense": "max",
-   "limit": 30.0,
-   "worst": 9.174,
-   "worst_draw": "seed 6",
+   "limit": 50.0,
+   "worst": 9.782,
+   "worst_draw": "seed 50005",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.6942
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.8044
   },
   {
    "check": "period-change",
@@ -195,11 +195,11 @@
    "unit": "us",
    "sense": "max",
    "limit": 2000,
-   "worst": 550.0,
-   "worst_draw": "seed 8",
+   "worst": 84.0,
+   "worst_draw": "seed 6",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.725
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.958
   },
   {
    "check": "period-change",
@@ -211,7 +211,7 @@
    "worst": 0.0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -221,11 +221,24 @@
    "unit": "instr",
    "sense": "max",
    "limit": 5000,
-   "worst": 258.3773,
+   "worst": 261.0808,
    "worst_draw": "seed 9",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.9483
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.9478
+  },
+  {
+   "check": "deferred-deadline",
+   "level": 2,
+   "quantity": "deferred answer after t",
+   "unit": "us",
+   "sense": "max",
+   "limit": 1600,
+   "worst": 790.0,
+   "worst_draw": "seed 50006",
+   "draws": 20,
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.5062
   }
  ],
  "counted": [
@@ -239,7 +252,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "reason": "Every request is answered exactly once, with its nonce and command and a right check value.",
    "solutions": [
     "answer_in_the_interrupt",
@@ -259,7 +272,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "reason": "The count is every pulse up to the request and at most every pulse up to your answer.",
    "solutions": [
     "answer_in_the_interrupt",
@@ -279,7 +292,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "reason": "The answer carries the last temperature you read.",
    "solutions": [
     "answer_in_the_interrupt",
@@ -299,7 +312,7 @@
    "worst": 1.0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
    "reason": "While you answer at least 90 % of the requests: a share of whole requests; the statement asks every one.",
    "solutions": [
     "answer_in_the_interrupt",
@@ -319,7 +332,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
    "reason": "Every request is answered exactly once, with its nonce and command and a right check value.",
    "solutions": [
     "answer_in_the_interrupt",
@@ -339,7 +352,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
    "reason": "The count is every pulse up to the request and at most every pulse up to your answer.",
    "solutions": [
     "answer_in_the_interrupt",
@@ -359,7 +372,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
    "reason": "The answer carries the last temperature you read.",
    "solutions": [
     "answer_in_the_interrupt",
@@ -379,7 +392,7 @@
    "worst": 1.0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
    "reason": "While you answer at least 90 % of the requests: a share of whole requests; the statement asks every one.",
    "solutions": [
     "answer_in_the_interrupt",
@@ -399,13 +412,33 @@
    "worst": 1.0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
    "reason": "Nine tenths of a burst's pulses are read during it: whole pulses of one burst.",
    "solutions": [
     "answer_in_the_interrupt",
     "one_thread_k_event_abs_sleep",
     "poll_thread_on_semaphores_k_poll",
     "thread_per_source",
+    "workqueue_and_msgq"
+   ]
+  },
+  {
+   "check": "deferred-deadline",
+   "level": 2,
+   "quantity": "deferred answer before t",
+   "unit": "us",
+   "sense": "max",
+   "limit": 0,
+   "worst": 0.0,
+   "worst_draw": "seed 1",
+   "draws": 20,
+   "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+   "reason": "Its answer must not be sent before t has passed since the request's last byte.",
+   "solutions": [
+    "answer_in_the_interrupt",
+    "defer_one_tick_pad",
+    "defer_relative_work",
+    "one_thread_k_event_abs_sleep",
     "workqueue_and_msgq"
    ]
   }
