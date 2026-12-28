@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+r"""Did the emulated run finish? Ask before anything is judged.
+
+A log that ends early contains nothing bad, so checks of the form "never" pass on it. A
+validator therefore calls this first::
+
+    run = run_renode(script.write(work / "run.resc"), work / "renode.log",
+                     timeout_s=280, cpu_budget_s=180)
+    ending = completion.judge(run, [
+        TrustedLog("bus controller", work / "bc.log", boot=r"HALO_EV t=\d+ boot", end=r"HALO_EV t=\d+ end "),
+        TrustedLog("plant", work / "n5.log", stamp=r"PHYS t=(\d+) ", within_s=1.5),
+    ])
+    code = ending.stop(results, CHECKS, OUT)
+    if code is not None:
+        return code            # 3 void, 1 the firmware ended the run
+
+A run is complete when Renode ended by itself with exit code 0, the script came to its end
+marker (so virtual time reached the planned end) and every trusted log has its own ending. A run
+whose marker and logs are all there is complete also when the processor budget ran out after them.
+
+Who ended an incomplete run (the first row that fits):
+
+    processor budget used up before ``pace`` of the plan        the firmware
+    processor budget used up, no time known from any log        the firmware
+    processor budget used up at ``pace`` of the plan or later   the platform
+    output limit reached                                        the firmware
+    wall clock limit, crash, a signal, no end marker            the platform
+    a trusted log is missing, or its node never booted          the platform
+    a node the firmware cannot reach did not end                the platform
+    a node the firmware can reach booted and did not end        the firmware
+
+The firmware is blamed only on evidence it cannot share with the platform. Processor seconds are not
+such evidence by themselves: a loaded host adds to them. The same firmware at the same seed used 148
+and 179 s in two pods while five pods flew (UndaVerde uv14, 27 December 2026; factory/results/LEDGER.md,
+"processor seconds are not the firmware's alone"). A firmware that never sleeps is a few seconds of
+virtual time along when its budget is gone, so the verdict rests on that distance, which only a
+``stamp`` log gives, and a run that stops near the budget is void. How much Renode writes does not
+depend on the host; the last row holds because Renode is deterministic: the same image ends with the
+starter and with the reference, so what differs is the firmware. Everything else is void.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Iterable
+
+from . import logs
+from .results import Results
+
+CHECK_ID = "run-completes"
+TITLE = "The simulation runs to the end of its plan"
+BECAUSE = "emulated run"
+
+
+@dataclass(frozen=True)
+class TrustedLog:
+    """How one trusted node's log ends. Both patterns match at the start of a complete line.
+
+    ``end``: the node's own last line. Or, for a node without one, ``stamp``: a line it logs
+    by its own clock whatever the firmware does, with the virtual time in group 1; the last must
+    lie within ``within_s`` of the planned end. ``boot``: a line it logs before it hears the
+    firmware; without it, any complete line counts. ``reached``: the firmware's output (bus,
+    radio, pins) arrives at this node.
+    """
+
+    name: str
+    path: Path | str
+    end: str = ""
+    stamp: str = ""
+    within_s: float = 1.0
+    unit_s: float = 1e-6
+    boot: str = ""
+    reached: bool = True
+
+    def __post_init__(self) -> None:
+        if bool(self.end) == bool(self.stamp):
+            raise ValueError(f"{self.name}: give either end or stamp")
+        if self.stamp and re.compile(self.stamp).groups < 1:
+            raise ValueError(f"{self.name}: stamp needs the virtual time in group 1")
+
+
+@dataclass
+class Completion:
+    """``cause`` is ``""`` (complete), ``"platform"`` or ``"firmware"``."""
+
+    cause: str = ""
+    text: str = ""
+    reached_s: float | None = None
+    planned_s: float | None = None
+    evidence: list[str] = field(default_factory=list)
+
+    @property
+    def complete(self) -> bool:
+        return not self.cause
+
+    def stop(self, results: Results, remaining: Iterable[dict[str, Any]], output_dir: Path,
+             **write: Any) -> int | None:
+        """Record the ending. ``None``: judge the run. Otherwise the results are written and this
+        is the exit code: 3 for the platform, 1 for the firmware (check ``run-completes``).
+
+        ``remaining`` is the scenario's check table, as for ``Results.stop_after``.
+        """
+        facts = {"ended_early_by": self.cause, "last_trusted_event_s": self.reached_s, "planned_s": self.planned_s}
+        results.run_info(**{key: value for key, value in facts.items() if value not in ("", None)})
+        if self.complete:
+            results.check(CHECK_ID, TITLE, True, group="robustness", detail=self.text)
+            return None
+        rows = [row for row in remaining if row["id"] != CHECK_ID]
+        if self.cause == "firmware":
+            results.check(CHECK_ID, TITLE, False, group="robustness", detail=self.text, evidence=self.evidence,
+                          at=self.reached_s,
+                          hint="Look for a loop that polls a register or the clock, or prints, without sleeping, and for "
+                               "what the firmware last sent before the other side stopped.")
+            return results.stop_after(BECAUSE, rows, output_dir, **write)
+        results.infrastructure_error(self.text, t=self.reached_s, events=self.evidence)
+        results.check(CHECK_ID, TITLE, None, group="robustness", detail=self.text)
+        results.not_judged(rows, "not judged: the emulated run did not finish")
+        return results.write(output_dir, **write)
+
+
+def _complete_lines(path: Path) -> list[str] | None:
+    """Lines that end in a newline: the last one may have been cut while it was written."""
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return None
+    text = raw[: raw.rfind(b"\n") + 1].decode("utf-8", errors="replace")
+    return [logs.ANSI_RE.sub("", line.replace("\r", "")) for line in text.split("\n")[:-1]]
+
+
+def _problem(log: TrustedLog, planned_s: float | None) -> tuple[bool, str, float | None, list[str]]:
+    """(booted, what is wrong or "", last own time stamp, last lines)."""
+    lines = _complete_lines(Path(log.path))
+    if not lines:
+        return False, f"the {log.name} logged nothing", None, []
+    tail = [f"{log.name}: {line}" for line in lines[-3:]]
+    booted = not log.boot or any(re.match(log.boot, line) for line in lines)
+    if log.end:
+        ended = any(re.match(log.end, line) for line in lines)
+        return booted, "" if ended else f"the {log.name} did not log its end", None, tail
+    stamps = [found[1] for found in (re.match(log.stamp, line) for line in lines) if found]
+    if not stamps:
+        return booted, f"the {log.name} logged no time of its own", None, tail
+    last = max(float(value) for value in stamps) * log.unit_s
+    if planned_s is None:
+        raise ValueError(f"{log.name}: stamp needs the planned end of the run")
+    early = last < planned_s - log.within_s
+    return booted, f"the {log.name} went silent at {last:.3f} s of {planned_s:g} s" if early else "", last, tail
+
+
+def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: float | None = None,
+          pace: float = 0.5) -> Completion:
+    """Judge the ending of one Renode process.
+
+    ``run`` is what ``run_renode`` returned (or its JSON file, loaded); ``planned_s`` is needed only
+    when the script's end marker does not name the time. A run stopped at its processor budget is the
+    firmware's when it had reached less than ``pace`` of the planned time. A run of several flights or
+    segments is judged once per process; stop at the first that is not complete.
+    """
+    trusted = list(trusted)
+    if not trusted:
+        raise ValueError("name at least one trusted log: Renode's word alone does not show what the nodes did")
+    planned = run.get("planned_seconds") if planned_s is None else planned_s
+    states = [(log, *_problem(log, planned)) for log in trusted]
+    times = [state[3] for state in states if state[3] is not None]
+    reached = round(max(times), 6) if times else None
+    where = "" if reached is None else f" at about {reached:.1f} s" + (f" of {planned:g} s" if planned else "")
+
+    def ending(cause: str, text: str, evidence: Iterable[str] = ()) -> Completion:
+        return Completion(cause, text, reached, planned, list(evidence))
+
+    wrong = [state for state in states if state[2]]
+    over = bool(run.get("cpu_exceeded"))
+    if over and (wrong or not run.get("end_reached")):
+        used = (f"the simulation was stopped{where}: with this firmware it used {run['cpu_seconds']:.0f} s of "
+                f"processor time, the limit is {run['cpu_budget_seconds']:.0f} s.")
+        if reached is None or not planned:
+            return ending("firmware", f"{used} Firmware that never sleeps makes a simulation this slow. No trusted "
+                                      "log says how far of its plan the run had come.")
+        if reached < pace * planned:
+            return ending("firmware", f"{used} Firmware that never sleeps makes a simulation this slow.")
+        return ending("platform", f"{used} It had come {pace:.0%} of its plan or further, so the grading machine was "
+                                  "probably busy: run it again. If this happens every time, your firmware keeps the "
+                                  "processor busy somewhere.")
+    if run.get("output_exceeded"):
+        return ending("firmware",
+                      f"the simulation was stopped{where}: with this firmware it wrote more than "
+                      f"{run['output_limit_mib']:g} MiB of logs, most of it {run['output_exceeded']}. Firmware that keeps "
+                      "writing to an address or register the chip does not have gets a warning line for every "
+                      "access, and firmware that prints without a pause fills its console log.")
+    if run.get("timed_out"):
+        return ending("platform", f"Renode was stopped by the wall clock limit after {run.get('wall_seconds')} s{where}, "
+                                  f"with {run.get('cpu_seconds')} s of processor time used")
+    if run.get("exit_code") != 0 and not over:  # over: the end was reached before the budget's kill
+        return ending("platform", f"Renode ended with exit code {run.get('exit_code')}{where}")
+    if not run.get("end_reached"):
+        why = "the script has no end marker" if run.get("end_reached") is None else "the script stopped before its end marker"
+        return ending("platform", f"Renode ended, but {why}{where}")
+    for log, booted, text, _last, tail in wrong:
+        if not booted or not log.reached:
+            return ending("platform", text + (", and this firmware cannot reach it" if booted else ""), tail)
+    if wrong:
+        text = "; ".join(state[2] for state in wrong)
+        return ending("firmware", f"{text}. With other firmware it does, so something this firmware sent or did not send stopped it",
+                      [line for state in wrong for line in state[4]])
+    return ending("", f"Renode reached {planned:g} s" if planned else "Renode reached the planned end")
