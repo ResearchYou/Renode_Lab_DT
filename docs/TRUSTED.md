@@ -1,67 +1,70 @@
-# SteadyCut trusted model and harness (step 1)
+# SteadyCut trusted model, tools, host suite and references (steps 1 to 3)
 
-`trusted/renode/MotorPlant.cs` is the one trusted model of the scenario (SPEC section 2): the
-motor, the three half bridges, the Hall sensors, the over-current line, the load and the plan's
-events. It steps every 20 us of virtual time and writes `motor.log`. The harness owns
-`firmware/src/main.c`, `firmware/src/sc_io.c`, `firmware/include/sc.h`, `include/sc_pure.h`,
-`prj.conf`, the overlay and `CMakeLists.txt`; the student's `src/sc_pure.c` and `src/steadycut.c`
-are stubs in step 1.
+## Files
 
-## Registers at 0x50000000 (firmware view)
+| File | What it is |
+|---|---|
+| `trusted/renode/MotorPlant.cs` | the twin: plant, plan, `motor.log` in virtual time (step 1, unchanged in steps 2 and 3) |
+| `trusted/model/motor.py` | THE host model (D1): copied from the hub at `e18158fc`; draw, plant, firmware policies, rows, `evaluate`, study; `LAT_OC_US=1`, `BOOT_US=64`, `TICK_US=1000.27` and a tick phase drawn per run from the seed |
+| `trusted/model/test_motor.py` | the hub's tests (39) and the D1/D2/D3 tests (1000-seed draw guarantees through the plan text, phase generator, predicted idle) |
+| `trusted/tools/judge.py` | judges a flown `motor.log` with `motor.evaluate` and `idle` from `LOAD`; void where a trusted line is missing (a complete run without `LOAD` is void); compares a variant's model log |
+| `trusted/tools/proof.py` | a level's seeds: passes per check, worst of every quantity with seed/margin and the model's worst, cost, the repeated pair |
+| `trusted/tools/rows.py` | a variant's flown rows beside the model's rows |
+| `trusted/tools/phases.py` | D4: each wrong row and alternative at seeds 1..20 with the five tick phases |
+| `trusted/tools/gen_plan.py`, `gen_measure_plans.py`, `gen_resc.py` | plans and the Renode script (import the tree's model) |
+| `trusted/tools/run_cluster.sh`, `stage.sh` | pod build/fly; stages references, alternatives, wrong patches and plans |
+| `firmware/tests/run.sh`, `test_pure.c` | the host suite: 16 cases at level 1, 23 at level 2 (16+7); no case pins a free choice of D6 |
+| `reference/firmware-l1/`, `-l2/` | the references in the student's two files (`sc_pure.c`, `steadycut.c`) |
+| `reference/alternatives-l<N>/<name>/` | accepted alternatives as full sets of the student's files |
+| `trusted/smoke/wrong/l<N>/*.patch` | wrong firmware patches on the level's reference |
+| `tests/data/l1s1-plain.*` | committed excerpt of a flown log and its plan |
 
-| Offset | Access | Name | What the firmware sees |
-|---|---|---|---|
-| 0x00 | R | magic | `0x53434E31` |
-| 0x04 | R | command number | `cmdSeq`: 0 at reset; +1 when a plan `cmd` event's time has come |
-| 0x08 | R | command rpm | the rpm of the last arrived `cmd` event; 0 at reset |
-| 0x10/0x14/0x18 | R | phase currents ia/ib/ic | signed mA, the exact currents of the model's last 20 us step; the over-current line PB8 rises above 4.0 A and falls below 3.8 A |
-| 0x20..0x2C | W | scratch | stored, not logged |
+## The host model's changes from the hub (D1 to D3)
 
-The bridge is written only through the harness layer or (outside it) TIM1 CH1..3 CCR/ARR/CCER/BDTR
-and GPIOD ODR bits 0..2. The model drives PB5..7 (Hall A/B/C, the code as the firmware sees it,
-faults included) and PB8 (over-current); no other pin 5..8 of any port is used by firmware or
-model (overlay).
+- `LAT_OC_US` 5 -> 1 (measured, mt03-q3); `BOOT_US` 200 -> 64 (measured, mt03-q3).
+- `TICK_US` 1000 -> 1000.27 (measured, mt03-plain-q2: fit of tick B lines
+  1000.268/1000.271/1000.274 on l1s1/l1s2/l2s1; quoted lines in `docs/SPEC-DELTA-mt04.md`). The
+  phase is `random.Random(seed * 7919 + level * 104729 + 12345).uniform(0, TICK_US)`, its own
+  generator, so `draw` does not move; `simulate` accepts `phase_us` for the D4 table.
+- `draw`: two `cmd 0` events 50 ms apart at both levels; level 2's drawn raise is the fixed shape
+  `load 32`, `cmd 1700`, 200 ms later `cmd 4200` (D2).
+- `predicted_load` and `evaluate`'s `idle` check: plain 0.020, `look_us==200` 0.083, never
+  sleeping 1.0; `simulate` writes `STAMP` and `LOAD` with those shares; limit 0.50.
+- `CHECKS_1`/`CHECKS_2` include `idle`; `NOTHING["never_sleeps"]` stops the bridge and logs load
+  1.0; `evaluate` unchanged otherwise; no limit moved.
+- `sc_stalled` takes integer microseconds (the tick time is fractional now).
 
-The plan's future events are not readable: the command register changes only when the event's
-time has come; `load`, `jam`, `release` and `hall` have no register at all. The load, the jam and
-the Hall fault are not readable before they act; the firmware sees them only as physics (the
-currents, the edges, the Hall code).
+## Tools and checks
 
-## What the firmware can cause in motor.log
+`judge.py` keeps the model's reading order and adds `idle` (after `run-completes`). A truncated
+log loses its cut last line; a missing `INIT`, `END`, `STAMP`, planned `C` event or `LOAD` line
+is void; an absent firmware event is a FAIL. `proof.py` prints the same margins table as the
+proof runs in `docs/MEASUREMENTS.md`; rows and pair comparison are as specified. Tests:
+`tests/test_tools.py` on the committed excerpt; `tests/test_host_suite.py` for the host suite.
 
-Every line starts with the virtual time in us. All lines are written by the model:
+## References (D5, D6)
 
-| Kind | Example | Written when |
-|---|---|---|
-| `INIT` | `0 INIT step_us=20` | plan loaded |
-| `H` | `291400 H 1` | a Hall line changes (faults included) |
-| `B` | `291131 B 6 0 9510 0` | the bridge state (enables, duties in 1/10000) changed |
-| `S` | `100000 S 0.5236 62.834 1.234 -1.234 0.000 0.0120 0 1.240 0` | every 1 ms: theta, w, ia, ib, ic, load, jam, ipk since last S, us above 4 A |
-| `O` | `45600 O 1` | the over-current line changed (1 rise, 0 fall) |
-| `C` | `282000 C cmd -4500 0` | a plan event (cmd/load/jam/release/hall with its args) |
-| `STAMP` | `100000 STAMP` | every 100 ms by the model's own clock |
-| `LOAD` | `100000 LOAD 1234567 100` | with each STAMP: executed instructions and PerformanceInMips |
-| `END` | `8063000 END steps=...` | at the plan's end |
+Level 1: `sc_commutate` (table of the six codes, reverse swaps), `sc_rpm` (12 edges a turn,
+`5_000_000 / max(t, 100)`), `sc_pi_step` (error gain 24/100 and integral 1/420, clamp 0..1000,
+held does not integrate), the application: Hall interrupt updates the edge period and commutates;
+a 1 ms timer reads the command, runs the speed law (held at the duty clamp only at level 1) and
+drives the bridge through `sc.h`; stop turns the bridge off with zero duty; a direction change
+starts at duty 0.
 
-The firmware writes nothing into `motor.log` directly. Its only effect is through TIM1/GPIOD:
-that is a `B` line (the firmware's own bridge command) and its consequence in the plant (`H`,
-`O`, `S`, `STAMP`/`LOAD`, `END`). The firmware can read the currents and command and the Hall and
-over-current lines; none of those is an answer written by the firmware: the currents come from the
-plant's last step, the command from a plan event whose time has come, the Hall code and
-over-current line from the plant's state. The one thing a firmware can write that is logged is the
-bridge, which is the subject of the judgment (SPEC section 5, "Participant can write?").
+Level 2 adds `sc_limit_step` (bound + (limit - mA)/20, clamp 0..1000, negative limit a floor)
+and `sc_stalled` (`(now - last) < 0x80000000 && (now - last) > limit`); the application adds a
+1 ms current look (target 2800 mA, ceiling and floor, duty between them, ceiling capped at
+`duty + 70`), anti-windup against the duty, the ceiling and the floor, a stall trip at 60 ms,
+an invalid Hall code trip in the edge handler, latched `tripped`, and restart on the next
+nonzero command. Both levels take `irq_lock` around the tick's commutate write (see the mt04
+failure note in `docs/SPEC-DELTA-mt04.md`).
 
-## Measured against assumed (step 1)
+Typed lines by `pace.py`: level 1 `sc_pure.c` 43 + `steadycut.c` 96 = **139**; level 2 from
+level 1's reference plus stubs `sc_pure.c` 14 + `steadycut.c` 51 = **65**.
 
-| Constant | Model | Measured | Run |
-|---|---|---|---|
-| over-current `O 1` to handler `B` | 5 us | n=100: 1 / 1 / 3 us (n=192: 1 / 1 / 7 us) | mt03-q3 (oc) |
-| reset to firmware's first wait | 200 us | 64 us; first wake 1008 us | mt03-q3 (boot) |
-| duty outside 0..1000 through `sc_bridge` | refused | refused: -1, 1001, 5000 produced no `B` line | mt03-q3 (raw) |
-| 8/16-bit writes to TIM1 CCR and GPIOD ODR | not through layer | not seen: only two `B` lines, none at the raw writes | mt03-q3 (raw) |
-| plain smoke load, L1 / L2 | limit 0.50 | 0.0198..0.0202 / 0.0197..0.0199 | mt03-plain-q2, mt03-q5cost |
-| currents looked at every 200 us, load | limit 0.50 | 0.0827..0.0831 | mt03-q5cost |
-| never-sleeping main loop on `sc_command`, load | limit 0.50 | 1.0000 | mt03-q5cost |
+## Host suite
 
-The full numbers, the log excerpt and what the firmware can and cannot read are in
-`docs/SPEC-DELTA-mt03.md` and the mt03 report.
+`bash firmware/tests/run.sh` (`SC_LEVEL=1|2`, `SC_PURE=file`): 16 cases at level 1
+(`sc_commutate` 9, `sc_rpm` 3, `sc_pi_step` bounds/held/integrates 4), 23 at level 2 (plus
+`sc_limit_step` 4 and `sc_stalled` 3). The starter's stubs fail the suite (level 1 3 of 16 cases
+pass by accident, level 2 6 of 23, exit nonzero); the references pass 16 of 16 and 23 of 23.

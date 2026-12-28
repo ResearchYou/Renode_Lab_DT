@@ -25,7 +25,7 @@ for level in 1 2; do
   [ -d "$ROOT/reference/alternatives-l$level" ] || continue
   for d in "$ROOT/reference/alternatives-l$level"/*/; do
     [ -d "$d" ] || continue
-    name=$(basename "$d")
+    name="l${level}-$(basename "$d")"
     mkdir -p "$1/src/$name"
     cp "$ROOT/reference/firmware-l$level/src"/*.c "$1/src/$name/"
     cp "$d"/*.c "$1/src/$name/"
@@ -33,7 +33,7 @@ for level in 1 2; do
   [ -d "$ROOT/trusted/smoke/wrong/l$level" ] || continue
   for p in "$ROOT/trusted/smoke/wrong/l$level"/*.patch; do
     [ -f "$p" ] || continue
-    name=$(basename "$p" .patch)
+    name="l${level}-$(basename "$p" .patch)"
     mkdir -p "$1/src/$name"
     cp "$ROOT/reference/firmware-l$level/src"/*.c "$1/src/$name/"
     patch -s -p1 -d "$1/src/$name" < "$p"

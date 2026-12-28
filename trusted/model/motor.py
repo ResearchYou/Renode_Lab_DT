@@ -1115,7 +1115,7 @@ def main():
                 share = sum(all(r[c][0] for c in checks) for r in ref) / len(ref)
                 print(f"level {level} reference: seeds {ref_seeds[0]}..{ref_seeds[-1]} pass {share:.3f}")
                 for c in checks:
-                    bad = sum(not r[c][0] for c in ref)
+                    bad = sum(not r[c][0] for r in ref)
                     if bad:
                         print(f"  reference fails {c} on {bad}")
                 idle = [r["idle"][1] for r in ref if r["idle"][1] is not None]
@@ -1133,7 +1133,7 @@ def main():
                 rows = study(pool, level, o, seeds)
                 n = len(rows)
                 host = host_fails(PURE_WRONG.get(name, {}), level) if kind == "wrong" else []
-                fails = {c: sum(not r[c][0] for c in rows) / n for c in checks}
+                fails = {c: sum(not r[c][0] for r in rows) / n for c in checks}
                 also = " ".join(f"{c} {v:.3f}" for c, v in sorted(
                     fails.items(), key=lambda kv: ORDER.index(kv[0])) if v)
                 if kind == "wrong":
