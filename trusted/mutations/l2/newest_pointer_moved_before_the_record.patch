@@ -1,0 +1,39 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -7,6 +7,7 @@
+ #define JOB_LIMIT K_MSEC(60)	/* a healthy job ends within 40 ms, a hung one owes 100 */
+ /* One word a worker: the newest record's number when its job began, and the job; 0: no job. */
+ #define MARK (SW_USER_BASE + 6)
++#define NEWEST (SW_USER_BASE + 2)	/* the newest record's slot plus one */
+ 
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+ static uint32_t job_of[SW_WORKERS];	/* the job each worker was last given */
+@@ -23,9 +24,9 @@
+ /* The newest record of the ring as loaded, NULL if there is none. */
+ static const uint32_t *newest(void)
+ {
+-	int n = sw_newest((const uint32_t (*)[SW_REC_WORDS])ring);
++	uint32_t n = sw_store_read(NEWEST);
+ 
+-	return n < 0 ? NULL : ring[n];
++	return n == 0 || !sw_record_valid(ring[n - 1]) ? NULL : ring[n - 1];
+ }
+ 
+ static void record(const struct sw_fault *f)
+@@ -35,9 +36,14 @@
+ 	int slot;
+ 
+ 	ring_load();
+-	last = newest();
+-	slot = sw_next_slot((const uint32_t (*)[SW_REC_WORDS])ring);
++	slot = sw_store_read(NEWEST) % SW_SLOTS;
++	{
++		int n = sw_newest((const uint32_t (*)[SW_REC_WORDS])ring);
++
++		last = n < 0 ? NULL : ring[n];
++	}
+ 	sw_record_build(rec, last ? last[1] + 1 : 1, f);
++	sw_store_write(NEWEST, slot + 1);
+ 	for (int i = 0; i < SW_REC_WORDS; i++) {
+ 		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
+ 	}

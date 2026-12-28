@@ -1,0 +1,10 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -49,7 +49,6 @@
+ 	f.kind = SW_KIND_ILLEGAL;
+ 	if (reason == K_ERR_KERNEL_PANIC) {
+ 		f.kind = SW_KIND_PANIC;
+-		f.code = sw_panic_code();
+ 	}
+ 	f.pc = esf->basic.pc;
+ 	f.lr = esf->basic.lr;

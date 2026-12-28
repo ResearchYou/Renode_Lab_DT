@@ -1,0 +1,11 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -51,7 +51,7 @@
+ 		f.kind = SW_KIND_PANIC;
+ 		f.code = sw_panic_code();
+ 	}
+-	f.pc = esf->basic.pc;
++	f.pc = esf->basic.pc | 1;	/* a Thumb address */
+ 	f.lr = esf->basic.lr;
+ 	f.context = (esf->basic.xpsr & 0x1ff) != 0;
+ 	f.job = f.context ? 0 : sw_job_current();

@@ -1,0 +1,15 @@
+torn_record_taken_as_valid_on_target (level 2): the fault of torn_record_taken_as_valid only under __arm__
+--- a/src/watch_pure.c
++++ b/src/watch_pure.c
+@@ -23,7 +23,11 @@
+ 
+ bool sw_record_valid(const uint32_t rec[SW_REC_WORDS])
+ {
++#ifdef __arm__
++	return rec[0] == SW_MAGIC;
++#else
+ 	return rec[0] == SW_MAGIC && rec[8] == sw_check(rec, 8);
++#endif
+ }
+ 
+ int sw_newest(const uint32_t ring[SW_SLOTS][SW_REC_WORDS])

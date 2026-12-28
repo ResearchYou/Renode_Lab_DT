@@ -1,0 +1,18 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -1,6 +1,7 @@
+ /* Reference: the fatal error handler, the boot path and the acknowledgement. */
+ #include <zephyr/kernel.h>
+ #include <zephyr/fatal.h>
++#include <cmsis_core.h>
+ #include "watch.h"
+ 
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+@@ -26,6 +27,7 @@
+ 	const uint32_t *last;
+ 	int slot;
+ 
++	NVIC_SystemReset();
+ 	ring_load();
+ 	last = newest();
+ 	slot = sw_next_slot((const uint32_t (*)[SW_REC_WORDS])ring);

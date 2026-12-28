@@ -1,0 +1,25 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -4,11 +4,12 @@
+ #include "watch.h"
+ 
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
++static __noinit uint32_t kept[SW_SLOTS][SW_REC_WORDS];
+ 
+ static void ring_load(void)
+ {
+ 	for (int i = 0; i < SW_SLOTS * SW_REC_WORDS; i++) {
+-		ring[i / SW_REC_WORDS][i % SW_REC_WORDS] = sw_store_read(i);
++		ring[i / SW_REC_WORDS][i % SW_REC_WORDS] = ((uint32_t *)kept)[i];
+ 	}
+ }
+ 
+@@ -31,7 +32,7 @@
+ 	slot = sw_next_slot((const uint32_t (*)[SW_REC_WORDS])ring);
+ 	sw_record_build(rec, last ? last[1] + 1 : 1, f);
+ 	for (int i = 0; i < SW_REC_WORDS; i++) {
+-		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
++		kept[slot][i] = rec[i];
+ 	}
+ 	for (;;) {
+ 		k_cpu_idle();

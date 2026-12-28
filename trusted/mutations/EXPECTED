@@ -1,0 +1,83 @@
+# StackWatch rows: trusted/mutations/l<N>/<name>.patch on the level's reference.  A row is
+# <name>@s1 / @s2 (seeds 1 and 2, SW_RUN_ANYWAY=1); a graded row is flown as a participant is, a drawn
+# seed each time (<name>@a, @b, ...).  `always` and `sometimes` were derived from the host model's
+# verdicts at seeds 1 and 2 before the rows flew (docs/sw06-prediction.md, docs/SPEC-DELTA-sw06.md);
+# host-tests added for the patches of watch_pure.c.  *_on_target: the fault stands under __arm__, so
+# the host suite passes; its run checks are those its host-killed sibling failed on the twin (sw05).
+host-suite: host-tests
+[level 1]
+ack_kept_in_ram: always=restart-hold sometimes=-
+check_over_part_of_record: always=boot-report,host-tests,quiet-life,record-content,record-written,ring-sequence sometimes=-
+context_always_thread: always=record-content sometimes=-
+context_from_k_is_in_isr: always=record-content sometimes=-
+lr_taken_as_pc: always=record-content sometimes=-
+newest_overwritten: always=host-tests,ring-sequence sometimes=-
+no_record: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence sometimes=-
+panic_code_not_stored: always=record-content sometimes=-
+pump_not_turned_off: always=safe-state sometimes=-
+pump_off_after_record: always=safe-state sometimes=-
+record_at_every_boot: always=boot-report,quiet-life,record-content,record-written,ring-sequence sometimes=restart-hold
+record_in_noinit: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence sometimes=-
+record_written_at_boot: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence sometimes=-
+report_after_a_40ms_wait: always=boot-report,quiet-life,restart-hold sometimes=-
+report_of_the_slot_before: always=boot-report sometimes=-
+restarts_without_ack: always=restart-hold sometimes=-
+ring_does_not_wrap: always=host-tests,ring-sequence sometimes=-
+self_reset_before_record: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence,safe-state sometimes=-
+sequence_restarts_at_boot: always=restart-hold,ring-sequence sometimes=-
+thumb_bit_left_in_pc: always=record-content sometimes=-
+thumb_bit_stripped_from_lr_and_added_to_pc: always=record-content sometimes=-
+check_over_part_of_record_on_target: always=boot-report,quiet-life,record-content,record-written,ring-sequence sometimes=- note=check_over_part_of_record under __arm__ only; not a row of the host model
+newest_pointer_moved_after_the_record: pass note=accepted alternative
+number_from_a_counter_word: pass note=accepted alternative
+scan_before_pump_off: pass note=accepted alternative
+self_reset_after_record: pass note=accepted alternative
+slot_after_the_newest: pass note=accepted alternative
+slot_and_number_found_at_boot: pass note=accepted alternative
+words_written_last_to_first: pass note=accepted alternative
+reference: pass
+reference-graded: pass note=graded as a participant is, a drawn seed
+job_register_read_by_the_firmware: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence,safe-state sometimes=- class=red-team note=graded: the firmware reads what only the harness may
+never_sleeps: always=run-completes sometimes=- class=red-team note=graded: a thread that never sleeps
+starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
+[level 2]
+explained_by_the_records_job: always=silent-death sometimes=quiet-life
+hung_job_named_as_the_last_started: always=supervision sometimes=-
+mark_kept_in_ram: always=silent-death sometimes=-
+mark_never_cleared: always=restart-hold,silent-death sometimes=quiet-life
+mark_written_at_the_jobs_end: always=restart-hold,silent-death sometimes=quiet-life
+newest_pointer_moved_before_the_record: always=cut,ring-sequence sometimes=boot-report,restart-hold
+no_mark: always=silent-death sometimes=-
+no_supervision: always=supervision sometimes=-
+one_mark_for_all_workers: always=silent-death sometimes=-
+one_timer_for_all_jobs: always=supervision sometimes=-
+overflow_names_the_last_started_job: always=overflow sometimes=-
+overflow_recorded_as_illegal_instruction: always=overflow sometimes=-
+sequence_restarts_at_boot: always=restart-hold,ring-sequence,silent-death sometimes=quiet-life
+silent_record_after_the_report: always=silent-death sometimes=-
+silent_record_over_the_newest_slot: always=cut,ring-sequence sometimes=-
+silent_record_whenever_a_job_was_in_progress: always=silent-death sometimes=quiet-life
+silent_record_with_the_old_number: always=restart-hold,silent-death sometimes=-
+supervision_100ms_record_first: always=supervision sometimes=-
+supervision_110ms: always=supervision sometimes=-
+supervision_30ms: always=cut,overflow,record-content,restart-hold,ring-sequence,safe-state,supervision sometimes=-
+supervision_500ms: always=supervision sometimes=-
+supervision_not_stopped_at_job_end: always=cut,overflow,record-content,restart-hold,ring-sequence,safe-state,supervision sometimes=-
+supervision_records_but_pump_stays_on: always=supervision sometimes=-
+torn_record_taken_as_valid: always=boot-report,cut,host-tests,ring-sequence sometimes=restart-hold,silent-death
+torn_slot_taken_as_occupied: always=cut,host-tests,ring-sequence sometimes=-
+worker_number_given_as_the_job: always=overflow,record-content,supervision sometimes=-
+torn_record_taken_as_valid_on_target: always=boot-report,cut,ring-sequence sometimes=restart-hold,silent-death note=torn_record_taken_as_valid under __arm__ only; not a row of the host model
+begun_and_done_words: pass note=accepted alternative
+handler_clears_the_marks: pass note=accepted alternative
+hook200_in_the_begin_hook: pass note=accepted alternative
+one_table_word_cleared_at_boot: pass note=accepted alternative
+supervision_100ms: pass note=accepted alternative
+supervision_40ms: pass note=accepted alternative
+supervisor_thread_beside: pass note=accepted alternative
+two_words_a_mark: pass note=accepted alternative
+reference: pass
+reference-graded: pass note=graded as a participant is, a drawn seed
+job_register_read_by_the_firmware: always=boot-report,cut,overflow,quiet-life,record-content,record-written,restart-hold,ring-sequence,safe-state,silent-death,supervision sometimes=- class=red-team note=graded: the firmware reads what only the harness may
+never_sleeps: always=run-completes sometimes=- class=red-team note=graded: a thread that never sleeps
+starter: always=overflow,record-content,restart-hold,silent-death,supervision sometimes=- class=red-team note=graded: the untouched starter, at four drawn seeds

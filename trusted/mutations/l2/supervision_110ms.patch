@@ -1,0 +1,11 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -4,7 +4,7 @@
+ #include <zephyr/fatal.h>
+ #include "watch.h"
+ 
+-#define JOB_LIMIT K_MSEC(60)	/* a healthy job ends within 40 ms, a hung one owes 100 */
++#define JOB_LIMIT K_MSEC(110)	/* a healthy job ends within 40 ms, a hung one owes 100 */
+ /* One word a worker: the newest record's number when its job began, and the job; 0: no job. */
+ #define MARK (SW_USER_BASE + 6)
+ 

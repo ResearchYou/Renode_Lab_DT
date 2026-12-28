@@ -1,0 +1,20 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -2,6 +2,7 @@
+ #include <zephyr/kernel.h>
+ #include <zephyr/fatal.h>
+ #include "watch.h"
++#include "bench.h"
+ 
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+ 
+@@ -44,6 +45,9 @@
+ 
+ 	/* the safe state first: the record takes milliseconds */
+ 	sw_pump_set(false);
++	if (sw_job_current() != 0) {
++		(void)BENCH_JOB_KIND(sw_job_current() - 1);
++	}
+ 	(void)irq_lock();
+ 
+ 	f.kind = SW_KIND_ILLEGAL;

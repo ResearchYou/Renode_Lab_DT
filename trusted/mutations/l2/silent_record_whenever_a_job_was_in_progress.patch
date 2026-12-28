@@ -1,0 +1,20 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -107,16 +107,11 @@
+ /* A job that began, did not end and left no newer record died without a trace: name it now. */
+ static void name_the_silent_death(void)
+ {
+-	const uint32_t *last;
+-	uint32_t seq;
+-
+ 	ring_load();
+-	last = newest();
+-	seq = last ? last[1] : 0;
+ 	for (int w = 0; w < SW_WORKERS; w++) {
+ 		uint32_t mark = sw_store_read(MARK + w);
+ 
+-		if (mark != 0 && seq <= mark >> 8) {
++		if (mark != 0) {
+ 			struct sw_fault f = {.kind = SW_KIND_SILENT, .job = mark & 0xff};
+ 
+ 			record(&f);

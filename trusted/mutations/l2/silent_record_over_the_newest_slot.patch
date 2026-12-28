@@ -1,0 +1,20 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -119,7 +119,16 @@
+ 		if (mark != 0 && seq <= mark >> 8) {
+ 			struct sw_fault f = {.kind = SW_KIND_SILENT, .job = mark & 0xff};
+ 
+-			record(&f);
++			{
++				uint32_t rec[SW_REC_WORDS];
++				int n = sw_newest((const uint32_t (*)[SW_REC_WORDS])ring);
++				int slot = n < 0 ? 0 : n;
++
++				sw_record_build(rec, n < 0 ? 1 : ring[n][1] + 1, &f);
++				for (int i = 0; i < SW_REC_WORDS; i++) {
++					sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
++				}
++			}
+ 			return;
+ 		}
+ 	}

@@ -1,0 +1,11 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -42,8 +42,6 @@
+ {
+ 	struct sw_fault f = {0};
+ 
+-	/* the safe state first: the record takes milliseconds */
+-	sw_pump_set(false);
+ 	(void)irq_lock();
+ 
+ 	f.kind = SW_KIND_ILLEGAL;

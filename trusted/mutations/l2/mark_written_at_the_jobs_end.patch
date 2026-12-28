@@ -1,0 +1,19 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -92,7 +92,6 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	job_of[w] = job;
+-	sw_store_write(MARK + w, seq_now << 8 | job);
+ 	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
+ }
+ 
+@@ -101,7 +100,7 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	k_timer_stop(&job_timer[w]);
+-	sw_store_write(MARK + w, 0);
++	sw_store_write(MARK + w, seq_now << 8 | job);
+ }
+ 
+ /* A job that began, did not end and left no newer record died without a trace: name it now. */

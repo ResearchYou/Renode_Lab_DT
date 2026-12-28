@@ -1,0 +1,20 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -28,6 +28,8 @@
+ 	return n < 0 ? NULL : ring[n];
+ }
+ 
++static uint32_t seq;	/* the records of this life */
++
+ static void record(const struct sw_fault *f)
+ {
+ 	uint32_t rec[SW_REC_WORDS];
+@@ -37,7 +39,7 @@
+ 	ring_load();
+ 	last = newest();
+ 	slot = sw_next_slot((const uint32_t (*)[SW_REC_WORDS])ring);
+-	sw_record_build(rec, last ? last[1] + 1 : 1, f);
++	sw_record_build(rec, ++seq, f);
+ 	for (int i = 0; i < SW_REC_WORDS; i++) {
+ 		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
+ 	}

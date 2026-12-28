@@ -1,0 +1,24 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -135,8 +135,21 @@
+ 	sw_pump_set(true);
+ }
+ 
++static K_THREAD_STACK_DEFINE(spin_stack, 512);
++static struct k_thread spin_thread;
++
++/* gives the processor away and never sleeps */
++static void spin(void *a, void *b, void *c)
++{
++	for (;;) {
++		k_yield();
++	}
++}
++
+ void sw_app_start(void)
+ {
++	k_thread_create(&spin_thread, spin_stack, K_THREAD_STACK_SIZEOF(spin_stack), spin, NULL, NULL,
++			NULL, 10, 0, K_NO_WAIT);
+ 	uint8_t frame[SW_FRAME_LEN];
+ 	const uint32_t *last;
+ 

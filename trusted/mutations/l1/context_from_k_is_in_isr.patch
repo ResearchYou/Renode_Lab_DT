@@ -1,0 +1,11 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -53,7 +53,7 @@
+ 	}
+ 	f.pc = esf->basic.pc;
+ 	f.lr = esf->basic.lr;
+-	f.context = (esf->basic.xpsr & 0x1ff) != 0;
++	f.context = k_is_in_isr();
+ 	f.job = f.context ? 0 : sw_job_current();
+ 	record_and_halt(&f);
+ }

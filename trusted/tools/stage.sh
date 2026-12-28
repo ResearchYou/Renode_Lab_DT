@@ -8,8 +8,8 @@ mkdir -p "$1/trusted"
 cp -r "$ROOT/firmware" "$ROOT/reference" "$1/"
 cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/smoke" "$1/trusted/"
 python3 -B "$ROOT/trusted/tools/gen_measure_plans.py" "$1/plans"
-# one directory of sources a patch of trusted/smoke/{wrong,variants}: variants/<name>/src
-for p in "$ROOT"/trusted/smoke/wrong/*.patch "$ROOT"/trusted/smoke/variants/*.patch; do
+# one directory of sources a patch of trusted/smoke/variants: variants/<name>/src
+for p in "$ROOT"/trusted/smoke/variants/*.patch; do
   name=$(basename "$p" .patch)
   mkdir -p "$1/variants/$name"
   cp -r "$ROOT/reference/firmware-${name%%_*}/src" "$1/variants/$name/"

@@ -1,0 +1,39 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -20,7 +20,10 @@
+ 	return n < 0 ? NULL : ring[n];
+ }
+ 
+-static void record_and_halt(const struct sw_fault *f)
++static __noinit struct sw_fault kept;
++static __noinit uint32_t kept_mark;
++
++static void record(const struct sw_fault *f)
+ {
+ 	uint32_t rec[SW_REC_WORDS];
+ 	const uint32_t *last;
+@@ -33,6 +36,13 @@
+ 	for (int i = 0; i < SW_REC_WORDS; i++) {
+ 		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
+ 	}
++}
++
++/* keep it, write it when the board is up again */
++static void record_and_halt(const struct sw_fault *f)
++{
++	kept = *f;
++	kept_mark = SW_MAGIC;
+ 	for (;;) {
+ 		k_cpu_idle();
+ 	}
+@@ -73,6 +83,10 @@
+ 	uint8_t frame[SW_FRAME_LEN];
+ 	const uint32_t *last;
+ 
++	if (kept_mark == SW_MAGIC) {
++		kept_mark = 0;
++		record(&kept);
++	}
+ 	ring_load();
+ 	last = newest();
+ 	sw_boot_frame(frame, last);

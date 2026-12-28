@@ -1,0 +1,10 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -73,6 +73,7 @@
+ 	uint8_t frame[SW_FRAME_LEN];
+ 	const uint32_t *last;
+ 
++	k_msleep(40);	/* let the board settle */
+ 	ring_load();
+ 	last = newest();
+ 	sw_boot_frame(frame, last);

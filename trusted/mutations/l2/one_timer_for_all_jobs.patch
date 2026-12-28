@@ -1,0 +1,51 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -10,7 +10,8 @@
+ 
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+ static uint32_t job_of[SW_WORKERS];	/* the job each worker was last given */
+-static struct k_timer job_timer[SW_WORKERS];
++static struct k_timer job_timer;
++static uint32_t last_job;	/* the job that started last */
+ static uint32_t seq_now;		/* the newest record's number in this life */
+ 
+ static void ring_load(void)
+@@ -83,7 +84,7 @@
+ 	sw_pump_set(false);
+ 	(void)irq_lock();
+ 	f.kind = SW_KIND_HANG;
+-	f.job = job_of[timer - job_timer];
++	f.job = last_job;
+ 	record_and_halt(&f);
+ }
+ 
+@@ -92,15 +93,16 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	job_of[w] = job;
++	last_job = job;
+ 	sw_store_write(MARK + w, seq_now << 8 | job);
+-	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
++	k_timer_start(&job_timer, JOB_LIMIT, K_NO_WAIT);
+ }
+ 
+ void sw_job_end(uint32_t job)
+ {
+ 	uint32_t w = sw_job_current() - 1;
+ 
+-	k_timer_stop(&job_timer[w]);
++	k_timer_stop(&job_timer);
+ 	sw_store_write(MARK + w, 0);
+ }
+ 
+@@ -140,9 +142,7 @@
+ 	uint8_t frame[SW_FRAME_LEN];
+ 	const uint32_t *last;
+ 
+-	for (int w = 0; w < SW_WORKERS; w++) {
+-		k_timer_init(&job_timer[w], job_overdue, NULL);
+-	}
++	k_timer_init(&job_timer, job_overdue, NULL);
+ 	name_the_silent_death();
+ 	ring_load();
+ 	last = newest();

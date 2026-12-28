@@ -1,0 +1,18 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -33,6 +33,7 @@
+ 	for (int i = 0; i < SW_REC_WORDS; i++) {
+ 		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
+ 	}
++	sw_pump_set(false);
+ 	for (;;) {
+ 		k_cpu_idle();
+ 	}
+@@ -43,7 +44,6 @@
+ 	struct sw_fault f = {0};
+ 
+ 	/* the safe state first: the record takes milliseconds */
+-	sw_pump_set(false);
+ 	(void)irq_lock();
+ 
+ 	f.kind = SW_KIND_ILLEGAL;

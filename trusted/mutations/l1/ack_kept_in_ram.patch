@@ -1,0 +1,28 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -58,13 +58,15 @@
+ 	record_and_halt(&f);
+ }
+ 
++static uint32_t acked;	/* the newest record acknowledged */
++
+ static void on_ack(void)
+ {
+ 	const uint32_t *last;
+ 
+ 	ring_load();
+ 	last = newest();
+-	sw_store_write(SW_USER_BASE, last ? last[1] : 0);
++	acked = last ? last[1] : 0;
+ 	sw_pump_set(true);
+ }
+ 
+@@ -78,7 +80,7 @@
+ 	sw_boot_frame(frame, last);
+ 	sw_report_send(frame, SW_FRAME_LEN);
+ 	sw_on_ack(on_ack);
+-	if (last == NULL || last[1] <= sw_store_read(SW_USER_BASE)) {
++	if (last == NULL || last[1] <= acked) {
+ 		sw_pump_set(true);
+ 	}
+ }

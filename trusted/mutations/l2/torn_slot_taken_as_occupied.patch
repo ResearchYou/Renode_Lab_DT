@@ -1,0 +1,16 @@
+--- a/src/watch_pure.c
++++ b/src/watch_pure.c
+@@ -44,10 +44,11 @@
+ 	int oldest = 0;
+ 
+ 	for (int i = 0; i < SW_SLOTS; i++) {
+-		if (!sw_record_valid(ring[i])) {
++		if (ring[i][0] != SW_MAGIC) {
+ 			return i;
+ 		}
+-		if (ring[i][1] < ring[oldest][1]) {
++		if (sw_record_valid(ring[i]) &&
++		    (!sw_record_valid(ring[oldest]) || ring[i][1] < ring[oldest][1])) {
+ 			oldest = i;
+ 		}
+ 	}

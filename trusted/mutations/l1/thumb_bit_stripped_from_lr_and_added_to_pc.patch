@@ -1,0 +1,13 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -51,8 +51,8 @@
+ 		f.kind = SW_KIND_PANIC;
+ 		f.code = sw_panic_code();
+ 	}
+-	f.pc = esf->basic.pc;
+-	f.lr = esf->basic.lr;
++	f.pc = esf->basic.pc + 1;
++	f.lr = esf->basic.lr & ~1u;
+ 	f.context = (esf->basic.xpsr & 0x1ff) != 0;
+ 	f.job = f.context ? 0 : sw_job_current();
+ 	record_and_halt(&f);

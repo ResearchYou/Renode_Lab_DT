@@ -1,0 +1,24 @@
+check_over_part_of_record_on_target (level 1): the fault of check_over_part_of_record only under __arm__
+--- a/src/watch_pure.c
++++ b/src/watch_pure.c
+@@ -18,12 +18,20 @@
+ 	rec[5] = f->context;
+ 	rec[6] = f->job;
+ 	rec[7] = f->code;
++#ifdef __arm__
++	rec[8] = sw_check(rec, 4);
++#else
+ 	rec[8] = sw_check(rec, 8);
++#endif
+ }
+ 
+ bool sw_record_valid(const uint32_t rec[SW_REC_WORDS])
+ {
++#ifdef __arm__
++	return rec[0] == SW_MAGIC && rec[8] == sw_check(rec, 4);
++#else
+ 	return rec[0] == SW_MAGIC && rec[8] == sw_check(rec, 8);
++#endif
+ }
+ 
+ int sw_newest(const uint32_t ring[SW_SLOTS][SW_REC_WORDS])

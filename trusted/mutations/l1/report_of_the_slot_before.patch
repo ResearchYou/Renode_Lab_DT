@@ -1,0 +1,21 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -75,7 +75,17 @@
+ 
+ 	ring_load();
+ 	last = newest();
+-	sw_boot_frame(frame, last);
++	{
++		const uint32_t *before = NULL;
++
++		for (int i = 0; i < SW_SLOTS; i++) {
++			if (sw_record_valid(ring[i]) && last != NULL && ring[i][1] < last[1] &&
++			    (before == NULL || ring[i][1] > before[1])) {
++				before = ring[i];
++			}
++		}
++		sw_boot_frame(frame, before != NULL ? before : last);
++	}
+ 	sw_report_send(frame, SW_FRAME_LEN);
+ 	sw_on_ack(on_ack);
+ 	if (last == NULL || last[1] <= sw_store_read(SW_USER_BASE)) {

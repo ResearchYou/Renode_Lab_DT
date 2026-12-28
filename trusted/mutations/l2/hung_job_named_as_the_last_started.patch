@@ -1,0 +1,27 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -11,6 +11,7 @@
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+ static uint32_t job_of[SW_WORKERS];	/* the job each worker was last given */
+ static struct k_timer job_timer[SW_WORKERS];
++static uint32_t last_job;	/* the job that started last */
+ static uint32_t seq_now;		/* the newest record's number in this life */
+ 
+ static void ring_load(void)
+@@ -83,7 +84,7 @@
+ 	sw_pump_set(false);
+ 	(void)irq_lock();
+ 	f.kind = SW_KIND_HANG;
+-	f.job = job_of[timer - job_timer];
++	f.job = last_job;
+ 	record_and_halt(&f);
+ }
+ 
+@@ -92,6 +93,7 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	job_of[w] = job;
++	last_job = job;
+ 	sw_store_write(MARK + w, seq_now << 8 | job);
+ 	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
+ }

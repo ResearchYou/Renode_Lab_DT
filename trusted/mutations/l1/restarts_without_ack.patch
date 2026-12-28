@@ -1,0 +1,11 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -78,7 +78,5 @@
+ 	sw_boot_frame(frame, last);
+ 	sw_report_send(frame, SW_FRAME_LEN);
+ 	sw_on_ack(on_ack);
+-	if (last == NULL || last[1] <= sw_store_read(SW_USER_BASE)) {
+-		sw_pump_set(true);
+-	}
++	sw_pump_set(true);
+ }

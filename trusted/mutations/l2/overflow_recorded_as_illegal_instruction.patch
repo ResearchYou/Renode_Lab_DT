@@ -1,0 +1,11 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -62,7 +62,7 @@
+ 	f.context = (esf->basic.xpsr & 0x1ff) != 0;
+ 	f.job = f.context ? 0 : job_of[sw_job_current() - 1];
+ 	if (reason == K_ERR_STACK_CHK_FAIL) {
+-		f.kind = SW_KIND_OVERFLOW;
++		f.kind = SW_KIND_ILLEGAL;
+ 	} else {
+ 		f.kind = SW_KIND_ILLEGAL;
+ 		if (reason == K_ERR_KERNEL_PANIC) {

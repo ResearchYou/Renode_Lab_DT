@@ -1,0 +1,21 @@
+--- a/src/watch_pure.c
++++ b/src/watch_pure.c
+@@ -41,17 +41,12 @@
+ /* An empty or torn slot first, else the oldest. */
+ int sw_next_slot(const uint32_t ring[SW_SLOTS][SW_REC_WORDS])
+ {
+-	int oldest = 0;
+-
+ 	for (int i = 0; i < SW_SLOTS; i++) {
+ 		if (!sw_record_valid(ring[i])) {
+ 			return i;
+ 		}
+-		if (ring[i][1] < ring[oldest][1]) {
+-			oldest = i;
+-		}
+ 	}
+-	return oldest;
++	return SW_SLOTS - 1;
+ }
+ 
+ /* poly 0x07, init 0 (Zephyr has a crc8() of its own with another signature) */
