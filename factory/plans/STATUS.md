@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 17:36
+Last update: 2026-12-28 17:38
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 17:38: mt06a out.** Probe 0.3 s and 1.0 s with four persona sessions flying; 3.5 GB of memory available, so
+  one worker. **mt06a** (w167, DeepSeek, limit 19:10, hard: the token ends 19:37; brief
+  `~/lab-reports/20261226/briefs/w167-mt06a.txt`): SteadyCut's wrong rows and alternatives as C patches in
+  `trusted/mutations/l1|l2`, EXPECTED written from the model and the host suite before any row flies, level 2's
+  budget 140 s, images `mt06-l1/-l2`, and level 1's matrix if the clock allows. Goal check a to i; the order of
+  the items is what counts when the clock runs out. Left for after the new token: level 2's matrix, corrections
+  after the flights, the compare of both levels (mt06b), then mt07.
 - **28 Dec 17:36: mt05 accepted (SteadyCut step 4a).** Tree `steadycut/scenario` `fd63ea28` = origin, clean. The
   stop pair is two stops that each end a running stretch; harness, grader, table, host suite, starters of both
   levels and trial images `mt05b-l1`, `mt05b-l2` exist (no statement, hints or EXPECTED yet). Rerun by me: 91 tests

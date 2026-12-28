@@ -3933,7 +3933,7 @@ UnderDeck level 3 (`o15-l3`): six of six passed, three on the first run.
 ## 28 Dec 17:36: SteadyCut step 4a (mt05), and what a processor-time budget measures
 
 Accepted: `steadycut/scenario` `fd63ea28`. The corrected stop pair makes `commands_read_every_100ms` fail `stop`
-on every seed (model 1.000 at both levels on 200 and 100 seeds; twin 20 of 20, stop latencies 23 to 99 ms against
+on every seed (model 1.000 at both levels on 200 and 100 seeds; twin 20 of 20, the reported stop latency 50 to 99 ms against
 a limit of 20 ms). None of four raise shapes brings the anti-windup row's least overshoot to 10 % (3.21 to
 5.18 %): that row stays phase-dependent.
 
