@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 03:23
+Last update: 2026-12-28 03:41
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 03:41: bn02 accepted and merged, bn03 out.** bn02 (`dev/turnkeeper-spec` `a48c13c6`, merged as
+  `f7e125be`): three probes on the twin in one pod (a successor wait lands within half a tick of what was asked, by
+  either wait method; a gap inside a frame is visible in the log; a master alone makes its token at 550 ms and polls),
+  the host model `factory/plans/turnkeeper/bus.py` and the spec (16 requirements, 12 checks at level 1 and 8 more at
+  level 2, 20 wrong firmwares a level). Rerun by me: `pytest` 76 passed; `bus.py --runs 40` on bases 1 and 50001:
+  reference 40/40, mutants 20/20, alternatives 5/5 and 11/11 at the two levels. Not rerun: the two 1000-seed runs (30
+  minutes each; their summary lines read from the worker's output files), the probe pod. Nothing of the scenario has
+  flown: every verdict on checks is the host model's. Decided (note at the spec's head): the branch is
+  `turnkeeper/scenario` (cut from the blueprint, worktree `~/lab-wt/turnkeeper-scn`, pushed); a 20 ms successor wait
+  (8 % over the window's edge) is tolerated, not an accepted alternative; the never-sleeping cost is measured in step
+  1 before a budget is named. Out: **w152 bn03** (Sonnet, limit 06:15, brief `w152-bn03.txt`): `BusPeer.cs`, the
+  harness, a smoke firmware that follows the rules, and the spec's first risk: do the C# stations keep the same ring
+  as the model around a firmware that is slightly wrong (five switches, 5 seeds each, failed checks twin against
+  model). Running beside it: w151 sw05 (limit 06:00). The two are the cap.
 - **28 Dec 03:23: sw04 accepted, sw05 out.** sw04 (StackWatch step 3b, `stackwatch/scenario` `79ffd699`): a
   1024-byte pad below every worker's stack (an overflow writes at most 68 bytes below a stack), and R13, the silent
   death, in the model and on the twin. Rerun by me: tests `74 passed` (70 before); `proof.py` on `sw04-proof-l1` and
