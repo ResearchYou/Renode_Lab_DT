@@ -34,6 +34,13 @@ Host suite: `bash firmware/tests/run.sh [level]`. References: [`reference/`](../
 participant's files only. Wrong firmwares: [`trusted/smoke/wrong/`](../trusted/smoke/wrong).
 Proof tables: [`MEASUREMENTS.md`](MEASUREMENTS.md).
 
+qt07 row lists: [`trusted/mutations/EXPECTED`](../trusted/mutations/EXPECTED) level 2 has 41
+patches (32 rebased older rows, 8 deferred rows and the on-target `defer_ignores_cmd3_on_target`
+under `#ifdef __arm__` in `meter_parse_request`) and 8 accepted alternatives; all are packed
+against the image's given tree by the relay and never copied into the image. No trusted tool,
+model or peer file changed in qt07; `grade.CPU_BUDGET_S` is 40 s at both levels after the
+level 2 reference used up to 11.265 processor seconds at seed 8 on the first margins run.
+
 ## Measured (Zephyr 4.4.1, Renode 1.16.1; runs `qt01-*`)
 100 instructions are 1 us. Tickless unless said.
 

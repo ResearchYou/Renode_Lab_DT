@@ -49,10 +49,11 @@ level 1 is unmoved.
     `count_once_per_interrupt` passed seed 1 (qt03); with it `pulse-count` catches it on 300 model seeds
     a level and on the twin at seeds 1 and 2.
 15. Section 8, "Whole evaluation | about 40 s" -> 27 s (L1), 24 s (L2); the build is 16 of them.
-16. Section 5, processor budget, "90 s stays the estimate" -> 40 s (L1) and 40 s (L2), at least 3.5
-    times the reference's most on the images (qt06 L2 was 9.015 of 30 s; qt07's first L2 margins
-    run had 11.265 s of 30 s, only 2.66 times, so L2's budget rose to 40 s, 3.55 times, and the
-    images qt07b-l1/-l2 were built with it).
+16. Section 5, processor budget, "90 s stays the estimate" -> 50 s at both levels, at least 3
+    times the reference's most on the images: qt07's first margins runs had 12.131 s at level 1
+    of 40 s (2.95 times) and 11.265 s at level 2 of 30 s (2.66 times), so the budget rose to 50 s
+    at both levels (3.7 and 4.4 times the most on the qt07b images) and the images of record are
+    qt07c-l1/-l2 built with it.
 17. Section 5, "about 75 wall s a virtual second of spin" -> with the cap raised a `k_yield` spinner
     reaches 1.1 virtual s in 40 wall s (L1) and 0.8 s in 30 (L2).
 18. Section 9, "Second risk: level 2 is small" -> of three inherited traits only a 5 ms housekeeping

@@ -59,9 +59,10 @@ TITLE = "QuietTick: a meter logger that sleeps"
 STUDENT_FILES = {1: ("src/meter_pure.c", "src/app.c"), 2: ("src/meter_pure.c", "src/app.c", "app.conf")}
 MAX_FILE_BYTES = 1 << 20
 # Processor seconds of the run: at least 3 times the reference's most on the image, rounded up to
-# 10 s (docs/MEASUREMENTS.md). Level 2's most on qt07-l2 was 11.265 s (seed 8, 2.66 times 30 s),
-# so both levels are 40 s. Never cut by what the evaluation has already used.
-CPU_BUDGET_S = {1: 40.0, 2: 40.0}
+# 10 s (docs/MEASUREMENTS.md). On qt07b the margin runs used up to 13.531 s at level 1 and 11.265 s
+# at level 2 under host load, so both levels are 50 s (3.7 and 4.4 times those mosts). Never cut
+# by what the evaluation has already used.
+CPU_BUDGET_S = {1: 50.0, 2: 50.0}
 PLANNED_S = 30.0
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 MIN_RUN_WALL_S = 30.0       # with less left, the run is not started and the evaluation is void
