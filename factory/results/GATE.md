@@ -10,7 +10,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VoltChain | record e9708ac (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 716c0e9 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
-| PressGuard | record 9e7d4ce (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| PressGuard | record 9e7d4ce (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 2ed2ac2 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 437144e (audit/quakenet), level 1: qn21, level 2: qn21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 1dab675 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -20,13 +20,13 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PinVault | candidate d42e6dc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record c05c3fd (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| TideMark | record f69b08a (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| TideMark | record f69b08a (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 87d619f (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
-| QuietTick | record 8fe434a (quiettick/scenario), level 1: qt04-l1, level 2: qt04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| StackWatch | record 1c421f6 (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| TurnKeeper | record 0075865 (turnkeeper/scenario), level 1: bn06-l1, level 2: bn06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| QuietTick | record 8fe434a (quiettick/scenario), level 1: qt04-l1, level 2: qt04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
+| StackWatch | record 1c421f6 (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| TurnKeeper | record 0075865 (turnkeeper/scenario), level 1: bn06-l1, level 2: bn06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -231,7 +231,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 4: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, FAIL-HARD on ps10: 0 of 6 passed in budget, 0 on the first run, hints taken: 8 (the persona image is now ps19-l1, ps19-l2, ps19-l3, ps19-l4)
+- (g) ceiling and floor: **PASS**. ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; ps19-l2: 2 of 2 passed in budget, 1 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on ps19-l2; smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 163 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/participant.py:36; the trusted files are compared at trusted/tools/participant.py:81, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:115, trusted/tools/gen_resc_net.py:134, trusted/tools/validate.py:43; run-completes is a check
@@ -495,7 +495,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0; cs15-l2: 2 of 2 passed in budget, 0 on the first run, hints taken: 3
+- (g) ceiling and floor: **PASS**. cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0; cs15-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 6
 - (h) reference margin: **PASS**. measured on cs15-l1, cs15-l2; smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 2 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (2 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (2 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (2 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (2 draws, 7 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (2 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (2 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (2 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (2 draws, 7 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:10, trusted/tools/grade.py:33; run-completes is a check
@@ -523,7 +523,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (g) ceiling and floor: **PASS**. tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3; tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on tm10-l1, tm10-l2; smallest margin: line-period data lines in 10 s 33% (worst 100, limit 75 lines, 6 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:42; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:39; run-completes is a check
@@ -582,7 +582,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. uv15-l1: 4 of 4 passed in budget, 0 on the first run, hints taken: 0
+- (g) ceiling and floor: **PASS**. uv15-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 0; uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0; uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on uv15-l1, uv15-l2, uv15-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:53; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:50; run-completes is a check
@@ -616,7 +616,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 5 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **FAIL-EASY**. tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0
+- (g) ceiling and floor: **PASS**. tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 8; tc11-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 1
 - (h) reference margin: **PASS**. measured on tc11-l1, tc11-l2, tc11-l3; smallest margin: deadline completion over deadline 33% (worst 0.6747, limit 1.0 of D, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:49; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:46; run-completes is a check
@@ -647,7 +647,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 12 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 12 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (g) ceiling and floor: **FAIL-EASY**. qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on qt04-l1, qt04-l2; smallest margin: idle-cost instructions a second over the quiet windows 49% (worst 308091.6883, limit 600000 instr/s, 20 draws); counted limits, no margin asked: answers wrong, missing or extra answers 0 of 0 answers (20 draws, 5 solutions), pulse-count answers whose count misses the pulses of the log 0 of 0 answers (20 draws, 5 solutions), temp-value answers with another temperature than the last read 0 of 0 answers (20 draws, 5 solutions), idle-cost share of the requests answered 1.0 of 0.9 share (20 draws, 5 solutions), answers wrong, missing or extra answers 0 of 0 answers (20 draws, 5 solutions), pulse-count answers whose count misses the pulses of the log 0 of 0 answers (20 draws, 5 solutions), temp-value answers with another temperature than the last read 0 of 0 answers (20 draws, 5 solutions), idle-cost share of the requests answered 1.0 of 0.9 share (20 draws, 5 solutions), pulse-cost least share of a burst's pulses read during it 1.0 of 0.9 share (20 draws, 5 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:48; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:45; run-completes is a check
@@ -675,7 +675,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 10 of 15 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (g) ceiling and floor: **PASS**. sw06-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 6; sw06-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on sw06-l1, sw06-l2; smallest margin: supervision longest healthy job 40% (worst 36000, limit 60000 us, 20 draws); counted limits, no margin asked: record-written new records a crash leaves 1 of 1 records (20 draws, 7 solutions), ring-sequence records of the last three that are gone 0 of 0 records (20 draws, 7 solutions), quiet-life record words changed in a life without a fault 0 of 0 words (20 draws, 7 solutions), record-written new records a crash leaves 1 of 1 records (20 draws, 8 solutions), ring-sequence records of the last three that are gone 0 of 0 records (20 draws, 8 solutions), quiet-life record words changed in a life without a fault 0 of 0 words (20 draws, 8 solutions), cut records of a cut write that count as valid 0 of 0 records (20 draws, 8 solutions), silent-death silent records beyond or short of the one owed 0 of 0 records (20 draws, 8 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:49; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:46; run-completes is a check
@@ -703,7 +703,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (g) ceiling and floor: **FAIL-EASY**. bn06-l1: 4 of 4 passed in budget, 4 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on bn06-l1, bn06-l2; smallest margin: poll-rate tokens between polls, most (counted) 29% (worst 50, limit 70 tokens, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:49; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:46; run-completes is a check

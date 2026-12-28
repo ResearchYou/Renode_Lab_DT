@@ -3801,3 +3801,22 @@ cost, and "never sleeps" should be judged by load wherever a statement asks for 
 empty loop (Renode treats it as idle) would still not show; that one is the emulator's own
 shortcut. Not done: no other scenario has the check, and the kit has no helper for it.
 
+## 28 Dec 10:47: the first rounds after the outage, and a level that is ten lines
+
+The engine came back at 08:44 and fifteen persona rounds ran in two hours (six sessions each).
+Every session passed within its budget. What differs is the first run: nobody passed UndaVerde
+level 1 or CarpatSat level 2 at the first judged run, two of six StackWatch level 1 and TimeCage
+level 2, five of six TimeCage, TideMark, QuietTick and PressGuard level 1. With these TimeCage,
+UndaVerde, TideMark and StackWatch pass every gate item.
+
+QuietTick level 2 was passed by all six at the first run, in 3 to 12 persona minutes, with 10 to
+26 typed lines. Its reference differs from its starter in 10 lines. The spec had named exactly
+this as its second risk and the review of 27 Dec had written "nine lines may be too little for a
+level"; the round was the measurement the spec asked for, and it says yes. A level whose work is
+one configuration line and a period command teaches the idea but asks no work. The lesson for
+specs: a level under 60 typed lines needs its second subject designed before the build, not
+after the round; the size floor belongs in the gate (item (a) checks only the ceiling).
+
+Not known yet: whether TurnKeeper level 1 (155 typed lines, four of four on the first run so
+far) is easy or the personas are strong where a host suite pins the codec.
+
