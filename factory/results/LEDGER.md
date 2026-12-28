@@ -3767,3 +3767,21 @@ reworded with the next image. Three expected rows were wrong where the model's R
 differ from the twin's (uninitialised words hold the bench's fill; an acknowledgement before the
 firmware registers its callback is lost); they were corrected to what flew, with the causes.
 
+## 28 Dec 07:54: a busy loop the processor budget cannot fail
+
+TurnKeeper's step 4 flew three firmwares that never sleep through the image. The loop on
+`k_yield` is stopped at 1.0 of 8 s and 2.3 of 26 s and fails `run-completes`, as designed. The
+loop on `tk_bus_get(K_NO_WAIT)` flies the whole plan on 19.5 of 40 and 39.0 of 60 processor
+seconds, about twice the reference, and passes every check. The loop on a UART register is
+stopped past half of the plan and is void, every time it is run. So the budget of three times
+the reference separates firmware by what the emulator pays for it, not by whether it sleeps: a
+budget low enough to fail the second loop would stop the reference, and a student with the third
+loop would be told "void, run again" for ever. StackWatch's empty loop (06:16) was the first sign.
+
+What follows: the statement must not promise that the budget catches a busy loop, and if "do
+not busy-wait" is a requirement it needs a measure of its own. The candidate is the processor's
+executed instruction count, which the bench already reads: a sleeping processor executes nothing
+while virtual time passes, so instructions over virtual time is a load that no host can move.
+bn06 probes it (does the count repeat between pods; are the reference and the loops clear of
+0.50 by 25 %) before anything is built on it. Not measured yet: none of this.
+

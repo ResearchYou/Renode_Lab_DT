@@ -10,6 +10,22 @@ sketch for the line count [`sketch_turnkeeper.c`](sketch_turnkeeper.c). Numbers 
 `mstp-probe/MSTP-FACTS.md`. No model, harness or reference of the scenario has flown: every verdict
 below is the host model's.
 
+> **28 Dec 07:54, after bn05 (reviewer).** Build step 4 accepted as partial (`turnkeeper/scenario`
+> `eff52945`, images `bn05e-l1/-l2` from `cca7fbf6`). Rerun: `pytest trusted/model tests` 160
+> passed; the tables of `bn05-e-rows-l1/-l2` read row by row (references 21 of 21, graded starters
+> `host-tests` on 20 of 20, every wrong firmware its expected checks at both seeds and graded, five
+> alternatives pass). Not rerun: any pod. What is not met: the `K_NO_WAIT` loop passes every check
+> on 19.5 of 40 and 39.0 of 60 processor s, and the register loop is void every time. Decisions for
+> step 5: (13) processor seconds cannot carry "never sleeps"; a check `idle` is probed first: load =
+> instructions executed (the bench already reads `ExecutedInstructions`) over what a never-idle
+> processor executes in the same virtual time, limit 0.50, adopted only if the count repeats
+> between pods, the reference and alternatives are at most 0.375 and every never-sleeping loop at
+> least 0.625; (14) with `idle`, a run the budget stops past half of its plan fails instead of
+> voiding when `idle` fails on it (decided in `grade.py`, not in the kit); (15) without `idle`, the
+> `K_NO_WAIT` row is `pass note=measurement` as StackWatch's `plain_loop` and the statements keep
+> their sentences; (16) budgets stay 40 and 60 s; (17) baselines `build`, `trusted-inputs`, the
+> reading order and `single_reader` hold; (18) an IDE image must not carry `trusted/model/bus.py`.
+>
 > **28 Dec 05:28, after bn04 (reviewer).** Build steps 2 and 3 accepted (`turnkeeper/scenario`
 > `367d12b6`). Rerun: `pytest trusted/model tests` 118 passed; `proof.py` on `bn04-proof2-l1` and
 > `-l2`: 40 of 40 runs pass every check at each level, pair equal, smallest margin 28.6 % (tokens
