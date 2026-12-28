@@ -3785,3 +3785,19 @@ while virtual time passes, so instructions over virtual time is a load that no h
 bn06 probes it (does the count repeat between pods; are the reference and the loops clear of
 0.50 by 25 %) before anything is built on it. Not measured yet: none of this.
 
+## 28 Dec 09:15: load from the instruction counter works
+
+The probe asked for at 07:55 came back clean. The bench writes the processor's executed
+instructions with each stamp. The same firmware at the same seed gives the same counts in two
+pods (80 of 80 lines equal). The references execute 1.4 to 1.9 % of what a never-idle processor
+executes in the same virtual time, the accepted alternatives at most 3.1 %, and all three
+never-sleeping loops exactly 100 %. So "the processor is idle for at least half of the run" is a
+check with 96 % margin on one side and 100 % on the other, and it does not depend on the host.
+TurnKeeper has it as `idle`. With it a run that the processor budget stops past half of its plan
+fails when the load says the firmware never slept, instead of voiding every time.
+
+What this means beyond TurnKeeper: the processor budget should be kept as the limit of a run's
+cost, and "never sleeps" should be judged by load wherever a statement asks for it. StackWatch's
+empty loop (Renode treats it as idle) would still not show; that one is the emulator's own
+shortcut. Not done: no other scenario has the check, and the kit has no helper for it.
+

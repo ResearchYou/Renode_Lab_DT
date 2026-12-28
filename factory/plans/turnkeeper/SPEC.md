@@ -10,6 +10,22 @@ sketch for the line count [`sketch_turnkeeper.c`](sketch_turnkeeper.c). Numbers 
 `mstp-probe/MSTP-FACTS.md`. No model, harness or reference of the scenario has flown: every verdict
 below is the host model's.
 
+> **28 Dec 09:15, after bn06 (reviewer).** Build step 5 accepted; TurnKeeper is of record
+> (`turnkeeper/scenario` `00758650`, images `bn06-l1/-l2` from `23dffb69`). Rerun: `pytest
+> trusted/model tests` 239 passed; `labkit.matrix compare` per level: 21 and 23 mutants, 0
+> survivors, 2 `not-required` (`wait_20ms`, `wait_38ms`), 5 red-team rows, 6 and 13 solutions,
+> mismatch 0; the hub's gate: every item PASS at both levels except (g), no persona round. Not
+> rerun: any pod. `idle` is adopted (decision 13): the bench writes `<t> LOAD <instructions> <MIPS>`
+> with each `STAMP`; two pods give the same counts; reference and alternatives at most 0.031
+> (`cycle_compare`), the three never-sleeping loops 1.0000; limit 0.50, weight 1, totals 32 and 55.
+> Decisions: (19) `idle`'s weight stays 1: a node that does everything else right and busy-waits
+> fails with 31 of 32, which is what it is worth; (20) budgets stay 40 and 60 s; (21) a complete
+> run without `LOAD` lines is void (accepted: a missing trusted line is the lab's fault); (22) the
+> text of `run-completes` on a budget stop past half is set through a private field of the kit: the
+> kit gets a call for it with its next version, the scenario's code then follows; (23) four rows of
+> the first EXPECTED were corrected to what flew, causes in `docs/SPEC-DELTA-bn06.md`; (24) an IDE
+> image must not carry `trusted/model/bus.py`.
+>
 > **28 Dec 07:54, after bn05 (reviewer).** Build step 4 accepted as partial (`turnkeeper/scenario`
 > `eff52945`, images `bn05e-l1/-l2` from `cca7fbf6`). Rerun: `pytest trusted/model tests` 160
 > passed; the tables of `bn05-e-rows-l1/-l2` read row by row (references 21 of 21, graded starters

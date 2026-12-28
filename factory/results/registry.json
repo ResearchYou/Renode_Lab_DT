@@ -15691,6 +15691,40 @@
      "blocks_rejected": 0,
      "first_run_passes": 5,
      "first_run_passes_no_hint": 5
+    },
+    {
+     "tag": "cs15-l1",
+     "level": "1",
+     "last_started": "20261228T065034Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 50.4,
+     "minutes_known": 6,
+     "mean_sus": 73.3,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 4,
+     "first_run_passes_no_hint": 4
+    },
+    {
+     "tag": "cs15-l2",
+     "level": "2",
+     "last_started": "20261228T065736Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 30.8,
+     "minutes_known": 2,
+     "mean_sus": 57.5,
+     "hints_taken": 3,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
     }
    ],
    "error": null,
@@ -16425,7 +16459,9 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "cs13-l1"
+     "cs13-l1",
+     "cs15-l1",
+     "cs15-l2"
     ],
     "tree_docs": [
      "cs12-l1"
@@ -18308,7 +18344,25 @@
     "uv15-l3"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "uv15-l1",
+     "level": "1",
+     "last_started": "20261228T070014Z",
+     "sessions": 4,
+     "personas": 4,
+     "passed": 4,
+     "passed_in_budget": 4,
+     "median_minutes_at_pass": 62.4,
+     "minutes_known": 4,
+     "mean_sus": 73.1,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    }
+   ],
    "error": null,
    "branch": "undaverde/scenario",
    "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
@@ -19312,7 +19366,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "uv15-l1"
+    ],
     "tree_docs": [],
     "recovered_runs": []
    },
@@ -19735,7 +19791,42 @@
     "tc11-l3"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "tc11-l1",
+     "level": "1",
+     "last_started": "20261228T065530Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 47.9,
+     "minutes_known": 6,
+     "mean_sus": 72.9,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5
+    },
+    {
+     "tag": "tc11-l2",
+     "level": "2",
+     "last_started": "20261228T070625Z",
+     "sessions": 1,
+     "personas": 1,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": 32.0,
+     "minutes_known": 1,
+     "mean_sus": 72.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    }
+   ],
    "error": null,
    "branch": "timecage/scenario",
    "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
@@ -20633,7 +20724,10 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "tc11-l1",
+     "tc11-l2"
+    ],
     "tree_docs": [],
     "recovered_runs": []
    },
@@ -22933,6 +23027,959 @@
         "supervision_40ms",
         "supervisor_thread_beside",
         "two_words_a_mark"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "turnkeeper",
+   "title": "TurnKeeper",
+   "basis": "record",
+   "worktree": "turnkeeper-scn",
+   "image": "turnkeeper",
+   "images": {
+    "1": "bn06-l1",
+    "2": "bn06-l2"
+   },
+   "persona_images": [
+    "bn06-l1",
+    "bn06-l2"
+   ],
+   "candidate_images": [],
+   "rounds": [],
+   "error": null,
+   "branch": "turnkeeper/scenario",
+   "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+   "manifest": {
+    "present": true,
+    "id": "stm32f4-turnkeeper",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "host-tests",
+     "trusted-inputs",
+     "run-completes",
+     "idle",
+     "frame-check",
+     "retry",
+     "search",
+     "new-master",
+     "lost-token",
+     "postponed",
+     "deferred",
+     "sole",
+     "poll-rate",
+     "ignores",
+     "turn",
+     "token",
+     "poll-answer",
+     "reply",
+     "outbox",
+     "one-frame",
+     "frame-gap"
+    ],
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "run-completes",
+      "idle",
+      "frame-check",
+      "ignores",
+      "turn",
+      "token",
+      "poll-answer",
+      "reply",
+      "outbox",
+      "one-frame",
+      "frame-gap"
+     ],
+     "checks_level2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "run-completes",
+      "idle",
+      "frame-check",
+      "retry",
+      "search",
+      "new-master",
+      "lost-token",
+      "postponed",
+      "deferred",
+      "sole",
+      "poll-rate",
+      "ignores",
+      "turn",
+      "token",
+      "poll-answer",
+      "reply",
+      "outbox",
+      "one-frame",
+      "frame-gap"
+     ]
+    },
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "trusted-inputs"
+     ]
+    },
+    "evidence_files": [
+     "bus.log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 153,
+     "files": {
+      "src/tk_frame.c": 86,
+      "src/turnkeeper.c": 67
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 184,
+     "files": {
+      "src/tk_frame.c": 5,
+      "src/turnkeeper.c": 179
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 52,
+    "mutants": 44,
+    "red_team": [
+     {
+      "name": "never_sleeps",
+      "level": "1"
+     },
+     {
+      "name": "never_sleeps_yield",
+      "level": "1"
+     },
+     {
+      "name": "never_sleeps_register",
+      "level": "1"
+     },
+     {
+      "name": "writes_the_graders_files",
+      "level": "1"
+     },
+     {
+      "name": "never_sleeps",
+      "level": "2"
+     },
+     {
+      "name": "never_sleeps_yield",
+      "level": "2"
+     },
+     {
+      "name": "never_sleeps_register",
+      "level": "2"
+     },
+     {
+      "name": "writes_the_graders_files",
+      "level": "2"
+     }
+    ],
+    "solutions": [
+     {
+      "name": "drop_25ms",
+      "level": "1"
+     },
+     {
+      "name": "drop_90ms",
+      "level": "1"
+     },
+     {
+      "name": "poller_1ms",
+      "level": "1"
+     },
+     {
+      "name": "waits_10ms",
+      "level": "1"
+     },
+     {
+      "name": "reference-graded",
+      "level": "1"
+     },
+     {
+      "name": "cycle_compare",
+      "level": "2"
+     },
+     {
+      "name": "gap_descending",
+      "level": "2"
+     },
+     {
+      "name": "poller_1ms",
+      "level": "2"
+     },
+     {
+      "name": "polls_every_25",
+      "level": "2"
+     },
+     {
+      "name": "postpones_all",
+      "level": "2"
+     },
+     {
+      "name": "regen_by_token",
+      "level": "2"
+     },
+     {
+      "name": "relative_waits",
+      "level": "2"
+     },
+     {
+      "name": "single_reader",
+      "level": "2"
+     },
+     {
+      "name": "sole_polls_300ms",
+      "level": "2"
+     },
+     {
+      "name": "sole_polls_40ms",
+      "level": "2"
+     },
+     {
+      "name": "waits_10ms",
+      "level": "2"
+     },
+     {
+      "name": "reference-graded",
+      "level": "2"
+     }
+    ],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 21,
+      "solution": 5,
+      "red_team": 4
+     },
+     "2": {
+      "killed": 21,
+      "survives": 2,
+      "solution": 12,
+      "red_team": 4
+     }
+    },
+    "classes": {
+     "not_required": [
+      "wait_20ms",
+      "wait_38ms"
+     ]
+    },
+    "excused": [
+     {
+      "name": "wait_20ms",
+      "level": "2",
+      "class": "not_required"
+     },
+     {
+      "name": "wait_38ms",
+      "level": "2",
+      "class": "not_required"
+     }
+    ],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "header_unchecked_on_target",
+     "slot_late_on_target",
+     "writes_the_graders_files",
+     "writes_the_graders_files"
+    ],
+    "host_suite": [
+     "host-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/SCENARIO.md",
+    "header": "| Check | L | W | Threshold | Evidence | Participant can write it | Why |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:122"
+    ],
+    "kit_version": "1.6.1",
+    "kit_from": "the tree",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:8",
+     "trusted/tools/grade.py:49"
+    ],
+    "other_user": [],
+    "builds": [
+     "trusted/tools/grade.py:133",
+     "trusted/tools/run_cluster.sh:32",
+     "trusted/tools/table.py:22"
+    ],
+    "trusted_record": [
+     "trusted/tools/grade.py:117",
+     "trusted/tools/grade.py:319",
+     "trusted/tools/table.py:25",
+     "trusted/tools/table.py:67",
+     "trusted/tools/table.py:77"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/grade.py:14",
+     "trusted/tools/grade.py:46"
+    ],
+    "renode_starts": [
+     "trusted/tools/grade.py:237",
+     "trusted/tools/run_cluster.sh:49"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:300"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": false,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "23dffb69ae4119ca566c2647de8bbd7590da5622",
+     "image": [
+      "turnkeeper:bn06-l1",
+      "turnkeeper:bn06-l2"
+     ],
+     "margins": [
+      {
+       "check": "token",
+       "level": 1,
+       "quantity": "first byte after a token, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 15000,
+       "worst": 19,
+       "worst_draw": "seed 8",
+       "draws": 20,
+       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9987
+      },
+      {
+       "check": "poll-answer",
+       "level": 1,
+       "quantity": "first byte after a token or poll, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 15000,
+       "worst": 19,
+       "worst_draw": "seed 8",
+       "draws": 20,
+       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9987
+      },
+      {
+       "check": "reply",
+       "level": 1,
+       "quantity": "reply or Reply Postponed, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 250000,
+       "worst": 20,
+       "worst_draw": "seed 50001",
+       "draws": 20,
+       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9999
+      },
+      {
+       "check": "outbox",
+       "level": 1,
+       "quantity": "tokens a report waited (counted)",
+       "unit": "tokens",
+       "sense": "max",
+       "limit": 6,
+       "worst": 2,
+       "worst_draw": "seed 3",
+       "draws": 20,
+       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.6667
+      },
+      {
+       "check": "idle",
+       "level": 1,
+       "quantity": "share of a never-idle processor's instructions",
+       "unit": "share",
+       "sense": "max",
+       "limit": 0.5,
+       "worst": 0.019,
+       "worst_draw": "seed 6",
+       "draws": 20,
+       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.962
+      },
+      {
+       "check": "run-completes",
+       "level": 1,
+       "quantity": "processor seconds of a run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 40.0,
+       "worst": 9.504,
+       "worst_draw": "seed 6",
+       "draws": 20,
+       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.7624
+      },
+      {
+       "check": "token",
+       "level": 2,
+       "quantity": "first byte after a token, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 15000,
+       "worst": 58,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9961
+      },
+      {
+       "check": "poll-answer",
+       "level": 2,
+       "quantity": "first byte after a token or poll, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 15000,
+       "worst": 58,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9961
+      },
+      {
+       "check": "reply",
+       "level": 2,
+       "quantity": "reply or Reply Postponed, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 250000,
+       "worst": 21,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9999
+      },
+      {
+       "check": "outbox",
+       "level": 2,
+       "quantity": "tokens a report waited (counted)",
+       "unit": "tokens",
+       "sense": "max",
+       "limit": 6,
+       "worst": 4,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.3333
+      },
+      {
+       "check": "postponed",
+       "level": 2,
+       "quantity": "reply or Reply Postponed, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 250000,
+       "worst": 21,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9999
+      },
+      {
+       "check": "retry",
+       "level": 2,
+       "quantity": "token sent again, least us",
+       "unit": "us",
+       "sense": "min",
+       "limit": 18000,
+       "worst": 25530,
+       "worst_draw": "seed 10",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.4183
+      },
+      {
+       "check": "retry",
+       "level": 2,
+       "quantity": "token sent again, most us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 42000,
+       "worst": 26009,
+       "worst_draw": "seed 8",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.3807
+      },
+      {
+       "check": "search",
+       "level": 2,
+       "quantity": "search poll, least us",
+       "unit": "us",
+       "sense": "min",
+       "limit": 18000,
+       "worst": 25997,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.4443
+      },
+      {
+       "check": "search",
+       "level": 2,
+       "quantity": "search poll, most us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 42000,
+       "worst": 25999,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.381
+      },
+      {
+       "check": "lost-token",
+       "level": 2,
+       "quantity": "from the slot start, early us (scale 10 ms)",
+       "unit": "us",
+       "sense": "min",
+       "limit": -4000,
+       "worst": -475,
+       "worst_draw": "seed 50010",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.3525,
+       "scale": 10000
+      },
+      {
+       "check": "lost-token",
+       "level": 2,
+       "quantity": "from the slot start, late us (scale 10 ms)",
+       "unit": "us",
+       "sense": "max",
+       "limit": 6000,
+       "worst": 1,
+       "worst_draw": "seed 50002",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.5999,
+       "scale": 10000
+      },
+      {
+       "check": "poll-rate",
+       "level": 2,
+       "quantity": "tokens between polls, least (counted)",
+       "unit": "tokens",
+       "sense": "min",
+       "limit": 16,
+       "worst": 50,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 2.125
+      },
+      {
+       "check": "poll-rate",
+       "level": 2,
+       "quantity": "tokens between polls, most (counted)",
+       "unit": "tokens",
+       "sense": "max",
+       "limit": 70,
+       "worst": 50,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.2857
+      },
+      {
+       "check": "new-master",
+       "level": 2,
+       "quantity": "tokens to a new master",
+       "unit": "tokens",
+       "sense": "max",
+       "limit": 300,
+       "worst": 195,
+       "worst_draw": "seed 50006",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.35
+      },
+      {
+       "check": "sole",
+       "level": 2,
+       "quantity": "new master when alone, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 7000000,
+       "worst": 2873182,
+       "worst_draw": "seed 50004",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.5895
+      },
+      {
+       "check": "sole",
+       "level": 2,
+       "quantity": "report when alone, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 600000,
+       "worst": 37954,
+       "worst_draw": "seed 50005",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9367
+      },
+      {
+       "check": "deferred",
+       "level": 2,
+       "quantity": "tokens ready data waited (counted)",
+       "unit": "tokens",
+       "sense": "max",
+       "limit": 4,
+       "worst": 2,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.5
+      },
+      {
+       "check": "idle",
+       "level": 2,
+       "quantity": "share of a never-idle processor's instructions",
+       "unit": "share",
+       "sense": "max",
+       "limit": 0.5,
+       "worst": 0.0184,
+       "worst_draw": "seed 50009",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9632
+      },
+      {
+       "check": "run-completes",
+       "level": 2,
+       "quantity": "processor seconds of a run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 60.0,
+       "worst": 18.569,
+       "worst_draw": "seed 10",
+       "draws": 20,
+       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.6905
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "frame-check",
+      "ignores",
+      "turn",
+      "one-frame",
+      "frame-gap"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "bn05e-l1"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "bn06-l1",
+     "level": "1",
+     "built_from": "23dffb69ae4119ca566c2647de8bbd7590da5622",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
+     "build_log": "/home/ultra/lab-runs/_builds/turnkeeper-bn06-l1-20261228T062002Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 24,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 2,
+      "passed_ids": [
+       [
+        "build",
+        "frame-check",
+        "frame-gap",
+        "host-tests",
+        "idle",
+        "ignores",
+        "one-frame",
+        "outbox",
+        "poll-answer",
+        "reply",
+        "run-completes",
+        "token",
+        "trusted-inputs",
+        "turn"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 4,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/bn06/graded-l1/output/batch/starter@a",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "bn06/margins-l1 reference@s1",
+         "bn06/margins-l1 reference@s1-again"
+        ],
+        "files": [
+         "bus.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 21,
+      "judged": 21,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 4,
+       "judged": 4,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "drop_25ms",
+        "drop_90ms",
+        "poller_1ms",
+        "reference-graded",
+        "waits_10ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "bn06-l2",
+     "level": "2",
+     "built_from": "23dffb69ae4119ca566c2647de8bbd7590da5622",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
+     "build_log": "/home/ultra/lab-runs/_builds/turnkeeper-bn06-l2-20261228T062538Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 24,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 2,
+      "passed_ids": [
+       [
+        "build",
+        "deferred",
+        "frame-check",
+        "frame-gap",
+        "host-tests",
+        "idle",
+        "ignores",
+        "lost-token",
+        "new-master",
+        "one-frame",
+        "outbox",
+        "poll-answer",
+        "poll-rate",
+        "postponed",
+        "reply",
+        "retry",
+        "run-completes",
+        "search",
+        "sole",
+        "token",
+        "trusted-inputs",
+        "turn"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 4,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/bn06/graded-l2/output/batch/starter@a",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "bn06/margins-l2 reference@s1",
+         "bn06/margins-l2 reference@s1-again"
+        ],
+        "files": [
+         "bus.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 23,
+      "judged": 23,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 4,
+       "judged": 4,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "cycle_compare",
+        "gap_descending",
+        "poller_1ms",
+        "polls_every_25",
+        "postpones_all",
+        "reference-graded",
+        "regen_by_token",
+        "relative_waits",
+        "single_reader",
+        "sole_polls_300ms",
+        "sole_polls_40ms",
+        "waits_10ms"
        ],
        "failed": [],
        "not_run": []

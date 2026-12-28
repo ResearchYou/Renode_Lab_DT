@@ -29,6 +29,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | TimeCage | record | `timecage/scenario` | `59ed31a` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
 | QuietTick | record | `quiettick/scenario` | `8fe434a` | 12 | L1: 2, L2: 2 | L1: 91, L2: 10 | n/a | 33 (L1: 19 killed, 2 red_team, 7 solution; L2: 32 killed, 2 red_team, 7 solution) |
 | StackWatch | record | `stackwatch/scenario` | `1c421f6` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 48 (L1: 22 killed, 2 red_team, 9 solution; L2: 27 killed, 2 red_team, 10 solution) |
+| TurnKeeper | record | `turnkeeper/scenario` | `0075865` | 22 | L1: 2, L2: 2 | L1: 153, L2: 184 | n/a | 44 (L1: 21 killed, 4 red_team, 5 solution; L2: 21 killed, 4 red_team, 12 solution, 2 survives) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -91,6 +92,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | QuietTick | 2 | `qt04-l2` | 949ec47 | cbea6ce2870a | 25 of 25 | 1 of 1 | 32 of 32 | 0 | 0 |
 | StackWatch | 1 | `sw06-l1` | 259fafc | 97320de8665a | 23 of 23 | 1 of 1 | 22 of 22 | 0 | 0 |
 | StackWatch | 2 | `sw06-l2` | 259fafc | 85e0cd892d02 | 23 of 23 | 4 of 4 | 27 of 27 | 0 | 0 |
+| TurnKeeper | 1 | `bn06-l1` | 23dffb6 | 1b9f0bd375ce | 24 of 24 | 4 of 4 | 21 of 21 | 0 | 0 |
+| TurnKeeper | 2 | `bn06-l2` | 23dffb6 | 4407e8391886 | 24 of 24 | 4 of 4 | 23 of 23 | 0 | 0 |
 
 ## Task size per file
 
@@ -144,6 +147,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | QuietTick | 2 | firmware with levels/2/firmware | 10 | `src/app.c` 7, `src/meter_pure.c` 2, `app.conf` 1 |
 | StackWatch | 1 | firmware | 105 | `src/watch.c` 57, `src/watch_pure.c` 48 |
 | StackWatch | 2 | firmware with levels/2/firmware | 57 | `src/watch.c` 57 |
+| TurnKeeper | 1 | firmware | 153 | `src/tk_frame.c` 86, `src/turnkeeper.c` 67 |
+| TurnKeeper | 2 | firmware with levels/2/firmware | 184 | `src/turnkeeper.c` 179, `src/tk_frame.c` 5 |
 
 ## Checks and baseline
 
@@ -170,6 +175,7 @@ baseline is given per level).
 - TimeCage: **build**, host-tests, **trusted-inputs**, analysis, release-once, release-latency, deadline, priority, critical-deadline, budget-cut, overrun-report, mode-change, mode-return, miss-report, stuck-cut, run-completes
 - QuietTick: **build**, host-tests, **trusted-inputs**, answers, answer-deadline, pulse-count, temp-value, temp-grid, idle-cost, pulse-cost, period-change, run-completes
 - StackWatch: **build**, host-tests, **trusted-inputs**, record-written, record-content, ring-sequence, boot-report, safe-state, restart-hold, quiet-life, overflow, supervision, cut, silent-death, run-completes
+- TurnKeeper: **build**, host-tests, **trusted-inputs**, run-completes, idle, frame-check, retry, search, new-master, lost-token, postponed, deferred, sole, poll-rate, ignores, turn, token, poll-answer, reply, outbox, one-frame, frame-gap
 
 ## Persona rounds
 
@@ -230,13 +236,17 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GaraVoce | `gv04-l1` (current) | 6 | 6 | 6 | 37 | 73.8 | 0 | 0 | 2 |
 | GaraVoce | `gv04-l2` (current) | 6 | 6 | 6 | 36.2 | 69.2 | 1 | 0 | 3 |
 | CarpatSat | `cs13-l1` | 6 | 6 | 6 | 50.4 | 76.7 | 0 | 0 | 5 |
+| CarpatSat | `cs15-l1` (current) | 6 | 6 | 6 | 50.4 | 73.3 | 0 | 0 | 4 |
+| CarpatSat | `cs15-l2` (current) | 2 | 2 | 2 | 30.8 | 57.5 | 3 | 0 | 0 |
 | TideMark | no round | | | | | | | | |
 | ColdGate | `cg12-l1` | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
 | ColdGate | `cg12-l2` | 6 | 6 | 6 | 50 | 67.9 | 0 | 0 | 5 |
-| UndaVerde | no round | | | | | | | | |
-| TimeCage | no round | | | | | | | | |
+| UndaVerde | `uv15-l1` (current) | 4 | 4 | 4 | 62.4 | 73.1 | 0 | 0 | 0 |
+| TimeCage | `tc11-l1` (current) | 6 | 6 | 6 | 47.9 | 72.9 | 0 | 0 | 5 |
+| TimeCage | `tc11-l2` (current) | 1 | 1 | 1 | 32 | 72.5 | 0 | 0 | 1 |
 | QuietTick | no round | | | | | | | | |
 | StackWatch | no round | | | | | | | | |
+| TurnKeeper | no round | | | | | | | | |
 
 ## Image tags seen
 
@@ -255,10 +265,11 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | `gs07-l1`, `gs07-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | none |
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | `gv04-l1`, `gv04-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
-| CarpatSat | `cs15-l1`, `cs15-l2` | none | `cs13-l1` | `cs12-l1` | none |
+| CarpatSat | `cs15-l1`, `cs15-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2` | `cs12-l1` | none |
 | TideMark | `tm10-l1`, `tm10-l2` | none | none | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
-| UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | none | none | none |
-| TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none | none | none |
+| UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | `uv15-l1` | none | none |
+| TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | `tc11-l1`, `tc11-l2` | none | none |
 | QuietTick | `qt04-l1`, `qt04-l2` | none | none | `qt03-lN` | none |
 | StackWatch | `sw06-l1`, `sw06-l2` | none | none | `sw05d-lN` | none |
+| TurnKeeper | `bn06-l1`, `bn06-l2` | none | none | `bn05e-l1` | none |

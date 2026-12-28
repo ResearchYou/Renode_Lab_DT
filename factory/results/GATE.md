@@ -19,13 +19,14 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | GridSync | record 48c4013 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | candidate d42e6dc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| CarpatSat | record c05c3fd (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| CarpatSat | record c05c3fd (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record f69b08a (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| UndaVerde | record 87d619f (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| UndaVerde | record 87d619f (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuietTick | record 8fe434a (quiettick/scenario), level 1: qt04-l1, level 2: qt04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record 1c421f6 (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| TurnKeeper | record 0075865 (turnkeeper/scenario), level 1: bn06-l1, level 2: bn06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -83,6 +84,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | QuietTick | 8fe434a | 2 | `qt04-l2` | cbea6ce2870a | 949ec47 | no, but nothing that goes into the image differs |
 | StackWatch | 1c421f6 | 1 | `sw06-l1` | 97320de8665a | 259fafc | no, but nothing that goes into the image differs |
 | StackWatch | 1c421f6 | 2 | `sw06-l2` | 85e0cd892d02 | 259fafc | no, but nothing that goes into the image differs |
+| TurnKeeper | 0075865 | 1 | `bn06-l1` | 1b9f0bd375ce | 23dffb6 | no, but nothing that goes into the image differs |
+| TurnKeeper | 0075865 | 2 | `bn06-l2` | 4407e8391886 | 23dffb6 | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
@@ -492,7 +495,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on cs13-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cs15-l1, cs15-l2)
+- (g) ceiling and floor: **PASS**. cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0; cs15-l2: 2 of 2 passed in budget, 0 on the first run, hints taken: 3
 - (h) reference margin: **PASS**. measured on cs15-l1, cs15-l2; smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 2 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (2 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (2 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (2 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (2 draws, 7 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (2 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (2 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (2 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (2 draws, 7 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:10, trusted/tools/grade.py:33; run-completes is a check
@@ -579,7 +582,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (g) ceiling and floor: **PASS**. uv15-l1: 4 of 4 passed in budget, 0 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on uv15-l1, uv15-l2, uv15-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:53; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:50; run-completes is a check
@@ -613,7 +616,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 5 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (g) ceiling and floor: **FAIL-EASY**. tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on tc11-l1, tc11-l2, tc11-l3; smallest margin: deadline completion over deadline 33% (worst 0.6747, limit 1.0 of D, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:49; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:46; run-completes is a check
@@ -685,3 +688,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (m) repeatable: **PASS**.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; sw06-l1: sw06/margins-l1 reference@s1 and sw06/margins-l1 reference@s1-again left the same evidence: bench.log, store.txt
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; sw06-l2: sw06/margins-l2 reference@s1 and sw06/margins-l2 reference@s1-again left the same evidence: bench.log, store.txt
+
+## TurnKeeper: record 0075865 (turnkeeper/scenario), level 1: bn06-l1, level 2: bn06-l2
+
+- (a) size: **PASS**.
+  - level 1: PASS. 153 typed lines (firmware to reference/firmware-l1); limit 250
+  - level 2: PASS. 184 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+- (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / L / W / Threshold / Evidence / Participant can write it / Why /
+- (c) mutants: **PASS**.
+  - level 1: PASS. 21 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 4 red-team rows, 5 solutions
+  - level 2: PASS. 23 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: wait_20ms, wait_38ms); beside the mutants 4 red-team rows, 12 solutions
+- (d) host/target split: **PASS**. 4 patches with an __arm__ branch: header_unchecked_on_target, slot_late_on_target, writes_the_graders_files, writes_the_graders_files
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:122
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (h) reference margin: **PASS**. measured on bn06-l1, bn06-l2; smallest margin: poll-rate tokens between polls, most (counted) 29% (worst 50, limit 70 tokens, 20 draws)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:49; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:46; run-completes is a check
+- (k) image = commit: **PASS**.
+  - level 1: PASS. bn06-l1 = commit 23dffb6, digest 1b9f0bd375ce (as the caller of lab build said); not the head 0075865, but nothing that goes into the image differs
+  - level 2: PASS. bn06-l2 = commit 23dffb6, digest 4407e8391886 (as the caller of lab build said); not the head 0075865, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. bn06-l1 1b9f0bd375ce: reference passed 24, starter failed 4, 21 of 21 mutants judged; 4 of 4 red-team rows judged; solutions passed: drop_25ms, drop_90ms, poller_1ms, reference-graded, waits_10ms
+  - level 2: PASS. bn06-l2 4407e8391886: reference passed 24, starter failed 4, 23 of 23 mutants judged; 4 of 4 red-team rows judged; solutions passed: cycle_compare, gap_descending, poller_1ms, polls_every_25, postpones_all, reference-graded, regen_by_token, relative_waits, single_reader, sole_polls_300ms, sole_polls_40ms, waits_10ms
+- (m) repeatable: **PASS**.
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; bn06-l1: bn06/margins-l1 reference@s1 and bn06/margins-l1 reference@s1-again left the same evidence: bus.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; bn06-l2: bn06/margins-l2 reference@s1 and bn06/margins-l2 reference@s1-again left the same evidence: bus.log
