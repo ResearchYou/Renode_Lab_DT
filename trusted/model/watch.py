@@ -73,6 +73,7 @@ STRETCH_US = (5_000, 30_000)   # the silent job's healthy stretch before it lock
 QUIET_GAP_US = 60_000          # no job dispatched in the last 60 ms before a quiet life's reset (D5)
 BODY_MAX_US = 5_000            # the harness's job body starts at most this long after the dispatch
 MARK = 70                      # the reference's marks, words 70..72 (the firmware's own, never read here)
+PLAIN = ("illegal_t", "illegal_i", "panic", "overflow")     # deaths level 1's fatal handler records
 HOOKED = ("illegal_t", "panic", "overflow", "hang", "silent")   # deaths of a job: after sw_job_begin
 JOBS = (1, 2, 3)
 
@@ -166,22 +167,36 @@ def draw(seed, level):
         lives.append(life)
     lives[q1]["ack_us"] = lives[q1]["ack_us"] or r.randint(10_000, 40_000)
     held_never = [i for i in range(1, n) if i != q1 and lives[i - 1]["kind"] != "none"]
-    lives[r.choice(held_never)]["ack_us"] = None
+    unacked = r.choice(held_never)
+    lives[unacked]["ack_us"] = None
     if level == 2:
         # the silent death's record is written at the next boot (never last), and at least one silent
         # death has an older record to number after and to keep
         first = next(i for i, x in enumerate(lives) if x["kind"] == "silent")
         if lives[-1]["kind"] == "silent" or not any(x["kind"] not in ("none", "silent") for x in lives[:first]):
             return draw(seed + 1_000_003, level)
+        # level 2's graded starter records these deaths only; one comes before the first quiet life
+        # and before the cut, so what it keeps there does not depend on the seed (sw06)
+        plain = next(i for i, x in enumerate(lives) if x["kind"] in PLAIN)
+        if plain > q1:
+            return draw(seed + 1_000_003, level)
         # a cut needs a complete record before it and a complete crash after it
         # a death that leaves its own record follows, and no silent one: a silent record written
         # later refills the torn slot before the ring is ever looked at with it open (sw04)
-        ok = [i for i in range(1, n) if lives[i]["kind"] == cut_kind
+        ok = [i for i in range(plain + 1, n) if lives[i]["kind"] == cut_kind
               and any(lives[j]["kind"] not in ("none", "silent") for j in range(i + 1, n))
               and all(lives[j]["kind"] != "silent" for j in range(i + 1, n))]
         if not ok:
             return draw(seed + 1_000_003, level)
         lives[r.choice(ok)]["cut"] = r.randint(2, REC_WORDS - 2)   # two words short at least, in any order of writing
+        # a job hangs in a life that begins with an acknowledged record: a firmware that writes no
+        # record of the hang then runs the pump at the next boot, on every seed (sw06)
+        hung = [i for i in range(1, n - 1) if lives[i]["kind"] == "hang" and i != unacked
+                and _held({"lives": lives, "level": 2}, i)]
+        if not hung:
+            return draw(seed + 1_000_003, level)
+        h = r.choice(hung)
+        lives[h]["ack_us"] = lives[h]["ack_us"] or r.randint(10_000, 40_000)
     w_us = r.randint(*W_US)
     for life in lives:
         if life["kind"] == "silent":

@@ -326,3 +326,28 @@ def test_a_reason_names_life_death_measure_limit_and_time():
     assert why == v["safe-state"].removeprefix("fail: ")
     for part in ("life ", "within 1000 us", "PUMP 0 came", "INJECT at bench.log "):
         assert part in why, why
+
+
+class Starter(w.Ref):
+    """Level 2's graded starter in the model: level 1's reference with empty job hooks."""
+
+    def owed(self, store):
+        return None
+
+    def job_begin(self, *a):
+        return []
+
+    job_end = job_begin
+
+    def supervise(self, *a):
+        return None
+
+    def fields(self, f):
+        f = dict(f, job=f.get("worker", f["job"]))       # it records the worker's number
+        return dict(f, kind=w.KIND["illegal"]) if f["kind"] == w.KIND["overflow"] else f
+
+
+@pytest.mark.parametrize("first", [1, 50001])
+def test_the_starters_failed_checks_are_the_same_on_every_seed(first):
+    got = {tuple(w.failed(w.judge(seed, 2, Starter))) for seed in range(first, first + 1000)}
+    assert got == {("record-content", "restart-hold", "overflow", "supervision", "silent-death")}
