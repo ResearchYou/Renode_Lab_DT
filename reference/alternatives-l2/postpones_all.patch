@@ -1,0 +1,22 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -223,17 +223,12 @@
+ 	if (f->len != 3 || f->data[0] != TK_OP_READ) {
+ 		return;
+ 	}
+-	if (f->data[1] >= TK_SLOW_POINT) {
++	{
+ 		struct asked r = { f->src, f->data[1], f->data[2] };
+ 
+ 		send(TK_POSTPONED, f->src, NULL, 0);
+ 		(void)k_msgq_put(&to_read, &r, K_NO_WAIT);
+-		return;
+-	}
+-
+-	struct tk_msg m = value_of(f->src, f->data[1], f->data[2]);
+-
+-	send_data(&m);
++	}
+ }
+ 
+ static void handle(const struct tk_frame *f)

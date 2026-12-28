@@ -1,0 +1,13 @@
+--- a/tk_frame.c
++++ b/tk_frame.c
+@@ -83,10 +83,6 @@
+ 	uint16_t len = rx->buf[5] << 8 | rx->buf[6];
+ 
+ 	if (rx->have == HEAD) {
+-		if (byte != (uint8_t)~tk_header_crc(rx->buf + 2, 5)) {
+-			rx->have = 0;
+-			return false;
+-		}
+ 		if (len > TK_MAX_DATA) {
+ 			/* never ours: count it through, so nothing inside it is taken */
+ 			rx->skip = len + 2;

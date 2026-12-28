@@ -1,0 +1,12 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -241,9 +241,6 @@
+ 	if (state == POLL_HEARD) {
+ 		state = IDLE;
+ 		if (f->type == TK_POLL_REPLY && f->dst == self) {
+-			successor = f->src;	/* the one that answered gets the token */
+-			search_from = -1;
+-			tokens = 0;
+ 			pass_token(false);
+ 			return;
+ 		}

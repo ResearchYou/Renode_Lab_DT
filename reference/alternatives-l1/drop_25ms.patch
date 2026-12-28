@@ -1,0 +1,11 @@
+--- a/tk_frame.c
++++ b/tk_frame.c
+@@ -7,7 +7,7 @@
+ #include <turnkeeper.h>
+ 
+ #define HEAD    8		/* bytes up to and with the header check */
+-#define DROP_US 60000		/* a silence this long ends an unfinished frame */
++#define DROP_US 25000		/* a silence this long ends an unfinished frame */
+ 
+ /* both check values are reflected CRCs, sent inverted */
+ static uint16_t crc(uint16_t value, uint16_t poly, const uint8_t *p, size_t n)

@@ -1,0 +1,19 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -31,7 +31,7 @@
+ struct asked { uint8_t src, point, tag; };
+ 
+ K_MSGQ_DEFINE(to_read, sizeof(struct asked), 4, 1);
+-K_MSGQ_DEFINE(to_send, sizeof(struct tk_msg), 4, 1);
++K_MSGQ_DEFINE(to_send, sizeof(struct tk_msg), 1, 1);
+ 
+ static void send(uint8_t type, uint8_t dst, const uint8_t *data, size_t len)
+ {
+@@ -68,6 +68,7 @@
+ 
+ 		struct tk_msg m = value_of(r.src, r.point, r.tag);
+ 
++		k_msgq_purge(&to_send);
+ 		(void)k_msgq_put(&to_send, &m, K_NO_WAIT);
+ 	}
+ }

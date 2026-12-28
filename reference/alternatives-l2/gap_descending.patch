@@ -1,0 +1,15 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -107,10 +107,10 @@
+ static void end_turn(void)
+ {
+ 	if (++tokens >= POLL_EVERY) {
+-		uint8_t next = tk_next_address(gap_at, self);
++		uint8_t next = (gap_at + TK_MAX_MASTER) % (TK_MAX_MASTER + 1);
+ 
+ 		if (!in_gap(next)) {
+-			next = tk_next_address(self, self);
++			next = (successor + TK_MAX_MASTER) % (TK_MAX_MASTER + 1);
+ 		}
+ 		if (in_gap(next)) {
+ 			tokens = 0;

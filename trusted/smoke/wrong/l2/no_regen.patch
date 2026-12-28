@@ -1,0 +1,22 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -190,8 +190,7 @@
+ 	case ALONE:
+ 		alone_turn();
+ 		break;
+-	default:			/* the token is lost and this is our slot */
+-		search(tk_next_address(self, self));
++	default:
+ 		break;
+ 	}
+ }
+@@ -201,6 +200,9 @@
+ 	uint32_t us = state == ALONE ? TURN_US :
+ 		      state == TOKEN_SENT || state == POLL_SENT ? ANSWER_US : tk_slot_us(self);
+ 
++	if (state == IDLE || state == POLL_HEARD) {
++		return K_FOREVER;
++	}
+ 	return K_TIMEOUT_ABS_TICKS(since + k_us_to_ticks_ceil64(us));
+ }
+ 

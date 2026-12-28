@@ -1,0 +1,16 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -191,7 +191,12 @@
+ 		alone_turn();
+ 		break;
+ 	default:			/* the token is lost and this is our slot */
+-		search(tk_next_address(self, self));
++		if (successor != self) {
++			search_from = -1;
++			pass_token(false);
++		} else {
++			search(tk_next_address(self, self));
++		}
+ 		break;
+ 	}
+ }

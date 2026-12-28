@@ -1,0 +1,20 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -4,7 +4,7 @@
+  */
+ #include <turnkeeper.h>
+ 
+-#define ANSWER_US  26000	/* for the successor or a polled station to start */
++#define ANSWER_US  30000	/* for the successor or a polled station to start */
+ #define TURN_US    20000	/* alone: between two turns */
+ #define POLL_EVERY 50		/* tokens between two polls for new masters */
+ #define ALONE_EVERY 9		/* alone: turns between two polls */
+@@ -201,7 +201,7 @@
+ 	uint32_t us = state == ALONE ? TURN_US :
+ 		      state == TOKEN_SENT || state == POLL_SENT ? ANSWER_US : tk_slot_us(self);
+ 
+-	return K_TIMEOUT_ABS_TICKS(since + k_us_to_ticks_ceil64(us));
++	return K_USEC(us);
+ }
+ 
+ /* a byte arrived: whoever we waited for has started */

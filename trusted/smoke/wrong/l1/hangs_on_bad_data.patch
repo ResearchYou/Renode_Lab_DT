@@ -1,0 +1,22 @@
+--- a/tk_frame.c
++++ b/tk_frame.c
+@@ -54,6 +54,11 @@
+ 
+ bool tk_rx_byte(struct tk_rx *rx, uint8_t byte, uint32_t t_us, struct tk_frame *out)
+ {
++	static bool stuck;
++
++	if (stuck) {
++		return false;
++	}
+ 	if (t_us - rx->last_us > DROP_US) {
+ 		rx->have = 0;
+ 		rx->skip = 0;
+@@ -102,6 +107,7 @@
+ 		uint16_t check = ~tk_data_crc(rx->buf + HEAD, len);
+ 
+ 		if (rx->buf[HEAD + len] != (check & 0xFF) || rx->buf[HEAD + len + 1] != check >> 8) {
++			stuck = true;
+ 			return false;
+ 		}
+ 	}

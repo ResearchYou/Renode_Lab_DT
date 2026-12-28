@@ -1,0 +1,11 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -7,7 +7,7 @@
+ #define ANSWER_US  26000	/* for the successor or a polled station to start */
+ #define TURN_US    20000	/* alone: between two turns */
+ #define POLL_EVERY 50		/* tokens between two polls for new masters */
+-#define ALONE_EVERY 9		/* alone: turns between two polls */
++#define ALONE_EVERY 15		/* alone: turns between two polls */
+ 
+ /* what we wait for when the bus says nothing */
+ static enum {

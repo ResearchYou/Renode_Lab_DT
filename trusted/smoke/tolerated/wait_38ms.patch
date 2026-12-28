@@ -1,0 +1,11 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -4,7 +4,7 @@
+  */
+ #include <turnkeeper.h>
+ 
+-#define ANSWER_US  26000	/* for the successor or a polled station to start */
++#define ANSWER_US  38000	/* for the successor or a polled station to start */
+ #define TURN_US    20000	/* alone: between two turns */
+ #define POLL_EVERY 50		/* tokens between two polls for new masters */
+ #define ALONE_EVERY 9		/* alone: turns between two polls */

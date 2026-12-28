@@ -1,0 +1,14 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -147,11 +147,6 @@
+ static void alone_turn(void)
+ {
+ 	send_queued();
+-	if (++turns % ALONE_EVERY == 0) {
+-		gap_at = tk_next_address(gap_at, self);
+-		poll(gap_at);
+-		return;
+-	}
+ 	go_alone();
+ }
+ 

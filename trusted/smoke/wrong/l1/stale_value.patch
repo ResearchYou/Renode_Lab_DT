@@ -1,0 +1,17 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -21,7 +21,13 @@
+ /* a point's value, read now, as the answer to a request */
+ static struct tk_msg value_of(uint8_t to, uint8_t point, uint8_t tag)
+ {
+-	uint16_t v = tk_point_read(point);
++	static uint16_t v;
++	static bool known;
++
++	if (!known) {
++		v = tk_point_read(point);
++		known = true;
++	}
+ 
+ 	return (struct tk_msg){ .dst = to, .len = 5,
+ 				.data = { TK_OP_REPLY, point, tag, v >> 8, v & 0xFF } };
