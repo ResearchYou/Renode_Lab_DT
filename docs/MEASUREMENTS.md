@@ -109,6 +109,13 @@ Wrong rows not caught on every seed (share beside SPEC section 6's old plans):
 | L2 `commands_read_every_100ms` | 0.975 | 0.983 | 0.950 | 0.965 |
 | L2 `antiwindup_duty_only` | 0.985 | 0.950 | 0.990 | 0.990 |
 
+Summary lines (counts from the per-row lines above; the pod ran the tree model before its
+summary print was added, the counts are the same as the tree's `SUMMARY` format):
+`SUMMARY level 1 seeds 50001..50200: reference pass 200/200, wrong caught on every seed 9/13, accepted passing every seed 3/3, on a limit caught/passing on every seed 0/1, void 0`
+`SUMMARY level 2 seeds 50001..50200: reference pass 200/200, wrong caught on every seed 19/24, accepted passing every seed 7/7, on a limit caught/passing on every seed 0/2, void 0`
+`SUMMARY level 1 seeds 1..100: reference pass 100/100, wrong caught on every seed 9/13, accepted passing every seed 3/3, on a limit caught/passing on every seed 0/1, void 0`
+`SUMMARY level 2 seeds 1..100: reference pass 100/100, wrong caught on every seed 19/24, accepted passing every seed 6/7, on a limit caught/passing on every seed 0/2, void 0`
+
 `antiwindup_duty_only` fails `overshoot` 0.985 / 0.990 (also `over-current-time` 0.025 / 0.010);
 its first failing check is `overshoot` where caught except 0.015 / 0.010 none. Rows **on a
 limit** (D4): `limit_every_10ms_same_step` L2 caught 0.940 (50001) / 0.960 (base 1; SPEC 0.883 /
@@ -180,3 +187,35 @@ No margin is under 25 %; the smallest is **32.8 %** (level 2 `peak-current`, see
 18.80 / 20.11 s, processor 30.27 / 34.97 / 37.76 s, maxrss 852 496 / 868 178 / 922 164 kB; L2
 wall 21.08 / 22.34 / 24.01 s, processor 39.63 / 42.11 / 45.48 s, maxrss 912 864 / 925 458 /
 983 888 kB.
+
+
+## Q3: the two near designs and the three others (mt04-q3a, mt04-q3b)
+
+`feed_forward_law` (`mt04-q3a`, full student files under
+`reference/alternatives-l1/feed_forward_law/` and `-l2/`): **level 1 passes 20 of 20 seeds**
+(seeds 1..20), **level 2 passes 40 of 40 seeds** (1..20 and 50001..50020), twin = model on every
+row. The limit it is near is `overshoot` at level 1: twin worst 4.88 % at seed 8 (margin 39.0 %),
+model 4.90 % at seed 8 (margin 38.7 %). At level 2 its worst at the limit is `peak-current`:
+6.111 A at seed 15 (margin 32.1 %), model 6.143 A at seed 50008 (margin 31.7 %); the next
+tightest is `over-current-time` 13 900 us at seed 50019 (margin 30.5 %, model 10 690 us margin
+46.5 %). Accepted on every flown seed.
+
+`limit_on_the_line` (`mt04-q3b`, full files under `reference/alternatives-l2/limit_on_the_line/`):
+**level 2 passes 40 of 40 seeds** (1..20 and 50001..50020), twin = model on every row. The
+limit it is near is `speed-band`: twin worst **7.87 %** at seed 9 (margin **21.3 %**, under
+25 %), model 7.22 % at seed 9 (margin 27.8 %) on the same 40 seeds. Seed 9, target -4600 rpm
+from `243000 C cmd -4600 0`; twin `motor.log` `943000 S -142.5151 -442.038 ...` through
+`952000 S -146.5093 -445.474 ...` average -4237.8 rpm (7.87 % over the command), model
+`943014 S -445.299 ...` through `952017 S -448.523 ...` average -4267.8 rpm (7.22 %). It passes
+every seed of the 40 flown plans; the model's study on base 1 (100 seeds) is 0.980: speed-band
+fails at seeds 21 (`986024..995022 S`, average -4268.3 rpm against -4800, 11.08 %) and 62
+(`945001..954003 S`, average -4240.1 rpm against -4800, 11.66 %). Those two were flown on the
+twin in `mt04-lol2`: seed 21 **fails** `speed-band` on the twin too, 11.93 % (window
+986000..995000: `986000 S -137.2340 -440.112 ...` through `995000 S -141.2183 -445.179 ...`,
+average -4227.3 rpm against `cmd -4800`; model 11.08 %), so `limit_on_the_line` is **not
+accepted on every seed**; seed 62 passes on the twin, 9.75 % (window 945000..954000, average -4332.1 rpm) while the model fails it at 11.66 %. No limit moved.
+
+The three others at seeds 1 and 2 (`mt04-q3b`): all pass every check on both seeds, twin =
+model: `speed_from_count_10ms` L1 2/2, L2 2/2 (worst speed-band L1 2.77 %, L2 2.69 %; peak L2
+5.889 A); `commutation_in_thread` L1 2/2, L2 2/2 (commutation worst 21 / 30 us, model 9 us);
+`stall_by_current_and_speed` L2 2/2 (stall-trip 40201 us, model 40816 us).

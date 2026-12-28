@@ -89,3 +89,25 @@ memory are in `docs/MEASUREMENTS.md`.
   through a direction change answers up to 1 ms late (mt03-bridgefix); the reference stops with
   `sc_bridge_off` and zero duty.
 - `bridge_on_after_stop` smoke switch keeps the bridge on with zero duty, failing `stop` only.
+
+## What the study and the flights showed (numbers in `docs/MEASUREMENTS.md`)
+
+- The two references pass 40 of 40 every check at each level; the smallest margin is 32.8 %
+  (L2 `peak-current`, seed 50002, 6.051 A); no margin is under 25 %.
+- D2's fixed raise at load 32, 1700 -> 4200 is not caught on every seed by `overshoot`: the study
+  share of `antiwindup_duty_only` caught is 0.985 (base 50001, 200 seeds; also `over-current-time`
+  0.025) and 0.990 (base 1, 100 seeds); it fails `overshoot` 0.985 / 0.990. Seeds 13 and 50020 are
+  among those that pass it (overshoot 6.56 % and 7.82 %). The 50 ms pair makes
+  `commands_read_every_100ms` fail `stop` on most seeds (0.855 / 0.900 caught L1, 0.975 / 0.950
+  L2), still phase-dependent as D4 lists.
+- `limit_on_the_line` passes 40 of 40 on the twin (worst `speed-band` 7.87 % at seed 9, margin
+  21.3 %, under 25 %) and 40 of 40 in the model on those plans, but the model's base 1 study loses
+  `speed-band` on seeds 21 (11.08 %) and 62 (11.66 %); `mt04-lol2` flew those two on the twin:
+seed 21 fails `speed-band` 11.93 % on the twin too, seed 62 passes 9.75 % on the twin. So
+`limit_on_the_line` is not accepted on every seed (no limit moved).
+- `feed_forward_law` passes 20 of 20 at level 1 (worst `overshoot` 4.88 % at seed 8, margin
+  39.0 %) and 40 of 40 at level 2 (worst `peak-current` 6.111 A at seed 15, margin 32.1 %).
+- More rows change verdict with the tick phase than the three expected: the full list of
+  `phases.py` (seeds 1..20, phases 0..800 us) is in `docs/MEASUREMENTS.md`.
+- All Q4 wrong rows have the model's failed-check set on the twin at seeds 1 and 2; the
+  never-sleeping row reaches 4.2 virtual s in 150 s, load 1.0000, peak 2.25 GB (pod 2.75 GB).
