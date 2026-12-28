@@ -90,10 +90,11 @@ successor, the ring stands still. Read them in this order and fix the first one 
 A red host suite ends the evaluation before the simulation. Every reason names the event and its
 time: look for that time in `bus.log`.
 
-**Processor budget.** A run that uses more than 60 processor seconds of the emulator is stopped,
-which a normal node stays far below. A node that asks the bus without ever sleeping uses them up
-long before its run ends: `tk_bus_get` with `K_NO_WAIT` is allowed only in a thread that also
-sleeps. A sleep before each frame adds up over a turn.
+**Processor budget.** A run that uses more than 60 processor seconds of the emulator is stopped; a
+node that waits properly uses well under half of that. A node that never sleeps can use them up; not
+every such loop does on this emulator, and each is still wrong on a real board: `tk_bus_get` with
+`K_NO_WAIT` is allowed only in a thread that also sleeps. A sleep before each frame adds up over a
+turn.
 
 ## What this twin cannot see
 
