@@ -321,3 +321,20 @@ limit: L1 `bang_bang_law` passes 0.165 / 0.180 (mt04 0.165/0.180); L2 `bang_bang
 0.955 / 0.930 (mt04 0.960/0.930), `limit_every_10ms_same_step` is caught 0.940 / 0.960 (mt04
 0.940/0.960), `limit_on_the_line` passes 1.000 base 50001 and 0.980 base 1 (speed-band 0.020;
 mt04 1.000 / 0.980).
+
+## D6: the budgets and the mt05b images (ed6d61c9)
+
+`mt05-l1` = `sha256:64e5987b7cea9920595b38c0ce4153d26f09a54187ae1b6fd4c38ba8c2f9d53e` and
+`mt05-l2` = `sha256:ee642c32eaa29c208d3318a10e9222f0794716b6da7f2b17ba442009ebc62b7f`,
+both from `57085534` clean, carried the placeholders 115 and 140 s. From Q1's processor seconds
+(level 1 most 31.234 s, level 2 most 22.515 s), commit `ed6d61c9` changes only `CPU_BUDGET_S` to
+`{1: 95.0, 2: 70.0}`; `mt05b-l1` = `sha256:8b2c899ae77260c93dec5b6432d9aa85f8af1f76d4932a842d27b4d7c9124161`
+(25.0 s build, `ed6d61c9` clean) and `mt05b-l2` =
+`sha256:6dad884a143211b0377d54571790b386b80310afcadd33f5eb479c1980db3efe` (222.9 s build,
+`ed6d61c9` clean).
+
+## Item 4: the trial images
+
+`mt05-l1` digest `sha256:64e5987b7cea9920595b38c0ce4153d26f09a54187ae1b6fd4c38ba8c2f9d53e`,
+30.3 s; `mt05-l2` digest `sha256:ee642c32eaa29c208d3318a10e9222f0794716b6da7f2b17ba442009ebc62b7f`,
+337.7 s; both from commit `57085534` with `dirty: false`.

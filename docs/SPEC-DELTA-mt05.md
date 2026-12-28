@@ -58,10 +58,18 @@ and the sandbox are as TurnKeeper's. `evidence_files` is `motor.log`; `baseline`
 `[build, trusted-inputs]` at both levels, measured by `mt05-l1-starter`, `mt05-l2-starter` (2/16
 and 2/30, `host-tests` the only failed check, no run flown).
 
-**D6. The budget.** Placeholders 115 s (level 1) and 140 s (level 2) in `grade.py` on the trial
-images `mt05-l1` and `mt05-l2`, said in a comment. Fixed from Q1's processor seconds in a commit
-that changes only that number; images rebuilt as `mt05b-l1`, `mt05b-l2`. (Filled in below.)
-No memory limit is named.
+**D6. The budget.** Trial images `mt05-l1`/`mt05-l2` carried 115 and 140 processor seconds as
+placeholders (said in the comment). Q1's 40 reference runs a level on the image measured the
+emulator's processor seconds (labkit's `renode_cpu_seconds` in `results.json`): level 1 least
+24.54, median 28.06, most **31.23** s; level 2 least 20.82, median 21.19, most **22.52** s
+(`mt05-proof-l1`, `mt05-proof-l2`). Three times the most, rounded up to a multiple of 5: **95 s**
+at level 1 (3 x 31.234 = 93.70) and **70 s** at level 2 (3 x 22.515 = 67.55). Commit `ed6d61c9`
+changes only `CPU_BUDGET_S` in `trusted/tools/grade.py`; images rebuilt from that clean commit as
+`mt05b-l1` (`sha256:8b2c899ae77260c93dec5b6432d9aa85f8af1f76d4932a842d27b4d7c9124161`, 25.0 s)
+and `mt05b-l2` (`sha256:6dad884a143211b0377d54571790b386b80310afcadd33f5eb479c1980db3efe`,
+222.9 s). No memory limit is named. (The mt04 proof's 37.76/45.48 processor s were measured by
+`time` on a `renode` whose console spun on closed stdin; on the image the grader's Renode is
+launched with `--plain` and stdin held open, about one CPU, hence the lower budget numbers.)
 
 **D7. The graded run's seed.** Drawn as TurnKeeper draws it (`secrets.randbelow(2**31-1)+1`),
 `SC_SEED=<n>` fixes it; `results.run_info.seed` records it; `plan.txt` and `motor.log` are kept in
@@ -95,6 +103,8 @@ No memory limit is named.
 - Section 6 level 2 alternatives: `limit_on_the_line` is on a limit (not accepted); six accepted
   at level 2. `antiwindup_duty_only`'s row is `sometimes=overshoot` (D2 below).
 - Section 8 build step 4: trial image tags `mt05-l1`/`mt05-l2` and budget image tags
-  `mt05b-l1`/`mt05b-l2`; budgets 115 and 140 processor s (if unchanged by Q1).
+  `mt05b-l1`/`mt05b-l2`; budgets **95** and **70** processor s (decision 19's "near 113 and
+  136" came from mt04's console-spinning `time` measurement; on the image the emulator uses
+  about 22 to 31 s, so three times the most is 95 and 70).
 - The statement/hints placeholders are not the statement; the statement and hints follow in a
   later step (mt07).
