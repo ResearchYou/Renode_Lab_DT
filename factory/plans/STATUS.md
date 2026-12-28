@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 03:14
+Last update: 2026-12-28 03:23
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,21 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 03:23: sw04 accepted, sw05 out.** sw04 (StackWatch step 3b, `stackwatch/scenario` `79ffd699`): a
+  1024-byte pad below every worker's stack (an overflow writes at most 68 bytes below a stack), and R13, the silent
+  death, in the model and on the twin. Rerun by me: tests `74 passed` (70 before); `proof.py` on `sw04-proof-l1` and
+  `sw04-proof2-l2`: 40 of 40 at each level, smallest margin 40.0 % (longest healthy job against the 60 ms timer), pairs
+  identical, the cut after 2..7 words with the previous record reported 40 of 40; the model study on 300 seeds from
+  base 1: reference 1.000, the ten R13 mutants caught on every seed. Not rerun: any pod, base 50001, the timer rows.
+  Decided: the `BODY` clock is accepted (a dying job's limits at level 2 count from where its body starts, after the
+  begin hook; no limit's number changed); level 2 at 60 typed lines by `pace.py` (55 without comments) is accepted and
+  nothing more is added; a silent death after the cut is not drawn and not stated. Found: a level 2 run now takes a
+  median of 39 s of wall time (8.7 s in sw03) because `sw_store_write` reads the bench's busy register in a tight loop
+  for 500 us a word and every job writes two marks. Worker slips: one `.pyc` in history (`a0a0fb59`, removed in
+  `aea71793`; not rewritten), one commit and its revert. Out: **w151 sw05** (Sonnet, limit 06:00, brief
+  `w151-sw05.txt`): part A makes the store's wait read the register rarely and proves both references again at 40
+  seeds; part B is build step 4 (grader, starters, statements, hints, images `sw05-l1/-l2`, rows through the image).
+  Running beside it: w150 bn02 (limit 04:30).
 - **28 Dec 03:14: check-in.** Engine: health 503, probe 502 (down since about 02:17 on 27 Dec, 25 hours); token good
   until 28 Dec 19:37; four chains alive and waiting (the fourth, QuietTick's, behind the other three). Hub
   clean and equal to origin (`8610b14f`) before this entry. Relay: 4 GB of memory available, 166 GB free on

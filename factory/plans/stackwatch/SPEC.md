@@ -31,6 +31,15 @@ The design is fixed by the task brief D1 to D10. What was bent is listed at the 
 > (6) The tree's model (`trusted/model/watch.py`, from sw03 on) is the model; `watch.py` here is history.
 > Not explained: why the guard trapped in sw01's probe and not in the harness's job.
 
+> **28 Dec 03:23, after sw04 (reviewer).** R13 is built and proven (`stackwatch/scenario` `79ffd699`; 40 of 40
+> seeds at each level, tests 74 pass). `docs/SPEC-DELTA-sw04.md` in the tree holds the statement's six sentences, R12
+> restated, the check `silent-death`, the draw (9..11 lives, no job in the last 60 ms of any life), ten mutants and
+> four accepted alternatives. Decisions: (9) a pad of 1024 bytes below every worker's stack; (10) at level 2 a dying
+> job's time limits count from the harness's `BODY` line, written after the begin hook returns, because the mark's
+> write (500 us a word) comes before the death; no limit's number changed; (11) level 2 is 60 typed lines and is
+> accepted at that; (12) the store's wait must not read the busy register in a tight loop (a level 2 run cost 39 s of
+> wall time): step sw05 changes it before the images are built.
+>
 > **28 Dec 01:48, after sw03 (reviewer).** Both references pass 40 of 40 seeds a level on the twin
 > (`stackwatch/scenario` `2738cf2c`; the tree's `trusted/model/watch.py` is the model, this directory's copy
 > is history). Two decisions: (7) the harness keeps an unused pad below every worker's stack: without one
