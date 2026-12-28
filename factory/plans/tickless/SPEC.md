@@ -12,6 +12,21 @@ mutant patch has run yet.
 
 The design is fixed by the task brief D1 to D10. What was bent is listed at the end.
 
+> **28 Dec 12:15, after qt06 (reviewer).** The deferred answer is built and flown on the trial image `qt06-l2`
+> (`quiettick/scenario` `379b3f4d`; image from `4f66de99`). Rerun by me: 119 tests pass, 4 marked as owed to qt07;
+> `judge.py` on the pods' logs: the reference passes 20 of 20 seeds, the three alternatives pass at seeds 1 and 2, a
+> pad of zero fails `deferred-deadline` only (214 us early), the poller fails `idle-cost` and `deferred-deadline`,
+> the starter fails the model's six checks. Not rerun: any pod. The tree's `docs/SPEC-DELTA-qt06.md` holds where this
+> file differs. What the twin said to decision (4): an absolute timer's answer leaves 20 to 23 us after its tick
+> begins (the model said 35; corrected), a relative timeout answers 284 to 286 us after `t` and never before it, and
+> a 1 ms poller costs 17 200 to 20 300 instructions a second, on both sides of the limit of 18 000: `defer_poll_1ms`
+> is caught on every seed by `deferred-deadline` (2.5 to 3.5 ms after `t`) and by `idle-cost` on about half.
+> Typed lines: reference 70, the relative design 67, so decision (3)'s short way is not shorter. The smallest margin
+> of level 2's reference is 50.6 % (deferred answer 790 us of 1600 us). Decided: (7) `defer_poll_1ms`'s row names
+> `deferred-deadline` as always and `idle-cost` as sometimes; no limit moves for it; (8) qt07 builds the images
+> `qt07-l1/-l2` from one commit (level 1's files unchanged), rebases level 2's rows, writes the statement as
+> decision (2) says, and takes the gate; the persona rounds follow on both levels.
+>
 > **28 Dec 11:26, after qt05 (reviewer).** Level 2 gets a second subject. The first persona round (`qt04-l2`) passed
 > six of six on the first run in 3 to 12 persona minutes with 10 to 26 typed lines, which is section 9's second risk.
 > qt05 compared three candidates on the host model; the record is [`L2-SUBJECT.md`](L2-SUBJECT.md), the model copy
