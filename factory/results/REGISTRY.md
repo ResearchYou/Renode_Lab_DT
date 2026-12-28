@@ -28,6 +28,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | UndaVerde | record | `undaverde/scenario` | `87d619f` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 41 (L1: 21 killed, 2 red_team, 1 solution; L2: 16 killed, 2 red_team, 1 solution; L3: 7 killed, 2 red_team, 1 solution) |
 | TimeCage | record | `timecage/scenario` | `59ed31a` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
 | QuietTick | record | `quiettick/scenario` | `8fe434a` | 12 | L1: 2, L2: 2 | L1: 91, L2: 10 | n/a | 33 (L1: 19 killed, 2 red_team, 7 solution; L2: 32 killed, 2 red_team, 7 solution) |
+| StackWatch | record | `stackwatch/scenario` | `1c421f6` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 48 (L1: 22 killed, 2 red_team, 9 solution; L2: 27 killed, 2 red_team, 10 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -88,6 +89,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | TimeCage | 3 | `tc11-l3` | d0463f8 | 55c2c1953bbd | 47 of 47 | 1 of 1 | 17 of 17 | 0 | 0 |
 | QuietTick | 1 | `qt04-l1` | 949ec47 | 5429d667ce58 | 24 of 24 | 1 of 1 | 19 of 19 | 0 | 0 |
 | QuietTick | 2 | `qt04-l2` | 949ec47 | cbea6ce2870a | 25 of 25 | 1 of 1 | 32 of 32 | 0 | 0 |
+| StackWatch | 1 | `sw06-l1` | 259fafc | 97320de8665a | 23 of 23 | 1 of 1 | 22 of 22 | 0 | 0 |
+| StackWatch | 2 | `sw06-l2` | 259fafc | 85e0cd892d02 | 23 of 23 | 4 of 4 | 27 of 27 | 0 | 0 |
 
 ## Task size per file
 
@@ -139,6 +142,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | TimeCage | 3 | firmware with levels/3/firmware | 73 | `src/sched.c` 73 |
 | QuietTick | 1 | firmware | 91 | `src/app.c` 61, `src/meter_pure.c` 30 |
 | QuietTick | 2 | firmware with levels/2/firmware | 10 | `src/app.c` 7, `src/meter_pure.c` 2, `app.conf` 1 |
+| StackWatch | 1 | firmware | 105 | `src/watch.c` 57, `src/watch_pure.c` 48 |
+| StackWatch | 2 | firmware with levels/2/firmware | 57 | `src/watch.c` 57 |
 
 ## Checks and baseline
 
@@ -164,6 +169,7 @@ baseline is given per level).
 - UndaVerde: **build**, host-tests, **trusted-inputs**, startup-sequence, conflict-free, phase-order, min-green, cycle-split, pedestrian, no-dark, run-completes, bus-filter, corridor-offset, slew-limit, green-wave, holdover-silence, fail-safe-flash, plan-change, preemption
 - TimeCage: **build**, host-tests, **trusted-inputs**, analysis, release-once, release-latency, deadline, priority, critical-deadline, budget-cut, overrun-report, mode-change, mode-return, miss-report, stuck-cut, run-completes
 - QuietTick: **build**, host-tests, **trusted-inputs**, answers, answer-deadline, pulse-count, temp-value, temp-grid, idle-cost, pulse-cost, period-change, run-completes
+- StackWatch: **build**, host-tests, **trusted-inputs**, record-written, record-content, ring-sequence, boot-report, safe-state, restart-hold, quiet-life, overflow, supervision, cut, silent-death, run-completes
 
 ## Persona rounds
 
@@ -230,6 +236,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | no round | | | | | | | | |
 | TimeCage | no round | | | | | | | | |
 | QuietTick | no round | | | | | | | | |
+| StackWatch | no round | | | | | | | | |
 
 ## Image tags seen
 
@@ -254,3 +261,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | none | none | none |
 | TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none | none | none |
 | QuietTick | `qt04-l1`, `qt04-l2` | none | none | `qt03-lN` | none |
+| StackWatch | `sw06-l1`, `sw06-l2` | none | none | `sw05d-lN` | none |

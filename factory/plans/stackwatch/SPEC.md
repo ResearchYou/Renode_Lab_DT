@@ -12,6 +12,21 @@ below is the host model's.
 
 The design is fixed by the task brief D1 to D10. What was bent is listed at the end.
 
+> **28 Dec 06:16, after sw06 (reviewer).** Step 5 accepted; StackWatch is of record
+> (`stackwatch/scenario` `1c421f68`, images `sw06-l1`, `sw06-l2` from `259fafc4`). Rerun: tests 116
+> passed; `labkit.matrix compare` on the matrix, graded and margins batches: level 1 `mutants=22
+> killed-by-run-check=22 ... mismatch=0 OK`, level 2 `mutants=27 ... mismatch=0 OK`; the 300-seed
+> study on base 1 (reference 1.000, 22 of 22 and 47 of 47, margins 84.5 % and 40.1 %); the gate:
+> every item PASS but (g), no persona round. Not rerun: any pod, base 50001's study, the 1000-seed
+> starter test beyond what the suite runs. Decisions: (17) the level 2 starter's row is one row by
+> three guarantees of the draw (a recorded death before the first quiet life and before the cut;
+> one hung job's life begins with an acknowledged record); baselines 2/24 and 21/36; (18) a thread
+> that spins in an empty loop below the workers costs the twin nothing and passes: it has a row
+> `plain_loop: pass` as a measurement, the instructor's page says it is not a design to recommend,
+> and the statements' sentence on the budget is reworded with the next image, not before; (19) the
+> `k_yield` firmware reached 0.23 to 0.43 of its plan: under half on all 20 flights, the budget
+> rule stays; (20) the worker's two mixed commits (`50b2f62f`, `6a8d4de3`) stay as they are.
+>
 > **28 Dec, after sw02 (reviewer).** Build step 1 is done on `stackwatch/scenario` (`6fdbb93d`): `PumpBench.cs`, the
 > harness firmware, a smoke firmware and the measurements (the tree's `docs/SPEC-DELTA-sw02.md`; where it and the
 > sections below differ, the delta and these decisions hold; the sections are not yet rewritten).

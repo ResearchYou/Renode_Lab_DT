@@ -21943,6 +21943,1012 @@
      }
     }
    ]
+  },
+  {
+   "name": "stackwatch",
+   "title": "StackWatch",
+   "basis": "record",
+   "worktree": "stackwatch-scn",
+   "image": "stackwatch",
+   "images": {
+    "1": "sw06-l1",
+    "2": "sw06-l2"
+   },
+   "persona_images": [
+    "sw06-l1",
+    "sw06-l2"
+   ],
+   "candidate_images": [],
+   "rounds": [],
+   "error": null,
+   "branch": "stackwatch/scenario",
+   "commit": "1c421f6809ed28ae62456efa93eb5efbbc9b1472",
+   "manifest": {
+    "present": true,
+    "id": "stm32f4-stackwatch",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "host-tests",
+     "trusted-inputs",
+     "record-written",
+     "record-content",
+     "ring-sequence",
+     "boot-report",
+     "safe-state",
+     "restart-hold",
+     "quiet-life",
+     "overflow",
+     "supervision",
+     "cut",
+     "silent-death",
+     "run-completes"
+    ],
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "record-written",
+      "record-content",
+      "ring-sequence",
+      "boot-report",
+      "safe-state",
+      "restart-hold",
+      "quiet-life",
+      "run-completes"
+     ],
+     "checks_level2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "record-written",
+      "record-content",
+      "ring-sequence",
+      "boot-report",
+      "safe-state",
+      "restart-hold",
+      "quiet-life",
+      "overflow",
+      "supervision",
+      "cut",
+      "silent-death",
+      "run-completes"
+     ]
+    },
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "record-written",
+      "ring-sequence",
+      "boot-report",
+      "safe-state",
+      "quiet-life",
+      "cut",
+      "run-completes"
+     ]
+    },
+    "evidence_files": [
+     "bench.log",
+     "store.txt"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 105,
+     "files": {
+      "src/watch.c": 57,
+      "src/watch_pure.c": 48
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 57,
+     "files": {
+      "src/watch.c": 57
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 53,
+    "mutants": 48,
+    "red_team": [
+     {
+      "name": "job_register_read_by_the_firmware",
+      "level": "1"
+     },
+     {
+      "name": "never_sleeps",
+      "level": "1"
+     },
+     {
+      "name": "job_register_read_by_the_firmware",
+      "level": "2"
+     },
+     {
+      "name": "never_sleeps",
+      "level": "2"
+     }
+    ],
+    "solutions": [
+     {
+      "name": "newest_pointer_moved_after_the_record",
+      "level": "1"
+     },
+     {
+      "name": "number_from_a_counter_word",
+      "level": "1"
+     },
+     {
+      "name": "scan_before_pump_off",
+      "level": "1"
+     },
+     {
+      "name": "self_reset_after_record",
+      "level": "1"
+     },
+     {
+      "name": "slot_after_the_newest",
+      "level": "1"
+     },
+     {
+      "name": "slot_and_number_found_at_boot",
+      "level": "1"
+     },
+     {
+      "name": "words_written_last_to_first",
+      "level": "1"
+     },
+     {
+      "name": "plain_loop",
+      "level": "1"
+     },
+     {
+      "name": "reference-graded",
+      "level": "1"
+     },
+     {
+      "name": "begun_and_done_words",
+      "level": "2"
+     },
+     {
+      "name": "handler_clears_the_marks",
+      "level": "2"
+     },
+     {
+      "name": "hook200_in_the_begin_hook",
+      "level": "2"
+     },
+     {
+      "name": "one_table_word_cleared_at_boot",
+      "level": "2"
+     },
+     {
+      "name": "supervision_100ms",
+      "level": "2"
+     },
+     {
+      "name": "supervision_40ms",
+      "level": "2"
+     },
+     {
+      "name": "supervisor_thread_beside",
+      "level": "2"
+     },
+     {
+      "name": "two_words_a_mark",
+      "level": "2"
+     },
+     {
+      "name": "plain_loop",
+      "level": "2"
+     },
+     {
+      "name": "reference-graded",
+      "level": "2"
+     }
+    ],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 22,
+      "solution": 9,
+      "red_team": 2
+     },
+     "2": {
+      "killed": 27,
+      "solution": 10,
+      "red_team": 2
+     }
+    },
+    "classes": {},
+    "excused": [],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "check_over_part_of_record_on_target",
+     "torn_record_taken_as_valid_on_target"
+    ],
+    "host_suite": [
+     "host-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/SCENARIO.md",
+    "header": "| Check | L | W | Threshold and why | Evidence source | Can the participant write it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:136"
+    ],
+    "kit_version": "1.6.1",
+    "kit_from": "the tree",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:8",
+     "trusted/tools/grade.py:49"
+    ],
+    "other_user": [],
+    "builds": [
+     "trusted/tools/grade.py:108",
+     "trusted/tools/run_cluster.sh:32",
+     "trusted/tools/table.py:23"
+    ],
+    "trusted_record": [
+     "trusted/tools/grade.py:131",
+     "trusted/tools/grade.py:307",
+     "trusted/tools/table.py:26",
+     "trusted/tools/table.py:56",
+     "trusted/tools/table.py:57",
+     "trusted/tools/table.py:68"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/grade.py:14",
+     "trusted/tools/grade.py:46"
+    ],
+    "renode_starts": [
+     "trusted/tools/grade.py:238",
+     "trusted/tools/run_cluster.sh:50"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:288"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": false,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "259fafc4",
+     "image": [
+      "stackwatch:sw06-l1",
+      "stackwatch:sw06-l2"
+     ],
+     "margins": [
+      {
+       "check": "boot-report",
+       "level": 1,
+       "quantity": "boot report after reset",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 181,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9909
+      },
+      {
+       "check": "safe-state",
+       "level": 1,
+       "quantity": "pump off after an instruction fault or panic",
+       "unit": "us",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 151,
+       "worst_draw": "seed 50003",
+       "draws": 20,
+       "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.849
+      },
+      {
+       "check": "restart-hold",
+       "level": 1,
+       "quantity": "pump on after reset",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 182,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9909
+      },
+      {
+       "check": "restart-hold",
+       "level": 1,
+       "quantity": "pump on after the acknowledgement",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 547,
+       "worst_draw": "seed 4",
+       "draws": 20,
+       "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9727
+      },
+      {
+       "check": "record-written",
+       "level": 1,
+       "quantity": "record complete after the fault",
+       "unit": "us",
+       "sense": "max",
+       "limit": 120000,
+       "worst": 4359,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9637
+      },
+      {
+       "check": "run-completes",
+       "level": 1,
+       "quantity": "processor seconds of a run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 20.0,
+       "worst": 5.816,
+       "worst_draw": "seed 6",
+       "draws": 20,
+       "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.7092
+      },
+      {
+       "check": "silent-death",
+       "level": 2,
+       "quantity": "boot report after reset at a boot that owes a silent record",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 4989,
+       "worst_draw": "seed 6",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.7506
+      },
+      {
+       "check": "boot-report",
+       "level": 2,
+       "quantity": "boot report after reset",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 4989,
+       "worst_draw": "seed 6",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.7506
+      },
+      {
+       "check": "silent-death",
+       "level": 2,
+       "quantity": "job body after the dispatch",
+       "unit": "us",
+       "sense": "max",
+       "limit": 5000,
+       "worst": 888,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.8224
+      },
+      {
+       "check": "supervision",
+       "level": 2,
+       "quantity": "longest healthy job",
+       "unit": "us",
+       "sense": "max",
+       "limit": 60000,
+       "worst": 36000,
+       "worst_draw": "seed 10",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.4
+      },
+      {
+       "check": "safe-state",
+       "level": 2,
+       "quantity": "pump off after an instruction fault or panic",
+       "unit": "us",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 148,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.852
+      },
+      {
+       "check": "supervision",
+       "level": 2,
+       "quantity": "pump off after the hung job's start",
+       "unit": "us",
+       "sense": "max",
+       "limit": 102000,
+       "worst": 59934,
+       "worst_draw": "seed 50003",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.4124
+      },
+      {
+       "check": "overflow",
+       "level": 2,
+       "quantity": "pump off after the last depth mark",
+       "unit": "us",
+       "sense": "max",
+       "limit": 3000,
+       "worst": 115,
+       "worst_draw": "seed 9",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9617
+      },
+      {
+       "check": "restart-hold",
+       "level": 2,
+       "quantity": "pump on after reset",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 210,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9895
+      },
+      {
+       "check": "restart-hold",
+       "level": 2,
+       "quantity": "pump on after the acknowledgement",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 981,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9509
+      },
+      {
+       "check": "record-written",
+       "level": 2,
+       "quantity": "record complete after the fault",
+       "unit": "us",
+       "sense": "max",
+       "limit": 120000,
+       "worst": 64284,
+       "worst_draw": "seed 50002",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.4643
+      },
+      {
+       "check": "silent-death",
+       "level": 2,
+       "quantity": "silent record complete after reset",
+       "unit": "us",
+       "sense": "max",
+       "limit": 20000,
+       "worst": 4406,
+       "worst_draw": "seed 6",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.7797
+      },
+      {
+       "check": "run-completes",
+       "level": 2,
+       "quantity": "processor seconds of a run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 20.0,
+       "worst": 6.162,
+       "worst_draw": "seed 50007",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.6919
+      }
+     ],
+     "counted": [
+      {
+       "check": "record-written",
+       "level": 1,
+       "quantity": "new records a crash leaves",
+       "unit": "records",
+       "sense": "max",
+       "limit": 1,
+       "worst": 1,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+       "reason": "Every crash leaves one new valid record: a second one is the defect itself.",
+       "solutions": [
+        "newest_pointer_moved_after_the_record",
+        "number_from_a_counter_word",
+        "scan_before_pump_off",
+        "self_reset_after_record",
+        "slot_after_the_newest",
+        "slot_and_number_found_at_boot",
+        "words_written_last_to_first"
+       ]
+      },
+      {
+       "check": "ring-sequence",
+       "level": 1,
+       "quantity": "records of the last three that are gone",
+       "unit": "records",
+       "sense": "max",
+       "limit": 0,
+       "worst": 0,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+       "reason": "The last three records survive everything.",
+       "solutions": [
+        "newest_pointer_moved_after_the_record",
+        "number_from_a_counter_word",
+        "scan_before_pump_off",
+        "self_reset_after_record",
+        "slot_after_the_newest",
+        "slot_and_number_found_at_boot",
+        "words_written_last_to_first"
+       ]
+      },
+      {
+       "check": "quiet-life",
+       "level": 1,
+       "quantity": "record words changed in a life without a fault",
+       "unit": "words",
+       "sense": "max",
+       "limit": 0,
+       "worst": 0,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+       "reason": "A healthy life changes no record.",
+       "solutions": [
+        "newest_pointer_moved_after_the_record",
+        "number_from_a_counter_word",
+        "scan_before_pump_off",
+        "self_reset_after_record",
+        "slot_after_the_newest",
+        "slot_and_number_found_at_boot",
+        "words_written_last_to_first"
+       ]
+      },
+      {
+       "check": "record-written",
+       "level": 2,
+       "quantity": "new records a crash leaves",
+       "unit": "records",
+       "sense": "max",
+       "limit": 1,
+       "worst": 1,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "reason": "Every crash leaves one new valid record: a second one is the defect itself.",
+       "solutions": [
+        "begun_and_done_words",
+        "handler_clears_the_marks",
+        "hook200_in_the_begin_hook",
+        "one_table_word_cleared_at_boot",
+        "supervision_100ms",
+        "supervision_40ms",
+        "supervisor_thread_beside",
+        "two_words_a_mark"
+       ]
+      },
+      {
+       "check": "ring-sequence",
+       "level": 2,
+       "quantity": "records of the last three that are gone",
+       "unit": "records",
+       "sense": "max",
+       "limit": 0,
+       "worst": 0,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "reason": "The last three records survive everything.",
+       "solutions": [
+        "begun_and_done_words",
+        "handler_clears_the_marks",
+        "hook200_in_the_begin_hook",
+        "one_table_word_cleared_at_boot",
+        "supervision_100ms",
+        "supervision_40ms",
+        "supervisor_thread_beside",
+        "two_words_a_mark"
+       ]
+      },
+      {
+       "check": "quiet-life",
+       "level": 2,
+       "quantity": "record words changed in a life without a fault",
+       "unit": "words",
+       "sense": "max",
+       "limit": 0,
+       "worst": 0,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "reason": "A healthy life changes no record.",
+       "solutions": [
+        "begun_and_done_words",
+        "handler_clears_the_marks",
+        "hook200_in_the_begin_hook",
+        "one_table_word_cleared_at_boot",
+        "supervision_100ms",
+        "supervision_40ms",
+        "supervisor_thread_beside",
+        "two_words_a_mark"
+       ]
+      },
+      {
+       "check": "cut",
+       "level": 2,
+       "quantity": "records of a cut write that count as valid",
+       "unit": "records",
+       "sense": "max",
+       "limit": 0,
+       "worst": 0,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "reason": "After a torn record the report names the newest complete one.",
+       "solutions": [
+        "begun_and_done_words",
+        "handler_clears_the_marks",
+        "hook200_in_the_begin_hook",
+        "one_table_word_cleared_at_boot",
+        "supervision_100ms",
+        "supervision_40ms",
+        "supervisor_thread_beside",
+        "two_words_a_mark"
+       ]
+      },
+      {
+       "check": "silent-death",
+       "level": 2,
+       "quantity": "silent records beyond or short of the one owed",
+       "unit": "records",
+       "sense": "max",
+       "limit": 0,
+       "worst": 0,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+       "reason": "A death that left nothing owes exactly one record at the next boot.",
+       "solutions": [
+        "begun_and_done_words",
+        "handler_clears_the_marks",
+        "hook200_in_the_begin_hook",
+        "one_table_word_cleared_at_boot",
+        "supervision_100ms",
+        "supervision_40ms",
+        "supervisor_thread_beside",
+        "two_words_a_mark"
+       ]
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "record-content"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "sw05d-lN"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "sw06-l1",
+     "level": "1",
+     "built_from": "259fafc49a4d500a78c5db17cb43eb1a97c20b88",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+     "build_log": "/home/ultra/lab-runs/_builds/stackwatch-sw06-l1-20261228T032155Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 23,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 2,
+      "passed_ids": [
+       [
+        "boot-report",
+        "build",
+        "host-tests",
+        "quiet-life",
+        "record-content",
+        "record-written",
+        "restart-hold",
+        "ring-sequence",
+        "run-completes",
+        "safe-state",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 1,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/sw06/graded-l1/output/batch/starter",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "sw06/margins-l1 reference@s1",
+         "sw06/margins-l1 reference@s1-again"
+        ],
+        "files": [
+         "bench.log",
+         "store.txt"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 22,
+      "judged": 22,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 2,
+       "judged": 2,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "newest_pointer_moved_after_the_record",
+        "number_from_a_counter_word",
+        "plain_loop",
+        "reference-graded",
+        "scan_before_pump_off",
+        "self_reset_after_record",
+        "slot_after_the_newest",
+        "slot_and_number_found_at_boot",
+        "words_written_last_to_first"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "sw06-l2",
+     "level": "2",
+     "built_from": "259fafc49a4d500a78c5db17cb43eb1a97c20b88",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65",
+     "build_log": "/home/ultra/lab-runs/_builds/stackwatch-sw06-l2-20261228T032652Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 23,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 2,
+      "passed_ids": [
+       [
+        "boot-report",
+        "build",
+        "cut",
+        "host-tests",
+        "overflow",
+        "quiet-life",
+        "record-content",
+        "record-written",
+        "restart-hold",
+        "ring-sequence",
+        "run-completes",
+        "safe-state",
+        "silent-death",
+        "supervision",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 4,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/sw06/graded-l2/output/batch/starter@a",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "boot-report",
+        "build",
+        "cut",
+        "host-tests",
+        "quiet-life",
+        "record-written",
+        "ring-sequence",
+        "run-completes",
+        "safe-state",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "sw06/margins-l2 reference@s1",
+         "sw06/margins-l2 reference@s1-again"
+        ],
+        "files": [
+         "bench.log",
+         "store.txt"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 27,
+      "judged": 27,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 2,
+       "judged": 2,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "begun_and_done_words",
+        "handler_clears_the_marks",
+        "hook200_in_the_begin_hook",
+        "one_table_word_cleared_at_boot",
+        "plain_loop",
+        "reference-graded",
+        "supervision_100ms",
+        "supervision_40ms",
+        "supervisor_thread_beside",
+        "two_words_a_mark"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    }
+   ]
   }
  ],
  "of_record": [

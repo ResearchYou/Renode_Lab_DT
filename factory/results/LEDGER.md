@@ -3748,3 +3748,22 @@ same plans, and the failed checks were compared (35 runs, equal). The frame sequ
 the two rings drift apart by up to 9 ms a run and part at the first planned instant that falls between
 their tokens. So the comparison that holds between a model and a twin of a protocol is the set of
 verdicts, not the log.
+
+## 28 Dec 06:16: a score that must not depend on the seed, and a loop the budget does not see
+
+StackWatch's level 2 starter is level 1's solution. Which of three checks it passed depended on
+the order of the drawn deaths, so its score was 21 of 36 on one seed and less on another. sw06
+gave the draw three guarantees (a death the starter records comes before the first quiet life and
+before the cut; one hung job's life begins with an acknowledged record) and the starter now fails
+the same five checks on 1000 seeds of each base. Nothing in the validator moved. TurnKeeper meets
+the same question differently: its level 2 starter lacks two pure functions, the host suite is
+red, and no run flies.
+
+Measured beside it: a firmware that spins on `k_yield` reaches 0.23 to 0.43 of its plan before
+the 20 s budget stops it (20 flights, all under half), but a thread that spins in an EMPTY loop
+below the workers runs to the end and passes every check: Renode treats the loop as idle. The
+statements say a firmware that never sleeps fails `run-completes`; that is too wide and is
+reworded with the next image. Three expected rows were wrong where the model's RAM and callbacks
+differ from the twin's (uninitialised words hold the bench's fill; an acknowledgement before the
+firmware registers its callback is lost); they were corrected to what flew, with the causes.
+

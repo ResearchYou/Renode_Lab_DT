@@ -117,3 +117,8 @@ scenarios:
     personas: quiettick
     image: quiettick
     record:    {worktree: quiettick-scn, ref: 8fe434aa, images: {1: qt04-l1, 2: qt04-l2}}
+  stackwatch:
+    title: StackWatch
+    personas: stackwatch
+    image: stackwatch
+    record:    {worktree: stackwatch-scn, ref: 1c421f68, images: {1: sw06-l1, 2: sw06-l2}}

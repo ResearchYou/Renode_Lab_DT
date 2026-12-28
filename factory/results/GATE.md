@@ -24,7 +24,8 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 87d619f (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| QuietTick | candidate 877c8df (quiettick/scenario), level 1: qt03-l1, level 2: qt03-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
+| QuietTick | record 8fe434a (quiettick/scenario), level 1: qt04-l1, level 2: qt04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| StackWatch | record 1c421f6 (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -78,8 +79,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | TimeCage | 59ed31a | 1 | `tc11-l1` | 824670b50a3a | d0463f8 | no, but nothing that goes into the image differs |
 | TimeCage | 59ed31a | 2 | `tc11-l2` | d4fbf9afb5c1 | d0463f8 | no, but nothing that goes into the image differs |
 | TimeCage | 59ed31a | 3 | `tc11-l3` | 55c2c1953bbd | d0463f8 | no, but nothing that goes into the image differs |
-| QuietTick | 877c8df | 1 | `qt03-l1` | 2d67246760bc | 058feb2 | no, but nothing that goes into the image differs |
-| QuietTick | 877c8df | 2 | `qt03-l2` | a179d1031e69 | 058feb2 | no, but nothing that goes into the image differs |
+| QuietTick | 8fe434a | 1 | `qt04-l1` | 5429d667ce58 | 949ec47 | no, but nothing that goes into the image differs |
+| QuietTick | 8fe434a | 2 | `qt04-l2` | cbea6ce2870a | 949ec47 | no, but nothing that goes into the image differs |
+| StackWatch | 1c421f6 | 1 | `sw06-l1` | 97320de8665a | 259fafc | no, but nothing that goes into the image differs |
+| StackWatch | 1c421f6 | 2 | `sw06-l2` | 85e0cd892d02 | 259fafc | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
@@ -627,30 +630,58 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l2: tc11/pairf-l2 reference@s11 and tc11/pairf-l2 reference@s11-again left the same evidence: oven.log
   - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l3: tc11/pairf-l3 reference@s11 and tc11/pairf-l3 reference@s11-again left the same evidence: oven.log
 
-## QuietTick: candidate 877c8df (quiettick/scenario), level 1: qt03-l1, level 2: qt03-l2
+## QuietTick: record 8fe434a (quiettick/scenario), level 1: qt04-l1, level 2: qt04-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 91 typed lines (firmware to reference/firmware-l1); limit 250
   - level 2: PASS. 10 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
 - (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / L / W / Threshold and why / Evidence source / Can the participant write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 3 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor
-  - level 2: PASS. 3 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor
-- (d) host/target split: **UNKNOWN**. no patch contains __arm__; the host suite check is host-tests
+  - level 1: PASS. 19 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 7 solutions
+  - level 2: PASS. 32 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 7 solutions
+- (d) host/target split: **PASS**. 2 patches with an __arm__ branch: change_loses_a_point_on_target, nonce_ignored_on_target
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:143
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 12 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set; no graded starter run of the judged tree on disk
-  - level 2: PASS. scenario.yaml baseline: 2 of 12 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set; no graded starter run of the judged tree on disk
+  - level 1: PASS. scenario.yaml baseline: 2 of 12 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 12 checks, as the starter run on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **UNKNOWN**. no margins.json
+- (h) reference margin: **PASS**. measured on qt04-l1, qt04-l2; smallest margin: idle-cost instructions a second over the quiet windows 49% (worst 308091.6883, limit 600000 instr/s, 20 draws); counted limits, no margin asked: answers wrong, missing or extra answers 0 of 0 answers (20 draws, 5 solutions), pulse-count answers whose count misses the pulses of the log 0 of 0 answers (20 draws, 5 solutions), temp-value answers with another temperature than the last read 0 of 0 answers (20 draws, 5 solutions), idle-cost share of the requests answered 1.0 of 0.9 share (20 draws, 5 solutions), answers wrong, missing or extra answers 0 of 0 answers (20 draws, 5 solutions), pulse-count answers whose count misses the pulses of the log 0 of 0 answers (20 draws, 5 solutions), temp-value answers with another temperature than the last read 0 of 0 answers (20 draws, 5 solutions), idle-cost share of the requests answered 1.0 of 0.9 share (20 draws, 5 solutions), pulse-cost least share of a burst's pulses read during it 1.0 of 0.9 share (20 draws, 5 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:48; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:45; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. qt03-l1 = commit 058feb2, digest 2d67246760bc (recorded by lab build); not the head 877c8df, but nothing that goes into the image differs
-  - level 2: PASS. qt03-l2 = commit 058feb2, digest a179d1031e69 (recorded by lab build); not the head 877c8df, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. qt03-l1 2d67246760bc: reference passed 7, starter failed 2, 3 of 3 mutants judged; the reference also passed as graded-reference, seed1, seed10, seed11, seed12, seed13, seed14, seed15, seed16, seed17, seed18, seed19, seed2, seed20, seed3, seed4, seed5, seed6, seed7, seed8, seed9; runs without a row in EXPECTED: count_once_per_interrupt, graded-count_once_per_interrupt, graded-nonce_ignored, graded-pulses_read_on_request and 6 more
-  - level 2: UNKNOWN. qt03-l2 a179d1031e69: reference passed 5, starter failed 2, 3 of 3 mutants judged; the reference also passed as graded-reference, seed1, seed10, seed11, seed12, seed13, seed14, seed15, seed16, seed17, seed18, seed19, seed2, seed20, seed3, seed4, seed5, seed6, seed7, seed8, seed9; runs without a row in EXPECTED: graded-new_grid_from_command, graded-starter, graded-tickless_not_enabled, graded-work_grows_with_history and 2 more
-- (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; qt03-l1: no two reference rows with the same environment in one batch
-  - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; qt03-l2: no two reference rows with the same environment in one batch
+  - level 1: PASS. qt04-l1 = commit 949ec47, digest 5429d667ce58 (recorded by lab build); not the head 8fe434a, but nothing that goes into the image differs
+  - level 2: PASS. qt04-l2 = commit 949ec47, digest cbea6ce2870a (recorded by lab build); not the head 8fe434a, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. qt04-l1 5429d667ce58: reference passed 24, starter failed 1, 19 of 19 mutants judged; 2 of 2 red-team rows judged; solutions passed: answer_in_the_interrupt, one_thread_k_event_abs_sleep, poll_thread_on_semaphores_k_poll, reference-graded, thread_per_source, timer_restarted_relative, workqueue_and_msgq
+  - level 2: PASS. qt04-l2 cbea6ce2870a: reference passed 25, starter failed 1, 32 of 32 mutants judged; 2 of 2 red-team rows judged; solutions passed: answer_in_the_interrupt, one_thread_k_event_abs_sleep, poll_thread_on_semaphores_k_poll, reference-graded, thread_per_source, timer_restarted_relative, workqueue_and_msgq
+- (m) repeatable: **PASS**.
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; qt04-l1: qt04/margins-l1 reference@s1 and qt04/margins-l1 reference@s1-again left the same evidence: peer.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; qt04-l2: qt04/margins-l2 reference@s1 and qt04/margins-l2 reference@s1-again left the same evidence: peer.log
+
+## StackWatch: record 1c421f6 (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2
+
+- (a) size: **PASS**.
+  - level 1: PASS. 105 typed lines (firmware to reference/firmware-l1); limit 250
+  - level 2: PASS. 57 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+- (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / L / W / Threshold and why / Evidence source / Can the participant write it? /
+- (c) mutants: **PASS**.
+  - level 1: PASS. 22 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 9 solutions
+  - level 2: PASS. 27 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 10 solutions
+- (d) host/target split: **PASS**. 2 patches with an __arm__ branch: check_over_part_of_record_on_target, torn_record_taken_as_valid_on_target
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:136
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 10 of 15 checks, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (h) reference margin: **PASS**. measured on sw06-l1, sw06-l2; smallest margin: supervision longest healthy job 40% (worst 36000, limit 60000 us, 20 draws); counted limits, no margin asked: record-written new records a crash leaves 1 of 1 records (20 draws, 7 solutions), ring-sequence records of the last three that are gone 0 of 0 records (20 draws, 7 solutions), quiet-life record words changed in a life without a fault 0 of 0 words (20 draws, 7 solutions), record-written new records a crash leaves 1 of 1 records (20 draws, 8 solutions), ring-sequence records of the last three that are gone 0 of 0 records (20 draws, 8 solutions), quiet-life record words changed in a life without a fault 0 of 0 words (20 draws, 8 solutions), cut records of a cut write that count as valid 0 of 0 records (20 draws, 8 solutions), silent-death silent records beyond or short of the one owed 0 of 0 records (20 draws, 8 solutions)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:49; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:46; run-completes is a check
+- (k) image = commit: **PASS**.
+  - level 1: PASS. sw06-l1 = commit 259fafc, digest 97320de8665a (as the caller of lab build said); not the head 1c421f6, but nothing that goes into the image differs
+  - level 2: PASS. sw06-l2 = commit 259fafc, digest 85e0cd892d02 (as the caller of lab build said); not the head 1c421f6, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. sw06-l1 97320de8665a: reference passed 23, starter failed 1, 22 of 22 mutants judged; 2 of 2 red-team rows judged; solutions passed: newest_pointer_moved_after_the_record, number_from_a_counter_word, plain_loop, reference-graded, scan_before_pump_off, self_reset_after_record, slot_after_the_newest, slot_and_number_found_at_boot, words_written_last_to_first
+  - level 2: PASS. sw06-l2 85e0cd892d02: reference passed 23, starter failed 4, 27 of 27 mutants judged; 2 of 2 red-team rows judged; solutions passed: begun_and_done_words, handler_clears_the_marks, hook200_in_the_begin_hook, one_table_word_cleared_at_boot, plain_loop, reference-graded, supervision_100ms, supervision_40ms, supervisor_thread_beside, two_words_a_mark
+- (m) repeatable: **PASS**.
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; sw06-l1: sw06/margins-l1 reference@s1 and sw06/margins-l1 reference@s1-again left the same evidence: bench.log, store.txt
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; sw06-l2: sw06/margins-l2 reference@s1 and sw06/margins-l2 reference@s1-again left the same evidence: bench.log, store.txt

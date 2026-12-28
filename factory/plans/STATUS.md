@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 05:28
+Last update: 2026-12-28 06:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 06:16: sw06 accepted, StackWatch of record.** `stackwatch/scenario` `1c421f68`, images `sw06-l1/-l2` (from `259fafc4`, export without the credentials file). Rerun by me: 116 tests; matrix compare mismatch 0 at both levels (22 and 27 mutants killed by a run check); 300-seed study on base 1; gate: all PASS but (g). The level 2 starter now scores 21/36 on every seed by guarantees of the draw. I added the row `plain_loop: pass` (a measurement the gate had no row for). Registry: StackWatch added (20 scenarios). Hints copied (`stackwatch-sw06-l1/-l2.md`), surfaces extracted, preflight `may start`; persona chain `chain-day28e.sh` (pid in `chain-day28e.out`'s process, waits until at most two of the four chains before it are alive and the engine answers). Engine at 06:14: health 503, probe 502. Running: w155 bn05 (TurnKeeper step 4, limit 09:00). One Sonnet slot is free.
 - **28 Dec 05:28: bn04 accepted, bn05 out.** TurnKeeper steps 2 and 3 (`turnkeeper/scenario` `367d12b6`): the model in the tree with step 1's constants, judge/proof/rows tools, host suite of 24 cases, both references. Rerun by me: 118 tests pass; `proof.py` 40 of 40 at each level, pair equal, smallest margin 28.6 %; study at 40 seeds on both bases. One trusted fix by the worker (`BusPeer.cs`: two reads of one slow point at once, level 2 seed 8) accepted. Step 4 (grader, starters, statements, hints, images `bn05-l1/-l2`) dispatched to Sonnet as w155 bn05, limit 09:00, brief `~/lab-reports/20261226/briefs/w155-bn05.txt`. Running beside it: w154 sw06 (StackWatch step 5, limit 08:00). Engine still down; four chains wait.
 - **28 Dec 05:14: check-in.** Everything of the 05:12 entry holds (engine 503/502, token until 19:37 today,
   four chains waiting). Both Sonnet workers are inside their limits and committing: sw06 (limit 08:00; its
