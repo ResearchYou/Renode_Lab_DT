@@ -96,17 +96,20 @@ That is the declared baseline in `scenario.yaml`.
 
 ## Known limits
 
-- Rows on a limit (`motor.ON_A_LIMIT`) get no EXPECTED row: `limit_every_10ms_same_step`,
-  `bang_bang_law` and `limit_on_the_line`. The last passes 40 of 40 flown seeds on mt04 but
-  fails speed-band at 11.9 % on seed 21 of the model study; no limit moved.
+- Rows on a limit (`motor.ON_A_LIMIT`) get no EXPECTED row: `bang_bang_law` and
+  `limit_on_the_line`. The third on-a-limit design, `limit_every_10ms_same_step`, is only a
+  patch in `docs/on-a-limit/` (not among the mutants in `trusted/mutations/l2/`). The
+  `limit_on_the_line` alternative passes 40 of 40 flown seeds on mt04 but fails speed-band at
+  11.9 % on seed 21 of the model study; no limit moved.
 - Rows no run can see: `speed_law_in_handler` (`not-required`: meets every behaviour check);
   `invalid_codes_driven` and `integrator_not_held` at level 1 and `limit_of_one_sign` at
   level 2 (`host-only`: the host suite catches them, no run produces the input or the
   difference stays inside the run checks). `stall_underflow` is not host-only: the Hall
   handler's time can be a microsecond after the tick's clock read and it trips at once in a
   run (mt06-m2).
-- `antiwindup_duty_only` is phase-dependent: its overshoot is near the 8 % limit, so EXPECTED
-  writes `sometimes=overshoot`; the model fails it at both seeds and all five tick phases in
-  the mt06 study.
+- `antiwindup_duty_only` is written `always=overshoot`: the model fails it in all ten runs
+  of seeds 1 and 2 (both seeds, all five tick phases) and in both flights (mt06-m2,
+  mt07-m2); over other draws the model catches it on 95 to 99 % (SPEC section 6), so a
+  participant with this form passes about one draw in 20 to 100.
 - `commands_read_every_100ms` is caught on every seed at both levels after D1's stop pair;
   `bang_bang_law` is accepted on some plans only and sits on a limit.

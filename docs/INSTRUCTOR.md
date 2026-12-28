@@ -40,9 +40,10 @@ and `limit_every_200us` are accepted too. Every accepted alternative passes ever
 its flown seeds; `limit_every_200us` is the costliest at 50.57 s.
 
 On a limit, not accepted and not EXPECTED rows: `limit_on_the_line` (speed-band reaches
-7.87 % on the twin at seed 9, 11.93 % at seed 21), `bang_bang_law` (extra overshoot and speed
-error) and `limit_every_10ms_same_step` (its time above the rated current sits on the 20 ms
-limit).
+7.87 % on the twin at seed 9, 11.93 % at seed 21) and `bang_bang_law` (extra overshoot and
+speed error). The third on-a-limit design, `limit_every_10ms_same_step` (its time above the
+rated current sits on the 20 ms limit), is only a patch in `docs/on-a-limit/`, not a mutant in
+`trusted/mutations/l2/`.
 
 ## Grading, budget and cost
 
@@ -71,19 +72,22 @@ statements, hints and images of record exist). The rounds should ask:
 - which free design (edge or thread commutation, period or count speed, duty-bound or
   chopping limiter, stall from edges or from edges and current) each persona chooses and where
   they get stuck;
-- whether `antiwindup_duty_only`-like overshoot near 8 % is met on the drawn seeds a persona
-  sees, since that row is phase-dependent;
+- whether a form like `antiwindup_duty_only` (overshoot over 8 % on every seed and tick
+  phase of the model and both flights; the model catches it on 95 to 99 % of other draws) is
+  met on the drawn seeds a persona sees;
 - whether the level 2 Hall-clock sentence is noticed and what the student does about it;
 - whether the 2-hour lab and the shorter hackathon slot match `estimated_minutes`.
 
 ## Known limits
 
-- Rows on a limit have no EXPECTED row: `limit_every_10ms_same_step`, `bang_bang_law`,
-  `limit_on_the_line` (`motor.ON_A_LIMIT`).
+- Rows on a limit have no EXPECTED row: `bang_bang_law`, `limit_on_the_line`
+  (`motor.ON_A_LIMIT`); `limit_every_10ms_same_step` is only a patch in `docs/on-a-limit/`,
+  not a mutant in `trusted/mutations/l2/`.
 - Rows no run can see: `speed_law_in_handler` (`not-required`), `invalid_codes_driven` and
   `integrator_not_held` at level 1, `limit_of_one_sign` at level 2 (`host-only`).
-- `antiwindup_duty_only` is written `sometimes=overshoot`: its overshoot is near the 8 % limit
-  and depends on the tick phase; the model fails it at seeds 1 and 2 with all five phases.
+- `antiwindup_duty_only` is written `always=overshoot`: the model fails it in all ten runs of
+  seeds 1 and 2 (all five tick phases) and in both flights (mt06-m2, mt07-m2); the model
+  catches it on 95 to 99 % of other draws.
 - `stall_underflow` is not host-only: the clock reads from the Hall handler and the tick can
   be out of order by a microsecond and the unsigned difference wraps in a real run.
 - `trusted-inputs` names no file count in its reason (mt05 decision 24): a count of the

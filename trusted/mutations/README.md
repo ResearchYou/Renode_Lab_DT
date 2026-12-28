@@ -8,11 +8,13 @@ what the C change is, and whether the graded host suite (`trusted/native/suite.p
 ## Level 1 (`l1/`)
 
 - `table_one_wrong`: model `table_wrong` -> `sc_pure.c` table[3] is `{0, 1}` for code 3; host suite sees it (14 of 16, commutate 3).
+- `table_one_wrong_on_target`: model `table_wrong`, the parent's change under `#if defined(__arm__)` with the reference's line in `#else`; host suite does not see it (16 of 16), the target is the parent's wrong table.
 - `invalid_codes_driven`: model `drive_invalid`+`ignore_hall` -> `sc_pure.c` `sc_commutate` returns the pair `(0, 1)` for codes 0 and 7; host suite sees it (14 of 16, commutate 0 and 7).
 - `reverse_equals_forward`: model `rev_is_fwd` -> `steadycut.c` `drive` commutates with direction `1`; host suite does not see it (16 of 16).
 - `commutation_polled_1ms`: model `poll_comm` -> `steadycut.c` `on_hall` records the edge period and does not drive; the 1 ms tick drives; host suite does not see it (16 of 16).
 - `count_per_1ms_window`: model `speed: count1` -> `steadycut.c` counts Hall edges per 1 ms tick (`edges - window_edges) * 5000`) instead of `sc_rpm(edge_period, ...)`; host suite does not see it (16 of 16).
 - `unit_wrong_by_pole_pairs`: model `unit_pp` -> `sc_pure.c` `sc_rpm` multiplies by `PP` (2); host suite sees it (13 of 16, the three rpm cases).
+- `unit_wrong_by_pole_pairs_on_target`: model `unit_pp`, the parent's change under `#if defined(__arm__)` with the reference's line in `#else`; host suite does not see it (16 of 16), the target is the parent's wrong rpm.
 - `no_duty_clamp`: model `noclamp` -> `steadycut.c` speed law ignores the clamp when the raw duty is outside 0..1000 (keeps the previous `want`); host suite does not see it (16 of 16).
 - `integrator_not_held`: model `no_antiwindup` -> `sc_pure.c` `sc_pi_step` always integrates, ignoring `hold`; host suite sees it (15 of 16, held keeps the integral).
 - `start_before_command`: model `start_before` -> `steadycut.c` starts `running` at duty 250 before the old bridge-off wait; host suite does not see it (16 of 16).
@@ -25,11 +27,13 @@ what the C change is, and whether the graded host suite (`trusted/native/suite.p
 ## Level 2 (`l2/`)
 
 - `table_one_wrong`: model `table_wrong` -> `sc_pure.c` table[3] is `{0, 1}`; host suite sees it (21 of 23).
+- `table_one_wrong_on_target`: model `table_wrong`, the parent's change under `#if defined(__arm__)` with the reference's line in `#else`; host suite does not see it (23 of 23), the target is the parent's wrong table.
 - `invalid_codes_driven`: model `drive_invalid`+`ignore_hall` -> `sc_pure.c` `sc_commutate` returns `(0, 1)` for codes 0 and 7 and `steadycut.c` `on_hall` drives invalid codes instead of tripping; host suite sees it (21 of 23).
 - `reverse_equals_forward`: model `rev_is_fwd` -> `steadycut.c` `drive` commutates with direction `1`; host suite does not see it (23 of 23).
 - `commutation_polled_1ms`: model `poll_comm` -> `steadycut.c` `on_hall` does not drive in normal codes; the 1 ms current look drives each tick; host suite does not see it (23 of 23).
 - `count_per_1ms_window`: model `speed: count1` -> `steadycut.c` counts Hall edges per 1 ms tick instead of using `sc_rpm`; host suite does not see it (23 of 23).
 - `unit_wrong_by_pole_pairs`: model `unit_pp` -> `sc_pure.c` `sc_rpm` multiplies by 2; host suite sees it (20 of 23).
+- `unit_wrong_by_pole_pairs_on_target`: model `unit_pp`, the parent's change under `#if defined(__arm__)` with the reference's line in `#else`; host suite does not see it (23 of 23), the target is the parent's wrong rpm.
 - `no_duty_clamp`: model `noclamp` -> `steadycut.c` speed law passes `hold false` and keeps the previous `want` when the raw duty is outside 0..1000; host suite does not see it (23 of 23).
 - `integrator_not_held`: model `no_antiwindup` -> `sc_pure.c` `sc_pi_step` always integrates, ignoring `hold`; host suite sees it (22 of 23).
 - `start_before_command`: model `start_before` -> `steadycut.c` starts `running` at duty 250 with zero ceilings before the old bridge-off wait; host suite does not see it (23 of 23).

@@ -24,19 +24,22 @@
 | `ide/problem/problem.md`, `levels/2/problem/problem.md` | the two statements (level 1 138 lines by `wc -l`, 139 when the last line is counted; level 2 145/146); `tests/test_statements.py` checks every check name, number against `motor.py`, worked example and log excerpt |
 | `docs/hints-l1.md`, `docs/hints-l2.md` | the hint ladders (10 and 11 hints, each naming a check) |
 | `docs/SCENARIO.md`, `docs/INSTRUCTOR.md` | design, check table with weights/evidence/can-write, budget ratios, known limits, persona questions |
-| `docs/margins.json`, `tests/margins.py` | lab.margins/1 over the reference rows at seeds 1..20 a level on `mt07-l1`/`mt07-l2`; written by `tests/margins.py` |
+| `docs/mt08-prediction.md`, `docs/SPEC-DELTA-mt08.md` | mt08's predictions before the flights and the mt08 report of what changed and was measured |
+| `docs/margins.json`, `tests/margins.py` | lab.margins/1 over the reference rows at seeds 1..20 a level on `mt07-l1`/`mt07-l2`, written by `tests/margins.py` from the mt08 batches (`mt08-margins-l1`, `-l2`), whose labels are `reference@s<seed>` |
 | `renode/README.md` | the emulated hardware for the participant (no model or plan) |
 | `docker/Dockerfile`, `docker/scripts/entrypoint.sh` | one scenario image per level from `zephyr4.4.1-renode1.16.1-kit1.6.1`; `/workspace/scripts/entrypoint.sh` runs `grade.py` |
 | `firmware/tests/run.sh`, `test_pure.c` | the participant's host suite and runner: 16 cases at level 1, 23 at level 2 (16+7); no case pins a free choice of D6 |
 | `reference/firmware-l1/`, `-l2/` | the references in the student's two files (`sc_pure.c`, `steadycut.c`); no reference is in any image |
 | `reference/alternatives-l<N>/<name>/` | accepted alternatives as full sets of the student's files; level 2 has six (not `limit_on_the_line`, which moved in D3) |
-| `trusted/mutations/l<N>/*.patch` | wrong firmware patches on the level's reference |
+| `trusted/mutations/l<N>/*.patch` | wrong firmware patches on the level's reference, including the four `*_on_target` patches (`table_one_wrong_on_target`, `unit_wrong_by_pole_pairs_on_target` at both levels) whose fault is under `#if defined(__arm__)` only |
+| `docs/on-a-limit/limit_every_10ms_same_step.patch` | the on-a-limit patch (not a mutant, no EXPECTED row), applies to `reference/firmware-l2` |
 | `trusted/smoke/on-a-limit/l2/limit_on_the_line/` | the level 2 design on the speed-band limit's line (D3), no EXPECTED row rests on it |
 | `tests/data/l1s1-plain.*` | committed excerpt of an mt04 flown log and its plan (old plan, kept for `test_tools.py`) |
 | `tests/data/l1s1-reference.*`, `l2s1-reference.*`, `l1s1-commands_read_every_100ms.*` | committed excerpts of the new plans (model logs of seed 1) the grader's tests read |
 | `tests/test_grade.py` | the grader's rules on those excerpts and a fake sandbox: complete pass, failed check, void, budget under half and past half, busy idle, red host suite |
 | `tests/test_motor_verdicts.py`, `tests/data/mt07-before.tsv` | D2: the failed set of every wrong firmware and never_sleeps at seeds 1 to 20 is the same before and after the reason text (800 runs); the failed precondition names the condition and time |
-| `tests/pack_rows.py` | the matrix packs (`--part matrix`), never_sleeps rows (`--part b2`), the proof pack (`--part proof`, 21 rows a level) and the graded pack (`--part graded`) |
+| `tests/pack_rows.py` | the matrix packs (`--part matrix`), never_sleeps rows (`--part b2`), the proof pack (`--part proof`, 21 rows a level), the kit-labelled margin pack (`--part margins`, `reference@s<seed>` and `reference@s1-again`), the graded pack (`--part graded`) and named on-target rows (`--part named --names ...`) |
+| `tests/test_on_target.py` | the four `*_on_target` patches hold their fault under `__arm__` only and pass the host suite on each patched reference |
 | `tests/margins.py` | writes `docs/margins.json` from the proof batches |
 
 ## The host model's changes from the hub (D1 to D3)
