@@ -1,10 +1,15 @@
 --- a/turnkeeper.c
 +++ b/turnkeeper.c
-@@ -83,6 +83,7 @@
+@@ -83,6 +83,12 @@
  	for (;;) {
  		(void)tk_bus_get(&b, K_FOREVER);
  		if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {
-+			k_msleep(10);
++			/* 10 ms after the frame's last byte, not 10 ms more for every frame */
++			uint32_t age = tk_now_us() - b.t_us;
++
++			if (age < 10000) {
++				k_usleep(10000 - age);
++			}
  			handle(&f);
  		}
  	}
