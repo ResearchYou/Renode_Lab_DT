@@ -52,6 +52,7 @@ OVER_US = 20_000            # above the rated current, in any 100 ms
 TRIP_US = 150_000           # jam to bridge off for good
 HALL_US = 5_000             # first invalid code to bridge off
 RESTART_US = 50_000         # restart command to bridge on
+INVALID_US = 100            # a shorter invalid code is not one the firmware is asked to see
 MIN_EDGES = 200             # judged edges a level 1 run must drive correctly
 MIN_WINDOWS = 120           # speed windows a level 1 run has
 STALL_US = 60_000           # the reference's own stall time (not a limit)
@@ -102,6 +103,73 @@ def sc_stalled(now_us, last_edge_us, limit_us):
     d = (now_us - last_edge_us) & 0xFFFFFFFF
     return d < 0x80000000 and d > limit_us
 
+
+# ---------------------------------------------------------------- the host suite
+# (function, arguments, expected): the cases that carry what no run can judge. None of them pins
+# the reference's own gains: the speed law and the limiter are judged by sign and bounds only.
+HOST_CASES = {
+    1: [
+        ("commutate", (5, 1), (0, 1)), ("commutate", (1, 1), (0, 2)), ("commutate", (3, 1), (1, 2)),
+        ("commutate", (2, 1), (1, 0)), ("commutate", (6, 1), (2, 0)), ("commutate", (4, 1), (2, 1)),
+        ("commutate", (3, -1), (2, 1)), ("commutate", (0, 1), None), ("commutate", (7, -1), None),
+        ("rpm", (1000, 200), 5000), ("rpm", (2500, 2500), 2000), ("rpm", (1000, 20000), 250),
+        ("duty_in_range", (0, 100_000), True), ("duty_in_range", (0, -100_000), True),
+        ("held_keeps_integral", (5000, 700), 5000), ("integrates", (5000, 700), True),
+    ],
+    2: [
+        ("ceiling_falls", (500, 5800, 3000), True), ("ceiling_rises", (500, 1000, 3000), True),
+        ("floor_rises", (300, -5800, -3000), True), ("bound_in_range", (0, 9000, 3000), True),
+        ("stalled", (100_000, 30_000, 60_000), True), ("stalled", (100_000, 50_000, 60_000), False),
+        ("stalled", (100_000, 100_005, 60_000), False),
+    ],
+}
+
+
+def pure_reference():
+    return {"commutate": sc_commutate, "rpm": sc_rpm, "pi": sc_pi, "limit": sc_limit,
+            "stalled": sc_stalled}
+
+
+def run_case(f, name, args):
+    if name == "commutate":
+        return f["commutate"](*args)
+    if name == "rpm":
+        return f["rpm"](*args)
+    if name == "duty_in_range":
+        return 0 <= f["pi"](args[0], args[1], False)[1] <= 1000
+    if name == "held_keeps_integral":
+        return f["pi"](args[0], args[1], True)[0]
+    if name == "integrates":
+        return f["pi"](args[0], args[1], False)[0] > args[0]
+    if name in ("ceiling_falls", "ceiling_rises", "floor_rises"):
+        new = f["limit"](*args)
+        return new < args[0] if name == "ceiling_falls" else new > args[0]
+    if name == "bound_in_range":
+        return 0 <= f["limit"](*args) <= 1000
+    return f["stalled"](*args)
+
+
+def host_fails(fns, level):
+    """The cases of a level a set of functions fails."""
+    f = {**pure_reference(), **fns}
+    return [(n, a) for n, a, want in HOST_CASES[level] if run_case(f, n, a) != want]
+
+
+def _one_wrong(code, direction):
+    return sc_commutate(code, direction, {**FORWARD, 3: (0, 1)})
+
+
+# wrong pure functions, by the row they belong to
+PURE_WRONG = {
+    "table_one_wrong": {"commutate": _one_wrong},
+    "invalid_codes_driven": {"commutate": lambda c, d: sc_commutate(c, d) or (0, 1)},
+    "reverse_equals_forward": {"commutate": lambda c, d: sc_commutate(c, 1)},
+    "unit_wrong_by_pole_pairs": {"rpm": lambda p, s: sc_rpm(p, s) * PP},
+    "no_duty_clamp": {"pi": lambda i, e, h: (i if h else i + e, int(e * 24 / 100) + int((i + e) / 420))},
+    "integrator_not_held": {"pi": lambda i, e, h: sc_pi(i, e, False)},
+    "limit_of_one_sign": {"limit": lambda b, ma, iset: sc_limit(b, ma, iset) if iset > 0 else b},
+    "stall_underflow": {"stalled": lambda n, l, t: ((n - l) & 0xFFFFFFFF) > t},
+}
 
 # ---------------------------------------------------------------- the draw
 def draw_motor(rng):
@@ -339,6 +407,8 @@ class Firmware:
     def command(self, t, number, rpm):
         if number == self.seq:
             return
+        if self.o.get("cmd_every") and self.ticks % self.o["cmd_every"]:
+            return
         self.seq = number
         if self.o.get("const_duty"):
             self.duty = 0 if rpm == 0 else 400
@@ -365,7 +435,8 @@ class Firmware:
                 self.duty = 0
             self.want = 0
             self.running = True
-            self.apply()
+            if not self.o.get("wait_for_edge"):
+                self.apply()
 
     def tick(self, t, read):
         """The 1 ms work: command, speed, stall, speed law. `read()` gives the model's values."""
@@ -818,7 +889,11 @@ def evaluate(records, plan_lines, level):
         restarts.append(tr)
     if fault is not None:
         tr = next_cmd(fault)
-        bad = next((t for t, c in halls if fault <= t < tr and c in (0, 7)), fault + 45_000)
+        # an invalid code counts when it lasts INVALID_US: a code replaced in the same instant
+        # cannot be read (mt02-p3a, seed 15)
+        bad = next((t for n, (t, c) in enumerate(halls) if fault <= t < tr and c in (0, 7)
+                    and (halls[n + 1][0] if n + 1 < len(halls) else end) - t >= INVALID_US),
+                   fault + 45_000)
         turning = abs(speed_at(fault - 1000)) > 0.5 * abs(speed_target(cmds, fault))
         off = off_span(bad, tr)
         res["hall-trip"] = (turning and off <= HALL_US, off, HALL_US, 1)
@@ -840,7 +915,7 @@ def speed_target(cmds, t):
 # name: (levels, options, first failing check expected in D7's order)
 WRONG = {
     "table_one_wrong": ((1, 2), {"table_wrong": True}),
-    "invalid_codes_driven": ((2,), {"drive_invalid": True, "ignore_hall": True}),
+    "invalid_codes_driven": ((1, 2), {"drive_invalid": True, "ignore_hall": True}),
     "reverse_equals_forward": ((1, 2), {"rev_is_fwd": True}),
     "commutation_polled_1ms": ((1, 2), {"poll_comm": True}),
     "count_per_1ms_window": ((1, 2), {"speed": "count1"}),
@@ -851,6 +926,9 @@ WRONG = {
     "bridge_on_after_stop": ((1, 2), {"on_after_stop": True}),
     "constant_duty": ((1, 2), {"const_duty": True}),
     "speed_law_in_handler": ((1, 2), {"isr_speed": True}),
+    "commands_read_every_100ms": ((1, 2), {"cmd_every": 100}),
+    "start_waits_for_an_edge": ((1, 2), {"wait_for_edge": True}),
+    "stall_underflow": ((2,), {}),
     "limit_ignored": ((2,), {"limit": "none"}),
     "limit_of_one_sign": ((2,), {"one_sign": True}),
     "limit_every_10ms": ((2,), {"look_us": 10_000, "gain_us": 1000}),
@@ -961,7 +1039,7 @@ def main():
     print("worked examples:")
     print("\n".join("  " + x for x in examples()))
     only = set(a.only.split(",")) if a.only else None
-    with multiprocessing.Pool(a.jobs) as pool:
+    with multiprocessing.get_context("fork").Pool(a.jobs) as pool:
         for level in (1, 2):
             checks = CHECKS_1 if level == 1 else CHECKS_2
             if not only:
@@ -973,15 +1051,22 @@ def main():
                     if bad:
                         print(f"  reference fails {c} on {bad}")
                 print("\n".join(margins(ref)), flush=True)
+                for name, fns in [("reference", {})]:
+                    print(f"level {level} host suite: {len(HOST_CASES[level])} cases, {name} fails "
+                          f"{len(host_fails(fns, level))}; the starter's stubs: every level {level} run "
+                          f"is not flown")
                 idle = idle_row(level)
                 print(f"level {level} idle: " + " ".join(
                     f"{c}={'pass' if idle[c][0] else 'FAIL'}" for c in checks))
+                print(f"level {level} never-sleeping (bridge never on, processor budget spent): the idle "
+                      f"row, and run-completes FAIL")
             for kind, table in (("wrong", WRONG), ("alternative", ALTERNATIVES)):
                 for name, (levels, o) in table.items():
                     if level not in levels or (only and name not in only):
                         continue
                     rows = study(pool, level, o, seeds)
                     n = len(rows)
+                    host = host_fails(PURE_WRONG.get(name, {}), level) if kind == "wrong" else []
                     fails = {c: sum(not r[c][0] for r in rows) / n for c in checks}
                     also = " ".join(f"{c} {v:.3f}" for c, v in sorted(
                         fails.items(), key=lambda kv: ORDER.index(kv[0])) if v)
@@ -992,7 +1077,7 @@ def main():
                             f = next((c for c in ORDER if c in r and not r[c][0]), "-")
                             firsts[f] = firsts.get(f, 0) + 1
                         first = " ".join(f"{k} {v / n:.3f}" for k, v in sorted(firsts.items(), key=lambda kv: -kv[1]))
-                        print(f"L{level} wrong {name}: caught {caught:.3f} first [{first}] fails [{also}]", flush=True)
+                        print(f"L{level} wrong {name}: caught {caught:.3f} first [{first}] fails [{also}] host-suite {len(host)} cases", flush=True)
                     else:
                         ok = sum(all(r[c][0] for c in checks) for r in rows) / n
                         print(f"L{level} alt {name}: passes {ok:.3f} fails [{also}]", flush=True)

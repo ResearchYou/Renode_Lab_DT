@@ -18,6 +18,8 @@ def plan(kind, seed, step_us, l_mh):
         ev, end = ["0 load 15", "100000 cmd 5000", "2500000 load 30"], 5000000
     elif kind == "lat":
         ev, end = ["0 load 10", "50000 dyno 4000", "50000 cmd 4000"], 2650000
+    elif kind == "spin":
+        ev, end = [], 500000
     elif kind == "boot":
         ev, end = [], 10000
     else:
