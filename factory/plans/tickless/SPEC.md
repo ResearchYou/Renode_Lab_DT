@@ -12,7 +12,7 @@ mutant patch has run yet.
 
 The design is fixed by the task brief D1 to D10. What was bent is listed at the end.
 
-> **28 Dec 11:35, after qt05 (reviewer).** Level 2 gets a second subject. The first persona round (`qt04-l2`) passed
+> **28 Dec 11:26, after qt05 (reviewer).** Level 2 gets a second subject. The first persona round (`qt04-l2`) passed
 > six of six on the first run in 3 to 12 persona minutes with 10 to 26 typed lines, which is section 9's second risk.
 > qt05 compared three candidates on the host model; the record is [`L2-SUBJECT.md`](L2-SUBJECT.md), the model copy
 > and study outputs are under [`l2/`](l2/). Rerun by me: its tests (44 pass) and the study at 40 seeds on bases 1 and
