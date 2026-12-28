@@ -12,6 +12,32 @@ mutant patch has run yet.
 
 The design is fixed by the task brief D1 to D10. What was bent is listed at the end.
 
+> **28 Dec 11:35, after qt05 (reviewer).** Level 2 gets a second subject. The first persona round (`qt04-l2`) passed
+> six of six on the first run in 3 to 12 persona minutes with 10 to 26 typed lines, which is section 9's second risk.
+> qt05 compared three candidates on the host model; the record is [`L2-SUBJECT.md`](L2-SUBJECT.md), the model copy
+> and study outputs are under [`l2/`](l2/). Rerun by me: its tests (44 pass) and the study at 40 seeds on bases 1 and
+> 50001 (both references pass every seed; every wrong row caught on every seed; the level 2 reference's smallest new
+> margin 49.8 %, deferred answer 803 us of 1600 us). Not flown: nothing; every verdict is the host model's. Decided:
+> (1) the subject is the deferred answer: requirement R14, check `deferred-deadline` (weight 3, level 2 total 28): a
+> request with command 3 carries `t` in ms and its answer's first byte lies in `[tr + t, tr + t + 1600 us]`; the early
+> side is exact. `answer-deadline` does not judge command 3. Level 1 does not change in any file;
+> (2) the statement states the facts of the clock (the tick is 500 us; a request's last byte falls anywhere inside a
+> tick; a timeout to tick N fires when tick N begins) and the window. It does NOT give the pad as a recipe and does
+> not quote the drift or the wake cost: that an absolute timeout computed from the tick of parsing fires up to a tick
+> before `t` is what the first run shows (200 us early on every seed, by the draw's phase of 250 us). The recipe is
+> hint 3. This bends section 5 of `L2-SUBJECT.md`;
+> (3) a delay relative to the parse (one delayable work item or timer per pending answer) is a correct design: the
+> model's `defer_one_tick_pad` is its timing. It is flown in C as an accepted alternative in the first build step and
+> its typed lines are recorded: it is the short way through the level, and whether the level is then a level is
+> decided by the next persona round, not by the sketch's 78 lines;
+> (4) three facts are measured on the twin before the limits are called settled: a `k_timer` to an absolute tick in
+> tickless (how early, how late), a relative timeout's added tick, and the instructions a second of a firmware that
+> polls with `k_msleep(1)` while an answer is pending (the model's 29 566 a second is an estimate);
+> (5) built on `quiettick/scenario` from `8fe434aa` in two tasks: qt06 (model, plan, validator, pure functions and
+> host suite, starter, reference, alternatives, the three facts) and qt07 (wrong rows, statements, hints, images,
+> rows, margins, the gate). The images `qt04-l1/-l2` stay of record until qt07 is accepted;
+> (6) the reading order of `L2-SUBJECT.md` section 4 holds, with its ten older rows where it cannot.
+>
 > **27 Dec, after qt02 (reviewer).** Build steps 2 and 3 are done on `quiettick/scenario` (`dfa90bb9`): the model
 > lives in the tree, `judge.py` reads a flown run, both references pass 40 of 40 seeds (smallest margin 48.6 %,
 > level 1 idle; rerun by me from the pods' outputs). Where this file and the tree's `docs/SPEC-DELTA-qt02.md` differ,
