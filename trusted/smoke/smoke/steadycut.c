@@ -47,6 +47,7 @@ static volatile uint32_t last_edge, edge_period, edges;
 static volatile int limit_ceil, floor_d;
 static int target, want, integ, ticks;
 static uint32_t seq, window_edges, count_rpm;
+static uint8_t poll_code = 5;
 static uint32_t trip_t;
 
 static bool stalled(uint32_t now, uint32_t last, uint32_t limit)
@@ -105,9 +106,15 @@ static void trip(uint32_t t)
 
 static void on_hall(uint8_t code, uint32_t t_us)
 {
+#ifdef commutation_polled_1ms
+	ARG_UNUSED(code);
+	ARG_UNUSED(t_us);
+	return;
+#else
 	edge_period = t_us - last_edge;
 	last_edge = t_us;
 	edges++;
+#endif
 #if LEVEL2 && !defined(hall_fault_only_as_stall)
 	if (code == 0 || code == 7) {
 		if (running) {
@@ -116,11 +123,7 @@ static void on_hall(uint8_t code, uint32_t t_us)
 		return;
 	}
 #endif
-#ifdef commutation_polled_1ms
-	return;
-#else
 	commutate();
-#endif
 }
 
 static void on_oc(void)
@@ -201,6 +204,20 @@ static void tick_work(uint32_t now)
 
 	ticks++;
 	sc_command(&c);
+#ifdef commutation_polled_1ms
+	{
+		uint8_t ccode = sc_hall();
+
+		if (ccode != poll_code) {
+			poll_code = ccode;
+			edge_period = now - last_edge;
+			last_edge = now;
+			edges++;
+		} else if (running) {
+			commutate();
+		}
+	}
+#endif
 #ifdef count_per_1ms_window
 	count_rpm = (edges - window_edges) * 5000u;
 	window_edges = edges;
@@ -224,12 +241,7 @@ static void tick_work(uint32_t now)
 		commutate();
 	}
 #endif
-#ifdef commutation_polled_1ms
-	if (running) {
-		commutate();
-	}
-#endif
-	if (running) {
+if (running) {
 		speed_law(now);
 		if (!LIMIT_BOUND) {
 			duty_now = want;

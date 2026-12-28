@@ -94,6 +94,12 @@ def q1(root):
         print(f"{name}: n={len(vals)} least={min(vals):.3f} median={statistics.median(vals):.3f} "
               f"most={max(vals):.3f} {unit}; smallest margin at {arr2[-1][2]} seed {arr2[-1][1]} "
               f"(worst={arr2[-1][0]:.3f}, margin={100 * (lim - arr2[-1][0]) / lim:.1f}%)")
+        for base, sel in (("base1", lambda s: s < 50000), ("base50001", lambda s: s >= 50000)):
+            b = sorted([x for x in arr if sel(x[1])])
+            bv = [x[0] for x in b]
+            print(f"  {name} {base}: n={len(bv)} least={min(bv):.3f} median={statistics.median(bv):.3f} "
+                  f"most={max(bv):.3f}; worst {b[-1][2]} seed {b[-1][1]} margin="
+                  f"{100 * (lim - b[-1][0]) / lim:.1f}%")
 
 
 def q4(root):
@@ -192,9 +198,24 @@ def q5mem(root):
             prev = (rss, vt)
 
 
+
+def q2host(root_unused):
+    for name in ("commutation_polled_1ms", "count_per_1ms_window", "bridge_on_after_stop",
+                 "limit_ignored", "stall_never_seen", "hall_fault_only_as_stall",
+                 "trip_not_latched", "antiwindup_duty_only"):
+        levels, opts = motor.WRONG[name]
+        for level in levels:
+            out = []
+            for seed in range(1, 6):
+                plan = motor.plan_text(level, seed)
+                res = motor.evaluate(motor.simulate(level, seed, opts), plan, level)
+                out.append(f"s{seed}=" + (" ".join(judge.failed(res)) or "-"))
+            print(f"{name:26s} L{level} " + " | ".join(out))
+
+
 def main():
     cmd, root = sys.argv[1], sys.argv[2]
-    {"q2": q2, "q1": q1, "q4": q4, "q5": q5, "q3oc": q3_oc, "q3boot": q3_boot, "q3raw": q3_raw, "q5mem": q5mem}[cmd](root)
+    {"q2": q2, "q1": q1, "q4": q4, "q5": q5, "q3oc": q3_oc, "q3boot": q3_boot, "q3raw": q3_raw, "q5mem": q5mem, "q2host": q2host}[cmd](root)
 
 
 if __name__ == "__main__":
