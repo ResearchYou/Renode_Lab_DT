@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- A picture of the editor for tests and screenshots, NOT code-server. It carries the one element the panel
+     looks for (the workbench configuration) and lays itself out from window.innerWidth, as the workbench does. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>main.c - challenge - code-server</title>
+<meta id="vscode-workbench-web-configuration" data-settings="{}">
+<style>
+  body { margin: 0; overflow: hidden; }
+  .monaco-workbench { position: relative; display: grid; grid-template: 32px 1fr 22px / 48px 190px 1fr; background: #002b36; color: #839496; font: 13px/1.5 system-ui, sans-serif; }
+  .act { grid-row: 1 / 3; background: #003847; } .side { grid-row: 1 / 3; background: #00212b; padding: 10px; }
+  .tabs { background: #004052; } .tabs b { display: inline-block; background: #002b37; color: #d6dbdb; font-weight: 400; padding: 6px 16px; }
+  .code { overflow: hidden; } .code pre { margin: 0; padding: 6px 0; font: 14px/19px monospace; } .code textarea { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .status { grid-column: 1 / 4; background: #00212b; font-size: 12px; padding: 1px 10px; }
+</style>
+</head>
+<body><div class="monaco-workbench vs-dark"><div class="act"></div><div class="side">EXPLORER<br><br>v firmware<br>&nbsp; include<br>&nbsp; v src<br>&nbsp;&nbsp;&nbsp; tk_frame.c<br>&nbsp;&nbsp;&nbsp; turnkeeper.c<br>v problem<br>&nbsp; problem.md</div>
+<div class="tabs"><b>turnkeeper.c</b></div>
+<div class="code"><textarea aria-label="Editor content" autofocus></textarea><pre>
+  1  #include "turnkeeper.h"
+  2
+  3  static struct tk_rx rx;
+  4
+  5  void tk_run(void)
+  6  {
+  7      struct tk_byte byte;
+  8      struct tk_frame frame;
+  9
+ 10      for (;;) {
+ 11          if (tk_bus_get(&amp;byte, K_MSEC(1)) != 0) {
+ 12              continue;
+ 13          }
+ 14          if (!tk_rx_byte(&amp;rx, byte.value, byte.time_us, &amp;frame)) {
+ 15              continue;
+ 16          }
+ 17          /* TODO: which frames ask something of you? See the statement, "Requirements", R2 to R6. */
+ 18          handle_frame(&amp;frame);
+ 19      }
+ 20  }
+</pre></div><div class="status">main* &nbsp; 0 errors &nbsp; clangd: idle &nbsp; Ln 17, Col 9 &nbsp; C &nbsp; (picture of the editor, not code-server)</div></div>
+<script>
+  const fit = () => Object.assign(document.querySelector(".monaco-workbench").style, { width: innerWidth + "px", height: innerHeight + "px" });
+  addEventListener("resize", fit); setTimeout(fit);
+</script></body>
+</html>

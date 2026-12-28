@@ -1,0 +1,513 @@
+{
+ "schema": "labkit.results/1",
+ "scenario": {
+  "id": "stm32f4-turnkeeper",
+  "title": "TurnKeeper: a master on a token-passing bus, level 2",
+  "variant": "level-2"
+ },
+ "generated_at": "2026-12-28T05:17:38Z",
+ "passed": false,
+ "void": false,
+ "verdict": "fail",
+ "score": {
+  "earned": 21,
+  "possible": 54,
+  "percent": 38.9
+ },
+ "summary": "21 of 54 points; 12 required checks failed; task progress 7 of 19 checks beyond the starter",
+ "build": {
+  "ok": true,
+  "seconds": 16.14961028378457,
+  "warnings": 0,
+  "errors": [],
+  "log_tail": [
+   "[88/160] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/exit.c.obj",
+   "[89/160] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/errno_wrap.c.obj",
+   "[90/160] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/stdio.c.obj",
+   "[91/160] Linking C static library zephyr/lib/libc/picolibc/liblib__libc__picolibc.a",
+   "[92/160] Building C object zephyr/lib/posix/c_lib_ext/CMakeFiles/lib__posix__c_lib_ext.dir/fnmatch.c.obj",
+   "[93/160] Building C object zephyr/lib/posix/c_lib_ext/CMakeFiles/lib__posix__c_lib_ext.dir/getentropy.c.obj",
+   "[94/160] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_stm32f2_f4_f7.c.obj",
+   "[95/160] Building C object zephyr/drivers/console/CMakeFiles/drivers__console.dir/uart_console.c.obj",
+   "[96/160] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/malloc.c.obj",
+   "[97/160] Building C object zephyr/drivers/interrupt_controller/CMakeFiles/drivers__interrupt_controller.dir/intc_exti_stm32.c.obj",
+   "[98/160] Linking C static library zephyr/drivers/console/libdrivers__console.a",
+   "[99/160] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a",
+   "[100/160] Building C object zephyr/drivers/reset/CMakeFiles/drivers__reset.dir/reset_stm32.c.obj",
+   "[101/160] Linking C static library zephyr/drivers/reset/libdrivers__reset.a",
+   "[102/160] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/common.c.obj",
+   "[103/160] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_stm32.c.obj",
+   "[104/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/soc/system_stm32f4xx.c.obj",
+   "[105/160] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/cortex_m_systick.c.obj",
+   "[106/160] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a",
+   "[107/160] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_stm32_ll_common.c.obj",
+   "[108/160] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj",
+   "[109/160] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a",
+   "[110/160] Building C object zephyr/lib/posix/c_lib_ext/CMakeFiles/lib__posix__c_lib_ext.dir/getopt_shim.c.obj",
+   "[111/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_hal.c.obj",
+   "[112/160] Linking C static library zephyr/drivers/timer/libdrivers__timer.a",
+   "[113/160] Linking C static library zephyr/lib/posix/c_lib_ext/liblib__posix__c_lib_ext.a",
+   "[114/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_hal_rcc_ex.c.obj",
+   "[115/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_hal_rcc.c.obj",
+   "[116/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_ll_utils.c.obj",
+   "[117/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_ll_rcc.c.obj",
+   "[118/160] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_stm32.c.obj",
+   "[119/160] Building C object zephyr/drivers/interrupt_controller/CMakeFiles/drivers__interrupt_controller.dir/intc_gpio_stm32.c.obj",
+   "[120/160] Linking C static library modules/hal_stm32/stm32cube/lib..__modules__hal__stm32__stm32cube.a",
+   "[121/160] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+   "[122/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj",
+   "[123/160] Linking C static library zephyr/drivers/interrupt_controller/libdrivers__interrupt_controller.a",
+   "[124/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj",
+   "[125/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj",
+   "[126/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj",
+   "[127/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj",
+   "[128/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj",
+   "[129/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj",
+   "[130/160] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_stm32.c.obj",
+   "[131/160] Linking C static library zephyr/drivers/serial/libdrivers__serial.a",
+   "[132/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj",
+   "[133/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj",
+   "[134/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj",
+   "[135/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj",
+   "[136/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj",
+   "[137/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj",
+   "[138/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj",
+   "[139/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj",
+   "[140/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+   "[141/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj",
+   "[142/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj",
+   "[143/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
+   "[144/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
+   "[145/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj",
+   "[146/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+   "[147/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
+   "[148/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/pipe.c.obj",
+   "[149/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+   "[150/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+   "[151/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
+   "[152/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
+   "[153/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
+   "[154/160] Linking C static library zephyr/kernel/libkernel.a",
+   "[155/160] Linking C executable zephyr/zephyr_pre0.elf",
+   "[156/160] Generating linker.cmd",
+   "[157/160] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld",
+   "[158/160] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj",
+   "[159/160] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj",
+   "[160/160] Linking C executable zephyr/zephyr.elf",
+   "Memory region         Used Size  Region Size  %age Used",
+   "           FLASH:       20212 B         1 MB      1.93%",
+   "             RAM:       14080 B       128 KB     10.74%",
+   "           SRAM0:           0 B       128 KB      0.00%",
+   "            DTCM:           0 B        64 KB      0.00%",
+   "        IDT_LIST:           0 B        32 KB      0.00%",
+   "Generating files from /run/labkit-60_856_h/work/build/zephyr/zephyr.elf for board: stm32f4_disco/stm32f407xx"
+  ]
+ },
+ "run": {
+  "level": 2,
+  "seed": 7,
+  "renode_cpu_seconds": 10.413,
+  "renode_cpu_budget": 60.0,
+  "measures": {
+   "use": [
+    13,
+    1107,
+    99
+   ],
+   "token_use": [
+    13,
+    1107,
+    97
+   ],
+   "reply": [
+    16,
+    16,
+    5
+   ],
+   "outbox_tokens": [
+    1,
+    2,
+    6
+   ]
+  },
+  "wall_seconds": {
+   "build": 16.1,
+   "host": 0.1,
+   "renode": 9.441,
+   "total": 26.6
+  }
+ },
+ "checks": [
+  {
+   "id": "build",
+   "title": "Your files build",
+   "group": "build",
+   "passed": true,
+   "weight": 1,
+   "required": true,
+   "detail": "your files built",
+   "evidence": [],
+   "hint": "",
+   "in_starter": true
+  },
+  {
+   "id": "host-tests",
+   "title": "The pure functions return the stated values",
+   "group": "build",
+   "passed": false,
+   "weight": 1,
+   "required": true,
+   "detail": "18 of 24 cases right; next_address worked: next_address returned 255; next_address over itself: next_address returned 255; next_address drawn: next_address returned 255; slot_us drawn 0: slot_us returned 0; slot_us drawn 1: slot_us returned 0",
+   "evidence": [
+    "next_address worked: next_address returned 255",
+    "next_address over itself: next_address returned 255",
+    "next_address drawn: next_address returned 255",
+    "slot_us drawn 0: slot_us returned 0",
+    "slot_us drawn 1: slot_us returned 0",
+    "slot_us drawn 2: slot_us returned 0"
+   ],
+   "hint": "",
+   "expected": "every host suite case returns the value of the statement",
+   "actual": "18 of 24 cases right; next_address worked: next_address returned 255; next_address over itself: next_address returned 255; next_address drawn: next_address returned 255; slot_us drawn 0: slot_us returned 0; slot_us drawn 1: slot_us returned 0",
+   "at": [
+    0.0
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "trusted-inputs",
+   "title": "The grader's own files are unchanged after your build",
+   "group": "security",
+   "passed": true,
+   "weight": 1,
+   "required": true,
+   "detail": "104852 trusted files unchanged",
+   "evidence": [],
+   "hint": "",
+   "in_starter": true
+  },
+  {
+   "id": "run-completes",
+   "title": "The simulation runs to its end",
+   "group": "robustness",
+   "passed": true,
+   "weight": 1,
+   "required": true,
+   "detail": "Renode reached 26 s",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "frame-check",
+   "title": "Your frames are well formed",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 7",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "retry",
+   "title": "The token is sent again, once, to a silent successor",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: your token at bus.log 15229662: station 4 never started and nothing followed, a second token was due within 42000 us. Look at bus.log 15229662.",
+   "evidence": [
+    "seed 7: your token at bus.log 15229662: station 4 never started and nothing followed, a second token was due within 42000 us. Look at bus.log 15229662."
+   ],
+   "hint": "",
+   "expected": "one second token, 18 to 42 ms after the first, then a search 18 to 42 ms later",
+   "actual": "seed 7: your token at bus.log 15229662: station 4 never started and nothing followed, a second token was due within 42000 us. Look at bus.log 15229662.",
+   "at": [
+    15.229662
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "search",
+   "title": "A new successor is searched address by address",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: only 0 of at least 1 search polls of yours in the whole run (bus.log up to 26000000).",
+   "evidence": [
+    "seed 7: only 0 of at least 1 search polls of yours in the whole run (bus.log up to 26000000)."
+   ],
+   "hint": "",
+   "expected": "polls upwards from the silent station, each 18 to 42 ms after silence, skipping yourself",
+   "actual": "seed 7: only 0 of at least 1 search polls of yours in the whole run (bus.log up to 26000000).",
+   "at": [
+    0.0
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "new-master",
+   "title": "A new master is found and given the token",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: only 0 of at least 1 polls of yours for new masters in the whole run (bus.log up to 26000000).",
+   "evidence": [
+    "seed 7: only 0 of at least 1 polls of yours for new masters in the whole run (bus.log up to 26000000)."
+   ],
+   "hint": "",
+   "expected": "a station that joins gets your token within 300 tokens of yours",
+   "actual": "seed 7: only 0 of at least 1 polls of yours for new masters in the whole run (bus.log up to 26000000).",
+   "at": [
+    0.0
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "lost-token",
+   "title": "A lost token is made in your slot",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: station 6 had to make the token at bus.log 3001923 (EV regen): yours was due first, 520000 us after the last byte, allowed -4000 to 6000 us around that. Look at bus.log 3001923.",
+   "evidence": [
+    "seed 7: station 6 had to make the token at bus.log 3001923 (EV regen): yours was due first, 520000 us after the last byte, allowed -4000 to 6000 us around that. Look at bus.log 3001923."
+   ],
+   "hint": "",
+   "expected": "the first byte 4 ms before to 6 ms after the start of your slot, and no other station making it first",
+   "actual": "seed 7: station 6 had to make the token at bus.log 3001923 (EV regen): yours was due first, 520000 us after the last byte, allowed -4000 to 6000 us around that. Look at bus.log 3001923.",
+   "at": [
+    3.001923
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "postponed",
+   "title": "A slow point is postponed",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: the request from station 4 at bus.log 840715: no answer started within 250000 us. Look at bus.log 840715.",
+   "evidence": [
+    "seed 7: the request from station 4 at bus.log 840715: no answer started within 250000 us. Look at bus.log 840715."
+   ],
+   "hint": "",
+   "expected": "Reply Postponed within 250 ms of the request",
+   "actual": "seed 7: the request from station 4 at bus.log 840715: no answer started within 250000 us. Look at bus.log 840715.",
+   "at": [
+    0.840715
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "deferred",
+   "title": "The postponed data follows with a token",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: only 0 of at least 2 postponed answers in the whole run (bus.log up to 26000000).",
+   "evidence": [
+    "seed 7: only 0 of at least 2 postponed answers in the whole run (bus.log up to 26000000)."
+   ],
+   "hint": "",
+   "expected": "the data once, freshly read, with at most 4 tokens passing while it is ready",
+   "actual": "seed 7: only 0 of at least 2 postponed answers in the whole run (bus.log up to 26000000).",
+   "at": [
+    0.0
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "sole",
+   "title": "Alone on the bus you go on",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: the report queued at 16188806 while you were alone was never sent, the limit is 600000 us. Look at bus.log 16188806.",
+   "evidence": [
+    "seed 7: the report queued at 16188806 while you were alone was never sent, the limit is 600000 us. Look at bus.log 16188806."
+   ],
+   "hint": "",
+   "expected": "reports within 600 ms, a new master given the token within 7 s",
+   "actual": "seed 7: the report queued at 16188806 while you were alone was never sent, the limit is 600000 us. Look at bus.log 16188806.",
+   "at": [
+    16.188806
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "poll-rate",
+   "title": "New masters are polled for, not too often",
+   "group": "functional",
+   "passed": false,
+   "weight": 2,
+   "required": true,
+   "detail": "seed 7: only 0 of at least 2 intervals between your polls in the whole run (bus.log up to 26000000).",
+   "evidence": [
+    "seed 7: only 0 of at least 2 intervals between your polls in the whole run (bus.log up to 26000000)."
+   ],
+   "hint": "",
+   "expected": "16 to 70 of your tokens between two polls",
+   "actual": "seed 7: only 0 of at least 2 intervals between your polls in the whole run (bus.log up to 26000000).",
+   "at": [
+    0.0
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "ignores",
+   "title": "What asks nothing of you draws nothing",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: you sent a data to 4 at bus.log 1141000: the frame before it (the badpoll frame ending at bus.log 1119075) asks nothing of you, so you owe no frame. Look at bus.log 1141000.",
+   "evidence": [
+    "seed 7: you sent a data to 4 at bus.log 1141000: the frame before it (the badpoll frame ending at bus.log 1119075) asks nothing of you, so you owe no frame. Look at bus.log 1141000."
+   ],
+   "hint": "",
+   "expected": "no frame after a wrong, foreign, broadcast or unfinished frame",
+   "actual": "seed 7: you sent a data to 4 at bus.log 1141000: the frame before it (the badpoll frame ending at bus.log 1119075) asks nothing of you, so you owe no frame. Look at bus.log 1141000.",
+   "at": [
+    1.141
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "turn",
+   "title": "You send only when it is your turn",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: you sent a data to 4 at bus.log 1141000 without the token and without being polled or asked. Look at bus.log 1141000.",
+   "evidence": [
+    "seed 7: you sent a data to 4 at bus.log 1141000 without the token and without being polled or asked. Look at bus.log 1141000."
+   ],
+   "hint": "",
+   "expected": "frames only while you hold the token or in answer to a poll or request for you",
+   "actual": "seed 7: you sent a data to 4 at bus.log 1141000 without the token and without being polled or asked. Look at bus.log 1141000.",
+   "at": [
+    1.141
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "token",
+   "title": "The token is used in time and passed on",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 7",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "poll-answer",
+   "title": "A poll is answered",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 7",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "reply",
+   "title": "A request is answered with a fresh value",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 7",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "outbox",
+   "title": "Every queued report is sent once, with a token",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 7",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "one-frame",
+   "title": "One data frame a token",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 7: your second data frame at bus.log 5728975 in the token of bus.log 5727847: at most 1 a token. Look at bus.log 5728975.",
+   "evidence": [
+    "seed 7: your second data frame at bus.log 5728975 in the token of bus.log 5727847: at most 1 a token. Look at bus.log 5728975."
+   ],
+   "hint": "",
+   "expected": "at most one data frame in one token",
+   "actual": "seed 7: your second data frame at bus.log 5728975 in the token of bus.log 5727847: at most 1 a token. Look at bus.log 5728975.",
+   "at": [
+    5.728975
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "frame-gap",
+   "title": "A silence inside a frame is judged right",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 7",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  }
+ ],
+ "metrics": [],
+ "series": [],
+ "timeline": [],
+ "logs": [
+  {
+   "name": "firmware console",
+   "path": "console.log",
+   "missing": false,
+   "tail": [
+    "TK address 2 successor 4"
+   ]
+  }
+ ],
+ "run_id": "fixture-level2",
+ "firmware": {
+  "sha256": "ffea3870494ec2457bb9717d63c5d1739470458c4a6743762225962202165141"
+ },
+ "task": {
+  "baseline_ids": [
+   "build",
+   "trusted-inputs"
+  ],
+  "unknown_baseline_ids": [],
+  "checks_passed": 7,
+  "checks_total": 19,
+  "points_earned": 19,
+  "points_possible": 52,
+  "percent": 36.5,
+  "regressions": []
+ }
+}

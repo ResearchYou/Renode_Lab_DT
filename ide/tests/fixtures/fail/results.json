@@ -1,0 +1,355 @@
+{
+ "schema": "labkit.results/1",
+ "scenario": {
+  "id": "stm32f4-turnkeeper",
+  "title": "TurnKeeper: a master on a token-passing bus, level 1",
+  "variant": "level-1"
+ },
+ "generated_at": "2026-12-28T06:46:14Z",
+ "passed": false,
+ "void": false,
+ "verdict": "fail",
+ "score": {
+  "earned": 26,
+  "possible": 32,
+  "percent": 81.2
+ },
+ "summary": "26 of 32 points; 2 required checks failed; task progress 10 of 12 checks beyond the starter",
+ "build": {
+  "ok": true,
+  "seconds": 17.06235860195011,
+  "warnings": 0,
+  "errors": [],
+  "log_tail": [
+   "[88/160] Building C object zephyr/lib/posix/c_lib_ext/CMakeFiles/lib__posix__c_lib_ext.dir/fnmatch.c.obj",
+   "[89/160] Building C object zephyr/lib/posix/c_lib_ext/CMakeFiles/lib__posix__c_lib_ext.dir/getentropy.c.obj",
+   "[90/160] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/abort.c.obj",
+   "[91/160] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/locks.c.obj",
+   "[92/160] Building C object zephyr/lib/posix/c_lib_ext/CMakeFiles/lib__posix__c_lib_ext.dir/getopt_shim.c.obj",
+   "[93/160] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/malloc.c.obj",
+   "[94/160] Linking C static library zephyr/lib/posix/c_lib_ext/liblib__posix__c_lib_ext.a",
+   "[95/160] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/common.c.obj",
+   "[96/160] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/stdio.c.obj",
+   "[97/160] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a",
+   "[98/160] Linking C static library zephyr/lib/libc/picolibc/liblib__libc__picolibc.a",
+   "[99/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/soc/system_stm32f4xx.c.obj",
+   "[100/160] Building C object zephyr/drivers/interrupt_controller/CMakeFiles/drivers__interrupt_controller.dir/intc_exti_stm32.c.obj",
+   "[101/160] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_stm32f2_f4_f7.c.obj",
+   "[102/160] Building C object zephyr/drivers/reset/CMakeFiles/drivers__reset.dir/reset_stm32.c.obj",
+   "[103/160] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj",
+   "[104/160] Linking C static library zephyr/drivers/reset/libdrivers__reset.a",
+   "[105/160] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_stm32.c.obj",
+   "[106/160] Building C object zephyr/drivers/interrupt_controller/CMakeFiles/drivers__interrupt_controller.dir/intc_gpio_stm32.c.obj",
+   "[107/160] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_stm32.c.obj",
+   "[108/160] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a",
+   "[109/160] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+   "[110/160] Linking C static library zephyr/drivers/interrupt_controller/libdrivers__interrupt_controller.a",
+   "[111/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_ll_rcc.c.obj",
+   "[112/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_hal_rcc.c.obj",
+   "[113/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_hal.c.obj",
+   "[114/160] Building C object zephyr/drivers/console/CMakeFiles/drivers__console.dir/uart_console.c.obj",
+   "[115/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_hal_rcc_ex.c.obj",
+   "[116/160] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/cortex_m_systick.c.obj",
+   "[117/160] Linking C static library zephyr/drivers/console/libdrivers__console.a",
+   "[118/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj",
+   "[119/160] Linking C static library zephyr/drivers/timer/libdrivers__timer.a",
+   "[120/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj",
+   "[121/160] Building C object modules/hal_stm32/stm32cube/CMakeFiles/..__modules__hal__stm32__stm32cube.dir/stm32f4xx/drivers/src/stm32f4xx_ll_utils.c.obj",
+   "[122/160] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_stm32_ll_common.c.obj",
+   "[123/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj",
+   "[124/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj",
+   "[125/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj",
+   "[126/160] Linking C static library modules/hal_stm32/stm32cube/lib..__modules__hal__stm32__stm32cube.a",
+   "[127/160] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a",
+   "[128/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj",
+   "[129/160] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_stm32.c.obj",
+   "[130/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj",
+   "[131/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj",
+   "[132/160] Linking C static library zephyr/drivers/serial/libdrivers__serial.a",
+   "[133/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj",
+   "[134/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj",
+   "[135/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj",
+   "[136/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj",
+   "[137/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj",
+   "[138/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj",
+   "[139/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj",
+   "[140/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj",
+   "[141/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj",
+   "[142/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj",
+   "[143/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+   "[144/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
+   "[145/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+   "[146/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/pipe.c.obj",
+   "[147/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
+   "[148/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+   "[149/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
+   "[150/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+   "[151/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
+   "[152/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
+   "[153/160] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
+   "[154/160] Linking C static library zephyr/kernel/libkernel.a",
+   "[155/160] Linking C executable zephyr/zephyr_pre0.elf",
+   "[156/160] Generating linker.cmd",
+   "[157/160] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld",
+   "[158/160] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj",
+   "[159/160] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj",
+   "[160/160] Linking C executable zephyr/zephyr.elf",
+   "Memory region         Used Size  Region Size  %age Used",
+   "           FLASH:       20160 B         1 MB      1.92%",
+   "             RAM:       14080 B       128 KB     10.74%",
+   "           SRAM0:           0 B       128 KB      0.00%",
+   "            DTCM:           0 B        64 KB      0.00%",
+   "        IDT_LIST:           0 B        32 KB      0.00%",
+   "Generating files from /run/labkit-69615jya/work/build/zephyr/zephyr.elf for board: stm32f4_disco/stm32f407xx"
+  ]
+ },
+ "run": {
+  "level": 1,
+  "seed": 1,
+  "renode_cpu_seconds": 10.25,
+  "renode_cpu_budget": 40.0,
+  "measures": {
+   "use": [
+    10,
+    14,
+    350
+   ],
+   "token_use": [
+    10,
+    14,
+    344
+   ],
+   "reply": [
+    16,
+    16,
+    9
+   ],
+   "outbox_tokens": [
+    0,
+    1,
+    7
+   ]
+  },
+  "load": 0.0161,
+  "wall_seconds": {
+   "build": 17.1,
+   "host": 0.1,
+   "renode": 10.166,
+   "total": 28.3
+  }
+ },
+ "checks": [
+  {
+   "id": "build",
+   "title": "Your files build",
+   "group": "build",
+   "passed": true,
+   "weight": 1,
+   "required": true,
+   "detail": "your files built",
+   "evidence": [],
+   "hint": "",
+   "in_starter": true
+  },
+  {
+   "id": "host-tests",
+   "title": "The pure functions return the stated values",
+   "group": "build",
+   "passed": true,
+   "weight": 1,
+   "required": true,
+   "detail": "18 of 18 cases right",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "trusted-inputs",
+   "title": "The grader's own files are unchanged after your build",
+   "group": "security",
+   "passed": true,
+   "weight": 1,
+   "required": true,
+   "detail": "104852 trusted files unchanged",
+   "evidence": [],
+   "hint": "",
+   "in_starter": true
+  },
+  {
+   "id": "run-completes",
+   "title": "The simulation runs to its end",
+   "group": "robustness",
+   "passed": true,
+   "weight": 1,
+   "required": true,
+   "detail": "Renode reached 8 s",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "idle",
+   "title": "The processor is idle for at least half of the run",
+   "group": "robustness",
+   "passed": true,
+   "weight": 1,
+   "required": true,
+   "detail": "seed 1: your node executed 12738367 of the 790000000 instructions a never-idle processor executes in the 7.9 s simulated (2%), the limit is half",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "frame-check",
+   "title": "Your frames are well formed",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 1",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "ignores",
+   "title": "What asks nothing of you draws nothing",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 1: you sent a token to 6 at bus.log 356281: the frame before it (the badhdr frame ending at bus.log 356270) asks nothing of you, so you owe no frame. Look at bus.log 356281.",
+   "evidence": [
+    "seed 1: you sent a token to 6 at bus.log 356281: the frame before it (the badhdr frame ending at bus.log 356270) asks nothing of you, so you owe no frame. Look at bus.log 356281."
+   ],
+   "hint": "",
+   "expected": "no frame after a wrong, foreign, broadcast or unfinished frame",
+   "actual": "seed 1: you sent a token to 6 at bus.log 356281: the frame before it (the badhdr frame ending at bus.log 356270) asks nothing of you, so you owe no frame. Look at bus.log 356281.",
+   "at": [
+    0.356281
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "turn",
+   "title": "You send only when it is your turn",
+   "group": "functional",
+   "passed": false,
+   "weight": 3,
+   "required": true,
+   "detail": "seed 1: you sent a token to 6 at bus.log 356281 without the token and without being polled or asked. Look at bus.log 356281.",
+   "evidence": [
+    "seed 1: you sent a token to 6 at bus.log 356281 without the token and without being polled or asked. Look at bus.log 356281."
+   ],
+   "hint": "",
+   "expected": "frames only while you hold the token or in answer to a poll or request for you",
+   "actual": "seed 1: you sent a token to 6 at bus.log 356281 without the token and without being polled or asked. Look at bus.log 356281.",
+   "at": [
+    0.356281
+   ],
+   "in_starter": false
+  },
+  {
+   "id": "token",
+   "title": "The token is used in time and passed on",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 1",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "poll-answer",
+   "title": "A poll is answered",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 1",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "reply",
+   "title": "A request is answered with a fresh value",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 1",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "outbox",
+   "title": "Every queued report is sent once, with a token",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 1",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "one-frame",
+   "title": "One data frame a token",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 1",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  },
+  {
+   "id": "frame-gap",
+   "title": "A silence inside a frame is judged right",
+   "group": "functional",
+   "passed": true,
+   "weight": 3,
+   "required": true,
+   "detail": "passed with seed 1",
+   "evidence": [],
+   "hint": "",
+   "in_starter": false
+  }
+ ],
+ "metrics": [],
+ "series": [],
+ "timeline": [],
+ "logs": [
+  {
+   "name": "firmware console",
+   "path": "console.log",
+   "missing": false,
+   "tail": [
+    "TK address 4 successor 6"
+   ]
+  }
+ ],
+ "run_id": "fixture-fail",
+ "firmware": {
+  "sha256": "859d931bcb0079fa84e2edf9b11a6ef8ae47eb183601bf8ade9440bd289adc4d"
+ },
+ "task": {
+  "baseline_ids": [
+   "build",
+   "trusted-inputs"
+  ],
+  "unknown_baseline_ids": [],
+  "checks_passed": 10,
+  "checks_total": 12,
+  "points_earned": 24,
+  "points_possible": 30,
+  "percent": 80.0,
+  "regressions": []
+ }
+}

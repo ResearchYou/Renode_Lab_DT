@@ -1,0 +1,252 @@
+{
+  "schema": "labkit.results/1",
+  "scenario": {
+    "id": "stm32f4-turnkeeper",
+    "title": "TurnKeeper: a master on a token-passing bus, level 1",
+    "variant": "level-1"
+  },
+  "generated_at": "2026-12-28T22:19:00Z",
+  "passed": false,
+  "void": false,
+  "verdict": "fail",
+  "score": {
+    "earned": 0,
+    "possible": 32,
+    "percent": 0.0
+  },
+  "summary": "0 of 32 points; build failed; 1 required check failed; 13 checks not run because the build failed; task progress 0 of 12 checks beyond the starter; 1 check the starter passed now fails",
+  "build": {
+    "ok": false,
+    "seconds": 9.4,
+    "warnings": 0,
+    "errors": [
+      "/work/app/src/tk_frame.c:31:17: error: 'crc' undeclared (first use in this function)",
+      "/work/app/src/tk_frame.c:36:9: error: expected ';' before 'return'"
+    ],
+    "log_tail": [
+      "-- west build: generating a build system",
+      "-- Board: stm32f4_disco, qualifiers: stm32f407xx",
+      "[41/152] Building C object CMakeFiles/app.dir/src/tk_frame.c.obj",
+      "FAILED: CMakeFiles/app.dir/src/tk_frame.c.obj",
+      "/work/app/src/tk_frame.c: In function 'tk_header_crc':",
+      "/work/app/src/tk_frame.c:31:17: error: 'crc' undeclared (first use in this function)",
+      "   31 |                 crc ^= data[i];",
+      "      |                 ^~~",
+      "/work/app/src/tk_frame.c:31:17: note: each undeclared identifier is reported only once for each function it appears in",
+      "/work/app/src/tk_frame.c:36:9: error: expected ';' before 'return'",
+      "   36 |         }",
+      "      |          ^",
+      "      |          ;",
+      "[42/152] Building C object CMakeFiles/app.dir/src/turnkeeper.c.obj",
+      "ninja: build stopped: subcommand failed."
+    ]
+  },
+  "run": {
+    "level": 1
+  },
+  "checks": [
+    {
+      "id": "build",
+      "title": "Your files build",
+      "group": "build",
+      "passed": false,
+      "weight": 1,
+      "required": true,
+      "detail": "tk_frame.c:31:17: error: 'crc' undeclared (first use in this function)",
+      "evidence": [],
+      "hint": "",
+      "expected": "your two files build",
+      "actual": "tk_frame.c:31:17: error: 'crc' undeclared (first use in this function)",
+      "in_starter": true
+    },
+    {
+      "id": "host-tests",
+      "title": "The pure functions return the stated values",
+      "group": "build",
+      "passed": null,
+      "weight": 1,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "trusted-inputs",
+      "title": "The grader's own files are unchanged after your build",
+      "group": "security",
+      "passed": null,
+      "weight": 1,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": true
+    },
+    {
+      "id": "run-completes",
+      "title": "The simulation runs to its end",
+      "group": "robustness",
+      "passed": null,
+      "weight": 1,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "idle",
+      "title": "The processor is idle for at least half of the run",
+      "group": "robustness",
+      "passed": null,
+      "weight": 1,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "frame-check",
+      "title": "Your frames are well formed",
+      "group": "functional",
+      "passed": null,
+      "weight": 3,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "ignores",
+      "title": "What asks nothing of you draws nothing",
+      "group": "functional",
+      "passed": null,
+      "weight": 3,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "turn",
+      "title": "You send only when it is your turn",
+      "group": "functional",
+      "passed": null,
+      "weight": 3,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "token",
+      "title": "The token is used in time and passed on",
+      "group": "functional",
+      "passed": null,
+      "weight": 3,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "poll-answer",
+      "title": "A poll is answered",
+      "group": "functional",
+      "passed": null,
+      "weight": 3,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "reply",
+      "title": "A request is answered with a fresh value",
+      "group": "functional",
+      "passed": null,
+      "weight": 3,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "outbox",
+      "title": "Every queued report is sent once, with a token",
+      "group": "functional",
+      "passed": null,
+      "weight": 3,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "one-frame",
+      "title": "One data frame a token",
+      "group": "functional",
+      "passed": null,
+      "weight": 3,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    },
+    {
+      "id": "frame-gap",
+      "title": "A silence inside a frame is judged right",
+      "group": "functional",
+      "passed": null,
+      "weight": 3,
+      "required": true,
+      "detail": "not run because the build failed",
+      "evidence": [],
+      "hint": "",
+      "not_run": true,
+      "in_starter": false
+    }
+  ],
+  "metrics": [],
+  "series": [],
+  "timeline": [],
+  "logs": [],
+  "run_id": "fixture-build-failed",
+  "task": {
+    "baseline_ids": [
+      "build",
+      "trusted-inputs"
+    ],
+    "unknown_baseline_ids": [],
+    "checks_passed": 0,
+    "checks_total": 12,
+    "points_earned": 0,
+    "points_possible": 30,
+    "percent": 0.0,
+    "regressions": [
+      "build"
+    ]
+  }
+}
