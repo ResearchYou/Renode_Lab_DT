@@ -10,6 +10,24 @@ model (`MotorPlant.cs`, written in step 1 from the probes'). Host model [`motor.
 reference of the scenario has flown: every verdict in sections 5 and 6 is the host model's. The
 probe firmware has flown (mt02 P3), judged by `motor.evaluate`.
 
+> **28 Dec 11:43, after mt03 (reviewer).** Build step 1 accepted (`steadycut/scenario` `7c40d9e0`): the motor model
+> `trusted/renode/MotorPlant.cs`, the harness firmware, a smoke firmware with switches and the tools exist, and the
+> first risk is settled: the smoke's limiter stays 34 % inside the peak limit and 53 % inside the time-above limit on
+> 40 level 2 seeds on the twin. Rerun by me: its 6 tests pass; `judge.py` on the 40 logs of `mt03-q1` (40 pass), on
+> the eight switches at seed 1 and on the two repaired rows at seeds 1 to 5 (the twin fails the checks the model
+> fails). Not rerun: any pod, the memory runs. The tree's `docs/SPEC-DELTA-mt03.md` holds where this file differs.
+> Decided from it: (9) the model moves into the tree in step 2 and is corrected to what was measured: over-current
+> line to handler 1 us (assumed 5; measured 1, 1, 3, most 7 of 192), reset to the first wait 64 us (assumed 200),
+> and the 1 ms tick's phase is drawn per run instead of fixed at 200 us (the twin's tick drifts; a row whose verdict
+> hangs on the phase is reported and is not a row); (10) writes of 8 and 16 bits to TIM1 and GPIOD are not seen by
+> the model and change nothing in it, so nothing is gained by one: the statement says that only the layer drives the
+> bridge, and nothing is hooked; (11) `idle` stands at 0.50: the plain firmware loads 0.020, a 200 us look 0.083, a
+> never-sleeping loop 1.0000; (12) memory: Renode grows about 6.5 MB a processor second, so a never-sleeping firmware
+> grows 346 MB a virtual second and a sleeping one 22.5 MB. Under a budget of three times the reference (about 106
+> and 119 processor seconds, fixed in step 4 on the image) the never-sleeping run is stopped near 2 virtual seconds,
+> under half the plan, holding about 1.4 GB: pods of 3 GiB are enough and no memory limit is named; (13) a reference
+> drives zero duty while stopped (a bridge left on with duty answers a direction change up to 1 ms late on the twin).
+>
 > **28 Dec 10:04, after mt02 (reviewer).** Accepted as the design. Rerun: `pytest` 39 passed;
 > `motor.py --runs 40` on bases 1 and 50001: both references pass 1.000, every wrong row and
 > alternative has the share section 6 gives within what 40 seeds can show (the rows caught on some
