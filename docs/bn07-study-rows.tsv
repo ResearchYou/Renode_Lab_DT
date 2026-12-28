@@ -1,0 +1,47 @@
+section	item	col1	col2	col3	col4	col5	col6	col7
+q1	slow_requests>=2	200	200	400	400
+q1	report_waits_through_read	200	200	400	400
+q1	read_spans_token_and_poll	200	200	400	400
+q2	token	15000	16	1	0.9989
+q2	poll-answer	15000	16	1	0.9989
+q2	postponed/reply	250000	16	1	0.9999
+q2	outbox	6	4	7	0.3333
+q2	deferred	3	2	1	0.3333
+q3	slow_in_bus_thread	deferred,ignores,one-frame,poll-answer,postponed,turn	deferred,poll-answer,postponed,turn	400	200	200	400	400
+q3	slow_without_postponed	deferred,postponed,turn	deferred,postponed,turn	400	200	200	400	400
+q3	deferred_never	deferred	deferred	400	200	200	0	0
+q3	deferred_without_token	deferred,turn	deferred	400	200	200	91	124
+q3	stale_value	deferred,frame-gap,reply	deferred,frame-gap,reply	400	200	200	0	400
+q3	one_deferred_slot	deferred	deferred	400	200	200	0	0
+q3	deferred_reuses_first	deferred	deferred	400	200	200	0	0
+q3	two_frames	one-frame	one-frame	400	200	200	400	400
+q3	deferred_plus_report	one-frame	one-frame	400	200	200	400	400
+q4	single_reader	200	200	400
+q4	reader_per_request	200	200	400
+q4	postpones_all	200	200	400
+q4	poller_1ms	200	200	400
+q4	waits_10ms	200	200	400
+q4	drop_25ms	200	200	400
+q4	drop_90ms	200	200	400
+q6	l1:token	first byte after a token, us	19	16	diff
+q6	l1:poll-answer	first byte after a token or poll, us	19	16	diff
+q6	l1:reply	reply or Reply Postponed, us	20	16	diff
+q6	l1:outbox	tokens a report waited (counted)	2	4	diff
+q6	l2:token	first byte after a token, us	58	16	diff
+q6	l2:poll-answer	first byte after a token or poll, us	58	16	diff
+q6	l2:reply	reply or Reply Postponed, us	21	16	diff
+q6	l2:outbox	tokens a report waited (counted)	4	4	equal
+q6	l2:postponed	reply or Reply Postponed, us	21	16	diff
+q6	l2:retry	token sent again, least us	25530	25992	diff
+q6	l2:retry	token sent again, most us	26009	25992	diff
+q6	l2:search	search poll, least us	25997	25999	diff
+q6	l2:search	search poll, most us	25999	25999	equal
+q6	l2:lost-token	from the slot start, early us (scale 10 ms)	-475	-16	diff
+q6	l2:lost-token	from the slot start, late us (scale 10 ms)	1	-16	diff
+q6	l2:poll-rate	tokens between polls, least (counted)	50	50	equal
+q6	l2:poll-rate	tokens between polls, most (counted)	50	50	equal
+q6	l2:new-master	tokens to a new master	195	195	equal
+q6	l2:sole	new master when alone, us	2873182	2872389	diff
+q6	l2:sole	report when alone, us	37954	36617	diff
+q6	l2:deferred	tokens ready data waited (counted)	2	2	equal
+q6_old	level2_seeds20_vs_6e0d9d3b	12	12	diff	0
