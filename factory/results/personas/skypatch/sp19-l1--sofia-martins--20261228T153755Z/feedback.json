@@ -1,0 +1,23 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 90,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "Rule 5 wording: whether the size in the signed header means payload_size and how it relates to the offer size that includes the header. Reading the header layout and the offer description together resolved it.", "minutes": 10, "resolved_by": "reading sp_image.h and re-reading problem.md"}],
+  "confusing_terms": ["OTA (never expanded in the statement)", "CCM (64 KB of CCM never explained)", "signed header's size vs offer size (header included)", "trial/pending_slot wording in rule 1"],
+  "best_moment": "Seeing all 14 checks green on the first complete run, especially the resume-after-cut check showing the exact offset 27376.",
+  "worst_moment": "Trying to reconcile the running slot with pending_slot during a trial before realizing that while trial=1 the running slot is the pending one and I must not touch either slot.",
+  "suggestions": ["Define OTA and CCM at first use.", "State explicitly that the header payload_size plus 1024 must equal the offer size.", "Give one small concrete example of the journal state during a trial."],
+  "quote": "The protocol logic and the power-cut journal discipline are very satisfying once you decode the terminology."
+}

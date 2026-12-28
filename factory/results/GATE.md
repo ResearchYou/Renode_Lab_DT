@@ -13,7 +13,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PressGuard | record 9e7d4ce (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 2ed2ac2 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 437144e (audit/quakenet), level 1: qn21, level 2: qn21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| SkyPatch | record 1dab675 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
+| SkyPatch | record 1dab675 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record 8cf3092 (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record 48c4013 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -321,7 +321,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (d) host/target split: **PASS**. no host suite: every check but build is judged from the run on the target (13 checks)
 - (e) void runs: **PASS**. infrastructure_error called at trusted/harness/grade.py:232
 - (f) baseline: **PASS**. scenario.yaml baseline: 4 of 14 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **FAIL-EASY**. sp19-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0
+- (g) ceiling and floor: **PASS**. sp19-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on sp19-l1; smallest margin: resume-after-cut DATA for station A's interrupted image 31% (worst 34160, limit 49152 B, 25 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/grade.py:7, trusted/harness/grade.py:35; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/grade.py:34; run-completes is a check

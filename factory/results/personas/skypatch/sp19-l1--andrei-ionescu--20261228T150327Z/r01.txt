@@ -1,0 +1,35 @@
+[PASS] The station application builds with your update agent: three station images built
+[PASS] The grader's own files are unchanged after your code was built and tested: 104881 trusted files unchanged
+SkyPatch level 1, winter seed 3877554870; to repeat it: SP_SEED=3877554870
+[PASS] The simulation runs to the end of its plan: Renode reached 135 s
+[FAIL] Every station confirms v2 and ends the winter on it: station B (id 3) never booted v2 as a trial
+[PASS] Station A goes on with its download after a power cut: power lost at offset 15776, resumed at 15776; 33696 of 49152 bytes of DATA; journal at most 0 bytes behind
+[PASS] RESULT code 0 is a promise: station C boots v2 as a trial after a power cut: every RESULT code 0 had a durable trial behind it, and station C booted v2 as a trial after its cut
+[FAIL] Station B loses power in its trial and still confirms v2: station B (id 3) never reported v2, so its power cut in the trial never came
+[FAIL] Station B tries a crashing v2 at most three times and goes back: the crashing v2 was never offered: station B (id 3) had not confirmed the good one
+[PASS] A forged image is refused with code 1: station B answered the forged image with code 1 and took the genuine one afterwards
+[FAIL] Older releases are refused with code 2 at the offer: the old v0 (counter 0) was not offered to station C (id 1): the attacker waits for every station to confirm v2 and to refuse its earlier offers; the old v1 (counter 1) was not offered to station C (id 1): the attacker waits for every station to confirm v2 and to refuse its earlier offers; the journal of station B (id 3) ends with security counter 1, not 2
+[FAIL] An image cut short is refused with code 4: the cut image was not offered: the attacker waits until every station has refused v0
+[PASS] Slots are erased before they are written, never while they run: every slot was blank before it was written, no running slot erased, at most 0 journal erases
+[PASS] At most 1.75 bytes on the radio per byte of image: bytes on the radio: station C (id 1) 37530 of 57344, station A (id 2) 38531 of 57344, station B (id 3) 39060 of 57344
+[PASS] No station is silent for more than 25 s: longest silence 5.5 s
+LAB_RESULT scenario=skypatch variant=level1 passed=0 score=12/22 checks=9/14 task=5/10 verdict=fail
+=== Report ===
+12 of 22 points; 5 required checks failed; task progress 5 of 10 checks beyond the starter
+[PASS] The station application builds with your update agent
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] Every station confirms v2 and ends the winter on it: station B (id 3) never booted v2 as a trial
+[PASS] Station A goes on with its download after a power cut
+[PASS] RESULT code 0 is a promise: station C boots v2 as a trial after a power cut
+[FAIL] Station B loses power in its trial and still confirms v2: station B (id 3) never reported v2, so its power cut in the trial never came
+[FAIL] Station B tries a crashing v2 at most three times and goes back: the crashing v2 was never offered: station B (id 3) had not confirmed the good one
+[PASS] A forged image is refused with code 1
+[FAIL] Older releases are refused with code 2 at the offer: the old v0 (counter 0) was not offered to station C (id 1): the attacker waits for every station to confirm v2 and to refuse its earlier offers; the old v1 (counter 1) was not offered to station C (id 1): the attacker waits for every station to confirm v2 and to refuse its earlier offers; the journal of station B (id 3) ends with security counter 1, not 2
+[FAIL] An image cut short is refused with code 4: the cut image was not offered: the attacker waits until every station has refused v0
+[PASS] Slots are erased before they are written, never while they run
+[PASS] At most 1.75 bytes on the radio per byte of image
+[PASS] No station is silent for more than 25 s
+Full log: logs/run-01.log
+Full report: output/report.html

@@ -1,0 +1,29 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 121,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "run-twin kept failing with 'cluster reported timeout' before I could test anything", "minutes": 20, "resolved_by": "kept trying in later blocks"},
+    {"what": "station B refused the genuine v2 with code 3 because I compared trial with active_slot instead of the running slot", "minutes": 15, "resolved_by": "re-read rule 1 and used APP_SLOT_ID as the running slot"}
+  ],
+  "confusing_terms": ["running slot vs active_slot while an image is on trial", "pending_slot", "ota_progress", "security counter equal vs lower"],
+  "best_moment": "Seeing all 14 checks turn PASS and the score jump to 22/22 after one small fix.",
+  "worst_moment": "Three run-twin attempts in a row failed with a cluster timeout while I had no idea whether my code even compiled.",
+  "suggestions": [
+    "Make run-twin more reliable when the cluster is busy.",
+    "In rule 1, say clearly that the running slot is not always active_slot during a trial."
+  ],
+  "quote": "The lab is hard but fair, however be ready for the twin to time out when you most want to test."
+}

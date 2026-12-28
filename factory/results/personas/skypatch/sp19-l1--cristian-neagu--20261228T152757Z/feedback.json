@@ -1,0 +1,31 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "security counter vs image version",
+    "trial / pending_slot meaning on reboot",
+    "ota_progress vs DATA offset semantics"
+  ],
+  "best_moment": "Hitting run and seeing all 14 checks go green on the first try was a great hackathon feeling.",
+  "worst_moment": "The big problem.md and headers take a while to skim before you can touch the four TODOs.",
+  "suggestions": [
+    "Put a compact state-machine diagram of offer -> download -> verify -> trial commit right in problem.md",
+    "Show a short frame trace example in the report when a check fails",
+    "Make the starter comments point straight to the relevant rule numbers"
+  ],
+  "quote": "It's a surprisingly clean embedded OTA state-machine puzzle — I got it green in two blocks, but bring coffee and read the journal rules carefully."
+}

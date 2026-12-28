@@ -1,0 +1,265 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sp19-l1--ioana-popescu--20261228T152945Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/skypatch:sp19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 105.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 44,
+      "minutes": 35.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 309728,
+        "output": 2617,
+        "reasoning": 5318
+      },
+      "wall_seconds": 3816.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 28.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 169739,
+        "output": 965,
+        "reasoning": 555
+      },
+      "wall_seconds": 1817.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 46,
+      "minutes": 36.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 273802,
+        "output": 1980,
+        "reasoning": 4224
+      },
+      "wall_seconds": 240.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 6,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 181293,
+        "output": 928,
+        "reasoning": 330
+      },
+      "wall_seconds": 196.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T15:32:56Z",
+      "minute": 35.2,
+      "retried": true,
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 1803.0,
+      "queue_seconds": 1803.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the cluster reported timeout"
+    },
+    {
+      "started": "2026-12-28T16:03:11Z",
+      "minute": 35.2,
+      "retried": true,
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 1802.5,
+      "queue_seconds": 1802.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the cluster reported timeout"
+    },
+    {
+      "started": "2026-12-28T16:33:32Z",
+      "minute": 64.0,
+      "retried": true,
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 1803.7,
+      "queue_seconds": 1803.7,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the cluster reported timeout"
+    },
+    {
+      "started": "2026-12-28T17:03:56Z",
+      "minute": 100.8,
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 187.9,
+      "queue_seconds": 5.1,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 182.845,
+      "memory_peak_bytes": 1402781696,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:07:47Z",
+      "minute": 105.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 185.8,
+      "queue_seconds": 6.0,
+      "n": 5,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 179.84,
+      "memory_peak_bytes": 1420124160,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/skypatch:sp19-l1",
+    "scenario": "skypatch",
+    "gate": {
+      "commit": "1dab6759fb58fc1681d49fdcc1de37fe44ea98b7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: sp19-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sp19ref/ref/p6/output/batch/reference@s61017",
+    "starter_run": "/home/ultra/lab-runs/sp19/mx/p1/output/batch/starter@s47"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98"
+  ],
+  "tokens_total": {
+    "input": 934562,
+    "output": 6490,
+    "reasoning": 10427
+  },
+  "wall_seconds": 6071.2,
+  "queue_seconds_total": 5420.3,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 121,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "run-twin kept failing with 'cluster reported timeout' before I could test anything",
+        "minutes": 20,
+        "resolved_by": "kept trying in later blocks"
+      },
+      {
+        "what": "station B refused the genuine v2 with code 3 because I compared trial with active_slot instead of the running slot",
+        "minutes": 15,
+        "resolved_by": "re-read rule 1 and used APP_SLOT_ID as the running slot"
+      }
+    ],
+    "confusing_terms": [
+      "running slot vs active_slot while an image is on trial",
+      "pending_slot",
+      "ota_progress",
+      "security counter equal vs lower"
+    ],
+    "best_moment": "Seeing all 14 checks turn PASS and the score jump to 22/22 after one small fix.",
+    "worst_moment": "Three run-twin attempts in a row failed with a cluster timeout while I had no idea whether my code even compiled.",
+    "suggestions": [
+      "Make run-twin more reliable when the cluster is busy.",
+      "In rule 1, say clearly that the running slot is not always active_slot during a trial."
+    ],
+    "quote": "The lab is hard but fair, however be ready for the twin to time out when you most want to test."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

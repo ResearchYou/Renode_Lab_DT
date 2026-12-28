@@ -1,0 +1,43 @@
+[PASS] The station application builds with your update agent: three station images built
+[PASS] The grader's own files are unchanged after your code was built and tested: 104881 trusted files unchanged
+SkyPatch level 1, winter seed 3950292928; to repeat it: SP_SEED=3950292928
+[PASS] The simulation runs to the end of its plan: Renode reached 135 s
+[PASS] Every station confirms v2 and ends the winter on it: all three stations confirmed v2 and end the winter on it
+[PASS] Station A goes on with its download after a power cut: power lost at offset 23200, resumed at 23200; 33232 of 49152 bytes of DATA; journal at most 0 bytes behind
+[PASS] RESULT code 0 is a promise: station C boots v2 as a trial after a power cut: every RESULT code 0 had a durable trial behind it, and station C booted v2 as a trial after its cut
+[PASS] Station B loses power in its trial and still confirms v2: the interrupted trial of station B was counted and v2 confirmed after it
+[FAIL] Station B tries a crashing v2 at most three times and goes back: station B (id 3) never tried the second v2 the gateway offered
+[PASS] A forged image is refused with code 1: station B answered the forged image with code 1 and took the genuine one afterwards
+[FAIL] Older releases are refused with code 2 at the offer: station B (id 3) did not answer the offer of the old v1 (counter 1) with RESULT code 2
+[PASS] An image cut short is refused with code 4: station C read the header of the cut image and answered code 4
+[PASS] Slots are erased before they are written, never while they run: every slot was blank before it was written, no running slot erased, at most 0 journal erases
+[PASS] At most 1.75 bytes on the radio per byte of image: bytes on the radio: station A (id 1) 37969 of 57344, station C (id 2) 39369 of 57344, station B (id 3) 75864 of 116480
+[PASS] No station is silent for more than 25 s: longest silence 5.2 s
+Since the earlier run: 3 fixed, 0 broken, 2 still failing (points 12 -> 18).
+  fixed    all-updated: Every station confirms v2 and ends the winter on it
+  fixed    trial-cut: Station B loses power in its trial and still confirms v2
+  fixed    truncated-rejected: An image cut short is refused with code 4
+  failing  rollback: Station B tries a crashing v2 at most three times and goes back (different message now)
+  failing  downgrade-rejected: Older releases are refused with code 2 at the offer (different message now)
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=skypatch variant=level1 passed=0 score=18/22 checks=12/14 task=8/10 verdict=fail
+=== Report ===
+18 of 22 points; 2 required checks failed; task progress 8 of 10 checks beyond the starter
+[PASS] The station application builds with your update agent
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Every station confirms v2 and ends the winter on it
+[PASS] Station A goes on with its download after a power cut
+[PASS] RESULT code 0 is a promise: station C boots v2 as a trial after a power cut
+[PASS] Station B loses power in its trial and still confirms v2
+[FAIL] Station B tries a crashing v2 at most three times and goes back: station B (id 3) never tried the second v2 the gateway offered
+[PASS] A forged image is refused with code 1
+[FAIL] Older releases are refused with code 2 at the offer: station B (id 3) did not answer the offer of the old v1 (counter 1) with RESULT code 2
+[PASS] An image cut short is refused with code 4
+[PASS] Slots are erased before they are written, never while they run
+[PASS] At most 1.75 bytes on the radio per byte of image
+[PASS] No station is silent for more than 25 s
+Full log: logs/run-02.log
+Full report: output/report.html
+The twin was busy for 4 minutes; that wait is not counted.

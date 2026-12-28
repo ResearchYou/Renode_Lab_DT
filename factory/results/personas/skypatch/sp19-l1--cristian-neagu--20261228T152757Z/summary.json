@@ -1,0 +1,162 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sp19-l1--cristian-neagu--20261228T152757Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/skypatch:sp19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 56.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 66,
+      "minutes": 26.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 161993,
+        "output": 2445,
+        "reasoning": 11697
+      },
+      "wall_seconds": 368.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 75,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 200727,
+        "output": 1844,
+        "reasoning": 1507
+      },
+      "wall_seconds": 209.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T15:34:39Z",
+      "minute": 56.4,
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 169.9,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 164.041,
+      "memory_peak_bytes": 1318666240,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/skypatch:sp19-l1",
+    "scenario": "skypatch",
+    "gate": {
+      "commit": "1dab6759fb58fc1681d49fdcc1de37fe44ea98b7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: sp19-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sp19ref/ref/p6/output/batch/reference@s61017",
+    "starter_run": "/home/ultra/lab-runs/sp19/mx/p1/output/batch/starter@s47"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98"
+  ],
+  "tokens_total": {
+    "input": 362720,
+    "output": 4289,
+    "reasoning": 13204
+  },
+  "wall_seconds": 577.3,
+  "queue_seconds_total": 5.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "security counter vs image version",
+      "trial / pending_slot meaning on reboot",
+      "ota_progress vs DATA offset semantics"
+    ],
+    "best_moment": "Hitting run and seeing all 14 checks go green on the first try was a great hackathon feeling.",
+    "worst_moment": "The big problem.md and headers take a while to skim before you can touch the four TODOs.",
+    "suggestions": [
+      "Put a compact state-machine diagram of offer -> download -> verify -> trial commit right in problem.md",
+      "Show a short frame trace example in the report when a check fails",
+      "Make the starter comments point straight to the relevant rule numbers"
+    ],
+    "quote": "It's a surprisingly clean embedded OTA state-machine puzzle \u2014 I got it green in two blocks, but bring coffee and read the journal rules carefully."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

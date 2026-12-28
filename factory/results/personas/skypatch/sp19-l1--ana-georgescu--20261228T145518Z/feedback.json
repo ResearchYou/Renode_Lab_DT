@@ -1,0 +1,27 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 32,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 1, 5, 1, 5, 1, 5, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [],
+  "best_moment": "The first run came back 22/22 with the power-cut resume exactly at the recorded offset and the cut image rejected with code 4.",
+  "worst_moment": "Nothing really blocked me, though the twin's instant flash and idealized 50 ms reset-after-TX timing are less realistic than real nRF OTA hardware.",
+  "suggestions": [
+    "Make the reset-after-TX path require an explicit bounded flush/wait like real hardware instead of relying on the twin's instantaneous transmit timing.",
+    "State the header-size-versus-offer-size check and the RESULT 0 commit order explicitly in the pre-lab briefing, since those are the two easiest rules to miss.",
+    "Keep the hint ladder but consider hiding the exact function names so students reason about the failure modes before copying the fix."
+  ],
+  "quote": "A clean, well-structured OTA lab that a senior embedded engineer finishes in one pass, though the Renode hardware model smooths over the timing and flash realism."
+}

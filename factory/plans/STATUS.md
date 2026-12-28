@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 19:11
+Last update: 2026-12-28 19:19
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 19:19: check-in.** Hub = origin before it. **The owner minted a new token** (ends 29 Dec 18:11:12); engine
+  healthy, probe 0.3 s. Memory 3.9 to 4.4 GB available, `/tmp` 5.1 GB (others' files): one worker beside two
+  sessions. Collected since 17:14: mt05 (accepted), mt06a (accepted), mt06b (findings), the level 2 matrix and the
+  reflight flown by me, the persona check (complete), `sp19-l1` (six of six passed, three on the first run, no
+  hints): SkyPatch passes every gate item. Gate for all 21: **eleven pass every item** (SkyPatch joined);
+  FAIL-EASY AquaLine, YubiKey, TurnKeeper; UNKNOWN (no round on the image of record yet) GhostTag, HALO,
+  QuakeNet, VanGate, GridSync, PinVault, ColdGate. Out: **mt07** (w169, DeepSeek, limit 23:30;
+  `briefs/w169-mt07.txt`): SteadyCut's statements, hints, budget 155 s, the `stop` text, images of record
+  `mt07-l1/-l2`, matrix of both levels, margins on 20 seeds, graded rows; goal check a to h. Chain
+  `chain-day29a.sh` (pid 3626603, guard 29 Dec 16:30): gs07-l1, gs07-l2, vg10-l1..l3, cg15-l1, cg15-l2, gt26-l1,
+  gt26-l2, gt26, qn21, qn21-l2; two sessions at a time. Not dispatched for want of memory: the study of why
+  TurnKeeper level 1 is passed at once (bn07a, reading only); it goes out when mt07 is back.
 - **28 Dec 19:11: SteadyCut step 4b closed.** `mt06-c1` (mine, 22 rows, two pods): the rewritten `limit_ignored`
   fails exactly `peak-current` and `over-current-time` at seeds 1 and 2 (the table's line); the rewritten
   alternative `limit_off_until_look` passes 20 of 20 seeds, 43.9 to 48.4 processor s. Reviewer's note "after mt06b

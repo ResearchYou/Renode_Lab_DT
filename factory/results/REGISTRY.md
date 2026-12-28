@@ -220,7 +220,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UnderDeck | `o15-l3` (current) | 6 | 6 | 6 | 50.2 | 72.1 | 0 | 0 | 3 |
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
-| SkyPatch | `sp19-l1` (current) | 1 | 1 | 1 | 32 | 95 | 0 | 0 | 1 |
+| SkyPatch | `sp19-l1` (current) | 6 | 6 | 6 | 71.7 | 68.8 | 0 | 0 | 3 |
 | VanGate | `vg09-l1` | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
 | VanGate | `vg09-l2` | 6 | 6 | 5 | 52.6 | 74.6 | 0 | 1 | 4 |
 | VanGate | `vg09-l3` | 6 | 6 | 6 | 33.1 | 74.2 | 0 | 0 | 4 |

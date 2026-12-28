@@ -1,0 +1,228 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sp19-l1--darius-stan--20261228T145510Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/skypatch:sp19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 86.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 31.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 232389,
+        "output": 1652,
+        "reasoning": 6853
+      },
+      "wall_seconds": 252.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 101880,
+        "output": 955,
+        "reasoning": 2041
+      },
+      "wall_seconds": 23.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 465273,
+        "output": 1739,
+        "reasoning": 2590
+      },
+      "wall_seconds": 1716.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:56:42Z",
+      "minute": 0.0,
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 144.8,
+      "queue_seconds": 14.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 129.892,
+      "memory_peak_bytes": 1033060352,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T14:59:54Z",
+      "minute": 83.0,
+      "previous_dropped": true,
+      "retried": true,
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 1289.2,
+      "queue_seconds": 1104.5,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 184.66,
+      "memory_peak_bytes": 1410359296,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T15:25:04Z",
+      "minute": 86.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 186.5,
+      "queue_seconds": 5.9,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 180.595,
+      "memory_peak_bytes": 1378181120,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/skypatch:sp19-l1",
+    "scenario": "skypatch",
+    "gate": {
+      "commit": "1dab6759fb58fc1681d49fdcc1de37fe44ea98b7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sp19ref/ref/p6/output/batch/reference@s61017",
+    "starter_run": "/home/ultra/lab-runs/sp19/mx/p1/output/batch/starter@s47"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98"
+  ],
+  "tokens_total": {
+    "input": 799542,
+    "output": 4346,
+    "reasoning": 11484
+  },
+  "wall_seconds": 1992.0,
+  "queue_seconds_total": 1125.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 5
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      4,
+      3,
+      3,
+      3,
+      4,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Too much C and protocol text at the start, had no idea where to touch the code",
+        "minutes": 10,
+        "resolved_by": "hint 1"
+      },
+      {
+        "what": "During station B's crashing trial I answered code 3 to the genuine v2 because I used active_slot instead of the actual running slot",
+        "minutes": 15,
+        "resolved_by": "reading the run timeline in the report"
+      }
+    ],
+    "confusing_terms": [
+      "pending_slot vs active_slot during trial",
+      "journal progress and ota_progress",
+      "slot A/B vs running slot",
+      "code 3 wording 'any other gets code 3'"
+    ],
+    "best_moment": "Seeing 22/22 and all 14 checks green after the last tiny fix.",
+    "worst_moment": "Getting 19/22 and starring at the timeline to figure out why station B sent code 3 at 89 seconds.",
+    "suggestions": [
+      "Put one input/output example of an OFFER/GET/DATA/RESULT exchange in the statement.",
+      "Shorten the rules text or put the checks next to the rules they test.",
+      "Explain in the headers that during trial the running slot is pending_slot, not active_slot.",
+      "Make the compiler/report errors point at the exact rule number more often."
+    ],
+    "quote": "It's a cool sim and the hints actually get you unstuck, but the C pointer stuff and the huge text at the start are intimidating for a Python guy."
+  },
+  "feedback_problems": [],
+  "sus": 40.0
+}

@@ -1,0 +1,11 @@
+# Journal of Ana Georgescu
+
+## Block 1, start (~min 0)
+Read problem.md and the headers/main/health once. The starter already has the radio, journal and reset deadline plumbing; the four TODOs are the agent logic. Mentally checked the rules: wrong slot code 3 first, downgrade code 2, refuse while trial/reset pending, resume from journal only with progress > 0 (after a refusal progress is 0 so the slot must be erased again), write block then record progress, record trial before RESULT 0, reset 50 ms after last_sent. Header payload_size + 1024 must equal offer size before verification, otherwise code 4. Implemented this in ota_agent.c with a small record_state/refuse helper. Expect all core behaviours to work; likely first run exposes timing/edge cases. Realism note for mentors: on real hardware the reset 50 ms after TX would need a bounded wait/flush and the journal erase budget would need bootloader coordination; the Renode twin makes all this synchronous. Next: first run-twin.
+
+## Block 1, run 1 (~min 32)
+Result: 22/22, all 14 checks pass on seed 2772752896 in 95.382 s simulated. Station A resumed at 14848 after the cut, station C booted v2 as trial after its cut, B rolled back after 3 crashing attempts, forged code 1, downgrade code 2 at offer, cut image code 4, 0 journal erases, airtime 0.70/0.66/0.67 of image, longest silence 5.3 s.
+Feeling: confidence 5/5, satisfaction 4/5. The starter plumbing is clean and the TODO boundaries match the rules almost one-to-one; a senior Zephyr engineer will finish it in one pass, but students will trip on progress-before-commit, refusal progress reset, trial guard and the reset-after-TX ordering.
+Mentor notes: lab is realistic enough for a classroom abstraction, though real nRF91/nRF52 OTA would use MCUboot swap/confirm, flash page erase granularity and a power-fail-safe journal with wear accounting; Renode's instant flash writes and 50 ms reset timing are idealized. The hint ladder gives away the exact functions/fields, so weaker students may follow it mechanically rather than learn the failure modes. Suggest mentioning RESULT 0 commit ordering and header-vs-offer size check in the pre-lab briefing. No hints needed.
+BLOCK DONE
+

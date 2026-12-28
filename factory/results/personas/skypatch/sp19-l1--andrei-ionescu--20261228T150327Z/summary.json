@@ -1,0 +1,220 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sp19-l1--andrei-ionescu--20261228T150327Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/skypatch:sp19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 57.43,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 131,
+      "minutes": 37.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 748120,
+        "output": 6739,
+        "reasoning": 13657
+      },
+      "wall_seconds": 380.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 444122,
+        "output": 1811,
+        "reasoning": 2990
+      },
+      "wall_seconds": 692.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 451894,
+        "output": 838,
+        "reasoning": 653
+      },
+      "wall_seconds": 303.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T15:05:04Z",
+      "minute": 37.43,
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 252.5,
+      "queue_seconds": 40.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 212.418,
+      "memory_peak_bytes": 1409146880,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T15:09:54Z",
+      "minute": 37.72,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 488.5,
+      "queue_seconds": 252.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 236.175,
+      "memory_peak_bytes": 1404669952,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T15:21:24Z",
+      "minute": 57.43,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 185.5,
+      "queue_seconds": 5.7,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 179.848,
+      "memory_peak_bytes": 1425932288,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/skypatch:sp19-l1",
+    "scenario": "skypatch",
+    "gate": {
+      "commit": "1dab6759fb58fc1681d49fdcc1de37fe44ea98b7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sp19ref/ref/p6/output/batch/reference@s61017",
+    "starter_run": "/home/ultra/lab-runs/sp19/mx/p1/output/batch/starter@s47"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98"
+  ],
+  "tokens_total": {
+    "input": 1644136,
+    "output": 9388,
+    "reasoning": 17300
+  },
+  "wall_seconds": 1376.0,
+  "queue_seconds_total": 298.1,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 77,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "RESULT code 0 was queued but the station never called health_request_reset: my result_queued_at/radio_last_sent_type logic missed the send when a HELLO left in the same window.",
+        "minutes": 25,
+        "resolved_by": "report (station console showed RESULT 0 with no APP REBOOT_REQ; removed the type check)"
+      }
+    ],
+    "confusing_terms": [
+      "trial / pending_slot journal semantics",
+      "open offer resending every 4 s",
+      "what counts as 'counter unchanged' in the RESULT code 0 record"
+    ],
+    "best_moment": "Third run: every check green, 22/22, after fixing one timestamp/type race.",
+    "worst_moment": "Staring at station B's console ending at RESULT code 0 with no reboot and realizing my own added type check had wedged reset_pending forever.",
+    "suggestions": [
+      "Print the whole station console log in the twin summary, not only in report.html.",
+      "Add a short example or unit-testable harness for the four agent functions so the edit-run loop is faster than 2-4 minutes.",
+      "Document the exact journal record expected at each transition (progress, refusal, commit) in the problem statement."
+    ],
+    "quote": "It is a solid bare-metal state-machine puzzle hidden behind a Zephyr wrapper; the run loop is slow, but the report gives you the trace you need to debug it."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

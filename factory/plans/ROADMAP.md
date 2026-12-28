@@ -128,3 +128,4 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > SteadyCut (28 Dec 17:36): step 4a accepted (harness, starters, trial images; references 40 of 40 a level, 91 tests); next mt06 (wrong rows as C, EXPECTED, matrix) and mt07 (statement, hints, images of record), both behind the new token.
 > SteadyCut (28 Dec 18:48): wrong rows and alternatives are C, EXPECTED written before the flights; matrix flown at both levels (level 1 one mismatch, level 2 four, one of them an accepted alternative failing on the twin); explanations out (mt06b), then corrections, then mt07.
 > SteadyCut (28 Dec 19:11): the table holds on the twin after three corrected lines and two rewritten C forms; one step left (mt07: statement, hints, images of record, persona rounds).
+> SkyPatch (28 Dec 19:19): level 1's round on `sp19-l1` in (6 of 6, 3 on the first run); every gate item passes. Eleven scenarios pass every item.

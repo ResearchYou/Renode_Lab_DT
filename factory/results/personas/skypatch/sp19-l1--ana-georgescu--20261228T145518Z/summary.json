@@ -1,0 +1,142 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sp19-l1--ana-georgescu--20261228T145518Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/skypatch:sp19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 32.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 128,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 404378,
+        "output": 4036,
+        "reasoning": 11574
+      },
+      "wall_seconds": 469.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T14:57:56Z",
+      "minute": 32.0,
+      "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+      "wall_seconds": 297.9,
+      "queue_seconds": 75.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 222.243,
+      "memory_peak_bytes": 1428975616,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/skypatch:sp19-l1",
+    "scenario": "skypatch",
+    "gate": {
+      "commit": "1dab6759fb58fc1681d49fdcc1de37fe44ea98b7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sp19ref/ref/p6/output/batch/reference@s61017",
+    "starter_run": "/home/ultra/lab-runs/sp19/mx/p1/output/batch/starter@s47"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98"
+  ],
+  "tokens_total": {
+    "input": 404378,
+    "output": 4036,
+    "reasoning": 11574
+  },
+  "wall_seconds": 469.8,
+  "queue_seconds_total": 75.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      1,
+      5,
+      1,
+      5,
+      1,
+      5,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [],
+    "best_moment": "The first run came back 22/22 with the power-cut resume exactly at the recorded offset and the cut image rejected with code 4.",
+    "worst_moment": "Nothing really blocked me, though the twin's instant flash and idealized 50 ms reset-after-TX timing are less realistic than real nRF OTA hardware.",
+    "suggestions": [
+      "Make the reset-after-TX path require an explicit bounded flush/wait like real hardware instead of relying on the twin's instantaneous transmit timing.",
+      "State the header-size-versus-offer-size check and the RESULT 0 commit order explicitly in the pre-lab briefing, since those are the two easiest rules to miss.",
+      "Keep the hint ladder but consider hiding the exact function names so students reason about the failure modes before copying the fix."
+    ],
+    "quote": "A clean, well-structured OTA lab that a senior embedded engineer finishes in one pass, though the Renode hardware model smooths over the timing and flash realism."
+  },
+  "feedback_problems": [],
+  "sus": 95.0
+}
