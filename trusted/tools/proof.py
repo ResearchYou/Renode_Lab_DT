@@ -9,6 +9,7 @@ labelled --repeat are compared with --label's row of the same plan, byte for byt
 every row passes every check and every pair is equal, else 1.
 """
 import argparse
+import json
 import re
 import statistics
 import sys
@@ -36,23 +37,49 @@ QUANTITIES = (
 
 
 def rows(runs):
-    """{(level, seed, label): directory} of every row of the runs."""
+    """{(level, seed, label): directory} of every row of the runs.
+
+    Reads the old run_cluster layout (output/output/<label>/) and a lab batch with --full-output
+    (output/batch/<label>/output/)."""
     out = {}
     for run in runs:
-        for d in sorted(Path(run).glob("output/output/*")):
-            m = ROW.fullmatch(d.name)
-            if m and d.is_dir():
+        found = list(sorted(Path(run).glob("output/output/*")))
+        found += list(sorted(Path(run).glob("output/batch/*/output")))
+        for d in found:
+            label = d.parent.name if d.name == "output" else d.name
+            m = ROW.fullmatch(label)
+            if m and (d / "motor.log").exists():
                 key = (int(m[1]), int(m[2]), m[3])
                 if key in out:
-                    raise SystemExit(f"two rows {d.name}: {out[key]} and {d}")
+                    raise SystemExit(f"two rows {label}: {out[key]} and {d}")
                 out[key] = d
     return out
 
 
 def cost(d):
-    text = (d / "time.txt").read_text().splitlines()[-1]
-    v = {k: float(x) for k, x in (w.split("=") for w in text.split())}
-    return {"wall s": v["wall"], "processor s": v["user"] + v["sys"], "maxrss kB": v["maxrss_kb"]}
+    if (d / "time.txt").exists():
+        text = (d / "time.txt").read_text().splitlines()[-1]
+        v = {k: float(x) for k, x in (w.split("=") for w in text.split())}
+        return {"wall s": v["wall"], "processor s": v["user"] + v["sys"], "maxrss kB": v["maxrss_kb"]}
+    res = d / "results.json" if (d / "results.json").exists() else d.parent / "results.json"
+    doc = json.loads(res.read_text())
+    run = doc.get("run", {})
+    wall = run.get("wall_seconds", {})
+    wall_s = wall.get("total") if isinstance(wall, dict) else wall
+    peak = 0.0
+    label = d.parent.name if d.name == "output" else d.name
+    for parent in (d, *d.parents):
+        table = parent / "output" / "batch" / "table.tsv"
+        if not table.exists():
+            table = parent / "table.tsv"
+        if table.exists():
+            for line in table.read_text().splitlines()[1:]:
+                w = line.split("\t")
+                if w[0] == label and len(w) > 5 and w[5] != "-":
+                    peak = float(w[5]) * 1024.0
+            break
+    return {"wall s": float(wall_s), "processor s": float(run.get("renode_cpu_seconds", 0.0)),
+            "maxrss kB": peak}
 
 
 def worse(sense, a, b):
