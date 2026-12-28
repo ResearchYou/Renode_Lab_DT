@@ -251,3 +251,73 @@ checks, Renode 21.033 processor s, wall 38.7 s, peak 926 556 160 bytes.
 `mt05-l1-starter`, `mt05-l2-starter` (no firmware: the image's starter): 2/16 and 2/30; `build`
 and `trusted-inputs` pass, `host-tests` fails (4 of 16 and 19 of 23 trusted cases right), no run
 flies; wall 18.0 s and 18.3 s.
+
+## Q1: the references on 40 seeds a level on the image (mt05-proof-l1, mt05-proof-l2)
+
+Flown as a participant's run: lab batch with the image's entrypoint, `SC_SEED=<seed>`, full
+output, rows `l<N>s<seed>-reference` plus `l<N>s1-again`. `mt05-proof-l1` (worker1, 2285 s
+throttled, pod wall 2179.6 s): **level 1: 40 of 40 runs pass every check** (6 checks).
+`mt05-proof-l2` (worker2, pod wall 1594.45 s): **level 2: 40 of 40 runs pass every check**
+(11 checks). Every check 40/40. `proof.py` on both:
+`pair seed 1: motor.log equal` at both levels.
+
+| L | Quantity | Limit | Twin worst | Seed | Margin | Model worst |
+|---|---|---:|---:|---|---:|---:|
+| 1 | commutation, us | 200 | 25 | 3 | 87.5 % | 5 |
+| 1 | speed-band, % over command | 10 | 2.49 | 50018 | 75.1 % | 0.22 |
+| 1 | overshoot, % above raised command | 8 | 3.84 | 5 | 52.0 % | 1.12 |
+| 1 | stop, us to bridge off | 20 000 | 993 | 50013 | 95.0 % | 983.3 |
+| 1 | idle, share | 0.50 | 0.0204 | 50019 | 95.9 % | 0.02 |
+| 2 | commutation, us | 200 | 25 | 2 | 87.5 % | 5 |
+| 2 | speed-band, % over command | 10 | 1.24 | 9 | 87.6 % | 1.12 |
+| 2 | overshoot, % above raised command | 8 | 0.65 | 50011 | 91.9 % | 0.32 |
+| 2 | stop, us to bridge off | 20 000 | 739 | 50015 | 96.3 % | 998.4 |
+| 2 | peak current, A | 9.0 | 6.051 | 50002 | 32.8 % | 5.919 |
+| 2 | time above rated in 100 ms, us | 20 000 | 8680 | 50014 | 56.6 % | 8690 |
+| 2 | stall-trip, us | 150 000 | 60273 | 15 | 59.8 % | 60915.7 |
+| 2 | hall-trip, us | 5 000 | 5 | 50002 | 99.9 % | 5 |
+| 2 | restart, us | 50 000 | 485 | 50015 | 99.0 % | 992.5 |
+
+Smallest margin: level 1 **52.0 %** (overshoot, seed 5, 3.84 %); level 2 **32.8 %** (peak
+current, seed 50002, 6.051 A). None under 25 %; `idle` least/most 0.02. Cost (least / median /
+most of the 40; from `results.json`: wall seconds of a whole evaluation, processor seconds of
+the emulator as `renode_cpu_seconds`, maxrss from the batch table): level 1 wall 47.10 / 52.75 /
+57.60 s, processor 24.54 / 28.06 / 31.23 s, maxrss 792 576 / 797 696 / 804 864 kB (on
+k8s-worker1 with 2285 s of CPU throttling); level 2 wall 38.30 / 38.65 / 39.80 s, processor
+20.82 / 21.19 / 22.52 s, maxrss 781 312 / 795 648 / 845 824 kB. On an unloaded node the same
+reference at seed 1 used 17.292 (L1) and 21.033 (L2) Renode processor s (`mt05-l1-ref1`,
+`mt05-l2-ref1`). The mt04 proof table above is superseded where its plans moved (D1): the
+commutation/speed-band/overshoot/peak/over-current/stall/hall/restart worsts are unchanged, the
+stop worst is now 993 us (L1) and 739 us (L2).
+
+## Study on the new plans (mt05-study, 4-CPU pod, cmd wall 2855.7 s, pod wall 2861.38 s)
+
+`motor.py` at base 50001 with 200 seeds (wall 1921 s on 4 jobs) and base 1 with 100 seeds (wall
+935 s).
+
+`SUMMARY level 1 seeds 50001..50200: reference pass 200/200, wrong caught on every seed 10/13, accepted passing every seed 3/3, on a limit caught/passing on every seed 0/1, void 0`
+`SUMMARY level 2 seeds 50001..50200: reference pass 200/200, wrong caught on every seed 20/24, accepted passing every seed 6/6, on a limit caught/passing on every seed 1/3, void 0`
+`SUMMARY level 1 seeds 1..100: reference pass 100/100, wrong caught on every seed 10/13, accepted passing every seed 3/3, on a limit caught/passing on every seed 0/1, void 0`
+`SUMMARY level 2 seeds 1..100: reference pass 100/100, wrong caught on every seed 20/24, accepted passing every seed 6/6, on a limit caught/passing on every seed 0/3, void 0`
+
+Wrong rows not caught on every seed (share beside mt04's share, base 50001 / base 1):
+
+| Level, row | mt05 base 50001 | mt04 50001 | mt05 base 1 | mt04 base 1 |
+|---|---:|---:|---:|---:|
+| L1 `invalid_codes_driven` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L1 `integrator_not_held` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L1 `speed_law_in_handler` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L2 `speed_law_in_handler` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L2 `stall_underflow` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L2 `limit_of_one_sign` | 0.000 | 0.000 | 0.000 | 0.000 |
+| L2 `antiwindup_duty_only` | 0.985 | 0.985 | 0.990 | 0.990 |
+| L2 `limit_every_10ms_same_step` (on a limit) | 0.940 | 0.940 | 0.960 | 0.960 |
+
+`commands_read_every_100ms` is now caught on every seed at both levels on both bases (L1 1.000
+/ 1.000, L2 1.000 / 1.000; mt04 0.855/0.900 and 0.975/0.950): D1's pair. `antiwindup_duty_only`
+fails `overshoot` 0.985 / 0.990 (also `over-current-time` 0.025 / 0.010). Accepted alternatives
+not passing every seed: none at either level on either base (3/3 and 6/6 pass 1.000). On a
+limit: L1 `bang_bang_law` passes 0.165 / 0.180 (mt04 0.165/0.180); L2 `bang_bang_law` passes
+0.955 / 0.930 (mt04 0.960/0.930), `limit_every_10ms_same_step` is caught 0.940 / 0.960 (mt04
+0.940/0.960), `limit_on_the_line` passes 1.000 base 50001 and 0.980 base 1 (speed-band 0.020;
+mt04 1.000 / 0.980).
