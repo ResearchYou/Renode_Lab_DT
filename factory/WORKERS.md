@@ -99,9 +99,15 @@ python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED ~/lab-run
    seconds per virtual second per machine in Renode. Multi-machine trusted firmware uses
    `CONFIG_TICKLESS_KERNEL=n` and `CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000`.
 7. `emulation RunFor` takes `hh:mm:ss.ffffff`; a bare number is seconds.
-8. Commit your work in your worktree with conventional messages (`feat(scope): ...`). Do not
-   push, do not touch other worktrees, and never commit `.git-credentials`, tokens or keys
-   other than the lab's own test keys.
+8. You do not commit. Never run `git commit`, `git push`, `git checkout`, `git switch`,
+   `git reset`, `git stash`, `git clean`, `git rebase` or `git merge` (`git status` and
+   `git diff` are fine). Leave your changes in the working tree of your worktree and list
+   every changed and new file in your report: the reviewer reads the whole diff, reruns the
+   tests and commits with their own message. Do not touch other worktrees, and never write
+   `.git-credentials`, tokens or keys other than the lab's own test keys into a file.
+   (The owner's rulebook: `~/deepseek-workhorse/04-reviewing.md`, "Commit discipline", and
+   `templates/CODING_MO.md` section 6. Commits credit the human author only: no co-author
+   trailer for a model, no "generated with" line.)
 9. If the same failure survives three attempts, stop and report it with the three run ids.
 10. The cluster is reached through `lab build` and `lab run` only. Never ssh to a cluster
     node, never call `kubectl`, `docker`, `crictl` or `ctr`, never create Kubernetes objects,
