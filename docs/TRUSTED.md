@@ -1,8 +1,27 @@
 # TurnKeeper: what is trusted
 
-Build steps 1 to 3. The validator ([`trusted/tools/judge.py`](../trusted/tools/judge.py) on
-`bus.evaluate`) reads `bus.log`, the plan and, for a flown row, the model's finishing line in
-`renode.log`. The console is not graded.
+Build steps 1 to 4. The grader ([`trusted/tools/grade.py`](../trusted/tools/grade.py)) judges with
+`bus.evaluate` from `bus.log`, the plan and the stations' finishing line in `renode.log`. The console
+is not graded.
+
+## What the grader trusts
+
+| Trusted | Why the participant cannot shape it |
+|---|---|
+| the harness tree `/workspace/harness` (grader, table, judge, plan writer, `bus.py`, host suite, `BusPeer.cs`, the level's given files) | readable by root only; compared before and after the build (`trusted-inputs`, with `/opt/labkit` and the toolchains) |
+| `bus.log` | written by the stations from their own side; the firmware has no way to write it |
+| the plan | drawn after every participant process is dead |
+| `labkit` | the hub's kit at the commit in [`trusted/labkit/SOURCE`](../trusted/labkit/SOURCE), copied over the base image's |
+| Renode's exit, the script's end marker, processor seconds | `labkit.resc` and `labkit.completion` |
+
+The participant gives two files (`src/tk_frame.c`, `src/turnkeeper.c`), regular files of at most
+1 MiB, links refused. They are built and the codec is run as the sandbox user; the firmware then
+runs inside the emulator. Voids (exit 3): a build stopped at 150 s; less wall time left of 290 s
+than the level's budget; a wall limit or crash of the emulator; no finishing line of the stations;
+a trusted line of the plan missing from `bus.log`; a run stopped at its budget at half of its plan
+or further.
+
+## The pieces and the harness
 
 | Trusted | What it is |
 |---|---|
