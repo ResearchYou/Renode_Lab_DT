@@ -1046,7 +1046,8 @@ def evaluate(lines, plan):
                 passed = None
                 tag = (w[0],)
             elif w[0] == "regen" and level >= 2 and not alone:
-                j.bad("lost-token", t, f"station {w[1]} had to make the token")
+                j.bad("lost-token", t, f"station {w[1]} had to make the token at bus.log {t} (EV regen): yours was due "
+                      f"first, {slot_start(ts)} us after the last byte, allowed {V_SLOT[0]} to {V_SLOT[1]} us around that")
                 holding, passed = False, None
             continue
 
