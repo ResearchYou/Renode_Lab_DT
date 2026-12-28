@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l1--sofia-martins--20261228T065530Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/timecage:tc11-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 56.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 36,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 132515,
+        "output": 2520,
+        "reasoning": 5108
+      },
+      "wall_seconds": 80.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 48,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 144373,
+        "output": 1753,
+        "reasoning": 5640
+      },
+      "wall_seconds": 161.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:58:02Z",
+      "minute": 56.0,
+      "image_digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+      "wall_seconds": 83.5,
+      "queue_seconds": 45.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 38.13,
+      "memory_peak_bytes": 949129216,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T06:56:36Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l1",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l1",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc"
+  ],
+  "tokens_total": {
+    "input": 276888,
+    "output": 4273,
+    "reasoning": 10748
+  },
+  "wall_seconds": 241.9,
+  "queue_seconds_total": 45.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "cage.h refers to 'SPEC section 7', but there is no SPEC file in the workspace; I had to infer the table fields and units from the header and problem.md",
+        "minutes": 4,
+        "resolved_by": "read problem.md and include/cage.h"
+      }
+    ],
+    "confusing_terms": [
+      "SPEC section 7 (referenced in cage.h but not provided)",
+      "step_us versus CAGE_TICK_US (two different time units in the same table)",
+      "pre-empt between steps wording in 'Deadline-monotonic pre-emption'"
+    ],
+    "best_moment": "Seeing all 9 checks pass on the first twin run after the response-time fixed point matched the worked example exactly.",
+    "worst_moment": "Worrying that the 1 ms table-polling sleep or the absolute-tick sleep would break the release grid before I could see the result.",
+    "suggestions": [
+      "Include the referenced SPEC document or remove the citation from the header comment.",
+      "Add one sentence saying explicitly that the scheduler can switch jobs between two cage_step calls but not inside one."
+    ],
+    "quote": "The response-time equations are clear and satisfying, but you need to read the headers carefully because some terms and units are only defined there."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

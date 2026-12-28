@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 66,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 3, 3, 4, 2, 4, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [{"what": "understanding C header comments and big-endian byte packing without knowing C pointers/types", "minutes": 10, "resolved_by": "reading the starter comments carefully"}],
+  "confusing_terms": ["CCSDS primary header", "APID", "big-endian vs little-endian", "HMAC-SHA-256 MAC", "sequence flags", "housekeeping debounce/aging"],
+  "best_moment": "All 11 checks and 66/66 host cases went green on the very first run, like getting AC on a Codeforces submit.",
+  "worst_moment": "Skimming the giant problem statement and tables before realizing the function comments basically told me what to write.",
+  "suggestions": ["Put a tiny input/output byte example right at the top of the problem statement, the tables are a lot of text.", "Explain C types and big-endian in one short sidebar for people coming from Python."],
+  "quote": "Bro it's a whole satellite simulator and you just write four C functions from the comments, cool sim tho."
+}

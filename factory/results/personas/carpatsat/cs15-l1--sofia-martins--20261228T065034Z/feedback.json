@@ -1,0 +1,34 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 86,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Computing the CCSDS length field: I first forgot that the service byte counts in the data field, so length is n and not n+1.", "minutes": 5, "resolved_by": "rereading problem.md Packet layouts and comparing with the ACK/HK examples"},
+    {"what": "The host-suite failure line showed only the first five failing cases, all from the telecommand stub, so I could not confirm my ccsds and housekeeping cases were green until the next run.", "minutes": 10, "resolved_by": "rerunning the twin after implementing all four modules"}
+  ],
+  "confusing_terms": [
+    "secondary header flag (shown in the header table but not explained in the glossary)",
+    "the link frame header fields msg_id, len, n_data (described by layout only, not what they mean)",
+    "wrap inside the run in R2"
+  ],
+  "best_moment": "Seeing the run report turn fully green 24/24 after only two twin runs, especially the strict rate thresholds and the 64-wide counter window passing first try.",
+  "worst_moment": "The first host-suite report only listed five telecommand failures, so I could not tell which of my already-written ccsds and housekeeping cases passed.",
+  "suggestions": [
+    "Show a short pass/fail summary per module in the host-suite output instead of only the first five failures, so a partial implementation gets clearer feedback.",
+    "Add 'secondary header flag' and the link frame fields to the glossary, or state their expected values in one sentence.",
+    "Give an example of a packet with n data bytes and its expected length field in the Packet layouts section."
+  ],
+  "quote": "The maths of the headers, counter window and mode counts is clean once you parse the layout carefully, and the twin report tells you very precisely what went wrong, but the typing pace makes the four files feel slower than the logic itself."
+}

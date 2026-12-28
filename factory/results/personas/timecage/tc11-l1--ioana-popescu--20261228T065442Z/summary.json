@@ -1,0 +1,177 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l1--ioana-popescu--20261228T065442Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/timecage:tc11-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 68.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 36,
+      "minutes": 28.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 133501,
+        "output": 2239,
+        "reasoning": 3544
+      },
+      "wall_seconds": 62.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 39.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 226905,
+        "output": 2297,
+        "reasoning": 2926
+      },
+      "wall_seconds": 96.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:56:28Z",
+      "minute": 68.0,
+      "image_digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+      "wall_seconds": 45.3,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 39.196,
+      "memory_peak_bytes": 948183040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T06:55:31Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l1",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l1",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc"
+  ],
+  "tokens_total": {
+    "input": 360406,
+    "output": 4536,
+    "reasoning": 6470
+  },
+  "wall_seconds": 158.0,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 68,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the release grid and when the processor is allowed to sleep while a release is due",
+        "minutes": 10,
+        "resolved_by": "reading problem.md limits table carefully"
+      }
+    ],
+    "confusing_terms": [
+      "worst-case response time iteration",
+      "relative deadline versus period in ticks",
+      "deadline-monotonic pre-emption",
+      "tick two ticks after cage_start"
+    ],
+    "best_moment": "Seeing all seven sample tests pass on the first try and then all nine lab checks go green.",
+    "worst_moment": "Rewriting the scheduler compactly because I ran over the typing allowance.",
+    "suggestions": [
+      "Give a small worked example of the scheduler loop and when it is allowed to sleep.",
+      "Explain ticks versus microseconds and the grid origin with a diagram."
+    ],
+    "quote": "It was a bit scary writing a scheduler for Zephyr, but the problem statement was clear enough that it passed on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

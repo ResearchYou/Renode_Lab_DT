@@ -1,0 +1,197 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l1--darius-stan--20261228T064710Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/timecage:tc11-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 65.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 27.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 131303,
+        "output": 2503,
+        "reasoning": 1833
+      },
+      "wall_seconds": 72.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 336956,
+        "output": 3237,
+        "reasoning": 2130
+      },
+      "wall_seconds": 218.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:49:03Z",
+      "minute": 65.0,
+      "image_digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+      "wall_seconds": 108.7,
+      "queue_seconds": 71.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 37.284,
+      "memory_peak_bytes": 948342784,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:51:09Z",
+      "minute": 65.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+      "wall_seconds": 45.4,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 39.974,
+      "memory_peak_bytes": 946565120,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T06:48:06Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l1",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l1",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc"
+  ],
+  "tokens_total": {
+    "input": 468259,
+    "output": 5740,
+    "reasoning": 3963
+  },
+  "wall_seconds": 291.1,
+  "queue_seconds_total": 76.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The hardware/tick part of sched.c, k_uptime_ticks and sleeping on the grid felt like guessing; first run was 16/18 because my sleep woke too late and the processor was idle 849 us while a release was due.",
+        "minutes": 12,
+        "resolved_by": "reading the run report and sleeping two ticks early then polling"
+      }
+    ],
+    "confusing_terms": [
+      "relative deadline",
+      "worst-case response time",
+      "release on its grid",
+      "t0",
+      "ticks vs microseconds",
+      "pre-emption"
+    ],
+    "best_moment": "When check passed all 7 pure-function tests on the first try, it felt just like getting AC on Codeforces.",
+    "worst_moment": "Seeing release-latency red at 849 us and not knowing why my sleep woke up late.",
+    "suggestions": [
+      "Less hardware jargon in the statement and a small example of the tick grid",
+      "Show the exact failing measurement in the starred line, not buried in text"
+    ],
+    "quote": "It's like a hardware online judge: first submit 16/18, one fix and 18/18, cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

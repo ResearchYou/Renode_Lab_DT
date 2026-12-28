@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["TOKEN_WAIT", "TOKEN_SPIN", "absolute tick sleep semantics"],
+  "best_moment": "The native check went all green in one shot and the twin came back 18/18 on the first run.",
+  "worst_moment": "Realizing that writing both files in one block burned 99 of my 100 typed-line allowance and almost cost 40 minutes.",
+  "suggestions": ["Show a typing-budget warning before I rewrite a whole file, not only when I hit check or run-twin."],
+  "quote": "It's a clean little scheduling puzzle, and the green-check feedback loop is fast enough to keep you awake at 2 a.m."
+}

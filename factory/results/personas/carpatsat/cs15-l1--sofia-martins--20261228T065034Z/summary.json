@@ -1,0 +1,207 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs15-l1--sofia-martins--20261228T065034Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/carpatsat:cs15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 83.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 220435,
+        "output": 3587,
+        "reasoning": 2719
+      },
+      "wall_seconds": 195.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 32.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 245350,
+        "output": 2755,
+        "reasoning": 638
+      },
+      "wall_seconds": 27.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 33,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 190308,
+        "output": 1475,
+        "reasoning": 660
+      },
+      "wall_seconds": 99.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:51:42Z",
+      "minute": 28.67,
+      "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+      "wall_seconds": 121.0,
+      "queue_seconds": 106.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.544,
+      "memory_peak_bytes": 754692096,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:54:31Z",
+      "minute": 83.34,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+      "wall_seconds": 77.8,
+      "queue_seconds": 19.2,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 58.59,
+      "memory_peak_bytes": 1081659392,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs15-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs13-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cs15-l1, cs15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs15/matrix-l1-1957/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs15/starter-l1/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f"
+  ],
+  "tokens_total": {
+    "input": 656093,
+    "output": 7817,
+    "reasoning": 4017
+  },
+  "wall_seconds": 322.8,
+  "queue_seconds_total": 125.7,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 86,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Computing the CCSDS length field: I first forgot that the service byte counts in the data field, so length is n and not n+1.",
+        "minutes": 5,
+        "resolved_by": "rereading problem.md Packet layouts and comparing with the ACK/HK examples"
+      },
+      {
+        "what": "The host-suite failure line showed only the first five failing cases, all from the telecommand stub, so I could not confirm my ccsds and housekeeping cases were green until the next run.",
+        "minutes": 10,
+        "resolved_by": "rerunning the twin after implementing all four modules"
+      }
+    ],
+    "confusing_terms": [
+      "secondary header flag (shown in the header table but not explained in the glossary)",
+      "the link frame header fields msg_id, len, n_data (described by layout only, not what they mean)",
+      "wrap inside the run in R2"
+    ],
+    "best_moment": "Seeing the run report turn fully green 24/24 after only two twin runs, especially the strict rate thresholds and the 64-wide counter window passing first try.",
+    "worst_moment": "The first host-suite report only listed five telecommand failures, so I could not tell which of my already-written ccsds and housekeeping cases passed.",
+    "suggestions": [
+      "Show a short pass/fail summary per module in the host-suite output instead of only the first five failures, so a partial implementation gets clearer feedback.",
+      "Add 'secondary header flag' and the link frame fields to the glossary, or state their expected values in one sentence.",
+      "Give an example of a packet with n data bytes and its expected length field in the Packet layouts section."
+    ],
+    "quote": "The maths of the headers, counter window and mode counts is clean once you parse the layout carefully, and the twin report tells you very precisely what went wrong, but the typing pace makes the four files feel slower than the logic itself."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -1,0 +1,27 @@
+[PASS] Your two files build: the 2 files built
+[PASS] The pure functions return the stated values: 48 of 48 cases right
+[PASS] The grader's own files are unchanged after your build: 104851 trusted files unchanged
+seeds [359777917, 942969528] (TC_SEED=<n> replays one)
+renode run1 seed 359777917: {'exit_code': 0, 'wall_seconds': 11.657, 'cpu_seconds': 12.384, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 3.49, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.0, 'virtual_seconds': 20.01}
+renode run2 seed 942969528: {'exit_code': 0, 'wall_seconds': 12.557, 'cpu_seconds': 13.284, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 4.498, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.0, 'virtual_seconds': 20.01}
+[PASS] The analysis of every table: passed with seed 359777917 and seed 942969528
+[PASS] Every release runs exactly once: passed with seed 359777917 and seed 942969528
+[PASS] Releases start on their grid: passed with seed 359777917 and seed 942969528
+[PASS] Every release meets its deadline: passed with seed 359777917 and seed 942969528
+[PASS] Deadline-monotonic pre-emption: passed with seed 359777917 and seed 942969528
+[PASS] The simulation runs to its end: passed with seed 359777917 and seed 942969528
+wall seconds: {'build': 11.8, 'host': 0.1, 'run1': 11.657, 'run2': 12.557, 'total': 38.0}
+LAB_RESULT scenario=stm32f4-timecage variant=level-1 passed=1 score=18/18 checks=9/9 task=7/7 verdict=pass
+=== Report ===
+18 of 18 points; task progress 7 of 7 checks beyond the starter
+[PASS] Your two files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The analysis of every table
+[PASS] Every release runs exactly once
+[PASS] Releases start on their grid
+[PASS] Every release meets its deadline
+[PASS] Deadline-monotonic pre-emption
+[PASS] The simulation runs to its end
+Full log: logs/run-01.log
+Full report: output/report.html

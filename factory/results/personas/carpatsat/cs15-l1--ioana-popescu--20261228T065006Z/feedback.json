@@ -1,0 +1,39 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 96,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "I wrote all four files at once and run-twin refused to start because the block had 133 typed lines, over the 50-line allowance.",
+      "minutes": 15,
+      "resolved_by": "re-reading the block-start message and reverting telecommand.c and modes.c to the starter, then using typing-left"
+    }
+  ],
+  "confusing_terms": [
+    "APID",
+    "MAC",
+    "CCSDS primary header length field",
+    "R3 housekeeping value aging rule",
+    "counter window wrapping"
+  ],
+  "best_moment": "Seeing all 66 host tests pass and then every bench check turn green on the first full run.",
+  "worst_moment": "Getting the typing-limit refusal before my first run after I had already written all four files.",
+  "suggestions": [
+    "Show the typed-lines budget more prominently before editing, or let the first block carry more lines.",
+    "Give a short example of a valid CCSDS header and telecommand as hex bytes in the statement.",
+    "Explain the R3 aging rule with one more concrete example, maybe two housekeeping timestamps."
+  ],
+  "quote": "Once you follow the packet layout section by section it is very doable, just watch the typing limit in the first block."
+}

@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 68,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding the release grid and when the processor is allowed to sleep while a release is due", "minutes": 10, "resolved_by": "reading problem.md limits table carefully"}
+  ],
+  "confusing_terms": [
+    "worst-case response time iteration",
+    "relative deadline versus period in ticks",
+    "deadline-monotonic pre-emption",
+    "tick two ticks after cage_start"
+  ],
+  "best_moment": "Seeing all seven sample tests pass on the first try and then all nine lab checks go green.",
+  "worst_moment": "Rewriting the scheduler compactly because I ran over the typing allowance.",
+  "suggestions": [
+    "Give a small worked example of the scheduler loop and when it is allowed to sleep.",
+    "Explain ticks versus microseconds and the grid origin with a diagram."
+  ],
+  "quote": "It was a bit scary writing a scheduler for Zephyr, but the problem statement was clear enough that it passed on the first run."
+}

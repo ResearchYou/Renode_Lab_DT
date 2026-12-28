@@ -1,0 +1,26 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 24,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 1, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [],
+  "best_moment": "The first run-twin came back green on all 18 points across both seeds without needing any hint.",
+  "worst_moment": "Nothing stalled me; the twin run just took a couple of minutes to build and simulate.",
+  "suggestions": [
+    "Make the level-2 functions optional or clearly marked so level-1 students do not wonder whether the stubs are graded.",
+    "Add a short note that the starter's cage_start() absolute-tick pattern is intentional, so students do not 'fix' it."
+  ],
+  "quote": "A clean, well-specified RTOS scheduling exercise that my students would enjoy, though strong embedded folks will finish level 1 in half an hour."
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs15-l1--cristian-neagu--20261228T064742Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 26.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 66,
+      "minutes": 26.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 233000,
+        "output": 5505,
+        "reasoning": 1998
+      },
+      "wall_seconds": 149.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:48:58Z",
+      "minute": 26.4,
+      "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+      "wall_seconds": 66.7,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 60.914,
+      "memory_peak_bytes": 1035268096,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs15-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs13-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cs15-l1, cs15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs15/matrix-l1-1957/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs15/starter-l1/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f"
+  ],
+  "tokens_total": {
+    "input": 233000,
+    "output": 5505,
+    "reasoning": 1998
+  },
+  "wall_seconds": 149.3,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 27,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "first write was 126 typed lines and run-twin refused to start until I trimmed to 100",
+        "minutes": 5,
+        "resolved_by": "rewrote the files shorter myself"
+      }
+    ],
+    "confusing_terms": [
+      "CCSDS",
+      "APID",
+      "secondary header flag",
+      "MRAM",
+      "debounce/hysteresis wording was fine but dense"
+    ],
+    "best_moment": "All 11 checks went green on my very first actual run, 24/24, done before the pizza got cold.",
+    "worst_moment": "I had the whole solution written and run-twin still wouldn't start because of the typed-line allowance, so I had to delete my own working code to fit.",
+    "suggestions": [
+      "Show the typed-line count live while editing instead of only when run-twin refuses",
+      "The line allowance is surprising on the first block; a warning at ~80 lines would save a trip",
+      "Trim the problem statement to the packet tables up front, the prose is long for a 2 a.m. hackathon"
+    ],
+    "quote": "Honestly it's pattern-matching the byte tables and you green everything in one shot, just watch the typing budget."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

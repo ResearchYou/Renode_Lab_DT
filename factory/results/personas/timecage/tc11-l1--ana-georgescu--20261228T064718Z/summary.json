@@ -1,0 +1,150 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l1--ana-georgescu--20261228T064718Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/timecage:tc11-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 23.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 23.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 174743,
+        "output": 3769,
+        "reasoning": 6116
+      },
+      "wall_seconds": 196.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:49:13Z",
+      "minute": 23.75,
+      "image_digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+      "wall_seconds": 70.5,
+      "queue_seconds": 31.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 39.288,
+      "memory_peak_bytes": 944238592,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T06:49:07Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l1",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l1",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc"
+  ],
+  "tokens_total": {
+    "input": 174743,
+    "output": 3769,
+    "reasoning": 6116
+  },
+  "wall_seconds": 196.4,
+  "queue_seconds_total": 31.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 24,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [],
+    "best_moment": "The first run-twin came back green on all 18 points across both seeds without needing any hint.",
+    "worst_moment": "Nothing stalled me; the twin run just took a couple of minutes to build and simulate.",
+    "suggestions": [
+      "Make the level-2 functions optional or clearly marked so level-1 students do not wonder whether the stubs are graded.",
+      "Add a short note that the starter's cage_start() absolute-tick pattern is intentional, so students do not 'fix' it."
+    ],
+    "quote": "A clean, well-specified RTOS scheduling exercise that my students would enjoy, though strong embedded folks will finish level 1 in half an hour."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

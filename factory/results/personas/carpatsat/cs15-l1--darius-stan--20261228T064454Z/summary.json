@@ -1,0 +1,170 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs15-l1--darius-stan--20261228T064454Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 66.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 31.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 93879,
+        "output": 2219,
+        "reasoning": 1550
+      },
+      "wall_seconds": 34.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 97558,
+        "output": 1753,
+        "reasoning": 723
+      },
+      "wall_seconds": 88.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:45:43Z",
+      "minute": 66.0,
+      "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+      "wall_seconds": 69.8,
+      "queue_seconds": 6.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 63.097,
+      "memory_peak_bytes": 1029513216,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs15-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs13-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cs15-l1, cs15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs15/matrix-l1-1957/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs15/starter-l1/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f"
+  ],
+  "tokens_total": {
+    "input": 191437,
+    "output": 3972,
+    "reasoning": 2273
+  },
+  "wall_seconds": 122.3,
+  "queue_seconds_total": 6.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "understanding C header comments and big-endian byte packing without knowing C pointers/types",
+        "minutes": 10,
+        "resolved_by": "reading the starter comments carefully"
+      }
+    ],
+    "confusing_terms": [
+      "CCSDS primary header",
+      "APID",
+      "big-endian vs little-endian",
+      "HMAC-SHA-256 MAC",
+      "sequence flags",
+      "housekeeping debounce/aging"
+    ],
+    "best_moment": "All 11 checks and 66/66 host cases went green on the very first run, like getting AC on a Codeforces submit.",
+    "worst_moment": "Skimming the giant problem statement and tables before realizing the function comments basically told me what to write.",
+    "suggestions": [
+      "Put a tiny input/output byte example right at the top of the problem statement, the tables are a lot of text.",
+      "Explain C types and big-endian in one short sidebar for people coming from Python."
+    ],
+    "quote": "Bro it's a whole satellite simulator and you just write four C functions from the comments, cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

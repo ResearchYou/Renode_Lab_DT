@@ -1,0 +1,143 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs15-l1--ana-georgescu--20261228T064502Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/carpatsat:cs15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 29.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 119,
+      "minutes": 29.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 251410,
+        "output": 4793,
+        "reasoning": 2834
+      },
+      "wall_seconds": 131.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:45:56Z",
+      "minute": 29.75,
+      "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+      "wall_seconds": 69.9,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 63.259,
+      "memory_peak_bytes": 1036992512,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs15-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs13-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cs15-l1, cs15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs15/matrix-l1-1957/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs15/starter-l1/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f"
+  ],
+  "tokens_total": {
+    "input": 251410,
+    "output": 4793,
+    "reasoning": 2834
+  },
+  "wall_seconds": 131.0,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      1,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "R3 wording about aging a value from the first report that differs from it is dense on a first read"
+    ],
+    "best_moment": "All 11 bench checks and 66 host cases going green in a single run with no hints needed.",
+    "worst_moment": "None really; the only friction was re-reading the R3 aging paragraph twice to be sure HK could just report the latest received values.",
+    "suggestions": [
+      "Give students the host test names or a short example of the R3 aging case in the statement, so the housekeeping timing rule is unambiguous without a TA.",
+      "Note in the statement that mode debounce counts only rate_new reports, since main.c calls modes_step every 50 ms."
+    ],
+    "quote": "A crisp, realistic CCSDS and telecommand-gating exercise that rewards reading the spec carefully and would make a solid hackathon warm-up."
+  },
+  "feedback_problems": [],
+  "sus": 87.5
+}

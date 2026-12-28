@@ -1,0 +1,26 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["R3 wording about aging a value from the first report that differs from it is dense on a first read"],
+  "best_moment": "All 11 bench checks and 66 host cases going green in a single run with no hints needed.",
+  "worst_moment": "None really; the only friction was re-reading the R3 aging paragraph twice to be sure HK could just report the latest received values.",
+  "suggestions": [
+    "Give students the host test names or a short example of the R3 aging case in the statement, so the housekeeping timing rule is unambiguous without a TA.",
+    "Note in the statement that mode debounce counts only rate_new reports, since main.c calls modes_step every 50 ms."
+  ],
+  "quote": "A crisp, realistic CCSDS and telecommand-gating exercise that rewards reading the spec carefully and would make a solid hackathon warm-up."
+}

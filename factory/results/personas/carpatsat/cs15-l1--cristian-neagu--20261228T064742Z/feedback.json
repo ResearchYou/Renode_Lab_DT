@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 27,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "first write was 126 typed lines and run-twin refused to start until I trimmed to 100", "minutes": 5, "resolved_by": "rewrote the files shorter myself"}],
+  "confusing_terms": ["CCSDS", "APID", "secondary header flag", "MRAM", "debounce/hysteresis wording was fine but dense"],
+  "best_moment": "All 11 checks went green on my very first actual run, 24/24, done before the pizza got cold.",
+  "worst_moment": "I had the whole solution written and run-twin still wouldn't start because of the typed-line allowance, so I had to delete my own working code to fit.",
+  "suggestions": ["Show the typed-line count live while editing instead of only when run-twin refuses", "The line allowance is surprising on the first block; a warning at ~80 lines would save a trip", "Trim the problem statement to the packet tables up front, the prose is long for a 2 a.m. hackathon"],
+  "quote": "Honestly it's pattern-matching the byte tables and you green everything in one shot, just watch the typing budget."
+}

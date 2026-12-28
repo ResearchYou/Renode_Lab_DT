@@ -1,0 +1,222 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs15-l1--ioana-popescu--20261228T065006Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 96.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 44,
+      "minutes": 35.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 230759,
+        "output": 4848,
+        "reasoning": 1286
+      },
+      "wall_seconds": 82.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 28.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 132980,
+        "output": 1082,
+        "reasoning": 468
+      },
+      "wall_seconds": 47.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 142309,
+        "output": 1141,
+        "reasoning": 179
+      },
+      "wall_seconds": 79.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T06:51:05Z",
+      "minute": 35.2,
+      "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+      "wall_seconds": 19.4,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.337,
+      "memory_peak_bytes": 733401088,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:51:43Z",
+      "minute": 64.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+      "wall_seconds": 29.4,
+      "queue_seconds": 14.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.453,
+      "memory_peak_bytes": 738648064,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T06:52:27Z",
+      "minute": 96.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+      "wall_seconds": 63.7,
+      "queue_seconds": 5.4,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 58.254,
+      "memory_peak_bytes": 1027809280,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs15-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs13-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cs15-l1, cs15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs15/matrix-l1-1957/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs15/starter-l1/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:00ab30843046e33ba672e8eaf4932bdc4ec5241dd9934083a77edaf769e4235f"
+  ],
+  "tokens_total": {
+    "input": 506048,
+    "output": 7071,
+    "reasoning": 1933
+  },
+  "wall_seconds": 209.3,
+  "queue_seconds_total": 25.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 96,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "I wrote all four files at once and run-twin refused to start because the block had 133 typed lines, over the 50-line allowance.",
+        "minutes": 15,
+        "resolved_by": "re-reading the block-start message and reverting telecommand.c and modes.c to the starter, then using typing-left"
+      }
+    ],
+    "confusing_terms": [
+      "APID",
+      "MAC",
+      "CCSDS primary header length field",
+      "R3 housekeeping value aging rule",
+      "counter window wrapping"
+    ],
+    "best_moment": "Seeing all 66 host tests pass and then every bench check turn green on the first full run.",
+    "worst_moment": "Getting the typing-limit refusal before my first run after I had already written all four files.",
+    "suggestions": [
+      "Show the typed-lines budget more prominently before editing, or let the first block carry more lines.",
+      "Give a short example of a valid CCSDS header and telecommand as hex bytes in the statement.",
+      "Explain the R3 aging rule with one more concrete example, maybe two housekeeping timestamps."
+    ],
+    "quote": "Once you follow the packet layout section by section it is very doable, just watch the typing limit in the first block."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}
