@@ -83,7 +83,7 @@
 .lab-check > * + *, .lab-check > div > * + * { margin-top: 9px !important; }
 .lab-check h4, .lab-check summary { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .lab-check code, .lab-row code { color: var(--soft); font: 12px/1.4 ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace; font-weight: 400; }
-.lab-reason, .lab-check dd, .lab-check li { overflow-wrap: anywhere; }
+.lab-reason, .lab-check dd, .lab-check li { overflow-wrap: anywhere; white-space: pre-wrap; } /* spaces count in quoted output */
 .lab-check ul { padding-left: 18px; }
 .lab-check dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; }
 .lab-check dt { color: var(--soft); }
