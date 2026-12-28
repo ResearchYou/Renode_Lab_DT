@@ -950,8 +950,9 @@ ALTERNATIVES = {
     "limit_every_200us": ((2,), {"look_us": 200}),
 }
 # D7: the order in which a student reads failing checks
-ORDER = ("no-start", "commutation", "stop", "stall-trip", "hall-trip", "restart", "peak-current",
-         "over-current-time", "speed-band", "overshoot")
+# speed-band comes early: a wrong speed also fails the trip checks' positive conditions
+ORDER = ("no-start", "commutation", "speed-band", "stop", "stall-trip", "hall-trip", "restart",
+         "peak-current", "over-current-time", "overshoot")
 
 
 def idle_row(level, seed=1):

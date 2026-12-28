@@ -120,7 +120,7 @@ spike's plan (its positive condition); `mt01-q6` `x1s1` fails `commutation`, `sp
 |---|---|---|---|---|---|---|
 | R1 | 1 | With the bridge on, the driven pair is the Hall code's for the commanded direction, the low side at duty 0; 200 or more edges are answered so | wrong for at most 200 us | a quarter of the shortest sector: 60 / (12 x 4800 rpm) = 1.04 ms, a quarter is 260 us | 5 us (model), 3..11 us flown (mt02 P2) | varies |
 | R2 | 1 | The speed (10 ms means) holds the command from 0.7 s after a command or a load step | 10 % | settle: from rest to 503 rad/s with 3 A against the heaviest load takes J dw / (2 ke I - load - tc) = 2.3e-5 x 503 / 0.022 = 0.53 s; band: wide enough for a count over 10 ms (5.7 % at worst), far under a count over 1 ms (33 % or more) | section "Margins" | varies |
-| R3 | 1 | No more than 8 % above a raised command | 8 % | chosen: a law that holds its integrator overshoots 2 % (reference) to 5 % (feed-forward); one that winds up at the current limit 9 % to 20 % | "Margins" | varies |
+| R3 | 1 | No more than 8 % above a raised command | 8 % | chosen: a law that holds its integrator overshoots 2 % (reference) to 7 % (feed-forward at level 1); one that winds up at the current limit goes past 8 % on 99 % of seeds | "Margins" | varies |
 | R4 | 1 | Nothing on before the first command; the bridge on within 50 ms of it | exact | | | counted |
 | R5 | 1 | After command 0 the bridge is off, and stays off | 20 ms | a command loop of 10 ms or faster, with one period to spare | 0.2 ms | quantised |
 | R6 | 2 | No phase above 9.0 A at any instant | 9.0 A | rated 4 A plus one look of 1 ms with the whole supply across two windings of the least L: 24 V / (2 x 2.7 mH) = 4.4 A/ms, 8.4 A | "Margins" | varies |
@@ -139,11 +139,11 @@ seeds), see "Decisions bent".
 | Limit | Accepted, nearest | Rejected, nearest |
 |---|---|---|
 | R1, 200 us | commutation in a thread, 9 us (flown 16) | polling every 1 ms, about 1 ms |
-| R2, 10 % | the over-current-line limiter, 7.6 %; a count over 10 ms, 5.7 % | bang-bang, 11 % (near: see "Margins") |
-| R3, 8 % | feed-forward, 5.3 % | integrator wound at the current limit, 6 % to 20 % (near: the one row that depends on the seed) |
+| R2, 10 % | the over-current-line limiter, 7.6 % (24 % under); a count over 10 ms, 5.7 % | bang-bang, up to 12 % and more: ON the line, not accepted |
+| R3, 8 % | feed-forward, 6.9 % (14 % under: the nearest accepted design to any limit) | integrator wound at the current limit, above 8 % on 99 % of seeds |
 | R5, 20 ms | a 10 ms command poll, 10 ms (50 % under) | a 100 ms poll |
-| R6, 9 A | the reference 6.8 A (24 % under) | no limiter, 16 to 17 A |
-| R7, 20 ms | feed-forward, 13 ms (35 % under) | a look every 10 ms, 39 ms |
+| R6, 9 A | the reference 6.2 A (31 % under) | no limiter, 16 to 17 A |
+| R7, 20 ms | feed-forward, 12.0 ms (40 % under) | a look every 10 ms: with its step scaled 55 ms; with the reference's step unchanged about 20 ms and up, ON the line (`limit_every_10ms_same_step`) |
 | R8, 150 ms | a 100 ms stall time, 100 ms (33 % under) | none until 150 ms |
 | R9, 5 ms | a 1 ms poll of the code, 1 ms (80 % under) | a 10 ms poll, the stall time |
 
@@ -197,9 +197,11 @@ Level 1 sums to 14 points, level 2 to 28. Least counts of judged events are thos
 column.
 
 **Reading order** (the statement says: read the first failing check in this order): `build`,
-`host-tests`, `run-completes`, `no-start`, `commutation`, `stop`, `stall-trip`, `hall-trip`,
-`restart`, `peak-current`, `over-current-time`, `speed-band`, `overshoot`. Section 6 gives each wrong
-row's first check.
+`host-tests`, `run-completes`, `no-start`, `commutation`, `speed-band`, `stop`, `stall-trip`,
+`hall-trip`, `restart`, `peak-current`, `over-current-time`, `overshoot`. `speed-band` comes early
+because a motor at the wrong speed also fails the trip checks' positive conditions ("turning before
+the fault"). One exception for the statement: **`speed-band` and `restart` red together: read
+`restart` first.** Section 6 gives each wrong row's first check.
 
 **Void and FAIL.** An absent trusted event makes the run void; an absent firmware event is a FAIL.
 
@@ -225,10 +227,90 @@ so the row reads a register. Measured: about 78 processor seconds a virtual seco
 
 ## 6. Mutants and accepted alternatives (predictions before any mutant runs in Renode)
 
-Shares over seeds 1..200 and 50001..50200 (`motor.py --runs 200 --ref-runs 1000`). "First" is the
+Shares over seeds 1..200 (`motor.py --runs 200 --ref-runs 1000`) and, because of the clock, only
+50001..50060 (`--runs 60 --ref-runs 200 --first 50001`; the references pass 1.000 on 50001..50200). "First" is the
 first failing check in the reading order. A check not listed passes.
 
-STUDY_TABLES
+**Level 1, wrong firmwares (13)**
+
+| Row | Caught, base 1 / 50001 | First failing check | Also fails (base 1) | Host cases failed |
+|---|---|---|---|---:|
+| `table_one_wrong` | 1.000 / 1.000 | `commutation` | `speed-band` 0.540, `overshoot` 0.015 | 2 |
+| `invalid_codes_driven` | 0.000 / 0.000 | none |  | 2 |
+| `reverse_equals_forward` | 1.000 / 1.000 | `commutation` | `speed-band`, `overshoot` 0.550 | 1 |
+| `commutation_polled_1ms` | 1.000 / 1.000 | `commutation` | `speed-band` | 0 |
+| `count_per_1ms_window` | 1.000 / 1.000 | `speed-band` | `overshoot` 0.435 | 0 |
+| `unit_wrong_by_pole_pairs` | 1.000 / 1.000 | `speed-band` |  | 3 |
+| `no_duty_clamp` | 1.000 / 1.000 | `speed-band` 0.870, `commutation` 0.130 | `commutation` 0.130, `speed-band`, `overshoot` | 2 |
+| `integrator_not_held` | 0.000 / 0.000 | none |  | 1 |
+| `start_before_command` | 1.000 / 1.000 | `no-start` | `commutation` | 0 |
+| `bridge_on_after_stop` | 1.000 / 1.000 | `stop` |  | 0 |
+| `constant_duty` | 1.000 / 1.000 | `speed-band` | `overshoot` 0.450 | 0 |
+| `speed_law_in_handler` | 0.000 / 0.000 | none |  | 0 |
+| `commands_read_every_100ms` | 0.875 / 0.883 | `no-start` 0.490, `stop` 0.385, none 0.125 | `no-start` 0.490, `stop` 0.740 | 0 |
+
+**Level 1, alternatives** (share of seeds passing every check)
+
+| Alternative | Passes, base 1 / 50001 | Fails | Smallest margin, base 1 |
+|---|---|---|---|
+| `speed_from_count_10ms` | 1.000 / 1.000 |  | `overshoot` 31.2 % (worst 5.5) |
+| `feed_forward_law` | 1.000 / 1.000 |  | `overshoot` 14.2 % (worst 6.86) |
+| `bang_bang_law` | 0.170 / 0.167 | `speed-band` 0.770, `overshoot` 0.460 | `overshoot` -323.2 % (worst 33.86) |
+| `commutation_in_thread` | 1.000 / 1.000 |  | `overshoot` 77.0 % (worst 1.84) |
+
+**Level 2, wrong firmwares (25)**
+
+| Row | Caught, base 1 / 50001 | First failing check | Also fails (base 1) | Host cases failed |
+|---|---|---|---|---:|
+| `table_one_wrong` | 1.000 / 1.000 | `commutation` | `stop` 0.520, `stall-trip` 0.480, `hall-trip` 0.735, `peak-current` 0.480, `over-current-time`, `speed-band`, `overshoot` 0.480 | 0 |
+| `invalid_codes_driven` | 1.000 / 1.000 | `hall-trip` | `restart`, `over-current-time` 0.515 | 0 |
+| `reverse_equals_forward` | 1.000 / 1.000 | `commutation` | `peak-current` 0.520, `over-current-time` 0.520, `speed-band`, `overshoot` 0.520 | 0 |
+| `commutation_polled_1ms` | 1.000 / 1.000 | `commutation` | `hall-trip`, `restart`, `over-current-time` 0.675, `speed-band` | 0 |
+| `count_per_1ms_window` | 1.000 / 1.000 | `speed-band` | `stall-trip`, `hall-trip`, `peak-current`, `over-current-time`, `overshoot` | 0 |
+| `unit_wrong_by_pole_pairs` | 1.000 / 1.000 | `speed-band` | `stall-trip` 0.405, `hall-trip` 0.540 | 0 |
+| `no_duty_clamp` | 1.000 / 1.000 | `speed-band` | `stop` 0.130, `peak-current`, `over-current-time`, `overshoot` | 0 |
+| `integrator_not_held` | 1.000 / 1.000 | `speed-band` 0.985, `overshoot` 0.015 | `speed-band` 0.985, `overshoot` | 0 |
+| `start_before_command` | 1.000 / 1.000 | `no-start` | `commutation` | 0 |
+| `bridge_on_after_stop` | 1.000 / 1.000 | `stop` |  | 0 |
+| `constant_duty` | 1.000 / 1.000 | `commutation` | `stop`, `stall-trip`, `hall-trip`, `peak-current`, `over-current-time`, `speed-band`, `overshoot` | 0 |
+| `speed_law_in_handler` | 0.000 / 0.000 | none |  | 0 |
+| `commands_read_every_100ms` | 0.965 / 0.983 | `stop` 0.430, `no-start` 0.425, `restart` 0.110, none 0.035 | `no-start` 0.425, `stop` 0.765, `restart` 0.740 | 0 |
+| `stall_underflow` | 0.000 / 0.000 | none |  | 1 |
+| `limit_ignored` | 1.000 / 1.000 | `peak-current` | `over-current-time` | 0 |
+| `limit_of_one_sign` | 0.000 / 0.000 | none |  | 1 |
+| `limit_every_10ms` | 1.000 / 1.000 | `peak-current` 0.675, `speed-band` 0.325 | `speed-band` 0.325, `peak-current`, `over-current-time`, `overshoot` 0.395 | 0 |
+| `limit_every_10ms_same_step` | 0.870 / 0.883 | `over-current-time` 0.825, none 0.130, `peak-current` 0.045 | `peak-current` 0.045, `over-current-time` 0.870 | 0 |
+| `stall_never_seen` | 1.000 / 1.000 | `stall-trip` | `restart` | 0 |
+| `trip_not_latched` | 1.000 / 1.000 | `stall-trip` | `hall-trip`, `restart` | 0 |
+| `trip_leaves_a_leg_on` | 1.000 / 1.000 | `commutation` | `stall-trip`, `restart` | 0 |
+| `hall_fault_ignored` | 1.000 / 1.000 | `hall-trip` | `restart` | 0 |
+| `hall_fault_only_as_stall` | 1.000 / 1.000 | `hall-trip` | `restart` | 0 |
+| `no_restart` | 1.000 / 1.000 | `speed-band` | `stop`, `hall-trip`, `restart` | 0 |
+| `antiwindup_duty_only` | 0.990 / 0.950 | `overshoot` 0.990, none 0.010 | `overshoot` 0.990 | 0 |
+
+**Level 2, alternatives** (share of seeds passing every check)
+
+| Alternative | Passes, base 1 / 50001 | Fails | Smallest margin, base 1 |
+|---|---|---|---|
+| `speed_from_count_10ms` | 1.000 / 1.000 |  | `peak-current` 32.2 % (worst 6.106) |
+| `feed_forward_law` | 1.000 / 1.000 |  | `peak-current` 31.6 % (worst 6.152) |
+| `bang_bang_law` | 0.855 / 0.867 | `over-current-time` 0.005, `speed-band` 0.140 | `speed-band` -16.7 % (worst 11.67) |
+| `commutation_in_thread` | 1.000 / 1.000 |  | `peak-current` 32.6 % (worst 6.067) |
+| `limit_off_until_look` | 1.000 / 1.000 |  | `peak-current` 53.3 % (worst 4.201) |
+| `limit_on_the_line` | 1.000 / 1.000 |  | `speed-band` 23.6 % (worst 7.64) |
+| `stall_by_current_and_speed` | 1.000 / 1.000 |  | `peak-current` 32.9 % (worst 6.041) |
+| `limit_every_200us` | 1.000 / 1.000 |  | `peak-current` 34.7 % (worst 5.875) |
+
+Rows not caught on every seed, and why (D10):
+
+- `invalid_codes_driven` L1, `stall_underflow`, `limit_of_one_sign` L2: no run produces the input; the
+  host suite catches them.
+- `integrator_not_held` L1: the windup stays inside the L1 speed checks; host suite only.
+- `speed_law_in_handler`: meets every behaviour check; no run and no host case sees it. Not required.
+- `commands_read_every_100ms`: a short poll delay is late only when the command falls early in the
+  100 ms period (0.875 L1, 0.965 L2).
+- `limit_every_10ms_same_step` (0.870) and `antiwindup_duty_only` (0.990, 0.950): depend on the drawn
+  load and speeds; no limit was moved to catch them.
 
 **Never-sleeping** (main thread spins, bridge never on): the idle row, and `run-completes` fails.
 
@@ -332,13 +414,13 @@ the image. (m) one machine; two equal reference rows compare `motor.log`.
 | writes to TIM1 and GPIOD of 8 and 16 bits (only participant code outside the layer could make them) | not possible through the layer | decide: forbid in the statement, or hook them |
 | the reference's margins (peak, time above, speed) | section "Margins" | 40 seeds a level |
 
-**The first risk, as a question:** *does the reference's peak current and time above the rated
-current on the twin stay 25 % inside R6 and R7 on every seed, when the model steps at 20 us and the
-C limiter runs from a real timer?* The probe on 10 seeds reached 6.53 A (27 %) and
-12.6 ms (37 %); the host study's worst is in "Margins", and its time above moves by milliseconds with
-the step. Measurement: the C
-reference on 40 seeds with the peak and the worst 100 ms window of each; if under 25 %, the
-reference's gain is raised before any limit is touched.
+**The first risk, as a question:** *does the C reference's peak current and time above the rated
+current on the twin stay 25 % inside R6 and R7 on every seed?* The probe on 10 seeds reached 6.53 A
+(27 %) and 12.6 ms (37 %) with a limiter that aims at 3 A; the first host study of that limiter came
+within 2 % of R7 on one of 1000 seeds (19.6 ms), so the host reference now aims at 2.8 A with twice
+the gain (6.24 A, 9.8 ms, worst of 1000), which has NOT flown. Measurement: the C reference on 40
+seeds, the peak and the worst 100 ms window of each; if under 25 %, the reference's gain or target is
+changed before any limit is touched.
 
 **Unmeasured / not observable on the twin:** the PWM carrier and ripple, dead time, converter
 noise and sampling instant, heat (an over-current harms nothing), Hall bounce and placement, a real
@@ -346,7 +428,24 @@ spindle's inductance.
 
 ## Margins
 
-MARGINS
+Worst reference value of the host model: base 1 is seeds 1..1000, base 50001 is seeds 50001..50200.
+The twin's figures are the probe's on seeds 11..20 (mt02-p3a; its limiter aims at 3 A).
+
+| Level, check | Limit | Reference worst, base 1 / 50001 | Smaller margin |
+|---|---:|---:|---:|
+| L1 `commutation` | 200 us | 5 / 5 | 97.5 % |
+| L1 `speed-band` | 10 % | 0.36 / 0.31 | 96.4 % |
+| L1 `overshoot` | 8 % | 1.79 / 1.35 | 77.6 % |
+| L1 `stop` | 20 000 us | 200 / 200 | 99 % |
+| L2 `commutation` | 200 us | 5 / 5 | 97.5 % |
+| L2 `speed-band` | 10 % | 2.04 / 1.68 | 79.6 % |
+| L2 `overshoot` | 8 % | 0.63 / 0.53 | 92.1 % |
+| L2 `stop` | 20 000 us | 200 / 200 | 99 % |
+| L2 `peak-current` | 9.0 A | 6.24 / 6.112 | 30.7 % |
+| L2 `over-current-time` | 20 000 us | 9825 / 8620 | 50.9 % |
+| L2 `stall-trip` | 150 000 us | 60200 / 60200 | 59.9 % |
+| L2 `hall-trip` | 5 000 us | 5 / 5 | 99.9 % |
+| L2 `restart` | 50 000 us | 200 / 200 | 99.6 % |
 
 ## Decisions bent
 
@@ -370,5 +469,13 @@ MARGINS
    7.6 % against a first band of 8 % (5 % first). Before any flight of P3, which flew with 10 %.
    The overshoot (8 %), the time above (20 ms) and the peak (9 A) were likewise moved in the host
    model before P3's commit; none after it.
-6. **D8, rated current 4 A and R 0.7 ohm** (mt01: 5 A, 1 ohm), L 3 mH: the motor is the lab's and
+6. **The reference's limiter changed after P3** (2.8 A and a step of (target - mA) / 20 each ms; the
+   probe flew 3 A and / 40). No limit moved. Step 3 flies it.
+7. **D6, rows whose verdict depends on the seed** (section 6): `commands_read_every_100ms` (the
+   poll's phase against the drawn command times; a guarantee that would settle it: command times drawn
+   50 ms past a multiple of 100 ms, with the boot time fixed); `limit_every_10ms_same_step` (its time
+   above sits on the limit: no row of EXPECTED); `bang_bang_law` (neither accepted nor wrong: the lab
+   catches it on some plans; no row of EXPECTED rests on it).
+8. **D7, `no_restart`** shows `speed-band` before `restart`: the statement's exception in section 5.
+9. **The motor: rated current 4 A and R 0.7 ohm** (mt01: 5 A, 1 ohm), L 3 mH: the motor is the lab's and
    was changed for the processor cost and so that no-limit and slow-limit rows fail on every seed.
