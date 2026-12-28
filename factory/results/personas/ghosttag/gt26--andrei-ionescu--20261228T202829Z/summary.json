@@ -1,0 +1,182 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26--andrei-ionescu--20261228T202829Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt26",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 34.29,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 120,
+      "minutes": 34.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 496594,
+        "output": 8586,
+        "reasoning": 13934
+      },
+      "wall_seconds": 778.8,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 205342,
+        "output": 753,
+        "reasoning": 213
+      },
+      "wall_seconds": 235.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T20:41:35Z",
+      "minute": 34.29,
+      "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+      "wall_seconds": 199.4,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 194.923,
+      "memory_peak_bytes": 1126592512,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T20:41:10Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/q2-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/q3-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b"
+  ],
+  "tokens_total": {
+    "input": 701936,
+    "output": 9339,
+    "reasoning": 14147
+  },
+  "wall_seconds": 1014.3,
+  "queue_seconds_total": 4.5,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 54,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The typing-line quota counted my whole first draft as 192 lines, 52 over the block allowance, so I had to compact the code just to be allowed to run check; the blocks also charge more session minutes when you type over pace, which caught me off guard.",
+        "minutes": 10,
+        "resolved_by": "compacted the implementation myself into 120 lines"
+      },
+      {
+        "what": "The journal terminology (resume epoch vs RAM epoch, uncertain slot, lease renewal timing, page-tail 16 bytes) is dense and easy to misread on a first skim, especially the special case when the newest record is in slot 101.",
+        "minutes": 5,
+        "resolved_by": "re-read the worked examples and pseudocode in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot (especially when the newest record is in slot 101 of a page)",
+      "resume epoch versus RAM epoch versus lease_end",
+      "typing pace versus hard allowance and how over-pace minutes are charged"
+    ],
+    "best_moment": "The graded native suite went 113/113 and the first twin run came back 11/11 with energy 75/80 and an exact match on the torn-commit recovery flash dump.",
+    "worst_moment": "Seeing typing-left report 192 lines of 140 after I'd written the whole implementation in one pass, forcing a compact rewrite before I could even run check.",
+    "suggestions": [
+      "Measure typing by final diff from the block snapshot instead of charging lines that were immediately compacted, or show a live typed-line counter in the editor.",
+      "Put the lease/resume-epoch table and the slot-101 rollover rule right next to the TODO comments in ghost_protocol.c so people who read the starter first don't have to dig for them.",
+      "Give a tiny printk or comment hint about the 16-byte erased tail per page in the header constants, since it is easy to assume 4096/40 slots fill the page exactly."
+    ],
+    "quote": "It is a solid bare-metal-flavoured protocol and flash-journal problem that passes cleanly if you implement the spec exactly, though the harness line-pacing rules feel more annoying than any embedded toolchain I use at work."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

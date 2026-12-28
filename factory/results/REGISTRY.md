@@ -213,7 +213,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GhostTag | `gt24` | 6 | 6 | 6 | 61.4 | 54.6 | 0 | 1 | 2 |
 | GhostTag | `gt26-l1` (current) | 6 | 6 | 6 | 42.4 | 72.9 | 1 | 0 | 6 |
 | GhostTag | `gt26-l2` (current) | 6 | 6 | 6 | 57.9 | 65 | 0 | 0 | 6 |
-| GhostTag | `gt26` (current) | 2 | 2 | 2 | 87.4 | 52.5 | 0 | 0 | 2 |
+| GhostTag | `gt26` (current) | 6 | 6 | 6 | 74.6 | 62.1 | 0 | 0 | 6 |
 | HALO | `hc06-l1` | 6 | 6 | 6 | n/a | 67.5 | 0 | n/a | 2 |
 | HALO | `hc07-l2` | 6 | 6 | 6 | n/a | 69.2 | 0 | n/a | 1 |
 | HALO | `hc12-l1` (current) | 6 | 6 | 6 | n/a | 64.2 | 1 | n/a | 0 |
@@ -229,6 +229,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UnderDeck | `o15-l3` (current) | 6 | 6 | 6 | 50.2 | 72.1 | 0 | 0 | 3 |
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
+| QuakeNet | `qn21` (current) | 3 | 3 | 3 | 49.7 | 72.5 | 0 | 0 | 3 |
 | SkyPatch | `sp19-l1` (current) | 6 | 6 | 6 | 71.7 | 68.8 | 0 | 0 | 3 |
 | VanGate | `vg09-l1` | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
 | VanGate | `vg09-l2` | 6 | 6 | 5 | 52.6 | 74.6 | 0 | 1 | 4 |
@@ -291,7 +292,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps07` | none |
 | UnderDeck | `o15-l1`, `o15-l2`, `o15-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
-| QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
+| QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07`, `qn21` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp19-l1` | none | `sp19-l1` | `sp16-l1` | none |
 | VanGate | `vg10-l1`, `vg10-l2`, `vg10-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk17-l2`, `yk17`, `yk17-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |

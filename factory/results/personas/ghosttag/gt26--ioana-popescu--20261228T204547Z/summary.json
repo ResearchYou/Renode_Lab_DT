@@ -1,0 +1,218 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26--ioana-popescu--20261228T204547Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt26",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 89.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 280147,
+        "output": 1838,
+        "reasoning": 4522
+      },
+      "wall_seconds": 175.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 189432,
+        "output": 1354,
+        "reasoning": 4243
+      },
+      "wall_seconds": 68.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 42,
+      "minutes": 33.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 269825,
+        "output": 1369,
+        "reasoning": 304
+      },
+      "wall_seconds": 229.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T20:50:11Z",
+      "minute": 89.6,
+      "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+      "wall_seconds": 201.5,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 195.668,
+      "memory_peak_bytes": 1135124480,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T20:45:56Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T20:48:28Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T20:49:40Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-28T20:50:02Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; gt26: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/q2-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/q3-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b"
+  ],
+  "tokens_total": {
+    "input": 739404,
+    "output": 4561,
+    "reasoning": 9069
+  },
+  "wall_seconds": 474.1,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 89,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the lease table and the uncertain-slot rule (especially when the newest record is in slot 101 and slot 0 of the other page counts), and keeping the code under the block typing allowance.",
+        "minutes": 20,
+        "resolved_by": "rereading the pseudocode and the lease table in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs RAM epoch",
+      "uncertain slot",
+      "erased slot",
+      "lease_end"
+    ],
+    "best_moment": "When check passed all 115 checks and the twin printed GHOST_VALIDATION passed=1 with energy=75/80 on the first try.",
+    "worst_moment": "The typing line limit made me split the boot function across blocks and worry that my block would be rejected even though the logic was already clear in my head.",
+    "suggestions": [
+      "Show the lease rules with one more example of a corrupt slot that is before the newest valid record.",
+      "Maybe give a short checklist for the torn/uncertain cases before the pseudocode, because reading the table and pseudocode together took me a long time.",
+      "The block line allowance was stressful; a slightly higher pace or a way to see the exact remaining lines before editing would help."
+    ],
+    "quote": "The contract is long but if you read the lease table carefully and write the journal one TODO at a time, it actually works on the first full run."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

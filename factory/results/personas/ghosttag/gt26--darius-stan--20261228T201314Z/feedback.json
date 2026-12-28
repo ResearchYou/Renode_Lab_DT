@@ -1,0 +1,31 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 130,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "typing limit rejected my block when I went 3 lines over, had to merge lines", "minutes": 5, "resolved_by": "myself"},
+    {"what": "understanding uncertain slots and why boot skips 32 epochs", "minutes": 15, "resolved_by": "problem.md pseudocode"},
+    {"what": "unused static function warning failed compile because boot was still a stub", "minutes": 5, "resolved_by": "myself"}
+  ],
+  "confusing_terms": ["torn slot", "uncertain slot", "lease", "resume epoch vs RAM epoch", "page rollover", "EID"],
+  "best_moment": "The whole twin run passed 11/11 on the first try after the sample tests went green.",
+  "worst_moment": "Getting blocked by the 40 typed lines limit and having to squash C code onto ugly one-liners.",
+  "suggestions": [
+    "Too much text in the problem statement, put the examples earlier",
+    "Give the worked journal scenarios as code tests instead of long prose tables",
+    "The typing line limit is annoying when the starter has big TODO comment blocks"
+  ],
+  "quote": "Too much reading at the start, but the simulator is cool and it actually passed all 11 checks."
+}

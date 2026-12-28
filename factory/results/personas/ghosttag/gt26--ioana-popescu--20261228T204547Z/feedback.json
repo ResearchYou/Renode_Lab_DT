@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 89,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Understanding the lease table and the uncertain-slot rule (especially when the newest record is in slot 101 and slot 0 of the other page counts), and keeping the code under the block typing allowance.",
+      "minutes": 20,
+      "resolved_by": "rereading the pseudocode and the lease table in problem.md"
+    }
+  ],
+  "confusing_terms": [
+    "resume epoch vs RAM epoch",
+    "uncertain slot",
+    "erased slot",
+    "lease_end"
+  ],
+  "best_moment": "When check passed all 115 checks and the twin printed GHOST_VALIDATION passed=1 with energy=75/80 on the first try.",
+  "worst_moment": "The typing line limit made me split the boot function across blocks and worry that my block would be rejected even though the logic was already clear in my head.",
+  "suggestions": [
+    "Show the lease rules with one more example of a corrupt slot that is before the newest valid record.",
+    "Maybe give a short checklist for the torn/uncertain cases before the pseudocode, because reading the table and pseudocode together took me a long time.",
+    "The block line allowance was stressful; a slightly higher pace or a way to see the exact remaining lines before editing would help."
+  ],
+  "quote": "The contract is long but if you read the lease table carefully and write the journal one TODO at a time, it actually works on the first full run."
+}

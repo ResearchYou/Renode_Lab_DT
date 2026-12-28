@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 22:32
+Last update: 2026-12-28 23:17
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,21 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 23:17: check-in.** Hub = origin before it. Since 21:14: mt07 and mt08 accepted (SteadyCut built,
+  registered as the 22nd scenario, every gate item PASS but the persona round), bn07a accepted (TurnKeeper level 1
+  study; Option 3 decided), GhostTag rounds `gt26-l1`, `gt26-l2`, `gt26` in and committed: **six of six at the
+  first run at all three levels** (one hint in 18 sessions), so GhostTag is FAIL-EASY at (g). Gate for all 22:
+  fourteen pass every item; FAIL-EASY: AquaLine, GhostTag, YubiKey, TurnKeeper, and QuakeNet as it stands (`qn21`
+  three of three at the first run, three sessions flying); UNKNOWN (g): HALO, PinVault, SteadyCut. Running: **w172
+  bn07** (TurnKeeper level 1 design, limit 01:15 on 29 Dec, uuid `e99cec68-6d82-4b6b-b523-08186e9c13c9`; inside
+  its limit: prediction `68c26cfe` and skeleton `f97d0d2e` committed at 22:45, model and tests being changed),
+  chain a (pid 3626603) on `qn21`, then `qn21-l2`; chain b (pid 3695247, SteadyCut `mt07-l1/-l2`) behind it.
+  Engine: healthy, token ends 29 Dec 18:11:12, **probe's first token after 16.0 s** with three streams, so no
+  stream is added (rule: only at 5 s or less). Written and held: **gt27a** (reading-only study of GhostTag's three
+  levels, brief `~/lab-reports/20261226/briefs/w173-gt27a.txt`, report `~/lab-reports/20261226/gt27a.md`); it goes
+  out when bn07 is back and the probe is fast. Memory 3.5 GB available, `/tmp` 5.3 GB. Nothing cancelled.
+  Next after that: bn08 (TurnKeeper build from bn07), a study like gt27a for AquaLine level 1 and YubiKey
+  level 3, QuakeNet if `qn21` ends six of six.
 - **28 Dec 22:32: mt08 accepted, SteadyCut passes every gate item but the persona round; bn07 out.** mt08
   (`steadycut/scenario` `8a35a8d7` = origin; 4 pods, no build): four host-right/target-wrong patches, margin
   batches under the gate's labels. Rerun by me: both compares `mismatch=0 OK`, both proofs 20 of 20 (52.0 %,

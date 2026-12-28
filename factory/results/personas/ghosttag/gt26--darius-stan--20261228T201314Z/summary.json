@@ -1,0 +1,270 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26--darius-stan--20261228T201314Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt26",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 117.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 224354,
+        "output": 1780,
+        "reasoning": 1014
+      },
+      "wall_seconds": 162.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 465524,
+        "output": 2054,
+        "reasoning": 6731
+      },
+      "wall_seconds": 307.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 574993,
+        "output": 2659,
+        "reasoning": 2408
+      },
+      "wall_seconds": 154.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 10,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 355811,
+        "output": 1007,
+        "reasoning": 201
+      },
+      "wall_seconds": 259.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T20:24:28Z",
+      "minute": 117.0,
+      "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+      "wall_seconds": 202.5,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 195.861,
+      "memory_peak_bytes": 1122107392,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T20:13:52Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T20:14:40Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-28T20:15:23Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-28T20:19:47Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 2,
+      "started": "2026-12-28T20:20:22Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 3,
+      "started": "2026-12-28T20:22:54Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 4,
+      "started": "2026-12-28T20:24:15Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/q2-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/q3-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b"
+  ],
+  "tokens_total": {
+    "input": 1620682,
+    "output": 7500,
+    "reasoning": 10354
+  },
+  "wall_seconds": 884.2,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 130,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "typing limit rejected my block when I went 3 lines over, had to merge lines",
+        "minutes": 5,
+        "resolved_by": "myself"
+      },
+      {
+        "what": "understanding uncertain slots and why boot skips 32 epochs",
+        "minutes": 15,
+        "resolved_by": "problem.md pseudocode"
+      },
+      {
+        "what": "unused static function warning failed compile because boot was still a stub",
+        "minutes": 5,
+        "resolved_by": "myself"
+      }
+    ],
+    "confusing_terms": [
+      "torn slot",
+      "uncertain slot",
+      "lease",
+      "resume epoch vs RAM epoch",
+      "page rollover",
+      "EID"
+    ],
+    "best_moment": "The whole twin run passed 11/11 on the first try after the sample tests went green.",
+    "worst_moment": "Getting blocked by the 40 typed lines limit and having to squash C code onto ugly one-liners.",
+    "suggestions": [
+      "Too much text in the problem statement, put the examples earlier",
+      "Give the worked journal scenarios as code tests instead of long prose tables",
+      "The typing line limit is annoying when the starter has big TODO comment blocks"
+    ],
+    "quote": "Too much reading at the start, but the simulator is cool and it actually passed all 11 checks."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}

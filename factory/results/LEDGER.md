@@ -4067,3 +4067,14 @@ the margin batches again under `reference@sN` labels: every number equal to mt07
 `labkit` refuses a SUPERSEDED line for a pair row, and the worker reported the message instead of bending the
 kit. A batch whose labels the gate cannot read is a wrong run in the sense of the run-directory rule, so it went
 to `~/lab-runs-void/` with a NOTE. Twenty-two scenarios; SteadyCut waits only for its persona rounds.
+
+## 28 Dec 23:17: the personas pass the older scenarios at once
+
+GhostTag on its images of record: `gt26-l1`, `gt26-l2`, `gt26`, six sessions each, all 18 passed every check at
+the first judged run (22 to 123 persona minutes, 66 to 184 typed lines, one hint). With AquaLine `aql21` (six of
+six), YubiKey `yk17` (six of six) and TurnKeeper `bn06-l1` (six of six) that is six levels in four scenarios
+where the judged run told no persona anything. bn07a's reading for TurnKeeper: a statement that gives every byte,
+a local suite that rehearses every trap, a stateless handler, limits with 99 % margin. Whether the same holds
+for GhostTag (a 780-line statement for three levels) is what gt27a asks. What this does not say: that a human
+student passes at once; the personas are one model with six voices, and the pilot on the old PressGuard image
+showed they do fail where a level has interacting rules.

@@ -1,0 +1,213 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26--cristian-neagu--20261228T203117Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt26",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 59.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 329560,
+        "output": 5597,
+        "reasoning": 4247
+      },
+      "wall_seconds": 456.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 99,
+      "minutes": 39.6,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 550714,
+        "output": 4448,
+        "reasoning": 2300
+      },
+      "wall_seconds": 164.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 166704,
+        "output": 285,
+        "reasoning": 95
+      },
+      "wall_seconds": 221.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T20:41:40Z",
+      "minute": 59.6,
+      "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+      "wall_seconds": 208.6,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 202.805,
+      "memory_peak_bytes": 1134178304,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T20:38:03Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T20:40:54Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T20:41:24Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/q2-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/q3-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b"
+  ],
+  "tokens_total": {
+    "input": 1046978,
+    "output": 10330,
+    "reasoning": 6642
+  },
+  "wall_seconds": 841.8,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Blew through the 100-line block typing allowance writing the whole journal at once and had to revert it to the next block",
+        "minutes": 10,
+        "resolved_by": "reverted journal code and re-added it next block"
+      },
+      {
+        "what": "Boot wrote the new record into corrupt slot 0 instead of the first erased slot after corrupt slots",
+        "minutes": 10,
+        "resolved_by": "check flash dump and sample test expectation"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot",
+      "resume epoch vs RAM epoch",
+      "journal checkpoint"
+    ],
+    "best_moment": "The full twin run going 11/11 green on the first try after the sample suite passed.",
+    "worst_moment": "The typing-left wall rejecting my whole journal implementation after I had already typed it.",
+    "suggestions": [
+      "Show the typed-line count more prominently while editing, not only when check or run-twin is invoked.",
+      "Include at least one failing journal sample in the visible test output before the participant has written all the code."
+    ],
+    "quote": "It's a fun speedrun once the fake-flash tests pass, but watch the typing budget before you paste a big block."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

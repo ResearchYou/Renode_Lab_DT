@@ -1,0 +1,36 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 130,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding the 'uncertain slot' rule and the slot-101 special case, especially whether slot 0 of the other page counts as uncertain", "minutes": 20, "resolved_by": "rereading the lease rules table and worked examples in problem.md"},
+    {"what": "The typing allowance: my boot implementation was 63 typed lines and check refused to start; I had to merge and remove a few lines", "minutes": 10, "resolved_by": "typing-left and merging lines myself"}
+  ],
+  "confusing_terms": [
+    "uncertain slot wording ('between the newest record and the first erased slot') was hard to parse at first",
+    "torn body vs torn slot vs uncertain slot distinctions",
+    "the term 'resume epoch' vs 'RAM epoch' needed the worked example to understand",
+    "'domain-separated' and 'constant-time comparison' were explained, but I had to read the table twice",
+    "Romanian abbreviations in the lab text were unclear (e.g. UPB, TA)"
+  ],
+  "best_moment": "Seeing PROTOCOL_TESTS failures=0 on the sample check after implementing the last TODO, and then the full run printing >>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<< with energy 75/80.",
+  "worst_moment": "Hitting the 60-line block allowance while writing ghost_state_boot and having check refuse to run until I merged lines, then getting a -Werror uninitialized warning from removing a line to fit.",
+  "suggestions": [
+    "Give a short pseudocode or explicit slot-range formula for 'uncertain' including the slot-101 case right next to the lease rules table.",
+    "Show the block typing count before the edit is finished or allow a small margin, since merging lines to fit was fiddly.",
+    "Define resume epoch vs RAM epoch with the worked example side by side in the first table row."
+  ],
+  "quote": "The crypto and journal rules make sense once you work through the worked examples, but read the 'uncertain slot' wording very carefully before writing boot."
+}

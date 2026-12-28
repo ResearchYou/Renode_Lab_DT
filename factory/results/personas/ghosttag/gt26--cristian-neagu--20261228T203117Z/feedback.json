@@ -1,0 +1,33 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Blew through the 100-line block typing allowance writing the whole journal at once and had to revert it to the next block", "minutes": 10, "resolved_by": "reverted journal code and re-added it next block"},
+    {"what": "Boot wrote the new record into corrupt slot 0 instead of the first erased slot after corrupt slots", "minutes": 10, "resolved_by": "check flash dump and sample test expectation"}
+  ],
+  "confusing_terms": [
+    "uncertain slot",
+    "resume epoch vs RAM epoch",
+    "journal checkpoint"
+  ],
+  "best_moment": "The full twin run going 11/11 green on the first try after the sample suite passed.",
+  "worst_moment": "The typing-left wall rejecting my whole journal implementation after I had already typed it.",
+  "suggestions": [
+    "Show the typed-line count more prominently while editing, not only when check or run-twin is invoked.",
+    "Include at least one failing journal sample in the visible test output before the participant has written all the code."
+  ],
+  "quote": "It's a fun speedrun once the fake-flash tests pass, but watch the typing budget before you paste a big block."
+}

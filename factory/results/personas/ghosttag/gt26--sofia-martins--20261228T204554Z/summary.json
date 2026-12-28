@@ -1,0 +1,280 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt26--sofia-martins--20261228T204554Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt26",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 122.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 141855,
+        "output": 1899,
+        "reasoning": 838
+      },
+      "wall_seconds": 44.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 26,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 230986,
+        "output": 1305,
+        "reasoning": 1140
+      },
+      "wall_seconds": 125.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 45,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 325437,
+        "output": 1733,
+        "reasoning": 9528
+      },
+      "wall_seconds": 144.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 1117215,
+        "output": 4419,
+        "reasoning": 4515
+      },
+      "wall_seconds": 170.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 426405,
+        "output": 1378,
+        "reasoning": 522
+      },
+      "wall_seconds": 230.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T20:54:21Z",
+      "minute": 122.0,
+      "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+      "wall_seconds": 202.4,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 195.894,
+      "memory_peak_bytes": 1136234496,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T20:46:09Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T20:48:00Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T20:48:28Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-28T20:50:54Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-28T20:53:30Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 4,
+      "started": "2026-12-28T20:53:42Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 5,
+      "started": "2026-12-28T20:54:06Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt26",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; gt26: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt26/q2-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt26/q3-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:eb56b6bba9a9b37e443dc8c4c432231851503c1addbda81b69a042c47499570b"
+  ],
+  "tokens_total": {
+    "input": 2241898,
+    "output": 10734,
+    "reasoning": 16543
+  },
+  "wall_seconds": 714.7,
+  "queue_seconds_total": 6.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 130,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding the 'uncertain slot' rule and the slot-101 special case, especially whether slot 0 of the other page counts as uncertain",
+        "minutes": 20,
+        "resolved_by": "rereading the lease rules table and worked examples in problem.md"
+      },
+      {
+        "what": "The typing allowance: my boot implementation was 63 typed lines and check refused to start; I had to merge and remove a few lines",
+        "minutes": 10,
+        "resolved_by": "typing-left and merging lines myself"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot wording ('between the newest record and the first erased slot') was hard to parse at first",
+      "torn body vs torn slot vs uncertain slot distinctions",
+      "the term 'resume epoch' vs 'RAM epoch' needed the worked example to understand",
+      "'domain-separated' and 'constant-time comparison' were explained, but I had to read the table twice",
+      "Romanian abbreviations in the lab text were unclear (e.g. UPB, TA)"
+    ],
+    "best_moment": "Seeing PROTOCOL_TESTS failures=0 on the sample check after implementing the last TODO, and then the full run printing >>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<< with energy 75/80.",
+    "worst_moment": "Hitting the 60-line block allowance while writing ghost_state_boot and having check refuse to run until I merged lines, then getting a -Werror uninitialized warning from removing a line to fit.",
+    "suggestions": [
+      "Give a short pseudocode or explicit slot-range formula for 'uncertain' including the slot-101 case right next to the lease rules table.",
+      "Show the block typing count before the edit is finished or allow a small margin, since merging lines to fit was fiddly.",
+      "Define resume epoch vs RAM epoch with the worked example side by side in the first table row."
+    ],
+    "quote": "The crypto and journal rules make sense once you work through the worked examples, but read the 'uncertain slot' wording very carefully before writing boot."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

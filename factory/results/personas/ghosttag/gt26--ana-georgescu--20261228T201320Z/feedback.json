@@ -1,0 +1,35 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Page 1 starts at byte 4096, which is not a multiple of the 40-byte slot size, so my global offset%40 validation rejected every post-rollover write until the endurance check failed.", "minutes": 8, "resolved_by": "check failure at call #1649 and journal dump; fixed the alignment check to apply within the page"},
+    {"what": "My first edit implemented both the crypto and the whole journal in one go and was 207 typed lines, over the 160-line hard allowance, so check refused to start until I reverted the journal part and split the work.", "minutes": 12, "resolved_by": "reverted journal to stub myself and completed it in the next block"}
+  ],
+  "confusing_terms": [
+    "typed-line allowance vs pace (why 80 lines is the pace but 160 is the hard limit and over-pace costs 40 minutes)",
+    "uncertain slot wording when the newest record is in slot 101 (only slot 0 of the other page counts)"
+  ],
+  "best_moment": "The twin run passed 11/11 with energy 75/80 on the first try, and the power-cut journal showed boot 1 at epoch 1680 and boot 2 at epoch 1728 with no epoch reuse.",
+  "worst_moment": "The harness refused my first check because I had typed 207 lines against a 160-line allowance, forcing me to throw away working journal code mid-block.",
+  "suggestions": [
+    "Tell participants up front that large multi-function edits count against a per-block typed-line budget, or show the allowance before they start editing.",
+    "Include a short note that page size 4096 is not a multiple of the 40-byte slot size, since byte-offset arithmetic across pages is a common trap.",
+    "Have the twin or simulator cut a flash write at an arbitrary byte, not always exactly half the buffer, to better model NOR tearing.",
+    "Replace the sys_write8 flash loops in main.c with a real Zephyr flash/NVMC call path so students see realistic flash driver behavior and timing.",
+    "The graded suite prints only 'mismatch' on failure; printing expected vs got would speed up debugging outside the sample suite."
+  ],
+  "quote": "It is a well-specified embedded persistence and crypto challenge that teaches torn-write recovery well, though the harness's typed-line budget and overly exact pseudocode make it more of a guided exercise than a realistic hackathon."
+}
