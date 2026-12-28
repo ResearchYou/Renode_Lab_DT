@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l3--sofia-martins--20261228T082322Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv15-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 58.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 169184,
+        "output": 1861,
+        "reasoning": 10893
+      },
+      "wall_seconds": 114.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 58,
+      "minutes": 38.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 351632,
+        "output": 3468,
+        "reasoning": 6571
+      },
+      "wall_seconds": 245.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:26:35Z",
+      "minute": 58.67,
+      "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+      "wall_seconds": 158.5,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker2",
+      "cmd_seconds": 152.164,
+      "memory_peak_bytes": 1100115968,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:23:46Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T08:26:24Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l3b/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l3b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9"
+  ],
+  "tokens_total": {
+    "input": 520816,
+    "output": 5329,
+    "reasoning": 17464
+  },
+  "wall_seconds": 359.7,
+  "queue_seconds_total": 6.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The statement mentions R4, R5, R13, R14 and level 1/2 rules that are only summarised, and uses 'slew' and 'grid' without defining them; I had to infer their meaning from the code comments.",
+        "minutes": 12,
+        "resolved_by": "reading corridor.h and plan.c comments"
+      },
+      {
+        "what": "For R11/R12 I was unsure how 'within two cycles' was counted (old cycle to reach the boundary plus new cycle to align), so I guessed the interpretation before running the twin.",
+        "minutes": 10,
+        "resolved_by": "run report showing plan-change and preemption timing"
+      }
+    ],
+    "confusing_terms": [
+      "slew / slew-limit",
+      "grid / on the grid",
+      "R4, R5, R13, R14 (referenced but not listed here)",
+      "preemption",
+      "fail-safe",
+      "MAIN/CROSS group",
+      "bench milliseconds"
+    ],
+    "best_moment": "Seeing the first twin run pass every check, including plan-change and preemption, with the timing well inside the limits.",
+    "worst_moment": "Trying to work out from the summary alone what the old rule numbers and the word 'slew' meant before I could code with confidence.",
+    "suggestions": [
+      "Define every abbreviation and rule number where it is used, or list the level 1/2 rules in this statement too.",
+      "Define 'slew', 'grid', 'sequence' and 'cycle boundary' explicitly in the rules.",
+      "State clearly how the 'two cycles' in R11/R12 are counted."
+    ],
+    "quote": "The maths of the plan and preemption was clear and the twin report was very convincing, but I spent a lot of time decoding unexplained rule numbers and jargon from the code."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

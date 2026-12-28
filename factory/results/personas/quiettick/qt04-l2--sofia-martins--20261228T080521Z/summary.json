@@ -1,0 +1,165 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt04-l2--sofia-martins--20261228T080521Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/quiettick:qt04-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 8.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 13,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 310836,
+        "output": 5216,
+        "reasoning": 4772
+      },
+      "wall_seconds": 105.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:06:22Z",
+      "minute": 8.67,
+      "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+      "wall_seconds": 25.5,
+      "queue_seconds": 4.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 20.69,
+      "memory_peak_bytes": 925233152,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:06:13Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt04-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "8fe434aac04536683fa51e350cd4831a981aa44b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt04/why-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt04/graded-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff"
+  ],
+  "tokens_total": {
+    "input": 310836,
+    "output": 5216,
+    "reasoning": 4772
+  },
+  "wall_seconds": 105.1,
+  "queue_seconds_total": 4.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Undefined terms 'burst', 'quiet windows' and 'tickless kernel' at the start; I had to infer their meaning from the numbers in problem.md and app.conf",
+        "minutes": 5,
+        "resolved_by": "rereading problem.md and prj.conf"
+      }
+    ],
+    "confusing_terms": [
+      "burst",
+      "quiet windows",
+      "tickless kernel",
+      "pulse-cost",
+      "idle-cost",
+      "nine tenths of a burst's pulses are read during it",
+      "the next instant of the old grid is still read"
+    ],
+    "best_moment": "The worked table for meter_grid_change matched my hand calculation exactly, and the twin then passed all checks on the first run.",
+    "worst_moment": "Getting stuck at the start on unexplained terms and not knowing whether the period command uses the UART arrival time or the time my thread processes the frame.",
+    "suggestions": [
+      "Define 'burst', 'quiet windows' and 'tickless kernel' briefly in problem.md.",
+      "State explicitly whether the period-change timestamp is the frame arrival or command processing time.",
+      "Note that the busiest idle figure can be close to the limit so students know which number to watch."
+    ],
+    "quote": "The math and the report are very clear, but read the statement with a dictionary because several terms are not defined."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

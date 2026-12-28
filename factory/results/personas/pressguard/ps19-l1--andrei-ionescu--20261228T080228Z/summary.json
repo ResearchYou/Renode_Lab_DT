@@ -1,0 +1,178 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l1--andrei-ionescu--20261228T080228Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 36.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 126,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 374628,
+        "output": 4151,
+        "reasoning": 9825
+      },
+      "wall_seconds": 136.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 189203,
+        "output": 587,
+        "reasoning": 254
+      },
+      "wall_seconds": 407.2,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:04:49Z",
+      "minute": 36.0,
+      "image_digest": "sha256:ed105a9e2894febd2c8c7469c6b84a4cd34297d84edbf9ecc6fe70bc8b154f11",
+      "wall_seconds": 396.5,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 391.224,
+      "memory_peak_bytes": 1071755264,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:04:28Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l1",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ed105a9e2894febd2c8c7469c6b84a4cd34297d84edbf9ecc6fe70bc8b154f11",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-HARD on ps10: 0 of 6 passed in budget, 0 on the first run, hints taken: 8 (the persona image is now ps19-l1, ps19-l2, ps19-l3, ps19-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l1/p2/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l1/p4/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ed105a9e2894febd2c8c7469c6b84a4cd34297d84edbf9ecc6fe70bc8b154f11"
+  ],
+  "tokens_total": {
+    "input": 563831,
+    "output": 4738,
+    "reasoning": 10079
+  },
+  "wall_seconds": 543.9,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      2,
+      4,
+      3,
+      4,
+      4,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Not used to the Zephyr/Renode toolchain or typing commands instead of CubeIDE; spent time working out how check and run-twin differ and why 126 typed lines cost 36 minutes.",
+        "minutes": 8,
+        "resolved_by": "problem.md and run-twin output"
+      }
+    ],
+    "confusing_terms": [
+      "antivalent pair",
+      "falling edge of RESET",
+      "controller share",
+      "falling edge that ends lamp_reset"
+    ],
+    "best_moment": "The full twin run came back 17/17 and 100/100 on the first try after writing all three modules in one chunk.",
+    "worst_moment": "Writing 126 lines in the first block quietly turned a 20-minute block into 36 minutes of session time, which caught me off guard compared with a normal IDE.",
+    "suggestions": [
+      "Show a live typed-line counter while editing, not only when check or run-twin is typed.",
+      "Give a small standalone host compile command in the workspace so I can iterate without the wrapper.",
+      "Trim the problem statement; it is very long and reads like a standard when I just want the module contracts."
+    ],
+    "quote": "The C modules are straightforward embedded state-machine work and the twin gives solid fault-injection evidence, but the Zephyr/Renode wrapper feels clunky next to Keil or CubeIDE."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

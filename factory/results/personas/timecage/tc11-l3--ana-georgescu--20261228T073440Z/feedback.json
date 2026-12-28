@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Deciding how to stop a thread stuck inside cage_step without reading runtime stats or creating a thread from an ISR; the kernel warning makes the rule clear but the design took a moment.", "minutes": 8, "resolved_by": "self"}
+  ],
+  "confusing_terms": [
+    "the band wording: 'uses at most its budget minus one tick' vs 'cut at the budget' took a careful read to map to a concrete threshold"
+  ],
+  "best_moment": "Replacing the caller-side step counter with a monitor thread using thread runtime statistics plus k_thread_abort, and seeing all 38 points pass on the first run.",
+  "worst_moment": "Worrying that polling every tick from the monitor would show up as CPU overhead or a false cut on a release that finishes right at its budget.",
+  "suggestions": [
+    "State explicitly whether a release that completes within budget_steps steps may exceed budget ticks of runtime due to kernel overhead, or give the exact cut threshold in the table.",
+    "On real hardware an aborted step leaves peripheral state dirty; add a note or a reset hook so students see what a driver must clean up after an abort.",
+    "The report marks the budget-cut and stuck-cut checks separately, which is useful; naming the measured cut time in ticks next to the budget in the passing report would help mentors calibrate."
+  ],
+  "quote": "A clean level-3 step up: the stuck-step twist forces you to abandon caller-side counting and do real preemptive budget enforcement from a thread, and it passed both seeds first try."
+}

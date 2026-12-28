@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": [
+    "T at which the chip completed the sample versus the IRQ time in ms - the 1.5 ms tolerance in the report suggests they are not quite the same thing",
+    "tm24_irq_install says the handler runs in a work queue thread, not an ISR, which changes what students think is safe inside it"
+  ],
+  "best_moment": "Seeing every check go green on the first run because the code answered the datasheet's timing rules rather than guessing at the grader.",
+  "worst_moment": "Realising the only way to notice the brown-out is to poll STATUS every few milliseconds because the chip has no fault interrupt line.",
+  "suggestions": [
+    "Give the TM24 a POR/brown-out interrupt or a supply-supervisor flag on a GPIO so students are not forced into a 4 ms STATUS polling loop.",
+    "Have a warning in the starter that printing inside the drain handler blocks the UART and can cost the next watermark if done before draining.",
+    "Add a host test or comment that makes the 10 ms backward time mapping explicit; several students will print uptime at read time instead of reconstructing completion time from the IRQ.",
+    "Do not put the 3800 us soft-reset sleep comment about the 500 us tick in the starter; k_sleep rounds to 3.0 ms, and the comment may teach the wrong mental model."
+  ],
+  "quote": "It is a tidy driver exercise that rewards reading the datasheet's timing and FIFO rules, though the slow-start and brown-out scenarios feel a bit artificial compared with the nRF parts I use at work."
+}

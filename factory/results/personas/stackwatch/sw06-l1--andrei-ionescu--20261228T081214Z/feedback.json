@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 43,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "I forgot to fill the job field for illegal-instruction faults in a thread; the twin said 'job 0, not 2' but did not show the record words inline, I had to dig into bench.log", "minutes": 5, "resolved_by": "bench log"}],
+  "confusing_terms": ["typing allowance: 130 lines was charged as 37 minutes, which does not match how long it takes to type 130 lines in an IDE", "SW_NO_JOB_HOOKS / level-1 job hooks wording in the problem statement"],
+  "best_moment": "Seeing all 11 checks go green after changing one line for the job field.",
+  "worst_moment": "Realising the first twin run failed on one stupid missing assignment after I had written everything in one shot.",
+  "suggestions": ["Show the failing record's words next to the expected values in the check message instead of only saying job 0, not 2", "Relax the typing-time accounting; 130 lines costing 37 minutes is unrealistic for an experienced C developer"],
+  "quote": "It is a clean STM32 fault-dump exercise, close to real bare-metal work, though the Zephyr framing and the typing budget feel artificial."
+}

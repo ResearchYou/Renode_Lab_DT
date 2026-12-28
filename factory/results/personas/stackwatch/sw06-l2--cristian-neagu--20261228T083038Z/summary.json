@@ -1,0 +1,150 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw06-l2--cristian-neagu--20261228T083038Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/stackwatch:sw06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 36.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 91,
+      "minutes": 36.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 228140,
+        "output": 3851,
+        "reasoning": 10209
+      },
+      "wall_seconds": 179.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:33:07Z",
+      "minute": 36.4,
+      "image_digest": "sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65",
+      "wall_seconds": 23.5,
+      "queue_seconds": 4.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 19.252,
+      "memory_peak_bytes": 940789760,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw06-l2",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "1c421f6809ed28ae62456efa93eb5efbbc9b1472",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw06/matrix-l2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/sw06/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65"
+  ],
+  "tokens_total": {
+    "input": 228140,
+    "output": 3851,
+    "reasoning": 10209
+  },
+  "wall_seconds": 179.2,
+  "queue_seconds_total": 4.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Figuring out what to persist in the user store so the next boot can tell a silent death happened without breaking the cut case",
+        "minutes": 10,
+        "resolved_by": "re-reading the silent-death section of problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "sw_next_slot and torn slot wording in the cut requirement",
+      "what counts as a job that had begun and not ended across a reset"
+    ],
+    "best_moment": "Seeing 15/15 green on the very first twin run after changing only watch.c.",
+    "worst_moment": "Typing the hooks and timer made the first block cost 36 minutes of session time just at the 91 typed lines mark, which felt harsh for one edit pass.",
+    "suggestions": [
+      "Show the typed-line cost before submitting edits so it is harder to blow past the block allowance.",
+      "Make the record field values for overflow and hang explicit in the table rather than only in parentheses."
+    ],
+    "quote": "It is a quick loop if you copy the starter pattern, just watch the typing budget before you hit Run."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

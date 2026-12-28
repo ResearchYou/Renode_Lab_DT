@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "Figuring out what to persist in the user store so the next boot can tell a silent death happened without breaking the cut case", "minutes": 10, "resolved_by": "re-reading the silent-death section of problem.md"}],
+  "confusing_terms": ["sw_next_slot and torn slot wording in the cut requirement", "what counts as a job that had begun and not ended across a reset"],
+  "best_moment": "Seeing 15/15 green on the very first twin run after changing only watch.c.",
+  "worst_moment": "Typing the hooks and timer made the first block cost 36 minutes of session time just at the 91 typed lines mark, which felt harsh for one edit pass.",
+  "suggestions": ["Show the typed-line cost before submitting edits so it is harder to blow past the block allowance.", "Make the record field values for overflow and hang explicit in the table rather than only in parentheses."],
+  "quote": "It is a quick loop if you copy the starter pattern, just watch the typing budget before you hit Run."
+}

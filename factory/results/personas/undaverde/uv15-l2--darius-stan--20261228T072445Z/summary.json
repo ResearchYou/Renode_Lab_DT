@@ -1,0 +1,295 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l2--darius-stan--20261228T072445Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 96.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 149537,
+        "output": 2433,
+        "reasoning": 410
+      },
+      "wall_seconds": 166.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 471978,
+        "output": 4339,
+        "reasoning": 15372
+      },
+      "wall_seconds": 356.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 639160,
+        "output": 4735,
+        "reasoning": 10757
+      },
+      "wall_seconds": 682.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:25:20Z",
+      "minute": 40.0,
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 123.4,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 116.362,
+      "memory_peak_bytes": 1091276800,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:31:04Z",
+      "minute": 80.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 122.5,
+      "queue_seconds": 4.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 117.736,
+      "memory_peak_bytes": 1096572928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:33:39Z",
+      "minute": 81.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 126.5,
+      "queue_seconds": 6.0,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 120.511,
+      "memory_peak_bytes": 1087942656,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:36:29Z",
+      "minute": 83.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 127.6,
+      "queue_seconds": 6.2,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 121.379,
+      "memory_peak_bytes": 1098190848,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:39:27Z",
+      "minute": 91.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 122.4,
+      "queue_seconds": 6.2,
+      "n": 5,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 116.166,
+      "memory_peak_bytes": 1092333568,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:42:38Z",
+      "minute": 96.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 124.5,
+      "queue_seconds": 5.7,
+      "n": 6,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 118.849,
+      "memory_peak_bytes": 1085464576,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:25:09Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 6,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l2b/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l2b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a"
+  ],
+  "tokens_total": {
+    "input": 1260675,
+    "output": 11507,
+    "reasoning": 26539
+  },
+  "wall_seconds": 1205.3,
+  "queue_seconds_total": 35.9,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 100,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      3,
+      4,
+      3,
+      2,
+      3,
+      2,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Writing CRC and frame_parse in C for the first time, bit shifting and uint8/uint16 types were confusing",
+        "minutes": 15,
+        "resolved_by": "host tests and problem.md worked examples"
+      },
+      {
+        "what": "All-red wait missed the corridor grid zero and waited a whole extra cycle, breaking cycle and slew checks",
+        "minutes": 20,
+        "resolved_by": "reading the run report and tightening the late tolerance"
+      },
+      {
+        "what": "Green wave failed because MAIN green started a few ms late, caused by wrong SYNC timestamp plus crystal-rate drift during silence",
+        "minutes": 20,
+        "resolved_by": "run report and problem.md section 4 R9/R13"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-16/CCITT-FALSE",
+      "slew ppm",
+      "corridor phase",
+      "all-red phase",
+      "holdover",
+      "PPM"
+    ],
+    "best_moment": "Seeing 34/34 pass when green-wave went green after fixing the SYNC timestamp and clock drift.",
+    "worst_moment": "Getting 30/34 and then breaking three checks when I changed the grid tolerance, so I kept going back and forth.",
+    "suggestions": [
+      "Put the worked frame examples near the rules, not only in a table.",
+      "Show the measured MAIN green start times in the report so the few-ms trend is easier to see.",
+      "Explain less in long paragraphs and give more small examples.",
+      "The 40-line block limit made me squash code onto one line; a bigger typing allowance for first-time C coders would help."
+    ],
+    "quote": "Cool sim tho, but there is way too much reading before you get to see anything move."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

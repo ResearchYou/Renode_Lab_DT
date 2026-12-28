@@ -1,0 +1,42 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 98,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 3, 2, 4, 5],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "My corridor grid wait recomputed the next grid every millisecond, so when corr_ns stepped past the offset it jumped a whole cycle and three controllers never got a MAIN green.",
+      "minutes": 21,
+      "resolved_by": "reading the run report and fixing the target calculation myself"
+    },
+    {
+      "what": "The fail-safe flash and RESET handling was missing until the last block, so fail-safe-flash failed even after everything else worked.",
+      "minutes": 20,
+      "resolved_by": "reading the uv_fault_get helper and adding PH_FAIL_FLASH plus RESET restart"
+    }
+  ],
+  "confusing_terms": [
+    "CRC-16/CCITT-FALSE parameters",
+    "corridor_phase and how SYNC corridor time maps to offsets",
+    "slew_ppm and the 600 ppm correction",
+    "holdover rejoin without a jump"
+  ],
+  "best_moment": "When the last run printed 34/34 and all four controllers passed the green-wave and fail-safe checks.",
+  "worst_moment": "Getting 4/34 after my first alignment edit because a timing bug kept almost every controller on all-red forever.",
+  "suggestions": [
+    "Add a short worked example of the SYNC/offset arithmetic and the slew correction in the problem statement.",
+    "Make the failure details list each controller on a separate short line so the long repeated message is easier to read."
+  ],
+  "quote": "It was a hard level 2, but seeing the green wave and the fail-safe both pass at the end made the clock math worth it."
+}

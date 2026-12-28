@@ -1,0 +1,147 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt04-l2--darius-stan--20261228T080201Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quiettick:qt04-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 12.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 134800,
+        "output": 1801,
+        "reasoning": 711
+      },
+      "wall_seconds": 48.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:02:22Z",
+      "minute": 12.0,
+      "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+      "wall_seconds": 24.5,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 19.357,
+      "memory_peak_bytes": 930934784,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt04-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "8fe434aac04536683fa51e350cd4831a981aa44b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt04/why-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt04/graded-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff"
+  ],
+  "tokens_total": {
+    "input": 134800,
+    "output": 1801,
+    "reasoning": 711
+  },
+  "wall_seconds": 48.8,
+  "queue_seconds_total": 5.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "tickless kernel",
+      "ABS_TICKS",
+      "atomic_add",
+      "interrupt context",
+      "k_uptime_ticks"
+    ],
+    "best_moment": "First run came back all green, 26/26, after changing like ten lines.",
+    "worst_moment": "Reading the C code and the table took a while because I barely know C.",
+    "suggestions": [
+      "Show a small example of the request/answer bytes in the statement so Python people can follow.",
+      "Less prose in problem.md, more examples."
+    ],
+    "quote": "Just set the tickless flag and fix the grid thing, submit and it passes, pretty cool."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

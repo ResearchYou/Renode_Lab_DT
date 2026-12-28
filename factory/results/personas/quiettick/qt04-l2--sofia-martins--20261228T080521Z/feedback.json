@@ -1,0 +1,37 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 3, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Undefined terms 'burst', 'quiet windows' and 'tickless kernel' at the start; I had to infer their meaning from the numbers in problem.md and app.conf", "minutes": 5, "resolved_by": "rereading problem.md and prj.conf"}
+  ],
+  "confusing_terms": [
+    "burst",
+    "quiet windows",
+    "tickless kernel",
+    "pulse-cost",
+    "idle-cost",
+    "nine tenths of a burst's pulses are read during it",
+    "the next instant of the old grid is still read"
+  ],
+  "best_moment": "The worked table for meter_grid_change matched my hand calculation exactly, and the twin then passed all checks on the first run.",
+  "worst_moment": "Getting stuck at the start on unexplained terms and not knowing whether the period command uses the UART arrival time or the time my thread processes the frame.",
+  "suggestions": [
+    "Define 'burst', 'quiet windows' and 'tickless kernel' briefly in problem.md.",
+    "State explicitly whether the period-change timestamp is the frame arrival or command processing time.",
+    "Note that the busiest idle figure can be close to the limit so students know which number to watch."
+  ],
+  "quote": "The math and the report are very clear, but read the statement with a dictionary because several terms are not defined."
+}

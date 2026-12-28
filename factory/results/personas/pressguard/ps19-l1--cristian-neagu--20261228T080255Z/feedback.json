@@ -1,0 +1,32 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 61,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "check refused to start because I had typed 154 lines in the block, over the 100-line hard allowance, so I had to revert crossmon.c to the stub and do it next block",
+      "minutes": 5,
+      "resolved_by": "reverting crossmon.c to the stub"
+    }
+  ],
+  "confusing_terms": ["antivalent pair", "passivation"],
+  "best_moment": "The first twin run came back 100/100 with all 17 checks green on essentially my first attempt.",
+  "worst_moment": "Finding out after writing everything that the block line allowance blocked check from even running.",
+  "suggestions": [
+    "Show a live typed-line counter next to the editor before I hit the hard allowance.",
+    "Let check and run-twin still run over the allowance and just warn, instead of refusing."
+  ],
+  "quote": "It is a pretty quick loop once you read the headers, but watch the block typing limit or it will bounce your check."
+}

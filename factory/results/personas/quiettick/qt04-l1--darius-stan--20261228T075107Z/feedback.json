@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 62,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "My byte handler reset the frame on every 0x7E, and a request nonce contained 0x7E in the middle, so request 0 was never parsed. The report only said 'no answer', I found it reading peer.log.", "minutes": 10, "resolved_by": "myself reading peer.log"}
+  ],
+  "confusing_terms": ["interrupt context / callback", "volatile", "little-endian", "ticks", "K_TIMEOUT_ABS_TICKS"],
+  "best_moment": "Seeing 20 of 20 host tests pass right after writing the CRC and parser.",
+  "worst_moment": "Reading the first run report where every answer check failed at once and it looked like my whole firmware was broken.",
+  "suggestions": ["The problem statement is too much text for people who just want the examples; put the frame examples and function signatures closer to the top.", "Mention in a comment that a request nonce can contain 0x7E so you can't resync on every start byte."],
+  "quote": "It's basically a C version of submit-and-read-the-verdict, and the twin run is actually fun once the report tells you which request failed."
+}

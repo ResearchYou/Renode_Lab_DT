@@ -1,0 +1,156 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l3--sofia-martins--20261228T074432Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/timecage:tc11-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 37.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 448844,
+        "output": 6456,
+        "reasoning": 14570
+      },
+      "wall_seconds": 305.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:48:42Z",
+      "minute": 37.33,
+      "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+      "wall_seconds": 49.4,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 43.053,
+      "memory_peak_bytes": 964902912,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l3",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l3",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l3/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38"
+  ],
+  "tokens_total": {
+    "input": 448844,
+    "output": 6456,
+    "reasoning": 14570
+  },
+  "wall_seconds": 305.4,
+  "queue_seconds_total": 6.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 37,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding what the 'band' and 'stuck release' meant and how to cut a step that never returns; I had to infer the monitor-thread design from the warnings about reading runtime statistics and creating threads in interrupts.",
+        "minutes": 15,
+        "resolved_by": "problem.md wording plus prj.conf CONFIG_THREAD_RUNTIME_STATS and the starter sched.c"
+      }
+    ],
+    "confusing_terms": [
+      "band",
+      "stuck release",
+      "release owed",
+      "emergency table",
+      "thread runtime statistics",
+      "budget in steps vs budget in ticks"
+    ],
+    "best_moment": "Seeing all 16 checks pass on the first run after adding the keeper thread.",
+    "worst_moment": "Reading the level 3 section and trying to work out from the wording alone what 'cut at the budget' and 'band' exactly required.",
+    "suggestions": [
+      "Define 'band' and 'stuck release' explicitly in the problem statement with the exact tick bounds.",
+      "Explain that thread runtime statistics are in hardware cycles and should be converted before comparing with budgets.",
+      "Give one small example of a stuck release and when it should be cut.",
+      "Say more clearly that the emergency table changes which releases are owed, not the release grid itself."
+    ],
+    "quote": "The task statement is very dense and full of unexplained jargon, but once I understood the monitor-thread idea the fix was small and the report told me exactly what was checked."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

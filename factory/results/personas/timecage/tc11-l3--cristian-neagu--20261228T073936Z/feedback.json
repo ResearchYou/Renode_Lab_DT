@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 49,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "A step can never return, so counting steps inside the job cannot cut the overrun; had to figure out to use a higher-priority monitor thread reading thread runtime stats and aborting/respawning the job.", "minutes": 20, "resolved_by": "problem statement's notes on runtime statistics and thread creation from a thread"}],
+  "confusing_terms": ["the band (minus one tick / three ticks after budget)", "thread runtime statistics vs wall-clock ticks", "cut release and overrun window"],
+  "best_moment": "Seeing all 16 checks flip green on the second run after adding one monitor thread.",
+  "worst_moment": "Watching the run freeze at 0.722 s on the starter with eleven checks red at once.",
+  "suggestions": ["Put the reason a stuck step needs an external monitor more explicitly in the level 3 intro, not just in the kernel stop messages.", "Keep the report focused on the first red check; the wall of repeated failure text is noisy at 2 a.m."],
+  "quote": "It is a fun quick loop once you realize a spinning job needs a separate watchdog thread; I got 38/38 in two runs and went back for pizza."
+}

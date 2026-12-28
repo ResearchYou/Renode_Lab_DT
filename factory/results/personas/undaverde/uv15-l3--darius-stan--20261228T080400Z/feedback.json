@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 69,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 2, 4, 3, 3, 3, 4, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Rewriting the control loop for plan changes and preemption in C without knowing the starter loop well", "minutes": 25, "resolved_by": "rereading control.c and testing"},
+    {"what": "Controller 1 had 4 walks for 5 presses after preemption; a pending walk was eaten while preempt green forced the pedestrian lamp red", "minutes": 15, "resolved_by": "reading the report detail and tracing the consume flag myself"}
+  ],
+  "confusing_terms": ["preemption", "cycle boundary", "corridor grid", "slew", "holdover silence", "all-red"],
+  "best_moment": "Seeing 39/39 after the last fix, especially because I could tell the pedestrian bug was in the preemption path.",
+  "worst_moment": "Getting 36/39 and not knowing at first why one controller missed a pedestrian press.",
+  "suggestions": [
+    "Show the plain C struct names and an input/output example for plan_decode in the statement instead of mostly prose.",
+    "The report could point at the exact controller phase where a pedestrian walk was lost, not just the count."
+  ],
+  "quote": "It felt like a weird online judge with a 3-minute verdict, but once the plan and preemption states clicked it was pretty cool."
+}

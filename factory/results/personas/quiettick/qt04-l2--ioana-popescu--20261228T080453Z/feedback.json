@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 32,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["tickless kernel", "absolute ticks", "grid origin", "pulse register"],
+  "best_moment": "Seeing all 26 of 26 points pass on my very first twin run after the host tests went green.",
+  "worst_moment": "Reading the problem statement the first time and not knowing what a tickless kernel or an instant of the old grid meant.",
+  "suggestions": ["Explain the term tickless kernel in the problem statement or in the renode README.", "Show one small worked example of how the period change reschedules the timer in app.c."],
+  "quote": "It looks scary with the registers and the grid at first, but once you see how the next grid instant is computed, the whole level fits in a few lines of C."
+}

@@ -1,0 +1,28 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 44,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "my static crc8 helper clashed with Zephyr's crc8 at build time", "minutes": 2, "resolved_by": "compiler error"}
+  ],
+  "confusing_terms": ["stacked PC/LR and esf", "CRC-8 polynomial/start value wording", "torn record slot"],
+  "best_moment": "second twin run came back 24/24 with every check green.",
+  "worst_moment": "the typed-line meter made me revert watch.c in block 1 after I had already written it.",
+  "suggestions": [
+    "let the editor show the typed-line budget live before I blow past it",
+    "the spec could explain context and pc/lr for panic calls in one short example"
+  ],
+  "quote": "Honestly a pretty fun speedrun: write the pure functions, get them green, then the fatal hook was almost copy-paste."
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["devicetree and Kconfig were never really explained", "bench milliseconds versus street time took a second to internalize"],
+  "best_moment": "The first twin run came back 39/39 with preemption at 1076 ms and plan change in 0.37 of the allowed window.",
+  "worst_moment": "Writing the whole change in one shot put me over the 20-minute typing pace, and the terminal-only check/run commands felt clunky compared with an IDE.",
+  "suggestions": ["Show the typing pace and remaining allowance before I start editing, not only after check or run", "Make the error messages in the native check more specific when a pure function is wrong", "Add a quick way to rerun a single failed scenario instead of the whole 90 s twin"],
+  "quote": "It is a solid embedded state-machine problem and the twin grading is fast to read, but I would rather use my normal IDE and debugger than terminal-only commands."
+}

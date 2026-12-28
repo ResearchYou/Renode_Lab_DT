@@ -1,0 +1,26 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 73,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 2, 3, 2, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "crc8_ccitt was not available in the host CRC header, so the pure file failed to link until I wrote my own CRC-8 loop", "minutes": 1, "resolved_by": "compiler error"},
+    {"what": "I wrote too many lines in one block and run-twin refused to start until I deleted and compacted the file", "minutes": 5, "resolved_by": "typing-left output and compacting the code"}
+  ],
+  "confusing_terms": ["stacked program counter", "context in an interrupt", "acknowledgement callback in interrupt context", "the 20 ms settling delay wording"],
+  "best_moment": "Seeing all 22 host cases turn green in the pure functions, and then all 24 of 24 points pass on the first twin run.",
+  "worst_moment": "Writing 58 lines for watch.c and being told run-twin would not start because I was over the 50-line allowance.",
+  "suggestions": ["Show the typed-line count before the run, not only after the file is written", "Mention in the problem statement that crc8 is not in the host crc.h header"],
+  "quote": "The lab is hard but fair, and once the pure functions clicked the rest fell into place on the first run."
+}

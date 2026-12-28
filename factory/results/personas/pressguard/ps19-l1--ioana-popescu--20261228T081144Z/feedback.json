@@ -1,0 +1,42 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 109,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "In O6 the two-hand start fired when one button was held and the other was pressed twice; I had reset the 500 ms timer on the other button's release instead of on a new press edge.",
+      "minutes": 12,
+      "resolved_by": "twin report O6 detail and my own fix"
+    },
+    {
+      "what": "The per-block typing allowance rejected my first valvemon edit, so I had to undo it and rewrite both modules in the next blocks.",
+      "minutes": 20,
+      "resolved_by": "redoing valvemon.c in block 2"
+    }
+  ],
+  "confusing_terms": [
+    "antivalent pair",
+    "connection id folded into the CRC-32",
+    "two-hand control type IIIC",
+    "controller share"
+  ],
+  "best_moment": "Seeing the second twin run report 17/17 checks and 100/100 after fixing the two-hand bug.",
+  "worst_moment": "The check command refusing my first edit because 70 typed lines was over the 50-line block allowance.",
+  "suggestions": [
+    "Show the typing line count before I start editing, not only when I run check.",
+    "Put the planned O6/O7/O8 hand timing in the problem statement so the anti-tie-down edge cases are easier to picture."
+  ],
+  "quote": "It was hard and the line limit annoyed me, but once the two-hand anti-tie-down click and the twin went green, I felt I really understood the safety controller."
+}

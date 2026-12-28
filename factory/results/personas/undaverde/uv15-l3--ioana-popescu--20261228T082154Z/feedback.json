@@ -1,0 +1,44 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 78,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Primul run a aratat sapte check-uri picate de grid/cycle/wave/silence si nu am inteles imediat ca ele erau din cauza ca planul nou nu era aplicat; am crezut ca am stricat ceva din level 2.",
+      "minutes": 10,
+      "resolved_by": "citind mesajele din report.html (fara hint)"
+    },
+    {
+      "what": "Nu stiam cum sa opresc o faza de verde fara sa incalc minimul de verde sau faza de pietoni; primul gand a fost sa schimb direct faza.",
+      "minutes": 12,
+      "resolved_by": "recitind problema si codul din control.c/seq.c"
+    }
+  ],
+  "confusing_terms": [
+    "CRC-16/CCITT-FALSE",
+    "preemption",
+    "cycle boundary",
+    "corridor grid",
+    "slew limit"
+  ],
+  "best_moment": "Cand dupa a treia rulare raportul a aratat 39/39 si toate cele 19 check-uri au trecut.",
+  "worst_moment": "Cand prima rulare a aratat 21/39 si mai multe check-uri de plan/grid/cycle picau simultan si nu intelegeam daca e o singura problema sau mai multe.",
+  "suggestions": [
+    "In report sa apara clar cand o eroare de grid/cycle vine de la faptul ca planul nou nu a fost aplicat, ca sa nu pierzi timp cautand in logica de level 2.",
+    "Sa fie un exemplu mic in problema pentru ce inseamna 'cycle boundary' si cum se aplica un plan nou fara sa se rupa faza de pietoni.",
+    "Sa se spuna in enunt ca fisierele seq.c/plan.c/frame.c sunt deja o solutie level 2 functionala, ca sa nu te sperii la primele erori."
+  ],
+  "quote": "Te obliga sa intelegi cu adevarat ordinea fazelor si grila de unda verde, dar merita cand vezi 39/39."
+}

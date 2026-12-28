@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 72,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 3, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "First check refused because I had typed 55 lines, over the 40-line block allowance; had to squash code into fewer lines.", "minutes": 5, "resolved_by": "check message explaining the typed-line allowance"},
+    {"what": "The first five hints were mostly generic; had to guess the Zephyr esf field names for pc/lr/xpsr from memory.", "minutes": 10, "resolved_by": "compiler accepting esf->basic on first build"}
+  ],
+  "confusing_terms": ["stacked link register", "as stacked", "arch_esf", "acknowledgement context", "CRC-8 polynomial details"],
+  "best_moment": "Seeing all 24/24 checks green on the very first twin run after writing watch.c.",
+  "worst_moment": "Typing too many lines twice and getting blocked from running check/run-twin until I compacted my code.",
+  "suggestions": ["Show the typed-line count before submitting, live", "Give an example of the fatal error handler's esf fields in the statement"],
+  "quote": "It's a cool sim and the tests give fast verdicts, just the line limit caught me off guard."
+}

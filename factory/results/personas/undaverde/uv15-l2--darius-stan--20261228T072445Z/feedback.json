@@ -1,0 +1,32 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 100,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 3, 4, 3, 2, 3, 2, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Writing CRC and frame_parse in C for the first time, bit shifting and uint8/uint16 types were confusing", "minutes": 15, "resolved_by": "host tests and problem.md worked examples"},
+    {"what": "All-red wait missed the corridor grid zero and waited a whole extra cycle, breaking cycle and slew checks", "minutes": 20, "resolved_by": "reading the run report and tightening the late tolerance"},
+    {"what": "Green wave failed because MAIN green started a few ms late, caused by wrong SYNC timestamp plus crystal-rate drift during silence", "minutes": 20, "resolved_by": "run report and problem.md section 4 R9/R13"}
+  ],
+  "confusing_terms": ["CRC-16/CCITT-FALSE", "slew ppm", "corridor phase", "all-red phase", "holdover", "PPM"],
+  "best_moment": "Seeing 34/34 pass when green-wave went green after fixing the SYNC timestamp and clock drift.",
+  "worst_moment": "Getting 30/34 and then breaking three checks when I changed the grid tolerance, so I kept going back and forth.",
+  "suggestions": [
+    "Put the worked frame examples near the rules, not only in a table.",
+    "Show the measured MAIN green start times in the report so the few-ms trend is easier to see.",
+    "Explain less in long paragraphs and give more small examples.",
+    "The 40-line block limit made me squash code onto one line; a bigger typing allowance for first-time C coders would help."
+  ],
+  "quote": "Cool sim tho, but there is way too much reading before you get to see anything move."
+}

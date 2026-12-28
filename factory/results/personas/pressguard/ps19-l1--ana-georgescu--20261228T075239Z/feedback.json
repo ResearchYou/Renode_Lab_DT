@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 3, 3, 2, 5, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "NC two-hand contact: the glossary says NC is closed when released, but the operator model leaves NC open while released and only closes it during the 3 ms transition",
+    "VALVE_x_CLOSED spool switch reads open at boot until the valve has closed once, which contradicts a normally closed spool switch on real hardware",
+    "Anti-tie-down wording around when need_release is set (at start vs at stop) is only implied by the header comments"
+  ],
+  "best_moment": "Seeing the first full twin run come back 17/17 with every timing margin comfortably inside its bound and the hidden native suite at 31/31.",
+  "worst_moment": "Pausing on the antivalent NC definition because the glossary and the plant/input-model behavior disagree, making me re-read inputs.c to confirm what the hardware actually does.",
+  "suggestions": [
+    "Make the glossary for the two-hand NC contact match the operator model (state that released may read NO open with NC either value, and the model keeps NC open).",
+    "Note in the realism/plant notes that the spool switches read open at boot and are armed by scan.c, or model them as normally closed from power-on.",
+    "State explicitly in twohand.h that need_release is armed on both a valid start and pg_twohand_stop so students do not have to reverse-engineer anti-tie-down.",
+    "Keep the detailed per-check report; the timing numbers it prints make the lab a good calibration exercise for mentors."
+  ],
+  "quote": "It is a compact, well-wired safety-controller lab that an experienced embedded engineer can finish in one pass, but students will learn the most from the exact boundary conditions and the latched-fault reset rules."
+}

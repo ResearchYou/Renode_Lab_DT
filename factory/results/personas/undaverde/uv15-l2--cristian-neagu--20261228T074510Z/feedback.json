@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["corridor grid", "slew_ppm sign convention"],
+  "best_moment": "One twin run and 34/34 green checks on the first try, no hints needed.",
+  "worst_moment": "Writing both files in one block silently counted 98 typed lines and charged 39 minutes instead of 20, which felt like a weird penalty for typing fast.",
+  "suggestions": ["Make the typing pace allowance flat for the block or show the line count live while editing so a fast block does not unexpectedly cost double time.", "Show the corridor_phase sign/meaning next to slew_ppm in the header so nobody has to guess which way the correction goes."],
+  "quote": "Honestly it's a quick fun one: skim the frame table, implement CRC and clock alignment, hit Run and walk away with full points, just watch the typing counter."
+}

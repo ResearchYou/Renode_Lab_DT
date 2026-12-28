@@ -1,0 +1,26 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 5, 1, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["tickless kernel", "grid origin", "pulse burst cost beyond idle rate"],
+  "best_moment": "Host tests and the whole twin run went green on the first try, so I got the points fast and went back to the pizza.",
+  "worst_moment": "Spending a couple of minutes figuring out whether the period command's arg was milliseconds or ticks and when exactly to retime the timer.",
+  "suggestions": [
+    "Say explicitly in the period-change section that the command argument is in milliseconds and needs converting to ticks.",
+    "The starter solves so much of level 2 that it feels a bit too easy; add a deliberately wrong piece to debug."
+  ],
+  "quote": "Solid quick lab: one edit in the pure function, flip tickless on, handle cmd 2, done in one run."
+}

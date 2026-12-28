@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt04-l2--ioana-popescu--20261228T080453Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quiettick:qt04-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 8.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 10,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 160486,
+        "output": 1999,
+        "reasoning": 1357
+      },
+      "wall_seconds": 66.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:05:30Z",
+      "minute": 8.0,
+      "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+      "wall_seconds": 25.7,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 20.742,
+      "memory_peak_bytes": 925425664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:05:18Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt04-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "8fe434aac04536683fa51e350cd4831a981aa44b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt04/why-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt04/graded-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff"
+  ],
+  "tokens_total": {
+    "input": 160486,
+    "output": 1999,
+    "reasoning": 1357
+  },
+  "wall_seconds": 66.4,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "tickless kernel",
+      "absolute ticks",
+      "grid origin",
+      "pulse register"
+    ],
+    "best_moment": "Seeing all 26 of 26 points pass on my very first twin run after the host tests went green.",
+    "worst_moment": "Reading the problem statement the first time and not knowing what a tickless kernel or an instant of the old grid meant.",
+    "suggestions": [
+      "Explain the term tickless kernel in the problem statement or in the renode README.",
+      "Show one small worked example of how the period change reschedules the timer in app.c."
+    ],
+    "quote": "It looks scary with the registers and the grid at first, but once you see how the next grid instant is computed, the whole level fits in a few lines of C."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

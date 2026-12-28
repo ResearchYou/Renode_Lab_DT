@@ -1,0 +1,145 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm10-l2--cristian-neagu--20261228T074341Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 29.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 74,
+      "minutes": 29.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 311542,
+        "output": 3281,
+        "reasoning": 2544
+      },
+      "wall_seconds": 106.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:44:46Z",
+      "minute": 29.6,
+      "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+      "wall_seconds": 37.0,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 30.45,
+      "memory_peak_bytes": 998481920,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm10-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm10/rows-l2/p3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/tm10/rows-l2/p4/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf"
+  ],
+  "tokens_total": {
+    "input": 311542,
+    "output": 3281,
+    "reasoning": 2544
+  },
+  "wall_seconds": 106.4,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "watermark",
+      "POR_SEEN",
+      "quiet time after soft reset"
+    ],
+    "best_moment": "The whole thing went green on the first run, 23/23, before the pizza got cold.",
+    "worst_moment": "Writing the driver took 74 typed lines, which got charged as 30 minutes instead of 20 just for one block.",
+    "suggestions": [
+      "Show the typing pace cost before I start editing, not only after I've typed the code.",
+      "The starter mentions FAULT ID but the 0xFF boot window is easy to miss unless you read section 10."
+    ],
+    "quote": "It's a quick one-shot win if you just pattern-match the starter and read the datasheet sections, but the typing budget is weirdly punishing for a fast block."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

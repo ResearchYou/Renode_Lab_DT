@@ -1,0 +1,206 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l2--sofia-martins--20261228T075046Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 84.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 261886,
+        "output": 2849,
+        "reasoning": 20598
+      },
+      "wall_seconds": 260.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 199243,
+        "output": 1803,
+        "reasoning": 6771
+      },
+      "wall_seconds": 76.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 49,
+      "minutes": 32.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 279024,
+        "output": 2180,
+        "reasoning": 1932
+      },
+      "wall_seconds": 163.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:56:50Z",
+      "minute": 84.0,
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 130.7,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 125.69,
+      "memory_peak_bytes": 1090347008,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:54:57Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l2b/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l2b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a"
+  ],
+  "tokens_total": {
+    "input": 740153,
+    "output": 6832,
+    "reasoning": 29301
+  },
+  "wall_seconds": 499.9,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "R14 says flash period 50..200 ms; I could not tell whether period means the full on+off period or the half-period, and the task says a wrong guess is a check failure.",
+        "minutes": 6,
+        "resolved_by": "read problem.md R14 again and kept the existing FLASH_HALF_MS = 50 (50 ms lit + 50 ms dark fits both readings)"
+      },
+      {
+        "what": "corridor.h declares plan_decode for a PLAN frame, but the frame table in section 3 only explains SYNC and RESET, so I did not know whether PLAN frames arrive or whether the host tests call plan_decode.",
+        "minutes": 8,
+        "resolved_by": "re-read section 6 host-tests wording and left plan_decode alone; the build, host tests and twin passed"
+      },
+      {
+        "what": "The rule table jumps from R10 to R13, so I spent time looking for missing R11/R12 rules that are not in problem.md.",
+        "minutes": 4,
+        "resolved_by": "read the whole statement and assumed the numbering gap was intentional"
+      }
+    ],
+    "confusing_terms": [
+      "RS-485 (used without definition)",
+      "CRC and CCITT (CRC is only explained by its parameters, not spelled out)",
+      "ppm (used without definition)",
+      "R11 and R12 are referenced in the numbering but do not appear in the problem",
+      "'period 50..200 ms' in R14 (full period vs half-period)",
+      "PLAN frame type and plan_decode declared in corridor.h but not described in section 3"
+    ],
+    "best_moment": "Seeing the twin report say PASS on every check, 34 of 34 points, after my first complete run and after the CRC test 123456789 -> 0x29B1 passed on the first try.",
+    "worst_moment": "Checking my byte-buffer shift and uint32 corridor-time arithmetic by hand because pointer and unsigned wraparound mistakes in C are hard for me to spot without a debugger.",
+    "suggestions": [
+      "Define RS-485, CRC, CCITT and ppm at first use, or add a short abbreviations table at the top of problem.md.",
+      "Say explicitly whether the R14 flash 'period' is the full on+off period or the lit/dark half-period.",
+      "Either renumber R13/R14 to R11/R12 or add a note saying no rules are missing between R10 and R13.",
+      "State explicitly whether PLAN frames arrive in this level and whether plan_decode must be implemented or is only for the grader.",
+      "In R9, show one small worked timing example of the allowed cycle-length change, like the worked frame example in section 3."
+    ],
+    "quote": "The maths and the frame rules are interesting once you decode the jargon, but bring a list of abbreviations because the statement assumes you already know several of them."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

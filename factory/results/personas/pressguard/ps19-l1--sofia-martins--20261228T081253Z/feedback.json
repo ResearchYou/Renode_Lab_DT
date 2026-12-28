@@ -1,0 +1,50 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "After writing twohand.c and valvemon.c, typing-left said 71 typed lines of the 60-line allowance; I did not realise that brace/blank lines and rewritten bodies count, so I had to revert valvemon.c to the stub and redo it next block.",
+      "minutes": 8,
+      "resolved_by": "myself: reverted valvemon.c to the block-start stub and rewrote it next block"
+    },
+    {
+      "what": "The phrase 'the switch agrees with the command' is ambiguous (CLOSED is on when closed, VALVE_DOWN is on when open); I resolved the direction by reading the valvemon checks in test_sample.c.",
+      "minutes": 5,
+      "resolved_by": "test_sample.c"
+    },
+    {
+      "what": "The header does not say what the bool return value of pg_crossmon_reset_edge means, and the brief says F11 in the table but C1 in the logs.",
+      "minutes": 3,
+      "resolved_by": "guessed from the pattern of inputs_reset_edge and followed the report"
+    }
+  ],
+  "confusing_terms": [
+    "typed line allowance: it was not stated whether braces, blank lines and re-indented body lines count",
+    "switch agrees with the command (valve monitor): direction of the CLOSED bit versus VALVE_DOWN bit",
+    "return value of pg_crossmon_reset_edge and pg_crossmon_compare",
+    "F11 is called C1 in the logs",
+    "report wording 'value off' (should be valve off) in curtain-share"
+  ],
+  "best_moment": "Seeing 24/24 sample checks pass and then all 17 twin checks green with 100/100 on the first full run.",
+  "worst_moment": "Being told I was 11 lines over the typing allowance after I had already written two modules and having to delete valvemon.c again.",
+  "suggestions": [
+    "State explicitly in the brief that every added or rewritten line, including blank/brace lines, counts toward the typing allowance, and show the current typed-line count after each edit.",
+    "Define 'the spool switch agrees with the command' as valve_closed == !valve_cmd in the valvemon header.",
+    "Document what the bool return values of pg_crossmon_reset_edge and pg_crossmon_compare mean.",
+    "Use the same name (F11 or C1) in the fault table and in the logs."
+  ],
+  "quote": "The maths and safety logic are very clear, but watch the typed-line allowance because it counts lines you did not think were code."
+}

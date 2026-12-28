@@ -1,0 +1,30 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 24,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 6,
+  "stuck_points": [],
+  "confusing_terms": [
+    "watermark wording in the statement vs the STATUS bit name",
+    "T is in ms but the report talks in us, so I had to double-check rounding on the 500 us tick"
+  ],
+  "best_moment": "The first run came back 23/23 with every FIFO and brown-out check green.",
+  "worst_moment": "Realizing I had to poll STATUS every 5 ms for brown-out because the interrupt line just drops and never tells you anything happened.",
+  "suggestions": [
+    "Let the student configure devicetree/Kconfig or at least expose the Zephyr side instead of hiding it all in a fixed main.c",
+    "Add a sample test showing the IRQ-to-workqueue latency and tick rounding so the timing expectations are explicit upfront",
+    "A brown-out interrupt or a status change event on INT would be cleaner than requiring a 5 ms polling loop"
+  ],
+  "quote": "It's a solid bare-metal sensor driver exercise dressed up in Zephyr, and it passed first try, but the Zephyr part is mostly hidden from you."
+}

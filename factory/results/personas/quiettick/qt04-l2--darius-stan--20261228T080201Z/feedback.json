@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["tickless kernel", "ABS_TICKS", "atomic_add", "interrupt context", "k_uptime_ticks"],
+  "best_moment": "First run came back all green, 26/26, after changing like ten lines.",
+  "worst_moment": "Reading the C code and the table took a while because I barely know C.",
+  "suggestions": ["Show a small example of the request/answer bytes in the statement so Python people can follow.", "Less prose in problem.md, more examples."],
+  "quote": "Just set the tickless flag and fix the grid thing, submit and it passes, pretty cool."
+}

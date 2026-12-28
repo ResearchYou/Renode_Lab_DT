@@ -1,0 +1,47 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 63,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 2, 4, 2, 3, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The CRC wording 'not reflected' and the frame abbreviations (SOF, nonce, the log codes PERRD/WIN/BWIN/OVF) were not defined; I was not sure whether 'not reflected' meant shifting MSB first until the worked examples confirmed it.",
+      "minutes": 8,
+      "resolved_by": "worked examples in problem.md and the host tests"
+    },
+    {
+      "what": "I did not know the Zephyr sleep API precisely (absolute vs relative timeout with k_sem_take, and tick-edge alignment of meter_start) and spent time checking meter_io.c before coding.",
+      "minutes": 7,
+      "resolved_by": "reading meter_io.c and the header comments"
+    }
+  ],
+  "confusing_terms": [
+    "not reflected (CRC)",
+    "SOF",
+    "nonce",
+    "PERRD",
+    "WIN/BWIN",
+    "OVF",
+    "tickless kernel",
+    "u16/u32/i16"
+  ],
+  "best_moment": "The first twin run came back with all ten checks green, including the 2000 us deadline and the temperature grid, exactly as my tick-edge reasoning predicted.",
+  "worst_moment": "Realising my app.c was three typed lines over the 60-line block allowance and having to rewrite braces to fit before I could even run the twin.",
+  "suggestions": [
+    "Define 'not reflected' explicitly (for example 'MSB first, shift left, XOR 0x07 when the top bit shifts out') instead of relying on the reader knowing the convention.",
+    "Add a small glossary for SOF, nonce, PERRD, WIN/BWIN and OVF either in the statement or in the log table.",
+    "Mention that k_sem_give/k_sem_take and tick timeouts are the intended mechanisms, or at least point to the Zephyr API names in the 'Where to start' section."
+  ],
+  "quote": "Once I understood the frame bytes and tick edges the lab was satisfying, but several terms were jargon I had to guess from examples."
+}

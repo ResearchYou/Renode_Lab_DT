@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l2--cristian-neagu--20261228T074510Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 39.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 98,
+      "minutes": 39.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 580824,
+        "output": 6391,
+        "reasoning": 9415
+      },
+      "wall_seconds": 318.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:48:25Z",
+      "minute": 39.2,
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 118.3,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 112.943,
+      "memory_peak_bytes": 1020608512,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:46:35Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l2b/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l2b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a"
+  ],
+  "tokens_total": {
+    "input": 580824,
+    "output": 6391,
+    "reasoning": 9415
+  },
+  "wall_seconds": 318.4,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 39,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "corridor grid",
+      "slew_ppm sign convention"
+    ],
+    "best_moment": "One twin run and 34/34 green checks on the first try, no hints needed.",
+    "worst_moment": "Writing both files in one block silently counted 98 typed lines and charged 39 minutes instead of 20, which felt like a weird penalty for typing fast.",
+    "suggestions": [
+      "Make the typing pace allowance flat for the block or show the line count live while editing so a fast block does not unexpectedly cost double time.",
+      "Show the corridor_phase sign/meaning next to slew_ppm in the header so nobody has to guess which way the correction goes."
+    ],
+    "quote": "Honestly it's a quick fun one: skim the frame table, implement CRC and clock alignment, hit Run and walk away with full points, just watch the typing counter."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

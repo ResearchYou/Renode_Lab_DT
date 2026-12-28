@@ -1,0 +1,152 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l3--andrei-ionescu--20261228T081437Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv15-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 27.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 27.1,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 394586,
+        "output": 5519,
+        "reasoning": 21465
+      },
+      "wall_seconds": 512.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:20:08Z",
+      "minute": 27.14,
+      "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+      "wall_seconds": 173.0,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker2",
+      "cmd_seconds": 167.817,
+      "memory_peak_bytes": 1098543104,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:19:36Z",
+      "exit_code": 0,
+      "wall_seconds": 28.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l3b/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l3b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9"
+  ],
+  "tokens_total": {
+    "input": 394586,
+    "output": 5519,
+    "reasoning": 21465
+  },
+  "wall_seconds": 512.6,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      3,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "devicetree and Kconfig were never really explained",
+      "bench milliseconds versus street time took a second to internalize"
+    ],
+    "best_moment": "The first twin run came back 39/39 with preemption at 1076 ms and plan change in 0.37 of the allowed window.",
+    "worst_moment": "Writing the whole change in one shot put me over the 20-minute typing pace, and the terminal-only check/run commands felt clunky compared with an IDE.",
+    "suggestions": [
+      "Show the typing pace and remaining allowance before I start editing, not only after check or run",
+      "Make the error messages in the native check more specific when a pure function is wrong",
+      "Add a quick way to rerun a single failed scenario instead of the whole 90 s twin"
+    ],
+    "quote": "It is a solid embedded state-machine problem and the twin grading is fast to read, but I would rather use my normal IDE and debugger than terminal-only commands."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

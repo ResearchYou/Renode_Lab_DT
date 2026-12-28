@@ -1,0 +1,154 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt04-l2--ana-georgescu--20261228T080209Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/quiettick:qt04-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 2.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 11,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 171279,
+        "output": 3959,
+        "reasoning": 2556
+      },
+      "wall_seconds": 92.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:03:07Z",
+      "minute": 2.75,
+      "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+      "wall_seconds": 23.5,
+      "queue_seconds": 3.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 19.695,
+      "memory_peak_bytes": 925159424,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:02:57Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt04-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "8fe434aac04536683fa51e350cd4831a981aa44b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt04/why-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt04/graded-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff"
+  ],
+  "tokens_total": {
+    "input": 171279,
+    "output": 3959,
+    "reasoning": 2556
+  },
+  "wall_seconds": 92.3,
+  "queue_seconds_total": 3.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "idle-cost wording 'make at least half of the reads' versus full grid reads",
+      "pulse line is masked until meter_pulses_take(), so the callback must take the count synchronously"
+    ],
+    "best_moment": "Seeing all twelve checks go green on the first twin run after a clean tickless-kernel implementation.",
+    "worst_moment": "Realising the simulator does not charge an empty for(;;); loop, which hides a real-board power bug from students.",
+    "suggestions": [
+      "Document that K_TIMEOUT_ABS_TICKS is the intended timer primitive for the grid, or make relative k_timer periods fail visibly.",
+      "Replace or explain the 'empty loop costs nothing' emulator quirk so students do not learn a habit that fails on real silicon.",
+      "Clarify the idle-cost 'at least half of the reads' criterion in the problem statement."
+    ],
+    "quote": "A tight, realistic Zephyr tickless-kernel exercise that an experienced embedded engineer finishes in one sitting, though students will need guidance on absolute timeouts and event-driven pulse handling."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

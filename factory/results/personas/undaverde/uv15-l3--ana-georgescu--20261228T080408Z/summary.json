@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l3--ana-georgescu--20261228T080408Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv15-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 29.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 112,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 371439,
+        "output": 4768,
+        "reasoning": 22605
+      },
+      "wall_seconds": 205.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 4,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 469551,
+        "output": 1854,
+        "reasoning": 3672
+      },
+      "wall_seconds": 390.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:07:36Z",
+      "minute": 28.0,
+      "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+      "wall_seconds": 172.9,
+      "queue_seconds": 6.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 166.134,
+      "memory_peak_bytes": 1094754304,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:11:07Z",
+      "minute": 29.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+      "wall_seconds": 165.8,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 159.832,
+      "memory_peak_bytes": 1094823936,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:06:12Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l3b/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l3b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9"
+  ],
+  "tokens_total": {
+    "input": 840990,
+    "output": 6622,
+    "reasoning": 26277
+  },
+  "wall_seconds": 595.6,
+  "queue_seconds_total": 12.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 55,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "After the first twin run, controllers 0 and 3 showed 3 walks for 4 presses. The report gave only the counts, not which press or time was missed. I traced it by reading my control flow: seq_step returned consume=1 on the AR_MAIN->G_CROSS edge, but my plan-change/preemption code redirected that transition to WAIT_ALIGN/PH_PREEMPT_G whose aspect forces PED_R, so the press was consumed invisibly. Clearing consume on redirection fixed it.",
+        "minutes": 15,
+        "resolved_by": "own code review and report counts"
+      }
+    ],
+    "confusing_terms": [
+      "'new plan after 0.367 of the two cycles allowed' and 'back after 0.469 of the two cycles allowed' metric wording in the report"
+    ],
+    "best_moment": "The second run came back 39/39 with the pedestrian delay down to 0.131 cycles and preemption green at 1105 ms.",
+    "worst_moment": "Seeing 3 walks for 4 presses with no timeline of when each press and preemption occurred, so I had to infer the invisible consume race from my own code.",
+    "suggestions": [
+      "Show the timestamp of each press, walk and missed press in the pedestrian failure detail.",
+      "Note that PH_PREEMPT_G and PH_WAIT_ALIGN force PED_R, so the consume edge from seq_step must be suppressed when redirecting away from G_CROSS.",
+      "Consider adding an explicit preemption/plan-change transition diagram to the statement; the phase enum in corridor.h is the real spec today.",
+      "On a production Zephyr target I would expect k_timer/k_work or output-compare scheduling instead of a 1 ms software poll loop; the lab could mention this as a deliberate simplification."
+    ],
+    "quote": "A tight, well-scoped level 3: the new pure decoder is trivial, the real work is guarding the sequence and pedestrian state machine around preemption and plan changes, and the twin caught exactly the kind of invisible consume-order bug that bites in real firmware."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -1,0 +1,175 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l2--ana-georgescu--20261228T072453Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 59.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 51,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 754936,
+        "output": 7557,
+        "reasoning": 32826
+      },
+      "wall_seconds": 447.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 159,
+      "minutes": 39.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 469092,
+        "output": 3458,
+        "reasoning": 3220
+      },
+      "wall_seconds": 184.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:33:00Z",
+      "minute": 59.75,
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 128.6,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 122.819,
+      "memory_peak_bytes": 1086545920,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:32:08Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l2b/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l2b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a"
+  ],
+  "tokens_total": {
+    "input": 1224028,
+    "output": 11015,
+    "reasoning": 36046
+  },
+  "wall_seconds": 631.7,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      5,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Wrote the whole level-2 control loop in one block; check refused to start because the block had 254 typed lines against a 160-line allowance that was not stated in the brief.",
+        "minutes": 8,
+        "resolved_by": "typing-left, then reverted control.c and retyped a compact version next block"
+      }
+    ],
+    "confusing_terms": [
+      "typed-line allowance: whether deleting and moving code changes the count, and why the limit is only enforced when running check/run-twin",
+      "all-red minimum at level 2: R3 says all red while R4/level-2 wording allows it to be longer while waiting for the grid"
+    ],
+    "best_moment": "The first twin run came back 34/34 with MAIN green off the corridor grid by 0.84 ms and the green-wave band at 0.999 of MAIN green.",
+    "worst_moment": "Losing the first block's work because the 160-line typing allowance rejected the run after I had already written the full control file.",
+    "suggestions": [
+      "Show the typed-line count before or immediately after each file edit, not only via typing-left and when check/run-twin is refused.",
+      "State the per-block typing pace and hard allowance in the brief, next to the run and hint budgets.",
+      "Make SYNC reception less ideal (byte-time spread, realistic UART propagation latency) so framing and phase-error handling see the same problems as real RS-485 hardware.",
+      "Add one check or hint note that the given slew_ppm is only a proportional corrector and that a student using it directly will still pass but with visibly larger cycle jitter."
+    ],
+    "quote": "A nicely scoped Zephyr/embedded timing lab with an excellent report, though the twin's bus timing is a bit too clean and the typing allowance ambushed me once."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 47,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "I was stuck on how to give each FIFO sample its completion time when the record has no timestamp and a drain can find more than four samples; I re-read section 8 and worked out the 10 ms spacing and the extra samples.",
+      "minutes": 15,
+      "resolved_by": "datasheet section 8"
+    }
+  ],
+  "confusing_terms": [
+    "watermark",
+    "W1C / write 1 to clear",
+    "POR_SEEN vs POR",
+    "level interrupt stays high until its source is cleared",
+    "latch of the raw pressure/temperature pair"
+  ],
+  "best_moment": "Seeing run-02 go all green, 23 of 23, with every FIFO sample matching in order on the first full continuous-mode run.",
+  "worst_moment": "Staring at the long datasheet table for continuous mode, FIFO and STATUS flags and not being sure in what order to clear POR, enable the interrupt and start the conversion.",
+  "suggestions": [
+    "Give one short worked example of the interrupt-plus-FIFO flow before the full datasheet table.",
+    "Make the failed-check sentences a little shorter and name the exact register or timing first."
+  ],
+  "quote": "Once I stopped being scared of the FIFO section, the interrupt handler was actually short, and watching the samples come out with the right times was very satisfying."
+}

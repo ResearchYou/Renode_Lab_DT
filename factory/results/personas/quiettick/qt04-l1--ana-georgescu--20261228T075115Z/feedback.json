@@ -1,0 +1,30 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 23,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "the warning that the twin cannot see an empty loop although the instruction metric still passes it"
+  ],
+  "best_moment": "The single clean design worked on the first twin run, with metrics matching the stated tick-kernel idle baseline almost exactly.",
+  "worst_moment": "Seeing that a busy-waiting main loop could pass level 1 even though it would empty a real battery.",
+  "suggestions": [
+    "Make the level-1 grader detect a spinning main loop, or state the idle-loop warning more prominently before the code starter.",
+    "Show the specific failing EDGE/OVF/ANS line from peer.log alongside the pulse-count and deadline failures so students do not have to dig for it.",
+    "Explain why the twin reports 500 us grid lateness as normal tick granularity instead of letting students interpret it as a bug.",
+    "Mention that the level-2 meter_grid_change stub is intentionally untested at level 1."
+  ],
+  "quote": "A clean, well-tested Zephyr lab that experts will finish in one sitting, but mentors must explain the idle-loop illusion and the blocking-TX shortcut."
+}

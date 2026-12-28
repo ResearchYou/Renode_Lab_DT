@@ -1,0 +1,204 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm10-l2--ioana-popescu--20261228T074549Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 47.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 252523,
+        "output": 2188,
+        "reasoning": 7862
+      },
+      "wall_seconds": 178.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 27.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 189883,
+        "output": 1609,
+        "reasoning": 1733
+      },
+      "wall_seconds": 76.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:47:22Z",
+      "minute": 7.2,
+      "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+      "wall_seconds": 34.8,
+      "queue_seconds": 6.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 27.97,
+      "memory_peak_bytes": 931426304,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:49:18Z",
+      "minute": 47.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+      "wall_seconds": 37.0,
+      "queue_seconds": 7.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 30.0,
+      "memory_peak_bytes": 983207936,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:46:06Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T07:49:11Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm10-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm10/rows-l2/p3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/tm10/rows-l2/p4/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf"
+  ],
+  "tokens_total": {
+    "input": 442406,
+    "output": 3797,
+    "reasoning": 9595
+  },
+  "wall_seconds": 254.2,
+  "queue_seconds_total": 13.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 47,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "I was stuck on how to give each FIFO sample its completion time when the record has no timestamp and a drain can find more than four samples; I re-read section 8 and worked out the 10 ms spacing and the extra samples.",
+        "minutes": 15,
+        "resolved_by": "datasheet section 8"
+      }
+    ],
+    "confusing_terms": [
+      "watermark",
+      "W1C / write 1 to clear",
+      "POR_SEEN vs POR",
+      "level interrupt stays high until its source is cleared",
+      "latch of the raw pressure/temperature pair"
+    ],
+    "best_moment": "Seeing run-02 go all green, 23 of 23, with every FIFO sample matching in order on the first full continuous-mode run.",
+    "worst_moment": "Staring at the long datasheet table for continuous mode, FIFO and STATUS flags and not being sure in what order to clear POR, enable the interrupt and start the conversion.",
+    "suggestions": [
+      "Give one short worked example of the interrupt-plus-FIFO flow before the full datasheet table.",
+      "Make the failed-check sentences a little shorter and name the exact register or timing first."
+    ],
+    "quote": "Once I stopped being scared of the FIFO section, the interrupt handler was actually short, and watching the samples come out with the right times was very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

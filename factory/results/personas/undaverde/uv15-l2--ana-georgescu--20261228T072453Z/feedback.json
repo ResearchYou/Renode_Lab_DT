@@ -1,0 +1,37 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 5, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Wrote the whole level-2 control loop in one block; check refused to start because the block had 254 typed lines against a 160-line allowance that was not stated in the brief.",
+      "minutes": 8,
+      "resolved_by": "typing-left, then reverted control.c and retyped a compact version next block"
+    }
+  ],
+  "confusing_terms": [
+    "typed-line allowance: whether deleting and moving code changes the count, and why the limit is only enforced when running check/run-twin",
+    "all-red minimum at level 2: R3 says all red while R4/level-2 wording allows it to be longer while waiting for the grid"
+  ],
+  "best_moment": "The first twin run came back 34/34 with MAIN green off the corridor grid by 0.84 ms and the green-wave band at 0.999 of MAIN green.",
+  "worst_moment": "Losing the first block's work because the 160-line typing allowance rejected the run after I had already written the full control file.",
+  "suggestions": [
+    "Show the typed-line count before or immediately after each file edit, not only via typing-left and when check/run-twin is refused.",
+    "State the per-block typing pace and hard allowance in the brief, next to the run and hint budgets.",
+    "Make SYNC reception less ideal (byte-time spread, realistic UART propagation latency) so framing and phase-error handling see the same problems as real RS-485 hardware.",
+    "Add one check or hint note that the given slew_ppm is only a proportional corrector and that a student using it directly will still pass but with visibly larger cycle jitter."
+  ],
+  "quote": "A nicely scoped Zephyr/embedded timing lab with an excellent report, though the twin's bus timing is a bit too clean and the typing allowance ambushed me once."
+}

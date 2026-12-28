@@ -1,0 +1,28 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "figuring out how to notice a hung job and a silent death without hardware tricks, and how the job id relates to the worker number", "minutes": 15, "resolved_by": "problem.md and experimenting with a supervisor check"}
+  ],
+  "confusing_terms": ["context field", "torn slot", "sentinel", "stack check reason", "time sliced workers"],
+  "best_moment": "The first submission after my edit went straight to 36/36 like an online judge AC.",
+  "worst_moment": "Skimming that wall of text and realizing the C pointers and store write timing matter.",
+  "suggestions": [
+    "Put the record fields and timing limits in a short table near the top",
+    "Give one small worked example of a hang and a silent death"
+  ],
+  "quote": "Too much text, but the simulator gives a verdict like a judge and that part is cool."
+}

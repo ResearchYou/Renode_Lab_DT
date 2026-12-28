@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 4, 3, 3, 4],
+  "nps": 8,
+  "stuck_points": [{"what": "Understanding how to cut a step that never returns when the starter only counts steps in a loop", "minutes": 15, "resolved_by": "problem.md warning about runtime statistics and creating threads from a thread"}],
+  "confusing_terms": ["thread runtime statistics", "deadline-monotonic", "budget band in ticks", "overrun versus stuck release"],
+  "best_moment": "The twin built and passed all 16 checks on my first run, which I did not expect at all.",
+  "worst_moment": "Realising that my starter work() loop could never count its way out of a stuck step and worrying I would break the working level 2 behaviour.",
+  "suggestions": ["Add a short starter comment explaining that a job thread can be aborted and recreated from another thread.", "Mention more clearly that runtime statistics are measured in CPU cycles and how to convert them to ticks."],
+  "quote": "It looks scary at first, but reading the warning in the problem statement about thread runtime statistics gives you the whole idea."
+}

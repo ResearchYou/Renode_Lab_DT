@@ -1,0 +1,190 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw06-l1--ioana-popescu--20261228T081911Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/stackwatch:sw06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 72.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 47,
+      "minutes": 37.6,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 215340,
+        "output": 2836,
+        "reasoning": 633
+      },
+      "wall_seconds": 137.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 44,
+      "minutes": 35.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 471156,
+        "output": 4078,
+        "reasoning": 5085
+      },
+      "wall_seconds": 126.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:22:55Z",
+      "minute": 72.8,
+      "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+      "wall_seconds": 29.5,
+      "queue_seconds": 10.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 19.094,
+      "memory_peak_bytes": 939356160,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:19:30Z",
+      "exit_code": 1,
+      "wall_seconds": 33.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T08:20:10Z",
+      "exit_code": 0,
+      "wall_seconds": 71.3,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw06-l1",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "1c421f6809ed28ae62456efa93eb5efbbc9b1472",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw06/matrix-l1/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/sw06/graded-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193"
+  ],
+  "tokens_total": {
+    "input": 686496,
+    "output": 6914,
+    "reasoning": 5718
+  },
+  "wall_seconds": 263.9,
+  "queue_seconds_total": 10.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 73,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      2,
+      3,
+      2,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "crc8_ccitt was not available in the host CRC header, so the pure file failed to link until I wrote my own CRC-8 loop",
+        "minutes": 1,
+        "resolved_by": "compiler error"
+      },
+      {
+        "what": "I wrote too many lines in one block and run-twin refused to start until I deleted and compacted the file",
+        "minutes": 5,
+        "resolved_by": "typing-left output and compacting the code"
+      }
+    ],
+    "confusing_terms": [
+      "stacked program counter",
+      "context in an interrupt",
+      "acknowledgement callback in interrupt context",
+      "the 20 ms settling delay wording"
+    ],
+    "best_moment": "Seeing all 22 host cases turn green in the pure functions, and then all 24 of 24 points pass on the first twin run.",
+    "worst_moment": "Writing 58 lines for watch.c and being told run-twin would not start because I was over the 50-line allowance.",
+    "suggestions": [
+      "Show the typed-line count before the run, not only after the file is written",
+      "Mention in the problem statement that crc8 is not in the host crc.h header"
+    ],
+    "quote": "The lab is hard but fair, and once the pure functions clicked the rest fell into place on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

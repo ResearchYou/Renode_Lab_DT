@@ -1,0 +1,221 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm10-l2--darius-stan--20261228T073937Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 62.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 5,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 131249,
+        "output": 1290,
+        "reasoning": 2571
+      },
+      "wall_seconds": 62.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 238295,
+        "output": 2915,
+        "reasoning": 3905
+      },
+      "wall_seconds": 108.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 2,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 208971,
+        "output": 1551,
+        "reasoning": 294
+      },
+      "wall_seconds": 55.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:41:44Z",
+      "minute": 60.0,
+      "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+      "wall_seconds": 34.8,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 27.916,
+      "memory_peak_bytes": 939126784,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:42:39Z",
+      "minute": 62.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+      "wall_seconds": 35.9,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 30.268,
+      "memory_peak_bytes": 964894720,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:40:25Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T07:41:32Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm10-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm10/rows-l2/p3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/tm10/rows-l2/p4/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf"
+  ],
+  "tokens_total": {
+    "input": 578515,
+    "output": 5756,
+    "reasoning": 6770
+  },
+  "wall_seconds": 226.2,
+  "queue_seconds_total": 12.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The interrupt handler never drained the FIFO because I forgot to call tm24_irq_arm at startup; all five failures came from that one line.",
+        "minutes": 15,
+        "resolved_by": "re-reading the helper list in problem.md and the run report"
+      }
+    ],
+    "confusing_terms": [
+      "watermark",
+      "W1C",
+      "auto-increment frame",
+      "oversampling code",
+      "POR_SEEN"
+    ],
+    "best_moment": "Seeing 23/23 and all 14 checks green right after adding one arm call.",
+    "worst_moment": "First twin run printed no data lines and I had no idea why until I noticed the handler was never called.",
+    "suggestions": [
+      "Put a small example of an interrupt-driven FIFO drain in the problem statement",
+      "Warn in the helper table that the interrupt line is disabled until tm24_irq_arm is called",
+      "Show the full log line for the first failing check instead of only the summary"
+    ],
+    "quote": "Way too much datasheet text at first, but once I got the table it was basically like fixing a wrong answer on Codeforces, and it felt good when it went all green."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}

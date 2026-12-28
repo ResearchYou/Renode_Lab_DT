@@ -1,0 +1,169 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l3--cristian-neagu--20261228T073936Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/timecage:tc11-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 28.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 72,
+      "minutes": 28.8,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 289951,
+        "output": 3392,
+        "reasoning": 8408
+      },
+      "wall_seconds": 266.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:40:38Z",
+      "minute": 0.0,
+      "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+      "wall_seconds": 43.1,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 37.918,
+      "memory_peak_bytes": 933765120,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:42:43Z",
+      "minute": 28.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+      "wall_seconds": 73.5,
+      "queue_seconds": 29.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.587,
+      "memory_peak_bytes": 953749504,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l3",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l3",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l3/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38"
+  ],
+  "tokens_total": {
+    "input": 289951,
+    "output": 3392,
+    "reasoning": 8408
+  },
+  "wall_seconds": 266.7,
+  "queue_seconds_total": 35.1,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 49,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "A step can never return, so counting steps inside the job cannot cut the overrun; had to figure out to use a higher-priority monitor thread reading thread runtime stats and aborting/respawning the job.",
+        "minutes": 20,
+        "resolved_by": "problem statement's notes on runtime statistics and thread creation from a thread"
+      }
+    ],
+    "confusing_terms": [
+      "the band (minus one tick / three ticks after budget)",
+      "thread runtime statistics vs wall-clock ticks",
+      "cut release and overrun window"
+    ],
+    "best_moment": "Seeing all 16 checks flip green on the second run after adding one monitor thread.",
+    "worst_moment": "Watching the run freeze at 0.722 s on the starter with eleven checks red at once.",
+    "suggestions": [
+      "Put the reason a stuck step needs an external monitor more explicitly in the level 3 intro, not just in the kernel stop messages.",
+      "Keep the report focused on the first red check; the wall of repeated failure text is noisy at 2 a.m."
+    ],
+    "quote": "It is a fun quick loop once you realize a spinning job needs a separate watchdog thread; I got 38/38 in two runs and went back for pizza."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

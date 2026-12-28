@@ -1,0 +1,152 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l3--ioana-popescu--20261228T074424Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/timecage:tc11-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 39.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 49,
+      "minutes": 39.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 362435,
+        "output": 4937,
+        "reasoning": 11596
+      },
+      "wall_seconds": 254.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:47:39Z",
+      "minute": 39.2,
+      "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+      "wall_seconds": 49.4,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 43.279,
+      "memory_peak_bytes": 960684032,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l3",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l3",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l3/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38"
+  ],
+  "tokens_total": {
+    "input": 362435,
+    "output": 4937,
+    "reasoning": 11596
+  },
+  "wall_seconds": 254.2,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 39,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding how to cut a step that never returns when the starter only counts steps in a loop",
+        "minutes": 15,
+        "resolved_by": "problem.md warning about runtime statistics and creating threads from a thread"
+      }
+    ],
+    "confusing_terms": [
+      "thread runtime statistics",
+      "deadline-monotonic",
+      "budget band in ticks",
+      "overrun versus stuck release"
+    ],
+    "best_moment": "The twin built and passed all 16 checks on my first run, which I did not expect at all.",
+    "worst_moment": "Realising that my starter work() loop could never count its way out of a stuck step and worrying I would break the working level 2 behaviour.",
+    "suggestions": [
+      "Add a short starter comment explaining that a job thread can be aborted and recreated from another thread.",
+      "Mention more clearly that runtime statistics are measured in CPU cycles and how to convert them to ticks."
+    ],
+    "quote": "It looks scary at first, but reading the warning in the problem statement about thread runtime statistics gives you the whole idea."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

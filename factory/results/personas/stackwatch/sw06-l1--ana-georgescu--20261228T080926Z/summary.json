@@ -1,0 +1,227 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw06-l1--ana-georgescu--20261228T080926Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/stackwatch:sw06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 34.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 136,
+      "minutes": 34.0,
+      "runs": 4,
+      "checks": 2,
+      "tokens": {
+        "input": 909663,
+        "output": 6784,
+        "reasoning": 26987
+      },
+      "wall_seconds": 437.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:14:09Z",
+      "minute": 33.5,
+      "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+      "wall_seconds": 14.2,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 8.1,
+      "memory_peak_bytes": 653414400,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:14:28Z",
+      "minute": 33.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+      "wall_seconds": 14.3,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 8.173,
+      "memory_peak_bytes": 696369152,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:14:53Z",
+      "minute": 33.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+      "wall_seconds": 24.6,
+      "queue_seconds": 5.5,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 19.088,
+      "memory_peak_bytes": 934445056,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:16:03Z",
+      "minute": 34.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+      "wall_seconds": 24.6,
+      "queue_seconds": 6.4,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 18.159,
+      "memory_peak_bytes": 943521792,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:09:58Z",
+      "exit_code": 1,
+      "wall_seconds": 38.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T08:10:48Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw06-l1",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "1c421f6809ed28ae62456efa93eb5efbbc9b1472",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw06/matrix-l1/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/sw06/graded-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193"
+  ],
+  "tokens_total": {
+    "input": 909663,
+    "output": 6784,
+    "reasoning": 26987
+  },
+  "wall_seconds": 437.9,
+  "queue_seconds_total": 24.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Zephyr 4.4.1 arch_esf uses esf->basic.pc/.lr/.xpsr fields rather than the basic[8] array I expected; the first build failed on the index syntax.",
+        "minutes": 6,
+        "resolved_by": "compiler error"
+      },
+      {
+        "what": "k_panic() arrived with a non-NULL esf on this build, so my esf-based branch tagged the panic as an illegal instruction; only the record-content check told me kind 1 instead of 2.",
+        "minutes": 10,
+        "resolved_by": "run report"
+      }
+    ],
+    "confusing_terms": [
+      "'the given panic function' in R2: the wording does not make clear that the expected pc/lr come from the panic/SVC exception frame, and that k_panic can hand the fatal handler a non-NULL esf here"
+    ],
+    "best_moment": "The run after fixing panic classification came back 24/24 with every check green.",
+    "worst_moment": "Seeing only kind 1 versus 2 fail after everything else passed, because stock Zephyr documentation led me to expect esf == NULL for k_panic.",
+    "suggestions": [
+      "Call out the Zephyr 4.4 arch_esf basic struct fields in the starter header or problem statement, since basic[8] is what many older examples use.",
+      "Mention the local crc8 name collision with zephyr/sys/crc.h in the starter comment, or name the header's helper differently in the lab notes.",
+      "Clarify in R2 what pc/lr are expected for a kernel panic and that the panic path may provide an exception frame on this twin.",
+      "Keep the failure report as it is; naming the life, kind of death and measured mismatch made the panic bug quick to locate."
+    ],
+    "quote": "A compact, realistic Cortex-M fault-recorder exercise; the only friction is Zephyr-version trivia around arch_esf and the crc8 symbol clash, not the embedded logic itself."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

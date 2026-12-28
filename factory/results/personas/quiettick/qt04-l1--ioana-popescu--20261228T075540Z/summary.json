@@ -1,0 +1,182 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt04-l1--ioana-popescu--20261228T075540Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quiettick:qt04-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 47.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 127355,
+        "output": 1855,
+        "reasoning": 3933
+      },
+      "wall_seconds": 64.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 29,
+      "minutes": 23.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 117456,
+        "output": 1599,
+        "reasoning": 666
+      },
+      "wall_seconds": 45.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:56:56Z",
+      "minute": 47.2,
+      "image_digest": "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2",
+      "wall_seconds": 28.7,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 23.518,
+      "memory_peak_bytes": 925794304,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:56:04Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt04-l1",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "8fe434aac04536683fa51e350cd4831a981aa44b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt04/ref-l1/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt04/graded-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2"
+  ],
+  "tokens_total": {
+    "input": 244811,
+    "output": 3454,
+    "reasoning": 4599
+  },
+  "wall_seconds": 109.8,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 47,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding CRC-8 and the bit shifts/masks for little-endian fields",
+        "minutes": 10,
+        "resolved_by": "problem.md Frames section"
+      },
+      {
+        "what": "Not knowing whether meter_send is allowed in the UART interrupt or whether K_TIMEOUT_ABS_TICKS sleep would hit the grid window",
+        "minutes": 8,
+        "resolved_by": "tried it in the twin run"
+      }
+    ],
+    "confusing_terms": [
+      "absolute tick timeout",
+      "interrupt context",
+      "tickless kernel",
+      "guard/check value wording for CRC"
+    ],
+    "best_moment": "Seeing the report say all 10 checks passed on the first twin run with my app.c.",
+    "worst_moment": "Running out of typed-line allowance at the end of block 1 before I could write app.c.",
+    "suggestions": [
+      "Say clearly that meter_send can be called from the byte callback, or show a small example of waiting for either a request or a timer.",
+      "Explain the typed-line block budget more visibly before the block starts."
+    ],
+    "quote": "It took a bit of courage to send the answer straight from the interrupt, but the lab was clear and satisfying once the host tests went green."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

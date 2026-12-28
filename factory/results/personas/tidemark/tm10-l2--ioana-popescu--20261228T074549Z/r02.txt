@@ -1,0 +1,43 @@
+[PASS] Your driver builds: the driver built
+[PASS] The pure functions return the datasheet's values: 40 of 40 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+TM_SEED=52739026 (replays this run)
+renode run a: {'exit_code': 0, 'wall_seconds': 12.354, 'cpu_seconds': 13.563, 'cpu_budget_seconds': 140.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 5.688, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 30.0, 'virtual_seconds': 30.0}
+renode run b: {'exit_code': 0, 'wall_seconds': 4.519, 'cpu_seconds': 4.732, 'cpu_budget_seconds': 20.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.004, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 2.0, 'virtual_seconds': 2.0}
+[PASS] The simulation runs to the end of its plan: run A: Renode reached 30 s; run B: Renode reached 2 s
+[PASS] Soft reset first, then the quiet time: reset frame 1 CS rise 100 us -> frame 2 CS_EDGE 0 4503 us: gap 4403 us >= 2800 us (margin 57.25%)
+[PASS] CHIP_ID is checked before anything else: CHIP_ID frame 60 at 91502 us returns rx=0x24 before PROM/config at 91502 us (PROM read frame 61)
+[PASS] The PROM is read in one frame and its CRC is obeyed: run A: PROM frame 61 25 bytes after CHIP_ID frame 60 and before any configuration write, 2988 data lines, no FAULT PROM; run B: PROM frame 3 25 bytes, one FAULT PROM at 4504 us, no T= line, no write after the PROM read
+[PASS] Frames stay inside the protocol: 0 RESERVED_WRITE/FRAME_OVER/BAD_CMD; largest frame 25 bytes <= 97 (margin 74.23%)
+[PASS] Continuous mode with the watermark interrupt: WRITE 0x03 bit1 at 91502 us, WRITE 0x02 0x12 at 91502 us, 2 CONT_START 5800/10000, 747 IRQ 1 edges all at FIFO level 4
+[PASS] Each watermark is drained in one frame, in time: 747 FIFO_DATA frames, each complete and paired with IRQ 1; worst IRQ 1 -> FRAME_START 18 us <= 5000 us (margin 99.64%)
+[PASS] The FIFO never overruns: 0 FIFO_OVERRUN lines, no STATUS bit 3, max FIFO level 4 <= 12 (margin 66.67%)
+[PASS] Every FIFO sample is printed once with its time: 2988 lines match FIFO_POP in order: P/C exact; worst T error 302 us <= 1500 us (margin 79.87%)
+[PASS] A brown-out is reported and sampling resumes: FAULT POR at 18373320 us is 968 us after BROWNOUT (limit 50000 us, margin 98.06%); first FIFO_PUSH 6767 us after (limit 100000 us, margin 93.23%); STATUS_CLEAR por=1
+[PASS] The driver waits out the chip's boot: 59 frames in 0xFF window, CHIP_ID 0x24 at 91502 us; first data line at 127306 us is 36306 us after window end 91000 us <= 100000 us (margin 63.69%)
+wall seconds: {'build': 11.5, 'host': 0.1, 'run_a': 12.354, 'run_b': 4.519, 'validator': 0.25, 'total': 29.9}
+Since the earlier run: 4 fixed, 0 broken, 0 still failing (points 13 -> 23).
+  fixed    fifo-config: Continuous mode with the watermark interrupt
+  fixed    fifo-drain: Each watermark is drained in one frame, in time
+  fixed    fifo-samples: Every FIFO sample is printed once with its time
+  fixed    por-recovery: A brown-out is reported and sampling resumes
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=stm32f4-tidemark variant=level-2 passed=1 score=23/23 checks=14/14 task=12/12 verdict=pass
+=== Report ===
+23 of 23 points; task progress 12 of 12 checks beyond the starter
+[PASS] Your driver builds
+[PASS] The pure functions return the datasheet's values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end of its plan
+[PASS] Soft reset first, then the quiet time
+[PASS] CHIP_ID is checked before anything else
+[PASS] The PROM is read in one frame and its CRC is obeyed
+[PASS] Frames stay inside the protocol
+[PASS] Continuous mode with the watermark interrupt
+[PASS] Each watermark is drained in one frame, in time
+[PASS] The FIFO never overruns
+[PASS] Every FIFO sample is printed once with its time
+[PASS] A brown-out is reported and sampling resumes
+[PASS] The driver waits out the chip's boot
+Full log: logs/run-02.log
+Full report: output/report.html

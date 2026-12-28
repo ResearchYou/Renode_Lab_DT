@@ -1,0 +1,187 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt04-l1--sofia-martins--20261228T075628Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/quiettick:qt04-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 62.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 22.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 126891,
+        "output": 3065,
+        "reasoning": 1139
+      },
+      "wall_seconds": 169.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 347349,
+        "output": 2487,
+        "reasoning": 5395
+      },
+      "wall_seconds": 82.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:00:05Z",
+      "minute": 62.67,
+      "image_digest": "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2",
+      "wall_seconds": 29.6,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 23.806,
+      "memory_peak_bytes": 925425664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:56:57Z",
+      "exit_code": 0,
+      "wall_seconds": 132.6,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt04-l1",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "8fe434aac04536683fa51e350cd4831a981aa44b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt04/ref-l1/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt04/graded-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2"
+  ],
+  "tokens_total": {
+    "input": 474240,
+    "output": 5552,
+    "reasoning": 6534
+  },
+  "wall_seconds": 252.2,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 63,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      2,
+      4,
+      2,
+      3,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The CRC wording 'not reflected' and the frame abbreviations (SOF, nonce, the log codes PERRD/WIN/BWIN/OVF) were not defined; I was not sure whether 'not reflected' meant shifting MSB first until the worked examples confirmed it.",
+        "minutes": 8,
+        "resolved_by": "worked examples in problem.md and the host tests"
+      },
+      {
+        "what": "I did not know the Zephyr sleep API precisely (absolute vs relative timeout with k_sem_take, and tick-edge alignment of meter_start) and spent time checking meter_io.c before coding.",
+        "minutes": 7,
+        "resolved_by": "reading meter_io.c and the header comments"
+      }
+    ],
+    "confusing_terms": [
+      "not reflected (CRC)",
+      "SOF",
+      "nonce",
+      "PERRD",
+      "WIN/BWIN",
+      "OVF",
+      "tickless kernel",
+      "u16/u32/i16"
+    ],
+    "best_moment": "The first twin run came back with all ten checks green, including the 2000 us deadline and the temperature grid, exactly as my tick-edge reasoning predicted.",
+    "worst_moment": "Realising my app.c was three typed lines over the 60-line block allowance and having to rewrite braces to fit before I could even run the twin.",
+    "suggestions": [
+      "Define 'not reflected' explicitly (for example 'MSB first, shift left, XOR 0x07 when the top bit shifts out') instead of relying on the reader knowing the convention.",
+      "Add a small glossary for SOF, nonce, PERRD, WIN/BWIN and OVF either in the statement or in the log table.",
+      "Mention that k_sem_give/k_sem_take and tick timeouts are the intended mechanisms, or at least point to the Zephyr API names in the 'Where to start' section."
+    ],
+    "quote": "Once I understood the frame bytes and tick edges the lab was satisfying, but several terms were jargon I had to guess from examples."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

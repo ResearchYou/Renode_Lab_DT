@@ -1,0 +1,36 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 55,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "After the first twin run, controllers 0 and 3 showed 3 walks for 4 presses. The report gave only the counts, not which press or time was missed. I traced it by reading my control flow: seq_step returned consume=1 on the AR_MAIN->G_CROSS edge, but my plan-change/preemption code redirected that transition to WAIT_ALIGN/PH_PREEMPT_G whose aspect forces PED_R, so the press was consumed invisibly. Clearing consume on redirection fixed it.",
+      "minutes": 15,
+      "resolved_by": "own code review and report counts"
+    }
+  ],
+  "confusing_terms": [
+    "'new plan after 0.367 of the two cycles allowed' and 'back after 0.469 of the two cycles allowed' metric wording in the report"
+  ],
+  "best_moment": "The second run came back 39/39 with the pedestrian delay down to 0.131 cycles and preemption green at 1105 ms.",
+  "worst_moment": "Seeing 3 walks for 4 presses with no timeline of when each press and preemption occurred, so I had to infer the invisible consume race from my own code.",
+  "suggestions": [
+    "Show the timestamp of each press, walk and missed press in the pedestrian failure detail.",
+    "Note that PH_PREEMPT_G and PH_WAIT_ALIGN force PED_R, so the consume edge from seq_step must be suppressed when redirecting away from G_CROSS.",
+    "Consider adding an explicit preemption/plan-change transition diagram to the statement; the phase enum in corridor.h is the real spec today.",
+    "On a production Zephyr target I would expect k_timer/k_work or output-compare scheduling instead of a 1 ms software poll loop; the lab could mention this as a deliberate simplification."
+  ],
+  "quote": "A tight, well-scoped level 3: the new pure decoder is trivial, the real work is guarding the sequence and pedestrian state machine around preemption and plan changes, and the twin caught exactly the kind of invisible consume-order bug that bites in real firmware."
+}

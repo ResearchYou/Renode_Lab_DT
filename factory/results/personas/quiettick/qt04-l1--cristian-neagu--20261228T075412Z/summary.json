@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt04-l1--cristian-neagu--20261228T075412Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quiettick:qt04-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 25.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 63,
+      "minutes": 25.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 119148,
+        "output": 1956,
+        "reasoning": 1312
+      },
+      "wall_seconds": 74.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:54:56Z",
+      "minute": 25.2,
+      "image_digest": "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2",
+      "wall_seconds": 27.6,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 22.137,
+      "memory_peak_bytes": 920670208,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:54:44Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt04-l1",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "8fe434aac04536683fa51e350cd4831a981aa44b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt04/ref-l1/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt04/graded-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2"
+  ],
+  "tokens_total": {
+    "input": 119148,
+    "output": 1956,
+    "reasoning": 1312
+  },
+  "wall_seconds": 74.8,
+  "queue_seconds_total": 5.5,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Getting the grid sleep timing right with Zephyr absolute tick timeouts instead of relative sleeps; just reasoned it out, no real block, all tests passed first run",
+        "minutes": 5,
+        "resolved_by": "own reasoning"
+      }
+    ],
+    "confusing_terms": [
+      "k_sleep(K_TIMEOUT_ABS_TICKS(...)) semantics in Zephyr",
+      "how the pulse level-line masking interacts with taking the register from an ISR"
+    ],
+    "best_moment": "Seeing all 10 checks green on the very first twin run after one host test pass.",
+    "worst_moment": "The typing-pace warning said the block would cost 25 minutes just for 63 lines, which felt punishing for a fast first draft.",
+    "suggestions": [
+      "Do not charge extra block time for a first compile of under 100 lines when the run passes immediately.",
+      "Show the exact tick math for meter_start's t0 return value right next to the grid requirement.",
+      "Let the pure-function test command not count against anything and make it even more prominent."
+    ],
+    "quote": "If you know C and are fine with bit banging, you can knock this out in one run and still learn something about interrupts and sleeping in Zephyr."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

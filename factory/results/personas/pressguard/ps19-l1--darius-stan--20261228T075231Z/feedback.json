@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 4, 3, 3, 3, 3, 3, 4, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "problem.md is huge and the C modules were empty stubs; spent time figuring out the 500 ms two-hand logic and the crossmon 20 ms timers from headers and test_sample.c", "minutes": 25, "resolved_by": "reading test_sample.c and headers"},
+    {"what": "typing limit: my first edit was 77 typed lines and check refused to run until I compressed everything under 40 lines", "minutes": 14, "resolved_by": "compressed the code into fewer lines myself"}
+  ],
+  "confusing_terms": ["antivalent pair", "OSSD", "falling edge of RESET", "connection id folded into CRC-32", "XSTATE", "mute zone", "spool switch"],
+  "best_moment": "Seeing check go pass=24 fail=0, and then the twin report showing 17/17 and 100/100 on the first run.",
+  "worst_moment": "Getting told my block had 77 typed lines and was over the 40-line allowance, then being charged 39 minutes just for formatting C code.",
+  "suggestions": ["Shorter problem statement with the required transitions in one table, not 500 lines of prose.", "Do not charge extra session time for typing overage when the code is correct; a 40-line hard cap is very tight for three C modules.", "Show the sample test failures more directly next to the TODO so beginners do not have to reverse-engineer headers."],
+  "quote": "Kind of long and wordy, but the sim is cool and the twin verdict is clear once you get the three files filled in."
+}

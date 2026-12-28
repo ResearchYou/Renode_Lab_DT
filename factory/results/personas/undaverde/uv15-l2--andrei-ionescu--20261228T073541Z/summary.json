@@ -1,0 +1,201 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l2--andrei-ionescu--20261228T073541Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 42.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 135,
+      "minutes": 38.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 668409,
+        "output": 5252,
+        "reasoning": 25539
+      },
+      "wall_seconds": 467.8,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 473769,
+        "output": 2214,
+        "reasoning": 2520
+      },
+      "wall_seconds": 183.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:41:04Z",
+      "minute": 38.57,
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 123.5,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 116.586,
+      "memory_peak_bytes": 1092145152,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:44:24Z",
+      "minute": 42.86,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+      "wall_seconds": 120.4,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 114.986,
+      "memory_peak_bytes": 1095147520,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:40:49Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T07:44:13Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l2b/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l2b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a"
+  ],
+  "tokens_total": {
+    "input": 1142178,
+    "output": 7466,
+    "reasoning": 28059
+  },
+  "wall_seconds": 650.8,
+  "queue_seconds_total": 12.3,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      2,
+      4,
+      3,
+      3,
+      2,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Controller 3 skipped a corridor-grid boundary and ran a double cycle because my SYNC timestamp used the loop's now instead of the byte arrival time, and my late-start window was too tight.",
+        "minutes": 25,
+        "resolved_by": "reading logs/run-01.log and fixing the timestamp and threshold myself"
+      }
+    ],
+    "confusing_terms": [
+      "corridor time vs controller uptime",
+      "all red 'may be longer' while waiting for the corridor grid",
+      "MAIN/CROSS plan offsets and how cross_ms is derived from the PLAN frame"
+    ],
+    "best_moment": "Seeing all 17 checks go green on run 2 after fixing the SYNC timestamp lag \u2014 the grid error dropped to 2.2 ms and the green-wave band was 0.999.",
+    "worst_moment": "Watching controller 3 fail cycle-split with exactly double the cycle length while every other controller passed.",
+    "suggestions": [
+      "State explicitly how cross_ms is reconstructed from cycle_ms and main_ms when decoding a PLAN frame.",
+      "Print SYNC arrival timestamp and computed corridor phase error in the run log so a one-cycle skip is obvious without guessing.",
+      "Make the host check output include the exact failing seed command for quick replay."
+    ],
+    "quote": "It feels like an STM32 bare-metal state machine wrapped in a Zephyr harness; the RS-485 framing and grid alignment are the real problems, and the timing tolerance is where it bites."
+  },
+  "feedback_problems": [],
+  "sus": 42.5
+}

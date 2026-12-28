@@ -1,0 +1,42 @@
+[PASS] Your driver builds: the driver built
+[PASS] The pure functions return the datasheet's values: 40 of 40 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+TM_SEED=333668467 (replays this run)
+renode run a: {'exit_code': 0, 'wall_seconds': 10.446, 'cpu_seconds': 11.541, 'cpu_budget_seconds': 140.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 1.973, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 30.0, 'virtual_seconds': 30.0}
+renode run b: {'exit_code': 0, 'wall_seconds': 4.52, 'cpu_seconds': 4.684, 'cpu_budget_seconds': 20.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.004, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 2.0, 'virtual_seconds': 2.0}
+[PASS] The simulation runs to the end of its plan: run A: Renode reached 30 s; run B: Renode reached 2 s
+[PASS] Soft reset first, then the quiet time: reset frame 1 CS rise 100 us -> frame 2 CS_EDGE 0 4503 us: gap 4403 us >= 2800 us (margin 57.25%)
+[PASS] CHIP_ID is checked before anything else: CHIP_ID frame 34 at 180501 us returns rx=0x24 before PROM/config at 180501 us (PROM read frame 35)
+[FAIL] The PROM is read in one frame and its CRC is obeyed: run A good PROM: no T= data line in uart.log; limit data lines follow the PROM read
+       expected good part: one 25-byte PROM read, then data; rejected part: one FAULT PROM, no data, no configuration, got run A good PROM: no T= data line in uart.log; limit data lines follow the PROM read
+[PASS] Frames stay inside the protocol: 0 RESERVED_WRITE/FRAME_OVER/BAD_CMD; largest frame 25 bytes <= 97 (margin 74.23%)
+[PASS] Continuous mode with the watermark interrupt: WRITE 0x03 bit1 at 180501 us, WRITE 0x02 0x12 at 180501 us, 2 CONT_START 5800/10000, 2 IRQ 1 edges all at FIFO level 4
+[FAIL] Each watermark is drained in one frame, in time: no FIFO_READ_FRAME line in tm24.log; limit one FIFO_DATA drain per watermark interrupt
+       expected one FIFO_DATA frame with every sample present, at most 5 ms after the interrupt, got no FIFO_READ_FRAME line in tm24.log; limit one FIFO_DATA drain per watermark interrupt
+[FAIL] The FIFO never overruns: FIFO_OVERRUN at 346301 us dropped=1 level=15; limit 0 overruns in a 30 s run
+       expected no overrun and the FIFO never near its 16 samples, got FIFO_OVERRUN at 346301 us dropped=1 level=15; limit 0 overruns in a 30 s run
+[FAIL] Every FIFO sample is printed once with its time: no FIFO_POP line and no data line; limit one UART line per FIFO_POP
+       expected one line per sample, in order, P and C exact, T within 1.5 ms, got no FIFO_POP line and no data line; limit one UART line per FIFO_POP
+[PASS] A brown-out is reported and sampling resumes: FAULT POR at 11047900 us is 2036 us after BROWNOUT (limit 50000 us, margin 95.93%); first FIFO_PUSH 7835 us after (limit 100000 us, margin 92.16%); STATUS_CLEAR por=1
+[FAIL] The driver waits out the chip's boot: no data line in uart.log; limit first data line <= 100000 us after 0xFF window end at 176000 us
+       expected a valid CHIP_ID after the boot window and data within 100 ms of it, got no data line in uart.log; limit first data line <= 100000 us after 0xFF window end at 176000 us
+wall seconds: {'build': 11.6, 'host': 0.1, 'run_a': 10.446, 'run_b': 4.52, 'validator': 0.057, 'total': 27.8}
+LAB_RESULT scenario=stm32f4-tidemark variant=level-2 passed=0 score=11/23 checks=9/14 task=7/12 verdict=fail
+=== Report ===
+11 of 23 points; 5 required checks failed; task progress 7 of 12 checks beyond the starter
+[PASS] Your driver builds
+[PASS] The pure functions return the datasheet's values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end of its plan
+[PASS] Soft reset first, then the quiet time
+[PASS] CHIP_ID is checked before anything else
+[FAIL] The PROM is read in one frame and its CRC is obeyed: run A good PROM: no T= data line in uart.log; limit data lines follow the PROM read
+[PASS] Frames stay inside the protocol
+[PASS] Continuous mode with the watermark interrupt
+[FAIL] Each watermark is drained in one frame, in time: no FIFO_READ_FRAME line in tm24.log; limit one FIFO_DATA drain per watermark interrupt
+[FAIL] The FIFO never overruns: FIFO_OVERRUN at 346301 us dropped=1 level=15; limit 0 overruns in a 30 s run
+[FAIL] Every FIFO sample is printed once with its time: no FIFO_POP line and no data line; limit one UART line per FIFO_POP
+[PASS] A brown-out is reported and sampling resumes
+[FAIL] The driver waits out the chip's boot: no data line in uart.log; limit first data line <= 100000 us after 0xFF window end at 176000 us
+Full log: logs/run-01.log
+Full report: output/report.html

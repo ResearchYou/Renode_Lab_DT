@@ -1,0 +1,154 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qt04-l2--cristian-neagu--20261228T080405Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quiettick:qt04-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 4.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 11,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 119710,
+        "output": 1686,
+        "reasoning": 1123
+      },
+      "wall_seconds": 68.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:04:43Z",
+      "minute": 4.4,
+      "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+      "wall_seconds": 25.5,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 20.511,
+      "memory_peak_bytes": 949653504,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:04:34Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quiettick:qt04-l2",
+    "scenario": "quiettick",
+    "gate": {
+      "commit": "8fe434aac04536683fa51e350cd4831a981aa44b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qt04/why-l2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/qt04/graded-l2/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff"
+  ],
+  "tokens_total": {
+    "input": 119710,
+    "output": 1686,
+    "reasoning": 1123
+  },
+  "wall_seconds": 68.4,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      5,
+      1,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "tickless kernel",
+      "grid origin",
+      "pulse burst cost beyond idle rate"
+    ],
+    "best_moment": "Host tests and the whole twin run went green on the first try, so I got the points fast and went back to the pizza.",
+    "worst_moment": "Spending a couple of minutes figuring out whether the period command's arg was milliseconds or ticks and when exactly to retime the timer.",
+    "suggestions": [
+      "Say explicitly in the period-change section that the command argument is in milliseconds and needs converting to ticks.",
+      "The starter solves so much of level 2 that it feels a bit too easy; add a deliberately wrong piece to debug."
+    ],
+    "quote": "Solid quick lab: one edit in the pure function, flip tickless on, handle cmd 2, done in one run."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

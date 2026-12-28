@@ -1,0 +1,156 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l1--ana-georgescu--20261228T075239Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 37.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 150,
+      "minutes": 37.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 585224,
+        "output": 4493,
+        "reasoning": 11826
+      },
+      "wall_seconds": 583.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:55:32Z",
+      "minute": 37.5,
+      "image_digest": "sha256:ed105a9e2894febd2c8c7469c6b84a4cd34297d84edbf9ecc6fe70bc8b154f11",
+      "wall_seconds": 399.6,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 393.986,
+      "memory_peak_bytes": 1074257920,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:55:15Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l1",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ed105a9e2894febd2c8c7469c6b84a4cd34297d84edbf9ecc6fe70bc8b154f11",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-HARD on ps10: 0 of 6 passed in budget, 0 on the first run, hints taken: 8 (the persona image is now ps19-l1, ps19-l2, ps19-l3, ps19-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l1/p2/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l1/p4/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ed105a9e2894febd2c8c7469c6b84a4cd34297d84edbf9ecc6fe70bc8b154f11"
+  ],
+  "tokens_total": {
+    "input": 585224,
+    "output": 4493,
+    "reasoning": 11826
+  },
+  "wall_seconds": 583.2,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      5,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "NC two-hand contact: the glossary says NC is closed when released, but the operator model leaves NC open while released and only closes it during the 3 ms transition",
+      "VALVE_x_CLOSED spool switch reads open at boot until the valve has closed once, which contradicts a normally closed spool switch on real hardware",
+      "Anti-tie-down wording around when need_release is set (at start vs at stop) is only implied by the header comments"
+    ],
+    "best_moment": "Seeing the first full twin run come back 17/17 with every timing margin comfortably inside its bound and the hidden native suite at 31/31.",
+    "worst_moment": "Pausing on the antivalent NC definition because the glossary and the plant/input-model behavior disagree, making me re-read inputs.c to confirm what the hardware actually does.",
+    "suggestions": [
+      "Make the glossary for the two-hand NC contact match the operator model (state that released may read NO open with NC either value, and the model keeps NC open).",
+      "Note in the realism/plant notes that the spool switches read open at boot and are armed by scan.c, or model them as normally closed from power-on.",
+      "State explicitly in twohand.h that need_release is armed on both a valid start and pg_twohand_stop so students do not have to reverse-engineer anti-tie-down.",
+      "Keep the detailed per-check report; the timing numbers it prints make the lab a good calibration exercise for mentors."
+    ],
+    "quote": "It is a compact, well-wired safety-controller lab that an experienced embedded engineer can finish in one pass, but students will learn the most from the exact boundary conditions and the latched-fault reset rules."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

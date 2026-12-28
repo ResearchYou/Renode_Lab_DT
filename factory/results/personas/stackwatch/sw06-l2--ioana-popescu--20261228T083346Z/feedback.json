@@ -1,0 +1,25 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding that the silent-death report is flagged at the boot after the silent life, not at the next fault, and how to tell whether a record newer than the job beginning exists.", "minutes": 15, "resolved_by": "reading problem.md and bench.log carefully"}
+  ],
+  "confusing_terms": ["torn slot", "silent record owed", "newer than the job's beginning", "words 64..127 of the store"],
+  "best_moment": "Seeing the overflow check go green after adding the job hooks and handling K_ERR_STACK_CHK_FAIL.",
+  "worst_moment": "The restart-hold check failing unexpectedly on life 9 panic when I had only changed the job id, which made me doubt whether my edits broke level 1.",
+  "suggestions": ["The failing check message could say clearly which boot/report life it is complaining about, not the next fault life."],
+  "quote": "It was hard and a bit scary with the store races, but passing all 15 checks felt really good."
+}

@@ -1,0 +1,250 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv15-l3--ioana-popescu--20261228T082154Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv15-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 77.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 205227,
+        "output": 1636,
+        "reasoning": 10900
+      },
+      "wall_seconds": 300.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 280224,
+        "output": 1474,
+        "reasoning": 1802
+      },
+      "wall_seconds": 207.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 47,
+      "minutes": 37.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 375149,
+        "output": 2453,
+        "reasoning": 1841
+      },
+      "wall_seconds": 216.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:22:26Z",
+      "minute": 12.8,
+      "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+      "wall_seconds": 170.9,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 164.301,
+      "memory_peak_bytes": 1092210688,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:27:33Z",
+      "minute": 37.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+      "wall_seconds": 163.7,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 158.791,
+      "memory_peak_bytes": 1088405504,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:31:10Z",
+      "minute": 77.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+      "wall_seconds": 160.6,
+      "queue_seconds": 5.3,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 155.312,
+      "memory_peak_bytes": 1083514880,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:22:13Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T08:27:19Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T08:30:57Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv15-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv15/seeds-l3b/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv15/rows-l3b/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9"
+  ],
+  "tokens_total": {
+    "input": 860600,
+    "output": 5563,
+    "reasoning": 14543
+  },
+  "wall_seconds": 724.5,
+  "queue_seconds_total": 16.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 78,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Primul run a aratat sapte check-uri picate de grid/cycle/wave/silence si nu am inteles imediat ca ele erau din cauza ca planul nou nu era aplicat; am crezut ca am stricat ceva din level 2.",
+        "minutes": 10,
+        "resolved_by": "citind mesajele din report.html (fara hint)"
+      },
+      {
+        "what": "Nu stiam cum sa opresc o faza de verde fara sa incalc minimul de verde sau faza de pietoni; primul gand a fost sa schimb direct faza.",
+        "minutes": 12,
+        "resolved_by": "recitind problema si codul din control.c/seq.c"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-16/CCITT-FALSE",
+      "preemption",
+      "cycle boundary",
+      "corridor grid",
+      "slew limit"
+    ],
+    "best_moment": "Cand dupa a treia rulare raportul a aratat 39/39 si toate cele 19 check-uri au trecut.",
+    "worst_moment": "Cand prima rulare a aratat 21/39 si mai multe check-uri de plan/grid/cycle picau simultan si nu intelegeam daca e o singura problema sau mai multe.",
+    "suggestions": [
+      "In report sa apara clar cand o eroare de grid/cycle vine de la faptul ca planul nou nu a fost aplicat, ca sa nu pierzi timp cautand in logica de level 2.",
+      "Sa fie un exemplu mic in problema pentru ce inseamna 'cycle boundary' si cum se aplica un plan nou fara sa se rupa faza de pietoni.",
+      "Sa se spuna in enunt ca fisierele seq.c/plan.c/frame.c sunt deja o solutie level 2 functionala, ca sa nu te sperii la primele erori."
+    ],
+    "quote": "Te obliga sa intelegi cu adevarat ordinea fazelor si grila de unda verde, dar merita cand vezi 39/39."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

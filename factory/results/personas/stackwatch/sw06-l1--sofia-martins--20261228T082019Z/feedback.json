@@ -1,0 +1,41 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 72,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The word 'torn' was used in the sw_newest/sw_next_slot examples without being defined; I had to assume a torn slot means a record whose CRC fails.", "minutes": 5, "resolved_by": "reasoning from sw_record_valid and the worked examples"},
+    {"what": "Build failed with a conflicting type for my CRC-8 helper named crc8 because the Zephyr header already declares crc8.", "minutes": 3, "resolved_by": "compiler error message; renamed it to sw_crc8_at"},
+    {"what": "The fatal handler's arch_esf layout and the pc/lr values for a kernel panic were not described in the statement; I did not know whether esf is NULL for panic or whether a panic's pc lies in sw_panic_here.", "minutes": 15, "resolved_by": "reading Zephyr conventions from memory (esf->basic.pc/lr/xpsr) and testing on the twin; panic turned out to deliver a usable esf"}
+  ],
+  "confusing_terms": [
+    "torn (slot/record)",
+    "SOF",
+    "stacked program counter / stacked link register",
+    "arch_esf and its basic fields (not mentioned in the statement)",
+    "CRC / CRC-8 / CRC-32 (the polynomial is given, but CRC itself is never explained)",
+    "acknowledgement context (callback runs in an interrupt, stated only briefly)",
+    "record slot versus store word numbering"
+  ],
+  "best_moment": "Seeing all 24/24 points pass on the first twin run after the build fix, with the panic and interrupt records matching the bench log exactly.",
+  "worst_moment": "The first build failing on crc8 and realizing the statement never described the arch_esf structure I had to read pc, lr and context from.",
+  "suggestions": [
+    "Define 'torn' explicitly in the worked-examples section.",
+    "Include the relevant arch_esf fields (basic.pc, basic.lr, basic.xpsr, and that xpsr[8:0] gives the previous context) in the interface section.",
+    "Say whether esf is non-NULL for kernel panics and what pc/lr denote there, since the statement only says 'the given panic function'.",
+    "Note that Zephyr's sys/crc.h already declares crc8, to avoid the name collision.",
+    "Expand the abbreviations SOF, pc, lr and explain CRC-8/CRC-32 briefly for students who have not met them."
+  ],
+  "quote": "The maths and the pure functions are very satisfying, but you need to guess some Zephyr details like arch_esf before the board part makes sense."
+}

@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 31,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": [
+    "R9 says the 3000 us limit after the last DEPTH line, but a 9-word record write alone takes about 4.7 ms at 523 us/word; the check only enforces pump-off by then, not record completion.",
+    "R9/R10 parenthetical '(pc, lr, code and context 0)' is ambiguous about which fields are zero; for a hang there is no exception frame, so all four are zero."
+  ],
+  "best_moment": "The first twin run passed all 15 checks and 36/36 points with no hints needed.",
+  "worst_moment": "Working out whether a torn record from a power cut should become a silent record for the unfinished job, and where the persistent job marker had to be written so hook time did not count against the dying job's deadline.",
+  "suggestions": [
+    "Clarify in R9 whether the 3000 us applies to pump-off or to a complete record, because 9 store words cannot finish in 3 ms at 523 us/word.",
+    "Spell out explicitly that a cut during a record's writing leaves the previous complete record plus a silent record if a job was still active.",
+    "Add one worked example of a stack-overflow record showing whether pc/lr come from the ESF or are zero.",
+    "The supervisor window (between 40 ms healthy and 100 ms hang) is realistic, but mentioning the 500 us tick grain and the 2 ms allowance together would help students leave margin."
+  ],
+  "quote": "A well-built level-2 watchdog exercise: the hooks, torn-write recovery and silent-death persistence are realistic embedded problems, though the R9 timing wording needs a fix."
+}

@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tc11-l3--darius-stan--20261228T073431Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/timecage:tc11-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 887652,
+        "output": 5216,
+        "reasoning": 12850
+      },
+      "wall_seconds": 280.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:35:03Z",
+      "minute": 0.0,
+      "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+      "wall_seconds": 41.0,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.382,
+      "memory_peak_bytes": 928161792,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T07:38:17Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+      "wall_seconds": 48.4,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 43.469,
+      "memory_peak_bytes": 956248064,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-28T07:35:00Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/timecage:tc11-l3",
+    "scenario": "timecage",
+    "gate": {
+      "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; tc11-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tc11/ref-l3",
+    "starter_run": "/home/ultra/lab-runs/tc11/proof-l3/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38"
+  ],
+  "tokens_total": {
+    "input": 887652,
+    "output": 5216,
+    "reasoning": 12850
+  },
+  "wall_seconds": 280.6,
+  "queue_seconds_total": 10.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "the stuck step loops inside cage_step so my step counter never runs; had to figure out cutting a thread from outside",
+        "minutes": 10,
+        "resolved_by": "myself after reading the kernel warnings"
+      }
+    ],
+    "confusing_terms": [
+      "thread runtime statistics",
+      "deadline-monotonic pre-emption",
+      "budget in ticks vs steps",
+      "relative deadline"
+    ],
+    "best_moment": "The monitor thread with runtime stats worked on the first run and suddenly all 16 checks went green at once.",
+    "worst_moment": "The first run's report was a wall of failing checks and I almost thought the whole thing was too hardware for me.",
+    "suggestions": [
+      "The first report is way too long, show the top 2 or 3 failures first",
+      "Give a tiny example of how thread runtime stats are read in a thread"
+    ],
+    "quote": "It looked scary like hardware stuff, but once you see it's just a timeout thread that kills the stuck job it's actually a fun scheduler puzzle."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

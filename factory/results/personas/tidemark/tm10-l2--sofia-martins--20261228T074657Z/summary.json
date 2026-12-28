@@ -1,0 +1,215 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm10-l2--sofia-martins--20261228T074657Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/tidemark:tm10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 52.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 244457,
+        "output": 2248,
+        "reasoning": 8168
+      },
+      "wall_seconds": 141.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 220145,
+        "output": 1624,
+        "reasoning": 1763
+      },
+      "wall_seconds": 34.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 327745,
+        "output": 1796,
+        "reasoning": 1079
+      },
+      "wall_seconds": 69.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T07:50:23Z",
+      "minute": 52.67,
+      "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+      "wall_seconds": 33.9,
+      "queue_seconds": 4.3,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 29.646,
+      "memory_peak_bytes": 984248320,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T07:48:30Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T07:49:43Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T07:50:10Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm10-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm10/rows-l2/p3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/tm10/rows-l2/p4/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf"
+  ],
+  "tokens_total": {
+    "input": 792347,
+    "output": 5668,
+    "reasoning": 11010
+  },
+  "wall_seconds": 245.5,
+  "queue_seconds_total": 4.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The STATUS table says W1C and the CONTROL table says OSR, and neither abbreviation is expanded; I had to infer W1C = write 1 to clear from the glossary and guess that OSR means oversampling.",
+        "minutes": 8,
+        "resolved_by": "re-read the problem glossary and datasheet section 4"
+      },
+      {
+        "what": "It was ambiguous whether the power-on POR_SEEN flag should also print FAULT POR at startup or be cleared silently, since the datasheet says power-on sets it like a brown-out.",
+        "minutes": 10,
+        "resolved_by": "re-read problem R11 and datasheet section 10, decided to clear it silently once and report only later brown-outs"
+      }
+    ],
+    "confusing_terms": [
+      "W1C (not expanded in the datasheet)",
+      "OSR (not expanded in the datasheet)",
+      "POR_SEEN vs brown-out wording at power-on",
+      "\"quiet time\" and \"watermark\" were defined, but \"drain\" in R9 is informal wording for emptying the FIFO",
+      "\"configure in the chip's order\" (this was in the hint topics, but the statement does not say which order is expected)"
+    ],
+    "best_moment": "The first full twin run passing all 23 points, especially the worst sample-time error of 803 us being well under the 1500 us limit.",
+    "worst_moment": "Trying to decide whether the initial power-on POR_SEEN should print FAULT POR or not, because the datasheet calls both power-on and brown-out by the same flag.",
+    "suggestions": [
+      "Expand W1C and OSR the first time they appear in the datasheet.",
+      "State explicitly in section 10 or R11 that the power-on POR_SEEN must be cleared silently and only a later brown-out prints FAULT POR.",
+      "Give the required configuration write order explicitly in the problem statement instead of only in a hint topic.",
+      "In R9, replace \"drain\" with \"empty the FIFO\" or define it in the glossary."
+    ],
+    "quote": "The maths and the timing were very clear and satisfying, but I spent extra time on a few undefined abbreviations and on whether the power-on reset flag counts as a brown-out."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["watermark", "POR_SEEN", "quiet time after soft reset"],
+  "best_moment": "The whole thing went green on the first run, 23/23, before the pizza got cold.",
+  "worst_moment": "Writing the driver took 74 typed lines, which got charged as 30 minutes instead of 20 just for one block.",
+  "suggestions": ["Show the typing pace cost before I start editing, not only after I've typed the code.", "The starter mentions FAULT ID but the 0xFF boot window is easy to miss unless you read section 10."],
+  "quote": "It's a quick one-shot win if you just pattern-match the starter and read the datasheet sections, but the typing budget is weirdly punishing for a fast block."
+}

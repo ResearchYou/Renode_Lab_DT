@@ -1,0 +1,219 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw06-l2--ioana-popescu--20261228T083346Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/stackwatch:sw06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 64.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 915728,
+        "output": 6545,
+        "reasoning": 24502
+      },
+      "wall_seconds": 335.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 529006,
+        "output": 1956,
+        "reasoning": 2844
+      },
+      "wall_seconds": 90.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 489593,
+        "output": 2084,
+        "reasoning": 804
+      },
+      "wall_seconds": 60.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:36:55Z",
+      "minute": 17.6,
+      "image_digest": "sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65",
+      "wall_seconds": 25.5,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 19.428,
+      "memory_peak_bytes": 943669248,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:40:07Z",
+      "minute": 35.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65",
+      "wall_seconds": 24.6,
+      "queue_seconds": 6.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 18.091,
+      "memory_peak_bytes": 946905088,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:41:23Z",
+      "minute": 64.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65",
+      "wall_seconds": 23.6,
+      "queue_seconds": 4.2,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 19.387,
+      "memory_peak_bytes": 949219328,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw06-l2",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "1c421f6809ed28ae62456efa93eb5efbbc9b1472",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw06/matrix-l2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/sw06/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65"
+  ],
+  "tokens_total": {
+    "input": 1934327,
+    "output": 10585,
+    "reasoning": 28150
+  },
+  "wall_seconds": 486.5,
+  "queue_seconds_total": 16.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding that the silent-death report is flagged at the boot after the silent life, not at the next fault, and how to tell whether a record newer than the job beginning exists.",
+        "minutes": 15,
+        "resolved_by": "reading problem.md and bench.log carefully"
+      }
+    ],
+    "confusing_terms": [
+      "torn slot",
+      "silent record owed",
+      "newer than the job's beginning",
+      "words 64..127 of the store"
+    ],
+    "best_moment": "Seeing the overflow check go green after adding the job hooks and handling K_ERR_STACK_CHK_FAIL.",
+    "worst_moment": "The restart-hold check failing unexpectedly on life 9 panic when I had only changed the job id, which made me doubt whether my edits broke level 1.",
+    "suggestions": [
+      "The failing check message could say clearly which boot/report life it is complaining about, not the next fault life."
+    ],
+    "quote": "It was hard and a bit scary with the store races, but passing all 15 checks felt really good."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

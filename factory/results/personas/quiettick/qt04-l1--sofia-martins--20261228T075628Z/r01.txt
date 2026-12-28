@@ -1,0 +1,29 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 44 of 44 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+seed 1206373901 (QT_SEED=<n> replays one)
+renode seed 1206373901: {'exit_code': 0, 'wall_seconds': 10.346, 'cpu_seconds': 11.384, 'cpu_budget_seconds': 40.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.023, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 30.0, 'virtual_seconds': 30.01}
+the peer's log of this run: /workspace/output/peer.log
+[PASS] The simulation runs to its end: Renode reached 30 s
+[PASS] Every request is answered once with the right bytes: passed with seed 1206373901
+[PASS] Every answer comes in time: passed with seed 1206373901
+[PASS] The pulse count is right: passed with seed 1206373901
+[PASS] The temperature is the last one read: passed with seed 1206373901
+[PASS] The temperature is read on the grid and only there: passed with seed 1206373901
+[PASS] The processor rests when there is nothing to do: passed with seed 1206373901
+wall seconds: {'build': 12.0, 'host': 0.1, 'renode': 10.346, 'total': 23.7}
+LAB_RESULT scenario=stm32f4-quiettick variant=level-1 passed=1 score=21/21 checks=10/10 task=8/8 verdict=pass
+=== Report ===
+21 of 21 points; task progress 8 of 8 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] Every request is answered once with the right bytes
+[PASS] Every answer comes in time
+[PASS] The pulse count is right
+[PASS] The temperature is the last one read
+[PASS] The temperature is read on the grid and only there
+[PASS] The processor rests when there is nothing to do
+Full log: logs/run-01.log
+Full report: output/report.html

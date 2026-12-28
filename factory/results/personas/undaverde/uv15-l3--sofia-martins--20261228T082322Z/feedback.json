@@ -1,0 +1,46 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The statement mentions R4, R5, R13, R14 and level 1/2 rules that are only summarised, and uses 'slew' and 'grid' without defining them; I had to infer their meaning from the code comments.",
+      "minutes": 12,
+      "resolved_by": "reading corridor.h and plan.c comments"
+    },
+    {
+      "what": "For R11/R12 I was unsure how 'within two cycles' was counted (old cycle to reach the boundary plus new cycle to align), so I guessed the interpretation before running the twin.",
+      "minutes": 10,
+      "resolved_by": "run report showing plan-change and preemption timing"
+    }
+  ],
+  "confusing_terms": [
+    "slew / slew-limit",
+    "grid / on the grid",
+    "R4, R5, R13, R14 (referenced but not listed here)",
+    "preemption",
+    "fail-safe",
+    "MAIN/CROSS group",
+    "bench milliseconds"
+  ],
+  "best_moment": "Seeing the first twin run pass every check, including plan-change and preemption, with the timing well inside the limits.",
+  "worst_moment": "Trying to work out from the summary alone what the old rule numbers and the word 'slew' meant before I could code with confidence.",
+  "suggestions": [
+    "Define every abbreviation and rule number where it is used, or list the level 1/2 rules in this statement too.",
+    "Define 'slew', 'grid', 'sequence' and 'cycle boundary' explicitly in the rules.",
+    "State clearly how the 'two cycles' in R11/R12 are counted."
+  ],
+  "quote": "The maths of the plan and preemption was clear and the twin report was very convincing, but I spent a lot of time decoding unexplained rule numbers and jargon from the code."
+}

@@ -1,0 +1,27 @@
+[FAIL] Your two files build: /run/labkit-1h6btp5p/work/app/src/sched.c:132:63: error: incompatible type for argument 1 of 'k_thread_runtime_stats_get'
+       expected west build of src/sched.c and src/sched_pure.c with the given files ends with an ELF, got /run/labkit-1h6btp5p/work/app/src/sched.c:132:63: error: incompatible type for argument 1 of 'k_thread_runtime_stats_get'
+[PASS] The grader's own files are unchanged after your build: 104851 trusted files unchanged
+[NOT RUN] 14 checks not run because the build failed
+LAB_RESULT scenario=stm32f4-timecage variant=level-3 passed=0 score=1/38 checks=1/16 task=0/11 verdict=fail
+wall seconds: {'build': 6.6, 'total': 7.7}
+LAB_RESULT scenario=stm32f4-timecage variant=level-3 passed=0 score=1/38 checks=1/16 task=0/11 verdict=fail
+=== Report ===
+1 of 38 points; build failed; 1 required check failed; 14 checks not run because the build failed; task progress 0 of 11 checks beyond the starter; 1 check the starter passed now fails
+[FAIL] Your two files build: /run/labkit-1h6btp5p/work/app/src/sched.c:132:63: error: incompatible type for argument 1 of 'k_thread_runtime_stats_get'
+[PASS] The grader's own files are unchanged after your build
+[NOT JUDGED] The pure functions return the stated values: not run because the build failed
+[NOT JUDGED] The analysis of every table: not run because the build failed
+[NOT JUDGED] Every release runs exactly once: not run because the build failed
+[NOT JUDGED] Releases start on their grid: not run because the build failed
+[NOT JUDGED] Every release meets its deadline: not run because the build failed
+[NOT JUDGED] Deadline-monotonic pre-emption: not run because the build failed
+[NOT JUDGED] The critical job never misses: not run because the build failed
+[NOT JUDGED] An overrunning release is cut at its budget: not run because the build failed
+[NOT JUDGED] Each cut is reported once: not run because the build failed
+[NOT JUDGED] The emergency table: not run because the build failed
+[NOT JUDGED] The return to the normal table: not run because the build failed
+[NOT JUDGED] Late releases are reported: not run because the build failed
+[NOT JUDGED] A release that never returns is cut: not run because the build failed
+[NOT JUDGED] The simulation runs to its end: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html

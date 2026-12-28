@@ -1,0 +1,177 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw06-l1--andrei-ionescu--20261228T081214Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/stackwatch:sw06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 37.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 130,
+      "minutes": 37.1,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 818737,
+        "output": 5433,
+        "reasoning": 23785
+      },
+      "wall_seconds": 386.9,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T08:17:09Z",
+      "minute": 38.29,
+      "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+      "wall_seconds": 23.5,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 18.562,
+      "memory_peak_bytes": 934850560,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T08:18:08Z",
+      "minute": 37.14,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+      "wall_seconds": 24.6,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 19.105,
+      "memory_peak_bytes": 932573184,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T08:16:53Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw06-l1",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "1c421f6809ed28ae62456efa93eb5efbbc9b1472",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw06/matrix-l1/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/sw06/graded-l1/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193"
+  ],
+  "tokens_total": {
+    "input": 818737,
+    "output": 5433,
+    "reasoning": 23785
+  },
+  "wall_seconds": 386.9,
+  "queue_seconds_total": 10.4,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 43,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "I forgot to fill the job field for illegal-instruction faults in a thread; the twin said 'job 0, not 2' but did not show the record words inline, I had to dig into bench.log",
+        "minutes": 5,
+        "resolved_by": "bench log"
+      }
+    ],
+    "confusing_terms": [
+      "typing allowance: 130 lines was charged as 37 minutes, which does not match how long it takes to type 130 lines in an IDE",
+      "SW_NO_JOB_HOOKS / level-1 job hooks wording in the problem statement"
+    ],
+    "best_moment": "Seeing all 11 checks go green after changing one line for the job field.",
+    "worst_moment": "Realising the first twin run failed on one stupid missing assignment after I had written everything in one shot.",
+    "suggestions": [
+      "Show the failing record's words next to the expected values in the check message instead of only saying job 0, not 2",
+      "Relax the typing-time accounting; 130 lines costing 37 minutes is unrealistic for an experienced C developer"
+    ],
+    "quote": "It is a clean STM32 fault-dump exercise, close to real bare-metal work, though the Zephyr framing and the typing budget feel artificial."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}
