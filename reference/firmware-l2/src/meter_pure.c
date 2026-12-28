@@ -19,7 +19,8 @@ bool meter_parse_request(const uint8_t f[METER_REQ_LEN], struct meter_request *r
 	if (f[0] != METER_REQ_SOF || meter_crc8(f, 6) != f[6]) {
 		return false;
 	}
-	if (f[1] != METER_CMD_READ && f[1] != METER_CMD_PERIOD) {
+	if (f[1] != METER_CMD_READ && f[1] != METER_CMD_PERIOD &&
+	    f[1] != METER_CMD_DEFER) {
 		return false;
 	}
 	rq->cmd = f[1];
@@ -55,4 +56,32 @@ void meter_grid_change(struct meter_grid *g, int64_t now, uint32_t period_ticks)
 {
 	g->origin = meter_grid_next(g, now);
 	g->period = period_ticks;
+}
+
+int meter_defer_insert(struct meter_defer *q, int n, int cap, uint16_t nonce, int64_t due)
+{
+	if (n >= cap) {
+		return n;
+	}
+	int i = n;
+	while (i > 0 && q[i - 1].due > due) {
+		q[i] = q[i - 1];
+		i--;
+	}
+	q[i].nonce = nonce;
+	q[i].due = due;
+	return n + 1;
+}
+
+bool meter_defer_take(struct meter_defer *q, int *n, int64_t now, uint16_t *nonce)
+{
+	if (*n == 0 || q[0].due > now) {
+		return false;
+	}
+	*nonce = q[0].nonce;
+	for (int i = 1; i < *n; i++) {
+		q[i - 1] = q[i];
+	}
+	(*n)--;
+	return true;
 }
