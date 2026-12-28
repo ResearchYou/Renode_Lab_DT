@@ -80,8 +80,10 @@ def main(argv=None) -> int:
         trees = ["--tree", f"never_sleeps={d}"]
         settings = ["--setting", "1:SC_SEED=1", "--setting", "2:SC_SEED=2"]
     env = {**os.environ, "PYTHONPATH": str(ROOT / "trusted/labkit"), "PYTHONDONTWRITEBYTECODE": "1"}
-    cmd = [sys.executable, "-B", "-m", "labkit.matrix", "prepare", "--reference", str(ref),
-           "--patches", str(patches), "--out", str(pack), *settings, *trees]
+    cmd = [sys.executable, "-B", "-m", "labkit.matrix", "prepare", "--reference", str(ref)]
+    if names:
+        cmd += ["--patches", str(patches)]
+    cmd += ["--out", str(pack), *settings, *trees]
     subprocess.run(cmd, check=True, env=env)
     rows = (pack / "ROWS.tsv").read_text().splitlines()
     out = [rows[0]]
