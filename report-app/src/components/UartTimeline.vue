@@ -1,23 +1,17 @@
 <script setup lang="ts">
 import type { UartEvent } from '../types'
+import { ms } from '../report'
 defineProps<{ events: UartEvent[] }>()
 </script>
 
 <template>
-  <div class="card">
-    <h2>UART Event Timeline</h2>
+  <section>
+    <h2>LED changes the firmware logged</h2>
     <table>
-      <tr><th>Time</th><th>State</th><th>Event</th></tr>
-      <tr v-for="e in events" :key="e.time_us + '-' + e.cycle">
-        <td>{{ (e.time_us / 1000).toFixed(1) }} ms</td>
-        <td :class="e.state === 'LED ON' ? 'ev-on' : 'ev-off'">{{ e.state }}</td>
-        <td>Cycle {{ e.cycle }}</td>
-      </tr>
+      <thead><tr><th>Time</th><th>State</th><th>Cycle</th></tr></thead>
+      <tbody>
+        <tr v-for="(e, i) in events" :key="i"><td>{{ ms(e.time_us) }}</td><td>{{ e.state }}</td><td>{{ e.cycle }}</td></tr>
+      </tbody>
     </table>
-  </div>
+  </section>
 </template>
-
-<style scoped>
-.ev-on  { color: #2ecc71; font-weight: 600; }
-.ev-off { color: #e74c3c; font-weight: 600; }
-</style>

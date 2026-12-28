@@ -1,6 +1,12 @@
-export interface Check {
+export interface RawCheck {
   name: string
-  passed: boolean
+  passed: boolean | null
+  // Since the harness gives reasons (docker/scripts/checks.py); absent in older reports.
+  id?: string
+  required?: boolean
+  detail?: string
+  expected?: string
+  hint?: string
 }
 
 export interface XRefRow {
@@ -19,19 +25,25 @@ export interface UartEvent {
   cycle: number
 }
 
+/** What generate_report.py puts into the page. Everything optional is missing in older reports. */
 export interface ReportData {
   generated_at: string
   all_pass: boolean
-  checks: Check[]
-  waveform_b64: string
-  gpio_log_found: boolean
-  xref_rows: XRefRow[]
-  uart_events: UartEvent[]
-  raw_uart: string
+  checks: RawCheck[]
+  waveform_b64?: string
+  gpio_log_found?: boolean
+  xref_rows?: XRefRow[]
+  uart_events?: UartEvent[]
+  raw_uart?: string
+  title?: string
+  platform?: string
+  verdict?: 'pass' | 'fail' | 'void'
+  void_reason?: string
+  build?: { ok: boolean; errors: string[]; log_tail: string[] }
 }
 
 declare global {
   interface Window {
-    __REPORT_DATA__: ReportData
+    __REPORT_DATA__?: ReportData
   }
 }
