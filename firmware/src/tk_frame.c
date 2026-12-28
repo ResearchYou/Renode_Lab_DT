@@ -39,7 +39,7 @@ uint8_t tk_next_address(uint8_t a, uint8_t self)
 {
 	ARG_UNUSED(a);
 	ARG_UNUSED(self);
-	return 0;
+	return 0xFF;
 }
 
 uint32_t tk_slot_us(uint8_t self)
