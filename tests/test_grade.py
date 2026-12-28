@@ -108,7 +108,7 @@ def stopped(us, level=1, share=0.2):
 def test_stopped_by_the_budget_before_half_of_the_plan_fails(fly):
     code, checks, doc, _ = fly(1, **stopped(3_800_000))
     assert code == 1 and not doc["void"] and checks["run-completes"]["passed"] is False
-    assert "limit is 115 s" in checks["run-completes"]["detail"]
+    assert f"limit is {grade.CPU_BUDGET_S[1]:g} s" in checks["run-completes"]["detail"]
     assert "motor.log ends at the line '3800000 STAMP'" in checks["run-completes"]["detail"]
     assert checks["idle"]["passed"] is True
     assert all(checks[c]["passed"] is None for c in table.run_checks(1) if c not in ("run-completes", "idle"))
