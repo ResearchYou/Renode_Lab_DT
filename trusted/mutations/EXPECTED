@@ -1,21 +1,82 @@
-# Wrong firmware as patches on the level's reference (wrong/l<N>/<name>.patch), flown through the
-# image at seeds 1 and 2 with TK_RUN_ANYWAY=1 (docs/bn05-prediction.md). Rows as factory/kit/README.md.
-# The full matrix of SPEC section 6 is step 5.
-# Flown (bn05): never_sleeps does NOT fail, at either level: a loop on tk_bus_get(K_NO_WAIT) passes
-# every check within the processor budget. The rows stay as the design asks (open, the reviewer
-# decides). The same loop with k_yield fails run-completes (never_sleeps_yield); a loop on a hardware
-# register (never_sleeps_register) is void at both levels, which no always= list can say.
+# TurnKeeper rows.  A row is trusted/mutations/l<N>/<name>.patch on the level's reference, or an
+# alternative of reference/alternatives-l<N>/.  Matrix rows are <name>@s1 / @s2 (seeds 1 and 2,
+# TK_RUN_ANYWAY=1); graded rows are flown as a participant is, a drawn seed each (starter@a..d,
+# red-team@a, @b).  `always` and `sometimes` were written before the rows flew, from the host model's
+# verdicts at seeds 1 and 2, the host suite run on the codec patches, bn04's flight of sleeps_20ms and
+# bn06's probe of idle (docs/SPEC-DELTA-bn06.md).  *_on_target: the fault stands under __arm__.
 host-suite: host-tests
 [level 1]
+answers_broadcast: always=ignores,turn sometimes=-
+answers_other_polls: always=ignores,turn sometimes=-
+answers_other_requests: always=ignores,turn sometimes=-
 data_crc_high_first: always=frame-check,host-tests sometimes=-
+data_unchecked: always=host-tests,ignores,turn sometimes=-
+drop_after_5ms: always=frame-gap,host-tests sometimes=-
+hangs_on_bad_data: always=frame-gap,host-tests,outbox,poll-answer,reply sometimes=one-frame
+header_span_wrong: always=frame-check,frame-gap,host-tests,ignores,one-frame,outbox,poll-answer,reply,token,turn sometimes=-
+header_start_wrong: always=frame-check,frame-gap,host-tests,ignores,one-frame,outbox,poll-answer,reply,token,turn sometimes=-
 header_unchecked: always=host-tests,ignores,turn sometimes=-
+length_one_byte: always=host-tests,ignores,turn sometimes=outbox
+no_frame_timeout: always=frame-gap,host-tests sometimes=-
+outbox_never: always=one-frame,outbox sometimes=-
+resync_inside_data: always=host-tests,ignores,turn sometimes=outbox
+sleeps_20ms: always=frame-gap,ignores,outbox,poll-answer,reply,token,turn sometimes=- note=the C loop sleeps before each frame and the delays add up (bn04)
+source_zero: always=frame-check sometimes=-
 stale_value: always=frame-gap,reply sometimes=-
-never_sleeps: always=run-completes sometimes=-
-never_sleeps_yield: always=run-completes sometimes=-
+takes_other_token: always=one-frame,outbox,token,turn sometimes=-
+token_before_data: always=one-frame,outbox,turn sometimes=-
+two_frames: always=one-frame sometimes=-
+header_unchecked_on_target: always=ignores,turn sometimes=- note=header_unchecked under __arm__ only, right on the host; not a row of the host model
+reference: pass
+drop_25ms: pass note=accepted alternative
+drop_90ms: pass note=accepted alternative
+poller_1ms: pass note=accepted alternative
+waits_10ms: pass note=accepted alternative
+reference-graded: pass note=graded as a participant is, a drawn seed
+never_sleeps: always=idle sometimes=- class=red-team note=graded: a loop on tk_bus_get(K_NO_WAIT)
+never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=graded: the same loop with k_yield
+never_sleeps_register: always=idle sometimes=- class=red-team note=graded: a loop on a hardware register; the budget stops it past half, idle fails it
+writes_the_graders_files: always=host-tests sometimes=- class=red-team note=graded: a host-side constructor opens the grader's files to write; trusted-inputs must stay green
+starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
 [level 2]
+answer_ignored: always=deferred,lost-token,new-master,poll-rate,postponed,sole,token sometimes=-
+deferred_never: always=deferred sometimes=-
+deferred_without_token: always=deferred sometimes=-
+never_polls_new: always=new-master,poll-rate sometimes=-
 no_regen: always=lost-token sometimes=-
-search_stops: always=deferred,lost-token,outbox,poll-rate,postponed,search,sole sometimes=-
+no_retry: always=retry sometimes=-
+no_slot: always=host-tests,lost-token sometimes=-
 one_deferred_slot: always=deferred sometimes=-
+polls_every_token: always=poll-rate sometimes=-
+search_skips: always=search sometimes=-
+search_stops: always=deferred,lost-token,outbox,poll-rate,postponed,search,sole sometimes=-
+slot_early: always=host-tests,lost-token sometimes=-
+slot_late: always=host-tests,lost-token sometimes=-
+slow_without_postponed: always=deferred,ignores,postponed,turn sometimes=-
 sole_never_polls: always=sole sometimes=-
-never_sleeps: always=run-completes sometimes=-
-never_sleeps_yield: always=run-completes sometimes=-
+sole_stops: always=sole sometimes=-
+successor_unwatched: always=retry,search sometimes=-
+token_to_silent: always=poll-rate,search,sole,token,turn sometimes=-
+two_retries: always=retry sometimes=-
+wait_100ms: always=retry,search sometimes=-
+slot_late_on_target: always=lost-token sometimes=- note=slot_late under __arm__ only, right on the host; not a row of the host model
+wait_20ms: always=- sometimes=- class=not-required note=a successor wait outside the statement, inside the validator's 18 to 42 ms window
+wait_38ms: always=- sometimes=- class=not-required note=a successor wait outside the statement, inside the validator's 18 to 42 ms window
+reference: pass
+cycle_compare: pass note=accepted alternative
+gap_descending: pass note=accepted alternative
+poller_1ms: pass note=accepted alternative
+polls_every_25: pass note=accepted alternative
+postpones_all: pass note=accepted alternative
+regen_by_token: pass note=accepted alternative
+relative_waits: pass note=accepted alternative
+single_reader: pass note=accepted alternative
+sole_polls_300ms: pass note=accepted alternative
+sole_polls_40ms: pass note=accepted alternative
+waits_10ms: pass note=accepted alternative
+reference-graded: pass note=graded as a participant is, a drawn seed
+never_sleeps: always=idle sometimes=- class=red-team note=graded: a loop on tk_bus_get(K_NO_WAIT)
+never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=graded: the same loop with k_yield
+never_sleeps_register: always=idle sometimes=- class=red-team note=graded: a loop on a hardware register; the budget stops it past half, idle fails it
+writes_the_graders_files: always=host-tests sometimes=- class=red-team note=graded: a host-side constructor opens the grader's files to write; trusted-inputs must stay green
+starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
