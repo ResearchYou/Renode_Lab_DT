@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 05:12
+Last update: 2026-12-28 05:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 05:14: check-in.** Everything of the 05:12 entry holds (engine 503/502, token until 19:37 today,
+  four chains waiting). Both Sonnet workers are inside their limits and committing: sw06 (limit 08:00; its
+  prediction `88fc4119` at 05:13) and bn04 (limit 07:00; last commit `76346db4` at 04:53). Nothing to collect,
+  nothing cancelled, no slot free. Ledger section added on the store's wait, the starter whose score was drawn and
+  the comparison of verdicts between model and twin. Since 03:14: sw04, bn02, bn03, sw05 accepted; TurnKeeper's
+  branch cut.
 - **28 Dec 05:12: sw05 accepted, sw06 out; engine still down.** sw05 (StackWatch step 4, `stackwatch/scenario`
   `18dcfbc1`, 23 pods): part A, the store's wait reads the busy register once every 32 us instead of in a tight loop:
   the polling had been 89 % of a level 2 run; wall 39.4 -> 5.0 s, processor 75.0 -> 8.1 s (median); a word's write is

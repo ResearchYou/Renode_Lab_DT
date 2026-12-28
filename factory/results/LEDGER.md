@@ -3721,3 +3721,30 @@ limit of the twin stated in numbers: a UART byte takes no time (eight bytes with
 the protocol writes in bit times is outside what this lab can grade, and the scenario says so instead of
 imitating it.
 
+
+## 28 Dec 05:14: a wait that ate the run, and a starter whose score was drawn
+
+StackWatch's level 2 gained a mark written to the store at every job's begin and end. The store's
+access code waited for each write in `while (BENCH_BUSY) {}`, a read of a C# register every few
+instructions, about 16 000 reads a word. Nobody had measured it while a run wrote 12 words a crash; with
+two marks a job the polling became 89 % of a run and the wall time went from 8.7 to 39 s. One counted
+loop between two reads brought it to 5 s. The lesson is about the twin and not about the firmware: on
+Renode an instruction is cheap and a register access of a model is dear, so harness code that waits must
+wait in instructions. A harness-owned loop over a model's register belongs in step 1's cost
+measurement, with the number of accesses a run, before a requirement multiplies it.
+
+The same step showed a second thing no earlier scenario had. A level's starter is the level below's
+reference; until now its host suite was red at the new level and the run never flew. StackWatch's level 2
+adds no pure function, so the starter flies, and three checks it should plainly pass or plainly fail
+turned out to depend on the seed (63, 189 and 195 of 200). An untouched starter would have scored
+differently at every evaluation, and the declared baseline would have been true for one seed. A
+baseline is a statement about every seed: when a starter's run flies, its row is studied over the seeds
+like the reference's, and a check that wavers is fixed by what the bench draws, not by what the
+validator knows about the starter.
+
+TurnKeeper's step 1 answered its first risk the cheap way round: before any reference existed, a smoke
+firmware with five switches was flown against the C# stations and the host model's simulation of the
+same plans, and the failed checks were compared (35 runs, equal). The frame sequences were not equal:
+the two rings drift apart by up to 9 ms a run and part at the first planned instant that falls between
+their tokens. So the comparison that holds between a model and a twin of a protocol is the set of
+verdicts, not the log.
