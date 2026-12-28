@@ -3979,3 +3979,16 @@ alternative) costs, times 1.8 for the condition: 5.4 times the cost flown alone,
 never-sleeping firmware must still stop under half the plan. SteadyCut's 95 s (5.6 times 16.96) and 140 s meet it.
 Against it today: TurnKeeper level 2 (60 s, `cycle_compare` 32.1 s), level 1 (40 s, 9.5 s: 4.2 times), StackWatch
 (20 s, 6.2 s: 3.2 times), QuietTick (50 s, 13.5 and 11.9 s: 3.7 and 4.2 times).
+
+### 17:55: what of this the contract already had, and what it lacked
+
+The contract's completion rule already says that processor seconds grow with the host's load (69.6 and 127.2 s
+for one tree and seed, `BUDGET-AUDIT.md`: 1.83 times, the factor seen again today) and answers it twice: the
+budget is at least three times the reference's most, and a run stopped at its budget past half the plan is void,
+not failed. So today's measurement confirms a known property; the rule of 5.4 times proposed above is withdrawn.
+What the contract lacked: the three times were of the REFERENCE's cost, and an accepted alternative can cost
+more (TurnKeeper `cycle_compare`: 32.1 s where the reference costs 18.6 s, budget 60 s). Contract changed: three
+times the most the reference or an accepted alternative used. Against the changed sentence today: TurnKeeper
+level 2 only (needs 100 s); it is corrected with TurnKeeper's next build, not by a build of its own. SteadyCut
+level 2: 140 s stands for mt06's flights; the number of record is set from the matrix (three times the most an
+accepted firmware costs there, not under 80 s).

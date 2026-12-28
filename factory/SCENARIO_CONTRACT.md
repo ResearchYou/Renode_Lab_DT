@@ -64,7 +64,7 @@ below holds and the evidence is in the branch.
   processor seconds grow with the host's load (the same tree and seed used 69.6 and 127.2 s in two
   pods, `factory/results/BUDGET-AUDIT.md`). A scenario built or rebuilt after 27 Dec names a trusted
   log that stamps virtual time by its own clock, sets the budget to at least three times the
-  reference's most on its image (where one evaluation's wall limit does not allow that, the
+  most the reference or an accepted alternative used on its image (where one evaluation's wall limit does not allow that, the
   instructor's notes say so and give the ratio), and flies a never-sleeping row that stays under half
   of the plan when it spends the budget. The untouched starter passes `run-completes`. A second void run of the
   same binary is a finding in `results.json` and stays void.

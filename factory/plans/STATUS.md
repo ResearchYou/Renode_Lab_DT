@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 17:39
+Last update: 2026-12-28 17:55
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 17:55: processor time beside a load, measured; contract sentence changed.** `~/lab-runs/orch-load3` (mine,
+  one pod, SteadyCut level 1 reference): alone 16.64 and 16.96 s, beside four busy processes 17.12 and 17.17 s,
+  beside eight in a pod of 6 CPU 25.07 s (1.5 times), all passing. The contract already knew the factor
+  (`BUDGET-AUDIT.md`) and answers it with three times and the void rule; what it lacked: an accepted alternative
+  can cost more than the reference. `SCENARIO_CONTRACT.md` now says three times the most the reference or an
+  accepted alternative used. Not met today: TurnKeeper level 2 (60 s, `cycle_compare` 32.1 s; needs 100 s), to be
+  corrected with TurnKeeper's next build. SteadyCut level 2's number of record is set from mt06's matrix.
 - **28 Dec 17:39: the budget finding corrected.** The 1.8 times between two flights of the same SteadyCut reference
   is measured; its cause is not the pod's throttling (`b-l1` was throttled as much and cost 17 to 19.6 s) but
   likely the node's load (reviewer's note "after mt05" amended; LEDGER). Passing rows on disk: TurnKeeper's
