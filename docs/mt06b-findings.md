@@ -86,3 +86,39 @@ in bridge re-enabling:
 - C clears `chopped = 0` at the end of `speed_law()` (`:90`); model clears `self.chopped = False`
   at motor.py:420, same place. C has no `cut`; its bridge-off lasts only until the next
   on_hall/look.
+
+## Q3 (F3, `stall_underflow`)
+
+The later read is the Hall ISR's `t_us` (`sc_time_us()` in `firmware/src/sc_io.c:78`, stored as
+`last_edge`), not the tick's `now` (`sc_time_us()` at `steadycut.c:167`): the tick read its clock,
+the Hall interrupt ran in between and stamped `last_edge` about 1 us later, and then
+`sc_stalled(now, last_edge, 60000)` computed `d = now - last_edge = 0xFFFFFFFF`. The patched
+`sc_stalled` (trusted/mutations/l2/stall_underflow.patch, removing `d < 0x80000000u`) returns
+`0xFFFFFFFF > 60000`, so the tick trips at once.
+
+- Seed 1: Hall edge `963280 H 3`; the callback's bridge writes are `963284 B 3 0 0 0`, `963285 B 3
+  0 0 7430`, `963285 B 6 0 0 7430`; the tick's trip clears the bridge 1–2 us later at
+  `963286 B 0 0 0 7430` (last_edge 963285 vs tick `now` 963284). The motor had been running since
+  `279000 C cmd -4600 0`.
+- Seed 2: `967280 H 4`, `967285 B 6 0 0 7689`, bridge off at `967287 B 0 0 0 7689` (last_edge
+  967286 vs tick `now` 967285).
+- Both seeds trip again the same way later (seed 1 off at 3083767, 5817387, 9022102, 10912587;
+  seed 2 at 2715687, 3711926, 6738607, 9182522), because the next command restarts a stopped
+  motor (`!running`).
+
+What follows in the log: with the bridge off and no command the speed coasts to 0, so `speed-band`
+is 100 % (`1219000–1228000` at target -4600, S lines `0.000`). At the jam `4829000 C jam 0 0` the
+motor is off and stopped (`4828000 S ... 0.000 ...`), so `stall-trip` fails its `turning`
+precondition at 0 us (bridge already off, `off=0` ≤ 150000). At both stops the bridge was already off
+in the 100 ms before the stop (`6692000 C cmd 0 0` seed 1, `6881000` seed 2): seed 2's second stop
+at 11031000 has 589 us (bridge was restarted at 9985000 `cmd -3200`), which is ≤ 20000, but the
+first stop makes `had` false, so `stop` fails as in seed 1. Model (`stall_underflow` row has empty
+options, i.e. reference) passes all checks: speed-band 0.69 % / 0.43 %, stall-trip 60821 / 59500
+us, stop 454.9 / 137.5 us, hall-trip 5 us, restart 170.1 / 855.3 us.
+
+**SPEC's sentence vs the patch:** the SPEC sentence is wrong: the edge between the two reads is
+not only a host matter — it happens in a Renode run at 0.963 s (seed 1) and 0.967 s (seed 2), so the
+row is not host-only. And the patch is more than the model's row: `WRONG["stall_underflow"]` is
+`((2,), {})` (reference options, motor.py:996), while the C patch really removes the
+`d < 0x80000000u` guard in `sc_pure.c`; the model cannot reproduce the race and keeps passing.
+The host case `sc_stalled(100000, 100005, 60000)` catches the patch, but the run does too.
