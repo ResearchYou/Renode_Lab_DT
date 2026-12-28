@@ -338,3 +338,15 @@ both from `57085534` clean, carried the placeholders 115 and 140 s. From Q1's pr
 `mt05-l1` digest `sha256:64e5987b7cea9920595b38c0ce4153d26f09a54187ae1b6fd4c38ba8c2f9d53e`,
 30.3 s; `mt05-l2` digest `sha256:ee642c32eaa29c208d3318a10e9222f0794716b6da7f2b17ba442009ebc62b7f`,
 337.7 s; both from commit `57085534` with `dirty: false`.
+
+## Q3 model part (mt05-q3)
+
+`mt05_study.py q3` at level 1: seeds 1..300 and 50001..50200 (500 seeds) with the five phases
+0, 200, 400, 600, 800 us, 2500 runs (pod wall 252.71 s):
+`Q3 stop failed on 2500/2500 runs; seeds with every phase stop failed: 500/500`
+`Q3 any check failed on 2500/2500 runs; seeds failing on every phase: 500/500`
+`Q3 first failed check counts: no-start=1265 stop=1235`
+so `commands_read_every_100ms` is caught by `stop` on every seed and every phase.
+
+`mt05-l1-list2`/`l2-list2`: `SURFACE_FILES=14`, `FIRMWARE_FILES=11`, `BAD_NAMES=0`,
+`HIDDEN_IN_FW=0`, `GREP_RC=1` (the grep for `trusted/model|MotorPlant|git-credentials|EXPECTED|limit_on_the_line|antiwindup_duty_only|reference/firmware|alternatives-l` printed no line).
