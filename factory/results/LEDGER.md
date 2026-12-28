@@ -4077,4 +4077,4 @@ where the judged run told no persona anything. bn07a's reading for TurnKeeper: a
 a local suite that rehearses every trap, a stateless handler, limits with 99 % margin. Whether the same holds
 for GhostTag (a 780-line statement for three levels) is what gt27a asks. What this does not say: that a human
 student passes at once; the personas are one model with six voices, and the pilot on the old PressGuard image
-showed they do fail where a level has interacting rules.
+showed that they do not pass every level at once (three of six in budget there, none at the first run).
