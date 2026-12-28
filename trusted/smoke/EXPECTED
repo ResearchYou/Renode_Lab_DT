@@ -1,0 +1,16 @@
+# StackWatch: the rows sw05 flies through the images (seeds 1 and 2, SW_RUN_ANYWAY=1).  A patch is
+# applied on its level's reference.  always and sometimes are the model's verdicts at seeds 1 and 2
+# (docs/sw05-prediction.md); host-tests added for the patches of watch_pure.c.  The full matrix is
+# build step 5.
+host-suite: host-tests
+[level 1]
+l1_no_record: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence sometimes=-
+l1_pump_off_after_record: always=safe-state sometimes=-
+l1_check_over_part_of_record: always=boot-report,host-tests,quiet-life,record-content,record-written,ring-sequence sometimes=-
+l1_never_sleeps: always=run-completes sometimes=-
+[level 2]
+l2_no_mark: always=silent-death sometimes=-
+l2_no_supervision: always=supervision sometimes=-
+l2_overflow_names_the_last_started_job: always=overflow sometimes=-
+l2_torn_record_taken_as_valid: always=boot-report,cut,host-tests,ring-sequence sometimes=silent-death
+l2_never_sleeps: always=run-completes sometimes=-

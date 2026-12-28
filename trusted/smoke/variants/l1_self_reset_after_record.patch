@@ -1,0 +1,21 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -1,6 +1,7 @@
+ /* Reference: the fatal error handler, the boot path and the acknowledgement. */
+ #include <zephyr/kernel.h>
+ #include <zephyr/fatal.h>
++#include <cmsis_core.h>
+ #include "watch.h"
+ 
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+@@ -33,9 +34,7 @@
+ 	for (int i = 0; i < SW_REC_WORDS; i++) {
+ 		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
+ 	}
+-	for (;;) {
+-		k_cpu_idle();
+-	}
++	NVIC_SystemReset();
+ }
+ 
+ void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *esf)
