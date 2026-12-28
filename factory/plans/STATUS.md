@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 18:59
+Last update: 2026-12-28 19:11
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 19:11: SteadyCut step 4b closed.** `mt06-c1` (mine, 22 rows, two pods): the rewritten `limit_ignored`
+  fails exactly `peak-current` and `over-current-time` at seeds 1 and 2 (the table's line); the rewritten
+  alternative `limit_off_until_look` passes 20 of 20 seeds, 43.9 to 48.4 processor s. Reviewer's note "after mt06b
+  and the reflight", decisions 30 and 31. Not done: a compare of level 2 on one batch (mt07 flies the matrix
+  again on the images of record). Next: mt07 (statement, hints, budget 155 s, images of record, gate, persona
+  rounds), behind the new token. `sp19-l1`: five of six in, the sixth session still flying at 19:11.
 - **28 Dec 18:59: mt06b in (the four mismatches explained); three table lines corrected, two C forms rewritten and
   in flight.** Findings (`steadycut/scenario` `docs/mt06b-findings.md`, two of them checked by me against the log
   and the patch): (1) `limit_ignored` and the alternative `limit_off_until_look` failed the speed band for one

@@ -10,6 +10,21 @@ model (`MotorPlant.cs`, written in step 1 from the probes'). Host model [`motor.
 reference of the scenario has flown: every verdict in sections 5 and 6 is the host model's. The
 probe firmware has flown (mt02 P3), judged by `motor.evaluate`.
 
+> **28 Dec 19:11, after mt06b and the reflight (reviewer).** The four mismatches of level 2 are explained
+> (`docs/mt06b-findings.md` in the tree) and closed: (a), (b) the C of `limit_off_until_look` and of
+> `limit_ignored` left the start's ceiling in the speed law's hold; both rewritten by me (`14a04d11`) and flown
+> (`mt06-c1`): `limit_ignored` fails `peak-current` and `over-current-time` at seeds 1 and 2, as the table says;
+> `limit_off_until_look` passes seeds 1 to 20 (43.9 to 48.4 processor s) and stays an accepted alternative; (c)
+> `stall_underflow` is seen by every run (the Hall handler's time is a microsecond later than the tick's clock
+> read): section 6's "host-only" for it is wrong, its line is corrected; (d) `commutation_polled_1ms` corrected at
+> both levels (`740a51cd`). Level 1's compare: `mismatch=0 OK`. Level 2: the compare was not run on one batch
+> after the reflight (the two rows were read against the table by hand); it is run on the image of record in
+> mt07, which flies the whole matrix again. Decisions: (30) step 4b is done; mt07 is the last step: statement and
+> hints, the `stop` message of decision 29, level 2's budget 155 s with never-sleeping firmware flown under it,
+> images of record, the matrix of both levels and the margins on them, gate, preflight, persona rounds; (31) the
+> statement of level 2 says that two clock reads in two contexts can be out of order (the underflow is a run's
+> fact, not a corner case).
+>
 > **28 Dec 18:48, after mt06a (reviewer).** Step 4b's first half accepted (`steadycut/scenario` `e17d8d0c`): every row
 > of the model is a C patch on its level's reference (`trusted/mutations/l1` 14, `l2` 26), the alternatives of the
 > model are C trees, `trusted/mutations/EXPECTED` was committed (`331e4c22`, 17:50:53) before the first row flew
