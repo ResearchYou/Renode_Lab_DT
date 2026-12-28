@@ -1,0 +1,15 @@
+unit_wrong_by_pole_pairs only under __arm__: the host build has the reference rpm, the chip multiplies by 2.
+--- a/sc_pure.c
++++ b/sc_pure.c
+@@ -41,7 +41,11 @@
+ 	if (t < 100) {
+ 		t = 100;
+ 	}
++#if defined(__arm__)
++	return (int32_t)(5000000u / t) * 2;
++#else
+ 	return (int32_t)(5000000u / t);
++#endif
+ }
+ 
+ int sc_pi_step(struct sc_pi *s, int32_t target, int32_t rpm, bool hold)

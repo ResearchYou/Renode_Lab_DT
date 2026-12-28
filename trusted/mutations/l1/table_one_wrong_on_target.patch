@@ -1,0 +1,18 @@
+table_one_wrong only under __arm__: the host build has the reference table, the chip drives code 3 as {0, 1}.
+--- a/sc_pure.c
++++ b/sc_pure.c
+@@ -5,7 +5,13 @@
+ 
+ /* Hall code -> (high phase, low phase) for forward rotation; 0 = A, 1 = B, 2 = C. */
+ static const int8_t table[8][2] = {
+-	{-1, -1}, {0, 2}, {1, 0}, {1, 2}, {2, 1}, {0, 1}, {2, 0}, {-1, -1},
++	{-1, -1}, {0, 2}, {1, 0},
++#if defined(__arm__)
++	{0, 1},
++#else
++	{1, 2},
++#endif
++	{2, 1}, {0, 1}, {2, 0}, {-1, -1},
+ };
+ 
+ bool sc_commutate(uint8_t code, int dir, int *hi, int *lo)
