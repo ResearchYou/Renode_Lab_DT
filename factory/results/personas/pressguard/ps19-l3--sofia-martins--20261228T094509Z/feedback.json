@@ -1,0 +1,42 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "After the E2 antivalent two-hand fault, my latch did not clear on the RESET falling edge because I reset cleared_closed when the buttons were released again before reset; the X1 failure only said the two-hand start or reset moved nothing, so I had to re-read the clearing wording in the specification.",
+      "minutes": 15,
+      "resolved_by": "re-reading the E1-E3 wording and inspecting the segment E report"
+    }
+  ],
+  "confusing_terms": [
+    "OSSD",
+    "1oo2",
+    "black channel",
+    "PDU",
+    "passivation and reintegration",
+    "equivalence vs antivalence and the exact clearing condition 'has been seen open then closed'",
+    "the short event codes O1-O9, D1-D2, F1-F11, V1, XL1-XL6, E1-E3, X1, C1 are only explained in later tables",
+    "pg_inputs_waiting_reset wording versus 'waiting for the reset edge'"
+  ],
+  "best_moment": "Seeing the hidden native suite pass 167/167 on the first twin run and realizing my equations matched the intended safety rules.",
+  "worst_moment": "Getting 16/17 with a terse X1 failure and having to deduce that the antivalent pair's cleared_closed flag was being erased by a later button release.",
+  "suggestions": [
+    "Define the event codes (O1, F1, D1, E1, X1, C1, XL1...) in the glossary or a short table near the top.",
+    "Make the failure message for a not-shown closing stroke name which start or reset edge the validator saw and why it thinks it moved nothing.",
+    "State explicitly in the inputs.h/spec that the open-then-closed clearing history is sticky until the reset edge, even if the pair is released again before reset."
+  ],
+  "quote": "The lab is intense and very formal, but once you translate the safety rules into equations it is a satisfying controller design exercise; I just wish the event abbreviations and clearing wording were explained more plainly."
+}

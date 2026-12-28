@@ -1,0 +1,189 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l3--ana-georgescu--20261228T090213Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps19-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 35.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 140,
+      "minutes": 35.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 2816413,
+        "output": 11378,
+        "reasoning": 51251
+      },
+      "wall_seconds": 1646.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T09:08:28Z",
+      "minute": 36.25,
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 402.7,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 398.201,
+      "memory_peak_bytes": 1070321664,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:22:46Z",
+      "minute": 35.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 403.9,
+      "queue_seconds": 5.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 398.793,
+      "memory_peak_bytes": 1070149632,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T09:08:18Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T09:22:37Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l3",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l3/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l3/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182"
+  ],
+  "tokens_total": {
+    "input": 2816413,
+    "output": 11378,
+    "reasoning": 51251
+  },
+  "wall_seconds": 1646.5,
+  "queue_seconds_total": 9.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Input discrepancy recovery lost the open-then-valid-closed sequence when the pair changed again before the RESET edge, so the E2 fault never cleared and E3 had no closing stroke to fault. The check detail was generic ('the two-hand start before it, or the reset after an input fault before it, moved nothing').",
+        "minutes": 10,
+        "resolved_by": "own analysis of inputs.c and the report evidence"
+      },
+      {
+        "what": "The given valvemon.c only updates since_ms on a command change, so a brief spool-switch disagreement caused by F4 passivating the IO block's valve output latched a LOCKOUT immediately and broke the X1 scenario.",
+        "minutes": 10,
+        "resolved_by": "own analysis of valvemon.c; refreshed since_ms on agreement in pg_scan()"
+      }
+    ],
+    "confusing_terms": [
+      "Whether cleared_open/cleared_closed must stay latched if the pair changes state again before the RESET falling edge",
+      "The given valve monitor's since_ms field comment ('when the switch last agreed') does not match its implementation"
+    ],
+    "best_moment": "Seeing 17/17 and 100/100 on the twin after the two fixes, with the hidden native host suite also passing 167/167 on the emulated board.",
+    "worst_moment": "Getting the same vague 'the ram was not closing' failure for E3 and X1 and having to infer the real cause from terse report evidence and the module source.",
+    "suggestions": [
+      "Have valvemon.c update since_ms whenever the switch agrees with the command, or document that pg_scan must do it.",
+      "Make the input-discrepancy failure detail say which pair and which recovery stage was missing.",
+      "Mention in the brief that cleared_open/cleared_closed must persist until the reset edge even if buttons are released again."
+    ],
+    "quote": "A solid realistic safety-controller lab, though two sharp edges in the starter modules cost real debugging time and the failure messages could point closer to the cause."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

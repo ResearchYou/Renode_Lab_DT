@@ -1,0 +1,213 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l3--ioana-popescu--20261228T093440Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps19-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 76.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 45,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 882560,
+        "output": 4707,
+        "reasoning": 6841
+      },
+      "wall_seconds": 138.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 771421,
+        "output": 2787,
+        "reasoning": 2091
+      },
+      "wall_seconds": 68.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 228591,
+        "output": 565,
+        "reasoning": 134
+      },
+      "wall_seconds": 400.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T09:38:11Z",
+      "minute": 76.0,
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 389.3,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 383.801,
+      "memory_peak_bytes": 1076707328,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T09:35:04Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T09:37:07Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T09:37:51Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l3",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0; ps19-l3: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l3/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l3/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182"
+  ],
+  "tokens_total": {
+    "input": 1882572,
+    "output": 8059,
+    "reasoning": 9066
+  },
+  "wall_seconds": 607.0,
+  "queue_seconds_total": 5.5,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 96,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The block typing allowance counted my new lines in inputs.c and refused to run check when I was over 50 lines; I had to revert part of the input reset/clear code and retype it next block.",
+        "minutes": 16,
+        "resolved_by": "reverted part of the change and finished in the next block"
+      },
+      {
+        "what": "Understanding the clearing order for latched discrepancy faults (pair seen open, then healthy/closed, then RESET falling edge) and which modules receive the reset edge first.",
+        "minutes": 8,
+        "resolved_by": "re-read inputs.h and stroke.c comments"
+      }
+    ],
+    "confusing_terms": [
+      "equivalent vs antivalent pair open/released state when clearing a fault",
+      "controller share wording in the time-limit table",
+      "why blank/helper lines counted toward typed lines"
+    ],
+    "best_moment": "Seeing all 24 sample tests go green, and then the full twin report showing 17/17 PASS on the first run.",
+    "worst_moment": "The first block where I wrote too much code at once and had to revert half of inputs.c because of the typing allowance.",
+    "suggestions": [
+      "Show the typed-line count before submitting an edit or explain clearly how lines are counted.",
+      "Maybe allow a larger typing allowance in the first block since setting up the module needs more lines."
+    ],
+    "quote": "The headers and comments explain a lot once you actually read them, and if you stay calm and work module by module it passes faster than you expect."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

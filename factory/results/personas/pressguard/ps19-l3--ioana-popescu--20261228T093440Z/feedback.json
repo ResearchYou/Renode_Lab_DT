@@ -1,0 +1,41 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 96,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The block typing allowance counted my new lines in inputs.c and refused to run check when I was over 50 lines; I had to revert part of the input reset/clear code and retype it next block.",
+      "minutes": 16,
+      "resolved_by": "reverted part of the change and finished in the next block"
+    },
+    {
+      "what": "Understanding the clearing order for latched discrepancy faults (pair seen open, then healthy/closed, then RESET falling edge) and which modules receive the reset edge first.",
+      "minutes": 8,
+      "resolved_by": "re-read inputs.h and stroke.c comments"
+    }
+  ],
+  "confusing_terms": [
+    "equivalent vs antivalent pair open/released state when clearing a fault",
+    "controller share wording in the time-limit table",
+    "why blank/helper lines counted toward typed lines"
+  ],
+  "best_moment": "Seeing all 24 sample tests go green, and then the full twin report showing 17/17 PASS on the first run.",
+  "worst_moment": "The first block where I wrote too much code at once and had to revert half of inputs.c because of the typing allowance.",
+  "suggestions": [
+    "Show the typed-line count before submitting an edit or explain clearly how lines are counted.",
+    "Maybe allow a larger typing allowance in the first block since setting up the module needs more lines."
+  ],
+  "quote": "The headers and comments explain a lot once you actually read them, and if you stay calm and work module by module it passes faster than you expect."
+}

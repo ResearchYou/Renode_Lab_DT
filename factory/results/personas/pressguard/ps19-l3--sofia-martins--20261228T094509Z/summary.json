@@ -1,0 +1,198 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l3--sofia-martins--20261228T094509Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/pressguard:ps19-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 39.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 59,
+      "minutes": 39.3,
+      "runs": 2,
+      "checks": 3,
+      "tokens": {
+        "input": 2903781,
+        "output": 8897,
+        "reasoning": 23768
+      },
+      "wall_seconds": 1223.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T09:49:50Z",
+      "minute": 39.33,
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 392.1,
+      "queue_seconds": 13.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 378.207,
+      "memory_peak_bytes": 1071484928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:58:40Z",
+      "minute": 39.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 401.7,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 396.319,
+      "memory_peak_bytes": 1070907392,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T09:46:53Z",
+      "exit_code": 1,
+      "wall_seconds": 80.4,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T09:49:36Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-28T09:58:27Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l3",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l3/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l3/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182"
+  ],
+  "tokens_total": {
+    "input": 2903781,
+    "output": 8897,
+    "reasoning": 23768
+  },
+  "wall_seconds": 1223.9,
+  "queue_seconds_total": 19.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After the E2 antivalent two-hand fault, my latch did not clear on the RESET falling edge because I reset cleared_closed when the buttons were released again before reset; the X1 failure only said the two-hand start or reset moved nothing, so I had to re-read the clearing wording in the specification.",
+        "minutes": 15,
+        "resolved_by": "re-reading the E1-E3 wording and inspecting the segment E report"
+      }
+    ],
+    "confusing_terms": [
+      "OSSD",
+      "1oo2",
+      "black channel",
+      "PDU",
+      "passivation and reintegration",
+      "equivalence vs antivalence and the exact clearing condition 'has been seen open then closed'",
+      "the short event codes O1-O9, D1-D2, F1-F11, V1, XL1-XL6, E1-E3, X1, C1 are only explained in later tables",
+      "pg_inputs_waiting_reset wording versus 'waiting for the reset edge'"
+    ],
+    "best_moment": "Seeing the hidden native suite pass 167/167 on the first twin run and realizing my equations matched the intended safety rules.",
+    "worst_moment": "Getting 16/17 with a terse X1 failure and having to deduce that the antivalent pair's cleared_closed flag was being erased by a later button release.",
+    "suggestions": [
+      "Define the event codes (O1, F1, D1, E1, X1, C1, XL1...) in the glossary or a short table near the top.",
+      "Make the failure message for a not-shown closing stroke name which start or reset edge the validator saw and why it thinks it moved nothing.",
+      "State explicitly in the inputs.h/spec that the open-then-closed clearing history is sticky until the reset edge, even if the pair is released again before reset."
+    ],
+    "quote": "The lab is intense and very formal, but once you translate the safety rules into equations it is a satisfying controller design exercise; I just wish the event abbreviations and clearing wording were explained more plainly."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

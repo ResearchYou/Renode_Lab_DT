@@ -1,0 +1,28 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 78,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Too much C and hardware text at the start; just skimmed for examples and ran the sample check instead.", "minutes": 10, "resolved_by": "sample check output"}
+  ],
+  "confusing_terms": ["equivalent pair", "antivalent pair", "latching fault", "passivation", "OSSD", "NC/NO contacts"],
+  "best_moment": "The sample check went from 16/24 to 24/24 and then the twin run passed 100/100 on the first submit.",
+  "worst_moment": "Typing the C scan was 46 lines, over the 40-line block allowance, so I had to squish lines together.",
+  "suggestions": [
+    "The problem statement has way too much text; put the input/output examples and checks table near the top.",
+    "Show the typed-line count before I write the file so I do not go over the block limit."
+  ],
+  "quote": "Too much reading at first, but the sample check is fast like an online judge and the sim is cool."
+}

@@ -1,0 +1,267 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps19-l3--cristian-neagu--20261228T093012Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps19-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 24.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 61,
+      "minutes": 24.4,
+      "runs": 4,
+      "checks": 3,
+      "tokens": {
+        "input": 4037236,
+        "output": 14862,
+        "reasoning": 26236
+      },
+      "wall_seconds": 1684.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 428346,
+        "output": 253,
+        "reasoning": 189
+      },
+      "wall_seconds": 408.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T09:30:28Z",
+      "minute": 0.0,
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 20.4,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 14.596,
+      "memory_peak_bytes": 706482176,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:33:11Z",
+      "minute": 24.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 391.4,
+      "queue_seconds": 6.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 384.857,
+      "memory_peak_bytes": 1074552832,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:40:51Z",
+      "minute": 24.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 435.7,
+      "queue_seconds": 6.2,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 429.455,
+      "memory_peak_bytes": 1069670400,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:49:41Z",
+      "minute": 24.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 392.4,
+      "queue_seconds": 4.3,
+      "n": 4,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 388.069,
+      "memory_peak_bytes": 1072537600,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T09:58:22Z",
+      "minute": 24.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+      "wall_seconds": 396.7,
+      "queue_seconds": 5.4,
+      "n": 5,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 391.32,
+      "memory_peak_bytes": 1073184768,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T09:57:15Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T09:57:41Z",
+      "exit_code": 1,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-28T09:57:57Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps19-l3",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0; ps19-l3: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps19mx/l3/p1/output/batch/reference@s14",
+    "starter_run": "/home/ultra/lab-runs/ps19mx/l3/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182"
+  ],
+  "tokens_total": {
+    "input": 4465582,
+    "output": 15115,
+    "reasoning": 26425
+  },
+  "wall_seconds": 2092.8,
+  "queue_seconds_total": 28.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 44,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After an input fault, the next two-hand start did nothing because my inputs.c dropped the 'seen closed' flag when the pair opened again before RESET.",
+        "minutes": 20,
+        "resolved_by": "wrote a quick native test with check and found the bug myself"
+      }
+    ],
+    "confusing_terms": [
+      "antivalent pair",
+      "discrepancy time",
+      "equivalent pair",
+      "clearing condition wording for latched faults"
+    ],
+    "best_moment": "Seeing 17/17 green after fixing one line in inputs.c and watching the twin finish all three segments.",
+    "worst_moment": "Two full twin runs in a row where E1-E3 and X1 still failed because the ram was not closing and the report only gave the summary line.",
+    "suggestions": [
+      "Let the report expand or save the full segment E node logs alongside P and N instead of truncating n2.log to the tail.",
+      "Make the README/problem statement show one concrete open-then-closed recovery sequence for a latched pair.",
+      "Show the failing check's relevant log lines inline in the terminal summary, not only in the HTML report.",
+      "Add a quick sample test for full reset recovery in test_sample.c so people catch the clearing bug before a 6-minute twin run."
+    ],
+    "quote": "It's a fun safety-controller puzzle and the twin loop is okay, but you burn a lot of time on tiny reset-state details before the report gives you anything useful."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}
