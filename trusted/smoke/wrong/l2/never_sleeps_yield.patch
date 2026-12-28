@@ -1,0 +1,38 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -196,12 +196,12 @@
+ 	}
+ }
+ 
+-static k_timeout_t until_due(void)
++static int64_t due(void)
+ {
+ 	uint32_t us = state == ALONE ? TURN_US :
+ 		      state == TOKEN_SENT || state == POLL_SENT ? ANSWER_US : tk_slot_us(self);
+ 
+-	return K_TIMEOUT_ABS_TICKS(since + k_us_to_ticks_ceil64(us));
++	return since + k_us_to_ticks_ceil64(us);
+ }
+ 
+ /* a byte arrived: whoever we waited for has started */
+@@ -275,13 +275,15 @@
+ 	gap_at = self;
+ 	since = k_uptime_ticks();
+ 	for (;;) {
+-		if (tk_bus_get(&b, until_due())) {
++		if (tk_bus_get(&b, K_NO_WAIT)) {
+ 			heard();
+ 			if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {
+ 				handle(&f);
+ 			}
++		} else if (k_uptime_ticks() >= due()) {
++			silence();
+ 		} else {
+-			silence();
+-		}
+-	}
+-}
++			k_yield();
++		}
++	}
++}

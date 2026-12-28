@@ -1,0 +1,22 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -2,6 +2,7 @@
+  * one queued report and pass the token on. Every other frame is not ours.
+  */
+ #include <turnkeeper.h>
++#include <zephyr/sys/sys_io.h>
+ 
+ static uint8_t self;
+ static uint8_t successor;
+@@ -81,8 +82,9 @@
+ 	self = tk_address();
+ 	successor = tk_successor();
+ 	for (;;) {
+-		(void)tk_bus_get(&b, K_FOREVER);
+-		if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {
++		if (!tk_bus_get(&b, K_NO_WAIT)) {
++			(void)sys_read32(0x40004400);	/* USART2 status */
++		} else if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {
+ 			handle(&f);
+ 		}
+ 	}

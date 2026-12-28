@@ -1,0 +1,14 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -81,8 +81,9 @@
+ 	self = tk_address();
+ 	successor = tk_successor();
+ 	for (;;) {
+-		(void)tk_bus_get(&b, K_FOREVER);
+-		if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {
++		if (!tk_bus_get(&b, K_NO_WAIT)) {
++			k_yield();
++		} else if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {
+ 			handle(&f);
+ 		}
+ 	}
