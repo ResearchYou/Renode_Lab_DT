@@ -56,3 +56,23 @@ void meter_grid_change(struct meter_grid *g, int64_t now, uint32_t period_ticks)
 	/* Level 2: the next instant of the old grid is still read, then every instant of the new
 	 * period counted from it; no instant is lost, doubled or added. */
 }
+
+int meter_defer_insert(struct meter_defer *q, int n, int cap, uint16_t nonce, int64_t due)
+{
+	/* Level 2: insert (nonce, due) keeping the queue sorted by due; n unchanged when full. */
+	(void)q;
+	(void)cap;
+	(void)nonce;
+	(void)due;
+	return n;
+}
+
+bool meter_defer_take(struct meter_defer *q, int *n, int64_t now, uint16_t *nonce)
+{
+	/* Level 2: remove the earliest entry when its due is not later than now. */
+	(void)q;
+	(void)n;
+	(void)now;
+	(void)nonce;
+	return false;
+}

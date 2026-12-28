@@ -185,8 +185,9 @@ def test_the_references_pass_the_host_suite_and_the_starters_do_not(tmp_path, le
     assert all(good.values()), sorted(k for k, v in good.items() if not v)
     bad = suite.run_local(suite.build(STARTERS[level], tmp_path, level), todo)
     assert not all(bad.values())
-    if level == 2:  # level 2's starter is level 1's solution: only the grid change is red
-        assert {k.split()[0] for k, v in bad.items() if not v} == {"grid_change"}
+    if level == 2:  # level 2's starter is level 1's solution plus the new stubs: only level 2's own functions are red
+        assert {k.split()[0] for k, v in bad.items() if not v} == {
+            "parse_request", "grid_change", "defer_insert", "defer_take"}
 
 
 @pytest.mark.parametrize("level", [1, 2])

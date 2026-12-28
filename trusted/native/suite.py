@@ -49,7 +49,7 @@ def cases(rng: random.Random, level: int = 1) -> list[Case]:
         parse(f"drawn {i}", meter.request_build(cmd, arg, rng.randrange(1, 0x10000)))
     body = bytes([0x55, 1, 0, 0, 0x34, 0x12])
     parse("wrong first byte", body + bytes([meter.crc8(body)]))
-    body = bytes([0x7E, 3, 0, 0, 0x34, 0x12])
+    body = bytes([0x7E, 4, 0, 0, 0x34, 0x12])
     parse("unknown command", body + bytes([meter.crc8(body)]))
 
     def build(name, cmd, nonce, pulses, temp):
@@ -76,6 +76,11 @@ def cases(rng: random.Random, level: int = 1) -> list[Case]:
     if level < 2:
         return out
 
+    parse("defer", meter.request_build(meter.CMD_DEFER, 350, 0x4321))
+    for i in range(2):
+        parse(f"drawn defer {i}", meter.request_build(meter.CMD_DEFER, rng.randrange(0x10000),
+                                                     rng.randrange(1, 0x10000)))
+
     def change(name, origin, period, now, to):
         add(f"grid_change {name}", "grid_change", [origin, period, now, to],
             tuple(meter.grid_change(origin, period, now, to)))
@@ -86,6 +91,54 @@ def cases(rng: random.Random, level: int = 1) -> list[Case]:
         origin, period, to = rng.randrange(1, 10**6), rng.randrange(1600, 4001, 200), rng.randrange(1600, 4001, 200)
         now = origin - 1 if i == 0 else origin + rng.randrange(10) * period + (0 if i % 2 else rng.randrange(1, period))
         change(f"drawn {i}", origin, period, now, to)
+
+    import struct
+
+    def pack(entries):
+        return b"".join(struct.pack("<Hq", nonce, due) for nonce, due in entries)
+
+    def want_insert(entries, n, cap, nonce, due):
+        if n >= cap:
+            return n, list(entries[:n])
+        q = list(entries[:n]) + [(nonce, due)]
+        q.sort(key=lambda e: e[1])          # stable: equal due keeps arrival order
+        return len(q), q
+
+    def want_take(entries, n, now):
+        q = list(entries[:n])
+        if not q or q[0][1] > now:
+            return 0, 0, n, q
+        nonce = q.pop(0)[0]
+        return 1, nonce, len(q), q
+
+    def ins(name, entries, n, cap, nonce, due):
+        wn, wq = want_insert(entries, n, cap, nonce, due)
+        add(f"defer_insert {name}", "defer_insert",
+            [pack(entries[:n]), n, cap, nonce, due], (wn, pack(wq)))
+
+    def take(name, entries, n, now):
+        ok, nonce, wn, wq = want_take(entries, n, now)
+        add(f"defer_take {name}", "defer_take", [pack(entries[:n]), n, now],
+            (ok, nonce, wn, pack(wq)))
+
+    ins("empty", [], 0, 4, 0x1111, 700)
+    ins("before", [(0x1111, 700)], 1, 4, 0x2222, 600)
+    ins("after", [(0x2222, 600)], 1, 4, 0x1111, 700)
+    ins("middle", [(0x2222, 600), (0x1111, 700)], 2, 4, 0x3333, 650)
+    ins("equal due", [(0x1111, 700)], 1, 4, 0x2222, 700)
+    ins("full", [(0x1111, 100), (0x2222, 200), (0x3333, 300), (0x4444, 400)], 4, 4, 0x9999, 350)
+    take("empty", [], 0, 1000)
+    take("nothing due", [(0x1111, 700)], 1, 650)
+    take("earliest", [(0x2222, 600), (0x1111, 700)], 2, 650)
+    take("leaves rest", [(1, 500), (2, 600), (3, 700)], 3, 600)
+    take("now equal due", [(0x1111, 700)], 1, 700)
+    take("two due first", [(0x1111, 700), (0x2222, 700)], 2, 700)
+    for i in range(3):
+        entries = sorted(((rng.randrange(1, 0x10000), rng.randrange(1, 2000)) for _ in range(rng.randrange(5))),
+                         key=lambda e: e[1])
+        n = len(entries)
+        ins(f"drawn {i}", entries, n, 4, rng.randrange(1, 0x10000), rng.randrange(1, 2000))
+        take(f"drawn {i}", entries, n, rng.randrange(1, 2000))
     return out
 
 
@@ -93,7 +146,8 @@ def build(app: Path, out: Path, level: int = 1) -> Path:
     """cc of the trusted driver with the pure functions of the tree `app` (tests, no sandbox)."""
     native = Path(sys.modules[Case.__module__].__file__).with_name("native")
     exe = Path(out) / "producer"
-    subprocess.run(["cc", "-std=gnu11", "-O2", "-Wall", f"-I{native}", f"-I{ROOT / 'firmware/include'}",
+    given = ROOT / ("firmware" if level == 1 else "levels/2/firmware")
+    subprocess.run(["cc", "-std=gnu11", "-O2", "-Wall", f"-I{native}", f"-I{given / 'include'}",
                     *(["-DSUITE_L2"] if level >= 2 else []), str(Path(__file__).with_name("driver.c")),
                     str(Path(app) / "src/meter_pure.c"), "-o", str(exe)], check=True)
     return exe
