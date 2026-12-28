@@ -498,3 +498,52 @@ both levels, FAIL not VOID. It fails `run-completes` and `idle` and scores 3 poi
 host-tests, trusted-inputs). Pod walls: graded-l1 370.08 s (throttled 577554723 us, peak
 934,002,688 B, k8s-worker1), graded-l2 488.31 s (throttled 427945732 us, peak 939,819,008 B,
 k8s-worker1).
+
+## mt08: the four on-target patches, the kit-labelled margins and the gate
+
+- **D1/D2.** Prediction commit `84675679` (alone with the four EXPECTED rows before any pod):
+  `docs/mt08-prediction.md`. The four patches (`l1`/`l2` `table_one_wrong_on_target` and
+  `unit_wrong_by_pole_pairs_on_target`, commit `78acaa3a`) apply to their level's reference
+  (`git apply --check` APPLIES on all four) and hold the parent's fault under
+  `#if defined(__arm__)` with the reference in `#else`. Host suite on the four patched scratch
+  trees: level 1 `16 of 16 passed`, level 2 `23 of 23 passed` (both patches of the level).
+- **D3 rows (`mt08-t1`, `mt08-t2`).** `mt08-t1` on `renode-lab/steadycut:mt07-l1` (digest
+  fbf9cc214682): 4 of 4 rows flew, wall 139.72 s, peak 937,889,792 B, k8s-worker1; `mt08-t2`
+  on `renode-lab/steadycut:mt07-l2` (digest d11eeace7d50): 4 of 4 rows flew, wall 145.89 s,
+  peak 947,548,160 B, k8s-worker2. Graded `host-tests` PASS in every row: `16 of 16 cases
+  right` at level 1 and `23 of 23 cases right` at level 2. Failed run checks:
+  `table_one_wrong_on_target@s1` L1 `commutation`; `unit_wrong_by_pole_pairs_on_target@s1`
+  L1 `speed-band`; `table_one_wrong_on_target@s2` L1 `commutation`;
+  `unit_wrong_by_pole_pairs_on_target@s2` L1 `speed-band`;
+  `table_one_wrong_on_target@s1` L2 `commutation,speed-band,stop,hall-trip,over-current-time`;
+  `unit_wrong_by_pole_pairs_on_target@s1` L2 `speed-band,hall-trip`;
+  `table_one_wrong_on_target@s2` L2
+  `commutation,speed-band,stop,stall-trip,hall-trip,peak-current,over-current-time,overshoot`;
+  `unit_wrong_by_pole_pairs_on_target@s2` L2 `speed-band`. Compare with the mt07 matrix batch
+  together: L1 last line `MATRIX mutants=15 killed-by-run-check=12 host-suite-only=0
+  survives=0 equivalent=0 not-required=1 not-applicable=0 host-only=2 red-team=1 solution=4
+  harness=0 mismatch=0 OK`; L2 last line `MATRIX mutants=26 killed-by-run-check=24
+  host-suite-only=0 survives=0 equivalent=0 not-required=1 not-applicable=0 host-only=1
+  red-team=1 solution=7 harness=0 mismatch=0 OK`.
+- **D4 margins (`mt08-margins-l1`, `mt08-margins-l2`).** Kit labels `reference@s1` ..
+  `reference@s20` and `reference@s1-again` (commit `7ce5faac` labels the tree at flight time,
+  21 rows a level, `--full-output`). `mt08-margins-l1`: 20 of 20 runs pass every check, pair
+  seed 1 `motor.log equal`, smallest margin 52.0 % (`overshoot`, 3.84 %, seed 5), wall 724.52
+  s, throttled 1125088122 us, peak 997,199,872 B, k8s-worker1. `mt08-margins-l2`: 20 of 20
+  runs pass every check, pair equal, smallest margin 33.8 % (`peak-current`, 5.955 A, seed
+  14), wall 793.73 s, throttled 754690145 us, peak 1,005,162,496 B, k8s-worker2.
+  `docs/margins.json` is written again from these batches: every measurement equals mt07's
+  except processor seconds (L1 `run-completes` worst 19.563 -> 18.397 s, margin 0.7941 ->
+  0.8063; L2 22.502 -> 20.9 s, margin 0.8548 -> 0.8652); load, all measures, worst draws and
+  margins are identical (the `drawn` text names `mt08-margins-l1`/`-l2` and the commit field
+  is the mt08 flight commit).
+- **D5 SUPERSEDED.** The 42-line candidate for the mt07 margin labels is refused by
+  `labkit.matrix.parse_superseded`: `SUPERSEDED line 22: l1s1-again is a pair row: cannot be
+  superseded` (the 40 `l<N>s<seed>-reference` lines parse as retired rows; the two `-again`
+  pair labels do not). The file is left out as directed; the old margin labels therefore stay
+  as runs without an EXPECTED row, and gate item (l) stays UNKNOWN on them.
+- **Gate (scratch registry at HEAD).** Every item PASS except `(g) ceiling and floor: no
+  persona round` (UNKNOWN) and `(l) runs on this image` at both levels (UNKNOWN: the 21 old
+  mt07 margin labels a level, from the refused SUPERSEDED file). `(d)` PASS with 4 patches
+  carrying `__arm__`; `(m)` PASS at both levels (`reference@s1` and `reference@s1-again` left
+  the same `motor.log`).
