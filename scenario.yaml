@@ -1,0 +1,87 @@
+id: stm32f4-turnkeeper
+title: "TurnKeeper: a master on a token-passing bus"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F), Zephyr stm32f4_disco
+  - A token-passing serial bus (in the style of MS/TP) whose other stations are a model
+toolchain: zephyr-4.4.1
+difficulty: 4
+# Proposed, not measured.
+estimated_minutes: {novice: 180, intermediate: 120, expert: 60}
+learning_goals:
+  - Share one wire among equal masters with a token and a successor, silence being the only signal.
+  - Frame bytes with a preamble, a length and two check values, and resynchronise.
+  - Keep millisecond deadlines on an RTOS with a 500 us tick.
+  - Do not react to what is not yours.
+  - Keep a slow sensor read out of the protocol's way.
+  - Recover from a lost token, a dead successor, a new master and being alone.
+prerequisites:
+  - C with fixed-width integers and structs.
+  - Zephyr threads, message queues and timeouts.
+levels:
+  1: Take your turn; the frame codec, polls, requests, queued reports
+  2: Keep the bus alive; starts from the level 1 solution
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - frame-check
+  - retry
+  - search
+  - new-master
+  - lost-token
+  - postponed
+  - deferred
+  - sole
+  - poll-rate
+  - ignores
+  - turn
+  - token
+  - poll-answer
+  - reply
+  - outbox
+  - one-frame
+  - frame-gap
+checks_level1:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - frame-check
+  - ignores
+  - turn
+  - token
+  - poll-answer
+  - reply
+  - outbox
+  - one-frame
+  - frame-gap
+checks_level2:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - frame-check
+  - retry
+  - search
+  - new-master
+  - lost-token
+  - postponed
+  - deferred
+  - sole
+  - poll-rate
+  - ignores
+  - turn
+  - token
+  - poll-answer
+  - reply
+  - outbox
+  - one-frame
+  - frame-gap
+# What the graded untouched starter of the level passes (measured, docs/MEASUREMENTS.md).
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
+# The bus log, written in virtual time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - bus.log

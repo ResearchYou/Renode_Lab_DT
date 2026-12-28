@@ -7,6 +7,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "trusted/tools"))
 sys.path.insert(0, str(ROOT / "trusted/model"))
+sys.path.insert(0, str(ROOT / "trusted/native"))
+sys.path.append(str(Path.home() / "Renode_Lab_DT-factory/factory/kit"))
 
 import bus  # noqa: E402
 
