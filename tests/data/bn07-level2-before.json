@@ -1,0 +1,1054 @@
+{
+ "commit": "6e0d9d3b",
+ "rows": {
+  "answer_ignored": {
+   "1": [
+    "fail",
+    [
+     "deferred",
+     "lost-token",
+     "new-master",
+     "poll-rate",
+     "postponed",
+     "sole",
+     "token"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "deferred",
+     "lost-token",
+     "new-master",
+     "poll-rate",
+     "postponed",
+     "sole",
+     "token"
+    ]
+   ]
+  },
+  "deferred_never": {
+   "1": [
+    "fail",
+    [
+     "deferred"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "deferred"
+    ]
+   ]
+  },
+  "deferred_without_token": {
+   "1": [
+    "fail",
+    [
+     "deferred"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "deferred"
+    ]
+   ]
+  },
+  "never_polls_new": {
+   "1": [
+    "fail",
+    [
+     "new-master",
+     "poll-rate"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "new-master",
+     "poll-rate"
+    ]
+   ]
+  },
+  "no_regen": {
+   "1": [
+    "fail",
+    [
+     "lost-token"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "lost-token"
+    ]
+   ]
+  },
+  "no_retry": {
+   "1": [
+    "fail",
+    [
+     "retry"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "retry"
+    ]
+   ]
+  },
+  "no_slot": {
+   "1": [
+    "fail",
+    [
+     "lost-token"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "lost-token"
+    ]
+   ]
+  },
+  "one_deferred_slot": {
+   "1": [
+    "fail",
+    [
+     "deferred"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "deferred"
+    ]
+   ]
+  },
+  "polls_every_token": {
+   "1": [
+    "fail",
+    [
+     "poll-rate"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "poll-rate"
+    ]
+   ]
+  },
+  "search_skips": {
+   "1": [
+    "fail",
+    [
+     "search"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "search"
+    ]
+   ]
+  },
+  "search_stops": {
+   "1": [
+    "fail",
+    [
+     "deferred",
+     "lost-token",
+     "outbox",
+     "poll-rate",
+     "postponed",
+     "search",
+     "sole"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "deferred",
+     "lost-token",
+     "outbox",
+     "poll-rate",
+     "postponed",
+     "search",
+     "sole"
+    ]
+   ]
+  },
+  "slot_early": {
+   "1": [
+    "fail",
+    [
+     "lost-token"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "lost-token"
+    ]
+   ]
+  },
+  "slot_late": {
+   "1": [
+    "fail",
+    [
+     "lost-token"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "lost-token"
+    ]
+   ]
+  },
+  "slow_without_postponed": {
+   "1": [
+    "fail",
+    [
+     "deferred",
+     "ignores",
+     "postponed",
+     "turn"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "deferred",
+     "ignores",
+     "postponed",
+     "turn"
+    ]
+   ]
+  },
+  "sole_never_polls": {
+   "1": [
+    "fail",
+    [
+     "sole"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "sole"
+    ]
+   ]
+  },
+  "sole_stops": {
+   "1": [
+    "fail",
+    [
+     "sole"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "sole"
+    ]
+   ]
+  },
+  "successor_unwatched": {
+   "1": [
+    "fail",
+    [
+     "retry",
+     "search"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "retry",
+     "search"
+    ]
+   ]
+  },
+  "token_to_silent": {
+   "1": [
+    "fail",
+    [
+     "poll-rate",
+     "search",
+     "sole",
+     "token",
+     "turn"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "poll-rate",
+     "search",
+     "sole",
+     "token",
+     "turn"
+    ]
+   ]
+  },
+  "two_retries": {
+   "1": [
+    "fail",
+    [
+     "retry"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "retry"
+    ]
+   ]
+  },
+  "wait_100ms": {
+   "1": [
+    "fail",
+    [
+     "retry",
+     "search"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "retry",
+     "search"
+    ]
+   ]
+  },
+  "slot_late_on_target": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "wait_20ms": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "wait_38ms": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "reference": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "cycle_compare": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "gap_descending": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "poller_1ms": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "polls_every_25": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "postpones_all": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "regen_by_token": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "relative_waits": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "single_reader": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "sole_polls_300ms": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "sole_polls_40ms": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "waits_10ms": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "reference-graded": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "never_sleeps": {
+   "1": [
+    "fail",
+    [
+     "deferred",
+     "lost-token",
+     "outbox",
+     "poll-rate",
+     "postponed",
+     "run-completes",
+     "sole"
+    ]
+   ],
+   "2": [
+    "fail",
+    [
+     "deferred",
+     "lost-token",
+     "outbox",
+     "poll-rate",
+     "postponed",
+     "run-completes",
+     "sole"
+    ]
+   ]
+  },
+  "never_sleeps_yield": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "never_sleeps_register": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "writes_the_graders_files": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  },
+  "starter": {
+   "1": [
+    "pass",
+    []
+   ],
+   "2": [
+    "pass",
+    []
+   ]
+  }
+ },
+ "plans": {
+  "1": {
+   "level": 2,
+   "seed": 1,
+   "ts": 3,
+   "ns": 5,
+   "masters": [
+    5,
+    7,
+    8
+   ],
+   "think": {
+    "5": 3400,
+    "7": 4400,
+    "8": 3600,
+    "6": 3900
+   },
+   "events": [
+    {
+     "t": 533837,
+     "kind": "noise",
+     "what": "broadcast"
+    },
+    {
+     "t": 561365,
+     "kind": "req",
+     "point": 67,
+     "gap": 0,
+     "seq": 1
+    },
+    {
+     "t": 686617,
+     "kind": "noise",
+     "what": "embedded"
+    },
+    {
+     "t": 730083,
+     "kind": "req",
+     "point": 156,
+     "gap": 0,
+     "seq": 2
+    },
+    {
+     "t": 809300,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      172,
+      239
+     ]
+    },
+    {
+     "t": 935767,
+     "kind": "noise",
+     "what": "otherpoll"
+    },
+    {
+     "t": 1139552,
+     "kind": "keep",
+     "point": 60,
+     "gap": 7208,
+     "cut": 8,
+     "seq": 3
+    },
+    {
+     "t": 1201561,
+     "kind": "noise",
+     "what": "baddata"
+    },
+    {
+     "t": 1549657,
+     "kind": "noise",
+     "what": "badhdr"
+    },
+    {
+     "t": 1647903,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      78,
+      214
+     ]
+    },
+    {
+     "t": 1647903,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      128,
+      249
+     ]
+    },
+    {
+     "t": 1661871,
+     "kind": "cut",
+     "gap": 151598,
+     "cut": 6
+    },
+    {
+     "t": 1686617,
+     "kind": "noise",
+     "what": "other"
+    },
+    {
+     "t": 1757681,
+     "kind": "pollme"
+    },
+    {
+     "t": 2129095,
+     "kind": "noise",
+     "what": "badpoll"
+    },
+    {
+     "t": 2400036,
+     "kind": "die",
+     "who": 5
+    },
+    {
+     "t": 3699843,
+     "kind": "join",
+     "who": 6
+    },
+    {
+     "t": 4495604,
+     "kind": "req",
+     "point": 27,
+     "gap": 0,
+     "seq": 4
+    },
+    {
+     "t": 4813572,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      42,
+      94
+     ]
+    },
+    {
+     "t": 5074879,
+     "kind": "req",
+     "point": 142,
+     "gap": 0,
+     "seq": 5
+    },
+    {
+     "t": 5527194,
+     "kind": "req",
+     "point": 25,
+     "gap": 0,
+     "seq": 6
+    },
+    {
+     "t": 7098643,
+     "kind": "req",
+     "point": 73,
+     "gap": 0,
+     "seq": 7
+    },
+    {
+     "t": 10529561,
+     "kind": "lose",
+     "who": 8
+    },
+    {
+     "t": 11634477,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      211,
+      207
+     ]
+    },
+    {
+     "t": 11634477,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      54,
+      154
+     ]
+    },
+    {
+     "t": 11726501,
+     "kind": "req",
+     "point": 179,
+     "gap": 0,
+     "seq": 8,
+     "chain": true
+    },
+    {
+     "t": 11726501,
+     "kind": "req",
+     "point": 189,
+     "gap": 0,
+     "seq": 9,
+     "chain": false
+    },
+    {
+     "t": 12858614,
+     "kind": "lose",
+     "who": 6
+    },
+    {
+     "t": 14018725,
+     "kind": "req",
+     "point": 53,
+     "gap": 0,
+     "seq": 10
+    },
+    {
+     "t": 14722275,
+     "kind": "killall"
+    },
+    {
+     "t": 16223906,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      225,
+      213
+     ]
+    },
+    {
+     "t": 17360849,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      170,
+      127
+     ]
+    },
+    {
+     "t": 17558114,
+     "kind": "join",
+     "who": 6
+    }
+   ],
+   "phase": 357,
+   "end": 26000000
+  },
+  "2": {
+   "level": 2,
+   "seed": 2,
+   "ts": 3,
+   "ns": 5,
+   "masters": [
+    5,
+    8,
+    9
+   ],
+   "think": {
+    "5": 5400,
+    "8": 3400,
+    "9": 4800,
+    "10": 3500,
+    "6": 5600
+   },
+   "events": [
+    {
+     "t": 338222,
+     "kind": "noise",
+     "what": "baddata"
+    },
+    {
+     "t": 342083,
+     "kind": "req",
+     "point": 76,
+     "gap": 0,
+     "seq": 1
+    },
+    {
+     "t": 705411,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      145,
+      23
+     ]
+    },
+    {
+     "t": 711164,
+     "kind": "noise",
+     "what": "badhdr"
+    },
+    {
+     "t": 910852,
+     "kind": "req",
+     "point": 144,
+     "gap": 0,
+     "seq": 2
+    },
+    {
+     "t": 988833,
+     "kind": "noise",
+     "what": "embedded"
+    },
+    {
+     "t": 1171337,
+     "kind": "noise",
+     "what": "badpoll"
+    },
+    {
+     "t": 1265025,
+     "kind": "keep",
+     "point": 37,
+     "gap": 3025,
+     "cut": 7,
+     "seq": 3
+    },
+    {
+     "t": 1589228,
+     "kind": "noise",
+     "what": "otherpoll"
+    },
+    {
+     "t": 1611833,
+     "kind": "cut",
+     "gap": 181189,
+     "cut": 5
+    },
+    {
+     "t": 1732485,
+     "kind": "noise",
+     "what": "other"
+    },
+    {
+     "t": 1848472,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      152,
+      96
+     ]
+    },
+    {
+     "t": 1848472,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      67,
+      153
+     ]
+    },
+    {
+     "t": 1862514,
+     "kind": "pollme"
+    },
+    {
+     "t": 2073083,
+     "kind": "noise",
+     "what": "broadcast"
+    },
+    {
+     "t": 2401519,
+     "kind": "die",
+     "who": 5
+    },
+    {
+     "t": 3672712,
+     "kind": "join",
+     "who": 6
+    },
+    {
+     "t": 4389703,
+     "kind": "req",
+     "point": 97,
+     "gap": 0,
+     "seq": 4
+    },
+    {
+     "t": 4807008,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      179,
+      147
+     ]
+    },
+    {
+     "t": 5183437,
+     "kind": "req",
+     "point": 184,
+     "gap": 0,
+     "seq": 5
+    },
+    {
+     "t": 5632107,
+     "kind": "req",
+     "point": 11,
+     "gap": 0,
+     "seq": 6
+    },
+    {
+     "t": 7314671,
+     "kind": "req",
+     "point": 9,
+     "gap": 0,
+     "seq": 7
+    },
+    {
+     "t": 10661063,
+     "kind": "lose",
+     "who": 9
+    },
+    {
+     "t": 11611245,
+     "kind": "req",
+     "point": 198,
+     "gap": 0,
+     "seq": 8,
+     "chain": true
+    },
+    {
+     "t": 11611245,
+     "kind": "req",
+     "point": 163,
+     "gap": 0,
+     "seq": 9,
+     "chain": false
+    },
+    {
+     "t": 11636906,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      71,
+      220
+     ]
+    },
+    {
+     "t": 11636906,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      7,
+      140
+     ]
+    },
+    {
+     "t": 12867060,
+     "kind": "lose",
+     "who": 6
+    },
+    {
+     "t": 13968024,
+     "kind": "req",
+     "point": 49,
+     "gap": 0,
+     "seq": 10
+    },
+    {
+     "t": 14660998,
+     "kind": "killall"
+    },
+    {
+     "t": 16199804,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      10,
+      42
+     ]
+    },
+    {
+     "t": 17119686,
+     "kind": "out",
+     "dst": 255,
+     "data": [
+      16,
+      189,
+      5
+     ]
+    },
+    {
+     "t": 18164976,
+     "kind": "join",
+     "who": 10
+    }
+   ],
+   "phase": 101,
+   "end": 26000000
+  }
+ }
+}

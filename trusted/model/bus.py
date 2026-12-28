@@ -38,7 +38,8 @@ V_FOUND_TOKENS = 300         # tokens received from a join to the joiner's first
 V_SOLE_FOUND = 7_000_000     # the same when the node is alone, us
 V_OUTBOX_SOLE = 600_000      # a queued message when alone, us
 V_OUTBOX_TOKENS = 6          # tokens received that may pass with a report waiting (counted)
-V_DEFERRED_TOKENS = 4        # and with a slow answer ready (counted)
+V_DEFERRED_TOKENS = 4        # and with a slow answer ready at level 2 (counted)
+V_DEFERRED_TOKENS1 = 3       # level 1: least integer limit with >= 25 % over the reference's worst
 KEEP_GAP = (2_000, 12_000)   # drawn gap inside a frame that must be kept
 DROP_GAP = (130_000, 200_000)    # and one that must drop it (bn02-p1 p2: both directions visible)
 # ---- the twin ----
@@ -204,14 +205,34 @@ def draw(level, seed):
 
     if level == 1:
         noises(300_000, 5_500_000)      # ahead of the last requests and reports
-        for i in range(6):
+        # bn07: the slow point is part of level 1.  Three slow requests: one in the first
+        # request slot, with a poll drawn 90..150 ms into its 300.5 ms read (the ring gives it a
+        # token there too); and two from one requester at 4.1..4.4 s (chain True/False), with
+        # the fifth report queued 200 ms after the pair's instant, after their frames arrived and
+        # before their READ, so it waits through their read as their replies hold the token.
+        t_slow = r.randrange(300_000, 600_000)
+        at(t_slow, t_slow + 1, "req", point=r.randrange(0x80, 0xF0), gap=0, seq=0)
+        t_poll = t_slow + r.randrange(90_000, 150_000)
+        for i in range(1, 4):            # three fast requests in the old slots 2..4
             request(300_000 + i * 1_000_000, 1_100_000 + i * 1_000_000)
+        t_pair = r.randrange(4_100_000, 4_400_000)
+        p1 = r.randrange(0x80, 0xF0)
+        p2 = r.randrange(0x80, 0xEF)
+        if p2 >= p1:
+            p2 += 1
+        for chain, point in ((True, p1), (False, p2)):
+            ev.append(dict(t=t_pair, kind="req", point=point, gap=0, seq=0, chain=chain))
         for i in range(3):
             keep(600_000 + i * 1_800_000, 1_400_000 + i * 1_800_000)
             cut(1_500_000 + i * 1_800_000, 2_100_000 + i * 1_800_000)
-            at(900_000 + i * 2_000_000, 1_900_000 + i * 2_000_000, "pollme")
-        for i in range(5):
+            if i == 0:
+                at(t_poll, t_poll + 1, "pollme")
+            else:
+                at(900_000 + i * 2_000_000, 1_900_000 + i * 2_000_000, "pollme")
+        for i in range(4):
             report(400_000 + i * 1_200_000, 1_300_000 + i * 1_200_000)
+        ev.append(dict(t=t_pair + 200_000, kind="out", dst=255,
+                       data=[REPORT_OP, r.randrange(256), r.randrange(256)]))
         report(6_400_000, 6_600_000, 2)
         plan["end"] = 8_000_000
     else:
@@ -568,7 +589,11 @@ class Node:
         self.retried = False
         self.search_at = None
         self.queue = []                    # deferred answers ready to go: (dst, data)
-        self.held = None                   # level 1 in a slow read: the bytes that wait for it
+        self.held = None                   # slow_in_bus_thread: the bytes that wait for the read
+        self.reader_busy = False           # single_reader: its one reader is in a read
+        self.read_queue = []               # single_reader: reads waiting for that reader
+        self.last_slow_value = None        # deferred_reuses_first
+        self.sent_deferred = False         # send_data just sent a deferred answer
         self.value = None
         self.poll_ptr = self.ts
         self.sole_n = 0
@@ -684,18 +709,39 @@ class Node:
     def request(self, src, point, seq):
         m = self.m
         slow = point >= 0x80
-        if slow and self.level < 2 and "postpones_all" not in m:
+        if slow and "slow_in_bus_thread" in m:
             self.held = []                 # its one thread sleeps in tk_point_read
             self.sim.later(SLOW_READ, self.unblock, src, point, seq)
             return
-        if (slow and self.level >= 2) or "postpones_all" in m:
+        if slow or "postpones_all" in m:
             if "slow_without_postponed" in m and slow:
                 self.sim.later(SLOW_READ, self.late, src, point, seq)
                 return
             self.tx(POSTPONED, src)
-            self.sim.later(SLOW_READ if slow else 200, self.ready, src, point, seq)
+            self.start_read(src, point, seq, slow)
         else:
             self.tx(DATA, src, self.answer(point, seq))
+
+    def start_read(self, src, point, seq, slow):
+        delay = SLOW_READ if slow else 200
+        item = (src, point, seq, slow)
+        if "single_reader" in self.m:
+            if self.reader_busy:
+                self.read_queue.append(item)
+                return
+            self.reader_busy = True
+            self.sim.later(delay, self.read_finish, item)
+        else:
+            self.sim.later(delay, self.ready, src, point, seq)
+
+    def read_finish(self, item):
+        src, point, seq, slow = item
+        self.ready(src, point, seq)
+        if self.read_queue:
+            nxt = self.read_queue.pop(0)
+            self.sim.later(SLOW_READ if nxt[3] else 200, self.read_finish, nxt)
+        else:
+            self.reader_busy = False
 
     def unblock(self, src, point, seq):
         self.late(src, point, seq)
@@ -707,7 +753,14 @@ class Node:
         self.tx(DATA, src, self.answer(point, seq))
 
     def ready(self, src, point, seq):
-        item = (src, self.answer(point, seq))
+        if "deferred_reuses_first" in self.m and self.last_slow_value is not None:
+            value = self.last_slow_value
+            item = (src, bytes((REPLY_OP, point, seq, value >> 8, value & 0xFF)))
+        else:
+            data = self.answer(point, seq)
+            if "deferred_reuses_first" in self.m:
+                self.last_slow_value = self.value
+            item = (src, data)
         if "deferred_never" in self.m:
             return
         if "deferred_without_token" in self.m:
@@ -722,7 +775,9 @@ class Node:
         """At most one data frame: a deferred answer first, else a queued report."""
         if self.queue:
             self.tx(DATA, *self.queue.pop(0))
+            self.sent_deferred = True
             return True
+        self.sent_deferred = False
         if "outbox_never" in self.m:
             return False
         msg = self.sim.outbox()
@@ -741,6 +796,10 @@ class Node:
         sent = self.send_data()
         if sent and "two_frames" in m:
             self.send_data()
+        if sent and "deferred_plus_report" in m and self.sent_deferred:
+            msg = self.sim.outbox()
+            if msg:
+                self.tx(DATA, *msg)
         self.done()
 
     def done(self):
@@ -869,10 +928,9 @@ class Node:
 
 
 # ---- the validator -----------------------------------------------------------------------------
-CHECKS1 = ("frame-check", "turn", "token", "one-frame", "poll-answer", "reply", "outbox",
-           "ignores", "frame-gap", "run-completes")
-CHECKS2 = ("lost-token", "retry", "search", "new-master", "poll-rate", "postponed", "deferred",
-           "sole")
+CHECKS1 = ("frame-check", "turn", "token", "one-frame", "poll-answer", "reply", "postponed",
+           "deferred", "outbox", "ignores", "frame-gap", "run-completes")
+CHECKS2 = ("lost-token", "retry", "search", "new-master", "poll-rate", "sole")
 WEIGHT = dict.fromkeys(CHECKS1 + CHECKS2, 3)
 WEIGHT.update({"run-completes": 1, "poll-rate": 2})
 
@@ -1116,12 +1174,12 @@ def evaluate(lines, plan):
                 if ftype == POSTPONED:
                     r["postponed"] = True
                     owed = None
-                elif r["point"] >= 0x80 and level >= 2 and len(data) != 5:
+                elif r["point"] >= 0x80 and len(data) != 5:
                     j.bad("postponed", t0, f"your data frame at bus.log {t0} answers the slow request of bus.log "
                           f"{r['t']} with {len(data)} bytes: an answer has 5, and Reply Postponed comes first")
                 else:
                     owed = None
-                    if r["point"] >= 0x80 and level >= 2:
+                    if r["point"] >= 0x80:
                         j.bad("postponed", t0, f"the slow request of bus.log {r['t']} got its data "
                               f"{t0 - r['t']} us later without a Reply Postponed, which was due within "
                               f"{REPLY_LIMIT} us")
@@ -1279,7 +1337,7 @@ def evaluate(lines, plan):
     for r in reqs:
         if r["done"] is None:
             j.bad("deferred" if r.get("postponed") else "frame-gap" if r["keep"] else
-                  "postponed" if r["point"] >= 0x80 and level >= 2 else "reply", r["t"],
+                  "postponed" if r["point"] >= 0x80 else "reply", r["t"],
                   f"the request from station {r['src']} for point {r['point']} at bus.log {r['t']} never got "
                   "its value: each request gets one data frame, sent in the answer or with a token")
     tokens_to_us = [f[1] for f in frames if f[2] != "fw" and f[3] == TOKEN and f[4] == ts and f[7]]
@@ -1295,9 +1353,10 @@ def evaluate(lines, plan):
             if ready is not None and r["done"] is not None:
                 n = tokens_between(ready + USE_LIMIT, r["done"])
                 j.m("deferred_tokens", n)
-                if n > V_DEFERRED_TOKENS:
+                lim = V_DEFERRED_TOKENS1 if level == 1 else V_DEFERRED_TOKENS
+                if n > lim:
                     j.bad("deferred", r["done"], f"the data for the request of bus.log {r['t']} was ready at bus.log "
-                          f"{ready} and sent at {r['done']}: {n} tokens of yours passed, at most {V_DEFERRED_TOKENS}")
+                          f"{ready} and sent at {r['done']}: {n} tokens of yours passed, at most {lim}")
             j.seen["deferred"] += 1
     n_out = 0
     for o in outs:
@@ -1329,11 +1388,14 @@ def evaluate(lines, plan):
             "ignores": (ok_answers, 1), "token": (len(j.meas.get("token_use", [])), 20), "one-frame": (j.seen["data"], 3),
             "poll-answer": (j.seen["poll-answer"], 1), "reply": (j.seen["reply"], 1),
             "outbox": (n_out, 3), "frame-gap": (j.seen["frame-gap"], 2)}
+    slow_planned = sum(1 for e in plan["events"] if e["kind"] == "req" and e["point"] >= 0x80)
+    if slow_planned:
+        need.update({"postponed": (j.seen["postponed"], min(2, slow_planned)),
+                     "deferred": (j.seen["deferred"], min(2, slow_planned))})
     if level >= 2:
         need.update({"lost-token": (j.seen["regen"], 1), "retry": (j.seen["retry"], 1),
                      "search": (j.seen["search"], 1), "new-master": (j.seen["maint"], 1),
                      "poll-rate": (len(j.meas.get("poll_tokens", [])), 2),
-                     "postponed": (j.seen["postponed"], 2), "deferred": (j.seen["deferred"], 2),
                      "sole": (1 if killed is not None and j.meas.get("sole_outbox") else 0, 1)})
     for check, (got, least) in need.items():
         if got < least:
@@ -1359,6 +1421,10 @@ EVENTS = {"frame-check": "frames of yours", "turn": "frames of yours after a tok
 
 # ---- variants ----------------------------------------------------------------------------------
 MUTANTS1 = {
+    "slow_in_bus_thread": "postponed", "slow_without_postponed": "postponed",
+    "deferred_never": "deferred", "deferred_without_token": "deferred",
+    "deferred_reuses_first": "deferred", "one_deferred_slot": "deferred",
+    "deferred_plus_report": "one-frame",
     "header_span_wrong": "token", "header_start_wrong": "token",
     "data_crc_high_first": "frame-check", "length_one_byte": "ignores",
     "takes_other_token": "turn", "answers_other_requests": "ignores",
@@ -1374,16 +1440,17 @@ MUTANTS2 = {
     "two_retries": "retry", "wait_100ms": "retry", "search_skips": "search",
     "search_stops": "search", "never_polls_new": "new-master", "polls_every_token": "poll-rate",
     "answer_ignored": "new-master", "token_to_silent": "search", "sole_stops": "sole",
-    "sole_never_polls": "sole", "slow_without_postponed": "postponed",
-    "deferred_never": "deferred", "deferred_without_token": "deferred",
-    "one_deferred_slot": "deferred",
+    "sole_never_polls": "sole",
 }
 # Three kinds of rows (bn04 D2). MUTANTS: wrong, must be caught on every seed. ALTS: accepted, inside
 # what the statement asks, must pass on every seed. TOLERATED: outside what the statement asks but
 # inside the validator's window: must pass in the model on every seed, and nothing may rest on it.
 ALTS1 = {"poller_1ms": "bytes taken by a 1 ms poll: every reaction up to 1 ms later",
          "waits_10ms": "every frame is acted on 10 ms after it", "drop_25ms": "a cut frame is dropped after 25 ms",
-         "drop_90ms": "after 90 ms"}
+         "drop_90ms": "after 90 ms",
+         "single_reader": "one reader thread, reads one after another",
+         "reader_per_request": "a reader per request, both reads together at once",
+         "postpones_all": "every request postponed, its data with a token"}
 ALTS2 = {"relative_waits": "successor wait 30 ms by a relative timeout, the slot too",
          "cycle_compare": "waits end on the cycle counter, no tick grain",
          "poller_1ms": "bytes taken by a 1 ms poll", "waits_10ms": "acts 10 ms after a frame",
