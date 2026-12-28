@@ -340,6 +340,48 @@ def test_the_packet_functions_are_named_for_given_and_todo_levels(level: int) ->
         assert "given at this level" in flat
 
 
+JOURNAL_REQUIREMENT_COUNT = 16
+
+
+@pytest.mark.parametrize("level", [2, 3])
+def test_journal_requirements_are_listed_once_at_levels_two_and_three(level: int) -> None:
+    text = statement(level)
+    # a requirement starts a line as "J<n>."; another requirement may cite it by its number
+    numbers = [int(n) for n in re.findall(r"^J(\d+)\. ", text, flags=re.M)]
+    assert numbers == list(range(1, JOURNAL_REQUIREMENT_COUNT + 1))
+    cited = {int(n) for n in re.findall(r"\bJ(\d+)\b", text)}
+    assert cited == set(numbers)
+    assert "### Journal requirements" in text
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_level_one_has_no_journal_requirements_and_levels_two_and_three_have_no_pseudocode(
+    level: int,
+) -> None:
+    text = statement(level)
+    if level == 1:
+        assert not re.search(r"\bJ\d+\b", text)
+        assert "Journal requirements" not in text
+        return
+    assert "The rules are the pseudocode below" not in text
+    assert "The reference behaves like this pseudocode" not in text
+    assert "pseudocode" not in text.lower()
+    assert "Lease rules as a table" not in text
+
+
+@pytest.mark.parametrize("level", [2, 3])
+def test_journal_section_has_no_procedural_fenced_block(level: int) -> None:
+    text = statement(level)
+    start = text.index("## Persistent journal contract")
+    end = text.find("\n## ", start + 1)
+    section = text[start : end if end != -1 else len(text)]
+    fences = re.findall(r"```text\n(.*?)```", section, flags=re.S)
+    for block in fences:
+        assert not re.search(r"\bif\b", block), (level, block)
+        assert "for each" not in block.lower(), (level, block)
+    assert fences, "the journal section should still hold the flash map fence"
+
+
 def test_lab_image_installs_check_on_the_participant_path() -> None:
     dockerfile = (ROOT / "docker/Dockerfile").read_text(encoding="utf-8")
     assert "ln -s /workspace/scripts/check.sh /usr/local/bin/check" in dockerfile

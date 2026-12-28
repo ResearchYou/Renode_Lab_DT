@@ -469,7 +469,7 @@ so the bytes `ed 17 11 c0`) in a separate final 4-byte `storage.write` to bytes
 `36..39` of the same slot. A missing commit, bad CRC, bad magic, or half-written body
 is invalid.
 
-The rules are the pseudocode below. The reasons for them:
+The reasons for the requirements below:
 
 - a record is written before the epochs it covers are emitted, so a power cut can
   waste epochs but never repeat one;
@@ -479,64 +479,97 @@ The rules are the pseudocode below. The reasons for them:
   in flash;
 - a torn slot is never written again, because flash cannot turn a 0 bit back into 1.
 
-Worked example, exactly as the reference behaves:
+### Journal requirements
 
-- a fresh journal starts at RAM epoch 0 and writes record 1 (resume epoch 16,
-  key for 16) before the first advertisement;
-- epochs 0..15 are emitted; before emitting 16 it writes record 2 (resume epoch
-  32);
-- after a clean reboot whose newest valid record stores resume epoch 32, the RAM
-  epoch is 32 and it writes record 3 (resume epoch 48) before advertising;
-- if that newest record is in slot 1 and slot 2 is torn, slot 2 is uncertain: the
-  RAM epoch is 32 + 2 x 16 = 64 and record 3 goes into slot 3, the first erased slot,
-  with generation 3 and resume epoch 80;
-- a torn slot before the newest record is not uncertain. If slot 0 is valid, slot 1
-  torn and slot 2 the newest record, a boot does not skip.
+J1. The journal is two 4096-byte pages at offsets 0 and 4096; each page holds 102
+slots of 40 bytes, slot 0..101, at offset `page * 4096 + slot * 40`. Bytes
+4080..4095 of each page stay erased (`0xff`). Erases are complete 4096-byte pages
+only and writes only clear bits.
 
-### Lease rules as a table
+J2. A record is 40 bytes, little-endian: bytes 0..3 magic `0x47535452`, bytes 4..7
+generation, bytes 8..11 future resume epoch, bytes 12..15 cumulative erase count,
+bytes 16..31 ratchet key at the resume epoch, bytes 32..35 IEEE CRC32 over bytes
+0..31, bytes 36..39 commit `0xC01117ED`.
 
-| situation | resume epoch written | RAM epoch after the call | lease_end after the call |
-|---|---|---|---|
-| boot, fresh journal | 16 | 0 | 16 |
-| boot, clean reboot (newest valid record says R) | R + 16 | R | R + 16 |
-| boot, a non-erased invalid slot after the newest valid record (says R) | R + 48 | R + 32 | R + 48 |
-| `next_payload` while epoch E < lease_end | nothing | E + 1 (it emitted E) | unchanged |
-| `next_payload` when epoch E == lease_end | E + 16 | E + 1 (it emitted E) | E + 16 |
+J3. A slot is erased when all 40 bytes are `0xff`. It is a valid committed record
+when its magic, CRC and commit word are all correct; any other non-erased slot is
+invalid (a torn slot or a damaged body). The CRC does not cover the commit word.
 
-The reference behaves like this pseudocode. Nothing is emitted before the
-record that covers it is durable.
+J4. A record has bytes 0..35 written first, and its 4-byte commit word written
+last to bytes 36..39 of the same slot in a separate final `storage.write`; no byte
+of the slot is written after the commit word.
 
-```text
-ghost_state_boot(state, seed, sector, storage):
-    zero the state, copy storage/seed/sector into it
-    scan both pages slot by slot, stopping at the first erased slot of each page;
-        keep the valid record with the highest generation
-    uncertain = any non-erased slot that is not a valid record, between the
-        newest valid record and the first erased slot of its page (both pages
-        from slot 0 when no record was found); when the newest record is in the
-        last slot of its page, slot 0 of the other page counts too
-    if a record was found:
-        epoch, generation, erase_count, epoch_key = that record, recovered = true
-    otherwise: epoch_key = ratchet key at epoch 0
-    if uncertain: advance epoch by 32 ratchet steps, recovered = true
-    reserve a lease (see below)
+J5. A page ends at its first erased slot: slots after that erased slot are
+ignored. The newest committed record is the committed record with the highest
+generation in either page, not necessarily the last one in address order.
+Generation is a 32-bit counter that survives reboots.
 
-ghost_state_next_payload(state, flags, out):
-    reject a NULL state or out, or epoch > lease_end
-    if epoch == lease_end: reserve a lease
-    emit the payload for epoch from epoch_key
-    epoch += 1, ratchet the key one step
+J6. The next committed record goes into the first erased slot after the newest
+committed record's slot on its page. When that page has no erased slot after it,
+the other page is erased and the record goes at its slot 0. When no committed
+record exists, the record goes at the first erased slot of page 0, and if page 0
+has none, page 0 is erased and the record goes at slot 0. An invalid slot is
+never written again.
 
-reserve a lease:
-    next = epoch + 16 ratchet steps from epoch_key
-    append a record: generation + 1, resume epoch = next, erase count,
-        key for next, magic and CRC over bytes 0..31
-        into the first erased slot after the newest record on its page; when
-        that page has none, erase the other page (erase_count + 1) and use its
-        slot 0; on a blank journal, slot 0 of page 0
-    write bytes 0..35, then the commit word 0xC01117ED at bytes 36..39
-    generation = generation + 1, lease_end = next
-```
+J7. Erasing a page increments the cumulative erase count by one, and the record
+whose reservation performs the erase stores the count after the erase. The state's
+erase count matches the newest committed record's erase count. The page holding
+the newest committed record is not erased before its successor is committed.
+
+J8. An uncertain slot is a non-erased invalid slot after the newest committed
+record's slot up to the first erased slot of that same page. When the newest
+committed record is in slot 101, only slot 0 of the other page is examined, and it
+is uncertain if it is non-erased and invalid.
+When no committed record exists, both pages are examined from slot 0 to the first
+erased slot. A torn slot before the newest committed record is not uncertain.
+
+J9. When any slot is uncertain, the boot advances its starting epoch by 32 (two
+leases) beyond the newest committed record's resume epoch, or beyond epoch 0 when
+no committed record exists, ratchets the key the same 32 steps and sets `recovered`
+true.
+
+J10. On boot, let E be the starting epoch after the skip of J9 (the newest
+committed record's resume epoch, or 0 when none, plus 32 when a slot is uncertain),
+and let G and C be that record's generation and erase count (0 when none). The boot
+sets `epoch` = E, `lease_end` = E + 16, `epoch_key` to the key at epoch E,
+`generation` = G + 1, `erase_count` = C plus 1 if this reservation erases a page,
+and `recovered` true if a committed record was found or any slot is uncertain and
+false on a blank journal. Before advertising any payload it writes one committed
+record: generation G + 1, resume epoch E + 16, erase count as just given, key at
+epoch E + 16, at the slot J6 gives.
+
+J11. A clean reboot (a committed record found and no uncertain slot) starts a new
+lease as J10 describes; a fresh blank journal starts at E = 0 with `recovered` false
+and writes record 1 with resume epoch 16 at page 0 slot 0.
+
+J12. No epoch is emitted before the committed record that covers it is durable:
+the first payload after boot is for the boot's starting epoch E, and every later
+payload is emitted only inside a lease whose record is already committed.
+
+J13. `ghost_state_next_payload` returns non-zero without emitting or writing when
+state or out is NULL or when the RAM epoch is above `lease_end`. With RAM epoch E
+below `lease_end` it emits the payload for epoch E from `epoch_key`, sets `epoch` =
+E + 1, ratchets `epoch_key` one step to the key at E + 1 and leaves `lease_end` and
+flash unchanged.
+
+J14. When the RAM epoch E equals `lease_end`, `ghost_state_next_payload` first
+renews the lease: it writes a committed record with generation + 1, resume epoch
+E + 16, the erase count J7 gives and the key at epoch E + 16, at the slot J6 gives;
+`generation` becomes the new record's generation and `lease_end` becomes E + 16.
+It then emits epoch E from `epoch_key`, sets `epoch` = E + 1 and ratchets
+`epoch_key` one step. This renewal is the only write of a payload call; it happens
+once per 16 epochs.
+
+J15. If a storage callback fails, the call returns non-zero and the flash may hold
+a torn body or a missing commit word. The next boot treats that slot as J3 and J8
+require and starts above every epoch emitted before the power cut: no power cut,
+torn body, torn commit or corrupted record can repeat an epoch.
+
+J16. Each committed record costs two flash writes (16 energy units), each page
+erase 40 units and each advertisement 1 unit under the formula below; tag 1 stays
+at or below 80 units in the run. Across 2000 sequential epochs (the endurance
+check) the journal uses at most 252 writes and exactly one erase, and every record
+written has exactly one body write and one final commit write.
 
 The two pages in flash:
 
@@ -546,22 +579,6 @@ slot 0   slot 1   ...   slot 100   slot 101   erased tail    slot 0    slot 1   
 0..39    40..79         4000..4039 4040..4079 4080..4095     4096..4135 4136..4175
 [40 B]   [40 B]         [40 B]     [40 B]     [16 B, 0xff]  [40 B]    [40 B]
 ```
-
-Worked example with the newest valid record in the last slot of its page:
-page 0 slots 0..101 are all non-erased and slot 101 (offset 4040..4079) is the
-newest valid record; it stores resume epoch 1632 (the reference's record 102 on
-a fresh journal, one record per 16-epoch lease: 102 x 16 = 1632). Page 1 slot 0
-(offset 4096..4135) is non-erased but invalid (for example a torn record whose
-commit word is missing); slots 1..101 of page 1 and its erased tail are 0xff.
-The newest record is in slot 101 (the last slot of page 0), so the only slots
-that count as uncertain are the slots after it on page 0 (there are none) and
-slot 0 of page 1, which is non-erased and invalid: that slot is uncertain. Page
-0 slots 0..100 come before the newest record and never count; page 1 slots
-1..101 are not examined when the newest record is in the last slot. The boot
-RAM epoch is 1632 + 2 x 16 = 1664 (recovered = true), and the boot's reserved
-lease stores resume epoch 1664 + 16 = 1680 at page 1 slot 0 after erasing page
-1. If page 1 slot 0 were erased instead, no slot would be uncertain: the boot
-RAM epoch would be 1632 and the reserved lease would store resume epoch 1648.
 
 A worked 40-byte record: the first record a fresh boot writes with the fixture
 seed `0x0123456789abcdef`, sector 7, on a blank journal (page 0, slot 0):
