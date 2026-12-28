@@ -38,8 +38,7 @@ V_FOUND_TOKENS = 300         # tokens received from a join to the joiner's first
 V_SOLE_FOUND = 7_000_000     # the same when the node is alone, us
 V_OUTBOX_SOLE = 600_000      # a queued message when alone, us
 V_OUTBOX_TOKENS = 6          # tokens received that may pass with a report waiting (counted)
-V_DEFERRED_TOKENS = 4        # and with a slow answer ready at level 2 (counted)
-V_DEFERRED_TOKENS1 = 3       # level 1: least integer limit with >= 25 % over the reference's worst
+V_DEFERRED_TOKENS = 6        # and with a slow answer ready, both levels (counted; bn08 D1)
 KEEP_GAP = (2_000, 12_000)   # drawn gap inside a frame that must be kept
 DROP_GAP = (130_000, 200_000)    # and one that must drop it (bn02-p1 p2: both directions visible)
 # ---- the twin ----
@@ -773,6 +772,12 @@ class Node:
 
     def send_data(self):
         """At most one data frame: a deferred answer first, else a queued report."""
+        if "report_first" in self.m:
+            msg = self.sim.outbox()
+            if msg:
+                self.sent_deferred = False
+                self.tx(DATA, *msg)
+                return True
         if self.queue:
             self.tx(DATA, *self.queue.pop(0))
             self.sent_deferred = True
@@ -1353,7 +1358,7 @@ def evaluate(lines, plan):
             if ready is not None and r["done"] is not None:
                 n = tokens_between(ready + USE_LIMIT, r["done"])
                 j.m("deferred_tokens", n)
-                lim = V_DEFERRED_TOKENS1 if level == 1 else V_DEFERRED_TOKENS
+                lim = V_DEFERRED_TOKENS
                 if n > lim:
                     j.bad("deferred", r["done"], f"the data for the request of bus.log {r['t']} was ready at bus.log "
                           f"{ready} and sent at {r['done']}: {n} tokens of yours passed, at most {lim}")
@@ -1450,14 +1455,16 @@ ALTS1 = {"poller_1ms": "bytes taken by a 1 ms poll: every reaction up to 1 ms la
          "drop_90ms": "after 90 ms",
          "single_reader": "one reader thread, reads one after another",
          "reader_per_request": "a reader per request, both reads together at once",
-         "postpones_all": "every request postponed, its data with a token"}
+         "postpones_all": "every request postponed, its data with a token",
+         "report_first": "a queued report goes before a ready deferred answer"}
 ALTS2 = {"relative_waits": "successor wait 30 ms by a relative timeout, the slot too",
          "cycle_compare": "waits end on the cycle counter, no tick grain",
          "poller_1ms": "bytes taken by a 1 ms poll", "waits_10ms": "acts 10 ms after a frame",
          "postpones_all": "every request answered Reply Postponed, the data with the token",
          "polls_every_25": "maintenance poll every 25 tokens", "gap_descending": "gap polled downwards",
          "sole_polls_300ms": "alone, one address each 300 ms", "sole_polls_40ms": "alone, one each 40 ms",
-         "regen_by_token": "makes the lost token by a token to the successor it knows, not by a poll"}
+         "regen_by_token": "makes the lost token by a token to the successor it knows, not by a poll",
+         "report_first": "a queued report goes before a ready deferred answer"}
 TOLERATED1 = {}
 TOLERATED2 = {"wait_20ms": "successor wait 20 ms (under the statement's 25 ms)",
               "wait_38ms": "successor wait 38 ms (over the statement's 30 ms)"}

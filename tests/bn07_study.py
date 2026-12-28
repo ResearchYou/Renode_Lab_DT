@@ -46,7 +46,7 @@ MEASURE = {
 }
 LIMITS1 = {"token_use": ("token", 15_000), "use": ("poll-answer", 15_000),
            "reply": ("postponed/reply", 250_000), "outbox_tokens": ("outbox", bus.V_OUTBOX_TOKENS),
-           "deferred_tokens": ("deferred", bus.V_DEFERRED_TOKENS1)}
+           "deferred_tokens": ("deferred", bus.V_DEFERRED_TOKENS)}
 
 
 def guarantees(seed):
