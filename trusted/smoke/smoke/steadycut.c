@@ -362,7 +362,9 @@ int sc_app(void)
 int sc_app(void)
 {
 	uint32_t n = 0;
+#ifdef mark_boot
 	uint32_t boot_us;
+#endif
 
 	sc_on_hall(on_hall);
 	sc_on_overcurrent(on_oc);
@@ -389,9 +391,6 @@ int sc_app(void)
 			look_work();
 		}
 	}
-#ifdef mark_boot
-	}
-#endif
 	return 0;
 }
 #endif
