@@ -1,6 +1,6 @@
 # TurnKeeper: what is trusted
 
-Build steps 1 to 4. The grader ([`trusted/tools/grade.py`](../trusted/tools/grade.py)) judges with
+Build steps 1 to 5. The grader ([`trusted/tools/grade.py`](../trusted/tools/grade.py)) judges with
 `bus.evaluate` from `bus.log`, the plan and the stations' finishing line in `renode.log`. The console
 is not graded.
 
@@ -18,8 +18,20 @@ The participant gives two files (`src/tk_frame.c`, `src/turnkeeper.c`), regular 
 1 MiB, links refused. They are built and the codec is run as the sandbox user; the firmware then
 runs inside the emulator. Voids (exit 3): a build stopped at 150 s; less wall time left of 290 s
 than the level's budget; a wall limit or crash of the emulator; no finishing line of the stations;
-a trusted line of the plan missing from `bus.log`; a run stopped at its budget at half of its plan
-or further.
+a trusted line of the plan missing from `bus.log`; no `LOAD` lines after a complete run; a run stopped
+at its budget at half of its plan or further, unless `idle` fails on it (below).
+
+## `idle`: the processor's load
+
+`BusPeer.cs` writes `<t> LOAD <n> <mips>` after every `STAMP`: the processor model's
+`ExecutedInstructions` and its `PerformanceInMips` (100 on this platform), both read from the model.
+A sleeping processor executes nothing while virtual time passes. The grader's load is the
+instructions between the first and the last `LOAD` over `mips` x the virtual time between them
+([`judge.load`](../trusted/tools/judge.py)), judged when that time is at least 0.5 s, limit 0.50. It
+does not depend on the host: the same firmware and seed gave the same counts in two pods (`bn06-probe-a`,
+`-b`, `-c`). So a run stopped by the budget past half of its plan with a load over the limit is a
+failed evaluation, not a void one: the slowness is the firmware's. The host model has no load: `idle`
+is a check of the twin, as `run-completes` is. The firmware cannot write or reset the count.
 
 ## The pieces and the harness
 
@@ -35,8 +47,8 @@ or further.
 The student writes `firmware/src/tk_frame.c` and `src/turnkeeper.c` (stubs that build and do
 nothing); [`firmware/tests/`](../firmware/tests/run.sh) is the host suite of the frame codec
 (`bash firmware/tests/run.sh`, `TK_LEVEL=1` for level 1's cases). Never shipped to a student:
-`reference/` (each level's two files, and accepted rows as patches) and `trusted/smoke/` (step 1's
-firmware, `wrong/` and `tolerated/` rows as patches).
+`reference/` (each level's two files, and accepted rows as patches), `trusted/mutations/` (the wrong,
+tolerated and red-team rows and EXPECTED) and `trusted/smoke/` (step 1's firmware).
 
 ## Registers (`0x50000000`)
 
@@ -67,6 +79,7 @@ virtual time in us; the model synchronises the CPU's time before it stamps.
 | `EV` | a planned event or a model master's recovery | `781444 EV noise badpoll` |
 | `READ` | the firmware fetched a point's value | `928205 READ 31 ...` |
 | `STAMP` | every 100 ms by the model's clock | `100000 STAMP` |
+| `LOAD` | with each `STAMP` | `100000 LOAD 42380 100` |
 | `END` | at the plan's end; the model does nothing after it | `8000000 END` |
 | `MARK` | measurement plans only | `101000 MARK 0 instr=...` |
 
