@@ -1,4 +1,4 @@
-### ORIGINAL seeds 1..200 wall 26.5s
+### ORIGINAL seeds 1..200 wall 28.7s
 == level 1: reference margins
 answer latency, us                 limit      2000 reference worst        21.0 margin   99.0 %  [fixed by construction]
 read after its grid point, us      limit      2000 reference worst        11.0 margin   99.5 %  [quantised (tick), clock drift]
@@ -47,7 +47,7 @@ main_parks_in_empty_loop           lat      5 us idle   294780/s edge      0 (le
 == level 1: nothing done
 sleeps_forever   answers=FAIL answer-deadline=FAIL pulse-count=FAIL temp-value=FAIL temp-grid=FAIL idle-cost=FAIL run-completes=pass
 dead_at_boot     answers=FAIL answer-deadline=FAIL pulse-count=FAIL temp-value=FAIL temp-grid=FAIL idle-cost=FAIL run-completes=pass
-### COPY seeds 1..200 wall 25.8s
+### COPY seeds 1..200 wall 28.7s
 == level 1: reference margins
 answer latency, us                 limit      2000 reference worst        21.0 margin   99.0 %  [fixed by construction]
 read after its grid point, us      limit      2000 reference worst        11.0 margin   99.5 %  [quantised (tick), clock drift]

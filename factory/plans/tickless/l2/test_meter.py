@@ -1,7 +1,8 @@
 # Copied from the hub, Renode_Lab_DT-factory 0ccb4a00 (factory/plans/tickless/test_meter.py, last changed 3475595c).
 """Tests of the Tickless host model. pytest -q factory/plans/tickless"""
 # Copy of QuietTick's trusted/model/test_meter.py at commit 8fe434aa (the tree of record).
-# Changed for qt05: tests of the level 2 deferred-answer subject are added.
+# Changed for qt05: draw assertions for the deferred requests, and tests of the deferred-
+# answer subject (parse, margins, wrong rows, alternatives, starter, host-invisible rows).
 import pytest
 
 import meter as M
@@ -84,8 +85,17 @@ def test_draw_holds_what_the_checks_need(level):
             assert p.period_ms % p.new_period_ms
             d = (c.t - M.origin_us(p.call_us)) % (p.period_ms * 1000)
             assert 30_000 < d < p.period_ms * 1000 - 30_000
+            defs = [r for r in p.reqs if r.cmd == M.CMD_DEFER]
+            assert len(defs) == 2 and all(r.tag == "defer" for r in defs)
+            assert all(int(r.t) % 500 == 250 for r in defs)
+            d0, d1 = defs
+            assert d1.t < d0.t + d0.arg * 1000                 # the two pending windows overlap
+            assert any(r.tag == "quiet" and d1.t < r.t < min(d0.t + d0.arg * 1000,
+                                                              d1.t + d1.arg * 1000)
+                       for r in p.reqs)                        # a request arrives while both pend
         else:
             assert p.command is None
+            assert not [r for r in p.reqs if r.cmd == M.CMD_DEFER]
 
 
 # --- the reference and the log ---------------------------------------------------------------
@@ -269,3 +279,76 @@ def test_alternatives_pass_and_differ_from_the_reference(level):
 
 def test_weights_cover_the_checks():
     assert set(M.CHECK_ALL) | {"build", "host-tests"} == set(M.WEIGHTS)
+
+
+# --- the level 2 second subject: deferred answers (S3) --------------------------------------
+
+def test_parse_request_accepts_the_defer_command():
+    f = M.request_build(M.CMD_DEFER, 350, 0x4321)
+    assert M.parse_request(f) == (M.CMD_DEFER, 350, 0x4321)
+    a = M.build_answer(M.CMD_DEFER, 0x4321, 12, -100)
+    assert M.parse_answer(a) == (M.CMD_DEFER, 0x4321, 12, -100)
+
+
+def test_deferred_reference_is_inside_the_window_and_margins():
+    for seed in list(range(1, 13)) + list(range(50001, 50013)):
+        _, _, v, m = judge(2, M.reference(2), seed)
+        assert M.failed(v) == [], (seed, v)
+        assert m["defer_min"] >= 0, (seed, m["defer_min"])
+        assert m["defer_max"] <= 0.75 * M.DEFER_WINDOW_US, (seed, m["defer_max"])
+        assert m["defer_max"] >= 0.25 * M.DEFER_WINDOW_US        # not on the late limit either
+
+
+def test_every_deferred_wrong_row_fails_its_named_check():
+    names = [d.name for d in M.mutants(2) if d.name.startswith("defer_")]
+    assert len(names) >= 8
+    for d in M.mutants(2):
+        if not d.name.startswith("defer_"):
+            continue
+        for seed in SEEDS:
+            _, _, v, m = judge(2, d, seed)
+            assert M.failed(v), (d.name, seed, v)
+            assert v[M.KILLER[d.name]][0] == "fail", (d.name, seed, v)
+            if d.name == "defer_late_past_window":
+                assert m["defer_late"] >= 1.25 * M.DEFER_WINDOW_US, (seed, m["defer_late"])
+            if d.name == "defer_no_tick_pad":
+                assert m["defer_early"] > 100, (seed, m["defer_early"])
+
+
+def test_deferred_alternatives_pass_and_differ():
+    alts = [d for d, _ in M.alternatives(2) if d.name == "defer_one_tick_pad"]
+    assert alts
+    for d in alts:
+        for seed in SEEDS:
+            plan, lines, v, m = judge(2, d, seed)
+            assert M.failed(v) == [], (d.name, seed, v)
+            assert lines != M.simulate(plan, M.reference(2)), d.name
+    # the one-tick pad answers sooner than the reference
+    _, _, _, mr = judge(2, M.reference(2), 1)
+    _, _, _, ma = judge(2, alts[0], 1)
+    assert ma["defer_max"] < mr["defer_max"]
+
+
+def test_level_2_starter_fails_a_new_check_with_one_set_over_seeds():
+    sets = set()
+    for seed in list(range(1, 13)) + list(range(50001, 50013)):
+        _, _, v, _ = judge(2, M.starter(2), seed)
+        sets.add(tuple(M.failed(v)))
+        assert "deferred-deadline" in M.failed(v)
+    assert len(sets) == 1, sets
+
+
+def test_deferred_workqueue_margin_is_at_least_25_percent():
+    alt = next(d for d, _ in M.alternatives(2) if d.name == "workqueue_and_msgq")
+    for seed in SEEDS:
+        _, _, v, m = judge(2, alt, seed)
+        assert M.failed(v) == []
+        assert m["defer_max"] <= 0.75 * M.DEFER_WINDOW_US, (seed, m["defer_max"])
+
+
+def test_deferred_host_invisible_rows_fail_run_checks():
+    by = {d.name: d for d in M.mutants(2)}
+    for name, check in (("defer_poll_1ms", "idle-cost"), ("defer_blocks_other", "answer-deadline")):
+        for seed in SEEDS:
+            _, _, v, _ = judge(2, by[name], seed)
+            assert v[check][0] == "fail", (name, seed, v)
