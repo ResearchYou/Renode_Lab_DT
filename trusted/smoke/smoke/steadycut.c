@@ -271,7 +271,9 @@ int sc_app(void)
 
 	sc_on_overcurrent(on_oc);
 	printk("OCPROBE boot_us %u\n", sc_time_us());
-	while (true) {
+	k_timer_start(&tick_timer, K_USEC(200), K_USEC(200));
+	while (rises < 105) {
+		k_timer_status_sync(&tick_timer);
 		bool hi = sc_overcurrent();
 
 		if (hi && !was_hi) {
@@ -281,10 +283,11 @@ int sc_app(void)
 		if (!hi) {
 			sc_bridge(0, 1, 900);
 		}
-		if (rises >= 110) {
+		if (sc_time_us() > 1500000u) {
 			break;
 		}
 	}
+	printk("OCPROBE end_us %u rises %u\n", sc_time_us(), rises);
 	k_sleep(K_FOREVER);
 	return 0;
 }
@@ -363,21 +366,16 @@ int sc_app(void)
 
 	sc_on_hall(on_hall);
 	sc_on_overcurrent(on_oc);
-#ifdef mark_boot
-	boot_us = sc_time_us();
-	printk("SC_MARK boot_wait_us %u\n", boot_us);
-#endif
 	k_timer_start(&tick_timer, K_USEC(BASE_US), K_USEC(BASE_US));
 #ifdef mark_boot
 	{
-		uint32_t first = 0;
+		uint32_t first;
 
-		while (true) {
-			k_timer_status_sync(&tick_timer);
-			first = sc_time_us();
-			break;
-		}
-		printk("SC_MARK first_wake_us %u\n", first);
+		boot_us = sc_time_us();
+		k_timer_status_sync(&tick_timer);
+		first = sc_time_us();
+		printk("SC_MARK boot_wait_us %u first_wake_us %u\n", boot_us, first);
+	}
 #endif
 	while (true) {
 		k_timer_status_sync(&tick_timer);
