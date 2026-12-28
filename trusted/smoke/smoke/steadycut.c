@@ -174,7 +174,12 @@ static void command(uint32_t number, int rpm)
 	seq = number;
 	if (rpm == 0) {
 		target = 0;
-#ifndef bridge_on_after_stop
+#ifdef bridge_on_after_stop
+		integ = 0;	/* zero duty, bridge still on (the wrong row) */
+		want = 0;
+		duty_now = 0;
+		commutate();
+#else
 		stop_bridge();
 #endif
 		return;
