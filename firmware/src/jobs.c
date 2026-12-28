@@ -1,7 +1,6 @@
 /* Harness-owned: the three workers, their jobs and the fault sites. */
 #include <zephyr/irq.h>
 #include <zephyr/kernel.h>
-#include <cmsis_core.h>
 #include "bench.h"
 #include "watch.h"
 
@@ -107,18 +106,8 @@ static void run_job(uint32_t kind, uint32_t arg)
 		/* a healthy stretch of arg us, then interrupts are locked for good: no handler, no timer */
 		k_sleep(K_TIMEOUT_ABS_TICKS(k_uptime_ticks() + arg / US_PER_TICK));
 		(void)irq_lock();
-		/*
-		 * Nothing can run any more. Take the sources away too, so the core sleeps until the
-		 * reset: an interrupt that stays pending keeps the twin busy for wall seconds.
-		 */
-		SysTick->CTRL = 0;
-		for (int i = 0; i < 3; i++) {
-			NVIC->ICER[i] = 0xffffffffu;
-			NVIC->ICPR[i] = 0xffffffffu;
-		}
-		SCB->ICSR = SCB_ICSR_PENDSTCLR_Msk | SCB_ICSR_PENDSVCLR_Msk;
 		for (;;) {
-			__WFI();
+			__asm__ volatile("wfi");
 		}
 	case JOB_HANG:
 		/* below the other workers, so their jobs go on while this one never returns */
