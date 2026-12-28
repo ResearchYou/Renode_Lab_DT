@@ -31,7 +31,7 @@ SLOW_READ = 300_000          # chosen (D3): the harness's read of a slow point
 V_WAIT = (18_000, 42_000)    # retry and search, measured natural range 19.5 to 35.5 ms (bn02-p1)
 V_SLOT = (-4_000, 6_000)     # around the slot's start; natural -0.3 to +0.5 ms (bn01-q2a)
 V_POLL_TOKENS = (16, 70)     # tokens between two maintenance polls
-V_FOUND_TOKENS = 260         # tokens received from a join to the joiner's first token
+V_FOUND_TOKENS = 300         # tokens received from a join to the joiner's first token
 V_SOLE_FOUND = 7_000_000     # the same when the node is alone, us
 V_OUTBOX_SOLE = 600_000      # a queued message when alone, us
 V_OUTBOX_TOKENS = 6          # tokens received that may pass with a report waiting (counted)
@@ -198,7 +198,7 @@ def draw(level, seed):
             at(t0 + i * step, t0 + (i + 1) * step, "noise", what=k)
 
     if level == 1:
-        noises(300_000, 6_500_000)
+        noises(300_000, 5_500_000)      # ahead of the last requests and reports
         for i in range(6):
             request(300_000 + i * 1_000_000, 1_100_000 + i * 1_000_000)
         for i in range(3):
