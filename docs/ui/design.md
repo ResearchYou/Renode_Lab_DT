@@ -19,12 +19,12 @@ requirement in the task, one to the place in the log, one to the hints.
 | D3 | **The editor gives way.** The panel takes its width out of what the workbench measures; under 860 px the two take turns, with a rail that keeps Run and the state in view | R7 | A2, A14 |
 | D4 | **The task is in the panel**, and is the first tab until there is a result. A list of its sections; the place read is kept. No network | R3 | A3, A25 |
 | D5 | **Results: verdict, start here, the rest.** The first failed check that is required is open; other failures follow with their reasons folded; passed and not-run checks are one line each until opened. Change since the last run and progress beyond the starter stand beside the verdict | R1, R4 | A6, A15, A16 |
-| D6 | **Links from a check**: "In the task" goes to the place that names the check; "bus.log at 356281" shows the lines around it, in place, with a file list for the rest | R1, R3 | A7, A8 |
+| D6 | **Links from a check**: "See it in the task" goes to the place that names the check; "bus.log at 356281" shows the lines around it, in place, with a file list for the rest | R1, R3 | A7, A8 |
 | D7 | **A run survives a reload.** The runner keeps the output; the page joins the run in progress. Stop shows "Stopping" until the server says it ended | R5 | A5, A11 |
 | D8 | **Waiting**: time passed, how long the last run took, latest line. No percentage | R5 | A10 |
 | D9 | **Hints, one at a time**, from `hints.md` beside the statement. A failed check offers the hints that name it. Not counted, not punished | R4 | A9 |
 | D10 | **Keyboard and screen reader**: Ctrl+Alt+R runs or stops, Ctrl+Alt+J moves between editor and panel; the splitter and the tabs follow the usual patterns; state is a live region; the focus is never moved for the user | R8, R7 | A12, A13 |
-| D11 | **Legible**: 13 px and up, contrast tested, targets of 24 px, meaning in words and signs as well as colour; light or dark after the editor's theme | R8 | A18 |
+| D11 | **Legible**: 13 px and up (12 px for logs and code), contrast tested, targets of 24 px, meaning in words and signs as well as colour; light or dark after the editor's theme | R8 | A18 |
 | D12 | **The report**: a report for every run, a reason for every check, one column that fits any width and prints; harness, report and page read one list of checks (`results.json`, the format of the newer scenarios) | R1, R2 | A21 to A24 |
 | D13 | Small: the script acts in the workbench only; Run waits for the pending save | | A19, A20 |
 
@@ -50,8 +50,8 @@ mark on the tab say it, because an interrupted reader loses the place (inference
 ## Data
 
 Old formats still work, in this order: `results.json` (all versions of `labkit.results/1`, also those without `void` and
-`verdict`); else the `[PASS]` and `[FAIL]` lines of the log and the exit code, with a link to `report.html`. No path, no
-endpoint and no meaning of an exit code changed. Added: `GET /api/events`, more fields in `GET /api/status`, and two optional
+`verdict`); else the `[PASS]` and `[FAIL]` lines of the log and the exit code, with a link to `report.html`. No path and no
+endpoint changed. One exit code did: a blueprint run whose simulator never opened the UART ends with 3 (does not count), not 1. Added: `GET /api/events`, more fields in `GET /api/status`, and two optional
 files, `problem/hints.md` and `output/results.json` of the blueprint.
 
 ## What I could not decide without a human
