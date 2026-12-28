@@ -95,9 +95,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(offset >= 0x400)
             {
                 var point = (int)((offset - 0x400) / 4);
-                long due;
-                if(!pointDue.TryGetValue(point, out due) || Now() < due) return 0;
-                pointDue.Remove(point);
+                Queue<long> due;
+                if(!pointDue.TryGetValue(point, out due) || due.Count == 0 || Now() < due.Peek()) return 0;
+                due.Dequeue();
                 reads++;
                 var value = (uint)((point * 977 + reads * 7919 + seed * 131) & 0x7FFF);
                 Write(Now() + " READ " + point + " " + value);
@@ -120,7 +120,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(offset >= 0x400)
             {
                 var point = (int)((offset - 0x400) / 4);
-                pointDue[point] = Now() + (point >= 0x80 ? SlowReadUs : 0);
+                Queue<long> due;
+                if(!pointDue.TryGetValue(point, out due)) pointDue[point] = due = new Queue<long>();
+                due.Enqueue(Now() + (point >= 0x80 ? SlowReadUs : 0));
             }
             else if(offset == 0x014 && measure)
             {
@@ -649,7 +651,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly HashSet<int> dieAfter = new HashSet<int>();
         private readonly HashSet<int> lose = new HashSet<int>();
         private readonly Dictionary<int, long> think = new Dictionary<int, long>();
-        private readonly Dictionary<int, long> pointDue = new Dictionary<int, long>();
+        // one entry a read started and not yet fetched: two threads may read one point at once
+        private readonly Dictionary<int, Queue<long>> pointDue = new Dictionary<int, Queue<long>>();
         private readonly List<byte> rx = new List<byte>();
         private byte[] latch = new byte[8];
         private StreamWriter log;
