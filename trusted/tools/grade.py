@@ -60,10 +60,10 @@ SCENARIO = "stm32f4-steadycut"
 TITLE = "SteadyCut: the drive of a spindle motor"
 STUDENT_FILES = ("src/sc_pure.c", "src/steadycut.c")
 MAX_FILE_BYTES = 1 << 20
-# Processor seconds of the run per level. PLACEHOLDER on the trial image: to be fixed in the
-# commit of D6 from the proof's processor seconds on the image (three times the most a reference
-# used, rounded up to a multiple of 5).
-CPU_BUDGET_S = {1: 115.0, 2: 140.0}
+# Processor seconds of the run per level (D6): three times the most a reference used over the 40
+# seeds of item 6 on the image (mt05-proof-l1/l2: 31.234 s and 22.515 s), rounded up to a multiple
+# of 5: 3 x 31.234 = 93.70 -> 95; 3 x 22.515 = 67.55 -> 70.
+CPU_BUDGET_S = {1: 95.0, 2: 70.0}
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 BUILD_LIMIT_S = 150.0
 STAMP = r"(\d+) STAMP"
