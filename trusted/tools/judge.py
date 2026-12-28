@@ -26,6 +26,51 @@ def failed(result):
     return tuple(c for c, why in result.items() if why)
 
 
+def missing(lines, plan):
+    """The planned events the model performs by the clock (die, join, killall) and did not log:
+    without them the run says nothing about the firmware (SPEC section 5)."""
+    logged = {(w[2], w[3] if len(w) > 3 else None) for w in (x.split() for x in lines)
+              if len(w) > 2 and w[1] == "EV"}
+    out = []
+    for e in plan["events"]:
+        if e["kind"] in ("die", "join") and (e["kind"], str(e["who"])) not in logged:
+            out.append(f"EV {e['kind']} {e['who']}")
+        elif e["kind"] == "killall" and ("killall", None) not in logged:
+            out.append("EV killall")
+    return out
+
+
+def judge(lines, plan):
+    """bus.evaluate, and void where a trusted line is missing: (result, measured, verdict)."""
+    result, meas, verdict = bus.evaluate(lines, plan)
+    cut = any(x.split()[1:2] == ["BUDGET"] for x in lines)    # the model's never_sleeps row
+    if not cut and missing(lines, plan):
+        verdict = "void"
+    return result, meas, verdict
+
+
+def judge_run(directory):
+    """One flown row (run_cluster.sh's directory): as `judge`, void also without the model's
+    finishing line in renode.log (Renode exits 0 after a C# compile error)."""
+    d = Path(directory)
+    plan = bus.load_plan(d / "plan.json")
+    lines = read_log(d / "bus.log") if (d / "bus.log").exists() else []
+    result, meas, verdict = judge(lines, plan)
+    renode = d / "renode.log"
+    if not renode.exists() or "BUS_PEER_FINISHED" not in renode.read_text(errors="replace"):
+        verdict = "void"
+    return plan, result, meas, verdict
+
+
+def model_row(plan, variant):
+    """The model's own flight of a variant on a plan; "level1" is the level 1 node on it."""
+    if variant == "level1":
+        log = bus.Sim(plan, bus.Node(1)).run()
+    else:
+        log = bus.fly(plan["level"], plan, variant)
+    return log, bus.evaluate(log, plan)
+
+
 def frame_key(f):
     t0, t1, who, ftype, dst, src, data, good = f
     return (who, ftype, dst, src, len(data), good)
@@ -56,14 +101,13 @@ def main(argv=None):
     a = ap.parse_args(argv)
     plan = bus.load_plan(a.plan)
     lines = read_log(a.log)
-    result, _, verdict = bus.evaluate(lines, plan)
+    result, _, verdict = judge(lines, plan)
     print(f"twin  {verdict}: {' '.join(failed(result)) or '-'}")
     if a.show:
         for c in failed(result):
             print(f"  {c}: {result[c]}")
     if a.variant:
-        model = bus.fly(plan["level"], plan, a.variant)
-        mres, _, mverdict = bus.evaluate(model, plan)
+        model, (mres, _, mverdict) = model_row(plan, a.variant)
         print(f"model {mverdict}: {' '.join(failed(mres)) or '-'}")
         if a.show:
             for c in failed(mres):
