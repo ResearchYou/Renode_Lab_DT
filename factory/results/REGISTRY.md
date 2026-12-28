@@ -9,28 +9,28 @@ candidate or its tree of record; persona rounds run on the images of record.
 
 | Scenario | Judged | Branch | HEAD | Checks | Baseline | Typed lines, starter to reference | Hints | Mutants (from EXPECTED) |
 |---|---|---|---|---|---|---|---|---|
-| AquaLine | record | `audit/aqualine` | `8536983` | 30 | L1: 18, L2: 19 | L1: 131, L2: 249 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 1 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
-| VoltChain | record | `audit/bms` | `e9708ac` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 58 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 58 killed, 2 red_team, 6 solution) |
-| GhostTag | record | `audit/ghosttag` | `716c0e9` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
-| HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
-| PressGuard | record | `audit/pressguard` | `9e7d4ce` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
-| UnderDeck | record | `audit/underdeck` | `2ed2ac2` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 57 (L1: 6 host_only, 25 killed, 1 red_team; L2: 1 host_only, 15 killed, 3 red_team; L3: 2 host_only, 7 killed, 1 survives; 1 solution) |
-| QuakeNet | record | `audit/quakenet` | `437144e` | 13 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 11 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
-| SkyPatch | record | `audit/skypatch` | `1dab675` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
-| VanGate | record | `audit/vangate` | `8cf3092` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
-| YubiKey | record | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
-| GridSync | record | `gridsync/scenario` | `48c4013` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 3 solution; L2: 33 killed, 3 solution, 1 survives) |
-| PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
-| GaraVoce | record | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
-| CarpatSat | record | `carpatsat/scenario` | `c05c3fd` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
-| TideMark | record | `tidemark/scenario` | `f69b08a` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 2 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
-| ColdGate | record | `coldgate/scenario` | `c619182` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
-| UndaVerde | record | `undaverde/scenario` | `87d619f` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 41 (L1: 21 killed, 2 red_team, 1 solution; L2: 16 killed, 2 red_team, 1 solution; L3: 7 killed, 2 red_team, 1 solution) |
-| TimeCage | record | `timecage/scenario` | `59ed31a` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
-| QuietTick | record | `quiettick/scenario` | `a17ed6c` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 42 (L1: 19 killed, 2 red_team, 7 solution; L2: 41 killed, 2 red_team, 9 solution) |
-| StackWatch | record | `stackwatch/scenario` | `1c421f6` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 48 (L1: 22 killed, 2 red_team, 9 solution; L2: 27 killed, 2 red_team, 10 solution) |
-| TurnKeeper | record | `turnkeeper/scenario` | `0075865` | 22 | L1: 2, L2: 2 | L1: 153, L2: 184 | n/a | 44 (L1: 21 killed, 4 red_team, 5 solution; L2: 21 killed, 4 red_team, 12 solution, 2 survives) |
-| SteadyCut | record | `steadycut/scenario` | `8a35a8d` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 26 (L1: 2 host_only, 12 killed, 1 red_team, 3 solution, 1 survives; L2: 1 host_only, 24 killed, 1 red_team, 6 solution, 1 survives) |
+| AquaLine | record | `audit/aqualine` | `742565b` | 30 | L1: 18, L2: 19 | L1: 131, L2: 249 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 1 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
+| VoltChain | record | `audit/bms` | `2fb978f` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 58 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 58 killed, 2 red_team, 6 solution) |
+| GhostTag | record | `audit/ghosttag` | `7571d48` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
+| HALO | candidate | `audit/halo` | `0879d26` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
+| PressGuard | record | `audit/pressguard` | `ba1c723` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
+| UnderDeck | record | `audit/underdeck` | `5c33cd9` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 57 (L1: 6 host_only, 25 killed, 1 red_team; L2: 1 host_only, 15 killed, 3 red_team; L3: 2 host_only, 7 killed, 1 survives; 1 solution) |
+| QuakeNet | record | `audit/quakenet` | `6978183` | 13 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 11 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
+| SkyPatch | record | `audit/skypatch` | `43da698` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
+| VanGate | record | `audit/vangate` | `d1cfece` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
+| YubiKey | record | `audit/yubikey` | `75bdac0` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
+| GridSync | record | `gridsync/scenario` | `e731527` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 3 solution; L2: 33 killed, 3 solution, 1 survives) |
+| PinVault | candidate | `pinvault/scenario` | `5d75e92` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
+| GaraVoce | record | `garavoce/scenario` | `b7470ec` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
+| CarpatSat | record | `carpatsat/scenario` | `a1638e3` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
+| TideMark | record | `tidemark/scenario` | `74026f0` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 2 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
+| ColdGate | record | `coldgate/scenario` | `008c5dc` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
+| UndaVerde | record | `undaverde/scenario` | `6e41a51` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 41 (L1: 21 killed, 2 red_team, 1 solution; L2: 16 killed, 2 red_team, 1 solution; L3: 7 killed, 2 red_team, 1 solution) |
+| TimeCage | record | `timecage/scenario` | `7556193` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
+| QuietTick | record | `quiettick/scenario` | `f3d0a89` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 42 (L1: 19 killed, 2 red_team, 7 solution; L2: 41 killed, 2 red_team, 9 solution) |
+| StackWatch | record | `stackwatch/scenario` | `5c81d37` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 48 (L1: 22 killed, 2 red_team, 9 solution; L2: 27 killed, 2 red_team, 10 solution) |
+| TurnKeeper | record | `turnkeeper/scenario` | `1f9f8f2` | 22 | L1: 2, L2: 2 | L1: 153, L2: 184 | n/a | 44 (L1: 21 killed, 4 red_team, 5 solution; L2: 21 killed, 4 red_team, 12 solution, 2 survives) |
+| SteadyCut | record | `steadycut/scenario` | `2e8f677` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 26 (L1: 2 host_only, 12 killed, 1 red_team, 3 solution, 1 survives; L2: 1 host_only, 24 killed, 1 red_team, 6 solution, 1 survives) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -230,6 +230,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
 | QuakeNet | `qn21` (current) | 6 | 6 | 6 | 98.8 | 65.8 | 1 | 0 | 4 |
+| QuakeNet | `qn21-l2` (current) | 2 | 2 | 2 | 126.8 | 55 | 0 | 0 | 1 |
 | SkyPatch | `sp19-l1` (current) | 6 | 6 | 6 | 71.7 | 68.8 | 0 | 0 | 3 |
 | VanGate | `vg09-l1` | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
 | VanGate | `vg09-l2` | 6 | 6 | 5 | 52.6 | 74.6 | 0 | 1 | 4 |
@@ -292,7 +293,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps07` | none |
 | UnderDeck | `o15-l1`, `o15-l2`, `o15-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
-| QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07`, `qn21` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
+| QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp19-l1` | none | `sp19-l1` | `sp16-l1` | none |
 | VanGate | `vg10-l1`, `vg10-l2`, `vg10-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk17-l2`, `yk17`, `yk17-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |

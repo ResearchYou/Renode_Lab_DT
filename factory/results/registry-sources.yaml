@@ -25,12 +25,12 @@ scenarios:
     title: VoltChain
     personas: voltchain
     image: bms
-    record:    {worktree: ~/lab-audit/bms, ref: e9708ac4, images: {1: bms16-l1, 2: bms16-l2, 3: bms16-l3}}
+    record:    {worktree: ~/lab-audit/bms, ref: 2fb978fd, images: {1: bms16-l1, 2: bms16-l2, 3: bms16-l3}}
   ghosttag:
     title: GhostTag
     personas: ghosttag
     image: ghosttag
-    record:    {worktree: ~/lab-audit/ghosttag, ref: 716c0e9e, images: {1: gt26-l1, 2: gt26-l2, 3: gt26}}
+    record:    {worktree: ~/lab-audit/ghosttag, ref: 7571d48e, images: {1: gt26-l1, 2: gt26-l2, 3: gt26}}
   halo:
     title: HALO
     personas: halo
@@ -41,27 +41,27 @@ scenarios:
     title: PressGuard
     personas: pressguard
     image: pressguard
-    record:    {worktree: ~/lab-audit/pressguard, ref: 9e7d4cee, images: {1: ps19-l1, 2: ps19-l2, 3: ps19-l3, 4: ps19-l4}}
+    record:    {worktree: ~/lab-audit/pressguard, ref: ba1c7231, images: {1: ps19-l1, 2: ps19-l2, 3: ps19-l3, 4: ps19-l4}}
   underdeck:
     title: UnderDeck
     personas: underdeck
     image: underdeck
-    record:    {worktree: ~/lab-audit/underdeck, ref: 2ed2ac2c, images: {1: o15-l1, 2: o15-l2, 3: o15-l3}}
+    record:    {worktree: ~/lab-audit/underdeck, ref: 5c33cd90, images: {1: o15-l1, 2: o15-l2, 3: o15-l3}}
   quakenet:
     title: QuakeNet
     personas: quakenet
     image: quakenet
-    record:    {worktree: ~/lab-audit/quakenet, ref: 437144e0, images: {1: qn21, 2: qn21-l2}}
+    record:    {worktree: ~/lab-audit/quakenet, ref: 6978183f, images: {1: qn21, 2: qn21-l2}}
   skypatch:
     title: SkyPatch
     personas: skypatch
     image: skypatch
-    record:    {worktree: ~/lab-audit/skypatch, ref: 1dab6759, images: {1: sp19-l1}}
+    record:    {worktree: ~/lab-audit/skypatch, ref: 43da698f, images: {1: sp19-l1}}
   vangate:
     title: VanGate
     personas: vangate
     image: vangate
-    record:    {worktree: ~/lab-audit/vangate, ref: 8cf30923, images: {1: vg10-l1, 2: vg10-l2, 3: vg10-l3}}   # vg09 (a2799f5b) until 27 Dec 00:07
+    record:    {worktree: ~/lab-audit/vangate, ref: d1cfece2, images: {1: vg10-l1, 2: vg10-l2, 3: vg10-l3}}   # vg09 (a2799f5b) until 27 Dec 00:07
   yubikey:
     title: YubiKey
     personas: yubikey
@@ -71,7 +71,7 @@ scenarios:
     title: GridSync
     personas: gridsync
     image: gridsync
-    record:    {worktree: gridsync-scn, ref: 48c40136, images: {1: gs07-l1, 2: gs07-l2}}   # gs06 (96cf79c0) until 26 Dec 23:35
+    record:    {worktree: gridsync-scn, ref: e7315279, images: {1: gs07-l1, 2: gs07-l2}}   # gs06 (96cf79c0) until 26 Dec 23:35
   pinvault:
     title: PinVault
     personas: pinvault
@@ -82,53 +82,53 @@ scenarios:
     title: GaraVoce
     personas: garavoce
     image: garavoce
-    record:    {worktree: garavoce-scn, ref: cefd4d2, images: {1: gv04-l1, 2: gv04-l2}}
+    record:    {worktree: garavoce-scn, ref: b7470ec, images: {1: gv04-l1, 2: gv04-l2}}
   carpatsat:
     title: CarpatSat
     personas: carpatsat
     image: carpatsat
     # 26 Dec 23:20: cs15 promoted, both levels: matrix clean (8 and 18 mutants, 6 and 7 solutions), margins
     # 29 % and more, pair byte-equal, starter rows flown; every gate item PASS but (g). Before it: cs13-l1 (1396b4bd).
-    record:    {worktree: carpatsat-scn, ref: c05c3fd6, images: {1: cs15-l1, 2: cs15-l2}}
+    record:    {worktree: carpatsat-scn, ref: a1638e3f, images: {1: cs15-l1, 2: cs15-l2}}
   tidemark:
     title: TideMark
     personas: tidemark
     image: tidemark
     # Candidate since 27 Dec 07:10 (tm09): grader, statements, datasheet, hints, rows on tm09; the mutant matrix (step 5) is not flown.
-    record:    {worktree: tidemark-scn, ref: f69b08a2, images: {1: tm10-l1, 2: tm10-l2}}
+    record:    {worktree: tidemark-scn, ref: 74026f0e, images: {1: tm10-l1, 2: tm10-l2}}
   coldgate:
     title: ColdGate
     personas: coldgate
     image: coldgate
-    record:    {worktree: coldgate-scn, ref: c619182c, images: {1: cg15-l1, 2: cg15-l2}}   # cg12 (dae46f57) until 27 Dec 00:25
+    record:    {worktree: coldgate-scn, ref: 008c5dc9, images: {1: cg15-l1, 2: cg15-l2}}   # cg12 (dae46f57) until 27 Dec 00:25
   undaverde:
     title: UndaVerde
     personas: undaverde
     image: undaverde
     # Record since 27 Dec 21:45 (uv15): three levels, matrices and margins on the judged images; no persona round yet.
-    record:    {worktree: undaverde-scn, ref: 87d619fe, images: {1: uv15-l1, 2: uv15-l2, 3: uv15-l3}}
+    record:    {worktree: undaverde-scn, ref: 6e41a515, images: {1: uv15-l1, 2: uv15-l2, 3: uv15-l3}}
   timecage:
     title: TimeCage
     personas: timecage
     image: timecage
-    record:    {worktree: timecage-scn, ref: 59ed31af, images: {1: tc11-l1, 2: tc11-l2, 3: tc11-l3}}
+    record:    {worktree: timecage-scn, ref: 7556193a, images: {1: tc11-l1, 2: tc11-l2, 3: tc11-l3}}
   quiettick:
     title: QuietTick
     personas: quiettick
     image: quiettick
-    record:    {worktree: quiettick-scn, ref: a17ed6cd, images: {1: qt07d-l1, 2: qt07d-l2}}
+    record:    {worktree: quiettick-scn, ref: f3d0a893, images: {1: qt07d-l1, 2: qt07d-l2}}
   stackwatch:
     title: StackWatch
     personas: stackwatch
     image: stackwatch
-    record:    {worktree: stackwatch-scn, ref: 1c421f68, images: {1: sw06-l1, 2: sw06-l2}}
+    record:    {worktree: stackwatch-scn, ref: 5c81d37d, images: {1: sw06-l1, 2: sw06-l2}}
   turnkeeper:
     title: TurnKeeper
     personas: turnkeeper
     image: turnkeeper
-    record:    {worktree: turnkeeper-scn, ref: 00758650, images: {1: bn06-l1, 2: bn06-l2}}
+    record:    {worktree: turnkeeper-scn, ref: 1f9f8f27, images: {1: bn06-l1, 2: bn06-l2}}
   steadycut:
     title: SteadyCut
     personas: steadycut
     image: steadycut
-    record:    {worktree: steadycut-scn, ref: 8a35a8d7, images: {1: mt07-l1, 2: mt07-l2}}
+    record:    {worktree: steadycut-scn, ref: 2e8f6779, images: {1: mt07-l1, 2: mt07-l2}}

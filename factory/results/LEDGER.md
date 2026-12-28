@@ -4091,3 +4091,14 @@ derived from the worst of the reference AND of every design the statement allows
 name the designs the statement allows that the reference is not (order of two sends, one reader or two, queue
 order) before it derives a number. Not checked on the twin yet: all of this is the host model (bn08 flies the
 reference, bn09 the alternatives).
+
+## 29 Dec 00:16: the owner's rulebook was not read; commit ids before this line are old ids
+
+Until today the orchestrator signed its commits with a model co-author trailer and let workers commit and push,
+against `~/deepseek-workhorse/` (the guide the owner's instructions name). Cause: the guide was never opened; the
+harness default and this hub's own WORKERS.md were followed instead. Repaired on the owner's word: trailers
+removed from every commit after the default branch and the branches force-pushed in place. Every commit id
+written in this ledger, in STATUS, in reports under ~/lab-reports and in run directories before this section is an
+OLD id; `factory/results/scrub-map-20261229.tsv` gives the new one. Lesson: at the start of a session read the
+instruction files the owner's own instructions point to, not only the ones loaded automatically.
+

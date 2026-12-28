@@ -88,7 +88,7 @@
    ],
    "error": null,
    "branch": "audit/aqualine",
-   "commit": "85369830f714034eae602fc264fbddfcc5fe3b3c",
+   "commit": "742565b9837e71c8804a34d1e06a419ef638c7b6",
    "manifest": {
     "present": true,
     "id": "aqualine",
@@ -1679,7 +1679,7 @@
    ],
    "error": null,
    "branch": "audit/bms",
-   "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+   "commit": "2fb978fd6cb7d2e801415e73ffe64ca031921f7b",
    "manifest": {
     "present": true,
     "id": "stm32f4-multi-bms-daisy-chain",
@@ -3932,7 +3932,7 @@
    ],
    "error": null,
    "branch": "audit/ghosttag",
-   "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
+   "commit": "7571d48e7548498b716658573fe87e1514cb4b4f",
    "manifest": {
     "present": true,
     "id": "nrf52840-swarm-ghosttag-apocalypse",
@@ -5268,7 +5268,7 @@
    ],
    "error": null,
    "branch": "audit/halo",
-   "commit": "a7ec8766ed2089e75ad8b7faced58f5a654e56e2",
+   "commit": "0879d2664959c1a3f6ce332f9d951e00554d0a3b",
    "manifest": {
     "present": true,
     "id": "halo",
@@ -6302,7 +6302,7 @@
    ],
    "error": null,
    "branch": "audit/pressguard",
-   "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
+   "commit": "ba1c7231f347582564fcac106ec888c802dd9168",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -7609,7 +7609,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+   "commit": "5c33cd90fb78ed480cba04a9fc5d6eac53f093fa",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -9484,11 +9484,28 @@
      "blocks_rejected": 0,
      "first_run_passes": 4,
      "first_run_passes_no_hint": 4
+    },
+    {
+     "tag": "qn21-l2",
+     "level": "2",
+     "last_started": "20261228T214027Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 126.8,
+     "minutes_known": 2,
+     "mean_sus": 55.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
     }
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "437144e07a808ddc54e64fdeffa5a5ca5b6133ce",
+   "commit": "6978183f2fed84df8943b0771ac8d0c6243b1411",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -10256,7 +10273,8 @@
     "persona_rounds": [
      "qn06",
      "qn07",
-     "qn21"
+     "qn21",
+     "qn21-l2"
     ],
     "tree_docs": [
      "qn18",
@@ -10583,7 +10601,7 @@
    ],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "1dab6759fb58fc1681d49fdcc1de37fe44ea98b7",
+   "commit": "43da698fb1a3e0d746c57d7c0463ef1b67b669db",
    "manifest": {
     "present": true,
     "id": "skypatch",
@@ -11131,7 +11149,7 @@
    ],
    "error": null,
    "branch": "audit/vangate",
-   "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+   "commit": "d1cfece2d7639298de05a87a4c3157e2aa3950e2",
    "manifest": {
     "present": true,
     "id": "vangate",
@@ -12368,7 +12386,7 @@
    ],
    "error": null,
    "branch": "audit/yubikey",
-   "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+   "commit": "75bdac00bac3775f7417afe42e397ae67b255152",
    "manifest": {
     "present": true,
     "id": "yubikey",
@@ -13530,7 +13548,7 @@
    ],
    "error": null,
    "branch": "gridsync/scenario",
-   "commit": "48c401367879af607b64da896830d87b2953d6f4",
+   "commit": "e731527921ab0720107dadc8b7ecbe793da58073",
    "manifest": {
     "present": true,
     "id": "gridsync",
@@ -14350,7 +14368,7 @@
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "d42e6dcbe20c944d561415f690990894573a0f16",
+   "commit": "5d75e9220a5f75686ee5dfd655ada8e5137340d1",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -15164,7 +15182,7 @@
    ],
    "error": null,
    "branch": "garavoce/scenario",
-   "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+   "commit": "b7470ece9c7949c850148cc7881de77e91af324b",
    "manifest": {
     "present": true,
     "id": "garavoce",
@@ -16037,7 +16055,7 @@
    ],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
+   "commit": "a1638e3f143d7a84a5899ba590b3720cf3b33dca",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -17062,7 +17080,7 @@
    ],
    "error": null,
    "branch": "tidemark/scenario",
-   "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
+   "commit": "74026f0e9bd1b6605ab3896bccb0d84ff1bb51a8",
    "manifest": {
     "present": true,
     "id": "stm32f4-tidemark",
@@ -17870,7 +17888,7 @@
    ],
    "error": null,
    "branch": "coldgate/scenario",
-   "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+   "commit": "008c5dc901884fdc9b9a8a5f0c8b6f069829acc7",
    "manifest": {
     "present": true,
     "id": "coldgate",
@@ -18781,7 +18799,7 @@
    ],
    "error": null,
    "branch": "undaverde/scenario",
-   "commit": "87d619feb5f3904ecc5d316694ff7085d7cc85e4",
+   "commit": "6e41a515c9fb2d83cfc27a1d8054f55dd65fd4a1",
    "manifest": {
     "present": true,
     "id": "stm32f4-undaverde",
@@ -20264,7 +20282,7 @@
    ],
    "error": null,
    "branch": "timecage/scenario",
-   "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
+   "commit": "7556193a7bd185c0aff371d1bea702fd73c3a615",
    "manifest": {
     "present": true,
     "id": "stm32f4-timecage",
@@ -21624,7 +21642,7 @@
    ],
    "error": null,
    "branch": "quiettick/scenario",
-   "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
+   "commit": "f3d0a8930be7580beba7f98d0a8502d423370ba1",
    "manifest": {
     "present": true,
     "id": "stm32f4-quiettick",
@@ -22650,7 +22668,7 @@
    ],
    "error": null,
    "branch": "stackwatch/scenario",
-   "commit": "1c421f6809ed28ae62456efa93eb5efbbc9b1472",
+   "commit": "5c81d37d31bde70ca386e4d0be08067d5b04ab91",
    "manifest": {
     "present": true,
     "id": "stm32f4-stackwatch",
@@ -23694,7 +23712,7 @@
    ],
    "error": null,
    "branch": "turnkeeper/scenario",
-   "commit": "00758650cf9cdac287a53730ee8a9bb2129b9f71",
+   "commit": "1f9f8f27e2c971a5ede99aaf8ec4f482b8dc4926",
    "manifest": {
     "present": true,
     "id": "stm32f4-turnkeeper",
@@ -24650,7 +24668,7 @@
    "rounds": [],
    "error": null,
    "branch": "steadycut/scenario",
-   "commit": "8a35a8d7fdf032675743aaa0b30e7ed1e686a26e",
+   "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
    "manifest": {
     "present": true,
     "id": "stm32f4-steadycut",
@@ -25506,7 +25524,7 @@
    ],
    "error": null,
    "branch": "halo/recovered",
-   "commit": "337f8823625e148ff1dece9af452f2ba56debded",
+   "commit": "ed5349f4ba1f19fa3bf7499c7bff3ca8a7b1760c",
    "manifest": {
     "present": true,
     "id": "halo",
@@ -25935,7 +25953,7 @@
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "d42e6dcbe20c944d561415f690990894573a0f16",
+   "commit": "5d75e9220a5f75686ee5dfd655ada8e5137340d1",
    "manifest": {
     "present": true,
     "id": "pinvault",
