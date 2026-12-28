@@ -22,6 +22,7 @@ import argparse
 import binascii
 import copy
 import random
+import re
 import struct
 import sys
 from multiprocessing import Pool
@@ -1287,7 +1288,16 @@ def _held(plan, n):
 
 # ---------------------------------------------------------------- the validator
 class Verdict(dict):
+    """{check: "pass" | "fail: the first reason"}; reasons holds every reason of a failed check."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.reasons = {}
+
     def fail(self, check, why):
+        texts = self.reasons.setdefault(check, [])
+        if why not in texts:
+            texts.append(why)
         if self.get(check, "pass") == "pass":
             self[check] = "fail: " + why
 
@@ -1301,6 +1311,24 @@ def parse(lines):
         kv = dict(x.split("=", 1) for x in p[2:] if "=" in x)
         events.append((int(p[0]), p[1], [x for x in p[2:] if "=" not in x], kv))
     return events
+
+
+def _located(v, lives):
+    """Every reason that names a life also says how it died, as the bench logged it, and when."""
+
+    def locate(why):
+        m = re.search(r"life (\d+)", why)
+        if not m or int(m[1]) >= len(lives):
+            return why
+        lv = lives[int(m[1])]
+        if lv["inject"]:
+            return "%s [life %s: %s, INJECT at bench.log %d us]" % (why, m[1], lv["inject"][1]["kind"], lv["inject"][0])
+        return "%s [life %s: no fault, BOOT at bench.log %d us]" % (why, m[1], lv["boot"])
+
+    for check, texts in v.reasons.items():
+        v.reasons[check] = [locate(t) for t in texts]
+        v[check] = "fail: " + v.reasons[check][0]
+    return v
 
 
 def evaluate(lines, dumps, plan):
@@ -1358,7 +1386,7 @@ def evaluate(lines, dumps, plan):
     if reread:
         for c in v:
             v.fail(c, "the firmware read what only the harness may: '%s'" % reread)
-        return v
+        return _located(v, lives)
     complete = []          # sequence numbers of records that a crash life left, oldest first
     cuts_since = 0
     held = False
@@ -1404,7 +1432,8 @@ def evaluate(lines, dumps, plan):
                     v.fail("cut", "life %d: no boot report after the cut" % n)
             else:
                 if fr[-1][0] - ts > REPORT_US:
-                    v.fail("boot-report", "life %d: boot report after %d us" % (n, fr[-1][0] - ts))
+                    v.fail("boot-report", "life %d: boot report complete %d us after the reset, limit %d us"
+                           % (n, fr[-1][0] - ts, REPORT_US))
                 if bytes(b for _, b in fr) != sw_boot_frame(want):
                     why = "life %d: the report is not the newest record of the store" % n
                     v.fail("boot-report", why)
@@ -1459,9 +1488,10 @@ def evaluate(lines, dumps, plan):
                 if any(t < lv["ack"] for t in on):
                     v.fail("restart-hold", "life %d: pump on before the acknowledgement" % n)
                 if not any(lv["ack"] <= t <= lv["ack"] + ON_US for t in on):
-                    v.fail("restart-hold", "life %d: pump not on after the acknowledgement" % n)
+                    v.fail("restart-hold", "life %d: pump not on within %d us of the ACK at bench.log %d us"
+                           % (n, ON_US, lv["ack"]))
         elif not any(t <= lv["boot"] + ON_US for t in on):
-            v.fail("restart-hold", "life %d: nothing to acknowledge and the pump stayed off" % n)
+            v.fail("restart-hold", "life %d: nothing to acknowledge and no PUMP 1 within %d us of the reset" % (n, ON_US))
         if on and not (held and lv["ack"] is None):
             first_on = min(on)
             if any(p == 0 and first_on < t < stop for t, p in lv["pump"]):
@@ -1497,12 +1527,16 @@ def evaluate(lines, dumps, plan):
                 limit = HANG_US
             off = [t for t, p in lv["pump"] if p == 0 and ref_t <= t <= ref_t + limit]
             if not off:
-                v.fail(safe_check, "life %d (%s): pump not off within %d us" % (n, kind, limit))
+                later = [t for t, p in lv["pump"] if p == 0 and t >= ref_t]
+                came = "the first PUMP 0 came %d us after" % (later[0] - ref_t) if later else "no PUMP 0 came after"
+                v.fail(safe_check, "life %d (%s): pump not off within %d us of bench.log %d us: %s"
+                       % (n, kind, limit, ref_t, came))
             elif any(p == 1 and t > off[0] for t, p in lv["pump"]):
                 v.fail(safe_check, "life %d: pump on again after the fault" % n)
             if not cut:
                 if len(new) != 1:
-                    v.fail(written_check, "life %d (%s): %d new records at the reset" % (n, kind, len(new)))
+                    v.fail(written_check, "life %d (%s): %d new records at the reset, 1 expected"
+                           % (n, kind, len(new)))
                 else:
                     any_record = True
                     r = new[0]
@@ -1555,7 +1589,7 @@ def evaluate(lines, dumps, plan):
             v.fail(c, "no record was ever stored")
     if not graded:
         v.fail("record-content", "no record of an instruction fault or a panic to read")
-    return v
+    return _located(v, lives)
 
 
 def _content(v, check, n, r, kv, kind):

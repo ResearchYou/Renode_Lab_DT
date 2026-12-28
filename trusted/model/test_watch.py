@@ -311,3 +311,18 @@ def test_a_silent_record_is_owed_after_a_torn_record_only_with_a_job_in_progress
         assert len(silent) == (life["kind"] != "illegal_i"), seed
         cases.add(life["kind"] == "illegal_i")
     assert cases == {True, False}
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_longer_reasons_moved_no_verdict_of_a_reference(level):
+    for seed in range(1, 13):
+        v = w.judge(seed, level, w.Ref)
+        assert set(v.values()) == {"pass"} and not v.reasons, seed
+
+
+def test_a_reason_names_life_death_measure_limit_and_time():
+    v = w.judge(1, 1, w.PumpAfterRecord)
+    why = v.reasons["safe-state"][0]
+    assert why == v["safe-state"].removeprefix("fail: ")
+    for part in ("life ", "within 1000 us", "PUMP 0 came", "INJECT at bench.log "):
+        assert part in why, why
