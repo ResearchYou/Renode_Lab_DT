@@ -1,0 +1,167 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l2--andrei-ionescu--20261228T120038Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:o15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 14.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 49,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 295193,
+        "output": 2673,
+        "reasoning": 1920
+      },
+      "wall_seconds": 181.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T12:01:59Z",
+      "minute": 14.0,
+      "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+      "wall_seconds": 67.0,
+      "queue_seconds": 4.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 62.573,
+      "memory_peak_bytes": 1233940480,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T12:01:43Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T12:01:52Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l2-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1"
+  ],
+  "tokens_total": {
+    "input": 295193,
+    "output": 2673,
+    "reasoning": 1920
+  },
+  "wall_seconds": 181.4,
+  "queue_seconds_total": 4.4,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 2,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Build failed on -Werror for an unused local variable I left in health_step",
+        "minutes": 1,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "settled altitude",
+      "descent_vz range versus controller clamp",
+      "HEALTH_STUCK_SAMPLES meaning (repeats after the first value, not total samples)"
+    ],
+    "best_moment": "The twin run came back 30/30 on the first try with the barometer fault detected in 86 ms and a clean no-bounce landing.",
+    "worst_moment": "Realising that the Zephyr and Renode parts were already wired in hub.c and that I had only written a plain C state machine.",
+    "suggestions": [
+      "Make the participant actually touch Zephyr or the sensor hub instead of only health.c",
+      "Include the full 48-check host suite locally so we do not need a twin run to catch edge cases",
+      "Clarify in the header comment whether HEALTH_STUCK_SAMPLES counts repeats or total equal samples"
+    ],
+    "quote": "It is a solid, quick C state-machine exercise with a very good report, but do not expect to write any Zephyr code."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

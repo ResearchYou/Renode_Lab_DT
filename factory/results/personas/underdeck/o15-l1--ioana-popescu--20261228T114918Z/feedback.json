@@ -1,0 +1,29 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The host suite failed on largest sink speed 1.204 m/s against the 1.2 m/s limit, even though my command limit was -1.0 m/s.", "minutes": 4, "resolved_by": "re-read problem.md note that real speed overshoots the command, changed sink limit to -0.9 m/s"},
+    {"what": "After the brownout in flight 2 the altitude error at 31-32 s was -0.226 m, just outside the +/-0.20 m limit.", "minutes": 8, "resolved_by": "report.html measurements; increased outer-loop gain and climb limit"}
+  ],
+  "confusing_terms": ["cascade", "anti-windup / windup", "conditional integration", "feed-forward"],
+  "best_moment": "All 15 sample tests passed on my first check, and then the twin went from 27/30 to 30/30 points after two small gain changes.",
+  "worst_moment": "Seeing the host suite fail on 1.204 m/s versus 1.2 m/s and then the brownout error failing by 0.026 m — both so close it felt unfair for a moment.",
+  "suggestions": [
+    "Mention explicitly in the speed-limits section that the real speed can overshoot the commanded limit by around 0.2 m/s, so students know to leave margin.",
+    "Show the failed check's time window in a small graph or table in the report so it is faster to see what happened during the brownout."
+  ],
+  "quote": "It was scary at first because I had never written a cascade controller, but with the report showing every measurement against the limit it actually made sense and I learned a lot."
+}

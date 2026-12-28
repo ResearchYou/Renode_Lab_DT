@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l1--ana-georgescu--20261228T114113Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:o15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 33.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 135,
+      "minutes": 33.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 272524,
+        "output": 3996,
+        "reasoning": 12094
+      },
+      "wall_seconds": 232.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T11:43:40Z",
+      "minute": 33.75,
+      "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+      "wall_seconds": 67.1,
+      "queue_seconds": 4.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 62.727,
+      "memory_peak_bytes": 1242513408,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T11:43:10Z",
+      "exit_code": 0,
+      "wall_seconds": 26.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qd05: 3 of 6 passed in budget, 0 on the first run, hints taken: 3 (the persona image is now o15-l1, o15-l2, o15-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l1-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l1/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d"
+  ],
+  "tokens_total": {
+    "input": 272524,
+    "output": 3996,
+    "reasoning": 12094
+  },
+  "wall_seconds": 232.6,
+  "queue_seconds_total": 4.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 37,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Reconciling the brief's 0.4 m barometer drift from 32 s with the hardware table that lists only 4 Pa noise and 20 ms latency",
+        "minutes": 5,
+        "resolved_by": "not needed for control.c; logged as a documentation gap"
+      }
+    ],
+    "confusing_terms": [
+      "The flight names 'stuck flight' and 'missing flight' versus health.c's baro_fault/new_fault naming",
+      "Barometer drift is described only in the flight section, not in the hardware table"
+    ],
+    "best_moment": "The twin report came back 30/30 on the first run, with every margin (brownout recovery, throttle variation, touchdown speed) clearly printed next to its limit.",
+    "worst_moment": "Having to guess the expected inner-loop gain from a comment in health.c about the velocity loop overshooting by 0.10 m/s, since the brief warns the real speed overshoots but gives no tuning guidance.",
+    "suggestions": [
+      "Document the barometer drift after 32 s in the hardware table alongside the noise and latency figures.",
+      "Replace the mid-file #undef/#define override of DESCENT_LOW_VZ in health.c with a single clean define so students do not think the given module is broken.",
+      "State in the brief that the host suite compiles with -Werror, or the unused-parameter stubs from the starter will fail before students see any flight results.",
+      "Add a short note that the given health.c owns all fault detection and that control.c only needs to latch the modes and honour the descent command."
+    ],
+    "quote": "It is a clean, well-instrumented cascade-control exercise that a strong embedded student can finish in one sitting, though the sensor spec and the health override need tidying."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

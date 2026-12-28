@@ -1,0 +1,37 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Reconciling the brief's 0.4 m barometer drift from 32 s with the hardware table that lists only 4 Pa noise and 20 ms latency",
+      "minutes": 5,
+      "resolved_by": "not needed for control.c; logged as a documentation gap"
+    }
+  ],
+  "confusing_terms": [
+    "The flight names 'stuck flight' and 'missing flight' versus health.c's baro_fault/new_fault naming",
+    "Barometer drift is described only in the flight section, not in the hardware table"
+  ],
+  "best_moment": "The twin report came back 30/30 on the first run, with every margin (brownout recovery, throttle variation, touchdown speed) clearly printed next to its limit.",
+  "worst_moment": "Having to guess the expected inner-loop gain from a comment in health.c about the velocity loop overshooting by 0.10 m/s, since the brief warns the real speed overshoots but gives no tuning guidance.",
+  "suggestions": [
+    "Document the barometer drift after 32 s in the hardware table alongside the noise and latency figures.",
+    "Replace the mid-file #undef/#define override of DESCENT_LOW_VZ in health.c with a single clean define so students do not think the given module is broken.",
+    "State in the brief that the host suite compiles with -Werror, or the unused-parameter stubs from the starter will fail before students see any flight results.",
+    "Add a short note that the given health.c owns all fault detection and that control.c only needs to latch the modes and honour the descent command."
+  ],
+  "quote": "It is a clean, well-instrumented cascade-control exercise that a strong embedded student can finish in one sitting, though the sensor spec and the health override need tidying."
+}

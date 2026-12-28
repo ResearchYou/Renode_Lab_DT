@@ -1,0 +1,25 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 3, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Compile failed with -Werror because vz_est was unused in health_step; I had to add (void)vz_est.", "minutes": 3, "resolved_by": "myself"}
+  ],
+  "confusing_terms": ["windup", "stuck fault versus missing fault timing", "real speed overshoots the command by 0.1 m/s"],
+  "best_moment": "When the twin report turned green on all 16 checks on the first real flight and both fault landings worked.",
+  "worst_moment": "Seeing that writing health.c in one go cost me 34 minutes of my session time because of the typing allowance.",
+  "suggestions": ["Explain the typing allowance more clearly before the first block, since writing a new file in one pass eats the block budget.", "Show the exact formula or example for the descent_vz overshoot in the problem statement."],
+  "quote": "It is a really clear lab and the twin report tells you exactly what failed, but watch how much you type in one block."
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l1--cristian-neagu--20261228T114549Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:o15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 37.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 94,
+      "minutes": 37.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 342732,
+        "output": 3916,
+        "reasoning": 4491
+      },
+      "wall_seconds": 183.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T11:47:29Z",
+      "minute": 37.6,
+      "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+      "wall_seconds": 78.4,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 72.002,
+      "memory_peak_bytes": 1250091008,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T11:47:17Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qd05: 3 of 6 passed in budget, 0 on the first run, hints taken: 3 (the persona image is now o15-l1, o15-l2, o15-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l1-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l1/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d"
+  ],
+  "tokens_total": {
+    "input": 342732,
+    "output": 3916,
+    "reasoning": 4491
+  },
+  "wall_seconds": 183.0,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 41,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "cascade wording in the spec vs what the headers actually show",
+      "stuck vs missing barometer fault tolerances (0.140 s vs 0.390-0.670 s) took a re-read"
+    ],
+    "best_moment": "The twin went 16/16 on the first run and I could just close the laptop and eat pizza.",
+    "worst_moment": "The typing counter said my first write was 102 lines and blocked check until I squeezed out six lines.",
+    "suggestions": [
+      "Show the line count before I hit save so I don't blow the block allowance on one file.",
+      "Put a short sample of the expected cascade gains or an autotune hint in the starter comments.",
+      "Make the report available without a full twin rerun when only checking the previous seed."
+    ],
+    "quote": "Honestly it's a fun one-shot puzzle: write the empty controller, pass all 16 checks, done in under an hour."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "brownout recovery went slightly red on one flight and I had to tune three constants", "minutes": 5, "resolved_by": "run report"}
+  ],
+  "confusing_terms": ["cascade", "windup", "total variation", "spin-up ramp"],
+  "best_moment": "Seeing 15 of 16 checks green on my very first run, like getting a Codeforces verdict that is almost AC.",
+  "worst_moment": "Typing 46 lines in the first block and getting charged 40 minutes instead of 20 for being 6 lines over.",
+  "suggestions": ["Less text in the problem statement, more examples", "Show the typing limit warning before I write code, not only when I press check", "The report is great, keep the measured values and limits"],
+  "quote": "Honestly it was just one C function and some tuning, easier than Codeforces, but the typing limit thing is annoying."
+}

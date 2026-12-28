@@ -1,0 +1,182 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l2--cristian-neagu--20261228T120126Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:o15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 16.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 42,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 277633,
+        "output": 2501,
+        "reasoning": 1591
+      },
+      "wall_seconds": 227.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T12:02:13Z",
+      "minute": 18.0,
+      "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+      "wall_seconds": 20.4,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.993,
+      "memory_peak_bytes": 676405248,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T12:03:25Z",
+      "minute": 16.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+      "wall_seconds": 97.7,
+      "queue_seconds": 7.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 90.188,
+      "memory_peak_bytes": 1330704384,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T12:02:02Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T12:02:58Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l2-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1"
+  ],
+  "tokens_total": {
+    "input": 277633,
+    "output": 2501,
+    "reasoning": 1591
+  },
+  "wall_seconds": 227.2,
+  "queue_seconds_total": 13.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The twin refused to fly because the trusted host suite had 47/48 checks; my first health_step call did not set new_baro_sample when the sequence counter had already moved from the ARM value.",
+        "minutes": 5,
+        "resolved_by": "read the report line, fixed health.c and ran check"
+      }
+    ],
+    "confusing_terms": [
+      "the wording 'four more times after it was first read' vs 'three repeats are not a fault' took a second read to be sure the threshold is 5 identical samples total"
+    ],
+    "best_moment": "Seeing the second twin run go from 2/30 to 30/30 with both flights landing around 50 seconds.",
+    "worst_moment": "Losing a whole twin run to a one-line host-suite edge case that blocked all the flight checks.",
+    "suggestions": [
+      "Show the host-suite failure detail before refusing to run the twin, or let the twin run anyway with the flight results marked ungraded.",
+      "Put the exact new_baro_sample edge case in the sample suite so it fails locally with check."
+    ],
+    "quote": "It's a solid short debugging puzzle but the host suite gate is brutal when you just want to see the flights."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

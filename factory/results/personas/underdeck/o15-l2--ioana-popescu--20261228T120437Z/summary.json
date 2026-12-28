@@ -1,0 +1,166 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l2--ioana-popescu--20261228T120437Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:o15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 34.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 260675,
+        "output": 2246,
+        "reasoning": 2864
+      },
+      "wall_seconds": 219.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T12:06:35Z",
+      "minute": 34.4,
+      "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+      "wall_seconds": 93.9,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 88.798,
+      "memory_peak_bytes": 1305096192,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T12:06:06Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T12:06:22Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l2-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1"
+  ],
+  "tokens_total": {
+    "input": 260675,
+    "output": 2246,
+    "reasoning": 2864
+  },
+  "wall_seconds": 219.5,
+  "queue_seconds_total": 5.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      3,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Compile failed with -Werror because vz_est was unused in health_step; I had to add (void)vz_est.",
+        "minutes": 3,
+        "resolved_by": "myself"
+      }
+    ],
+    "confusing_terms": [
+      "windup",
+      "stuck fault versus missing fault timing",
+      "real speed overshoots the command by 0.1 m/s"
+    ],
+    "best_moment": "When the twin report turned green on all 16 checks on the first real flight and both fault landings worked.",
+    "worst_moment": "Seeing that writing health.c in one go cost me 34 minutes of my session time because of the typing allowance.",
+    "suggestions": [
+      "Explain the typing allowance more clearly before the first block, since writing a new file in one pass eats the block budget.",
+      "Show the exact formula or example for the descent_vz overshoot in the problem statement."
+    ],
+    "quote": "It is a really clear lab and the twin report tells you exactly what failed, but watch how much you type in one block."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

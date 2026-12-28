@@ -3889,3 +3889,24 @@ did not find it either (the 40 passed); the 100-seed study of the model did. And
 1000.27 us, not 1000.12.
 
 PressGuard level 4 (`ps19-l4`): six of six passed in budget without hints, none on the first run.
+
+## 28 Dec 15:17: a machine-wide out-of-memory kill, and what it says about briefs
+
+At 14:39 the relay's kernel killed the server that hosts the delegated workers (`global_oom`): both DeepSeek
+workers ended in the middle of their tasks. The machine has 15.8 GB and no swap; `/tmp` is memory and held
+5.6 GB of temp directories nobody had removed since 23 Dec, next to a 2.1 GB virtual machine of another project.
+Nothing committed was lost: qt07 had four uncommitted doc files (intact) and all its runs collected; mt05 had
+pushed every step. The cost was the hour of qt07 between its last commit (13:35) and the kill, of which the
+flown pods survived and the worker's reading of them did not.
+
+Lessons. (1) A worker commits its write-up as it goes, not at the end: briefs get the line "commit the report's
+section when its runs are in". (2) A dead worker is continued on its own thread (`t3_thread_send`, context kept)
+with a note of what the reviewer found in its tree, not replaced by a new one. (3) Before a dispatch: `free -m`
+and `df -h /tmp`; under about 4 GB available, one worker. (4) Nine stale temp directories of this project were
+moved, not deleted, to `~/lab-scratch/tmp-moved-20261228/`.
+
+UnderDeck levels 1 and 2 (`o15-l1`, `o15-l2`): six of six passed at each, three and five on the first run.
+The instrument check's second session on the old PressGuard image needed 13 runs, 414 persona minutes and six
+hints: with the first (6 runs, 146 minutes) it says the old image is as hard for today's personas as it was on
+24 Dec, so the rise in first-run passes since 25 Dec comes from the repaired scenarios, not from the engine.
+Two of six sessions; the round goes on.

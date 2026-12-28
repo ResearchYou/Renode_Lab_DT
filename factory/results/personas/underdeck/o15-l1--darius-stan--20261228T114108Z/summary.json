@@ -1,0 +1,196 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l1--darius-stan--20261228T114108Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:o15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 42.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 334932,
+        "output": 3939,
+        "reasoning": 3520
+      },
+      "wall_seconds": 74.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 2,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 250957,
+        "output": 1679,
+        "reasoning": 1455
+      },
+      "wall_seconds": 179.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T11:42:26Z",
+      "minute": 40.0,
+      "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+      "wall_seconds": 68.1,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 62.916,
+      "memory_peak_bytes": 1244520448,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:44:01Z",
+      "minute": 42.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+      "wall_seconds": 71.2,
+      "queue_seconds": 4.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 66.805,
+      "memory_peak_bytes": 1246703616,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T11:42:12Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qd05: 3 of 6 passed in budget, 0 on the first run, hints taken: 3 (the persona image is now o15-l1, o15-l2, o15-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l1-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l1/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d"
+  ],
+  "tokens_total": {
+    "input": 585889,
+    "output": 5618,
+    "reasoning": 4975
+  },
+  "wall_seconds": 254.4,
+  "queue_seconds_total": 9.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "brownout recovery went slightly red on one flight and I had to tune three constants",
+        "minutes": 5,
+        "resolved_by": "run report"
+      }
+    ],
+    "confusing_terms": [
+      "cascade",
+      "windup",
+      "total variation",
+      "spin-up ramp"
+    ],
+    "best_moment": "Seeing 15 of 16 checks green on my very first run, like getting a Codeforces verdict that is almost AC.",
+    "worst_moment": "Typing 46 lines in the first block and getting charged 40 minutes instead of 20 for being 6 lines over.",
+    "suggestions": [
+      "Less text in the problem statement, more examples",
+      "Show the typing limit warning before I write code, not only when I press check",
+      "The report is great, keep the measured values and limits"
+    ],
+    "quote": "Honestly it was just one C function and some tuning, easier than Codeforces, but the typing limit thing is annoying."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

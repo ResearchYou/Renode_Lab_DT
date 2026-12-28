@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "Reading the C header and the hardware table, did not know what BARO_SEQ or a latch was, guessed from the problem bullets", "minutes": 5, "resolved_by": "re-read problem.md"}],
+  "confusing_terms": ["latched", "sequence counter", "fused altitude", "touchdown vs disarm", "baro_fault vs new_fault"],
+  "best_moment": "The twin came back 16/16 on the first submit, like passing all tests on the first Codeforces submission.",
+  "worst_moment": "Skimming the problem was a lot of text with no example input/output, so I had to guess what health_out fields meant before writing anything.",
+  "suggestions": ["Put one small input/output example for health_step near the top, like a sample test.", "Less prose in the problem, more bullet examples with numbers.", "Tell us straight away that the whole task is one ~80 line file and nothing else needs editing."],
+  "quote": "It's basically one file of if-statements and the sim tells you pass/fail, cool sim tho."
+}

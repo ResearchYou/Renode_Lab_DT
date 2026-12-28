@@ -1,0 +1,33 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 2,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Build failed on -Werror for an unused local variable I left in health_step", "minutes": 1, "resolved_by": "compiler error"}
+  ],
+  "confusing_terms": [
+    "settled altitude",
+    "descent_vz range versus controller clamp",
+    "HEALTH_STUCK_SAMPLES meaning (repeats after the first value, not total samples)"
+  ],
+  "best_moment": "The twin run came back 30/30 on the first try with the barometer fault detected in 86 ms and a clean no-bounce landing.",
+  "worst_moment": "Realising that the Zephyr and Renode parts were already wired in hub.c and that I had only written a plain C state machine.",
+  "suggestions": [
+    "Make the participant actually touch Zephyr or the sensor hub instead of only health.c",
+    "Include the full 48-check host suite locally so we do not need a twin run to catch edge cases",
+    "Clarify in the header comment whether HEALTH_STUCK_SAMPLES counts repeats or total equal samples"
+  ],
+  "quote": "It is a solid, quick C state-machine exercise with a very good report, but do not expect to write any Zephyr code."
+}

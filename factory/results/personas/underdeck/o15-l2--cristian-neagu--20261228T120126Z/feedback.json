@@ -1,0 +1,34 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The twin refused to fly because the trusted host suite had 47/48 checks; my first health_step call did not set new_baro_sample when the sequence counter had already moved from the ARM value.",
+      "minutes": 5,
+      "resolved_by": "read the report line, fixed health.c and ran check"
+    }
+  ],
+  "confusing_terms": [
+    "the wording 'four more times after it was first read' vs 'three repeats are not a fault' took a second read to be sure the threshold is 5 identical samples total"
+  ],
+  "best_moment": "Seeing the second twin run go from 2/30 to 30/30 with both flights landing around 50 seconds.",
+  "worst_moment": "Losing a whole twin run to a one-line host-suite edge case that blocked all the flight checks.",
+  "suggestions": [
+    "Show the host-suite failure detail before refusing to run the twin, or let the twin run anyway with the flight results marked ungraded.",
+    "Put the exact new_baro_sample edge case in the sample suite so it fails locally with check."
+  ],
+  "quote": "It's a solid short debugging puzzle but the host suite gate is brutal when you just want to see the flights."
+}

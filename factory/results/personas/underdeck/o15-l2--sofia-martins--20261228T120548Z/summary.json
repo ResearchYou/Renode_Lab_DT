@@ -1,0 +1,183 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l2--sofia-martins--20261228T120548Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/underdeck:o15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 22.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 22.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 180596,
+        "output": 2017,
+        "reasoning": 4683
+      },
+      "wall_seconds": 164.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 103164,
+        "output": 687,
+        "reasoning": 213
+      },
+      "wall_seconds": 112.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T12:08:41Z",
+      "minute": 22.0,
+      "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+      "wall_seconds": 89.8,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 84.656,
+      "memory_peak_bytes": 1317163008,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T12:07:41Z",
+      "exit_code": 0,
+      "wall_seconds": 36.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l2-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1"
+  ],
+  "tokens_total": {
+    "input": 283760,
+    "output": 2704,
+    "reasoning": 4896
+  },
+  "wall_seconds": 276.6,
+  "queue_seconds_total": 5.1,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 42,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The stuck-barometer wording says a value that has come 4 more times after it was first read is faulty, but the slow barometer repeats each value four times and is not a fault; I had to re-read the sample test to decide whether 4 means four total samples or one sample plus four repeats.",
+        "minutes": 5,
+        "resolved_by": "re-reading problem.md and test_sample.c"
+      },
+      {
+        "what": "The descent command wording said the real speed overshoots the command by about 0.1 m/s and that 0.26 m/s only just arrives; I was unsure whether the overshoot is transient or steady-state, so choosing the altitude-dependent command was a calculation based on a guess.",
+        "minutes": 5,
+        "resolved_by": "worked calculation in my notes"
+      }
+    ],
+    "confusing_terms": [
+      "BARO_SEQ and BARO_P appear in the register table with no short definition in the Words table",
+      "windup is only explained in the Words table, not in the checks that use anti-windup",
+      "total variation is used in actuator-smoothness without a formula",
+      "settled altitude is described in brackets but the wording is dense",
+      "the report abbreviates flight-controller output as fc, z and vz without a legend"
+    ],
+    "best_moment": "The first twin run showed all 16 checks green and 30/30 points, and my descent command calculation matched the measured sink speeds.",
+    "worst_moment": "Re-reading the barometer repeat wording several times and still not being certain whether four identical values meant three repeats or four repeats.",
+    "suggestions": [
+      "Add BARO_SEQ, BARO_P and the telemetry abbreviations to the Words table.",
+      "Give a worked example of the stuck-value count showing clearly whether the threshold is the 4th or 5th identical sample.",
+      "Define total variation with its formula in the checks table.",
+      "State whether the 0.1 m/s descent-speed overshoot is transient or steady-state, and give a timing example for the 2 m at 52 s case."
+    ],
+    "quote": "The maths and the report are very clear once you decode the register names, so bring a notebook and expect to re-read the fault wording twice."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

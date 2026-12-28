@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l2--ana-georgescu--20261228T115809Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:o15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 9.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 193628,
+        "output": 2941,
+        "reasoning": 2933
+      },
+      "wall_seconds": 166.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T11:59:23Z",
+      "minute": 9.75,
+      "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+      "wall_seconds": 70.1,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 63.717,
+      "memory_peak_bytes": 1236647936,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T11:59:12Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l2-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1"
+  ],
+  "tokens_total": {
+    "input": 193628,
+    "output": 2941,
+    "reasoning": 2933
+  },
+  "wall_seconds": 166.7,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      5,
+      2,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "HEALTH_STUCK_SAMPLES comment says 'consecutive equal new values -> stuck' while the spec says '4 more times after it was first read' (4 repeats, not 4 equal samples)"
+    ],
+    "best_moment": "The native sample suite and the twin both went green on the first try, with the failsafe landings at 52.4 s and 54.5 s well inside the battery reserve.",
+    "worst_moment": "Having to re-read the stuck-barometer wording to be sure the slow barometer's four deliveries per value would not false-trip the detector.",
+    "suggestions": [
+      "Make the stuck threshold wording in health.h match the problem statement explicitly (4 repeats after the first sample, 5 equal samples total).",
+      "Constrain the scored module to be a bit larger or make the starter control/fusion less pre-tuned so students spend more time on the full loop.",
+      "Document that the range update below 4 m is what makes post-fault dead-reckoning accurate enough to land, since real accelerometer bias would drift more."
+    ],
+    "quote": "A tight, well-specified firmware task where the real trick is distinguishing a slow barometer from a stuck one, and the report tells you exactly what happened."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

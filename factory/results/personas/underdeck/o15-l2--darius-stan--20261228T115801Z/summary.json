@@ -1,0 +1,152 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l2--darius-stan--20261228T115801Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:o15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 37.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 37,
+      "minutes": 37.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 123077,
+        "output": 1462,
+        "reasoning": 1128
+      },
+      "wall_seconds": 129.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T11:58:33Z",
+      "minute": 37.0,
+      "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+      "wall_seconds": 72.2,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 65.23,
+      "memory_peak_bytes": 1247215616,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l2-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1"
+  ],
+  "tokens_total": {
+    "input": 123077,
+    "output": 1462,
+    "reasoning": 1128
+  },
+  "wall_seconds": 129.3,
+  "queue_seconds_total": 7.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 37,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Reading the C header and the hardware table, did not know what BARO_SEQ or a latch was, guessed from the problem bullets",
+        "minutes": 5,
+        "resolved_by": "re-read problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "latched",
+      "sequence counter",
+      "fused altitude",
+      "touchdown vs disarm",
+      "baro_fault vs new_fault"
+    ],
+    "best_moment": "The twin came back 16/16 on the first submit, like passing all tests on the first Codeforces submission.",
+    "worst_moment": "Skimming the problem was a lot of text with no example input/output, so I had to guess what health_out fields meant before writing anything.",
+    "suggestions": [
+      "Put one small input/output example for health_step near the top, like a sample test.",
+      "Less prose in the problem, more bullet examples with numbers.",
+      "Tell us straight away that the whole task is one ~80 line file and nothing else needs editing."
+    ],
+    "quote": "It's basically one file of if-statements and the sim tells you pass/fail, cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

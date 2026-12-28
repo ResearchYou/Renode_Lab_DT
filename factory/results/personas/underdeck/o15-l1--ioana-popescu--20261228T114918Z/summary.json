@@ -1,0 +1,218 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "o15-l1--ioana-popescu--20261228T114918Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:o15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 38.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 45,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 224846,
+        "output": 3153,
+        "reasoning": 4391
+      },
+      "wall_seconds": 105.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 267454,
+        "output": 1912,
+        "reasoning": 838
+      },
+      "wall_seconds": 206.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T11:51:08Z",
+      "minute": 36.0,
+      "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+      "wall_seconds": 19.4,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 14.398,
+      "memory_peak_bytes": 657592320,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:51:33Z",
+      "minute": 36.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+      "wall_seconds": 69.2,
+      "queue_seconds": 4.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 64.759,
+      "memory_peak_bytes": 1238888448,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T11:53:12Z",
+      "minute": 38.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+      "wall_seconds": 67.2,
+      "queue_seconds": 4.4,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 62.815,
+      "memory_peak_bytes": 1234661376,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T11:50:18Z",
+      "exit_code": 0,
+      "wall_seconds": 38.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:o15-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qd05: 3 of 6 passed in budget, 0 on the first run, hints taken: 3 (the persona image is now o15-l1, o15-l2, o15-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/o15/matrix-l1-1948/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/o15/first-l1/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d"
+  ],
+  "tokens_total": {
+    "input": 492300,
+    "output": 5065,
+    "reasoning": 5229
+  },
+  "wall_seconds": 311.6,
+  "queue_seconds_total": 13.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The host suite failed on largest sink speed 1.204 m/s against the 1.2 m/s limit, even though my command limit was -1.0 m/s.",
+        "minutes": 4,
+        "resolved_by": "re-read problem.md note that real speed overshoots the command, changed sink limit to -0.9 m/s"
+      },
+      {
+        "what": "After the brownout in flight 2 the altitude error at 31-32 s was -0.226 m, just outside the +/-0.20 m limit.",
+        "minutes": 8,
+        "resolved_by": "report.html measurements; increased outer-loop gain and climb limit"
+      }
+    ],
+    "confusing_terms": [
+      "cascade",
+      "anti-windup / windup",
+      "conditional integration",
+      "feed-forward"
+    ],
+    "best_moment": "All 15 sample tests passed on my first check, and then the twin went from 27/30 to 30/30 points after two small gain changes.",
+    "worst_moment": "Seeing the host suite fail on 1.204 m/s versus 1.2 m/s and then the brownout error failing by 0.026 m \u2014 both so close it felt unfair for a moment.",
+    "suggestions": [
+      "Mention explicitly in the speed-limits section that the real speed can overshoot the commanded limit by around 0.2 m/s, so students know to leave margin.",
+      "Show the failed check's time window in a small graph or table in the report so it is faster to see what happened during the brownout."
+    ],
+    "quote": "It was scary at first because I had never written a cascade controller, but with the report showing every measurement against the limit it actually made sense and I learned a lot."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 52,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 6,
+  "stuck_points": [{"what": "Host suite failed by one check (sink speed 1.208 vs 1.2 m/s) and blocked all 13 flight checks", "minutes": 5, "resolved_by": "my own fix: lowered SINK_VZ_MAX to -0.90"}],
+  "confusing_terms": ["settled altitude windows in the check table", "trusted host suite does not list which 48 checks it runs"],
+  "best_moment": "Seeing all 30/30 checks go green on the second twin run after only changing one constant.",
+  "worst_moment": "The first run threw away all the flight checks over a 0.008 m/s sink overshoot, so I couldn't see the real flight behaviour before fixing it.",
+  "suggestions": ["Run and show the flight checks even when the host suite fails, like a warning instead of a hard gate.", "The task is basically a pure-C PID; actually expose some Zephyr devicetree or Kconfig work if the goal is teaching Zephyr.", "Report the actual sink and climb speeds in the host suite failure so people can tune without guessing."],
+  "quote": "Solid, realistic cascade-control exercise with a good physics twin, but it's an STM32-style control task that barely touches Zephyr."
+}

@@ -1,0 +1,30 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 33,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Compile error -Werror=misleading-indentation after putting two if statements on one line to save typed lines", "minutes": 2, "resolved_by": "compiler error"},
+    {"what": "Wording I did not know in the flight table ('brownout', 'downdraft', 'buoy') and whether they were technical terms I should know", "minutes": 5, "resolved_by": "guessed from the description in the table"}
+  ],
+  "confusing_terms": ["brownout", "downdraft", "buoy", "rangefinder", "spin-up ramp"],
+  "best_moment": "Seeing the first twin report pass all 16 checks, with overshoot 0.004 m and brownout recovery 0.048 m, exactly as my cascade equations predicted.",
+  "worst_moment": "The -Werror=misleading-indentation compile failure from squeezing if statements onto one line to stay inside the typed-line allowance.",
+  "suggestions": [
+    "Add 'brownout', 'downdraft', 'buoy' and 'rangefinder' to the Words table; they are not defined anywhere and a non-native reader stops on them.",
+    "State the -Werror warning flags used by the host build so students do not lose a check to formatting.",
+    "Say clearly in the problem statement whether the random seeds are drawn fresh at grading, so a lucky first pass is not mistaken for a guarantee."
+  ],
+  "quote": "If you already know cascade control this is a very satisfying lab, but look up 'brownout' before you start."
+}

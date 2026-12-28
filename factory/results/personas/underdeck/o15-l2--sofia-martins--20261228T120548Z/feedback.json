@@ -1,0 +1,45 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 42,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The stuck-barometer wording says a value that has come 4 more times after it was first read is faulty, but the slow barometer repeats each value four times and is not a fault; I had to re-read the sample test to decide whether 4 means four total samples or one sample plus four repeats.",
+      "minutes": 5,
+      "resolved_by": "re-reading problem.md and test_sample.c"
+    },
+    {
+      "what": "The descent command wording said the real speed overshoots the command by about 0.1 m/s and that 0.26 m/s only just arrives; I was unsure whether the overshoot is transient or steady-state, so choosing the altitude-dependent command was a calculation based on a guess.",
+      "minutes": 5,
+      "resolved_by": "worked calculation in my notes"
+    }
+  ],
+  "confusing_terms": [
+    "BARO_SEQ and BARO_P appear in the register table with no short definition in the Words table",
+    "windup is only explained in the Words table, not in the checks that use anti-windup",
+    "total variation is used in actuator-smoothness without a formula",
+    "settled altitude is described in brackets but the wording is dense",
+    "the report abbreviates flight-controller output as fc, z and vz without a legend"
+  ],
+  "best_moment": "The first twin run showed all 16 checks green and 30/30 points, and my descent command calculation matched the measured sink speeds.",
+  "worst_moment": "Re-reading the barometer repeat wording several times and still not being certain whether four identical values meant three repeats or four repeats.",
+  "suggestions": [
+    "Add BARO_SEQ, BARO_P and the telemetry abbreviations to the Words table.",
+    "Give a worked example of the stuck-value count showing clearly whether the threshold is the 4th or 5th identical sample.",
+    "Define total variation with its formula in the checks table.",
+    "State whether the 0.1 m/s descent-speed overshoot is transient or steady-state, and give a timing example for the 2 m at 52 s case."
+  ],
+  "quote": "The maths and the report are very clear once you decode the register names, so bring a notebook and expect to re-read the fault wording twice."
+}

@@ -1,0 +1,29 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 5, 2, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "HEALTH_STUCK_SAMPLES comment says 'consecutive equal new values -> stuck' while the spec says '4 more times after it was first read' (4 repeats, not 4 equal samples)"
+  ],
+  "best_moment": "The native sample suite and the twin both went green on the first try, with the failsafe landings at 52.4 s and 54.5 s well inside the battery reserve.",
+  "worst_moment": "Having to re-read the stuck-barometer wording to be sure the slow barometer's four deliveries per value would not false-trip the detector.",
+  "suggestions": [
+    "Make the stuck threshold wording in health.h match the problem statement explicitly (4 repeats after the first sample, 5 equal samples total).",
+    "Constrain the scored module to be a bit larger or make the starter control/fusion less pre-tuned so students spend more time on the full loop.",
+    "Document that the range update below 4 m is what makes post-fault dead-reckoning accurate enough to land, since real accelerometer bias would drift more."
+  ],
+  "quote": "A tight, well-specified firmware task where the real trick is distinguishing a slow barometer from a stuck one, and the report tells you exactly what happened."
+}

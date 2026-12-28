@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 14:46
+Last update: 2026-12-28 15:17
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,17 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 15:17: check-in.** Hub = origin. Engine: health ok, token ends 19:37; the probe's first token is
+  0.3 to 46 s with five streams (0.4 s at 13:51 with five), so no stream is added. Running: w163 qt07 resumed at
+  14:50 on its own thread (limit 16:45; it committed `a17ed6cd` at 15:12: the seven level 2 rows corrected after
+  the flight); chains `day28` (at `o15-l3`) and `day28h` (pilot `ps10`, 2 of 6 in). Waiting: mt05's continuation
+  (brief `w165-mt05b.txt`; send it to the mt05 thread, uuid `489d4769-0587-440e-b89e-9c91e5e2a4a2`, with
+  `t3_thread_send` when qt07 ends or two probes in a row are under 5 s; limit 19:15); its model pod
+  `lab-run-mt05-model` still runs. Persona rounds in: UnderDeck `o15-l1` (6 of 6 passed, 3 on the first run) and
+  `o15-l2` (6 of 6, 5 on the first run), committed. Pilot on the old `ps10` image: Ana passed on run 6 after 146
+  persona minutes, Darius on run 13 after 414 minutes (budget 240) with 6 hints: the old image is hard for today's
+  personas too. Gate rerun for all 21: see GATE.md. Memory: 4.0 GB available, `/tmp` 4.6 GB; one worker at a time
+  beside four sessions until the owner clears other projects' files in `/tmp` or says otherwise.
 - **28 Dec 14:46: both workers killed at 14:39 by a machine-wide out-of-memory kill.** The kernel log says
   `global_oom`; it killed the opencode server of the delegates (the process with the highest score), so w163 qt07
   and w164 mt05 ended "stopped by the provider". The four persona sessions and both chains lived. Cause: 15.8 GB of

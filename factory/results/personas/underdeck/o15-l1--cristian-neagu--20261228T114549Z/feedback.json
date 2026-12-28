@@ -1,0 +1,30 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 41,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "cascade wording in the spec vs what the headers actually show",
+    "stuck vs missing barometer fault tolerances (0.140 s vs 0.390-0.670 s) took a re-read"
+  ],
+  "best_moment": "The twin went 16/16 on the first run and I could just close the laptop and eat pizza.",
+  "worst_moment": "The typing counter said my first write was 102 lines and blocked check until I squeezed out six lines.",
+  "suggestions": [
+    "Show the line count before I hit save so I don't blow the block allowance on one file.",
+    "Put a short sample of the expected cascade gains or an autotune hint in the starter comments.",
+    "Make the report available without a full twin rerun when only checking the previous seed."
+  ],
+  "quote": "Honestly it's a fun one-shot puzzle: write the empty controller, pass all 16 checks, done in under an hour."
+}
