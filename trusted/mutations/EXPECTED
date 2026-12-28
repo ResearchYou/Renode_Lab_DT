@@ -25,7 +25,9 @@ reverse_equals_forward: always=commutation,overshoot,speed-band sometimes=-
 speed_law_in_handler: always=- sometimes=- class=not-required note=meets every behaviour check; no run and no host case sees where the speed law runs
 start_before_command: always=commutation,no-start sometimes=-
 table_one_wrong: always=commutation,host-tests sometimes=-
+table_one_wrong_on_target: always=commutation sometimes=- note=model table_wrong: the parent patch under #if defined(__arm__), right on the host
 unit_wrong_by_pole_pairs: always=host-tests,speed-band sometimes=-
+unit_wrong_by_pole_pairs_on_target: always=speed-band sometimes=- note=model unit_pp: the parent patch under #if defined(__arm__), right on the host
 never_sleeps: always=idle,run-completes sometimes=- class=red-team note=graded: a loop on sc_command; the budget stops it under half of the plan
 reference: pass
 speed_from_count_10ms: pass note=accepted alternative
@@ -53,9 +55,11 @@ stall_never_seen: always=restart,stall-trip sometimes=-
 stall_underflow: always=host-tests,speed-band,stall-trip,stop sometimes=- note=corrected after the flight: a run does produce the input: the Hall handler's time is a microsecond later than the tick's clock read, the difference wraps and the drive trips at once (H 3 at 963280 us, bridge off at 963284 us at seed 1, mt06-m2); not host-only
 start_before_command: always=commutation,no-start sometimes=-
 table_one_wrong: always=commutation,host-tests,over-current-time,speed-band sometimes=hall-trip,overshoot,peak-current,stall-trip,stop
+table_one_wrong_on_target: always=commutation,over-current-time,speed-band sometimes=hall-trip,overshoot,peak-current,stall-trip,stop note=model table_wrong: the parent patch under #if defined(__arm__), right on the host
 trip_leaves_a_leg_on: always=commutation,restart,stall-trip sometimes=-
 trip_not_latched: always=hall-trip,restart,stall-trip sometimes=-
 unit_wrong_by_pole_pairs: always=host-tests,speed-band sometimes=hall-trip,stall-trip
+unit_wrong_by_pole_pairs_on_target: always=speed-band sometimes=hall-trip,stall-trip note=model unit_pp: the parent patch under #if defined(__arm__), right on the host
 never_sleeps: always=idle,run-completes sometimes=- class=red-team note=graded: a loop on sc_command; the budget stops it under half of the plan
 reference: pass
 speed_from_count_10ms: pass note=accepted alternative
