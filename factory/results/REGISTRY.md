@@ -27,7 +27,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | ColdGate | record | `coldgate/scenario` | `c619182` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 | UndaVerde | record | `undaverde/scenario` | `87d619f` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 41 (L1: 21 killed, 2 red_team, 1 solution; L2: 16 killed, 2 red_team, 1 solution; L3: 7 killed, 2 red_team, 1 solution) |
 | TimeCage | record | `timecage/scenario` | `59ed31a` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
-| QuietTick | record | `quiettick/scenario` | `8fe434a` | 12 | L1: 2, L2: 2 | L1: 91, L2: 10 | n/a | 33 (L1: 19 killed, 2 red_team, 7 solution; L2: 32 killed, 2 red_team, 7 solution) |
+| QuietTick | record | `quiettick/scenario` | `a17ed6c` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 42 (L1: 19 killed, 2 red_team, 7 solution; L2: 41 killed, 2 red_team, 9 solution) |
 | StackWatch | record | `stackwatch/scenario` | `1c421f6` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 48 (L1: 22 killed, 2 red_team, 9 solution; L2: 27 killed, 2 red_team, 10 solution) |
 | TurnKeeper | record | `turnkeeper/scenario` | `0075865` | 22 | L1: 2, L2: 2 | L1: 153, L2: 184 | n/a | 44 (L1: 21 killed, 4 red_team, 5 solution; L2: 21 killed, 4 red_team, 12 solution, 2 survives) |
 
@@ -88,8 +88,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | TimeCage | 1 | `tc11-l1` | d0463f8 | 824670b50a3a | 47 of 47 | 1 of 1 | 23 of 23 | 0 | 0 |
 | TimeCage | 2 | `tc11-l2` | d0463f8 | d4fbf9afb5c1 | 47 of 47 | 1 of 1 | 26 of 26 | 0 | 0 |
 | TimeCage | 3 | `tc11-l3` | d0463f8 | 55c2c1953bbd | 47 of 47 | 1 of 1 | 17 of 17 | 0 | 0 |
-| QuietTick | 1 | `qt04-l1` | 949ec47 | 5429d667ce58 | 24 of 24 | 1 of 1 | 19 of 19 | 0 | 0 |
-| QuietTick | 2 | `qt04-l2` | 949ec47 | cbea6ce2870a | 25 of 25 | 1 of 1 | 32 of 32 | 0 | 0 |
+| QuietTick | 1 | `qt07d-l1` | c8af3dd | ee0cad20a6e2 | 24 of 24 | 1 of 1 | 19 of 19 | 0 | 0 |
+| QuietTick | 2 | `qt07d-l2` | c8af3dd | 47ee5305f3d7 | 24 of 24 | 1 of 1 | 41 of 41 | 0 | 0 |
 | StackWatch | 1 | `sw06-l1` | 259fafc | 97320de8665a | 23 of 23 | 1 of 1 | 22 of 22 | 0 | 0 |
 | StackWatch | 2 | `sw06-l2` | 259fafc | 85e0cd892d02 | 23 of 23 | 4 of 4 | 27 of 27 | 0 | 0 |
 | TurnKeeper | 1 | `bn06-l1` | 23dffb6 | 1b9f0bd375ce | 24 of 24 | 4 of 4 | 21 of 21 | 0 | 0 |
@@ -144,7 +144,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | TimeCage | 2 | firmware with levels/2/firmware | 80 | `src/sched.c` 64, `src/sched_pure.c` 16 |
 | TimeCage | 3 | firmware with levels/3/firmware | 73 | `src/sched.c` 73 |
 | QuietTick | 1 | firmware | 91 | `src/app.c` 61, `src/meter_pure.c` 30 |
-| QuietTick | 2 | firmware with levels/2/firmware | 10 | `src/app.c` 7, `src/meter_pure.c` 2, `app.conf` 1 |
+| QuietTick | 2 | firmware with levels/2/firmware | 70 | `src/app.c` 46, `src/meter_pure.c` 23, `app.conf` 1 |
 | StackWatch | 1 | firmware | 105 | `src/watch.c` 57, `src/watch_pure.c` 48 |
 | StackWatch | 2 | firmware with levels/2/firmware | 57 | `src/watch.c` 57 |
 | TurnKeeper | 1 | firmware | 153 | `src/tk_frame.c` 86, `src/turnkeeper.c` 67 |
@@ -173,7 +173,7 @@ baseline is given per level).
 - ColdGate: **build**, native-tests, **trusted-inputs**, run-completes, two-clients, mbap, rtu-request, bus-timing, replies, no-answer, broken-reply, own-answer, late-reply, stalled-client, reconnect, queue, broadcast, bad-requests
 - UndaVerde: **build**, host-tests, **trusted-inputs**, startup-sequence, conflict-free, phase-order, min-green, cycle-split, pedestrian, no-dark, run-completes, bus-filter, corridor-offset, slew-limit, green-wave, holdover-silence, fail-safe-flash, plan-change, preemption
 - TimeCage: **build**, host-tests, **trusted-inputs**, analysis, release-once, release-latency, deadline, priority, critical-deadline, budget-cut, overrun-report, mode-change, mode-return, miss-report, stuck-cut, run-completes
-- QuietTick: **build**, host-tests, **trusted-inputs**, answers, answer-deadline, pulse-count, temp-value, temp-grid, idle-cost, pulse-cost, period-change, run-completes
+- QuietTick: **build**, host-tests, **trusted-inputs**, answers, answer-deadline, deferred-deadline, pulse-count, temp-value, temp-grid, idle-cost, pulse-cost, period-change, run-completes
 - StackWatch: **build**, host-tests, **trusted-inputs**, record-written, record-content, ring-sequence, boot-report, safe-state, restart-hold, quiet-life, overflow, supervision, cut, silent-death, run-completes
 - TurnKeeper: **build**, host-tests, **trusted-inputs**, run-completes, idle, frame-check, retry, search, new-master, lost-token, postponed, deferred, sole, poll-rate, ignores, turn, token, poll-answer, reply, outbox, one-frame, frame-gap
 
@@ -217,7 +217,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UnderDeck | `qd05` | 6 | 3 | 3 | n/a | 51.7 | 3 | n/a | 0 |
 | UnderDeck | `o15-l1` (current) | 6 | 6 | 6 | 35.7 | 75.8 | 0 | 0 | 3 |
 | UnderDeck | `o15-l2` (current) | 6 | 6 | 6 | 19.4 | 74.6 | 0 | 0 | 5 |
-| UnderDeck | `o15-l3` (current) | 3 | 3 | 3 | 34 | 72.5 | 0 | 0 | 2 |
+| UnderDeck | `o15-l3` (current) | 5 | 5 | 5 | 34 | 72 | 0 | 0 | 2 |
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
 | SkyPatch | no round | | | | | | | | |
@@ -255,8 +255,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TimeCage | `tc11-l1` (current) | 6 | 6 | 6 | 47.9 | 72.9 | 0 | 0 | 5 |
 | TimeCage | `tc11-l2` (current) | 6 | 6 | 6 | 47.8 | 56.7 | 8 | 0 | 2 |
 | TimeCage | `tc11-l3` (current) | 6 | 6 | 6 | 33.1 | 65.8 | 1 | 0 | 3 |
-| QuietTick | `qt04-l1` (current) | 6 | 6 | 6 | 37.5 | 68.3 | 0 | 0 | 5 |
-| QuietTick | `qt04-l2` (current) | 6 | 6 | 6 | 7.7 | 75.4 | 0 | 0 | 6 |
+| QuietTick | `qt04-l1` | 6 | 6 | 6 | 37.5 | 68.3 | 0 | 0 | 5 |
+| QuietTick | `qt04-l2` | 6 | 6 | 6 | 7.7 | 75.4 | 0 | 0 | 6 |
 | StackWatch | `sw06-l1` (current) | 6 | 6 | 6 | 56.8 | 66.2 | 6 | 0 | 2 |
 | StackWatch | `sw06-l2` (current) | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
 | TurnKeeper | `bn06-l1` (current) | 6 | 6 | 6 | 53.4 | 75.8 | 0 | 0 | 6 |
@@ -284,6 +284,6 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | none |
 | TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
-| QuietTick | `qt04-l1`, `qt04-l2` | none | `qt04-l1`, `qt04-l2` | `qt03-lN` | none |
+| QuietTick | `qt07d-l1`, `qt07d-l2` | none | `qt04-l1`, `qt04-l2` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw06-l1`, `sw06-l2` | none | `sw06-l1`, `sw06-l2` | `sw05d-lN` | none |
 | TurnKeeper | `bn06-l1`, `bn06-l2` | none | `bn06-l1`, `bn06-l2` | `bn05e-l1` | none |

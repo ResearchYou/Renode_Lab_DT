@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 15:17
+Last update: 2026-12-28 15:25
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,15 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 15:25: qt07 accepted, QuietTick's new level 2 of record; mt05 resumed.** `quiettick/scenario`
+  `a17ed6cd`, images `qt07d-l1/-l2` (reviewer's note "after qt07" in `factory/plans/tickless/SPEC.md`). Rerun by me:
+  124 tests, compare `mismatch=0 OK` at both levels, gate: every item PASS but (g) UNKNOWN. Registry sources point
+  at the new head; hints `quiettick-qt07d-l1.md` (level 1's, unchanged) and `-l2.md` (12); surfaces
+  `~/lab-sessions/surfaces/quiettick-qt07d-l1/-l2`; preflight lets both start. Chain `chain-day28i.sh` waits for
+  `ROUND o15-l3 DONE`, stops `chain-day28.sh` (pid 2847790) between two rounds, flies `qt07d-l2` (120 min) and
+  `qt07d-l1` (150 min), then day28's remaining rounds; guard 18:00. mt05 resumed at 15:22 on its own thread
+  (`t3_thread_send`; limit 19:00; task id ends `thread-send%3Aa42fba20-300d-4493-bc8e-ce0db11ca78d`). Streams: one
+  worker + four sessions.
 - **28 Dec 15:17: check-in.** Hub = origin. Engine: health ok, token ends 19:37; the probe's first token is
   0.3 to 46 s with five streams (0.4 s at 13:51 with five), so no stream is added. Running: w163 qt07 resumed at
   14:50 on its own thread (limit 16:45; it committed `a17ed6cd` at 15:12: the seven level 2 rows corrected after

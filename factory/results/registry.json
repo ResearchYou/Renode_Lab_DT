@@ -7538,14 +7538,14 @@
     {
      "tag": "o15-l3",
      "level": "3",
-     "last_started": "20261228T125445Z",
-     "sessions": 3,
-     "personas": 3,
-     "passed": 3,
-     "passed_in_budget": 3,
+     "last_started": "20261228T130915Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
      "median_minutes_at_pass": 34.0,
-     "minutes_known": 3,
-     "mean_sus": 72.5,
+     "minutes_known": 5,
+     "mean_sus": 72.0,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
@@ -21326,12 +21326,12 @@
    "worktree": "quiettick-scn",
    "image": "quiettick",
    "images": {
-    "1": "qt04-l1",
-    "2": "qt04-l2"
+    "1": "qt07d-l1",
+    "2": "qt07d-l2"
    },
    "persona_images": [
-    "qt04-l1",
-    "qt04-l2"
+    "qt07d-l1",
+    "qt07d-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -21372,7 +21372,7 @@
    ],
    "error": null,
    "branch": "quiettick/scenario",
-   "commit": "8fe434aac04536683fa51e350cd4831a981aa44b",
+   "commit": "a17ed6cd88ea8338b7da003fe56522bd6de340d7",
    "manifest": {
     "present": true,
     "id": "stm32f4-quiettick",
@@ -21386,6 +21386,7 @@
      "trusted-inputs",
      "answers",
      "answer-deadline",
+     "deferred-deadline",
      "pulse-count",
      "temp-value",
      "temp-grid",
@@ -21413,6 +21414,7 @@
       "trusted-inputs",
       "answers",
       "answer-deadline",
+      "deferred-deadline",
       "pulse-count",
       "temp-value",
       "temp-grid",
@@ -21456,11 +21458,11 @@
     },
     {
      "level": "2",
-     "typed": 10,
+     "typed": 70,
      "files": {
       "app.conf": 1,
-      "src/app.c": 7,
-      "src/meter_pure.c": 2
+      "src/app.c": 46,
+      "src/meter_pure.c": 23
      },
      "test_lines": 0,
      "starter": "firmware with levels/2/firmware",
@@ -21473,8 +21475,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 51,
-    "mutants": 33,
+    "patches": 60,
+    "mutants": 42,
     "red_team": [
      {
       "name": "yield_poller-graded",
@@ -21527,6 +21529,14 @@
       "level": "2"
      },
      {
+      "name": "defer_one_tick_pad",
+      "level": "2"
+     },
+     {
+      "name": "defer_relative_work",
+      "level": "2"
+     },
+     {
       "name": "one_thread_k_event_abs_sleep",
       "level": "2"
      },
@@ -21559,8 +21569,8 @@
       "red_team": 2
      },
      "2": {
-      "killed": 32,
-      "solution": 7,
+      "killed": 41,
+      "solution": 9,
       "red_team": 2
      }
     },
@@ -21571,6 +21581,7 @@
     "patches_without_row": [],
     "split_patches": [
      "change_loses_a_point_on_target",
+     "defer_ignores_cmd3_on_target",
      "nonce_ignored_on_target"
     ],
     "host_suite": [
@@ -21591,7 +21602,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:143"
+     "trusted/tools/grade.py:145"
     ],
     "kit_version": "1.6.1",
     "kit_from": "the tree",
@@ -21604,16 +21615,16 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:154",
+     "trusted/tools/grade.py:156",
      "trusted/tools/run_cluster.sh:36",
-     "trusted/tools/table.py:23"
+     "trusted/tools/table.py:24"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:138",
-     "trusted/tools/grade.py:300",
-     "trusted/tools/table.py:26",
-     "trusted/tools/table.py:50",
-     "trusted/tools/table.py:60"
+     "trusted/tools/grade.py:140",
+     "trusted/tools/grade.py:302",
+     "trusted/tools/table.py:27",
+     "trusted/tools/table.py:53",
+     "trusted/tools/table.py:63"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -21621,11 +21632,11 @@
      "trusted/tools/grade.py:45"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:242",
+     "trusted/tools/grade.py:244",
      "trusted/tools/run_cluster.sh:52"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:281"
+     "trusted/tools/grade.py:283"
     ]
    },
    "machines": [
@@ -21639,10 +21650,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "949ec47e",
+     "commit": "c8af3dd2",
      "image": [
-      "quiettick:qt04-l1",
-      "quiettick:qt04-l2"
+      "quiettick:qt07d-l1",
+      "quiettick:qt07d-l2"
      ],
      "margins": [
       {
@@ -21655,7 +21666,7 @@
        "worst": 24.0,
        "worst_draw": "seed 50004",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "margin": 0.988
       },
       {
@@ -21668,7 +21679,7 @@
        "worst": 2.0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "margin": 0.999
       },
       {
@@ -21681,7 +21692,7 @@
        "worst": 297.0,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "margin": 0.505
       },
       {
@@ -21694,7 +21705,7 @@
        "worst": 308091.6883,
        "worst_draw": "seed 4",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "margin": 0.4865
       },
       {
@@ -21707,7 +21718,7 @@
        "worst": 47615,
        "worst_draw": "seed 50006",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "margin": 0.9762
       },
       {
@@ -21720,7 +21731,7 @@
        "worst": 1.0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21729,12 +21740,12 @@
        "quantity": "processor seconds of a run",
        "unit": "s",
        "sense": "max",
-       "limit": 40.0,
-       "worst": 11.386,
-       "worst_draw": "seed 50006",
+       "limit": 50.0,
+       "worst": 11.468,
+       "worst_draw": "seed 50007",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.7154
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.7706
       },
       {
        "check": "answer-deadline",
@@ -21743,11 +21754,11 @@
        "unit": "us",
        "sense": "max",
        "limit": 2000,
-       "worst": 26.0,
+       "worst": 27.0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.987
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9865
       },
       {
        "check": "temp-grid",
@@ -21756,11 +21767,11 @@
        "unit": "us",
        "sense": "max",
        "limit": 2000,
-       "worst": 550.0,
-       "worst_draw": "seed 8",
+       "worst": 84.0,
+       "worst_draw": "seed 6",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.725
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.958
       },
       {
        "check": "temp-grid",
@@ -21772,7 +21783,7 @@
        "worst": 0.0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21782,11 +21793,11 @@
        "unit": "instr/s",
        "sense": "max",
        "limit": 18000,
-       "worst": 4602.0152,
+       "worst": 4733.2631,
        "worst_draw": "seed 6",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.7443
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.737
       },
       {
        "check": "idle-cost",
@@ -21795,11 +21806,11 @@
        "unit": "instr",
        "sense": "max",
        "limit": 2000000,
-       "worst": 18498,
+       "worst": 18510,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.9908
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9907
       },
       {
        "check": "idle-cost",
@@ -21811,7 +21822,7 @@
        "worst": 1.0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21820,12 +21831,12 @@
        "quantity": "processor seconds of a run",
        "unit": "s",
        "sense": "max",
-       "limit": 30.0,
-       "worst": 9.174,
-       "worst_draw": "seed 6",
+       "limit": 50.0,
+       "worst": 9.782,
+       "worst_draw": "seed 50005",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.6942
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.8044
       },
       {
        "check": "period-change",
@@ -21834,11 +21845,11 @@
        "unit": "us",
        "sense": "max",
        "limit": 2000,
-       "worst": 550.0,
-       "worst_draw": "seed 8",
+       "worst": 84.0,
+       "worst_draw": "seed 6",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.725
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.958
       },
       {
        "check": "period-change",
@@ -21850,7 +21861,7 @@
        "worst": 0.0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21860,11 +21871,24 @@
        "unit": "instr",
        "sense": "max",
        "limit": 5000,
-       "worst": 258.3773,
+       "worst": 261.0808,
        "worst_draw": "seed 9",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.9483
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.9478
+      },
+      {
+       "check": "deferred-deadline",
+       "level": 2,
+       "quantity": "deferred answer after t",
+       "unit": "us",
+       "sense": "max",
+       "limit": 1600,
+       "worst": 790.0,
+       "worst_draw": "seed 50006",
+       "draws": 20,
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.5062
       }
      ],
      "counted": [
@@ -21878,7 +21902,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "reason": "Every request is answered exactly once, with its nonce and command and a right check value.",
        "solutions": [
         "answer_in_the_interrupt",
@@ -21898,7 +21922,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "reason": "The count is every pulse up to the request and at most every pulse up to your answer.",
        "solutions": [
         "answer_in_the_interrupt",
@@ -21918,7 +21942,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "reason": "The answer carries the last temperature you read.",
        "solutions": [
         "answer_in_the_interrupt",
@@ -21938,7 +21962,7 @@
        "worst": 1.0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l1, image quiettick:qt04-l1, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l1, image quiettick:qt07d-l1, seeds 1..10 and 50001..50010",
        "reason": "While you answer at least 90 % of the requests: a share of whole requests; the statement asks every one.",
        "solutions": [
         "answer_in_the_interrupt",
@@ -21958,7 +21982,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
        "reason": "Every request is answered exactly once, with its nonce and command and a right check value.",
        "solutions": [
         "answer_in_the_interrupt",
@@ -21978,7 +22002,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
        "reason": "The count is every pulse up to the request and at most every pulse up to your answer.",
        "solutions": [
         "answer_in_the_interrupt",
@@ -21998,7 +22022,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
        "reason": "The answer carries the last temperature you read.",
        "solutions": [
         "answer_in_the_interrupt",
@@ -22018,7 +22042,7 @@
        "worst": 1.0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
        "reason": "While you answer at least 90 % of the requests: a share of whole requests; the statement asks every one.",
        "solutions": [
         "answer_in_the_interrupt",
@@ -22038,13 +22062,33 @@
        "worst": 1.0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "qt04-margins-l2, image quiettick:qt04-l2, seeds 1..10 and 50001..50010",
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
        "reason": "Nine tenths of a burst's pulses are read during it: whole pulses of one burst.",
        "solutions": [
         "answer_in_the_interrupt",
         "one_thread_k_event_abs_sleep",
         "poll_thread_on_semaphores_k_poll",
         "thread_per_source",
+        "workqueue_and_msgq"
+       ]
+      },
+      {
+       "check": "deferred-deadline",
+       "level": 2,
+       "quantity": "deferred answer before t",
+       "unit": "us",
+       "sense": "max",
+       "limit": 0,
+       "worst": 0.0,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "qt07-marginsd-l2, image quiettick:qt07d-l2, seeds 1..10 and 50001..50010",
+       "reason": "Its answer must not be sent before t has passed since the request's last byte.",
+       "solutions": [
+        "answer_in_the_interrupt",
+        "defer_one_tick_pad",
+        "defer_relative_work",
+        "one_thread_k_event_abs_sleep",
         "workqueue_and_msgq"
        ]
       }
@@ -22063,19 +22107,21 @@
      "qt04-l2"
     ],
     "tree_docs": [
-     "qt03-lN"
+     "qt03-lN",
+     "qt06-l2",
+     "qt07d-l1"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "qt04-l1",
+     "tag": "qt07d-l1",
      "level": "1",
-     "built_from": "949ec47e2d62c18dc3ad77bf1c6367a317eb348a",
+     "built_from": "c8af3dd20716402445dbb7cc0dc41b10f035fc87",
      "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2",
-     "build_log": "/home/ultra/lab-runs/_builds/quiettick-qt04-l1-20261227T223215Z.json",
+     "digest": "sha256:ee0cad20a6e2819f7058501da1022a994a4d599db620e5bd9041fc930f9a084f",
+     "build_log": "/home/ultra/lab-runs/_builds/quiettick-qt07d-l1-20261228T113438Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -22104,7 +22150,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qt04/graded-l1/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/qt07/graded-l1d/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22117,8 +22163,8 @@
       "same": [
        {
         "pair": [
-         "qt04/margins-l1 reference@s1",
-         "qt04/margins-l1 reference@s1-again"
+         "qt07/marginsd-l1 reference@s1",
+         "qt07/marginsd-l1 reference@s1-again"
         ],
         "files": [
          "peer.log"
@@ -22180,27 +22226,28 @@
      }
     },
     {
-     "tag": "qt04-l2",
+     "tag": "qt07d-l2",
      "level": "2",
-     "built_from": "949ec47e2d62c18dc3ad77bf1c6367a317eb348a",
+     "built_from": "c8af3dd20716402445dbb7cc0dc41b10f035fc87",
      "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff",
-     "build_log": "/home/ultra/lab-runs/_builds/quiettick-qt04-l2-20261227T223437Z.json",
+     "digest": "sha256:47ee5305f3d7e0e5ebd6251f10965feb6ff43cf7b3244dce693331c325e4fe1a",
+     "build_log": "/home/ultra/lab-runs/_builds/quiettick-qt07d-l2-20261228T113503Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 25,
+      "passed": 24,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 3,
+      "matrix_only": 2,
       "passed_ids": [
        [
         "answer-deadline",
         "answers",
         "build",
+        "deferred-deadline",
         "host-tests",
         "idle-cost",
         "period-change",
@@ -22217,7 +22264,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qt04/graded-l2/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/qt07/graded-l2d/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22230,8 +22277,8 @@
       "same": [
        {
         "pair": [
-         "qt04/margins-l2 reference@s1",
-         "qt04/margins-l2 reference@s1-again"
+         "qt07/marginsd-l2 reference@s1",
+         "qt07/marginsd-l2 reference@s1-again"
         ],
         "files": [
          "peer.log"
@@ -22243,8 +22290,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 32,
-      "judged": 32,
+      "expected": 41,
+      "judged": 41,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -22271,6 +22318,8 @@
       "solutions": {
        "passed": [
         "answer_in_the_interrupt",
+        "defer_one_tick_pad",
+        "defer_relative_work",
         "one_thread_k_event_abs_sleep",
         "poll_thread_on_semaphores_k_poll",
         "reference-graded",

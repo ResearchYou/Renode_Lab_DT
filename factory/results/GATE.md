@@ -24,7 +24,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 87d619f (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| QuietTick | record 8fe434a (quiettick/scenario), level 1: qt04-l1, level 2: qt04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
+| QuietTick | record a17ed6c (quiettick/scenario), level 1: qt07d-l1, level 2: qt07d-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record 1c421f6 (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TurnKeeper | record 0075865 (turnkeeper/scenario), level 1: bn06-l1, level 2: bn06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 
@@ -80,8 +80,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | TimeCage | 59ed31a | 1 | `tc11-l1` | 824670b50a3a | d0463f8 | no, but nothing that goes into the image differs |
 | TimeCage | 59ed31a | 2 | `tc11-l2` | d4fbf9afb5c1 | d0463f8 | no, but nothing that goes into the image differs |
 | TimeCage | 59ed31a | 3 | `tc11-l3` | 55c2c1953bbd | d0463f8 | no, but nothing that goes into the image differs |
-| QuietTick | 8fe434a | 1 | `qt04-l1` | 5429d667ce58 | 949ec47 | no, but nothing that goes into the image differs |
-| QuietTick | 8fe434a | 2 | `qt04-l2` | cbea6ce2870a | 949ec47 | no, but nothing that goes into the image differs |
+| QuietTick | a17ed6c | 1 | `qt07d-l1` | ee0cad20a6e2 | c8af3dd | no, but nothing that goes into the image differs |
+| QuietTick | a17ed6c | 2 | `qt07d-l2` | 47ee5305f3d7 | c8af3dd | no, but nothing that goes into the image differs |
 | StackWatch | 1c421f6 | 1 | `sw06-l1` | 97320de8665a | 259fafc | no, but nothing that goes into the image differs |
 | StackWatch | 1c421f6 | 2 | `sw06-l2` | 85e0cd892d02 | 259fafc | no, but nothing that goes into the image differs |
 | TurnKeeper | 0075865 | 1 | `bn06-l1` | 1b9f0bd375ce | 23dffb6 | no, but nothing that goes into the image differs |
@@ -268,7 +268,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0; o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; o15-l3: 3 of 3 passed in budget, 2 on the first run, hints taken: 0
+- (g) ceiling and floor: **PASS**. o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0; o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; o15-l3: 5 of 5 passed in budget, 2 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on o15-l1, o15-l2, o15-l3; smallest margin: failsafe-landing fastest descent 25% (worst 0.5983, limit 0.8 m/s, 4800 draws); noise rows: hold-accuracy mean altitude error in 25-26 s 5.0 sd (mean -0.001305, sd 0.04057, limit 0.2 m, 4800 draws, 0 failures, worst 0.1572 at seed 597266126); hold-accuracy mean altitude error in 25-26 s 4.9 sd (mean -0.001305, sd 0.04057, limit -0.2 m, 4800 draws, 0 failures, worst -0.1622 at seed 1082604240); gust-rejection mean altitude error in 18-20 s 4.7 sd (mean 0.011014, sd 0.04007, limit 0.2 m, 4800 draws, 0 failures, worst 0.1545 at seed 1526252097); hold-accuracy mean altitude error in 25-26 s 5.0 sd (mean -0.001374, sd 0.040531, limit 0.2 m, 4800 draws, 0 failures, worst 0.1594 at seed 597266126); hold-accuracy mean altitude error in 25-26 s 4.9 sd (mean -0.001374, sd 0.040531, limit -0.2 m, 4800 draws, 0 failures, worst -0.1577 at seed 1082604240); gust-rejection mean altitude error in 18-20 s 4.7 sd (mean 0.010911, sd 0.040093, limit 0.2 m, 4800 draws, 0 failures, worst 0.1596 at seed 1526252097)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/evaluate.py:38; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:40, trusted/tools/validate.py:33; run-completes is a check
@@ -633,33 +633,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l2: tc11/pairf-l2 reference@s11 and tc11/pairf-l2 reference@s11-again left the same evidence: oven.log
   - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l3: tc11/pairf-l3 reference@s11 and tc11/pairf-l3 reference@s11-again left the same evidence: oven.log
 
-## QuietTick: record 8fe434a (quiettick/scenario), level 1: qt04-l1, level 2: qt04-l2
+## QuietTick: record a17ed6c (quiettick/scenario), level 1: qt07d-l1, level 2: qt07d-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 91 typed lines (firmware to reference/firmware-l1); limit 250
-  - level 2: PASS. 10 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+  - level 2: PASS. 70 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
 - (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / L / W / Threshold and why / Evidence source / Can the participant write it? /
 - (c) mutants: **PASS**.
   - level 1: PASS. 19 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 7 solutions
-  - level 2: PASS. 32 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 7 solutions
-- (d) host/target split: **PASS**. 2 patches with an __arm__ branch: change_loses_a_point_on_target, nonce_ignored_on_target
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:143
+  - level 2: PASS. 41 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 9 solutions
+- (d) host/target split: **PASS**. 3 patches with an __arm__ branch: change_loses_a_point_on_target, defer_ignores_cmd3_on_target, nonce_ignored_on_target
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:145
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 12 checks, as the starter run on disk
-  - level 2: PASS. scenario.yaml baseline: 2 of 12 checks, as the starter run on disk
-- (g) ceiling and floor: **FAIL-EASY**. qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0
-- (h) reference margin: **PASS**. measured on qt04-l1, qt04-l2; smallest margin: idle-cost instructions a second over the quiet windows 49% (worst 308091.6883, limit 600000 instr/s, 20 draws); counted limits, no margin asked: answers wrong, missing or extra answers 0 of 0 answers (20 draws, 5 solutions), pulse-count answers whose count misses the pulses of the log 0 of 0 answers (20 draws, 5 solutions), temp-value answers with another temperature than the last read 0 of 0 answers (20 draws, 5 solutions), idle-cost share of the requests answered 1.0 of 0.9 share (20 draws, 5 solutions), answers wrong, missing or extra answers 0 of 0 answers (20 draws, 5 solutions), pulse-count answers whose count misses the pulses of the log 0 of 0 answers (20 draws, 5 solutions), temp-value answers with another temperature than the last read 0 of 0 answers (20 draws, 5 solutions), idle-cost share of the requests answered 1.0 of 0.9 share (20 draws, 5 solutions), pulse-cost least share of a burst's pulses read during it 1.0 of 0.9 share (20 draws, 5 solutions)
+  - level 1: PASS. scenario.yaml baseline: 2 of 13 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 13 checks, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, FAIL-EASY/PASS on qt04-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2); qt04-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now qt07d-l1, qt07d-l2)
+- (h) reference margin: **PASS**. measured on qt07d-l1, qt07d-l2; smallest margin: idle-cost instructions a second over the quiet windows 49% (worst 308091.6883, limit 600000 instr/s, 20 draws); counted limits, no margin asked: answers wrong, missing or extra answers 0 of 0 answers (20 draws, 5 solutions), pulse-count answers whose count misses the pulses of the log 0 of 0 answers (20 draws, 5 solutions), temp-value answers with another temperature than the last read 0 of 0 answers (20 draws, 5 solutions), idle-cost share of the requests answered 1.0 of 0.9 share (20 draws, 5 solutions), answers wrong, missing or extra answers 0 of 0 answers (20 draws, 5 solutions), pulse-count answers whose count misses the pulses of the log 0 of 0 answers (20 draws, 5 solutions), temp-value answers with another temperature than the last read 0 of 0 answers (20 draws, 5 solutions), idle-cost share of the requests answered 1.0 of 0.9 share (20 draws, 5 solutions), pulse-cost least share of a burst's pulses read during it 1.0 of 0.9 share (20 draws, 5 solutions), deferred-deadline deferred answer before t 0.0 of 0 us (20 draws, 5 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:48; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:45; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. qt04-l1 = commit 949ec47, digest 5429d667ce58 (recorded by lab build); not the head 8fe434a, but nothing that goes into the image differs
-  - level 2: PASS. qt04-l2 = commit 949ec47, digest cbea6ce2870a (recorded by lab build); not the head 8fe434a, but nothing that goes into the image differs
+  - level 1: PASS. qt07d-l1 = commit c8af3dd, digest ee0cad20a6e2 (recorded by lab build); not the head a17ed6c, but nothing that goes into the image differs
+  - level 2: PASS. qt07d-l2 = commit c8af3dd, digest 47ee5305f3d7 (recorded by lab build); not the head a17ed6c, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. qt04-l1 5429d667ce58: reference passed 24, starter failed 1, 19 of 19 mutants judged; 2 of 2 red-team rows judged; solutions passed: answer_in_the_interrupt, one_thread_k_event_abs_sleep, poll_thread_on_semaphores_k_poll, reference-graded, thread_per_source, timer_restarted_relative, workqueue_and_msgq
-  - level 2: PASS. qt04-l2 cbea6ce2870a: reference passed 25, starter failed 1, 32 of 32 mutants judged; 2 of 2 red-team rows judged; solutions passed: answer_in_the_interrupt, one_thread_k_event_abs_sleep, poll_thread_on_semaphores_k_poll, reference-graded, thread_per_source, timer_restarted_relative, workqueue_and_msgq
+  - level 1: PASS. qt07d-l1 ee0cad20a6e2: reference passed 24, starter failed 1, 19 of 19 mutants judged; 2 of 2 red-team rows judged; solutions passed: answer_in_the_interrupt, one_thread_k_event_abs_sleep, poll_thread_on_semaphores_k_poll, reference-graded, thread_per_source, timer_restarted_relative, workqueue_and_msgq
+  - level 2: PASS. qt07d-l2 47ee5305f3d7: reference passed 24, starter failed 1, 41 of 41 mutants judged; 2 of 2 red-team rows judged; solutions passed: answer_in_the_interrupt, defer_one_tick_pad, defer_relative_work, one_thread_k_event_abs_sleep, poll_thread_on_semaphores_k_poll, reference-graded, thread_per_source, timer_restarted_relative, workqueue_and_msgq
 - (m) repeatable: **PASS**.
-  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; qt04-l1: qt04/margins-l1 reference@s1 and qt04/margins-l1 reference@s1-again left the same evidence: peer.log
-  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; qt04-l2: qt04/margins-l2 reference@s1 and qt04/margins-l2 reference@s1-again left the same evidence: peer.log
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; qt07d-l1: qt07/marginsd-l1 reference@s1 and qt07/marginsd-l1 reference@s1-again left the same evidence: peer.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; qt07d-l2: qt07/marginsd-l2 reference@s1 and qt07/marginsd-l2 reference@s1-again left the same evidence: peer.log
 
 ## StackWatch: record 1c421f6 (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2
 

@@ -12,6 +12,20 @@ mutant patch has run yet.
 
 The design is fixed by the task brief D1 to D10. What was bent is listed at the end.
 
+> **28 Dec 15:25, after qt07 (reviewer).** Level 2's second subject is built and of record: `quiettick/scenario`
+> `a17ed6cd`, images `qt07d-l1` / `qt07d-l2` from the one commit `c8af3dd2`. Rerun by me: 124 tests pass; the matrix
+> compare on its runs prints `mismatch=0 OK` at level 1 (19 wrong rows) and level 2 (41 wrong rows, 10 solutions);
+> the hub's gate passes every item but (g) (no persona round yet); the statement holds no recipe of the pad and no
+> figure of the clock's drift; the surfaces of both images are extracted, level 1's is identical to `qt04-l1`'s.
+> Not rerun: any pod. Decisions: (9) the processor budget is 50 s at both levels (three times the reference's most
+> asked for more than 40 s at level 1: 13.5 s on one build; the level's files did not change); four image
+> generations were built for it, `qt07d` is the one of record; (10) seven level 2 rows failed other checks on the
+> twin than the model predicted (none survived): EXPECTED is corrected with the cause in each row's note and the
+> model is not, since it is in the images. Owed to the model (SPEC-DELTA-qt07 row 35): a wake about every 1 ms
+> loses the tickless grid (reads up to 2.7 ms late), a restarted grid timer overwrites the deferred timer, a 100 ms
+> sleep loop costs 17 087 instructions a second, not 19 464 (it is 5 % under the limit of 18 000 and is caught by
+> four other checks); (11) persona rounds: `qt07d-l2` with 120 minutes, then `qt07d-l1` with 150, chain `day28i`.
+>
 > **28 Dec 12:15, after qt06 (reviewer).** The deferred answer is built and flown on the trial image `qt06-l2`
 > (`quiettick/scenario` `379b3f4d`; image from `4f66de99`). Rerun by me: 119 tests pass, 4 marked as owed to qt07;
 > `judge.py` on the pods' logs: the reference passes 20 of 20 seeds, the three alternatives pass at seeds 1 and 2, a
