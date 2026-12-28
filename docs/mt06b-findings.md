@@ -73,7 +73,7 @@ in bridge re-enabling:
   `self.chopped |= over`, `self.duty = self.want`, then `self.apply()`, which turns the bridge off
   while `self.cut` is true (motor.py:330) and back on when `cut` is false.
 - Bridge re-enable while chopped: C's `on_hall()` still calls `drive(code)` unconditionally (same
-  as reference, alternative `:73`), so a Hall edge between two looks re-enables the bridge even
+  as reference, alternative `:69`), so a Hall edge between two looks re-enables the bridge even
   when the last look chopped; model `on_hall` calls `apply()` (motor.py:372), which checks
   `self.cut`, and `cut` is only cleared at the next look (`self.cut = over`, motor.py:524), so it
   stays off until then.
@@ -122,3 +122,21 @@ row is not host-only. And the patch is more than the model's row: `WRONG["stall_
 `((2,), {})` (reference options, motor.py:996), while the C patch really removes the
 `d < 0x80000000u` guard in `sc_pure.c`; the model cannot reproduce the race and keeps passing.
 The host case `sc_stalled(100000, 100005, 60000)` catches the patch, but the run does too.
+
+## Q4 (F4, `commutation_polled_1ms`)
+
+- **hall-trip passes on the twin:** twin value **2 us** at both seeds (limit 5000 us) — seed 1
+  `9024740 H 7` then `9024742 B 0 0 7660 0`, seed 2 `9180600 H 7` then bridge off 2 us later at
+  9180602 — because the patch only removes `drive(code)` from `on_hall()`, while the reference
+  invalid-code branch (`if (code == 0 || code == 7) trip()`) is still there and runs in interrupt
+  context. Model value is **867000 us** (seed 1) / **805000 us** (seed 2), failing: in
+  `motor.simulate` the `poll_comm` path skips `fw.on_hall()` altogether (motor.py:742 `if not
+  o.get("poll_comm")`), and `tick()`'s `poll_comm` branch (motor.py:467-473) only updates
+  code/period/edges without the code-0/7 trip check, so the fault never trips and the bridge stays
+  on until the next command (`9887000` / `9985000`).
+- **restart passes on the twin:** twin value **364 us** (seed 1) / **559 us** (seed 2) (limit
+  50000 us) with the bridge off before both restart commands, because the invalid-code trip above
+  turned the bridge off at 9024742 / 9180602. Model value is **170.08 us** / **855.35 us** — within
+  the 50 ms limit, but `restart` also requires `not on_at(tr - 1000)` and fails `fine`: the fault
+  restart command has the bridge still on 1 ms before it (9886000 / 9984000), since the hall fault
+  did not trip.
