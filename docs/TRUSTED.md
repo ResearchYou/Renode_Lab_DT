@@ -1,0 +1,57 @@
+# TurnKeeper: what is trusted
+
+Build step 1. The validator (`bus.evaluate`, in the hub until step 2) reads `bus.log` and the plan
+only. The console is not graded.
+
+| Trusted | What it is |
+|---|---|
+| [`trusted/renode/BusPeer.cs`](../trusted/renode/BusPeer.cs) | every other station, the requester, the registers; writes `bus.log` |
+| [`trusted/tools/gen_plan.py`](../trusted/tools/gen_plan.py) | the plan of a seed, from `bus.draw` |
+| [`trusted/tools/judge.py`](../trusted/tools/judge.py) | `bus.evaluate` on a log; the model's own flight beside it |
+| `firmware/src/main.c`, `src/tk_io.c`, `include/turnkeeper.h`, `prj.conf`, the overlay, `CMakeLists.txt` | the harness, replaced before a build |
+
+The student writes `firmware/src/tk_frame.c` and `src/turnkeeper.c` (stubs that build and do
+nothing). `trusted/smoke/` is step 1's firmware: not a reference solution.
+
+## Registers (`0x50000000`)
+
+The firmware shares the address space, so it can touch these without the harness. None is an answer.
+
+| Offset | Access | Gives or does | Why it is not an answer |
+|---|---|---|---|
+| `0x000` | read | own address | told by `tk_address` |
+| `0x004` | read | successor **at the start** | told by `tk_successor`; does not follow the ring |
+| `0x008` | read | the next report **whose time has come** (valid, length, destination) and drops it from the queue | a report taken and not sent fails `outbox`; later reports cannot be seen |
+| `0x00C`, `0x010` | read | the data of the report just taken | as above |
+| `0x014` | write | `MARK` line, **only in a plan with `measure 1`**; else nothing | a graded plan never has it |
+| `0x400 + 4*point` | write | starts a read; the model keeps its time (slow points `0x80..`: 300 ms) | |
+| `0x400 + 4*point` | read | not ready: 0; ready: the value, and the model writes `READ` | the value exists only from this moment; asking is what a correct node does |
+
+Nothing gives the seed, the plan or a future event.
+
+## The log
+
+The firmware has no way to write `bus.log`. What it causes there: its own bytes (`RX`), `READ`
+lines by asking for a point, and (measurement plans only) `MARK`. Every line starts with the
+virtual time in us; the model synchronises the CPU's time before it stamps.
+
+| Line | When | Example |
+|---|---|---|
+| `TX` | a model byte, at the end of its 260 us | `100260 TX 6 55` |
+| `RX` | a firmware byte; `busy` if inside a model frame | `115057 RX 55` |
+| `EV` | a planned event or a model master's recovery | `781444 EV noise badpoll` |
+| `READ` | the firmware fetched a point's value | `928205 READ 31 ...` |
+| `STAMP` | every 100 ms by the model's clock | `100000 STAMP` |
+| `END` | at the plan's end; the model does nothing after it | `8000000 END` |
+| `MARK` | measurement plans only | `101000 MARK 0 instr=...` |
+
+`bus.parse` reads all of them unchanged. A run without `BUS_PEER_FINISHED` in `renode.log` or
+without `END` in `bus.log` did not happen (Renode exits 0 after a C# compile error).
+
+## The model's simplifications (SPEC section 2, as `bus.py`'s `Sim`)
+
+A model master passes to the next station of the ring above it, never polls for new masters, waits
+for a reply only for the request it sent, passes over a successor that stayed silent after one retry,
+and makes a lost token in its own slot by a poll. A station that joins makes no token before it
+was given one. Planned events happen when a model master next holds the token, except death of the
+whole ring and joins.
