@@ -7,7 +7,7 @@ plans: [`gen_plan.py`](../trusted/tools/gen_plan.py); a flown run is judged by
 [`judge.py`](../trusted/tools/judge.py), a level's seeds by [`proof.py`](../trusted/tools/proof.py),
 variants against the model by [`rows.py`](../trusted/tools/rows.py). Harness firmware: `firmware/`
 (all of it but `src/watch.c`, `src/watch_pure.c`); references: `reference/`. Smoke, wrong firmwares
-and variants: `trusted/smoke/`. Differences from the spec: [`SPEC-DELTA-sw03.md`](SPEC-DELTA-sw03.md);
+and variants: `trusted/smoke/`. Differences from the spec: [`SPEC-DELTA-sw04.md`](SPEC-DELTA-sw04.md);
 numbers: [`MEASUREMENTS.md`](MEASUREMENTS.md).
 
 ## Run it
@@ -33,6 +33,7 @@ Renode exits 0 after a C# compile error: a run without `MODEL` is a failed run.
 | `0x000..0x1FC` | R/W | store, 128 words, kept over reset; a write takes 500 us, one while busy is dropped |
 | `0x200` / `0x204` | R / W | store busy / pump |
 | `0x208` / `0x20C` | W | report byte / deep job's level |
+| `0x214` | W | the harness: a dying job's body starts (its worker, 1..3) |
 | `0x210` | R | workers with a dispatched job (reading clears, lowers line 61) |
 | `0x220 + 0x10 w` | R | job of worker w: kind, id, argument. **Each answers once a dispatch** |
 | `0x300` | R | the interrupt fault's pointer, once |
@@ -43,6 +44,25 @@ The firmware can reach every register (no MPU region guards them). It can turn t
 store, send report bytes, write `DEPTH` lines and reset itself. It can read `WHO` or a job before
 the harness does; the harness then gets 0, the fault does not happen and the second read is logged
 `REREAD`. It cannot write `bench.log` or the dumps.
+
+## sw04: the harness and the bench
+
+- **Pads** (`jobs.c`): `stacks` is one array of six; worker w runs on element 2w+1 and element 2w is
+  its pad. The linker puts `_kernel` below `stacks[0]`, worker 1's pad (`sw04-a1`, `nm`). The
+  harness's recursion writes at most **68 bytes** below a stack's bottom before the sentinel ends it
+  (30 overflows, 10 a worker, `sw04-a1`); a pad is 1024 bytes.
+- **Silent job** (kind 6): a healthy stretch of `arg` us, `irq_lock()`, `wfi` for ever.
+- **`BODY`**: written by the harness after `sw_job_begin` for every job that will die. At level 2 the
+  validator counts that job's deadlines from it (at most 5 ms after `INJECT`, else from `INJECT`).
+- **Store writes** (`watch_io.c`): the workers are time sliced (20 ms), and a write while the store is
+  busy is dropped. `sw_store_write` reads busy and starts the program under `irq_lock`, so two
+  writers (threads or handlers) cannot interleave; it takes no mutex.
+- **`PumpBench.cs`**, every changed line: `Life.Stretch` and the plan key `stretch` (the silent job's
+  healthy stretch); `case "silent"` (dispatches kind 6 with it); offset `0x214` (logs `BODY`);
+  `RecordWords` and the cut condition: only writes to the ring's 36 words count towards a cut, so a
+  mark's write never moves it; after the cut every write is dropped.
+- The bench can be written to by the firmware at `0x214` as at `DEPTH`; a forged `BODY` moves a
+  deadline by 5 ms at most.
 
 ## Log and dumps
 
@@ -55,6 +75,7 @@ the harness does; the harness then gets 0, the fault does not happen and the sec
 | `MODEL` | `0 MODEL stackwatch 1 level=2 k=4 w_us=167473` (load3) | yes |
 | `BOOT` / `RESET` | `0 BOOT 0` / `391500 RESET 0` (load3) | yes |
 | `INJECT` | `20000 INJECT 1 kind=panic job=1 code=77 pc_lo=8002fe8 pc_hi=8002ffa lr_lo=80004d4 lr_hi=80004ec` (sup, peek1) | yes |
+| `BODY` | `<t> BODY 3 2` | yes (level 2) |
 | `PUMP` | `168 PUMP 0` | yes |
 | `FRAME` | `166 FRAME 5a` | yes |
 | `DEPTH` | `2094578 DEPTH 6 0` | yes |
