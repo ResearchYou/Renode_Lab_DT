@@ -43,6 +43,13 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 01:39: PinVault hint ladders merged (`b2da3ced`), chain i queued, worker lk04 out.**
+  ph01 ended 01:36 (45 and 77 claims, all true; spot-checked against the flown starter rows). `chain-day30i.sh` waits for
+  chain h: `pv10-l1` 150 persona minutes, `pv10-l2` 180, check `bash /workspace/firmware/tests/run.sh`, TMO 900.
+  Worker lk04 (`w231-lk04.txt`, MeterLink step 2 without the grader) runs alone, limit 02:50, no pod after 02:25, task
+  uuid `efa7931c-4839-4599-9f43-f7a3834bff2d`, works in `~/lab-wt/meterlink-scn`; review as the brief's goal check says,
+  then commit and push `stm32f4/meterlink`. PressGuard: l1, l2, l4 rounds done; l3's last session (sofia-martins) runs;
+  then HALO (f), YubiKey L3 (g), AquaLine L1 (h), PinVault (i). Token guard 30 Dec 13:00.
 - **30 Dec 01:21 (check-in 01:14): PinVault `pv10` is its first image of record; PressGuard rounds nearly done.**
   PinVault (`pinvault/scenario` `339363b5`): flight `pv10` 191 matrix rows, none void (pv09: 183 of 187), 40 and 33
   mutants `mismatch=0 OK`, 21 margins equal pv08, every gate item PASS but (g) (never had a round). Surfaces extracted
