@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "trusted" / "tools"))
 sys.path.insert(0, str(Path.home() / "Renode_Lab_DT-factory/factory/plans/meterlink"))
@@ -73,3 +75,26 @@ def test_judge_run_needs_marker_and_first_line(tmp_path):
     (d / "renode.log").write_text("ML_PEER_FINISHED\n", encoding="ascii")
     (d / "reader.log").write_text("", encoding="ascii")
     assert judge.judge_run(d)[3] == "void"
+
+
+VOID_CASES = [("cut", n) for n in range(1, 485)] + [("nofirst", 0), ("whole", 0), ("silent", 0)]
+
+
+@pytest.mark.parametrize("kind,n", VOID_CASES)
+def test_void_rules(kind, n):
+    lines, plan = excerpt()
+    assert len(lines) == 485
+    if kind == "cut":
+        result, meas, verdict = judge.judge(lines[:n], plan)
+        assert verdict == "void" and not result, n
+    elif kind == "nofirst":
+        result, meas, verdict = judge.judge(lines[1:], plan)
+        assert verdict == "void" and not result
+    elif kind == "whole":
+        result, meas, verdict = judge.judge(lines, plan)
+        assert verdict == "pass", {c: w for c, w in result.items() if w}
+    elif kind == "silent":
+        silent = judge.link.fly(plan, "silent")
+        result, meas, verdict = judge.judge(silent, plan)
+        assert verdict == "fail"
+        assert judge.failed(result) == tuple(c for c in result if c != "run-completes")

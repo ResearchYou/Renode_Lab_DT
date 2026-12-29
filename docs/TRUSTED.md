@@ -12,10 +12,10 @@ is a later task.
 | the plan and the register table | drawn and written before the pod, read only by `ReaderPeer.cs` |
 | the model finish line | `ML_PEER_FINISHED` in `renode.log`; Renode exits 0 after a C# compile error, so a run without it or without the first log line (`100000 STAMP`) did not happen |
 
-The participant writes `src/ml_frame.c` and `src/meterlink.c` (stubs in `firmware/src/` build and
-sleep). Never shipped to a student: `trusted/` (reader, plan/judge/stage/run tools, smoke
-firmware) and `tests/`. `link.py` is the hub's `factory/plans/meterlink/link.py` at
-`~/Renode_Lab_DT-factory`; it is never modified here (SPEC deltas go to `SPEC-DELTA-lk02.md`).
+The participant writes `src/ml_frame.c` and `src/meterlink.c` (stubs build and sleep). Never
+shipped: `trusted/` and `tests/`. `trusted/model/link.py` is a byte copy of the hub's
+`factory/plans/meterlink/link.py` at commit `53bc15c0`, sha256 in
+`tests/test_model_copy.py`, changed only by copying (SPEC deltas: `SPEC-DELTA-lk02.md`).
 
 ## `ReaderPeer.cs`
 
@@ -76,19 +76,28 @@ before `END`, or with a half last line, is void).
 
 ## The harness and the smoke firmware
 
-`firmware/src/ml_io.c` owns USART2 with its receive interrupt (bytes only go to a 512-byte
-message queue; `ml_byte_get(b, wait_us)` blocks up to `wait_us`, `0` is a poll), the 2 kHz fixed
-tick (`CONFIG_TICKLESS_KERNEL=n`), the cycle clock, and the `0x50000000` registers.
-`firmware/src/main.c` starts `ml_run()` in its own 8 KiB thread. `firmware/src/ml_frame.c` and
-`src/meterlink.c` are the student's stubs.
+`firmware/src/ml_io.c` owns USART2 with its receive interrupt (a 512-byte message queue;
+`ml_byte_get(b, wait_us)` blocks up to `wait_us`, `0` polls), the 2 kHz fixed tick, the cycle
+clock and the `0x50000000` registers. `main.c` starts `ml_run()` in its own 8 KiB thread;
+`src/ml_frame.c` and `src/meterlink.c` are the student's stubs.
 
 `trusted/smoke/smoke/` is the step 1 smoke firmware: `ml_frame.c` (codec: CRC-16/X-25,
 stuffing, receiver) and `meterlink.c` (the policy of `link.py`'s `Node`, both levels). Its five
-compile-time switches are SPEC section 6's names: `stop_and_wait` (window 1), `rnr_as_rr`
-(`not ready` taken as `ready`), `resend_oldest` (time-out sends only the oldest), `t1_50ms`
-(time-out 50 ms), `idle_from_connect` (inactivity timer armed only at connect). With none of
-them it follows R1..R15 and is predicted to pass every check at both levels. It is not the
-reference.
+switches (SPEC section 6) are `stop_and_wait`, `rnr_as_rr`, `resend_oldest`, `t1_50ms`,
+`idle_from_connect`; with none it follows R1..R15 and is predicted to pass every check at both
+levels. It is not the reference.
+
+## Host suite
+
+`firmware/tests/test_frame.c` holds the worked examples of SPEC section 7 as five named cases,
+one per pure function of `src/ml_frame.c` (`ml_fcs`, `ml_build`, `ml_rx_byte`, `ml_may_send`,
+`ml_acked`). `firmware/tests/run.sh` compiles `src/ml_frame.c` with the host compiler (using
+the `zephyr/kernel.h` shim under `firmware/tests/shim/`) and prints `ok name` or
+`FAIL name (example): expected …, got …` for each case, a count line, and exits 0 only if all pass; it is
+what a participant runs before a twin run. `tests/test_host_vectors.py` reads every constant
+out of `test_frame.c` and recomputes it from `trusted/model/link.py`, so a case cannot
+disagree with the model. Inside a pod, `trusted/tools/host_suite.sh stub|smoke [-D...]` runs
+the suite against a named codec.
 
 ## Measured in this task
 
