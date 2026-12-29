@@ -51,6 +51,12 @@ cat > "${WORKSPACE_FILE}" <<'JSON'
 JSON
 chown coder:coder "${WORKSPACE_FILE}"
 
+# Run records: root only, so the student can neither read nor change them
+RECORDS="${LAB_RECORDS-/var/lab-records}"
+if [ -n "$RECORDS" ]; then
+    install -d -m 0700 -o root -g root "$RECORDS" || echo "[run-record] cannot create $RECORDS" >&2
+fi
+
 # Start runner (as root — needs access to the Docker socket)
 python3 /usr/local/bin/runner.py &
 

@@ -60,6 +60,30 @@ admins need direct access to saved code, back those PVCs with a storage class
 that supports the desired access workflow, for example snapshots, RWX/NFS, or
 mounting the PVC into an admin/debug pod.
 
+## Run records
+
+The runner keeps one record per run ([run_record.py](run_record.py)), in the layout
+the instructor's class page reads:
+
+    <LAB_RECORDS>/<class>--<student>--<UTC time>/private/runs/rNNN/
+        record.json    run number, times, exit code, hash of the sources
+        firmware.tgz   the sources as they were at the start of the run
+        output/        results.json and metrics.json written by this run
+
+Settings: `LAB_CLASS` (`class`), `LAB_STUDENT` (the Compose project name),
+`LAB_RECORDS` (`/var/lab-records`; set it empty in the IDE's environment to switch
+recording off). Records are root-only in the `challenge-records` volume, which
+`down -v` deletes. Copy them out first, for each student's project:
+
+```bash
+COMPOSE_PROJECT_NAME=user1 ./run.sh cp ide:/var/lab-records/. ./records/
+```
+
+Limits. Hints are not recorded: the blueprint has no hint mechanism. A run that
+ends before the twin writes `results.json` (a failed build, a stop) has a
+`record.json` only. The output folder is the student's, so a `results.json` in a
+record shows what a run left there and is not proof of a grade.
+
 ## Notes
 
 - Place a `problem.md` (or `problem.pdf`) in `./ide/problem/` before building the

@@ -14,6 +14,8 @@ import signal
 import subprocess
 import threading
 
+import run_record
+
 COMPOSE_FILE = "/home/coder/docker-compose.yml"
 PROJECT_NAME = os.environ.get("COMPOSE_PROJECT_NAME", "")
 RUNNER_SERVICE = os.environ.get("RUNNER_SERVICE", "digital-twin")
@@ -52,6 +54,7 @@ def run_test(emit):
     cmd.extend(["run", "--rm", RUNNER_SERVICE])
     emit("info", "$ " + " ".join(cmd))
 
+    record = run_record.start()
     try:
         proc = subprocess.Popen(
             cmd,
@@ -64,6 +67,7 @@ def run_test(emit):
     except Exception as exc:
         emit("error", f"[ERROR] failed to start: {exc}")
         emit("done", "1")
+        run_record.finish(record, 1)
         with _lock:
             _current = None
         return
@@ -79,6 +83,7 @@ def run_test(emit):
         proc.wait()
         returncode = proc.returncode
     finally:
+        run_record.finish(record, returncode)
         with _lock:
             if _current is proc:
                 _current = None

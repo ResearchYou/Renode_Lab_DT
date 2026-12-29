@@ -49,13 +49,17 @@ services:
     environment:
       - "COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-renode_dt}"
       - "RUNNER_SERVICE=digital-twin"
+      - "LAB_CLASS=${LAB_CLASS:-class}"
+      - "LAB_STUDENT=${LAB_STUDENT:-}"
     volumes:
       - challenge-firmware:/home/coder/challenge/firmware
       - challenge-problem:/home/coder/challenge/problem
       - challenge-output:/home/coder/challenge/output
+      - challenge-records:/var/lab-records
       - "${DOCKER_SOCKET_PATH:-/var/run/docker.sock}:/var/run/docker.sock"
 
 volumes:
   challenge-firmware:
   challenge-problem:
   challenge-output:
+  challenge-records:
