@@ -2,9 +2,11 @@
 
 ## Hint 1: where to start
 Everything you write is the four functions in `firmware/src/control.c`. `firmware/tests/run.sh`
-tests them on your machine in a second; the control tests fail on the starter and name the function.
-The starter passes 18 of the 30 checks of a twin run: the bus checks and `pump-cycling`. Those say
-nothing about your code, only that you have not broken the bus.
+runs the frame tests and a control smoke test on your machine in a second: one case per function,
+from numbers the statement prints. The control sample fails on the starter and names the function,
+but passing it says only that the function is alive, not that it is right; the twin run judges the
+rules. The starter passes 18 of the 30 checks of a twin run: the bus checks and `pump-cycling`.
+Those say nothing about your code, only that you have not broken the bus.
 
 ## Hint 2: the functions run on every answer
 `control_cycle()` in `actions.c` calls the four functions 10 to 15 times a second and
@@ -26,11 +28,16 @@ Start each call from `sched_alarms() & ALARM_SCHED_MASK` and add your bits with 
 carried over keeps old bits; a word that starts at 0 loses the analyzer's bit 0. Compare the result
 with the last word before you call `sched_alarm_changed()`.
 
-## Hint 6: the PI in the order of the statement
-Take the lines of the pseudocode one at a time and keep `integral`, the time of the last valid call,
-and whether the last call was valid. The dose after an outage tells whether the restart is right: it
-must be 190 plus 8 times the error, not 180 plus something. The unit of `error` is mg/L: a reading of
-60 with a target of 80 is an error of 0.20.
+## Hint 6: the PI in words
+Keep the integrator, the time of the last valid call, and whether the last call was valid. On a
+valid call the error in mg/L is the target 0.80 minus the reading (`(80 - cl_x100) / 100`; a reading
+of 60 is an error of 0.20), and `dt` is the seconds from `now_us` since the previous valid call (0
+on the first valid call after an invalid period). Grow the integrator by `Ki * error * dt`, with
+`Ki` 12; with `Kp` 8, if the grown value plus `Kp * error` would be above 400 mL/h while the error is
+positive, or below 0 mL/h while the error is negative, cancel the growth and keep the previous
+integrator (anti-windup). Limit the integrator to 0..400 mL/h, then set the dose to
+`round(limit(integrator + Kp * error, 0, 400))` mL/h. The dose after an outage tells whether the
+restart is right: it must be 190 plus 8 times the error, not 180 plus something.
 
 ## Hint 7: which check speaks of which rule
 - `level-hysteresis`: the detail gives the level reading at which the pump switched.

@@ -107,9 +107,12 @@ Changed lines from the starter, code without blank lines and comments in bracket
 | 1, control functions | `src/control.c` | +125 / -24 (118) | +72 / -11 (47), a persona's |
 | 2, bus master | `src/transact.c`, `src/sched.c` | +267 / -54 (213) | 150 (133), `tests/host_twin/level2_alt` |
 
-Level 1 is at its ceiling: the statement gives the numbers and 47 lines are enough. Use it for a
-two-hour lab. Level 2 (`--build-arg LEVEL=2`) gives the control functions and asks for retries,
-time-outs, the poll table and offline tracking from the timing rules.
+Level 1 was at its ceiling: the statement gave the numbers and 47 lines were enough. aq22 removed
+the PI pseudocode and the ordered level, interlock and alarm recipes from the statement (replaced
+by numbered requirements) and cut `firmware/tests/test_control.c` to one smoke case per function.
+No persona round has measured the change yet; the next round must show whether first-pass results
+fall. Use it for a two-hour lab. Level 2 (`--build-arg LEVEL=2`) gives the control functions and
+asks for retries, time-outs, the poll table and offline tracking from the timing rules.
 
 `LAB_LEVEL=core` leaves F1, F3 and F5 out, and `corrupt-frame-rejected`, `busy-retry` and
 `noise-resync` with them.

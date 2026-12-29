@@ -87,8 +87,12 @@ def test_the_statements_agree_where_they_say_the_same() -> None:
         blocks = section(text, "The checks").split("\n- ")[1:]
         return {block.split("\n\n")[0].strip() for block in blocks}
 
-    for title in ("Glossary", "The bus and the devices", "How to run and what you get"):
+    for title in ("Glossary", "The bus and the devices"):
         assert section(first, title) == section(second, title), title
+    # aq22b: level 1 calls its control sample a smoke test; level 2 still names the sample tests
+    run_first = section(first, "How to run and what you get").split("`firmware/tests/run.sh`")[0]
+    run_second = section(second, "How to run and what you get").split("`firmware/tests/run.sh`")[0]
+    assert run_first == run_second
     assert checks(first) == checks(second) and len(checks(first)) == 30
 
 

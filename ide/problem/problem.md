@@ -20,7 +20,8 @@ under "Your task", one section per function:
 - [ ] `control_chlorine`: how much chlorine is dosed.
 - [ ] `interlock_turbidity` (and `interlock_storm`): when the outlet valve is closed.
 - [ ] `alarms_update`: what the operator panel shows.
-- [ ] `firmware/tests/run.sh` passes. It takes a second and costs no twin run.
+- [ ] `firmware/tests/run.sh` passes. It takes a second and costs no twin run; for the control
+  functions it is a smoke test only (see "How to run and what you get").
 - [ ] One twin run (the IDE's Run button) passes.
 
 ## Glossary
@@ -87,8 +88,9 @@ Bus timing rules that the trusted nodes enforce:
 ## What the starter already does
 
 `firmware/src/` is a complete Modbus RTU master and scheduler. It compiles and boots; the
-frame-layer host tests pass (`test_modbus.c`), and the sample control tests (`test_control.c`,
-run after them by `firmware/tests/run.sh`) fail on the four stubs and name each function.
+frame-layer host tests pass (`test_modbus.c`), and the control smoke test (`test_control.c`, one
+case per function, run after them by `firmware/tests/run.sh`) fails on the four stubs and names each
+function.
 `bus_uart.c` (interrupt RX ring buffer with per-byte timestamps, `bus_send`, `bus_read_frame`), `modbus.c`
 (CRC-16/MODBUS, request builder, response parser) and `transact.c` (retry policy, per-unit
 timeouts and statistics, online/offline tracking) are done. `sched.c` runs the poll table:
@@ -119,18 +121,23 @@ The pump has a state, on or off, which starts as **off**. (The given boot code r
 when the reading is 0 or 4000 and above, which the tank never holds: the plant reports 0 for a
 failed level sensor.
 
-1. A valid level **below 1200 mm** (`LEVEL_PUMP_ON_MM`) turns the pump on; a valid level **above
-   1800 mm** (`LEVEL_PUMP_OFF_MM`) turns it off. In between, and while the level is not valid, the
-   state stays as it is.
-2. After that, `in->pump_valid && in->motor_fault == VFD_FAULT_OVERTEMP` turns the pump off,
-   whatever the level. Because this changes the state, the pump does not come back between the
-   thresholds when the fault clears; it needs a new level below 1200 mm. Other fault codes only
-   raise an alarm.
-3. Write `out->pump_run` and `out->speed_pct`: 70 % (`PUMP_CONTROL_SPEED_PCT`) when on, 0 when off.
-   (Above 90 % for 10 s the motor overheats.)
+- **R1.** The pump is off at the start (the given boot code runs it at 60 % until the first call).
+- **R2.** A valid level **below 1200 mm** (`LEVEL_PUMP_ON_MM`) requires the pump to run within 1.0 s of
+    that reading; a valid level **above 1800 mm** (`LEVEL_PUMP_OFF_MM`) requires it to stop within
+    1.0 s. Between the two thresholds, and while the level is not valid, the pump output is unchanged
+    from the previous call. Once stopped above 1800 mm the pump stays off between the thresholds
+    until a valid level below 1200 mm.
+- **R3.** While `in->pump_valid` is true and `in->motor_fault == VFD_FAULT_OVERTEMP`, the pump is off at
+    0 % within 1.0 s of the fault code appearing, whatever the level. After an overtemp stop the pump
+    stays off between the thresholds when the fault clears; a new valid level below 1200 mm is
+    needed to start it. A fault code other than `VFD_FAULT_OVERTEMP` does not stop the pump; it only
+    raises alarm bit 5.
+- **R4.** `out->pump_run` is true and `out->speed_pct` is 70 % (`PUMP_CONTROL_SPEED_PCT`) when the pump is
+    on, and false and 0 when it is off. (Above 90 % for 10 s the motor overheats.)
+- **R5.** The true level stays in 800..2200 mm from 2 s on, with no overflow at 2400 mm and no dry run at
+    300 mm, at most 6 pump starts in the run and no motor overheat.
 
-The checks allow the poll and the bus their time: the pump must follow a level or a fault within
-1.0 s.
+The 1.0 s is the time the checks allow the poll and the bus.
 
 The tank holds 6 L per mm. The outflow is 300 L/min until 8 s, 550 L/min in the morning peak
 until 16 s, 280 L/min until 28 s and 150 L/min after it. The tank overflows at 2400 mm and the
@@ -144,23 +151,28 @@ The true chlorine has to reach the target of 0.80 mg/L and hold it; the limits a
 `chlorine-band` in "The checks". The chlorine demand of the river water steps up at 17 s, so no
 constant dose holds the band.
 
-- `cl_valid` false: the output is the fail-safe **180 mL/h** (`CHLORINE_DOSE_FAILSAFE_ML_H`).
-- The first call with a valid reading, at the start and after every such period: the integrator is
-  set to the base dose of 190 mL/h (`CHLORINE_DOSE_BASE_ML_H`) and `dt = 0`.
-- Every valid call:
-
-  ```text
-  error = (CHLORINE_TARGET_X100 - cl_x100) / 100.0        in mg/L
-  dt    = time since the previous valid call               in seconds
-  next  = integral + Ki * error * dt
-  if next + Kp * error > 400 and error > 0:  next = integral      (anti-windup)
-  if next + Kp * error < 0   and error < 0:  next = integral      (anti-windup)
-  integral = clamp(next, 0, 400)
-  output   = round(clamp(integral + Kp * error, 0, 400))   in mL/h
-  ```
-
-  `Kp` is `CHLORINE_PI_KP`, 8.0 mL/h per mg/L. `Ki` is `CHLORINE_PI_KI`, 12.0 mL/h per (mg/L x s).
-- Write the output to `out->dose_ml_h`.
+- **R6.** When `cl_valid` is false the output is the fail-safe **180 mL/h**
+    (`CHLORINE_DOSE_FAILSAFE_ML_H`), reached within 1.0 s of `cl_valid` becoming false.
+- **R7.** The first valid call at the start, and the first valid call after any period with `cl_valid`
+    false, starts the integrator at the base dose of 190 mL/h (`CHLORINE_DOSE_BASE_ML_H`) with `dt`
+    0: its output is `190 + Kp * error` of that call's reading, rounded as below. After the 9..12 s
+    outage that first dose is within 2 mL/h of this; after the second outage the first new dose is
+    within 1 mL/h (F16).
+- **R8.** On every valid call the error is `(CHLORINE_TARGET_X100 - cl_x100) / 100` in mg/L, and `dt` is
+    the time in seconds since the previous valid call, from `now_us`. The integrator is the base
+    dose plus the sum of `Ki * error * dt` over the valid calls since it started (R7).
+- **R9.** The gains are `Kp` = `CHLORINE_PI_KP`, 8.0 mL/h per mg/L, and `Ki` = `CHLORINE_PI_KI`,
+    12.0 mL/h per (mg/L x s).
+- **R10.** The integrator stays in 0..400 mL/h, and it does not wind up: a call whose dose would pass a
+     limit in the direction of the error (above 400 mL/h with the reading below the target, below
+     0 mL/h with the reading above it) adds nothing to the integrator.
+- **R11.** The output is `round(integrator + Kp * error)` limited to 0..400 mL/h, written to
+     `out->dose_ml_h`. Every dose written is in 0..400 mL/h, and during F7 the dose reaches 0 mL/h.
+     Within 0.7 s after F7 ends the dose is back at 22 mL/h or more.
+- **R12.** From 8 s the true chlorine is in 0.50..1.00 mg/L for at least 82 % of the time, never above
+     1.50 mg/L, never below 0.20 mg/L for more than 2.5 s, and every sample from 21.0 to 24.5 s is
+     within 0.02 mg/L of 0.80. Within 10 s after 16 s the dose rises at least 16 mL/h above its value
+     just before.
 
 Worked step: the first valid reading is 60 (0.60 mg/L). `error = 0.20`, `dt = 0`, so the output is
 `round(190 + 8.0 * 0.20) = 192`. One second later, still at 60, the integrator is
@@ -173,13 +185,16 @@ online, that is, answers. **It does not depend on the analyzer's `STATUS` valid 
 of the chlorine reading only: with `STATUS` 0 and an analyzer that answers, `cl_valid` is false and
 `turb_valid` is true.
 
-- A valid reading **above 4.00 NTU** (`TURB_INTERLOCK_X100`) latches the interlock and closes the
-  outlet valve (`out->valve_open = false`). The valve must be closed within 500 ms of the first
-  such reading.
-- The latch is released, and the valve opened, after valid readings **below 2.00 NTU**
-  (`TURB_REOPEN_X100`) for **2 s** (`TURB_REOPEN_US`) without a break. A reading of 2.00 NTU or
-  more, or `turb_valid` false, starts the 2 s again; the latch holds meanwhile.
-- The valve starts open. `interlock_storm()` returns true while the interlock is latched.
+- **R13.** The valve starts open. A valid reading **above 4.00 NTU** (`TURB_INTERLOCK_X100`) latches the
+     interlock and `out->valve_open` is false within 500 ms of the first such reading; the valve is
+     not closed before any reading above 4.00 NTU. A reading of exactly 4.00 NTU does not latch it.
+     `interlock_storm()` returns true while the interlock is latched.
+- **R14.** `turb_valid` is true while the analyzer answers, whatever its `STATUS` valid bit says. The
+     latch is released and `out->valve_open` becomes true only after valid readings **below
+     2.00 NTU** (`TURB_REOPEN_X100`) continuously for **2 s** (`TURB_REOPEN_US`). A reading of
+     2.00 NTU or more, or `turb_valid` false, starts the 2 s again; the latch holds and the valve
+     stays closed meanwhile. After the analyzer's silence (F10) the valve does not reopen before 2 s
+     after its first answer.
 
 ### `alarms_update(out, in)` — alarm word and plant state
 
@@ -195,9 +210,18 @@ of the chlorine reading only: with `STATUS` 0 and an analyzer that answers, `cl_
 | 5 | the VFD (unit 1) is offline, or `pump_valid` is true and `motor_fault` is not 0 |
 | 6 | the dosing pump (unit 2) is offline (`ALARM_BUS_ERROR`; no other bus error sets it) |
 
-The scheduler keeps the three offline conditions: start from `sched_alarms() & ALARM_SCHED_MASK`
-(bits 0, 5 and 6) and add the others. Call `sched_alarm_changed()` when the word changes, so that
-the HMI is written within 200 ms instead of at the next second.
+- **R15.** Each bit of the alarm word is set exactly while its condition in the table holds. The
+     comparisons are strict: above 2200 mm, below 800 mm, below 0.50 or above 1.00 mg/L. A level
+     that is not valid (a reading of 0) sets neither bit 2 nor bit 3. Bits 0, 5 and 6 are the
+     scheduler's offline conditions: the word holds them as `sched_alarms()` gives them
+     (`ALARM_SCHED_MASK`), and bit 5 is also set while `pump_valid` is true and `motor_fault` is
+     not 0.
+- **R16.** When `out->alarms` changes from the previous call, call `sched_alarm_changed()` so that the HMI
+     is written within 200 ms instead of at the next second; do not call it when the word did not
+     change.
+- **R17.** `out->state` follows the order of the paragraph below: 2, otherwise 3, otherwise 1.
+- **R18.** Bits 1, 2, 3, 4 and 5 of the alarm word and the plant state follow their conditions within
+     1.0 s; bit 4 is not judged during and shortly after an analyzer outage.
 
 `out->state` is `PLANT_STATE_STORM_INTERLOCK` (2) while the interlock is latched; otherwise
 `PLANT_STATE_DEGRADED` (3) while `cl_valid` is false; otherwise `PLANT_STATE_NORMAL` (1). State 0
@@ -246,8 +270,9 @@ build fails, and 3 when the run is **void**: the platform failed, not your firmw
 not count; run again. A twin run takes two to three minutes. The first lines of the run's output and
 the report's timeline give the draw; with the same `AQL_*` values a run can be repeated exactly.
 `output/logs/n0.log` is your PLC console (useful, never graded); the checks read only the trusted
-nodes' logs. `firmware/tests/run.sh` runs the frame-layer tests and the sample control tests in
-`test_control.c`, each named after the function it checks.
+nodes' logs. `firmware/tests/run.sh` runs the frame-layer tests and the control smoke test in
+`test_control.c`: one case per function, each named after the function it checks. A function that
+passes its case is alive, not right: the rules of "Your task" are judged by the twin run only.
 
 ## The checks
 
@@ -320,11 +345,11 @@ Given:
 
 ## Where to start
 
-1. Run `firmware/tests/run.sh`: the frame tests pass, the control tests fail and name the four
-   functions. The untouched starter passes 18 of the 30 checks of a twin run: `native-tests`,
-   `build`, all other "given" checks and `pump-cycling`.
+1. Run `firmware/tests/run.sh`: the frame tests pass, the control smoke test fails and names the
+   four functions. The untouched starter passes 18 of the
+   30 checks of a twin run: `native-tests`, `build`, all other "given" checks and `pump-cycling`.
 2. Write `control_level`, then `interlock_turbidity` and `alarms_update`, then `control_chlorine`.
    Run the host tests after each.
-3. Run the twin when the host tests pass. If a check fails, read its detail and the times in it, find
-   the fault in the table above, and look at the logs before you change anything. The `hint` command
-   prints the hints one by one.
+3. Run the twin when the frame tests and the smoke test pass. If a check fails, read its detail and
+   the times in it, find the fault in the table above, and look at the logs before you change
+   anything. The `hint` command prints the hints one by one.
