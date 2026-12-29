@@ -5,7 +5,11 @@
 
 uint16_t ml_fcs(const uint8_t *p, size_t n)
 {
+#ifdef WRONG_FCS_INIT
+	uint16_t c = 0x0000;
+#else
 	uint16_t c = 0xFFFF;
+#endif
 
 	while (n--) {
 		c ^= *p++;
@@ -34,7 +38,11 @@ size_t ml_build(uint8_t *out, uint8_t addr, uint8_t ctrl, const uint8_t *info, s
 	for (size_t i = 0; i < len + 4; i++) {
 		uint8_t b = body[i];
 
+#ifdef WRONG_NO_STUFF
+		if (0) { /* wrong: 0x7E / 0x7D are not escaped */
+#else
 		if (b == ML_FLAG || b == ML_ESC) {
+#endif
 			out[n++] = ML_ESC;
 			out[n++] = (uint8_t)(b ^ 0x20);
 		} else {
@@ -95,8 +103,13 @@ bool ml_may_send(uint8_t vs, uint8_t va, uint8_t window)
 
 uint8_t ml_acked(uint8_t nr, uint8_t va, uint8_t vs)
 {
+#ifdef WRONG_ACK_NO_MOD
+	uint8_t n = (uint8_t)(nr - va);
+	uint8_t sent = (uint8_t)(vs - va);
+#else
 	uint8_t n = (uint8_t)((nr - va) & 7);
 	uint8_t sent = (uint8_t)((vs - va) & 7);
+#endif
 
 	return n <= sent ? n : 0;
 }
