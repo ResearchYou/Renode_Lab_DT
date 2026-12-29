@@ -83,3 +83,33 @@ first block, size compared at the end.
 
 A run of the reference takes 183 to 218 s on `sp15-l1` (`sp15-l1-pair`, `sp15-l1-first`), 180 to 214 s of it in Renode. One
 processor is enough, because Renode runs the five machines in turn. Memory peaks at 1,113 to 1,159 MiB including file cache. The real-time hold of Renode is lifted (`lift_realtime_hold`).
+
+## What the radio does not model
+
+The five boards share one Renode UART hub. The hub forwards each byte to every other board the
+moment it is written, and a board writes a whole frame at one instant, then sleeps the frame's line
+time (100 us a byte). A 464-byte DATA frame therefore reaches every listener at once while its
+sender holds the air for 48 ms in its own books only. A listener counts its quiet time (station
+4 ms, gateway 3 ms, raider 1 ms) from the last byte it heard, so it may send while that frame
+would still be on a real radio's air. No frame is lost to this: both frames arrive whole.
+
+Measured on 29 Dec 2026 from the gateway's and the raider's logs of 22 reference runs of `sp19-l1`
+on the shared clock and one with a clock per board: 494 to 545 pairs of frames a run whose charged
+air times overlap. Most are a station frame (at most 2.1 ms) inside a gateway DATA frame,
+354 to 396 a run; the longest are a raider DATA frame against a gateway DATA frame, up to 46 ms,
+94 to 134 pairs a run. The count rests on stamps of 1 ms and on the gateway handling a frame when
+its own sleep ends; a station logs no send, so station against station is a floor (0 to 5 a run).
+The clock makes no difference: at one seed, 535 on the shared clock and 532 with a clock per board.
+
+No check reads an overlap: `airtime` adds up bytes (`trusted/harness/check_skypatch.py:393-411`)
+and the statement promises 1,920 bytes a second, not a free channel. On a real radio the reference
+would lose these frames and its byte counts and times would be other numbers; the limits above are
+limits of this model.
+
+Not explained: 17 `GW_CRC_BAD` lines in the 22 runs (0 to 2 a run) that the plan does not inject,
+each stamped 27 ms after a raider DATA send. Every one of those runs passed its 14 checks.
+
+A repair would have every listener count quiet from the end of the heard frame's line time (the
+given `radio.c`, the gateway and, if the attacker is to obey it, the raider). It moves the time of
+every answer and the race between the gateway's and the raider's DATA, so it needs a new image, the
+matrix and the margins flown again. Not done.
