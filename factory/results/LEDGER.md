@@ -4365,3 +4365,13 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - Kit `f846d762` (`dev/kit-pace-marks`): marks need the quantum and lie on whole quanta. Flight `cg16spike2` tests that 33 slices are then the same run.
 - Mistake of mine: the first flight's compare looked for rows under `l1/output/batch`, but `--parallel 2` puts them under `l1/p1/...`; 0 of 24 "the same" was a missing file every time. A compare step must fail loudly on a missing file, apart from a different one.
 - Not known: a script that sets no quantum (single machine). Study `st02` finds which scenarios that concerns.
+
+## 29 Dec 20:02: a run cut on whole quanta is the same run to the microsecond; labkit 1.7.0
+
+- ColdGate (`cg16spike2`, kit with cuts on whole quanta): 33, 10 and 7 slices, two seeds, both levels: 30 of 30 trusted files byte for byte as the whole run; a sliced row flown twice: 10 of 10. The first flight's 33 equal slices off the quantum had changed all five logs.
+- GaraVoce (`gv05spike`, one machine): its script sets no quantum; setting 100 us changes no file, and the whole rows equal `gv04`'s. Sliced in 7, 8 and 20: 17 of 18 files the same. One `events.log` (level 1, 8 slices): 2 of 3001 lines, a latency 0.125 us larger (two instructions), each the first `DONE` after a cut; five other cuts without a trace; repeatable. Cause not found.
+- Verdicts and check details: equal to the whole row in all 26 rows of the two flights.
+- ColdGate's real image with 10 marks on base kit1.7.0 (`cg17`): both pairs leave five logs the same, and the same as the pair flown whole on `cg15`.
+- `gw.log` of a ColdGate reference run is empty; a compare that tests "not empty" must say "empty" and not "missing".
+- Rule taken into `RUNTIME.md` section 10: an even number of slices (a mark says "this far at least", and one must lie on half of the plan); a sliced image is flown as its own reference.
+- Not known: why a cut moves a latency by two instructions in two of seven places; a script with resets inside or between runs (YubiKey).

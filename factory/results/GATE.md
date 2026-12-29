@@ -6,7 +6,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image | (m) repeatable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | candidate 3a3bfd9 (dev/aqualine-sched), level 1: aql23, level 2: aql23-l2 | PASS | PASS | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| AquaLine | candidate 66c5d3e (dev/aqualine-sched), level 1: aql23, level 2: aql23-l2 | PASS | PASS | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | VoltChain | record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 7571d48 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate 0879d26 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
@@ -17,7 +17,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VanGate | record d1cfece (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 75bdac0 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record e731527 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| PinVault | candidate 15a8f82 (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| PinVault | candidate caeeb88 (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | GaraVoce | record b7470ec (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record a1638e3 (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 74026f0 (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -37,8 +37,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 
 | Scenario | Head | Level | Tag | Digest | Built from | Tag = head |
 |---|---|---|---|---|---|---|
-| AquaLine | 3a3bfd9 | 1 | `aql23` | 7a897a9fcc63 | 8daff1e | **no**, 3 files of the image differ: docker/scripts/entrypoint.sh, trusted/tools/gen_resc.py, trusted/tools/plc_report.py |
-| AquaLine | 3a3bfd9 | 2 | `aql23-l2` | 172fc7bb7ca8 | 8daff1e | **no**, 3 files of the image differ: docker/scripts/entrypoint.sh, trusted/tools/gen_resc.py, trusted/tools/plc_report.py |
+| AquaLine | 66c5d3e | 1 | `aql23` | 7a897a9fcc63 | 8daff1e | **no**, 3 files of the image differ: docker/scripts/entrypoint.sh, trusted/tools/gen_resc.py, trusted/tools/plc_report.py |
+| AquaLine | 66c5d3e | 2 | `aql23-l2` | 172fc7bb7ca8 | 8daff1e | **no**, 3 files of the image differ: docker/scripts/entrypoint.sh, trusted/tools/gen_resc.py, trusted/tools/plc_report.py |
 | VoltChain | 2fb978f | 1 | `bms16-l1` | 2bcf066303c2 | 28ebaed | no, but nothing that goes into the image differs |
 | VoltChain | 2fb978f | 2 | `bms16-l2` | 08cf6396a295 | 28ebaed | no, but nothing that goes into the image differs |
 | VoltChain | 2fb978f | 3 | `bms16-l3` | a013a6a80602 | 28ebaed | no, but nothing that goes into the image differs |
@@ -65,8 +65,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | YubiKey | 75bdac0 | 4 | `yk17-l4` | 612dfdd11e05 | 8c7cdb9 | no, but nothing that goes into the image differs |
 | GridSync | e731527 | 1 | `gs07-l1` | fa22f0212be3 | 981b720 | no, but nothing that goes into the image differs |
 | GridSync | e731527 | 2 | `gs07-l2` | 094d11fde2d9 | 981b720 | no, but nothing that goes into the image differs |
-| PinVault | 15a8f82 | 1 | `pv08-l1` | 484e445cdc45 | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
-| PinVault | 15a8f82 | 2 | `pv08-l2` | 78c9add6a1da | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
+| PinVault | caeeb88 | 1 | `pv08-l1` | 484e445cdc45 | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
+| PinVault | caeeb88 | 2 | `pv08-l2` | 78c9add6a1da | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
 | GaraVoce | b7470ec | 1 | `gv04-l1` | cc3b0d653dfa | 38da2f3 | no, but nothing that goes into the image differs |
 | GaraVoce | b7470ec | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
 | CarpatSat | a1638e3 | 1 | `cs15-l1` | 00ab30843046 | ae0ca75 | no, but nothing that goes into the image differs |
@@ -90,7 +90,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | SteadyCut | 2e8f677 | 1 | `mt07-l1` | fbf9cc214682 | 9b1108e | no, but nothing that goes into the image differs |
 | SteadyCut | 2e8f677 | 2 | `mt07-l2` | d11eeace7d50 | 9b1108e | no, but nothing that goes into the image differs |
 
-## AquaLine: candidate 3a3bfd9 (dev/aqualine-sched), level 1: aql23, level 2: aql23-l2
+## AquaLine: candidate 66c5d3e (dev/aqualine-sched), level 1: aql23, level 2: aql23-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 131 typed lines (firmware to reference/firmware); limit 250
@@ -109,8 +109,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/build_plc.py:7, trusted/tools/build_plc.py:29; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:88, trusted/tools/lab_results.py:31; run-completes is a check
 - (k) image = commit: **FAIL**.
-  - level 1: FAIL. aql23 = commit 8daff1e, digest 7a897a9fcc63 (as the caller of lab build said); 3 files that go into the image are different in the judged commit 3a3bfd9: docker/scripts/entrypoint.sh, trusted/tools/gen_resc.py, trusted/tools/plc_report.py
-  - level 2: FAIL. aql23-l2 = commit 8daff1e, digest 172fc7bb7ca8 (as the caller of lab build said); 3 files that go into the image are different in the judged commit 3a3bfd9: docker/scripts/entrypoint.sh, trusted/tools/gen_resc.py, trusted/tools/plc_report.py
+  - level 1: FAIL. aql23 = commit 8daff1e, digest 7a897a9fcc63 (as the caller of lab build said); 3 files that go into the image are different in the judged commit 66c5d3e: docker/scripts/entrypoint.sh, trusted/tools/gen_resc.py, trusted/tools/plc_report.py
+  - level 2: FAIL. aql23-l2 = commit 8daff1e, digest 172fc7bb7ca8 (as the caller of lab build said); 3 files that go into the image are different in the judged commit 66c5d3e: docker/scripts/entrypoint.sh, trusted/tools/gen_resc.py, trusted/tools/plc_report.py
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. aql23 7a897a9fcc63: its runs are about another tree than the judged one, see (k)
   - level 2: UNKNOWN. aql23-l2 172fc7bb7ca8: its runs are about another tree than the judged one, see (k)
@@ -428,7 +428,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; gs07-l1: gs07/l1-pair-1848/p3 reference@s11 and gs07/l1-pair-1848/p1 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; gs07-l2: gs07/l2-pair-1848/p2 reference@s11 and gs07/l2-pair-1848/p3 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
 
-## PinVault: candidate 15a8f82 (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2
+## PinVault: candidate caeeb88 (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 60 typed lines (firmware to reference/firmware-l1); limit 250
@@ -438,7 +438,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. 40 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 4 red-team rows, 2 solutions
   - level 2: PASS. 33 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 6 red-team rows, 2 solutions
 - (d) host/target split: **PASS**. 8 patches with an __arm__ branch: arm_boot_not_locked, arm_compare_exits, arm_crc_ignored, arm_last_digit_ignored, arm_limit_6, arm_one_page, arm_pins_not_copied, arm_tamper_lost_at_turnover
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:232
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:239
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 14 checks; no graded starter run of the judged tree on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 14 checks; no graded starter run of the judged tree on disk
@@ -447,8 +447,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:34; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:31; run-completes is a check
 - (k) image = commit: **FAIL**.
-  - level 1: FAIL. pv08-l1 = commit 3e9a8a8, digest 484e445cdc45 (as the caller of lab build said); 1 files that go into the image are different in the judged commit 15a8f82: trusted/tools/grade.py
-  - level 2: FAIL. pv08-l2 = commit 3e9a8a8, digest 78c9add6a1da (as the caller of lab build said); 1 files that go into the image are different in the judged commit 15a8f82: trusted/tools/grade.py
+  - level 1: FAIL. pv08-l1 = commit 3e9a8a8, digest 484e445cdc45 (as the caller of lab build said); 1 files that go into the image are different in the judged commit caeeb88: trusted/tools/grade.py
+  - level 2: FAIL. pv08-l2 = commit 3e9a8a8, digest 78c9add6a1da (as the caller of lab build said); 1 files that go into the image are different in the judged commit caeeb88: trusted/tools/grade.py
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. pv08-l1 484e445cdc45: its runs are about another tree than the judged one, see (k)
   - level 2: UNKNOWN. pv08-l2 78c9add6a1da: its runs are about another tree than the judged one, see (k)

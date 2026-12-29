@@ -143,7 +143,7 @@
    ],
    "error": null,
    "branch": "dev/aqualine-sched",
-   "commit": "3a3bfd97b1524071658d9b8cc1807d5a2d607aea",
+   "commit": "66c5d3ee40040fdfc4ac8e208b02e56b244e7cce",
    "manifest": {
     "present": true,
     "id": "aqualine",
@@ -14884,7 +14884,7 @@
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "15a8f824558c379934f6399d445a0fcad4d54379",
+   "commit": "caeeb88824c02d1ec4ca9a38b62147a792ddf0ff",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -15068,7 +15068,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:232"
+     "trusted/tools/grade.py:239"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -15085,7 +15085,7 @@
     "trusted_record": [
      "trusted/tools/checks.py:35",
      "trusted/tools/checks.py:51",
-     "trusted/tools/grade.py:215"
+     "trusted/tools/grade.py:222"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -15095,7 +15095,7 @@
      "trusted/tools/grade.py:168"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:204"
+     "trusted/tools/grade.py:211"
     ]
    },
    "machines": [
@@ -28497,7 +28497,7 @@
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "15a8f824558c379934f6399d445a0fcad4d54379",
+   "commit": "caeeb88824c02d1ec4ca9a38b62147a792ddf0ff",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -28681,7 +28681,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:232"
+     "trusted/tools/grade.py:239"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -28698,7 +28698,7 @@
     "trusted_record": [
      "trusted/tools/checks.py:35",
      "trusted/tools/checks.py:51",
-     "trusted/tools/grade.py:215"
+     "trusted/tools/grade.py:222"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -28708,7 +28708,7 @@
      "trusted/tools/grade.py:168"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:204"
+     "trusted/tools/grade.py:211"
     ]
    },
    "machines": [
