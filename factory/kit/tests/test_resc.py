@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from labkit import completion, resc as resc_module
-from labkit.resc import Resc, format_duration, ram_fill, run_renode
+from labkit.resc import Resc, format_duration, mark_token, pace_mark, paced_run, ram_fill, run_renode
 
 
 def fake_renode(tmp_path: Path, body: str) -> str:
@@ -479,3 +479,34 @@ def test_all_marks_and_the_end_marker_reach_the_planned_time(tmp_path: Path) -> 
     body = marks + f"echo '{marker} at=10.6' >> \"$LABKIT_END_FILE\"\necho '{marker}'\nexit 0\n"
     info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, body))
     assert info["end_reached"] is True and info["reached_seconds"] == 10.6
+
+
+def test_a_hand_written_script_gets_the_same_lines_as_run_for() -> None:
+    script = Resc().quantum(0.0001).run_for(12.02, marks=7)
+    token = _mark_tokens(script.text())[0]
+    lines = paced_run(12.02, marks=7, quantum_s=0.0001, token=token)
+    assert lines == script.text().splitlines()[1:]
+    assert len(mark_token()) == 16 and mark_token() != mark_token()
+
+
+def test_paced_runs_of_one_script_share_the_token_and_are_read(tmp_path: Path) -> None:
+    token = mark_token()
+    text = "\n".join(paced_run(0.2, marks=4, quantum_s=0.0001, token=token) + [pace_mark(token), "machine Reset"]
+                     + paced_run(0.2, marks=4, quantum_s=0.0001, token=token)) + "\n"
+    script = tmp_path / "run.resc"
+    script.write_text(text)
+    assert text.count("emulation RunFor \"00:00:00.050000\"") == 8 and set(_mark_tokens(text)) == {token}
+    proof = tmp_path / "proof"
+    proof.write_text(f"{resc_module.MARK_WORD} {token} at=0.05\n{resc_module.MARK_WORD} {token} at=0.25\n")
+    log = tmp_path / "renode.log"
+    log.write_text("")
+    assert resc_module._end_reached(script, log, proof)["reached_seconds"] == 0.25
+
+
+def test_a_bad_token_or_quantum_is_refused() -> None:
+    with pytest.raises(ValueError, match="mark token"):
+        pace_mark("not hex")
+    with pytest.raises(ValueError, match="marks need the quantum"):
+        paced_run(1, marks=2, quantum_s=0, token=mark_token())
+    with pytest.raises(ValueError, match="at least 2"):
+        paced_run(1, marks=1, quantum_s=0.0001, token=mark_token())

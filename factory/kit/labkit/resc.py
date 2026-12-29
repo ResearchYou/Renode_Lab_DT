@@ -99,6 +99,45 @@ def end_marker(planned_s: float) -> list[str]:
     return [_note(marker), f'echo "{marker}"']
 
 
+def mark_token() -> str:
+    """The random word of a script's pace marks; one per script."""
+    return secrets.token_hex(8)
+
+
+def pace_mark(token: str) -> str:
+    """The monitor command that notes, in the proof file, how far the run has come."""
+    if not re.fullmatch(r"[0-9a-f]+", token):
+        raise ValueError("a mark token is lower-case hexadecimal: take it from mark_token()")
+    return _note(f"{MARK_WORD} {token}")
+
+
+def paced_run(seconds: float, *, marks: int, quantum_s: float, token: str) -> list[str]:
+    """One run cut into ``marks`` slices with a pace mark between them, for a script written by hand.
+
+    ``quantum_s`` is the quantum the script sets; every paced run of a script takes the same token.
+    Every slice but the last is a whole number of quanta: a RunFor that ends between two quanta gives
+    another run (ColdGate cg16spike: 32.5 s in 33 equal slices, off the 100 us quantum, left other
+    trusted logs; 10 slices of 3.25 s left the same, in both levels).
+    """
+    if marks < 2:
+        raise ValueError("marks must be 0 or at least 2")
+    quantum_us = round(quantum_s * 1_000_000)
+    if quantum_us <= 0:
+        raise ValueError("marks need the quantum")
+    total = round(seconds * 1_000_000)
+    quanta = total // quantum_us
+    slices = [(quanta * (i + 1) // marks - quanta * i // marks) * quantum_us for i in range(marks)]
+    if any(part == 0 for part in slices):
+        raise ValueError("more marks than quanta")
+    slices[-1] += total - quanta * quantum_us
+    lines = []
+    for index, part in enumerate(slices):
+        lines.append(f'emulation RunFor "{format_duration(part / 1_000_000)}"')
+        if index < marks - 1:  # after the last slice the script goes on: its end marker, or its own mark
+            lines.append(pace_mark(token))
+    return lines
+
+
 class Resc:
     """Collects monitor commands line by line."""
 
@@ -192,23 +231,9 @@ class Resc:
         if marks == 0:
             self._lines.append(f'emulation RunFor "{format_duration(seconds)}"')
         else:
-            if marks == 1 or marks < 0:
-                raise ValueError("marks must be 0 or at least 2")
             if not self._quantum_us:
                 raise ValueError("marks need the quantum: call quantum() before run_for")
-            # Every slice but the last is a whole number of quanta: a RunFor that ends between two
-            # quanta gives another run (ColdGate cg16spike: 32.5 s in 33 equal slices, off the 100 us
-            # quantum, left other trusted logs; 10 slices of 3.25 s left the same, in both levels).
-            total = round(seconds * 1_000_000)
-            quanta = total // self._quantum_us
-            slices = [(quanta * (i + 1) // marks - quanta * i // marks) * self._quantum_us for i in range(marks)]
-            if any(part == 0 for part in slices):
-                raise ValueError("more marks than quanta")
-            slices[-1] += total - quanta * self._quantum_us
-            for index, part in enumerate(slices):
-                self._lines.append(f'emulation RunFor "{format_duration(part / 1_000_000)}"')
-                if index < marks - 1:  # the end marker speaks for the last slice
-                    self._lines.append(_note(f"{MARK_WORD} {self._token}"))
+            self._lines += paced_run(seconds, marks=marks, quantum_s=self._quantum_us / 1_000_000, token=self._token)
         self._planned += seconds
         return self
 

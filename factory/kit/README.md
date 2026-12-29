@@ -90,7 +90,9 @@ each slice but the last. `run_renode` then reports `reached_seconds` (0.0 if no 
 and `completion.judge` counts it as a time beside the trusted logs' stamps for the budget rule.
 Marks are opt-in: `marks=0` leaves a script byte for byte as before. The script must have set its
 quantum first: every mark lies on a whole number of quanta, because a slice that ends between two
-quanta gives another run.
+quanta gives another run. A script written by hand takes the same lines from
+`paced_run(seconds, marks=N, quantum_s=Q, token=mark_token())`, with one token for the whole script, and
+`pace_mark(token)` where it wants a mark of its own.
 
 Processor seconds are not the firmware's alone: a loaded host adds to them (148 and 179 s for the same
 firmware and seed in two pods), so a stop near the budget voids, which needs a `stamp` log. Give
