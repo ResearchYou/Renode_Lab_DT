@@ -812,6 +812,23 @@ def alarm_word_log(tmp_path: Path, *, lvl: int = 1500, cl: int = 70, alarm: int 
     return log.write(tmp_path)
 
 
+@pytest.mark.parametrize(("degraded_until", "verdict"), [(2, "PASS"), (8, "FAIL")])
+def test_alarm_word_state_is_judged_from_the_plants_start(tmp_path: Path, degraded_until: int, verdict: str) -> None:
+    """The plant starts 0.6 s after the PLC and its analyzer warms up for 0.5 s: the HMI may show
+    state 3 at run time 1.0 s, but not long after the analyzer's reading became valid."""
+    log = Log()
+    log.first = 0
+    log.lines[5][0] += " phase_ms=600"
+    for index in range(1, 76):
+        log.state(index * 200_000, ast=2 if index * 200_000 < 1_100_000 else 1)
+    for stamp in range(15):
+        state = 3 if stamp < degraded_until or 9 <= stamp < 12 else 1  # 9..12 s: F2
+        log.hmi_all([0, state, stamp, 1500, 70, 80, 3000], stamp * 1_000_000 + 500)
+    log.write(tmp_path)
+    result = check(tmp_path, "alarm-word")
+    assert result.startswith(verdict), result
+
+
 def test_alarm_word_level_high_set_and_clear_passes(tmp_path: Path) -> None:
     """Level above 2200 mm sets bit 2; the bit clears within 1 s after the level falls."""
     log = Log()

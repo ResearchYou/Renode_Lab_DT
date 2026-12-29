@@ -1365,7 +1365,7 @@ def check_alarm_word(logs: Logs, states: list[State]) -> str:
                 if wants and got not in wants:
                     mismatches.append((t, f"bit {bit}", 1 - got, got, bit_reason(states, t, bit)))
         got_state = regs.get(0x0001)
-        if t >= STATE_STARTUP_S and got_state is not None:
+        if t >= STATE_STARTUP_S + logs.phase_s and got_state is not None:
             wants = {state_expected(states, truth) for truth in truths(states, t)}
             if wants and got_state not in wants:
                 mismatches.append((t, "state", max(wants), got_state, ""))
