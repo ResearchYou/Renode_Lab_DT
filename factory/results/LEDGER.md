@@ -4159,3 +4159,11 @@ Reading the whole diff found four things the goal check would have passed.
 - Lesson: the pre-round number (mutants caught by the local check, 38 to 17) moved and the round did not; it is a property of the handout, not a predictor of these personas.
 - oc01: one-change flight (own clock only) breaks the reference. The brief's "one change only" made the result easy to read but tested half of a repair whose README already said the hub must follow. Next time a repair has parts, fly the parts as variants in one image (oc02 does, by an environment variable).
 - Cost: aq22a 5 min, aq22b 10 min, pilot 13 min wall, oc01 37 min; all DeepSeek.
+
+## 29 Dec 06:27: AquaLine scheduler and the shared clock (oc02, oc03)
+
+- Finding: the scenario's given firmware compares two clock readings and works only when they are equal. Renode's shared clock made them equal; the twin passed a scheduler that an exact clock starves. Found only because the clock was repaired first. Confirmed by a 13-line repair flown on both clocks.
+- Lesson: a simulator defect can hide a firmware defect that the same simulator is used to certify. Every multi-machine scenario's reference should be flown once on own clocks; a reference that fails there has a dependency on the artefact. 11 scenarios to go.
+- Lesson: variants in one image by an environment variable (oc02) gave five answers for one build; the control row (`stock` on the new image) is what made the others readable.
+- Mistake (mine): a recursive glob followed a self-link inside a copied pack into the original pack and changed 18 files; restored by exact inverse and verified against the tree. Rules from it: copy packs with `cp -a` only after `find SRC -type l` is empty; patch scripts list their files without following links (`os.walk(followlinks=False)`) and refuse a path outside the copy; originals under `~/lab-reports/*/O1-packs-*` could be made read-only.
+- Worker slip to watch: a link appeared inside an original pack during oc02 although the brief named the pack read-only.

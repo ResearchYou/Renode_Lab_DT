@@ -151,3 +151,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > AquaLine (29 Dec 05:26): level 1 FAIL-EASY explained by `aq22a` (statement holds the solution, local check rehearses it). `aq22b` rewrites the statement as requirements and trims the local sample on `dev/aqualine-statement`; pilot round before any matrix.
 
 > AquaLine (29 Dec 06:02): pilot `aql22` six of six at the first run; `dev/aqualine-statement` not promoted. Candidate, not started: a level whose statement gives the plant and the bands and leaves the controller to the student (checks on the plant, not on `190 + 8 * error`). Own clocks: `oc01` breaks the reference with the stock hub; `oc02` looks for the cause and flies the repair's variants.
+
+> AquaLine (29 Dec 06:27): the given scheduler depends on the shared clock (two clock readings must be equal); repair confirmed on both clocks (`oc03`); flight `oc04` compares the whole level 1 matrix on shared and own clocks with the repair in. Then: the repair into the tree, and one own-clock flight of each other multi-machine scenario's reference.
