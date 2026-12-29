@@ -31,3 +31,15 @@ found the cause from the failure message within 8 to 25 minutes. This is the sce
 
 One session tried a quick `check` command that this lab does not have and its statement does not
 promise.
+
+## 29 Dec 23:15: `gv06-l1`, `gv06-l2` are the images of record; no new round
+
+Gate item (g) reads UNKNOWN for `gv06`: no persona session ran on these tags. The rounds above ran on
+`gv04-l1` and `gv04-l2`. What a participant sees is the same: the surfaces extracted from `gv06-l1` and
+`gv06-l2` (`session.py extract`, 18 and 19 files) have the same checksums, file by file, as those of `gv04`
+(`~/lab-sessions/logs/prep-marks.txt`; the old directories hold one more file, an empty marker of the
+extractor). The images differ in the grader only: the run is cut into 8 slices with a mark between them
+(labkit 1.7.0), so that a stopped run says how far it came. Flown on `gv06`: 46 and 31 mutant rows as
+EXPECTED, 52 reference runs passing, the reference pair equal in itself; against the unsliced run one log of
+level 1 differs in 2 of 3001 lines by a fraction of a microsecond. The rounds on `gv04` are taken to speak
+for `gv06`; the next change a participant can see gets a round of its own.

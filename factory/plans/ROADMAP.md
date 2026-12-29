@@ -208,3 +208,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MedPanel (29 Dec 23:04): spec and host model merged (`bd7e6478`) after the bounce was made physical; build step 1 when the cluster has room.
 > GaraVoce (29 Dec 23:04): `gv06-l1/-l2` with pace marks flown (mismatch 0), margins on `gv06`, candidate; (g) by surface comparison or a round.
 > TideMark (29 Dec 23:04): `tm12-l1/-l2` with pace marks flown (mismatch 0, pair as `tm10`), margins on `tm12`, candidate; (g) by surface comparison or a round.
+> GaraVoce (29 Dec 23:17): `gv06-l1/-l2` of record; surface equal to `gv04`, the rounds on `gv04` speak for it (persona README).
+> TideMark (29 Dec 23:17): `tm12-l1/-l2` of record; surface equal to `tm10`, the rounds on `tm10` speak for it (persona README).
+> HALO (29 Dec 23:17): round on `hc24` held: the surface changed against `hc12`, `hh01` checks the hint ladders first.
+> MeterLink (29 Dec 23:17): build step 1, first half, in work (`lk02`, branch `stm32f4/meterlink`).

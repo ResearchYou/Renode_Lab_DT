@@ -18,9 +18,9 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | YubiKey | record 75bdac0 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record e731527 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | candidate fc3ddcc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
-| GaraVoce | candidate 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| GaraVoce | record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record a1638e3 (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| TideMark | candidate 8bc25be (dev/tidemark-pace-marks), level 1: tm12-l1, level 2: tm12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| TideMark | record 8bc25be (dev/tidemark-pace-marks), level 1: tm12-l1, level 2: tm12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 008c5dc (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 6e41a51 (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 7556193 (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -456,7 +456,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; pv08-l1: its runs are about another tree than the judged one, see (k)
   - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; pv08-l2: its runs are about another tree than the judged one, see (k)
 
-## GaraVoce: candidate 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2
+## GaraVoce: record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 54 typed lines (firmware to reference/firmware-l1); limit 250
@@ -470,7 +470,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 13 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 13 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on gv04-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0; gv04-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 1
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on gv04-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gv06-l1, gv06-l2); gv04-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now gv06-l1, gv06-l2)
 - (h) reference margin: **PASS**. measured on gv06-l1, gv06-l2; smallest margin: hum-rejection hum left 39% (worst 111.5308, limit 184.268005 steps rms, 26 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:36; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
@@ -512,7 +512,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cs15-l1: cs15/matrix-l1-1957/p1 reference@s1 and cs15/matrix-l1-1957/p2 reference@s1-again left the same evidence: bus.log, radio.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cs15-l2: cs15/matrix-l2-1957/p2 reference@s1-again and cs15/matrix-l2-1957/p1 reference@s1 left the same evidence: bus.log, radio.log
 
-## TideMark: candidate 8bc25be (dev/tidemark-pace-marks), level 1: tm12-l1, level 2: tm12-l2
+## TideMark: record 8bc25be (dev/tidemark-pace-marks), level 1: tm12-l1, level 2: tm12-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 109 typed lines (firmware to reference/firmware-l1); limit 250
@@ -526,7 +526,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions; tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm12-l1, tm12-l2); tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm12-l1, tm12-l2)
 - (h) reference margin: **PASS**. measured on tm12-l1, tm12-l2; smallest margin: line-period data lines in 10 s 33% (worst 100, limit 75 lines, 6 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:42; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:39; run-completes is a check

@@ -82,8 +82,7 @@ scenarios:
     title: GaraVoce
     personas: garavoce
     image: garavoce
-    record:    {worktree: garavoce-scn, ref: b7470ec, images: {1: gv04-l1, 2: gv04-l2}}
-    candidate: {worktree: ~/lab-wt/garavoce-marks, images: {1: gv06-l1, 2: gv06-l2}}
+    record:    {worktree: ~/lab-wt/garavoce-marks, ref: 779542d9, images: {1: gv06-l1, 2: gv06-l2}}   # gv04 (b7470ec) until 29 Dec 23:15
   carpatsat:
     title: CarpatSat
     personas: carpatsat
@@ -96,8 +95,7 @@ scenarios:
     personas: tidemark
     image: tidemark
     # Candidate since 27 Dec 07:10 (tm09): grader, statements, datasheet, hints, rows on tm09; the mutant matrix (step 5) is not flown.
-    record:    {worktree: tidemark-scn, ref: 74026f0e, images: {1: tm10-l1, 2: tm10-l2}}
-    candidate: {worktree: ~/lab-wt/tidemark-marks, images: {1: tm12-l1, 2: tm12-l2}}
+    record:    {worktree: ~/lab-wt/tidemark-marks, ref: 8bc25be0, images: {1: tm12-l1, 2: tm12-l2}}   # tm10 (74026f0e) until 29 Dec 23:15
   coldgate:
     title: ColdGate
     personas: coldgate

@@ -4416,3 +4416,8 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - The feared flip did not happen where it could be seen: TideMark's flooding firmware was stopped at 10 % and 20 % of its plan, far below the half that would make it void. The rule's risk remains for a firmware that floods only late in a run; no row tests that yet.
 - Margins measured again on a sliced image cost one command and came out equal (TideMark 15 of 15, HALO 27 of 27) or moved in the fourth digit (GaraVoce 1 of 20).
 - MedPanel, second version: a wrong firmware that is caught on 70 % of seeds stays in the table as `sometimes` with its mechanism. The summary line then reads 16 of 17, and that is the honest line.
+
+## 29 Dec 23:17: a round carried over, and a round held back, by the same comparison
+- `diff -r` of the participant surface of the old and the new image decides whether a persona round still speaks: TideMark and GaraVoce equal (grader-only change), so no six sessions a level were spent; HALO 9 and 7 paths differ, so its old hints cannot be trusted and its round waits.
+- The comparison costs one pod a level and belongs before every promotion and before every round: it is also the check that a grader-only change did not leak into what a participant sees.
+- A hint ladder is tied to a surface, not to a scenario: its file name carries the tag, and a new surface gets a checked ladder before a session may take a hint from it.
