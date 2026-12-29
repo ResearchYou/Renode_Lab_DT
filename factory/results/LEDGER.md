@@ -4463,3 +4463,18 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   (YubiKey level 3: 36 changed lines; I checked hint 1's counts against the flown starter and each name by grep).
 - Given code changed in a line the participant neither writes nor is asked about (AquaLine level 2, one moved line):
   carried over as a judgement, and the README says it is not an equality.
+
+## 29 Dec 23:58: a margins script that names its image in the code writes the old name on new numbers
+
+- TimeCage's and ColdGate's `tests/margins.py` had the tag (and TimeCage the commit) as constants; run on the new
+  flight they would have written `tc11`/`cg15` over numbers of `tc12`/`cg17`, and gate (h) would have read the old tag
+  as "not measured on the judged image" at best. Both now take the tag and commit as arguments; TimeCage's also reads
+  rows of a batch flown with `--parallel`. Third time tonight (GaraVoce's header before): the commit and tag in
+  `margins.json` come from the build log, passed in, never from the script.
+- Pace marks cost processor time, not margins: TimeCage's processor seconds rose by 20 to 40 % (13.3 to 18.6 s at
+  level 1) on a full cluster, every simulated quantity stayed equal.
+- MeterLink lk03: the prediction expected logs of two pods to differ; they are byte-equal on two nodes with different
+  kernels. A never-sleeping firmware costs 7 times the processor time and twice the memory of a plain run (163 s,
+  1.6 GiB): the budget and the pod's memory of step 4 start from these numbers.
+- The twin's UART hands over 1000 firmware bytes in 250 us: baud rate is not observable (the SPEC says so), and no
+  check may rest on how long a firmware frame takes on the wire.

@@ -46,3 +46,13 @@ Gate item (g): PASS at both levels (not every session passed on its first run).
    not what the names stand for (character times).
 5. Lab-wide, not ColdGate's: the typed-line count is shown only after the edit (Andrei,
    Cristian, Darius, Sofia, Ioana); three sessions had a block over its allowance at level 1.
+
+## 29 Dec 23:57: `cg17-l1`, `cg17-l2` are the images of record; no new round
+
+Gate item (g) reads UNKNOWN for `cg17`: no persona session ran on these tags. What a participant sees is the
+same: the surfaces extracted from `cg17-l1` and `cg17-l2` (`session.py extract`, 18 and 17 files) do not
+differ in any path from those of `cg15` (`~/lab-sessions/logs/prep-marks.txt`). The images differ in the
+grader only (the run is cut into slices with a mark between them, labkit 1.7.0, so that a stopped run says
+how far it came). Flown on `cg17`: 31 and 20 mutant rows as EXPECTED, and the 16 margins are those of `cg15`.
+The rounds on `cg15` are taken to speak for `cg17`; the next change a participant can see gets a round of
+its own.

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 23:46
+Last update: 2026-12-29 23:58
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 23:58: ColdGate `cg17` and TimeCage `tc12` are images of record; MeterLink step 1 is complete.**
+  ColdGate (`dev/coldgate-pace-marks` `2755fca5`): 31 and 20 mutants `mismatch=0 OK`, 16 margins equal cg15, surfaces
+  equal cg15 (0 paths). TimeCage (`dev/timecage-pace-marks` `5e9e70fb`): 23, 26, 17 mutants `mismatch=0 OK`, pair 12 of 12
+  files same and as tc11, 20 reference seeds a level pass, 39 margins in simulated time equal tc11 (processor seconds
+  18.6, 15.6, 28.9 against limits 50, 50, 80), surfaces equal tc11 (0 paths at three levels). Both: every gate item PASS
+  but (g), rounds carried over by surface equality (READMEs). Seven scenarios moved to their pace-mark images tonight:
+  HALO, GaraVoce, TideMark, AquaLine, YubiKey, ColdGate, TimeCage. MeterLink (`stm32f4/meterlink` `dca3c8b6`): worker lk03
+  measured section 9's constants in 4 pods (burst of 1000 bytes in 250 us, no reader byte lost in 1000 frames,
+  `ml_reg_read` of 900 bytes with CRC 569 us, plain run 6.3 s / 12.6 s wall, spinning firmware 85 s wall and 1.6 GiB,
+  same binary on two nodes byte-equal); tests 20 passed. AquaLine hints for aql24 merged (`5ae9231f`). Running: `pv10`;
+  chains d (PressGuard), f (HALO), g (YubiKey L3), h (AquaLine L1). No worker running. Next for MeterLink: step 2
+  (plan writer, validator, `grade.py`, host suite) with the spec sentence of `SPEC-DELTA-lk03.md`.
 - **29 Dec 23:46: AquaLine `aql24` and YubiKey `yk19` are images of record; rounds queued by surface comparison.**
   YubiKey levels 2 and 4: surfaces equal yk17 (0 paths), rounds carry over. Level 3: statement changed (contract, not
   recipe); ladder `stm32f4-yubikey-l3.md` checked by me against yk19 (23 of 32 starter checks pass, names and numbers

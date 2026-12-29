@@ -18385,15 +18385,15 @@
    "name": "coldgate",
    "title": "ColdGate",
    "basis": "record",
-   "worktree": "coldgate-scn",
+   "worktree": "~/lab-wt/coldgate-marks",
    "image": "coldgate",
    "images": {
-    "1": "cg15-l1",
-    "2": "cg15-l2"
+    "1": "cg17-l1",
+    "2": "cg17-l2"
    },
    "persona_images": [
-    "cg15-l1",
-    "cg15-l2"
+    "cg17-l1",
+    "cg17-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -18495,8 +18495,8 @@
     }
    ],
    "error": null,
-   "branch": "coldgate/scenario",
-   "commit": "008c5dc901884fdc9b9a8a5f0c8b6f069829acc7",
+   "branch": "dev/coldgate-pace-marks",
+   "commit": "2755fca56d561736e2d24bff1e62844514ed082b",
    "manifest": {
     "present": true,
     "id": "coldgate",
@@ -18701,9 +18701,9 @@
      "trusted/tools/grade.py:281",
      "trusted/tools/grade.py:286"
     ],
-    "kit_version": "1.6.1",
+    "kit_version": "1.7.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
    },
    "run": {
     "sandbox": [
@@ -18750,10 +18750,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "b82e1e48",
+     "commit": "5dc4e18d",
      "image": [
-      "coldgate:cg15-l1",
-      "coldgate:cg15-l2"
+      "coldgate:cg17-l1",
+      "coldgate:cg17-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -19088,13 +19088,13 @@
    },
    "on_disk": [
     {
-     "tag": "cg15-l1",
+     "tag": "cg17-l1",
      "level": "1",
-     "built_from": "b82e1e487e96d3742db59c8661886d0f5d655c53",
+     "built_from": "5dc4e18d6c06d62a8a4f1e739c84b2164b7178ac",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
-     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg15-l1-20261226T174304Z.json",
+     "digest": "sha256:93b667f9153387a3a44b15b61cefe89227ef0b66d1cd916cbba5cb3f6dcd4158",
+     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg17-l1-20261229T175348Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -19125,7 +19125,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cg15/l1-controls-1945/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cg17/l1-controls-1951/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -19138,8 +19138,8 @@
       "same": [
        {
         "pair": [
-         "cg15/l1-pair-1945 reference@s1",
-         "cg15/l1-pair-1945 reference@s1-again"
+         "cg17/l1-pair-1951 reference@s1",
+         "cg17/l1-pair-1951 reference@s1-again"
         ],
         "files": [
          "frames.txt",
@@ -19200,13 +19200,13 @@
      }
     },
     {
-     "tag": "cg15-l2",
+     "tag": "cg17-l2",
      "level": "2",
-     "built_from": "b82e1e487e96d3742db59c8661886d0f5d655c53",
+     "built_from": "5dc4e18d6c06d62a8a4f1e739c84b2164b7178ac",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
-     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg15-l2-20261226T174408Z.json",
+     "digest": "sha256:3f8c4be75dc3398ac083e08de4e4871bec80afb26657031cff3dbee67df74739",
+     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg17-l2-20261229T175454Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -19243,7 +19243,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cg15/l2-controls-1945/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cg17/l2-controls-1951/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -19269,8 +19269,8 @@
       "same": [
        {
         "pair": [
-         "cg15/l2-pair-1945 reference@s1",
-         "cg15/l2-pair-1945 reference@s1-again"
+         "cg17/l2-pair-1951 reference@s1",
+         "cg17/l2-pair-1951 reference@s1-again"
         ],
         "files": [
          "frames.txt",
@@ -20843,17 +20843,17 @@
    "name": "timecage",
    "title": "TimeCage",
    "basis": "record",
-   "worktree": "timecage-scn",
+   "worktree": "~/lab-wt/timecage-marks",
    "image": "timecage",
    "images": {
-    "1": "tc11-l1",
-    "2": "tc11-l2",
-    "3": "tc11-l3"
+    "1": "tc12-l1",
+    "2": "tc12-l2",
+    "3": "tc12-l3"
    },
    "persona_images": [
-    "tc11-l1",
-    "tc11-l2",
-    "tc11-l3"
+    "tc12-l1",
+    "tc12-l2",
+    "tc12-l3"
    ],
    "candidate_images": [],
    "rounds": [
@@ -20931,8 +20931,8 @@
     }
    ],
    "error": null,
-   "branch": "timecage/scenario",
-   "commit": "7556193a7bd185c0aff371d1bea702fd73c3a615",
+   "branch": "dev/timecage-pace-marks",
+   "commit": "5e9e70fb7cb87ab95d45e3df3f1954390f84e255",
    "manifest": {
     "present": true,
     "id": "stm32f4-timecage",
@@ -21211,11 +21211,11 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:126"
+     "trusted/tools/grade.py:128"
     ],
-    "kit_version": "1.6.1",
+    "kit_version": "1.7.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
    },
    "run": {
     "sandbox": [
@@ -21224,14 +21224,14 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:137",
+     "trusted/tools/grade.py:139",
      "trusted/tools/measure_cpu.sh:20",
      "trusted/tools/run_cluster.sh:59",
      "trusted/tools/table.py:23"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:121",
-     "trusted/tools/grade.py:326",
+     "trusted/tools/grade.py:123",
+     "trusted/tools/grade.py:328",
      "trusted/tools/table.py:26",
      "trusted/tools/table.py:59",
      "trusted/tools/table.py:60",
@@ -21243,12 +21243,12 @@
      "trusted/tools/grade.py:46"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:213",
+     "trusted/tools/grade.py:215",
      "trusted/tools/measure_cpu.sh:40",
      "trusted/tools/run_cluster.sh:103"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:307"
+     "trusted/tools/grade.py:309"
     ]
    },
    "machines": [
@@ -21262,11 +21262,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "d0463f84",
+     "commit": "bf78e500",
      "image": [
-      "timecage:tc11-l1",
-      "timecage:tc11-l2",
-      "timecage:tc11-l3"
+      "timecage:tc12-l1",
+      "timecage:tc12-l2",
+      "timecage:tc12-l3"
      ],
      "margins": [
       {
@@ -21279,7 +21279,7 @@
        "worst": 199,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
        "margin": 0.5025
       },
       {
@@ -21292,7 +21292,7 @@
        "worst": 6,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
        "margin": 0.988
       },
       {
@@ -21305,7 +21305,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21318,7 +21318,7 @@
        "worst": 10,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
        "margin": 0.98
       },
       {
@@ -21331,7 +21331,7 @@
        "worst": 0.6747,
        "worst_draw": "seed 50008",
        "draws": 20,
-       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
        "margin": 0.3253
       },
       {
@@ -21344,7 +21344,7 @@
        "worst": 0.6747,
        "worst_draw": "seed 50008",
        "draws": 20,
-       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
        "margin": 0.3253
       },
       {
@@ -21357,7 +21357,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21367,11 +21367,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 50,
-       "worst": 13.321,
+       "worst": 18.625,
        "worst_draw": "seed 50004",
        "draws": 20,
-       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.7336
+       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.6275
       },
       {
        "check": "release-once",
@@ -21383,7 +21383,7 @@
        "worst": 207,
        "worst_draw": "seed 50010",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 0.4825
       },
       {
@@ -21396,7 +21396,7 @@
        "worst": 64,
        "worst_draw": "seed 9",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 0.872
       },
       {
@@ -21409,7 +21409,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21422,7 +21422,7 @@
        "worst": 11,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 0.978
       },
       {
@@ -21435,7 +21435,7 @@
        "worst": 0.6649,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3351
       },
       {
@@ -21448,7 +21448,7 @@
        "worst": 0.6649,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3351
       },
       {
@@ -21461,7 +21461,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21474,7 +21474,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21487,7 +21487,7 @@
        "worst": 1,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 0.998
       },
       {
@@ -21500,7 +21500,7 @@
        "worst": 2,
        "worst_draw": "seed 9",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 0.998
       },
       {
@@ -21513,7 +21513,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21526,7 +21526,7 @@
        "worst": 0.6649,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3351
       },
       {
@@ -21536,11 +21536,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 50,
-       "worst": 13.035,
-       "worst_draw": "seed 5",
+       "worst": 15.605,
+       "worst_draw": "seed 7",
        "draws": 20,
-       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.7393
+       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.6879
       },
       {
        "check": "release-once",
@@ -21552,7 +21552,7 @@
        "worst": 215,
        "worst_draw": "seed 50009",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 0.4625
       },
       {
@@ -21565,7 +21565,7 @@
        "worst": 79.0,
        "worst_draw": "seed 4",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 0.842
       },
       {
@@ -21578,7 +21578,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21591,7 +21591,7 @@
        "worst": 13,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 0.974
       },
       {
@@ -21604,7 +21604,7 @@
        "worst": 0.6108,
        "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 0.3892
       },
       {
@@ -21617,7 +21617,7 @@
        "worst": 0.5444,
        "worst_draw": "seed 4",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 0.4556
       },
       {
@@ -21630,7 +21630,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21643,7 +21643,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21656,7 +21656,7 @@
        "worst": 59.0,
        "worst_draw": "seed 7",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 0.882
       },
       {
@@ -21669,7 +21669,7 @@
        "worst": 14,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 0.986
       },
       {
@@ -21682,7 +21682,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -21695,7 +21695,7 @@
        "worst": 17,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 0.4333
       },
       {
@@ -21708,7 +21708,7 @@
        "worst": -7,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 1.7
       },
       {
@@ -21721,7 +21721,7 @@
        "worst": 0.6108,
        "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
        "margin": 0.3892
       },
       {
@@ -21731,11 +21731,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 80,
-       "worst": 23.29,
-       "worst_draw": "seed 2",
+       "worst": 28.92,
+       "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.7089
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "margin": 0.6385
       },
       {
        "check": "stuck-cut",
@@ -21747,7 +21747,7 @@
        "worst": 7,
        "worst_draw": "seed 1",
        "draws": 2,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, limit_at_the_budget, seeds 1 and 2",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, limit_at_the_budget, seeds 1 and 2",
        "margin": 0.7667
       },
       {
@@ -21760,7 +21760,7 @@
        "worst": 3,
        "worst_draw": "seed 1",
        "draws": 2,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, limit_at_the_budget, seeds 1 and 2",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, limit_at_the_budget, seeds 1 and 2",
        "margin": 0.7
       },
       {
@@ -21773,7 +21773,7 @@
        "worst": 12,
        "worst_draw": "seed 1",
        "draws": 2,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
        "margin": 0.6
       },
       {
@@ -21786,7 +21786,7 @@
        "worst": 0,
        "worst_draw": "seed 2",
        "draws": 2,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
        "margin": 1.0
       },
       {
@@ -21799,7 +21799,7 @@
        "worst": 9,
        "worst_draw": "seed 1",
        "draws": 2,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, timer_corrected_by_statistics, seeds 1 and 2",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, timer_corrected_by_statistics, seeds 1 and 2",
        "margin": 0.7
       },
       {
@@ -21812,7 +21812,7 @@
        "worst": 0,
        "worst_draw": "seed 2",
        "draws": 2,
-       "drawn": "tc11-proof-l3, image timecage:tc11-l3, timer_corrected_by_statistics, seeds 1 and 2",
+       "drawn": "tc12-proof-l3, image timecage:tc12-l3, timer_corrected_by_statistics, seeds 1 and 2",
        "margin": 1.0
       }
      ],
@@ -21837,18 +21837,18 @@
    },
    "on_disk": [
     {
-     "tag": "tc11-l1",
+     "tag": "tc12-l1",
      "level": "1",
-     "built_from": "d0463f84f47a1593a03ad2af830562ff57b85be7",
-     "built_from_how": "recorded by lab build",
+     "built_from": "bf78e500cc1d6ba2dc081d9d9b5f7f33270081f7",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
-     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc11-l1-20261227T192134Z.json",
+     "digest": "sha256:98da97945ac922b897b3fea074a74f3287d1fac59f78f4666f49919c581a8a9d",
+     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc12-l1-20261229T184714Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 47,
+      "passed": 24,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -21871,7 +21871,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tc11/proof-l1/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/tc12/proof-l1/p2/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -21884,8 +21884,8 @@
       "same": [
        {
         "pair": [
-         "tc11/pairf-l1 reference@s11",
-         "tc11/pairf-l1 reference@s11-again"
+         "tc12/pair-l1 reference@s11",
+         "tc12/pair-l1 reference@s11-again"
         ],
         "files": [
          "oven.log"
@@ -21893,17 +21893,7 @@
        }
       ],
       "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "tc11/pair-l1 reference@s11",
-         "tc11/pair-l1 reference@s11-again"
-        ],
-        "files": [
-         "oven.log"
-        ]
-       }
-      ],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
@@ -21953,18 +21943,18 @@
      }
     },
     {
-     "tag": "tc11-l2",
+     "tag": "tc12-l2",
      "level": "2",
-     "built_from": "d0463f84f47a1593a03ad2af830562ff57b85be7",
-     "built_from_how": "recorded by lab build",
+     "built_from": "bf78e500cc1d6ba2dc081d9d9b5f7f33270081f7",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
-     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc11-l2-20261227T192414Z.json",
+     "digest": "sha256:b4e75f4c1103f33f9bbc224c09a0953b6b0a2550e81295ded4877bf186d2e605",
+     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc12-l2-20261229T184923Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 47,
+      "passed": 24,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -21993,7 +21983,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tc11/proof-l2/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/tc12/proof-l2/p2/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22006,8 +21996,8 @@
       "same": [
        {
         "pair": [
-         "tc11/pairf-l2 reference@s11",
-         "tc11/pairf-l2 reference@s11-again"
+         "tc12/pair-l2 reference@s11",
+         "tc12/pair-l2 reference@s11-again"
         ],
         "files": [
          "oven.log"
@@ -22015,17 +22005,7 @@
        }
       ],
       "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "tc11/pair-l2 reference@s11",
-         "tc11/pair-l2 reference@s11-again"
-        ],
-        "files": [
-         "oven.log"
-        ]
-       }
-      ],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
@@ -22077,18 +22057,18 @@
      }
     },
     {
-     "tag": "tc11-l3",
+     "tag": "tc12-l3",
      "level": "3",
-     "built_from": "d0463f84f47a1593a03ad2af830562ff57b85be7",
-     "built_from_how": "recorded by lab build",
+     "built_from": "bf78e500cc1d6ba2dc081d9d9b5f7f33270081f7",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
-     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc11-l3-20261227T192441Z.json",
+     "digest": "sha256:7ca0cd8a9a5c5d273ea420f24b9ad9341305ddad93ebaffbfa122d45b542910f",
+     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc12-l3-20261229T185231Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 47,
+      "passed": 24,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -22118,7 +22098,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tc11/proof-l3/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/tc12/proof-l3/p2/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22134,8 +22114,8 @@
       "same": [
        {
         "pair": [
-         "tc11/pairf-l3 reference@s11",
-         "tc11/pairf-l3 reference@s11-again"
+         "tc12/pair-l3 reference@s11",
+         "tc12/pair-l3 reference@s11-again"
         ],
         "files": [
          "oven.log"
@@ -22143,17 +22123,7 @@
        }
       ],
       "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "tc11/pair-l3 reference@s11",
-         "tc11/pair-l3 reference@s11-again"
-        ],
-        "files": [
-         "oven.log"
-        ]
-       }
-      ],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {

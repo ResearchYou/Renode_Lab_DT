@@ -99,7 +99,7 @@ scenarios:
     title: ColdGate
     personas: coldgate
     image: coldgate
-    record:    {worktree: coldgate-scn, ref: 008c5dc9, images: {1: cg15-l1, 2: cg15-l2}}   # cg12 (dae46f57) until 27 Dec 00:25
+    record:    {worktree: ~/lab-wt/coldgate-marks, ref: 2755fca5, images: {1: cg17-l1, 2: cg17-l2}}   # cg15 (coldgate-scn 008c5dc9) until 29 Dec 23:57
   undaverde:
     title: UndaVerde
     personas: undaverde
@@ -110,7 +110,7 @@ scenarios:
     title: TimeCage
     personas: timecage
     image: timecage
-    record:    {worktree: timecage-scn, ref: 7556193a, images: {1: tc11-l1, 2: tc11-l2, 3: tc11-l3}}
+    record:    {worktree: ~/lab-wt/timecage-marks, ref: 5e9e70fb, images: {1: tc12-l1, 2: tc12-l2, 3: tc12-l3}}   # tc11 (timecage-scn 7556193a) until 29 Dec 23:57
   quiettick:
     title: QuietTick
     personas: quiettick
