@@ -61,3 +61,9 @@ and the predictor had drawn one suite per mutant instead of one per seed. Trunca
 The row and the predictor were corrected after the run. The reference, `ok_truncates` and `ok_in_interrupt` are red in 0 of 200.
 
 The twin gave the same record as Renode for that reference at seeds 201, 202 and 203; those recordings are in the history of `tests/recorded`.
+
+The Renode script sets a 100 us quantum and cuts the run into 8 slices with a kit pace mark between them (`gen_resc.py`:
+`QUANTUM_S`, `MARKS`), so that a run stopped by the processor budget at half of its plan or later is void. Flown on `gv05spike`
+(14 rows): with the quantum alone the evidence is byte-identical to the rows of `gv04`; with 7, 8 and 20 slices 17 of 18 files are
+byte-identical to the whole run, and the 18th (`events.log`, level 1, 8 slices) has 2 of 3001 lines with a DONE latency 0.125 us
+larger. Every verdict and check detail is equal. The cause of the two lines is not found.

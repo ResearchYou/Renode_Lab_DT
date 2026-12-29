@@ -12,6 +12,10 @@ BOARD = "platforms/boards/stm32f4_discovery-kit.repl"
 CODEC = "codec: Miscellaneous.GaraCodec @ sysbus 0x50000000 { IRQ -> nvic@62 }"
 MIPS = 16                   # the statement's 16 million instructions a second
 NVIC_HZ = 168_000_000       # what Zephyr's board file sets up; SysTick counts it
+# Pace marks let completion.judge see how far a budget stop had come (RUNTIME.md section 10).
+# MARKS is even, so the fourth mark lies on half of the plan.
+QUANTUM_S = 0.0001
+MARKS = 8
 
 
 def write_run(elf: Path, model: Path, work: Path, plan: Plan, *, advance_immediately: bool = True) -> Path:
@@ -36,7 +40,8 @@ def write_run(elf: Path, model: Path, work: Path, plan: Plan, *, advance_immedia
         # Without this Renode holds simulated time back to real time. docs/MEASUREMENTS.md has the proof
         # that the evidence is byte-identical.
         script.raw("emulation SetGlobalAdvanceImmediately true")
+    script.quantum(QUANTUM_S)
     # The codec stops at the end of the recording; a little longer, so that its last burst is reached.
-    script.run_for(SECONDS[plan.level] + 0.02)
+    script.run_for(SECONDS[plan.level] + 0.02, marks=MARKS)
     script.finish()
     return script.write(work / "run.resc")
