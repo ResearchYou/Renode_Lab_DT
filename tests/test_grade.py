@@ -91,3 +91,6 @@ def test_the_matrix_switch_is_in_the_results(monkeypatch, tmp_path, setting):
     grade.main()
     text = (tmp_path / "out/results.json").read_text()
     assert ('"run_anyway": true' in text) == (setting == "1")
+    doc = json.loads(text)
+    assert doc["run"]["matrix_only"] == (
+        "PV_RUN_ANYWAY=1: a red host suite does not end this run" if setting == "1" else "")

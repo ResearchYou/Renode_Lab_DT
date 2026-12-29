@@ -200,6 +200,8 @@ def emulate(results: Results, seed: int) -> int | None:
 
 def main() -> int:
     results = Results("pinvault", "PinVault: the lock on a drugs cabinet", variant=f"level-{LEVEL}")
+    run_anyway = os.environ.get("PV_RUN_ANYWAY") == "1"
+    results.run_info(matrix_only="PV_RUN_ANYWAY=1: a red host suite does not end this run" if run_anyway else "")
     results.baseline(checks.BASELINE)
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("results.json", "report.html"):
@@ -212,7 +214,6 @@ def main() -> int:
         app = assemble(WORK)
         trusted = Manifest.take([HARNESS, HARNESS.parent / "scripts", *[p for p in ["/opt/labkit"] if Path(p).exists()]],
                                 quick=[p for p in QUICK if Path(p).exists()])
-        run_anyway = os.environ.get("PV_RUN_ANYWAY") == "1"
         if run_anyway:
             results.run_info(run_anyway=True)
         red = participant_steps(results, app, cases, run_anyway)
