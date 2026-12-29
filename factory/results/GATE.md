@@ -9,7 +9,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | AquaLine | candidate 66c5d3e (dev/aqualine-sched), level 1: aql23, level 2: aql23-l2 | PASS | PASS | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | VoltChain | record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 7571d48 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| HALO | candidate 0879d26 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
+| HALO | record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 5c33cd9 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 6978183 (audit/quakenet), level 1: qn21, level 2: qn21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -17,7 +17,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VanGate | record d1cfece (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 75bdac0 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record e731527 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| PinVault | candidate caeeb88 (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| PinVault | candidate fc3ddcc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | GaraVoce | record b7470ec (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record a1638e3 (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 74026f0 (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -45,8 +45,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GhostTag | 7571d48 | 1 | `gt26-l1` | ef267c108a19 | f7b77a0 | no, but nothing that goes into the image differs |
 | GhostTag | 7571d48 | 2 | `gt26-l2` | 56352c9c61c0 | f7b77a0 | no, but nothing that goes into the image differs |
 | GhostTag | 7571d48 | 3 | `gt26` | eb56b6bba9a9 | f7b77a0 | no, but nothing that goes into the image differs |
-| HALO | 0879d26 | 1 | `hc23-l1` | fbe43de5702f | 7c8abd2 | no, but nothing that goes into the image differs |
-| HALO | 0879d26 | 2 | `hc23-l2` | 60d6755dca92 | 7c8abd2 | no, but nothing that goes into the image differs |
+| HALO | d8bfba9 | 1 | `hc24-l1` | 581c9ba9c32b | 7927b25 | no, but nothing that goes into the image differs |
+| HALO | d8bfba9 | 2 | `hc24-l2` | 1471028d5914 | 7927b25 | no, but nothing that goes into the image differs |
 | PressGuard | 00c84b7 | 1 | `ps20-l1` | 4ff5fef5020f | 37be7c9 | no, but nothing that goes into the image differs |
 | PressGuard | 00c84b7 | 2 | `ps20-l2` | 0cca008ae741 | 37be7c9 | no, but nothing that goes into the image differs |
 | PressGuard | 00c84b7 | 3 | `ps20-l3` | 3e899c81b9fd | 37be7c9 | no, but nothing that goes into the image differs |
@@ -65,8 +65,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | YubiKey | 75bdac0 | 4 | `yk17-l4` | 612dfdd11e05 | 8c7cdb9 | no, but nothing that goes into the image differs |
 | GridSync | e731527 | 1 | `gs07-l1` | fa22f0212be3 | 981b720 | no, but nothing that goes into the image differs |
 | GridSync | e731527 | 2 | `gs07-l2` | 094d11fde2d9 | 981b720 | no, but nothing that goes into the image differs |
-| PinVault | caeeb88 | 1 | `pv08-l1` | 484e445cdc45 | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
-| PinVault | caeeb88 | 2 | `pv08-l2` | 78c9add6a1da | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
+| PinVault | fc3ddcc | 1 | `pv08-l1` | 484e445cdc45 | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
+| PinVault | fc3ddcc | 2 | `pv08-l2` | 78c9add6a1da | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
 | GaraVoce | b7470ec | 1 | `gv04-l1` | cc3b0d653dfa | 38da2f3 | no, but nothing that goes into the image differs |
 | GaraVoce | b7470ec | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
 | CarpatSat | a1638e3 | 1 | `cs15-l1` | 00ab30843046 | ae0ca75 | no, but nothing that goes into the image differs |
@@ -186,7 +186,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt26-l2: gt26/l2-rows reference@s0 and gt26/l2-rows reference@s0-again left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
   - level 3: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt26: gt26/l3-rows reference@s0 and gt26/l3-rows reference@s0-again left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
 
-## HALO: candidate 0879d26 (audit/halo), level 1: hc23-l1, level 2: hc23-l2
+## HALO: record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 114 typed lines (firmware to reference/firmware), levels share this starter and reference: an upper bound for the lower level; limit 250
@@ -200,19 +200,19 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 10 of 12 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 6 of 12 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on hc12-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1; hc12-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3
-- (h) reference margin: **PASS**. measured on hc23-l1, hc23-l2; smallest margin: science largest coded block 25% (worst 0.4629, limit 0.62 of raw, 1 draws)
-- (i) sandbox: **UNKNOWN**. a user change of its own at trusted/harness/run_eval.sh:79, trusted/harness/run_eval.sh:161, trusted/harness/test_run_eval.py:68, not labkit.sandbox: compare it with SANDBOX.md
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on hc12-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1 (the persona image is now hc24-l1, hc24-l2); hc12-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now hc24-l1, hc24-l2)
+- (h) reference margin: **PASS**. measured on hc24-l1, hc24-l2; smallest margin: science largest coded block 25% (worst 0.4629, limit 0.62 of raw, 1 draws)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/lab_results.py:222, trusted/harness/run_eval.sh:76, trusted/harness/test_run_eval.py:2; the trusted files are compared at trusted/harness/lab_results.py:238, trusted/harness/test_lab_results.py:186, trusted/harness/test_lab_results.py:188, trusted/harness/test_run_eval.py:247, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/lab_results.py:8, trusted/tools/run_end.py:28; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. hc23-l1 = commit 7c8abd2, digest fbe43de5702f (as the caller of lab build said); not the head 0879d26, but nothing that goes into the image differs
-  - level 2: PASS. hc23-l2 = commit 7c8abd2, digest 60d6755dca92 (as the caller of lab build said); not the head 0879d26, but nothing that goes into the image differs
+  - level 1: PASS. hc24-l1 = commit 7927b25, digest 581c9ba9c32b (as the caller of lab build said); not the head d8bfba9, but nothing that goes into the image differs
+  - level 2: PASS. hc24-l2 = commit 7927b25, digest 1471028d5914 (as the caller of lab build said); not the head d8bfba9, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. hc23-l1 fbe43de5702f: reference passed 3, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
-  - level 2: PASS. hc23-l2 60d6755dca92: reference passed 3, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
+  - level 1: PASS. hc24-l1 581c9ba9c32b: reference passed 4, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
+  - level 2: PASS. hc24-l2 1471028d5914: reference passed 4, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l1: hc23-l1-pair-0840 reference@p1250 and hc23-l1-pair-0840 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l2: hc23-l2-pair-0830 reference@p1250 and hc23-l2-pair-0830 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc24-l1: hc24/pair-l1/p2 reference@p1250-again and hc24/pair-l1/p1 reference@p1250 left the same evidence: bc_evidence.log, fc_console.log
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc24-l2: hc24/pair-l2/p2 reference@p1250-again and hc24/pair-l2/p1 reference@p1250 left the same evidence: bc_evidence.log, fc_console.log
 
 ## PressGuard: record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4
 
@@ -428,7 +428,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; gs07-l1: gs07/l1-pair-1848/p3 reference@s11 and gs07/l1-pair-1848/p1 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; gs07-l2: gs07/l2-pair-1848/p2 reference@s11 and gs07/l2-pair-1848/p3 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
 
-## PinVault: candidate caeeb88 (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2
+## PinVault: candidate fc3ddcc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 60 typed lines (firmware to reference/firmware-l1); limit 250
@@ -438,7 +438,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. 40 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 4 red-team rows, 2 solutions
   - level 2: PASS. 33 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 6 red-team rows, 2 solutions
 - (d) host/target split: **PASS**. 8 patches with an __arm__ branch: arm_boot_not_locked, arm_compare_exits, arm_crc_ignored, arm_last_digit_ignored, arm_limit_6, arm_one_page, arm_pins_not_copied, arm_tamper_lost_at_turnover
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:239
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:241
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 14 checks; no graded starter run of the judged tree on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 14 checks; no graded starter run of the judged tree on disk
@@ -447,8 +447,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:34; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:31; run-completes is a check
 - (k) image = commit: **FAIL**.
-  - level 1: FAIL. pv08-l1 = commit 3e9a8a8, digest 484e445cdc45 (as the caller of lab build said); 1 files that go into the image are different in the judged commit caeeb88: trusted/tools/grade.py
-  - level 2: FAIL. pv08-l2 = commit 3e9a8a8, digest 78c9add6a1da (as the caller of lab build said); 1 files that go into the image are different in the judged commit caeeb88: trusted/tools/grade.py
+  - level 1: FAIL. pv08-l1 = commit 3e9a8a8, digest 484e445cdc45 (as the caller of lab build said); 1 files that go into the image are different in the judged commit fc3ddcc: trusted/tools/grade.py
+  - level 2: FAIL. pv08-l2 = commit 3e9a8a8, digest 78c9add6a1da (as the caller of lab build said); 1 files that go into the image are different in the judged commit fc3ddcc: trusted/tools/grade.py
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. pv08-l1 484e445cdc45: its runs are about another tree than the judged one, see (k)
   - level 2: UNKNOWN. pv08-l2 78c9add6a1da: its runs are about another tree than the judged one, see (k)

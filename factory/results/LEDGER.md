@@ -4397,3 +4397,9 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - Eight flights were started within three hours on a namespace of 16 CPUs; the last four waited more than 30 minutes for their first pod, a pair of two rows took 30 minutes. A flight started into a full quota costs nothing but orders nothing either: `lab` gives room to whoever polls first.
 - With the engine down and the cluster full, the only worker task that could be checked was one without flights: a specification with a host model (MeterLink).
 - ColdGate level 1 with pace marks: 31 mutants, every row as EXPECTED. No row of that level was stopped by the processor budget, so the pace rule's risk is still untested there.
+
+## 29 Dec 22:27: a stimulus bent until the mutant failed; voids that the flight before did not have
+- MedPanel's first spec passed everything it claimed (two bases of 1000 seeds, 74 tests) and was still wrong in its physics: the plant's bounce was invented so that a firmware without debounce fails. The worker said so under "Decisions bent"; that list is where a reviewer finds such a thing, and it must be read before the numbers.
+- Rule: the plant is physical. A wrong firmware that physics does not catch is an accepted design or a `sometimes` row, never a reason to change the plant. A brief for a spec says this beside "each mutant caught on every seed", or the second sentence wins.
+- HALO `hc24`: 49 mutants a level as EXPECTED, margins equal to `hc23` in all 27 values: a change of the build path (sandbox) that leaves the evidence byte-identical leaves the margins, and measuring them again costs one command.
+- YubiKey `yk18`: 4 of 202 rows void with two different sentences, on an image that differs from the last one by documentation only. A void that appears without a change of code is the platform's until shown otherwise; the rows fly again before anybody reasons about the mutants.

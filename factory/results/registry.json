@@ -5410,21 +5410,18 @@
   {
    "name": "halo",
    "title": "HALO",
-   "basis": "candidate",
-   "worktree": "~/lab-audit/halo",
+   "basis": "record",
+   "worktree": "~/lab-wt/halo-sandbox",
    "image": "halo",
    "images": {
-    "1": "hc23-l1",
-    "2": "hc23-l2"
+    "1": "hc24-l1",
+    "2": "hc24-l2"
    },
    "persona_images": [
-    "hc12-l1",
-    "hc12-l2"
+    "hc24-l1",
+    "hc24-l2"
    ],
-   "candidate_images": [
-    "hc23-l1",
-    "hc23-l2"
-   ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "hc06-l1",
@@ -5524,8 +5521,8 @@
     }
    ],
    "error": null,
-   "branch": "audit/halo",
-   "commit": "0879d2664959c1a3f6ce332f9d951e00554d0a3b",
+   "branch": "dev/halo-sandbox",
+   "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
    "manifest": {
     "present": true,
     "id": "halo",
@@ -5785,15 +5782,16 @@
     "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
    },
    "run": {
-    "sandbox": [],
+    "sandbox": [
+     "trusted/harness/lab_results.py:222",
+     "trusted/harness/run_eval.sh:76",
+     "trusted/harness/test_run_eval.py:2"
+    ],
     "other_user": [
-     "trusted/harness/run_eval.sh:79",
-     "trusted/harness/run_eval.sh:161",
-     "trusted/harness/test_run_eval.py:68"
+     "trusted/harness/test_run_eval.py:222"
     ],
     "builds": [
-     "trusted/harness/run_eval.sh:137",
-     "trusted/harness/run_eval.sh:162",
+     "trusted/harness/run_eval.sh:111",
      "trusted/run_bc.sh:81",
      "trusted/run_bc.sh:91",
      "trusted/run_bc.sh:97",
@@ -5804,7 +5802,12 @@
      "trusted/tools/sweep.sh:26",
      "trusted/tools/sweep.sh:42"
     ],
-    "trusted_record": [],
+    "trusted_record": [
+     "trusted/harness/lab_results.py:238",
+     "trusted/harness/test_lab_results.py:186",
+     "trusted/harness/test_lab_results.py:188",
+     "trusted/harness/test_run_eval.py:247"
+    ],
     "mutants_in_image": [],
     "completion": [
      "trusted/harness/lab_results.py:8",
@@ -5814,8 +5817,8 @@
      "trusted/tools/run_renode.py:82"
     ],
     "matrix_only": [
-     "trusted/harness/lab_results.py:232",
-     "trusted/harness/test_run_eval.py:109"
+     "trusted/harness/lab_results.py:233",
+     "trusted/harness/test_run_eval.py:150"
     ]
    },
    "machines": [
@@ -5829,10 +5832,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "7c8abd2",
+     "commit": "7927b25",
      "image": [
-      "halo:hc23-l1",
-      "halo:hc23-l2"
+      "halo:hc24-l1",
+      "halo:hc24-l2"
      ],
      "margins": [
       {
@@ -6220,18 +6223,18 @@
    },
    "on_disk": [
     {
-     "tag": "hc23-l1",
+     "tag": "hc24-l1",
      "level": "1",
-     "built_from": "7c8abd202a2cc0817258774a90d3ab4e47c6ea9f",
+     "built_from": "7927b2513fe01e54ef83128b51a3f3112221d6b5",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:fbe43de5702fdc09cb768c4ded387695854b06d39e7bb18a84376e2f885cc457",
-     "build_log": "/home/ultra/lab-runs/hc23/build-l1.log",
-     "older_digests": 0,
+     "digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+     "build_log": "/home/ultra/lab-runs/_builds/halo-hc24-l1-20261229T140850Z.json",
+     "older_digests": 1,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -6257,7 +6260,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/hc23-l1-first-12250906/p3/output/batch/starter@p8750",
+      "failed_run": "/home/ultra/lab-runs/hc24/mx-l1/p2/output/batch/starter@p1250",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -6278,8 +6281,8 @@
       "same": [
        {
         "pair": [
-         "hc23-l1-pair-0840 reference@p1250",
-         "hc23-l1-pair-0840 reference@p1250-again"
+         "hc24/pair-l1/p2 reference@p1250-again",
+         "hc24/pair-l1/p1 reference@p1250"
         ],
         "files": [
          "bc_evidence.log",
@@ -6337,18 +6340,18 @@
      }
     },
     {
-     "tag": "hc23-l2",
+     "tag": "hc24-l2",
      "level": "2",
-     "built_from": "7c8abd202a2cc0817258774a90d3ab4e47c6ea9f",
+     "built_from": "7927b2513fe01e54ef83128b51a3f3112221d6b5",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:60d6755dca920406d46c54e1d2539ffd7fb57aaa4fd4e5288a52123b3c2bee77",
-     "build_log": "/home/ultra/lab-runs/hc23/build-l2.log",
-     "older_digests": 0,
+     "digest": "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef",
+     "build_log": "/home/ultra/lab-runs/_builds/halo-hc24-l2-20261229T140959Z.json",
+     "older_digests": 1,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -6374,7 +6377,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/hc23-l2-first-12250906/p1/output/batch/starter@p8750",
+      "failed_run": "/home/ultra/lab-runs/hc24/mx-l2/p2/output/batch/starter@p1250",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -6391,8 +6394,8 @@
       "same": [
        {
         "pair": [
-         "hc23-l2-pair-0830 reference@p1250",
-         "hc23-l2-pair-0830 reference@p1250-again"
+         "hc24/pair-l2/p2 reference@p1250-again",
+         "hc24/pair-l2/p1 reference@p1250"
         ],
         "files": [
          "bc_evidence.log",
@@ -14884,7 +14887,7 @@
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "caeeb88824c02d1ec4ca9a38b62147a792ddf0ff",
+   "commit": "fc3ddcc491f32487fcd488339020b5e378e58807",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -15068,7 +15071,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:239"
+     "trusted/tools/grade.py:241"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -15085,7 +15088,7 @@
     "trusted_record": [
      "trusted/tools/checks.py:35",
      "trusted/tools/checks.py:51",
-     "trusted/tools/grade.py:222"
+     "trusted/tools/grade.py:224"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -15095,7 +15098,7 @@
      "trusted/tools/grade.py:168"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:211"
+     "trusted/tools/grade.py:213"
     ]
    },
    "machines": [
@@ -27951,538 +27954,6 @@
    ]
   },
   {
-   "name": "halo",
-   "title": "HALO",
-   "basis": "record",
-   "worktree": "halo",
-   "image": "halo",
-   "images": {
-    "1": "hc12-l1",
-    "2": "hc12-l2"
-   },
-   "persona_images": [
-    "hc12-l1",
-    "hc12-l2"
-   ],
-   "candidate_images": [
-    "hc23-l1",
-    "hc23-l2"
-   ],
-   "rounds": [
-    {
-     "tag": "hc06-l1",
-     "level": "1",
-     "last_started": "20261223T112525Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 67.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2,
-     "sessions_with_local_checks": 0,
-     "local_checks": 0,
-     "local_checks_failed": 0,
-     "sessions_failed_local_first": 0,
-     "first_run_passes_untroubled": 2,
-     "judged_failures": 4,
-     "judged_failures_after_green_local": 0
-    },
-    {
-     "tag": "hc07-l2",
-     "level": "2",
-     "last_started": "20261223T120056Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 69.2,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1,
-     "sessions_with_local_checks": 0,
-     "local_checks": 0,
-     "local_checks_failed": 0,
-     "sessions_failed_local_first": 0,
-     "first_run_passes_untroubled": 1,
-     "judged_failures": 7,
-     "judged_failures_after_green_local": 0
-    },
-    {
-     "tag": "hc12-l1",
-     "level": "1",
-     "last_started": "20261224T082444Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 64.2,
-     "hints_taken": 1,
-     "sessions_with_hints": 1,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0,
-     "sessions_with_local_checks": 0,
-     "local_checks": 0,
-     "local_checks_failed": 0,
-     "sessions_failed_local_first": 0,
-     "first_run_passes_untroubled": 0,
-     "judged_failures": 12,
-     "judged_failures_after_green_local": 0
-    },
-    {
-     "tag": "hc12-l2",
-     "level": "2",
-     "last_started": "20261224T112309Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 65.0,
-     "hints_taken": 3,
-     "sessions_with_hints": 2,
-     "blocks_rejected": null,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1,
-     "sessions_with_local_checks": 0,
-     "local_checks": 0,
-     "local_checks_failed": 0,
-     "sessions_failed_local_first": 0,
-     "first_run_passes_untroubled": 1,
-     "judged_failures": 11,
-     "judged_failures_after_green_local": 0
-    }
-   ],
-   "error": null,
-   "branch": "halo/recovered",
-   "commit": "ed5349f4ba1f19fa3bf7499c7bff3ca8a7b1760c",
-   "manifest": {
-    "present": true,
-    "id": "halo",
-    "levels": [
-     "1",
-     "2"
-    ],
-    "checks": [
-     "build",
-     "boot",
-     "hk-deadline",
-     "hk-latency",
-     "hk-consistent",
-     "meteo-fresh",
-     "science",
-     "uplink",
-     "dump-log",
-     "no-safe-mode",
-     "trace"
-    ],
-    "check_variants": {},
-    "baseline": [
-     "build",
-     "boot",
-     "hk-consistent",
-     "meteo-fresh",
-     "science",
-     "uplink",
-     "trace"
-    ],
-    "evidence_files": []
-   },
-   "levels": [
-    "1",
-    "2"
-   ],
-   "default_level": "2",
-   "size": [
-    {
-     "level": "1",
-     "typed": 117,
-     "files": {
-      "include/halo.h": 2,
-      "src/bus_sched.c": 4,
-      "src/infobus.c": 10,
-      "src/log_share.h": 3,
-      "src/logbook.c": 16,
-      "src/main.c": 4,
-      "src/meteo.c": 21,
-      "src/params.c": 16,
-      "src/trace.c": 3,
-      "src/uplink.c": 38
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware",
-     "note": "levels share this starter and reference: an upper bound for the lower level"
-    },
-    {
-     "level": "2",
-     "typed": 117,
-     "files": {
-      "include/halo.h": 2,
-      "src/bus_sched.c": 4,
-      "src/infobus.c": 10,
-      "src/log_share.h": 3,
-      "src/logbook.c": 16,
-      "src/main.c": 4,
-      "src/meteo.c": 21,
-      "src/params.c": 16,
-      "src/trace.c": 3,
-      "src/uplink.c": 38
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware",
-     "note": "levels share this starter and reference: an upper bound for the lower level"
-    }
-   ],
-   "hints": 15,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED"
-    ],
-    "patches": 17,
-    "mutants": 17,
-    "red_team": [],
-    "solutions": [],
-    "harness": [],
-    "counts": {
-     "2": {
-      "killed": 16,
-      "survives": 1
-     }
-    },
-    "classes": {
-     "defect": [
-      "no_lock"
-     ]
-    },
-    "excused": [
-     {
-      "name": "no_lock",
-      "level": "2",
-      "class": "defect"
-     }
-    ],
-    "unexcused": [
-     {
-      "name": "no_lock",
-      "level": "2",
-      "verdict": "survives",
-      "class": "defect",
-      "problem": null
-     }
-    ],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [],
-    "labkit_error": null,
-    "superseded": [],
-    "superseded_errors": [],
-    "covers": {
-     "1": false,
-     "2": true
-    }
-   },
-   "evidence": {
-    "file": null,
-    "header": null,
-    "checks_missing": [],
-    "near": null
-   },
-   "void": {
-    "calls": [],
-    "kit_version": null,
-    "kit_from": null,
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
-   },
-   "run": {
-    "sandbox": [],
-    "other_user": [
-     "trusted/harness/run_eval.sh:68",
-     "trusted/harness/run_eval.sh:131"
-    ],
-    "builds": [
-     "trusted/harness/run_eval.sh:108",
-     "trusted/harness/run_eval.sh:132",
-     "trusted/run_bc.sh:77",
-     "trusted/run_bc.sh:87",
-     "trusted/run_bc.sh:93",
-     "trusted/run_bc.sh:102",
-     "trusted/tools/matrix_hc14.sh:94",
-     "trusted/tools/matrix_hc14.sh:108",
-     "trusted/tools/run_mutations.sh:96",
-     "trusted/tools/sweep_hc14.sh:69",
-     "trusted/tools/sweep_hc14.sh:86"
-    ],
-    "trusted_record": [],
-    "mutants_in_image": [],
-    "completion": [],
-    "renode_starts": [
-     "trusted/harness/run_eval.sh:170",
-     "trusted/run_bc.sh:116"
-    ],
-    "matrix_only": []
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": null,
-    "doc": null,
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "hc06-l1",
-     "hc07-l2",
-     "hc12-l1",
-     "hc12-l2"
-    ],
-    "tree_docs": [
-     "hc07-l2"
-    ],
-    "recovered_runs": []
-   },
-   "on_disk": [
-    {
-     "tag": "hc12-l1",
-     "level": "1",
-     "built_from": null,
-     "built_from_how": "no build of this tag is on disk",
-     "changed_since": null,
-     "digest": "sha256:b8063360c851a484a3d2e435a00573d49a35757c0e04201530c3c09ee19627a6",
-     "build_log": null,
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 1,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot",
-        "build",
-        "dump-log",
-        "hk-consistent",
-        "hk-deadline",
-        "hk-latency",
-        "meteo-fresh",
-        "no-safe-mode",
-        "science",
-        "trace",
-        "uplink"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 1,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/hc12/starter-l1",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot",
-        "build",
-        "dump-log",
-        "hk-consistent",
-        "meteo-fresh",
-        "no-safe-mode",
-        "science",
-        "trace",
-        "uplink"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 0,
-      "judged": 0,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "superseded": 0,
-      "superseded_rows": [],
-      "superseded_problems": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "hc12-l2",
-     "level": "2",
-     "built_from": null,
-     "built_from_how": "no build of this tag is on disk",
-     "changed_since": null,
-     "digest": "sha256:72b85b2cf7f042fa6bebc02f297ee13d055596db7264cdfb760c162bd715c3f6",
-     "build_log": null,
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 1,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot",
-        "build",
-        "dump-log",
-        "hk-consistent",
-        "hk-deadline",
-        "hk-latency",
-        "meteo-fresh",
-        "no-safe-mode",
-        "science",
-        "trace",
-        "uplink"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 1,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/hc12/starter-l2",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot",
-        "build",
-        "hk-consistent",
-        "meteo-fresh",
-        "science",
-        "trace",
-        "uplink"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 17,
-      "judged": 0,
-      "not_run": [
-       "starter_no_lock",
-       "torn_publish",
-       "starter_no_cal",
-       "cal_no_correction",
-       "cal_not_in_crc",
-       "cal_late",
-       "ref_plus_b1",
-       "ref_plus_b2",
-       "ref_plus_b3",
-       "persona_min",
-       "no_lock",
-       "k_mutex_only",
-       "isr_fixed_only",
-       "deadlock_fixed_only",
-       "meteo_above_bus_sched",
-       "raw_science",
-       "ack_first"
-      ],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "superseded": 0,
-      "superseded_rows": [],
-      "superseded_problems": [],
-      "from_siblings": ""
-     }
-    }
-   ]
-  },
-  {
    "name": "pinvault",
    "title": "PinVault",
    "basis": "record",
@@ -28497,7 +27968,7 @@
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "caeeb88824c02d1ec4ca9a38b62147a792ddf0ff",
+   "commit": "fc3ddcc491f32487fcd488339020b5e378e58807",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -28681,7 +28152,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:239"
+     "trusted/tools/grade.py:241"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -28698,7 +28169,7 @@
     "trusted_record": [
      "trusted/tools/checks.py:35",
      "trusted/tools/checks.py:51",
-     "trusted/tools/grade.py:222"
+     "trusted/tools/grade.py:224"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -28708,7 +28179,7 @@
      "trusted/tools/grade.py:168"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:211"
+     "trusted/tools/grade.py:213"
     ]
    },
    "machines": [

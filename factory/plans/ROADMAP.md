@@ -201,3 +201,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MeterLink (29 Dec 21:18): candidate C4 as the lab's own windowed link; spec and host model in work (`lk01`, `dev/meterlink-spec`).
 > MeterLink (29 Dec 21:48): spec and host model merged (`80d7415b`): 15 and 19 mutants caught on every seed of three bases, 4 and 9 accepted alternatives; build step 1 next, when the cluster has room.
 > MedPanel (29 Dec 21:48): candidate C8, spec and host model in work (`mp01`, `dev/medpanel-spec`).
+> HALO (29 Dec 22:27): `hc24-l1/-l2` flown (mismatch 0 at both levels), margins as `hc23`, every gate item PASS but (g); promoted; rounds queued behind PressGuard's.
+> YubiKey (29 Dec 22:27): `yk18` level 3 flown, 4 of 202 rows void that `yk17` judged; repeat queued, `yk19a` investigates; not promoted.
+> MedPanel (29 Dec 22:27): first spec not accepted (unphysical bounce); `mp02` corrects it.
