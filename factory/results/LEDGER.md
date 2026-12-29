@@ -4350,3 +4350,10 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - CarpatSat `e6dfb83c` (`dev/carpatsat-paced-stamp`): bus node's EPS line, `within_s=0.525`; last stamp before planned end 0.325 to 0.379 s over 113 flown runs. `tests` 450 passed (445 before).
 - GridSync `83a0bc24` (`dev/gridsync-paced-stamp`): GridClock truth rows, `within_s=0.0485`; last row before planned end 20.9 to 29.4 ms over 900 flown files. `tests` 89 passed (84 before).
 - Both unregistered and without an image. Left of the 8: HALO, ColdGate (worker `cg16a` running), and GaraVoce, TideMark, TimeCage, which need a periodic line in the model; UndaVerde keeps its own rule.
+
+## 29 Dec 17:21: a stamp line must be there whatever the firmware does (cg16a rejected, hl25a accepted)
+
+- HALO `caf9ce9c` (`dev/halo-paced-stamp`): every `HALO_EV` line as the bus controller's clock, `within_s=0.66`; 58 flown logs with an end line: 0.585 to 0.586 s. 145 passed (141 before).
+- ColdGate: the client's TX line is missing in the flown `silent` control rows; as a stamp it turns their verdict from `two-clients` failed into `run-completes` failed. Rejected, patch kept in `~/lab-reports/20261226/cg16a-rejected.patch`.
+- Lesson for briefs of this kind: the worker's tests used reference logs only. The goal check must include: the changed ending run over EVERY flown row of the last matrix (controls and mutants), and no row changes its `run-completes`. The orchestrator runs that before a commit in any case.
+- Lesson for the design: "plan-driven" lines of a trusted client are not own-clock lines when the client needs the firmware's answer to proceed. Scenarios without a trusted timer line wait for the kit's pace marks.
