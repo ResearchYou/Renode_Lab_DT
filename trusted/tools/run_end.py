@@ -53,8 +53,16 @@ def judge(run: dict[str, Any], evidence: Path) -> completion.Completion:
             f"most of it {run['output_exceeded']}. A loop that writes to an address or register the chip does not have "
             "does that (Renode warns about every write), or one that prints without end"),
             planned_s=run.get("planned_seconds"))
-    return completion.judge(run, [
-        completion.TrustedLog("bus controller", evidence, boot=BC_BOOT, end=BC_END)])
+    # How far the run had come: every HALO_EV line starts with the bus controller's own clock in
+    # microseconds (now_us() in trusted/bc/src/main.c, read when the event happens; nothing a frame
+    # of the flight computer carries is printed there). The kit takes the largest. A whole run ends
+    # with it at 10.014 s of the 10.6 s plan: 0.585 to 0.586 s before the end in the 58 flown logs
+    # that have the end line, 0.610 s when only the last SYNC is there. Hence within_s=0.66.
+    trusted = [completion.TrustedLog("bus controller", evidence, boot=BC_BOOT, end=BC_END)]
+    if run.get("planned_seconds") is not None:  # a stamp entry needs the planned end (completion.py:146)
+        trusted.append(completion.TrustedLog("bus controller clock", evidence, boot=BC_BOOT,
+                                             stamp=r"HALO_EV t=(\d+) ", unit_s=1e-6, within_s=0.660))
+    return completion.judge(run, trusted)
 
 
 def main() -> int:
