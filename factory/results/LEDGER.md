@@ -4244,3 +4244,9 @@ Reading the whole diff found four things the goal check would have passed.
 - A row that fails different checks on the two clocks is mostly the mutant (15 of 25 checks) or a value on its bound (7); the validator accounts for 3, and those 3 are not own-clock faults: they are verdicts that hang on the stamp of one 0.2 s log line.
 - A flight that keeps only the tail of the logs cannot explain its own failures. Own-clock flights keep full node logs from now on.
 - A study that finishes in six minutes is checked the same way as a long one: three of its claims reproduced by me before its proposal became a brief.
+
+## 29 Dec 13:32: hub01 collected
+
+- Of 16 media in 12 scenarios, 4 have more than two stations and nothing that keeps senders apart: three are PressGuard's (repaired), one is SkyPatch's radio. The sweep on own clocks had passed SkyPatch, so a passing reference did not show it.
+- Renode delivers CAN, Ethernet and BLE frames whole: no arbitration and no collision is modelled. UART hubs forward byte by byte and a UART writes at once, so a frame's air time exists only in the firmware's sleep and in the validator's charge.
+- My quick count on a gateway log was not a measurement (loop-time stamps in 1 ms steps). It went into the brief as a warning, not into the record as a number.
