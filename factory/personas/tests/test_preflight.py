@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[3]
 IMAGE = "renode-lab/boiler:bg07"
 BUILD, OLD_BUILD = "sha256:" + "a" * 64, "sha256:" + "b" * 64
 READY: dict[str, Any] = {
-    "name": "boiler", "title": "Boiler", "image": "boiler", "persona_images": ["bg07"], "rounds": [], "error": None,
+    "name": "boiler", "title": "Boiler", "image": "boiler", "images": {"all": "bg07"}, "persona_images": ["bg07"],
+    "rounds": [], "error": None,
     "commit": "c" * 40, "size": [{"level": None, "typed": 100, "starter": "firmware", "reference": "ref", "note": None}],
     "manifest": {"present": True, "levels": [], "checks": ["build", "trip", "trusted-inputs", "run-completes"],
                  "baseline": ["build", "run-completes"]},
@@ -103,7 +104,7 @@ def test_a_gate_item_the_round_depends_on_refuses(ready: Lab, part: str, change:
 
 
 @pytest.mark.parametrize(("part", "change", "item"), [
-    ("mutants", {"split_patches": []}, "(d)"),
+    ("mutants", {"split_patches": [], "host_suite": ["host-tests"]}, "(d)"),
     ("void", {"calls": []}, "(e)"),
     ("run", {"sandbox": [], "other_user": ["run.sh:2"]}, "(i)"),
     ("run", {"completion": []}, "(j)"),
@@ -117,7 +118,7 @@ def test_the_other_items_only_warn(ready: Lab, part: str, change: dict, item: st
 
 def test_a_level_that_is_too_easy_or_too_large_may_be_tried_again(ready: Lab) -> None:
     ready.entry["size"][0]["typed"] = 900
-    ready.entry["rounds"] = [{"tag": "bg06", "level": None, "sessions": 6, "first_run_passes_no_hint": 6,
+    ready.entry["rounds"] = [{"tag": "bg07", "level": None, "sessions": 6, "first_run_passes_no_hint": 6,
                               "first_run_passes": 6, "passed_in_budget": 6, "hints_taken": 0}]
     record = ready.check()
     assert record["ok"] is True
