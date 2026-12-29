@@ -4319,3 +4319,8 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 
 - FAIL-EASY now needs: every session passed its first judged run without a hint and without a failed local check before it.
 - GhostTag (g): PASS. YubiKey (g): FAIL-EASY, unchanged. `factory/bin/tests` 372 passed.
+
+## 29 Dec 16:06: YubiKey level 3 (yk18a)
+
+- Cause of 6 of 6 first-run passes: the statement and the starter's comments give the algorithm; 43 lines in one file; helpers given.
+- Experiment `yk18`: the same grader, a statement without the recipe. One variable changes between the rounds `yk17` and `yk18`.
