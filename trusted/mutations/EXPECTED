@@ -60,7 +60,7 @@ bus_silent_after_noise: always=hmi-heartbeat,noise-resync sometimes=alarm-word,c
 bus_stops_at_29s: always=poll-coverage sometimes=-
 dose_constant: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
 dose_failsafe_185: always=failsafe-dose sometimes=-
-dose_ki_6: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
+dose_ki_6: always=chlorine-band,dose-antiwindup,dose-clamp,failsafe-dose sometimes=dose-response note=the rise sits on its bound of 16 mL/h: 15 at phase 211 and 16 at phase 0 on aql23 (29 Dec 2026), 15 at both on aql21; on the host twin dose-response fails at phases 0, 83, 149 and 211 and passes at some of 300, 500 and 700
 dose_no_antiwindup: always=dose-antiwindup sometimes=-
 dose_no_clamp: always=busy-retry,dose-clamp,scada-mirror sometimes=-
 dose_no_reset_after_failsafe: always=chlorine-band,failsafe-dose sometimes=-
