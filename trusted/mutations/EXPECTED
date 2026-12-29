@@ -53,7 +53,7 @@ bus_offline_never: always=alarm-word,interlock-invalid,offline-detected sometime
 bus_offline_sticks: always=offline-detected sometimes=-
 bus_polls_third_rate: always=poll-coverage,scada-mirror sometimes=alarm-word,level-hysteresis,pump-overtemp
 bus_pump_poll_700ms: always=poll-coverage sometimes=scada-mirror
-bus_reads_five: always=alarm-word,hmi-heartbeat,offline-detected,poll-coverage,poll-period,register-map sometimes=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,scada-mirror
+bus_reads_five: always=hmi-heartbeat,offline-detected,poll-coverage,poll-period,register-map sometimes=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,scada-mirror note=alarm-word hangs on one HMI sample at 1.1 s: wrong at phase 0, right at phase 211 since the plant state is judged from the plant's start (aql24)
 bus_reads_tank_ten_times: always=bus-utilization,poll-coverage,poll-period,pump-overtemp,scada-mirror sometimes=alarm-word,hmi-heartbeat,level-hysteresis,offline-detected
 bus_retry_after_300ms: always=response-timeout sometimes=hmi-heartbeat
 bus_silent_after_noise: always=hmi-heartbeat,noise-resync sometimes=alarm-word,chlorine-band,interlock-invalid,level-hysteresis note=alarm-word and interlock-invalid hang on the start phase: they passed at p0 and failed at p211 (aql21)
