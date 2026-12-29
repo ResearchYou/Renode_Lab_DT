@@ -4144,3 +4144,10 @@ Reading the whole diff found four things the goal check would have passed.
 - Finding: 122 typed lines, every one stated in the statement; local check catches 38 of 56 control mutants (reviewer's count over the aql20 pack).
 - Lesson: a reading-only study with eight fixed questions and file:line per claim costs minutes and gives the next brief its line ranges. Second scenario with the same cause (GhostTag was the first): the statement as transliterated solution plus a local check that rehearses the rules.
 - Lesson: a number that predicts the personas before any round: how many EXPECTED mutants the student's own local check catches. Worth adding to the gate's report for every scenario.
+
+## 29 Dec 05:41: AquaLine level 1 change (aq22b)
+
+- Worker: DeepSeek, 10 minutes, every step done, goal check reproduced.
+- Reviewer's changes: the worker turned the pseudocode into a requirement that was the pseudocode in prose (R10), and kept old passages beside the new numbered ones (statement 371 lines; 355 after review).
+- Lesson: "requirement, not procedure" needs an example of each in the brief; a worker told to keep line ranges keeps them even when its own new text repeats them. Next brief of this kind: say "a kept passage that an R line repeats is removed".
+- Measure kept for the gate: local check catches 17 of 56 control mutants after, 38 before.
