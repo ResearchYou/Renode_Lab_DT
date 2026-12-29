@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 01:39
+Last update: 2026-12-30 01:51
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,14 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 01:51: MeterLink step 2a committed (`stm32f4/meterlink` `4312e33c`), worker lk05 out for the grader.**
+  lk04 ended 01:48 (DONE in 8 minutes): model in the tree, 4000 plans in range, host suite proven on the stubs, the smoke
+  codec and three wrong codecs (pod `lk04-hosts`), a cut log void at 484 of 484 lines, 513 tests. Reviewed: both
+  calibration logs `cmp` equal to lk02; the suite's lines now name case and example (rerun on the relay, same counts).
+  Hub SPEC got its two owed sentences (`d7c9bbac`: plan end 31.1..37.1 s at level 2, unnamed register).
+  Worker lk05 (`w232-lk05.txt`: `grade.py`, `checks.py`, value-returning host suite, pods P1..P6), limit 02:50, no pod
+  after 02:25, works in `~/lab-wt/meterlink-scn`. Review by its goal check; known answer: `stop_and_wait` at level 2
+  seed 1 fails `window-used` only. Next after it: step 3, the reference in C and the starters (after 05:00).
 - **30 Dec 01:39: PinVault hint ladders merged (`b2da3ced`), chain i queued, worker lk04 out.**
   ph01 ended 01:36 (45 and 77 claims, all true; spot-checked against the flown starter rows). `chain-day30i.sh` waits for
   chain h: `pv10-l1` 150 persona minutes, `pv10-l2` 180, check `bash /workspace/firmware/tests/run.sh`, TMO 900.

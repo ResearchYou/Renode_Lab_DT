@@ -4515,3 +4515,18 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - Chain i (`chain-day30i.sh`) waits for chain h. PressGuard: level 3's last session still runs; levels 1, 2, 4 done.
 - Worker lk04 (MeterLink step 2 without the grader) out at 01:40 with limit 02:50, one worker only: 2.9 GB of
   memory available on the relay. PARTIAL is allowed; each deliverable is finished before the next starts.
+
+## 30 Dec 01:51: MeterLink step 2a reviewed and committed; the grader is out
+
+- Worker lk04 (DeepSeek, 01:40 to 01:48): prediction written 21 s before its first pod and held. Two pods of six.
+  Checked by me: `plan.txt` and `reader.log` of level 1 and 2 seed 1 equal lk02's by `cmp` (the three wrong-codec
+  switches did not change the smoke codec); pytest 513 passed; the pod's host-suite counts (0 of 5 on the stubs, 5 of 5
+  smoke, 2, 4 and 4 of 5 on the wrong codecs) came out the same on the relay after my edit of the output lines.
+- What I changed in its work: the suite printed a bare `ok` and `FAIL name: a, b`. A participant reads these lines,
+  so they now say `ok name` and `FAIL name (example): expected a, got b`. Indentation of three `#ifdef` lines.
+- Found by the range test: the SPEC's level 2 end (31..37 s) was the scheduled sum, not the written end, which is
+  up to 37.1 s. SPEC corrected, with the sentence lk03 owed about a register no request names. Model unchanged.
+- lk04 shortened three older paragraphs of `docs/TRUSTED.md` to stay within the page; the switches' meanings are now
+  only in SPEC section 6. Accepted.
+- Worker lk05 out at 01:51: `grade.py` after PinVault's pattern, six pod runs with predicted exit codes. Open before
+  it starts: whether labkit's `Sandbox` works in a pod of the base image (PinVault's ran in its own image).
