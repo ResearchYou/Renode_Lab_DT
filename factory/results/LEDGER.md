@@ -4217,3 +4217,8 @@ Reading the whole diff found four things the goal check would have passed.
 
 - Two stations, one wire, same instant, no access rule: whole frames were a gift of the shared clock's turns. A time-ordered hub is not a wire either; it interleaves equal-time bytes.
 - Both own-clock failures in 12 references sit in the lab's own code (a given scheduler, a harness network), none in what a student writes.
+
+## 29 Dec 11:16: check-in
+
+- Three Sonnet workers this morning ended in 2, 28 and 64 minutes, all inside their goal checks; every one was read against its rows before anything was written down.
+- Brief lesson: a rule I write into a design (a name may end in `-`) is a rule the worker keeps even when it breaks the reader. Ask the worker to list such edges, as `rr01` did unasked.
