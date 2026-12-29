@@ -234,6 +234,41 @@ def test_a_second_void_of_the_same_firmware_is_a_finding(trusted, tmp_path, caps
     assert "findings" not in void_run(tmp_path / "r4", good, trusted, tmp_path / "r3/results.json")
 
 
+@pytest.mark.parametrize("reached_seconds, cause, says_no_log", [
+    (3.18, "firmware", False),
+    (7.42, "platform", False),
+    (5.29, "firmware", False),
+    (5.31, "platform", False),
+    (None, "firmware", True),
+    (0.0, "firmware", False),
+    (True, "firmware", True),
+])
+def test_the_run_records_reached_seconds_judges_a_budget_stop(
+        tmp_path, reached_seconds, cause, says_no_log) -> None:
+    log = tmp_path / "node.log"
+    log.write_text("NODE BOOT\n")
+    trusted = [TrustedLog("node", log, end="NODE END", boot="NODE BOOT")]
+    run = {"exit_code": 152, "cpu_exceeded": True, "end_reached": False, "timed_out": False,
+           "planned_seconds": 10.6, "cpu_seconds": 200.3, "cpu_budget_seconds": 200.0,
+           "reached_seconds": reached_seconds}
+    ending = judge(run, trusted)
+    assert ending.cause == cause
+    assert ("No trusted log says how far" in ending.text) is says_no_log
+
+
+def test_the_largest_of_a_stamp_log_and_the_run_record_decides(tmp_path) -> None:
+    log = tmp_path / "node.log"
+    log.write_text("NODE T=3000\n")
+    trusted = [TrustedLog("node", log, stamp=r"NODE T=(\d+)", unit_s=0.001)]
+    base = {"exit_code": 152, "cpu_exceeded": True, "end_reached": False, "timed_out": False,
+            "planned_seconds": 10.6, "cpu_seconds": 200.3, "cpu_budget_seconds": 200.0}
+    first = judge({**base, "reached_seconds": 7.42}, trusted)
+    assert first.cause == "platform" and first.reached_s == 7.42
+    log.write_text("NODE T=7000\n")
+    second = judge({**base, "reached_seconds": 2.0}, trusted)
+    assert second.cause == "platform" and second.reached_s == 7.0
+
+
 @pytest.mark.parametrize("voids", ["x", [1], [{"firmware": 3, "count": 1}], [{"firmware": "a", "count": "9"}],
                                    [{"firmware": "a", "count": True}], [{"firmware": "a", "count": -4}]])
 def test_a_spoiled_history_is_ignored(trusted, tmp_path, voids) -> None:

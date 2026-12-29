@@ -37,7 +37,9 @@ CPU_EXIT_CODE = 152  # what a shell reports for SIGXCPU
 OUTPUT_EXIT_CODE = 153  # and for SIGXFSZ
 OUTPUT_LIMIT_MIB = 64.0  # the references of ten scenarios write 0.2 to 8 MiB (RUNTIME.md)
 END_WORD = "LABKIT-END"
+MARK_WORD = "LABKIT-AT"
 _END_RE = re.compile(rf'^echo "({END_WORD} \S+ t=(\d+\.\d+))"$', re.M)
+_MARK_RE = re.compile(rf'^python ".*?f\.write\(\'{MARK_WORD} ([0-9a-f]+) at=\' \+ ', re.M)
 _LOG_TAIL = 4 << 20
 _NO_OUTPUT = re.compile(r"^/(dev|proc|sys)/|/renode-\d+/")  # the last: Renode's directory for temporary files
 END_FILE = "LABKIT_END_FILE"  # environment of Renode: where the script's last command but two writes the marker
@@ -75,6 +77,15 @@ def ram_fill(directory: Path, regions: Iterable[tuple[int, int]] = STM32F4_RAM, 
     return commands
 
 
+def _note(words: str) -> str:
+    """The monitor command that appends ``words`` and the virtual time to the proof file."""
+    write = ("import os; from Antmicro.Renode.Core import EmulationManager; "
+             f"path = os.environ.get('{END_FILE}'); f = open(path or os.devnull, 'a'); f.write('{words} at=' + "
+             "str(EmulationManager.Instance.CurrentEmulation.MasterTimeSource.ElapsedVirtualTime.TotalSeconds) "
+             "+ chr(10)); f.close()")
+    return f'python "{write}"'
+
+
 def end_marker(planned_s: float) -> list[str]:
     """The commands that prove the script came to its end; put them right before ``quit``.
 
@@ -85,11 +96,46 @@ def end_marker(planned_s: float) -> list[str]:
     way to a file the script did not give it, and the marker carries a random word it never sees.
     """
     marker = f"{END_WORD} {secrets.token_hex(8)} t={planned_s:.6f}"
-    write = ("import os; from Antmicro.Renode.Core import EmulationManager; "
-             f"path = os.environ.get('{END_FILE}'); f = open(path or os.devnull, 'a'); f.write('{marker} at=' + "
-             "str(EmulationManager.Instance.CurrentEmulation.MasterTimeSource.ElapsedVirtualTime.TotalSeconds) "
-             "+ chr(10)); f.close()")
-    return [f'python "{write}"', f'echo "{marker}"']
+    return [_note(marker), f'echo "{marker}"']
+
+
+def mark_token() -> str:
+    """The random word of a script's pace marks; one per script."""
+    return secrets.token_hex(8)
+
+
+def pace_mark(token: str) -> str:
+    """The monitor command that notes, in the proof file, how far the run has come."""
+    if not re.fullmatch(r"[0-9a-f]+", token):
+        raise ValueError("a mark token is lower-case hexadecimal: take it from mark_token()")
+    return _note(f"{MARK_WORD} {token}")
+
+
+def paced_run(seconds: float, *, marks: int, quantum_s: float, token: str) -> list[str]:
+    """One run cut into ``marks`` slices with a pace mark between them, for a script written by hand.
+
+    ``quantum_s`` is the quantum the script sets; every paced run of a script takes the same token.
+    Every slice but the last is a whole number of quanta: a RunFor that ends between two quanta gives
+    another run (ColdGate cg16spike: 32.5 s in 33 equal slices, off the 100 us quantum, left other
+    trusted logs; 10 slices of 3.25 s left the same, in both levels).
+    """
+    if marks < 2:
+        raise ValueError("marks must be 0 or at least 2")
+    quantum_us = round(quantum_s * 1_000_000)
+    if quantum_us <= 0:
+        raise ValueError("marks need the quantum")
+    total = round(seconds * 1_000_000)
+    quanta = total // quantum_us
+    slices = [(quanta * (i + 1) // marks - quanta * i // marks) * quantum_us for i in range(marks)]
+    if any(part == 0 for part in slices):
+        raise ValueError("more marks than quanta")
+    slices[-1] += total - quanta * quantum_us
+    lines = []
+    for index, part in enumerate(slices):
+        lines.append(f'emulation RunFor "{format_duration(part / 1_000_000)}"')
+        if index < marks - 1:  # after the last slice the script goes on: its end marker, or its own mark
+            lines.append(pace_mark(token))
+    return lines
 
 
 class Resc:
@@ -98,6 +144,8 @@ class Resc:
     def __init__(self) -> None:
         self._lines: list[str] = []
         self._planned = 0.0
+        self._token = secrets.token_hex(8)
+        self._quantum_us = 0  # the quantum this script set; marks need it
         self._machines = 0
         self._released: int | None = None  # machines that existed when the real-time hold was lifted
 
@@ -144,6 +192,7 @@ class Resc:
 
     def quantum(self, seconds: float) -> Resc:
         self._lines.append(f'emulation SetGlobalQuantum "{format_duration(seconds)}"')
+        self._quantum_us = round(seconds * 1_000_000)
         return self
 
     def serial_execution(self) -> Resc:
@@ -175,11 +224,16 @@ class Resc:
         self._hub("CAN", hub, connections)
         return self
 
-    def run_for(self, seconds: float) -> Resc:
+    def run_for(self, seconds: float, *, marks: int = 0) -> Resc:
         if self._released is not None and self._released != self._machines:
             raise ValueError("a machine was created after lift_realtime_hold: call it again, or Renode "
                              "holds that machine, and with it the run, to real time")
-        self._lines.append(f'emulation RunFor "{format_duration(seconds)}"')
+        if marks == 0:
+            self._lines.append(f'emulation RunFor "{format_duration(seconds)}"')
+        else:
+            if not self._quantum_us:
+                raise ValueError("marks need the quantum: call quantum() before run_for")
+            self._lines += paced_run(seconds, marks=marks, quantum_s=self._quantum_us / 1_000_000, token=self._token)
         self._planned += seconds
         return self
 
@@ -303,9 +357,13 @@ def _end_reached(resc: Path, log: Path, proof: Path) -> dict[str, Any]:
     ``proof`` is the file the marker's python command writes. On the console only a whole line counts:
     Renode's message about a command that failed quotes the command, marker included.
     """
-    markers = _END_RE.findall(resc.read_text(encoding="utf-8", errors="replace"))
+    script = resc.read_text(encoding="utf-8", errors="replace")
+    marks = _MARK_RE.findall(script)
+    reached_seconds = _mark_reached(proof, marks[-1]) if marks else None
+    markers = _END_RE.findall(script)
     if not markers:
-        return {"end_reached": None, "end_seen_in": [], "planned_seconds": None, "virtual_seconds": None}
+        return {"end_reached": None, "end_seen_in": [], "planned_seconds": None, "virtual_seconds": None,
+                "reached_seconds": reached_seconds}
     text, planned = markers[-1]
     seen, virtual = [], None
     for line in proof.read_text(errors="replace").splitlines() if proof.is_file() else ():
@@ -317,7 +375,23 @@ def _end_reached(resc: Path, log: Path, proof: Path) -> dict[str, Any]:
         tail = ANSI_RE.sub("", handle.read().decode("utf-8", errors="replace"))
     if any(line.strip() == text for line in tail.splitlines()):
         seen.append("console")
-    return {"end_reached": bool(seen), "end_seen_in": seen, "planned_seconds": float(planned), "virtual_seconds": virtual}
+    if reached_seconds is not None and "file" in seen and virtual is not None:
+        reached_seconds = max(reached_seconds, virtual)
+    return {"end_reached": bool(seen), "end_seen_in": seen, "planned_seconds": float(planned), "virtual_seconds": virtual,
+            "reached_seconds": reached_seconds}
+
+
+def _mark_reached(proof: Path, token: str) -> float:
+    """The largest ``at=`` of the proof's exact mark lines for ``token``; 0.0 when there is none."""
+    if not proof.is_file():
+        return 0.0
+    pattern = re.compile(rf"{re.escape(MARK_WORD)} {re.escape(token)} at=(\d+(\.\d+)?)")
+    best = 0.0
+    for line in proof.read_text(errors="replace").splitlines():
+        found = pattern.fullmatch(line)
+        if found:
+            best = max(best, float(found[1]))
+    return best
 
 
 def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_s: float | None = None,

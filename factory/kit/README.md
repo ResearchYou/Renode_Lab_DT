@@ -84,6 +84,16 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 | a trusted node that never booted, or that the firmware cannot reach, did not end | void |
 | a trusted node the firmware can reach booted and did not end | failed check `run-completes` |
 
+A script can make its own pace marks: `Resc.run_for(seconds, marks=N)` splits the run into N exact
+slices and has the monitor append `LABKIT-AT <token> at=<virtual seconds>` to the proof file after
+each slice but the last. `run_renode` then reports `reached_seconds` (0.0 if no mark was reached),
+and `completion.judge` counts it as a time beside the trusted logs' stamps for the budget rule.
+Marks are opt-in: `marks=0` leaves a script byte for byte as before. The script must have set its
+quantum first: every mark lies on a whole number of quanta, because a slice that ends between two
+quanta gives another run. A script written by hand takes the same lines from
+`paced_run(seconds, marks=N, quantum_s=Q, token=mark_token())`, with one token for the whole script, and
+`pace_mark(token)` where it wants a mark of its own.
+
 Processor seconds are not the firmware's alone: a loaded host adds to them (148 and 179 s for the same
 firmware and seed in two pods), so a stop near the budget voids, which needs a `stamp` log. Give
 each node a line it logs by its own clock; the starter must pass `run-completes`, so it belongs in
@@ -135,6 +145,11 @@ GhostTag) still has only the console: put `labkit.resc.end_marker(seconds)`, two
 open: firmware that writes to a register the chip does not have gets a warning line per access, which filled
 containers until they were killed. `completion.judge` counts it as the firmware's doing, so `run-completes`
 fails and the run is not void. What a scenario does: [RUNTIME.md](RUNTIME.md), section 6.
+
+**New in 1.7.0.** A script can note how far the run had come: pace marks (above, under the table of
+endings). A scenario whose trusted logs carry no time of their own was always blamed for a processor
+budget stop; with marks the kit knows whether the run was at half of its plan. Nothing changes for a
+script without marks. What a scenario does, and what was measured: [RUNTIME.md](RUNTIME.md), section 10.
 
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
