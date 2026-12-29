@@ -4173,3 +4173,10 @@ Reading the whole diff found four things the goal check would have passed.
 - oc04 first packs: 19 rows, no difference between recorded flight, repaired shared clock and repaired own clocks.
 - Dispatched aq23 (scheduler repair in the AquaLine tree) and oc05 (own-clock sweep through a kit overlay on the images of record: no scenario tree is copied or patched).
 - Brief lesson applied: known answers as calibration before the sweep (AquaLine stock passes, own fails 15 named checks); "variant not applied" as an allowed result so that a row whose script still says `mach create` is not read as "no change".
+
+## 29 Dec 07:38: AquaLine scheduler repair in the tree (aq23)
+
+- `dev/aqualine-sched` 8daff1eb: one clock reading per decision in `sched.c`, `sched_due()` before the clock reading in `main.c`; 12 files, 2 mutant patches' context, host test on a clock that advances 1 us a reading (before: 1 tank poll in 1 s; after: 6).
+- Suite 340 passed, 1 failed (known, older). Host twin margins: 29 rows, none changed.
+- Worker time 11 min for a change I had already written as a patch: the brief asked for the test, the patches and the level 2 reading as well, and all three came back right. Its doc sentences mixed up the host twin's clock and Renode's shared clock; corrected in review.
+- Flight of record on `aql23`/`aql23-l2` queued behind `oc04`.
