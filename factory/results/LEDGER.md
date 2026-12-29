@@ -4383,3 +4383,11 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - `wd20` cannot trip at any phase (the largest sample is below 16). The prediction file had looked at three limit families and not at F9.
 - EXPECTED: the two checks are `sometimes` for `wd15`. After that all four levels compare with `mismatch=0`.
 - A count in a flight script stopped HALO's flight although all four reference rows had passed: it read a directory that `--parallel` does not write. Third occurrence today. A script's own check must fail loudly when it finds no row at all.
+
+## 29 Dec 20:50: a flight that was void from its first row, and an engine that closes connections
+- PinVault `pv09`: 183 of 187 rows void, both references among them. The harness compared the front's END line (233.470 s) with the script's end (233.52 s) at a margin of 0.01 s; the script runs 0.05 s past the plan on purpose.
+- 62 tests had passed on that harness: the stand-in for `run_renode` returned the plan's end as `planned_seconds`. A stand-in must return what the real function returns, read from a real run's printed dict, or the test proves the stand-in.
+- With the stand-in corrected the reference test fails (exit 3) on the old harness and passes on the new one (`fc3ddcc4`). `pv10` flies.
+- The flight script flew 185 rows after two void references. New flight scripts read the first rows and stop on a void reference (`pv10`), as `gv06` and `tc12` stop on a pair that differs.
+- My compare glob `pv09-l1-m*` also matched `.client.log` files, so the compare files held one error line and the log still said `done`. Named directories now; `done` after rc 2 says nothing about the result.
+- FEP engine: connection reset by peer on health and probe since about 20:41, tunnel up. Worker `tc12b` died with it; its packs were complete and I ran its goal checks myself (rows equal to `tc11`'s, diff 0 lines at three levels).
