@@ -8,6 +8,9 @@ Reads persona sessions as stand-in students (``<round>--<student>--<time>/privat
 with results.json, metrics.json and firmware.tgz). ``students()`` is the only part that knows
 that layout: a platform with real students replaces it and keeps the rest.
 
+A platform run folder also holds record.json (when the run started and ended, and a hash of its
+sources). Where present, runs without a verdict are counted too.
+
 The similarity table is a reason to read two solutions side by side, never a finding: short
 tasks with one natural solution look alike, and so do all solutions by one language model.
 """
@@ -20,6 +23,7 @@ import json
 import re
 import statistics
 import tarfile
+from datetime import datetime
 from itertools import combinations
 from pathlib import Path
 from typing import Any
@@ -41,21 +45,57 @@ def _load(path: Path) -> dict[str, Any]:
     return doc if isinstance(doc, dict) else {}
 
 
+def _run_order(run: Path) -> tuple[int, str]:
+    number = re.search(r"\d+", run.name)
+    return (int(number.group()) if number else 0, run.name)
+
+
+def _time(value: Any) -> datetime | None:
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except (TypeError, ValueError):
+        return None
+
+
+def _from_records(started: list[tuple[dict[str, Any], dict[str, Any]]], judged: int, records: bool) -> dict[str, Any]:
+    """What only run records can tell, from ``(record, results)`` per started run; None without records."""
+    if not records:
+        return dict.fromkeys(("started", "unjudged", "pass_run", "minutes_to_pass", "same_source"))
+    begin = _time(started[0][0].get("started_utc"))
+    first = next((record for record, results in started if results.get("passed") is True), {})
+    end = _time(first.get("ended_utc"))
+    hashes = [h if isinstance(h := record.get("source_sha256"), str) else None for record, _ in started]
+    return {"started": len(started), "unjudged": len(started) - judged,
+            "pass_run": next((i for i, (_, results) in enumerate(started, 1) if results.get("passed") is True), None),
+            "minutes_to_pass": (end - begin).total_seconds() / 60 if begin and end else None,
+            "same_source": sum(a is not None and a == b for a, b in zip(hashes, hashes[1:]))
+            if any(hashes) else None}
+
+
 def students(root: Path, round_name: str) -> list[dict[str, Any]]:
-    """``{name, hints, runs: [{results, firmware}]}`` per session, void and broken runs left out."""
+    """``{name, hints, runs: [{results, firmware}]}`` per session, void and broken runs left out.
+
+    With run records also ``started``, ``unjudged``, ``pass_run`` (the first passing run, counted
+    over started runs), ``minutes_to_pass`` and ``same_source``.
+    """
     out = []
     for session in sorted(root.glob(f"{round_name}--*--*")):
-        runs = []
-        for run in sorted((session / "private" / "runs").glob("r*")):
+        runs, started, records = [], [], False
+        for run in sorted((session / "private" / "runs").glob("r*"), key=_run_order):
             doc = next((d for p in sorted(run.glob("output/**/results.json")) if (d := _load(p)).get("checks")), {})
-            if doc and doc.get("void") is not True:
+            judged = bool(doc) and doc.get("void") is not True
+            if judged:
                 runs.append({"results": doc, "firmware": run / "firmware.tgz"})
+            recorded = (run / "record.json").is_file()
+            records = records or recorded
+            if recorded or judged:
+                started.append((_load(run / "record.json"), doc if judged else {}))
         hints = _load(session / "private" / "summary.json").get("hints")
         base = name = session.name.split("--")[1]
         again = 2
         while any(person["name"] == name for person in out):  # a second session of the same student
             name, again = f"{base} ({again})", again + 1
-        out.append({"name": name, "runs": runs,
+        out.append({"name": name, "runs": runs, **_from_records(started, len(runs), records),
                     "hints": len(hints) if isinstance(hints, list) else None})
     return out
 
@@ -161,10 +201,13 @@ def render(people: list[dict[str, Any]], pairs: list[dict[str, Any]], round_name
         title = (active[0]["runs"][-1]["results"].get("scenario") or {}).get("title") or round_name
     first_pass = {p["name"]: next((i for i, r in enumerate(p["runs"], 1) if r["results"].get("passed") is True), None)
                   for p in active}
+    for p in active:  # with run records a run counts from the first one started, judged or not
+        first_pass[p["name"]] = p["pass_run"] if p["started"] is not None else first_pass[p["name"]]
     passed = [n for n in first_pass.values() if n]
     rows = check_rows(people) if active else []
     names = [p["name"] for p in active]
 
+    records = any(p["started"] is not None for p in people)
     student_rows = []
     for p in people:
         last = p["runs"][-1]["results"] if p["runs"] else {}
@@ -173,8 +216,14 @@ def render(people: list[dict[str, Any]], pairs: list[dict[str, Any]], round_name
         run = first_pass.get(p["name"])
         state = (f'<td class="n ok">run {run}</td>' if run else '<td class="n no">no</td>' if p["runs"]
                  else '<td class="n">no judged run</td>')
+        count, extra = len(p["runs"]), ""
+        if records:
+            count = count if p["started"] is None else p["started"]
+            minutes = p["minutes_to_pass"]
+            values = (p["unjudged"], None if minutes is None else f"{round(minutes, 1):g}", p["same_source"])
+            extra = "".join(f'<td class="n">{"-" if v is None else v}</td>' for v in values)
         student_rows.append(
-            f"<td>{_esc(p['name'])}</td>{state}<td class=\"n\">{len(p['runs'])}</td>"
+            f"<td>{_esc(p['name'])}</td>{state}<td class=\"n\">{count}</td>{extra}"
             f"<td class=\"n\">{_esc(score.get('percent', '-'))}</td>"
             f"<td class=\"n\">{task.get('checks_passed', '-')} / {task.get('checks_total', '-')}</td>"
             f"<td class=\"n\">{'-' if p['hints'] is None else p['hints']}</td><td>{_esc('; '.join(failing[:3]))}"
@@ -192,9 +241,16 @@ def render(people: list[dict[str, Any]], pairs: list[dict[str, Any]], round_name
     pair_html = [f"<td>{_esc(p['a'])}</td><td>{_esc(p['b'])}</td><td class=\"n\">{100 * p['share']:.0f} %</td>"
                  f"<td class=\"n\">{p['size']}</td>" for p in pairs[:15]]
     summary = (f"{len(people)} students, {len(active)} with a judged run, {len(passed)} passed"
-               + (f", median {statistics.median(passed):g} runs to the first pass" if passed else "") + ".")
+               + (f", median {statistics.median(passed):g} runs to the first pass" if passed else ""))
+    times = [p["minutes_to_pass"] for p in people if p["minutes_to_pass"] is not None]
+    if times:
+        summary += f", median {round(statistics.median(times), 1):g} minutes to the first pass"
+    summary += "." + (" Runs are counted from the first one started; the check table counts judged runs only."
+                      if any(p["unjudged"] for p in people) else "")
     parts = [f"<h1>{_esc(title)}: the class</h1><p>{_esc(round_name)}. {summary}</p>",
-             "<h2>Students</h2>", _table(["Student", "Passed", "Runs", "Score %", "Beyond the starter", "Hints",
+             "<h2>Students</h2>", _table(["Student", "Passed", "Runs",
+                                          *(["Not judged", "Minutes to pass", "Same source again"] if records else []),
+                                          "Score %", "Beyond the starter", "Hints",
                                           "Failing in the last run"], student_rows),
              "<h2>Checks, hardest first</h2><p>Number: the run in which the student first passed the check. "
              "Never: no run passed it. Lost: passed once, fails in the last run. A check nobody passes is as "
