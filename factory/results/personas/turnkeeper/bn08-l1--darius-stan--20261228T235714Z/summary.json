@@ -1,0 +1,194 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn08-l1--darius-stan--20261228T235714Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn08-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 77.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 565983,
+        "output": 6662,
+        "reasoning": 7404
+      },
+      "wall_seconds": 181.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 580221,
+        "output": 4660,
+        "reasoning": 2239
+      },
+      "wall_seconds": 102.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:01:16Z",
+      "minute": 77.0,
+      "image_digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
+      "wall_seconds": 27.7,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 22.488,
+      "memory_peak_bytes": 924839936,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T23:59:40Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T23:59:50Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-29T00:00:03Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn08-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on bn06-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now bn08-l1, bn08-l2); bn06-l2: 4 of 6 passed in budget, 0 on the first run, hints taken: 7 (the persona image is now bn08-l1, bn08-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn08/matrix-l1/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn08/graded-l1/p2/output/batch/starter@c"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a"
+  ],
+  "tokens_total": {
+    "input": 1146204,
+    "output": 11322,
+    "reasoning": 9643
+  },
+  "wall_seconds": 283.1,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 77,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "receiver failed on frames with data because the CRC was not inverted and data bytes were not counted in have",
+        "minutes": 20,
+        "resolved_by": "host check output"
+      }
+    ],
+    "confusing_terms": [
+      "reflected polynomial",
+      "CRC sent inverted",
+      "MS/TP",
+      "K_NO_WAIT",
+      "blocking call"
+    ],
+    "best_moment": "Seeing 18 of 18 frame tests pass and then all 16 twin checks green on the first run.",
+    "worst_moment": "Staring at the 15 of 18 host check failures and trying to spot the two silent receiver bugs.",
+    "suggestions": [
+      "Put the shortest working frame example and the inversion detail closer to the codec stub.",
+      "Explain early that slow sensor reads need another thread so the token is not missed."
+    ],
+    "quote": "Too much text at the start, but the sim is cool and the frame checks make it doable even if you barely know C."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

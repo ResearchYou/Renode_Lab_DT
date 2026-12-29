@@ -1,0 +1,51 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 118,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "tk_data_crc returned bb84 instead of b171 because I shifted 16 times per byte instead of 8; the check output gave got and wanted but no explanation.",
+      "minutes": 8,
+      "resolved_by": "check output and re-reading my own equation"
+    },
+    {
+      "what": "Understanding 'reflected polynomial', 'CRC', and that length-0 frames have no data check; I had to infer this from the worked byte examples.",
+      "minutes": 15,
+      "resolved_by": "problem.md examples"
+    }
+  ],
+  "confusing_terms": [
+    "MS/TP",
+    "BACnet",
+    "RS-485",
+    "CRC",
+    "reflected polynomial",
+    "header check",
+    "data check",
+    "token",
+    "poll",
+    "master",
+    "successor",
+    "Reply Postponed"
+  ],
+  "best_moment": "Seeing all 16 twin checks green on the first run after the slow-point worker design worked.",
+  "worst_moment": "The check for tk_data_crc printing only got=bb84 wanted=b171 with no hint about which loop bound was wrong.",
+  "suggestions": [
+    "Define MS/TP, BACnet, RS-485, CRC and 'reflected polynomial' at first use, since I had not seen them before.",
+    "State explicitly that length-0 frames end after the header with no data check bytes.",
+    "In check failures, say which part of the format was wrong (for example, iteration count) instead of only got/wanted values."
+  ],
+  "quote": "The maths of the CRCs and the token timing were very satisfying once the frame format was clear, but I spent a lot of time decoding unexplained abbreviations."
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 77,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [{"what": "receiver failed on frames with data because the CRC was not inverted and data bytes were not counted in have", "minutes": 20, "resolved_by": "host check output"}],
+  "confusing_terms": ["reflected polynomial", "CRC sent inverted", "MS/TP", "K_NO_WAIT", "blocking call"],
+  "best_moment": "Seeing 18 of 18 frame tests pass and then all 16 twin checks green on the first run.",
+  "worst_moment": "Staring at the 15 of 18 host check failures and trying to spot the two silent receiver bugs.",
+  "suggestions": ["Put the shortest working frame example and the inversion detail closer to the codec stub.", "Explain early that slow sensor reads need another thread so the token is not missed."],
+  "quote": "Too much text at the start, but the sim is cool and the frame checks make it doable even if you barely know C."
+}

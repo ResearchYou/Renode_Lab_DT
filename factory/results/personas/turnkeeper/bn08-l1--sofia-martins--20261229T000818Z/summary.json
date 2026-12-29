@@ -1,0 +1,237 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn08-l1--sofia-martins--20261229T000818Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/turnkeeper:bn08-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 118.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 22.7,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 215263,
+        "output": 3359,
+        "reasoning": 8796
+      },
+      "wall_seconds": 278.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 41,
+      "minutes": 27.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 246996,
+        "output": 3295,
+        "reasoning": 2174
+      },
+      "wall_seconds": 64.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 350952,
+        "output": 1844,
+        "reasoning": 6311
+      },
+      "wall_seconds": 113.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 42,
+      "minutes": 28.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 294844,
+        "output": 1813,
+        "reasoning": 1766
+      },
+      "wall_seconds": 71.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:16:24Z",
+      "minute": 118.0,
+      "image_digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
+      "wall_seconds": 26.7,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 21.121,
+      "memory_peak_bytes": 974381056,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T00:11:46Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T00:11:59Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-29T00:13:42Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn08-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn08/matrix-l1/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn08/graded-l1/p2/output/batch/starter@c"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a"
+  ],
+  "tokens_total": {
+    "input": 1108055,
+    "output": 10311,
+    "reasoning": 19047
+  },
+  "wall_seconds": 527.1,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 118,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "tk_data_crc returned bb84 instead of b171 because I shifted 16 times per byte instead of 8; the check output gave got and wanted but no explanation.",
+        "minutes": 8,
+        "resolved_by": "check output and re-reading my own equation"
+      },
+      {
+        "what": "Understanding 'reflected polynomial', 'CRC', and that length-0 frames have no data check; I had to infer this from the worked byte examples.",
+        "minutes": 15,
+        "resolved_by": "problem.md examples"
+      }
+    ],
+    "confusing_terms": [
+      "MS/TP",
+      "BACnet",
+      "RS-485",
+      "CRC",
+      "reflected polynomial",
+      "header check",
+      "data check",
+      "token",
+      "poll",
+      "master",
+      "successor",
+      "Reply Postponed"
+    ],
+    "best_moment": "Seeing all 16 twin checks green on the first run after the slow-point worker design worked.",
+    "worst_moment": "The check for tk_data_crc printing only got=bb84 wanted=b171 with no hint about which loop bound was wrong.",
+    "suggestions": [
+      "Define MS/TP, BACnet, RS-485, CRC and 'reflected polynomial' at first use, since I had not seen them before.",
+      "State explicitly that length-0 frames end after the header with no data check bytes.",
+      "In check failures, say which part of the format was wrong (for example, iteration count) instead of only got/wanted values."
+    ],
+    "quote": "The maths of the CRCs and the token timing were very satisfying once the frame format was clear, but I spent a lot of time decoding unexplained abbreviations."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

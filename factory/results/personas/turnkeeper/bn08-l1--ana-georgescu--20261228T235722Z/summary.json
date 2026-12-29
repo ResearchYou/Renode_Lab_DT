@@ -1,0 +1,178 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn08-l1--ana-georgescu--20261228T235722Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/turnkeeper:bn08-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 52.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 110,
+      "minutes": 27.5,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 249683,
+        "output": 3091,
+        "reasoning": 12176
+      },
+      "wall_seconds": 183.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 99,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 185744,
+        "output": 1959,
+        "reasoning": 886
+      },
+      "wall_seconds": 65.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:00:50Z",
+      "minute": 52.25,
+      "image_digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
+      "wall_seconds": 27.7,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 21.625,
+      "memory_peak_bytes": 930791424,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T00:00:11Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn08-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on bn06-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now bn08-l1, bn08-l2); bn06-l2: 4 of 6 passed in budget, 0 on the first run, hints taken: 7 (the persona image is now bn08-l1, bn08-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn08/matrix-l1/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn08/graded-l1/p2/output/batch/starter@c"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a"
+  ],
+  "tokens_total": {
+    "input": 435427,
+    "output": 5050,
+    "reasoning": 13062
+  },
+  "wall_seconds": 248.3,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 53,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Working out how to run 300 ms slow-point reads without missing token, poll and reply deadlines; no check actually failed after implementing worker threads",
+        "minutes": 5,
+        "resolved_by": "own design (blocking worker threads plus deferred queue)"
+      }
+    ],
+    "confusing_terms": [
+      "Requirement numbering jumps from R9 to R14/R15/R17 with earlier numbers absent",
+      "The level-1 header declares level-2 helpers tk_next_address and tk_slot_us without saying they are unused in level 1",
+      "Wording 'a broadcast request draws nothing' next to 'A broadcast request is a request to address 255' is easy to misread as requiring a reply"
+    ],
+    "best_moment": "The node passed all 16 checks on the first twin run with only 2% of the never-idle instruction count.",
+    "worst_moment": "Reading that our UART bytes take zero wire time on the twin made me wonder which timing rules I still needed to implement for the grade versus for real hardware.",
+    "suggestions": [
+      "Add a mentor-friendly multi-seed sweep command for run-twin so unknown-seed robustness can be checked quickly",
+      "State explicitly in problem.md that the level-1 build still contains the level-2 function prototypes",
+      "Clarify in one sentence what a broadcast request should do (ignore it, no reply)",
+      "Spell out that emulator UART handover is instantaneous and collisions/DE turnaround are ungraded, as a realism note rather than leaving it only under 'What this twin cannot see'"
+    ],
+    "quote": "It is a clean, well-specified token-bus exercise that an embedded generalist can finish in one sitting, though the emulator hides the RS-485 timing and driver-enable work a real board would force you to do."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

@@ -1,0 +1,31 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "usage delay (the 15 ms rule is clear, the MS/TP name was new)",
+    "Reply Postponed versus a postponed token",
+    "why tk_rx_byte should count through a 300-byte frame without reporting it"
+  ],
+  "best_moment": "The whole codec and state machine passed 18/18 host tests, then all 16 twin checks passed on the very first run with 2% CPU load.",
+  "worst_moment": "Writing both source files in one go burned my entire block typing allowance and silently charged me 40 minutes instead of 20.",
+  "suggestions": [
+    "Show the typing-budget impact before or while editing, not only after the whole file is written.",
+    "Mention in the statement that frames longer than TK_MAX_DATA are counted through and not returned by tk_rx_byte.",
+    "Let me open the bus log directly from the editor instead of only through the report output."
+  ],
+  "quote": "It is basically MS/TP with the numbers written out, and my first Zephyr node passed on the first run, but that typing budget charge is a weird way to run a lab."
+}

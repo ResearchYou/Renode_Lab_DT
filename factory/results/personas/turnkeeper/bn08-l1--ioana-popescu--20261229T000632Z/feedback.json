@@ -1,0 +1,25 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 132,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 1, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Was not sure whether reflected polynomial 0x81 meant shifting right in the CRC loop; the check command confirmed it on the host tests.", "minutes": 10, "resolved_by": "check host tests"}
+  ],
+  "confusing_terms": ["reflected polynomial", "usage delay", "Reply Postponed", "one data frame per token"],
+  "best_moment": "The check command passed all 18 codec tests on the first try and then the twin passed all 16 checks on the first run.",
+  "worst_moment": "I wrote tk_rx_byte too long and typing-left showed I was over the 50-line allowance, so I had to squeeze it down.",
+  "suggestions": ["Explain reflected CRC with a small bit-by-bit example in the problem statement.", "Mention early that check is available and free so students can test the codec before running the twin."],
+  "quote": "It was hard but fair, and I actually understood how the token bus works by the end."
+}

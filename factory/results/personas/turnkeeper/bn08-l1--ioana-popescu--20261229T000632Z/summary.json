@@ -1,0 +1,209 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn08-l1--ioana-popescu--20261229T000632Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn08-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 127.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 30.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 129244,
+        "output": 2163,
+        "reasoning": 7268
+      },
+      "wall_seconds": 161.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 222282,
+        "output": 3314,
+        "reasoning": 2288
+      },
+      "wall_seconds": 138.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 188521,
+        "output": 1240,
+        "reasoning": 3241
+      },
+      "wall_seconds": 79.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 47,
+      "minutes": 37.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 242892,
+        "output": 1433,
+        "reasoning": 268
+      },
+      "wall_seconds": 51.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:13:09Z",
+      "minute": 127.2,
+      "image_digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
+      "wall_seconds": 27.7,
+      "queue_seconds": 4.1,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 23.552,
+      "memory_peak_bytes": 923967488,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-29T00:11:12Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn08-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on bn06-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now bn08-l1, bn08-l2); bn06-l2: 4 of 6 passed in budget, 0 on the first run, hints taken: 7 (the persona image is now bn08-l1, bn08-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn08/matrix-l1/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn08/graded-l1/p2/output/batch/starter@c"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a"
+  ],
+  "tokens_total": {
+    "input": 782939,
+    "output": 8150,
+    "reasoning": 13065
+  },
+  "wall_seconds": 431.6,
+  "queue_seconds_total": 4.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 132,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Was not sure whether reflected polynomial 0x81 meant shifting right in the CRC loop; the check command confirmed it on the host tests.",
+        "minutes": 10,
+        "resolved_by": "check host tests"
+      }
+    ],
+    "confusing_terms": [
+      "reflected polynomial",
+      "usage delay",
+      "Reply Postponed",
+      "one data frame per token"
+    ],
+    "best_moment": "The check command passed all 18 codec tests on the first try and then the twin passed all 16 checks on the first run.",
+    "worst_moment": "I wrote tk_rx_byte too long and typing-left showed I was over the 50-line allowance, so I had to squeeze it down.",
+    "suggestions": [
+      "Explain reflected CRC with a small bit-by-bit example in the problem statement.",
+      "Mention early that check is available and free so students can test the codec before running the twin."
+    ],
+    "quote": "It was hard but fair, and I actually understood how the token bus works by the end."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}
