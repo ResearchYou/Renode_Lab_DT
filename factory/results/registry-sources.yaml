@@ -20,8 +20,7 @@ scenarios:
     title: AquaLine
     personas: aqualine
     image: aqualine
-    record:    {worktree: ~/lab-audit/aqualine, images: {1: aql21, 2: aql21-l2}}
-    candidate: {worktree: ~/lab-wt/aqualine-sched, images: {1: aql24, 2: aql24-l2}}
+    record:    {worktree: ~/lab-wt/aqualine-sched, ref: a828ba13, images: {1: aql24, 2: aql24-l2}}   # aql21 (~/lab-audit/aqualine) until 29 Dec 23:44
   voltchain:
     title: VoltChain
     personas: voltchain
@@ -66,8 +65,7 @@ scenarios:
     title: YubiKey
     personas: yubikey
     image: yubikey
-    record:    {worktree: ~/lab-audit/yubikey, images: {2: yk17-l2, 3: yk17, 4: yk17-l4}}
-    candidate: {worktree: ~/lab-wt/yubikey-l3, images: {2: yk19-l2, 3: yk19, 4: yk19-l4}}
+    record:    {worktree: ~/lab-wt/yubikey-l3, ref: eb974926, images: {2: yk19-l2, 3: yk19, 4: yk19-l4}}   # yk17 (~/lab-audit/yubikey) until 29 Dec 23:44
   gridsync:
     title: GridSync
     personas: gridsync

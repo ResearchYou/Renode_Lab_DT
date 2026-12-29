@@ -141,3 +141,16 @@ To be checked against the tree before any change:
 - Terms named: "twin" is used and not defined in the statement; RTU, PDU, SCADA only in the
   glossary; the wording of the anti-windup rule (two clamp conditions) took a second reading; the
   first line of the `failsafe-dose` detail ("4/15 samples off 180, 0 after 10.0 s").
+
+## 29 Dec 23:44: `aql24`, `aql24-l2` are the images of record; a round is owed at level 1
+
+Gate item (g) reads UNKNOWN for `aql24`: no persona session ran on these tags yet
+(`~/lab-sessions/logs/prep-marks.txt`, surfaces from `session.py extract`):
+
+- Level 1 against `aql22` (the last round): 4 paths differ. `problem/problem.md` (123 changed lines),
+  `firmware/tests/test_control.c` (the sample tests grew from one case a function to the statement's cases),
+  `firmware/src/sched.c` and `main.c` (one clock reading for all items). A round on `aql24` is owed; its hint
+  ladder is checked against the new surface first (worker ah01).
+- Level 2 against `aql21-l2`: one path differs, `firmware/src/main.c`, where one given line moved up
+  (`sched_due()` is read before the frame is taken). Nothing the participant writes or reads in the statement
+  changed. The round on `aql21-l2` is taken to speak for `aql24-l2`; this is a judgement, not an equality.

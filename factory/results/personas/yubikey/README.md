@@ -342,3 +342,19 @@ What the personas did report (to be checked against the tree before any change):
 `record_is_blank` says a never-written slot reads 0xFFFFFFFF while the simulator gives 0x00000000 before
 the first erase (Ana); "compact", "slot", `replay_count` and `replay_next` are used and not in the
 glossary (Sofia).
+
+## 29 Dec 23:44: `yk19`, `yk19-l2`, `yk19-l4` are the images of record; a round is owed at level 3 only
+
+Gate item (g) reads UNKNOWN for `yk19`: no persona session ran on these tags yet. Level by level
+(`~/lab-sessions/logs/prep-marks.txt`, surfaces from `session.py extract`):
+
+- Levels 2 and 4: the surfaces of `yk19-l2` and `yk19-l4` are file for file those of `yk17-l2` and `yk17-l4`
+  (0 paths differ, 7 files each). The images differ in the grader only (the console parser no longer voids a run
+  when a log line lands inside a marker; base kit 1.7.0). The rounds on `yk17` speak for them.
+- Level 3: `problem/problem.md` and two comments in `firmware/main.c` differ. The statement now gives the
+  contract (what must be in sector 1 at each power cut, at most 2 erases a power-up) and no longer the recipe
+  (append, compact at boot). A round on `yk19` is queued. The ladder `stm32f4-yubikey-l3.md` was checked
+  against the `yk19` surface and the flown starter (`~/lab-runs/yk19/m1/output/batch/starter@s1`: 23 of 32
+  checks pass; the nine that fail are the six requests after the cuts and the three flash checks, as hint 1
+  says); its file names, addresses, request numbers and the linker line are as on `yk19`. It is used unchanged:
+  the recipe the statement dropped is what hints 3 to 6 give.
