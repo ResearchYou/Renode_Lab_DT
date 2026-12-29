@@ -1,0 +1,6 @@
+label	exit	verdict	failed	seconds	peak_mib
+reference@stock	0	pass	-	139	794
+reference@clock	1	fail	poll-coverage,poll-period,response-timeout,corrupt-frame-rejected,offline-detected,scada-mirror,chlorine-band,dose-response,turbidity-interlock,failsafe-dose,alarm-word,dose-clamp,dose-antiwindup,pump-overtemp,interlock-invalid	169	849
+reference@clock+hook	1	fail	poll-coverage,poll-period,response-timeout,corrupt-frame-rejected,offline-detected,scada-mirror,chlorine-band,dose-response,turbidity-interlock,failsafe-dose,alarm-word,dose-clamp,dose-antiwindup,pump-overtemp,interlock-invalid	175	857
+reference@clock+hub	1	fail	poll-coverage,poll-period,response-timeout,corrupt-frame-rejected,offline-detected,scada-mirror,chlorine-band,dose-response,turbidity-interlock,failsafe-dose,alarm-word,dose-clamp,dose-antiwindup,pump-overtemp,interlock-invalid	172	870
+reference@all	1	fail	poll-coverage,poll-period,response-timeout,corrupt-frame-rejected,offline-detected,scada-mirror,chlorine-band,dose-response,turbidity-interlock,failsafe-dose,alarm-word,dose-clamp,dose-antiwindup,pump-overtemp,interlock-invalid	178	865

@@ -1,0 +1,61 @@
+diff -u /home/ultra/lab-reports/20261225/O1-packs-aql20/first-l1/reference/src/main.c pack/reference/src/main.c
+--- /home/ultra/lab-reports/20261225/O1-packs-aql20/first-l1/reference/src/main.c	2026-12-24 23:40:09.662406666 +0200
++++ pack/reference/src/main.c	2026-12-29 06:17:00.098879338 +0200
+@@ -42,8 +42,8 @@
+     online_lines();
+ 
+     for (;;) {
++        uint64_t due = sched_due(); /* first: it holds a clock reading, and the clock moves on */
+         uint64_t now = sched_now_us();
+-        uint64_t due = sched_due();
+ 
+         if (due <= now) {
+             (void)sched_run(due);
+diff -u /home/ultra/lab-reports/20261225/O1-packs-aql20/first-l1/reference/src/sched.c pack/reference/src/sched.c
+--- /home/ultra/lab-reports/20261225/O1-packs-aql20/first-l1/reference/src/sched.c	2026-12-25 06:45:35.954273342 +0200
++++ pack/reference/src/sched.c	2026-12-29 06:17:00.098767632 +0200
+@@ -240,9 +240,8 @@
+ /* Earliest moment the item may go, never in the past. An offline unit is probed once a second
+  * at least (the spec asks for >= 1 Hz) whichever its poll period; the HMI also for a pending
+  * alarm. */
+-static uint64_t slot_due(struct item *item)
++static uint64_t slot_due(struct item *item, uint64_t now)
+ {
+-    uint64_t now = now_us();
+     uint64_t due;
+ 
+     if (!item->online) {
+@@ -260,12 +259,13 @@
+ uint64_t sched_due(void)
+ {
+     uint64_t soonest = next_alarm_us < next_hmi_us ? next_alarm_us : next_hmi_us;
++    uint64_t now = now_us(); /* one reading for all items: an overdue item is due at it */
+ 
+     for (size_t i = 0; i < ITEM_COUNT; i++) {
+         if (items[i].unit == UNIT_HMI) {
+             continue;
+         }
+-        uint64_t at = slot_due(&items[i]);
++        uint64_t at = slot_due(&items[i], now);
+ 
+         if (at < soonest) {
+             soonest = at;
+@@ -308,7 +308,8 @@
+         }
+     }
+     if (due_us >= next_hmi_us) {
+-        bool tank_first = items[0].online && now_us() >= slot_due(&items[0]);
++        uint64_t now = now_us();
++        bool tank_first = items[0].online && now >= slot_due(&items[0], now);
+         uint64_t end;
+ 
+         /* last_try_us is the slot, not the moment the slot's requests finished: the tank
+@@ -338,7 +339,7 @@
+         return true;
+     }
+     for (size_t i = 0; i < ITEM_COUNT; i++) {
+-        if (items[i].unit != UNIT_HMI && due_us >= slot_due(&items[i])) {
++        if (items[i].unit != UNIT_HMI && due_us >= slot_due(&items[i], due_us)) {
+             note(&items[i]);
+             items[i].run();
+             return true;

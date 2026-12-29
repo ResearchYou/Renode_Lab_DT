@@ -1,0 +1,4 @@
+label	exit	verdict	failed	seconds	peak_mib
+reference@fix-stock	0	pass	-	151	799
+reference@fix-clock	0	pass	-	180	871
+reference@fix-all	0	pass	-	185	944

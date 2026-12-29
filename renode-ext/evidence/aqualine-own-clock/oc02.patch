@@ -1,0 +1,187 @@
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /home/ultra/lab-runs/oc01/src/trusted/tools/gen_resc.py /home/ultra/lab-runs/oc02/src/trusted/tools/gen_resc.py
+--- /home/ultra/lab-runs/oc01/src/trusted/tools/gen_resc.py	2026-12-29 05:17:18.264325637 +0200
++++ /home/ultra/lab-runs/oc02/src/trusted/tools/gen_resc.py	2026-12-29 06:05:31.199849747 +0200
+@@ -13,6 +13,7 @@
+ from __future__ import annotations
+ 
+ import argparse
++import os
+ import shutil
+ import sys
+ from pathlib import Path
+@@ -48,9 +49,12 @@
+     return (level0_mm & 0xFFFF) | ((storm_ms & 0xFFFF) << 16)
+ 
+ 
++VARIANTS = ("stock", "clock", "clock+hook", "clock+hub", "all")
++
++
+ def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Path,
+                  phase_ms: int = 0, level0_mm: int = LEVEL0_MM, storm_ms: int = STORM_MS, back_x100: int = BACK_X100, back2_x100: int = BACK_X100,
+-                 advance_immediately: bool = False) -> Resc:
++                 advance_immediately: bool = False, variant: str = "stock") -> Resc:
+     script = Resc()
+     script.comment(f"AquaLine smoke run, faults {faults}, {seconds} virtual seconds, phase {phase_ms} ms, "
+                    f"level {level0_mm} mm, storm at {storm_ms} ms, "
+@@ -61,11 +65,18 @@
+     # the board files pull further repls relative to the Renode root
+     script.path_add(str(renode_dir))
+     script.path_add(str(boards))
+-    script.include(str(Path(__file__).resolve().parent / "OwnClock.cs"))
++    own_clock = variant in ("clock", "clock+hook", "clock+hub", "all")
++    hook = variant in ("clock+hook", "all")
++    synced_hub = variant in ("clock+hub", "all")
++    if own_clock:
++        script.include(str(Path(__file__).resolve().parent / "OwnClock.cs"))
++    if synced_hub:
++        script.include(str(Path(__file__).resolve().parent / "SyncedUARTHub.cs"))
+     for index in range(NODE_COUNT + 1):
+         name = f"n{index}"
+         script.mach_create(name)
+-        script._lines[-1] = f'emulation CreateMachineWithClock "{name}"'
++        if own_clock:
++            script._lines[-1] = f'emulation CreateMachineWithClock "{name}"'
+         script.mach_set(name)
+         script.platform(PLATFORM)
+         # The platform's SysTick runs at 72 MHz but Zephyr's stm32f4_disco assumes 168 MHz,
+@@ -77,8 +88,16 @@
+             script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role_word(index, faults, phase_ms)}")
+             script.raw(f"sysbus WriteDoubleWord 0x{DRAW_ADDR:08X} {draw_word(level0_mm, storm_ms)}")
+             script.raw(f"sysbus WriteDoubleWord 0x{DRAW_BACK_ADDR:08X} {back_x100 | back2_x100 << 16}")
++        if hook:
++            script.raw("machine SyncBeforeWrites sysbus.nvic")
+         script.uart_file("usart2", str(out_dir / f"n{index}.log"))
+-    script.uart_hub(HUB, [(f"n{index}", "usart3") for index in range(NODE_COUNT + 1)])
++    if synced_hub:
++        script.raw(f'emulation CreateSyncedUARTHub "{HUB}" 200')
++        for index in range(NODE_COUNT + 1):
++            script.raw(f'mach set "n{index}"')
++            script.raw(f"connector Connect sysbus.usart3 {HUB}")
++    else:
++        script.uart_hub(HUB, [(f"n{index}", "usart3") for index in range(NODE_COUNT + 1)])
+     # renode.out keeps only warnings/errors: level 0 from the start fills it with debug traffic
+     script.raw("logLevel 3")
+     script.quantum(QUANTUM_S)
+@@ -109,6 +128,9 @@
+     parser.add_argument("--advance-immediately", action="store_true",
+                         help="let virtual time run ahead of real time (default: off, unproven for six machines)")
+     args = parser.parse_args()
++    variant = os.environ.get("AQL_OC", "stock")
++    if variant not in VARIANTS:
++        parser.error(f"AQL_OC must be one of {', '.join(VARIANTS)}: {variant!r}")
+ 
+     for name, path in (("--plc", args.plc), ("--node", args.node)):
+         if not path.is_file():
+@@ -129,7 +151,7 @@
+     script_dir = args.out_dir.resolve()
+     path = build_script(args.plc.resolve(), args.node.resolve(), args.faults, args.seconds,
+                         script_dir, args.phase_ms, args.level0_mm, args.storm_ms, args.back_x100, args.back2_x100,
+-                        args.advance_immediately).write(script_dir / "aqualine.resc")
++                        args.advance_immediately, variant).write(script_dir / "aqualine.resc")
+     print(path)
+     return 0
+ 
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /home/ultra/lab-runs/oc01/src/trusted/tools/SyncedUARTHub.cs /home/ultra/lab-runs/oc02/src/trusted/tools/SyncedUARTHub.cs
+--- /home/ultra/lab-runs/oc01/src/trusted/tools/SyncedUARTHub.cs	1970-01-01 02:00:00.000000000 +0200
++++ /home/ultra/lab-runs/oc02/src/trusted/tools/SyncedUARTHub.cs	2026-12-29 06:05:23.080501792 +0200
+@@ -0,0 +1,100 @@
++// A UART hub whose result does not depend on the host's threads or on the order of machine creation.
++//   include @SyncedUARTHub.cs      emulation CreateSyncedUARTHub "hub" 200      (latency in us)
++//
++// The stock UARTHub hands a character to the receiver's time source while that may be running in another
++// thread, so it lands in this quantum or in the next. Here characters are only noted, with the sender's
++// exact time. At the master's synchronisation point, when every machine stands still, they are sorted by
++// (time, name of the sender) and put into each receiver's own clock at time + latency. That moment is in
++// the future of every machine as long as the latency is not below the quantum; LateEvents counts misses.
++using System;
++using System.Collections.Generic;
++using System.Linq;
++
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Time;
++
++namespace Antmicro.Renode.Peripherals.UART
++{
++    public static class SyncedUARTHubExtensions
++    {
++        public static void CreateSyncedUARTHub(this Emulation emulation, string name, int latencyInMicroseconds)
++        {
++            emulation.ExternalsManager.AddExternal(new SyncedUARTHub(latencyInMicroseconds), name);
++        }
++    }
++
++    public class SyncedUARTHub : IExternal, IConnectable<IUART>, IDisposable
++    {
++        public SyncedUARTHub(int latencyInMicroseconds)
++        {
++            latency = (ulong)latencyInMicroseconds * 1000;
++            time = EmulationManager.Instance.CurrentEmulation.MasterTimeSource;
++            time.SyncHook += OnSync;
++        }
++
++        public void Dispose()
++        {
++            time.SyncHook -= OnSync;
++        }
++
++        public void AttachTo(IUART uart)
++        {
++            var machine = uart.GetMachine();
++            var station = new Station { Uart = uart, Machine = machine, Name = EmulationManager.Instance.CurrentEmulation[machine] };
++            station.Handler = value =>
++            {
++                if(machine.SystemBus.TryGetCurrentCPU(out var cpu))
++                {
++                    cpu.SyncTime();
++                }
++                lock(pending)
++                {
++                    pending.Add(Tuple.Create(machine.ElapsedVirtualTime.TimeElapsed.Ticks, station, value));
++                }
++            };
++            stations.Add(station);
++            uart.CharReceived += station.Handler;
++        }
++
++        public void DetachFrom(IUART uart)
++        {
++            var station = stations.First(s => s.Uart == uart);
++            uart.CharReceived -= station.Handler;
++            stations.Remove(station);
++        }
++
++        public ulong LateEvents { get; private set; }
++
++        private void OnSync(TimeInterval elapsed)
++        {
++            var now = elapsed.Ticks;
++            foreach(var c in pending.OrderBy(c => c.Item1).ThenBy(c => c.Item2.Name, StringComparer.Ordinal))    // stable: one sender's order is kept
++            {
++                var due = c.Item1 + latency;
++                if(due <= now)
++                {
++                    LateEvents++;
++                    due = now + 1;
++                }
++                foreach(var s in stations.Where(s => s != c.Item2))
++                {
++                    s.Machine.ScheduleAction(TimeInterval.FromTicks(due - now), _ => s.Uart.WriteChar(c.Item3), "SyncedUARTHub");
++                }
++            }
++            pending.Clear();
++        }
++
++        private readonly ulong latency;
++        private readonly MasterTimeSource time;
++        private readonly List<Station> stations = new List<Station>();
++        private readonly List<Tuple<ulong, Station, byte>> pending = new List<Tuple<ulong, Station, byte>>();
++
++        private class Station
++        {
++            public IUART Uart;
++            public IMachine Machine;
++            public string Name;
++            public Action<byte> Handler;
++        }
++    }
++}
