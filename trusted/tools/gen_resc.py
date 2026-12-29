@@ -97,7 +97,7 @@ def main() -> int:
     parser.add_argument("--seconds", type=float, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--phase-ms", type=int, default=0,
-                        help="delay the plant start relative to the PLC by this many ms (0..60000)")
+                        help="delay the plant start relative to the PLC by this many ms (0..1000)")
     parser.add_argument("--level0-mm", type=int, default=LEVEL0_MM, help="tank level at the start (1440..1560)")
     parser.add_argument("--storm-ms", type=int, default=STORM_MS,
                         help="plant time at which the turbidity passes 4.00 NTU (16900..18600)")
@@ -113,8 +113,8 @@ def main() -> int:
             parser.error(f"{name}: no ELF at {path}")
     if args.seconds <= 0:
         parser.error("--seconds must be positive")
-    if not 0 <= args.phase_ms <= 60000:
-        parser.error("--phase-ms must be in 0..60000")
+    if not 0 <= args.phase_ms <= 1000:
+        parser.error("--phase-ms must be in 0..1000")
     if not 1440 <= args.level0_mm <= 1560:
         parser.error("--level0-mm must be in 1440..1560")
     if not 16_900 <= args.storm_ms <= 18_600:

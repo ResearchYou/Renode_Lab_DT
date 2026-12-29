@@ -73,7 +73,8 @@ case "$status" in
 esac
 
 # 2. The draw. No participant process is alive any more.
-# AQL_PHASE_MS: delay the plant start relative to the PLC (trusted side, 0..60000 ms).
+# AQL_PHASE_MS: delay the plant start relative to the PLC (trusted side, 0..1000 ms: the
+# reference passes every check over that range on the host twin in steps of 25 ms and not at 1200 ms).
 # When unset the phase is drawn per run from AQL_SEED (0..251 ms); AQL_PHASE_MS overrides,
 # and AQL_SEED replays the draw. The seed also draws the tank's start level (AQL_LEVEL0_MM,
 # 1440..1560) and the moment the storm passes 4.00 NTU (AQL_STORM_MS, 16900..18600) and
@@ -111,8 +112,8 @@ case "$PHASE_MS" in
         exit 2
         ;;
 esac
-if [ "$PHASE_MS" -gt 60000 ]; then
-    echo "AQL_PHASE_MS must be at most 60000: $PHASE_MS" >&2
+if [ "$PHASE_MS" -gt 1000 ]; then
+    echo "AQL_PHASE_MS must be at most 1000: $PHASE_MS" >&2
     exit 2
 fi
 for value in "$LEVEL0_MM" "$STORM_MS" "$BACK_X100" "$BACK2_X100"; do

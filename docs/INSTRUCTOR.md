@@ -79,6 +79,13 @@ steps on Renode's shared clock and 1.000000 s with a clock per machine: the same
 passed on the other. It now allows half a period more (1.1 s as read), so five steps pass and six fail on
 either clock. The statement's sentences are unchanged: a PLC inside 1.0 s passes both.
 
+`alarm-word` judged `PLANT_STATE` from run time 1.0 s on, also when the plant started later: with a start
+phase of 500 ms the analyzer's first valid answer comes at 1.085 s, the reference rightly shows state 3
+at 1.024 s, and the check failed it. The window now starts 1.0 s after the plant. A run draws its phase from
+0..251 ms, so no participant's run was hit. `AQL_PHASE_MS` is accepted up to 1000 ms (it was 60000): the
+reference passes every check over 0..1000 ms on the host twin in steps of 25 ms and fails at 1200, 1800,
+2000 and 5000 ms, where the script of the run no longer fits its 30 s.
+
 `dose-response` and `dose-antiwindup` follow from the gains the statement gives. Response: the
 readings of 0.50, 0.20 and 0.47 mg/L for 1, 2 and 1 s make 12 x 1.83 + 8 x 0.33 = 25 mL/h, and the
 check asks for two thirds. A P part alone gives 5, half the Ki gives 14.
