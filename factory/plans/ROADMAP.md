@@ -158,6 +158,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 
 > Students (29 Dec 09:22): a pilot with real students already ran on GhostTag and produced praise only. The next one measures behaviour, not opinion: the platform writes a per-run record (student id, time, hints, source hash) that `class_view.py` reads like a persona round; a short exit form asks forced choices (hardest requirement, first message not understood), never "how was it". Candidate, not started.
 
-> Renode extensions (29 Dec 10:00): own clocks now reach every multi-machine scenario (kit overlay, or a launch-time rewrite for the four with their own generators). 10 of 12 references pass on both clocks unchanged. Open before own clocks can be any scenario's clock: PressGuard's cause, margins on own clocks, AquaLine's validator window.
+> Renode extensions (29 Dec 09:47): own clocks now reach every multi-machine scenario (kit overlay, or a launch-time rewrite for the four with their own generators). 10 of 12 references pass on both clocks unchanged. Open before own clocks can be any scenario's clock: PressGuard's cause, margins on own clocks, AquaLine's validator window.
 
-> Platform (29 Dec 10:00): `dev/run-record` adds a per-run record (student, run, time, source hash, results) written by the IDE's runner in the layout the class page reads. Then: one real round through the IDE image, PR to the default branch.
+> Platform (29 Dec 09:47): `dev/run-record` adds a per-run record (student, run, time, source hash, results) written by the IDE's runner in the layout the class page reads. Then: one real round through the IDE image, PR to the default branch.
