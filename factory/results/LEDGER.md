@@ -4344,3 +4344,9 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 
 - 13 paced, 1 END only (YubiKey), 8 `end=` only (HALO, GridSync, GaraVoce, CarpatSat, TideMark, ColdGate, UndaVerde with its own rule, TimeCage). None forgeable by firmware, by reading.
 - Repairs dispatched for GridSync and CarpatSat on unregistered branches.
+
+## 29 Dec 17:08: CarpatSat and GridSync give the kit a time (cs16a, gs08a)
+
+- CarpatSat `e6dfb83c` (`dev/carpatsat-paced-stamp`): bus node's EPS line, `within_s=0.525`; last stamp before planned end 0.325 to 0.379 s over 113 flown runs. `tests` 450 passed (445 before).
+- GridSync `83a0bc24` (`dev/gridsync-paced-stamp`): GridClock truth rows, `within_s=0.0485`; last row before planned end 20.9 to 29.4 ms over 900 flown files. `tests` 89 passed (84 before).
+- Both unregistered and without an image. Left of the 8: HALO, ColdGate (worker `cg16a` running), and GaraVoce, TideMark, TimeCage, which need a periodic line in the model; UndaVerde keeps its own rule.
