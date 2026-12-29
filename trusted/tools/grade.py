@@ -169,6 +169,16 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
     print(f"renode: {run}")
     trusted = [completion.TrustedLog(f"GridClock {log} of pmu{plan.node + 1}", WORK / f"pmu{plan.node + 1}" / name,
                                      end=r"END \d+$") for plan in plans for log, name in (("truth log", "truth.csv"), ("event log", "events.log"))]
+    # Keep those END entries and add the truth rows' own time (GridClock.cs:172-173, TruthEvery=10):
+    # OnTick runs on its own 1 ms LimitTimer (GridClock.cs:28-30), k advances every tick (line 170),
+    # and a row is written only when k % 10 == 0 with N(k * tickNs) in ns as its first field; the
+    # firmware only writes registers (ReadDoubleWord/WriteDoubleWord), so it can change a row's
+    # fields, never add, remove or retime a row. In gs02/ref1a pmu1 truth.csv the last row is
+    # 39991519620 ns = 39.99151962 s against planned_seconds 40.02 s: distance 0.02848038 s; the
+    # period of the line is ten ticks = 0.01000038 s, two periods 0.02000076 s; within_s 0.0485 s
+    # (0.02848038 + 0.02000076 = 0.04848114, rounded up).
+    trusted += [completion.TrustedLog(f"GridClock truth rows of pmu{plan.node + 1}", WORK / f"pmu{plan.node + 1}" / "truth.csv",
+                                      stamp=r"^(\d+),", within_s=0.0485, unit_s=1e-9) for plan in plans]
     ended = completion.judge(run, trusted).stop(results, checks.table(level), OUT)
     if ended is not None:
         return ended
