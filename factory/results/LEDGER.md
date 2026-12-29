@@ -4180,3 +4180,9 @@ Reading the whole diff found four things the goal check would have passed.
 - Suite 340 passed, 1 failed (known, older). Host twin margins: 29 rows, none changed.
 - Worker time 11 min for a change I had already written as a patch: the brief asked for the test, the patches and the level 2 reading as well, and all three came back right. Its doc sentences mixed up the host twin's clock and Renode's shared clock; corrected in review.
 - Flight of record on `aql23`/`aql23-l2` queued behind `oc04`.
+
+## 29 Dec 08:22: own-clock sweep, first half (oc05); engine down
+
+- Six references flown on both clocks. VoltChain, QuakeNet, SkyPatch pass on both. PressGuard fails 9 checks on own clocks (first symptom an IO timeout at 2.847 s). GhostTag and HALO: the overlay did not reach their scripts, so their passes are no result.
+- The worker ended when the FEP gateway began answering 503 (about 08:12). Its report was updated after every scenario, as the brief of oc07 now asks: nothing was lost. Remaining three kit scenarios flown by me.
+- Lesson: "applied" must be shown from the run, not from the generator's source. Where the script is not kept, two rows of one seed whose measured values differ show it; a wrapper that writes its counts into the output is asked for in oc07.

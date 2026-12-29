@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 07:38
+Last update: 2026-12-29 08:22
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,21 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 08:22: FEP engine down since about 08:12 (gateway 503, probe 502; tunnel up). `oc05` ended with it, half done: PressGuard's reference FAILS on own clocks. Two briefs wait for the engine.**
+  - **Engine:** `fep-probe.py` six times 08:17 to 08:21: `health 503`, `probe 502` each time. Tunnel service running, port 19132 listening. The engine is the owner's: not touched. No DeepSeek stream is running. Token still expires 18:11.
+  - **`oc05` (DeepSeek, 07:20 to 08:12, ended without a final answer; report `~/lab-reports/20261226/oc05.md` is its 08:07 state):** overlay `~/lab-runs/oc05/overlay/` makes the kit's `mach_create` honour `LABKIT_CLOCK=own`; images `<tag>-oc` built for all 11 scenarios. Calibration on `aql21-oc` held: stock passes, own fails the 15 known checks, script 6 `CreateMachineWithClock` and 0 `mach create` (read by me). Survey of 22 in `survey.tsv`: 12 scenarios have more than one machine.
+    | scenario (image) | shared clock | own clocks | applied? (my check) |
+    |---|---|---|---|
+    | VoltChain `bms16-l3` | pass 259 s | pass 313 s | yes: script 6 / 0 |
+    | QuakeNet `qn21-l2` | pass 389 s | pass 482 s | yes: 4 of 16 check details differ (sync-accuracy max 335 us becomes 414 us; first byte in slot 2240..3400 becomes 2402..3483 us) |
+    | SkyPatch `sp19-l1` | pass 283 s | pass 316 s | yes: measured values differ (longest silence 5.3 s becomes 5.4 s) |
+    | **PressGuard `ps19-l4`** | pass 655 s | **fail, 9 checks** (production, curtain-share, mute-and-return, two-hand, comm-detect, comm-classify, input-discrepancy, channel-loss, crosslink-reject) | yes; earliest symptom `spurious IO conn=B error=timeout at 2.847 s` |
+    | GhostTag `gt26`, HALO `hc23-l2` | pass | pass | NO: generators write `mach create` themselves (`generate_swarm_resc.py:57`, `gen_resc.py:39`); these two passes say nothing |
+    | VanGate, UndaVerde | not flown | not flown | no: same reason (`gen_resc.py:92`; `gen_resc.py:155,231,268`) |
+    | GridSync, CarpatSat, ColdGate | flying now | flying now | mine: `~/lab-runs/oc05/rest.sh`, log `rest.log`, ends `ALL DONE` (2 pods of 2 CPUs, one batch at a time) |
+    For the three scenarios whose scripts were not kept, "applied" rests on values that differ between the two rows of one seed; the worker's own evidence was only the generator's source. Trees of 8 scenarios: 0 changed files; 7 packs: no link, no file newer than their flights (AquaLine's 06:21 is my own repair of 06:21).
+  - **Waiting for the engine (briefs written, not dispatched):** `w185-oc06.txt` (PressGuard: stock / own / own + synced hub / hook in one batch through a kit overlay, calibration on the 9 known checks, first differing event with quoted lines, cause classed as given firmware, harness firmware, generator or hub, confirmation by repair in a copy) and `w186-oc07.txt` (a wrapper at the point where Renode starts, for the four scenarios that write `mach create` themselves; calibration on AquaLine's 15 checks). Both limit 10:45 as written: move the limit when dispatching later. If the engine is still down at the 09:14 check-in: the standing fallback is Sonnet 5.6 delegates, two at most.
+  - **`aql23` flight of record:** pairs, no-build rows and first packs landed 07:45 to 08:22: level 1 19 rows and level 2 12 rows, each with the verdict and failed set of its `aql21` row; both `build_missing_symbol` rows fail `build` on each level; both pairs pass. Matrices start when `oc04` ends.
 - **29 Dec 07:38: `aq23` collected and committed (`dev/aqualine-sched` 8daff1eb, pushed); images `aql23`/`aql23-l2` building; flight of record queued.**
   - Worker `aq23` (DeepSeek, 07:20 to about 07:31): the 13 lines of the repair in starter, reference and the four red-team trees (12 files; its diff of `reference/firmware/src` is line for line my `~/lab-runs/oc03/schedfix.patch`), context lines of `bus_flood.patch` and `bus_stops_at_29s.patch` in the new order, `tests/host_twin/test_sched_clock.py` with `sched_clock_driver.c`, `docs/SPEC-DELTA-aq23.md`, a paragraph in `docs/INSTRUCTOR.md`.
   - Rerun by me: driver built against 742565b9 `tank=1 analyzer=1 pump=0 hmi=1` (starter and reference), against the repair `tank=6 analyzer=6 pump=1 hmi=1`; suite `1 failed, 340 passed in 121.91s` (the known `[processor budget]` case); `grep -rn 'slot_due(&items\[[0i]\])' --include='*.c' .` empty; all `main.c` diffs equal, all `sched.c` diffs equal.
