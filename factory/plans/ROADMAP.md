@@ -199,3 +199,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > PinVault (29 Dec 21:18): `pv09` void by the harness (planned time taken from the script, 0.05 s past the plan); fixed in `fc3ddcc4`, `pv10` flies with the references first.
 > TimeCage (29 Dec 21:18): pace marks in `bf78e500`, flight `tc12` queued (pairs, proof, matrix at three levels).
 > MeterLink (29 Dec 21:18): candidate C4 as the lab's own windowed link; spec and host model in work (`lk01`, `dev/meterlink-spec`).
+> MeterLink (29 Dec 21:48): spec and host model merged (`80d7415b`): 15 and 19 mutants caught on every seed of three bases, 4 and 9 accepted alternatives; build step 1 next, when the cluster has room.
+> MedPanel (29 Dec 21:48): candidate C8, spec and host model in work (`mp01`, `dev/medpanel-spec`).
