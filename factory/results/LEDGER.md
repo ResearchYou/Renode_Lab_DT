@@ -4137,3 +4137,10 @@ Reading the whole diff found four things the goal check would have passed.
 - Oracles: 13 of 30 Zephyr driver suites say something about a model; SVD audit: 976 of 2331 nRF52840 and 435 of 1251 STM32F407 registers without a model; 20 seeded faults: suites 5, bus judge 13 (6 before it was extended after seeing the survivors), together 17.
 - Side findings to confirm before anything is said upstream: `STM32_Timer` raises UIF only with UIE set (`STM32_Timer.cs:77`; the reference manual was not opened); Zephyr's bxCAN driver may send a frame after bus-off that it reported as failed (from source text and this model only).
 - Lessons. (1) An exploration brief that lists what is known, what is not used and a goal check of 'file:line or run id for every claim' came back in 100 minutes with rerunnable spikes; the agent listed its own rule slips (a `pkill` by pattern, two files in the session's tmp directory). (2) Run-time C# on the base image needs no image build, so a spike costs one `lab run`. (3) The reviewer read about a third of the lines (report, READMEs, the small models, the judges) and reran one spike; the two large models are committed as unreviewed spikes and say so in their commit messages.
+
+## 29 Dec 05:26: AquaLine level 1 study (aq22a)
+
+- Worker: DeepSeek, reading only, 5 minutes. Goal check held; counts reproduced by the reviewer.
+- Finding: 122 typed lines, every one stated in the statement; local check catches 38 of 56 control mutants (reviewer's count over the aql20 pack).
+- Lesson: a reading-only study with eight fixed questions and file:line per claim costs minutes and gives the next brief its line ranges. Second scenario with the same cause (GhostTag was the first): the statement as transliterated solution plus a local check that rehearses the rules.
+- Lesson: a number that predicts the personas before any round: how many EXPECTED mutants the student's own local check catches. Worth adding to the gate's report for every scenario.

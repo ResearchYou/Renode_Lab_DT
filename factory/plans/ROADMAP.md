@@ -147,3 +147,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > TurnKeeper (29 Dec 02:57): `bn08-l2` round six of six in budget, none at the first run: every gate item PASS on `bn08`. Level 1 remains near the personas' ceiling (five of six at the first run).
 > GhostTag (29 Dec 02:57): pilot on the cut statement `gt27-l2`: six of six at the first run. The cut is not promoted and its matrix is not flown; next is study option Q8 (withhold local journal fixtures, or a target-only power cut).
 > Renode extensions (29 Dec 04:46): exploration done on `dev/renode-extensions`: own clock per machine (cause of the quantised timers found, 41-line repair, reproduced by the reviewer), timed CAN, RS-485 pair, model oracles. Next: one multi-machine scenario flown with own clocks; owner's calls: upstream reports, hardware comparison, whether this becomes a thesis chapter.
+
+> AquaLine (29 Dec 05:26): level 1 FAIL-EASY explained by `aq22a` (statement holds the solution, local check rehearses it). `aq22b` rewrites the statement as requirements and trims the local sample on `dev/aqualine-statement`; pilot round before any matrix.
