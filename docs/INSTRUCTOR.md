@@ -113,17 +113,17 @@ Nine of the 16 checks of the press contain a report, one (`boot-ready`) nothing 
 
 | Limit | From | Used | Margin | Note |
 |---|---|---:|---:|---|
-| Ram at rest 125 ms after the break | "T = 125 ms", safety distance | rest 26 ms early (96); 46 ms early | 50 % | of the 52 ms the controller can influence: 73 ms are the curtain and the ram |
-| Controller share under 20 ms | statement, "Reaction time" | 10 ms (192) | 50 % | |
+| Ram at rest 125 ms after the break | "T = 125 ms", safety distance | rest 16 ms early (96); 46 ms early | 69 % | of the 52 ms the controller can influence: 73 ms are the curtain and the ram |
+| Controller share under 20 ms | statement, "Reaction time" | 9 ms (192) | 55 % | |
 | Contact to valves off 28 ms (O7, O8, E1, E3) | next INPUT 8 + share 20 | 19 ms (384) | 32 % | |
-| Bad telegram to valve off 20 ms | share | 11 ms (284); 9 ms | 45 % | |
-| Lost telegram to valve off 28 ms | seen 8 ms later + share | 19 ms (100); 17 ms | 32 % | |
-| Last valid telegram sent to valve off 58 ms | way 4 + watchdog 30 + scan 4 + slot 8 + way 4 + slot 8 | 37 ms (96); 41 ms | 36 %; 29 % | was 54 ms and left out the INPUT's own way, although the time counts from its sending |
+| Bad telegram to valve off 20 ms | share | 9.5 ms (284); 9 ms | 52 % | |
+| Lost telegram to valve off 28 ms | seen 8 ms later + share | 17.5 ms (100); 17 ms | 38 % | |
+| Last valid telegram sent to valve off 58 ms | way 4 + watchdog 30 + scan 4 + slot 8 + way 4 + slot 8 | 37 ms (96); 40 ms | 36 %; 31 % | was 54 ms and left out the INPUT's own way, although the time counts from its sending |
 | Partner's valve off to own valve off 49 ms | next state 4 + cross-monitor 20 + scan 4 + slot 8 + way 4 + slot 8 | 34 ms (432); 32 ms | 31 % | was 45 ms and left out the 4 ms period of the state; a limit of 40 ms (reference 20) ends 40 to 54 ms after the partner and is outside on some draws only; `clim50` is outside on every draw, and the exact edge is the host suite's (`clim30`) |
 | B halted to A's valve off 45 ms | the same without the next state | 33 ms (96) | 27 % | |
 | Valve lockout 54 ms | monitor 30 + 4 + 8 + 4 + slot 8 | 40 ms (96); 40 ms | 26 % | was 45 ms, a distance from the reference |
 | Dwell 200 +/- 48 ms | "200 ms at BDC", 12 scans | 200 to 230 ms (288); 210 to 230 ms | 38 % | the plant's log has a 10 ms grid |
-| Bad crosslink telegram: no valve-off until 100 ms after the last | statement, "only ignored"; 100 ms is five times the 20 ms conflict limit | nearest valve-off 193 ms after the last bad telegram, 327 ms in Renode (`ps19-pair-l2`, seed 3; 351 ms at seed 14, `ps19-first-l2`); at least 21 bad telegrams in a probe (limit 10). `margins.json`: level 2, seeds 1-40 at four boot phases on the host stand-in |
+| Bad crosslink telegram: no valve-off until 100 ms after the last | statement, "only ignored"; 100 ms is five times the 20 ms conflict limit | nearest valve-off 193 ms after the last bad telegram, 327 ms in Renode (`ps20-pair-l2`, seed 3; 351 ms at seed 14, `ps20-l2`); at least 21 bad telegrams in a probe (limit 10). `margins.json`: level 2, seeds 1-40 at four boot phases on the host stand-in |
 | IDLE by 2.0 s | statement | 0.105 s (384) | 95 % | |
 | 3 strokes in P | statement | 7 (96) | | |
 | Panel quiet time 60 and 150 ms | none: long enough for a reaction (28 ms) and a ram start | 0 events | | failed seed 14 until the panel's times were moved off the strokes |
