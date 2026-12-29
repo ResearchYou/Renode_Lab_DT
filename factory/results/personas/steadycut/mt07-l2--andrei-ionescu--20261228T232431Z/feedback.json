@@ -1,0 +1,33 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Limiter chattering just above the 4.0 A rated line; over-current-time stayed red until I lowered the limiter target to 3.5 A", "minutes": 10, "resolved_by": "reading motor.log and changing LIMIT_MA in steadycut.c"},
+    {"what": "Integrator windup while the current limiter clamped duty caused a 9.35% speed overshoot on a raised command", "minutes": 8, "resolved_by": "reading motor.log and holding the PI integrator against ceil_bound/floor_bound"}
+  ],
+  "confusing_terms": [
+    "sc_limit_step floor wording (negative limit_ma) was not obvious on first read",
+    "report says 'When 0 s' even for failures later in the run",
+    "B lines in motor.log were not immediately obvious to parse"
+  ],
+  "best_moment": "Seeing 30/30 after the anti-windup fix; the current limiter and trip logic all worked on the motor model.",
+  "worst_moment": "Getting kicked out of the block after four twin runs while the fixed code was already written.",
+  "suggestions": [
+    "Make the failure report give the actual time in the run, not '0 s'.",
+    "Allow reading motor.log or filtering it from the participant terminal, or at least say the file path clearly."
+  ],
+  "quote": "If you know STM32 motor control the task itself is straightforward, but the tool wrapper and the raw motor.log make the debugging slower than it should be."
+}

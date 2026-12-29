@@ -1,0 +1,203 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mt07-l2--cristian-neagu--20261228T232739Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/steadycut:mt07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 25.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 63,
+      "minutes": 25.2,
+      "runs": 3,
+      "checks": 2,
+      "tokens": {
+        "input": 1022827,
+        "output": 6463,
+        "reasoning": 8636
+      },
+      "wall_seconds": 330.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T23:28:53Z",
+      "minute": 18.8,
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.1,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.538,
+      "memory_peak_bytes": 927490048,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:30:13Z",
+      "minute": 24.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 41.2,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 35.908,
+      "memory_peak_bytes": 919482368,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:32:16Z",
+      "minute": 25.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 42.2,
+      "queue_seconds": 5.7,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 36.538,
+      "memory_peak_bytes": 928878592,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T23:28:25Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T23:30:02Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/steadycut:mt07-l2",
+    "scenario": "steadycut",
+    "gate": {
+      "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mt07/m2/p1/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/mt07/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1"
+  ],
+  "tokens_total": {
+    "input": 1022827,
+    "output": 6463,
+    "reasoning": 8636
+  },
+  "wall_seconds": 330.3,
+  "queue_seconds_total": 17.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The current limit was too slow to catch the jam spike and then windup in the PI broke overshoot; finding both from motor.log took a couple of runs.",
+        "minutes": 15,
+        "resolved_by": "reading motor.log and changing the limiter and hold logic"
+      }
+    ],
+    "confusing_terms": [
+      "sc_limit_step floor for negative limit_ma",
+      "peak-current judged after half of first command",
+      "over-current-time rolling 100 ms window"
+    ],
+    "best_moment": "Seeing 30/30 after the anti-windup one-line fix turned the last red check green.",
+    "worst_moment": "Staring at the 10.894 A jam spike in motor.log and realizing my 50-per-ms limiter was way too slow.",
+    "suggestions": [
+      "Put the failing time in ms directly in the report instead of '0 s'.",
+      "Show the peak current and worst over-current window times in the failure detail.",
+      "Mention the overcurrent callback more clearly when current limits are graded."
+    ],
+    "quote": "It's a quick loop once you grep motor.log, just make sure you use the overcurrent callback or the jam spike bites you."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

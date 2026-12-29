@@ -1,0 +1,30 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 51,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 3, 3, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Commutation check kept failing with ~1091-1253 us wrong pattern: first the up-to-1 ms bridge-on after a stop command, then a race between the main loop reading Hall code and the Hall interrupt updating the bridge", "minutes": 15, "resolved_by": "read the motor.log timing and added irq_lock around bridge updates"},
+    {"what": "Overshoot and speed-band kept trading off between seeds; resetting the PI integral on new commands made raised commands too slow to reach the band", "minutes": 10, "resolved_by": "kept the integral across running command changes and only reset it on stop"}
+  ],
+  "confusing_terms": ["Hall code bit ordering / which phase index maps to which PWM channel", "permille duty vs ten-thousandths in motor.log B lines", "sc_pi_step target/rpm sign convention for reverse"],
+  "best_moment": "Seeing 16/16 points after wrapping the bridge update in irq_lock and rerunning the twin.",
+  "worst_moment": "Watching a check flip red and green between seeds because the plant draw changed while I was tuning gains.",
+  "suggestions": [
+    "Show the seed used in the previous run clearly so tuning changes can be compared on the same plant.",
+    "Have the commutation failure report the first timestamp where the wrong pair is driven.",
+    "Allow more typed lines per block so a normal implementation does not need to be compacted."
+  ],
+  "quote": "It was a fun, fast loop once the report pointed at the right red check, but the seed changes and tight typing limit made debugging feel like whack-a-mole."
+}

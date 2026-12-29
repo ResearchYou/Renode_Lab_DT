@@ -1,0 +1,46 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 55,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 3, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The commutation check kept reporting 1091 us of wrong pattern even though the Hall table and bridge pairs looked right in the log; the real cause was a 1 ms tick/Hall callback race that wrote a stale pair until the next tick.", "minutes": 15, "resolved_by": "Reading motor.log around the one bad B line and adding irq_lock around the tick's bridge write"},
+    {"what": "The speed control was 29% too slow at 0.7 s after a command with gains 1/8 and 1/4000.", "minutes": 10, "resolved_by": "Estimating the plant time constant from motor.log and recalculating the PI gains as pole cancellation"},
+    {"what": "The host test 'held keeps the integral' expected duty 0 when hold is true, which the statement does not say directly.", "minutes": 5, "resolved_by": "Reading the host test's want_sign=0 condition"}
+  ],
+  "confusing_terms": [
+    "permille",
+    "Zephyr",
+    "Renode",
+    "RTOS",
+    "devicetree overlay",
+    "L2",
+    "in interrupt context (and preemption of the main loop)",
+    "the meaning of Hall signals A, B, C is not defined, only their code numbering",
+    "hold=true duty behaviour in sc_pi_step",
+    "reverse direction in the app: negative target gives duty 0 in sc_pi_step, so the app has to control on absolute value",
+    "the report gives no time to look for in motor.log for the failing interval"
+  ],
+  "best_moment": "Seeing the speed-band check turn green after deriving the PI gains from the plant time constant in the log, because for once the mathematics and the implementation matched exactly.",
+  "worst_moment": "Staring at the commutation failure at 1091 us and finding that a single 1 ms race between the tick and the Hall callback caused all of it, while the report gave no timestamp to look at.",
+  "suggestions": [
+    "Define permille, Zephyr, Renode, RTOS and devicetree overlay in the statement or in a small glossary.",
+    "State explicitly what sc_pi_step returns when hold is true, and that the application should control on absolute speed for reverse.",
+    "For each failing check, print the timestamp of the failing interval as the statement promises, not only the accumulated duration.",
+    "Say whether the commutation limit is a total accumulated wrong time or a maximum single interval; I inferred total only from the number.",
+    "Mention in the guidance that the Hall callback can preempt the control tick and that shared duty/pair updates need protection.",
+    "Make the typing allowance explanation clear that rewriting lines counts again and that deleting blank lines does not reduce it."
+  ],
+  "quote": "Once you read the report and motor.log carefully it is a very good maths-and-implementation lab, but budget time for undefined jargon and for finding the one timestamp the report does not give you."
+}

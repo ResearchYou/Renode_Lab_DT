@@ -1,0 +1,45 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 69,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Understanding sc_limit_step with a negative limit_ma (floor) and which phase current to feed it, since the low-phase current has the opposite sign and made ceiling and floor fight.",
+      "minutes": 12,
+      "resolved_by": "re-reading problem.md and inspecting motor.log"
+    },
+    {
+      "what": "The over-current check failed with 51.64 ms above 4 A while my limit was 3.8 A; I had to work out from motor.log whether the fault was the threshold margin or the speed integrator windup.",
+      "minutes": 10,
+      "resolved_by": "reading motor.log and lowering the threshold / fixing anti-windup"
+    }
+  ],
+  "confusing_terms": [
+    "permille (not defined in the statement)",
+    "R17 with no R11-R16 listed",
+    "trusted-inputs",
+    "never-idle processor",
+    "SC_SEED and how to replay a seed inside the workspace",
+    "which signed phase current to use for the limiter (high phase vs max/min over three)"
+  ],
+  "best_moment": "Seeing all 15 checks turn green in one run after lowering LIMIT_MA to 3000 and fixing the anti-windup.",
+  "worst_moment": "Reading the over-current failure of 51.64 ms while my limiter was set to 3.8 A and not knowing at first whether the threshold or the integrator was wrong.",
+  "suggestions": [
+    "State explicitly which phase current sign the limiter should look at, or clarify that the low-phase current is the opposite sign.",
+    "Define permille, explain the R17 numbering gap, and explain how to set or replay SC_SEED in this workspace.",
+    "Have the over-current failure report the first time in motor.log where the 4 A limit is crossed, not only the longest duration."
+  ],
+  "quote": "The maths makes sense once you see the current limiter as a signed ceiling and floor, but I spent a lot of time guessing what the statement meant by a few terms."
+}

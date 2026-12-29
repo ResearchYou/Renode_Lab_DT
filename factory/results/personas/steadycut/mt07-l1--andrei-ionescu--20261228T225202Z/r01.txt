@@ -1,0 +1,30 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 16 of 16 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+seed 879722328 (SC_SEED=<n> replays one)
+renode seed 879722328: {'exit_code': 0, 'wall_seconds': 15.969, 'cpu_seconds': 16.558, 'cpu_budget_seconds': 95.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.76, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 7.858, 'virtual_seconds': 7.868}
+the motor log of this run: /workspace/output/motor.log
+[PASS] The simulation runs to its end: Renode reached 7.858 s
+[PASS] The processor is idle for at least half of the run: seed 879722328: your firmware executed 15728724 of the 770000000 instructions a never-idle processor executes in the 7.7 s simulated (2%), the limit is half
+[PASS] Nothing drives the bridge before the first command: passed with seed 879722328
+[PASS] The Hall code's pair is driven, at the right time: passed with seed 879722328
+[PASS] The speed holds the command: passed with seed 879722328
+[PASS] A stop turns the bridge off in time: passed with seed 879722328
+[FAIL] A raised command is not overshot by 8 %: seed 879722328: highest speed above a raised command is 31.44 % (limit 8.0 %). Look at motor.log.
+       expected the speed reaches at most 8 % above each raised command, got seed 879722328: highest speed above a raised command is 31.44 % (limit 8.0 %). Look at motor.log.
+wall seconds: {'build': 11.4, 'host': 0.1, 'renode': 15.969, 'total': 28.6}
+LAB_RESULT scenario=stm32f4-steadycut variant=level-1 passed=0 score=14/16 checks=9/10 task=7/8 verdict=fail
+=== Report ===
+14 of 16 points; 1 required check failed; task progress 7 of 8 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] The processor is idle for at least half of the run
+[PASS] Nothing drives the bridge before the first command
+[PASS] The Hall code's pair is driven, at the right time
+[PASS] The speed holds the command
+[PASS] A stop turns the bridge off in time
+[FAIL] A raised command is not overshot by 8 %: seed 879722328: highest speed above a raised command is 31.44 % (limit 8.0 %). Look at motor.log.
+Full log: logs/run-01.log
+Full report: output/report.html

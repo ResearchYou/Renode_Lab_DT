@@ -1,0 +1,42 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 23 of 23 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+seed 1015941396 (SC_SEED=<n> replays one)
+renode seed 1015941396: {'exit_code': 0, 'wall_seconds': 19.684, 'cpu_seconds': 20.419, 'cpu_budget_seconds': 155.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 1.055, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 11.064, 'virtual_seconds': 11.074}
+the motor log of this run: /workspace/output/motor.log
+[PASS] The simulation runs to its end: Renode reached 11.064 s
+[PASS] The processor is idle for at least half of the run: seed 1015941396: your firmware executed 22048072 of the 1090000000 instructions a never-idle processor executes in the 10.9 s simulated (2%), the limit is half
+[PASS] Nothing drives the bridge before the first command: passed with seed 1015941396
+[PASS] The Hall code's pair is driven, at the right time: passed with seed 1015941396
+[PASS] The speed holds the command: passed with seed 1015941396
+[PASS] A stop turns the bridge off in time: passed with seed 1015941396
+[PASS] A jam trips the drive: passed with seed 1015941396
+[PASS] An invalid Hall code trips the drive: passed with seed 1015941396
+[PASS] A command after a trip restarts the drive: passed with seed 1015941396
+[PASS] No phase current passes 9.0 A: passed with seed 1015941396
+[PASS] The current stays above rated for 20 ms at most: passed with seed 1015941396
+[PASS] A raised command is not overshot by 8 %: passed with seed 1015941396
+wall seconds: {'build': 11.5, 'host': 0.1, 'renode': 19.684, 'total': 32.5}
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 28 -> 30).
+  fixed    overshoot: A raised command is not overshot by 8 %
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=stm32f4-steadycut variant=level-2 passed=1 score=30/30 checks=15/15 task=13/13 verdict=pass
+=== Report ===
+30 of 30 points; task progress 13 of 13 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] The processor is idle for at least half of the run
+[PASS] Nothing drives the bridge before the first command
+[PASS] The Hall code's pair is driven, at the right time
+[PASS] The speed holds the command
+[PASS] A stop turns the bridge off in time
+[PASS] A jam trips the drive
+[PASS] An invalid Hall code trips the drive
+[PASS] A command after a trip restarts the drive
+[PASS] No phase current passes 9.0 A
+[PASS] The current stays above rated for 20 ms at most
+[PASS] A raised command is not overshot by 8 %
+Full log: logs/run-05.log
+Full report: output/report.html

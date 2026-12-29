@@ -1,0 +1,251 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mt07-l2--andrei-ionescu--20261228T232431Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/steadycut:mt07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 31.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 109,
+      "minutes": 31.1,
+      "runs": 4,
+      "checks": 1,
+      "tokens": {
+        "input": 1372149,
+        "output": 8503,
+        "reasoning": 22926
+      },
+      "wall_seconds": 526.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 343688,
+        "output": 468,
+        "reasoning": 382
+      },
+      "wall_seconds": 54.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T23:24:44Z",
+      "minute": 0.0,
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 18.4,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.021,
+      "memory_peak_bytes": 716210176,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:27:08Z",
+      "minute": 26.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 38.1,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.637,
+      "memory_peak_bytes": 927551488,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:30:13Z",
+      "minute": 29.43,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.1,
+      "queue_seconds": 6.2,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 32.905,
+      "memory_peak_bytes": 926478336,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:31:39Z",
+      "minute": 29.43,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.1,
+      "queue_seconds": 5.9,
+      "n": 4,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 33.219,
+      "memory_peak_bytes": 971354112,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:33:20Z",
+      "minute": 31.14,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.1,
+      "queue_seconds": 6.5,
+      "n": 5,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 32.574,
+      "memory_peak_bytes": 925175808,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T23:26:58Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/steadycut:mt07-l2",
+    "scenario": "steadycut",
+    "gate": {
+      "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mt07/m2/p1/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/mt07/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1"
+  ],
+  "tokens_total": {
+    "input": 1715837,
+    "output": 8971,
+    "reasoning": 23308
+  },
+  "wall_seconds": 581.4,
+  "queue_seconds_total": 29.5,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Limiter chattering just above the 4.0 A rated line; over-current-time stayed red until I lowered the limiter target to 3.5 A",
+        "minutes": 10,
+        "resolved_by": "reading motor.log and changing LIMIT_MA in steadycut.c"
+      },
+      {
+        "what": "Integrator windup while the current limiter clamped duty caused a 9.35% speed overshoot on a raised command",
+        "minutes": 8,
+        "resolved_by": "reading motor.log and holding the PI integrator against ceil_bound/floor_bound"
+      }
+    ],
+    "confusing_terms": [
+      "sc_limit_step floor wording (negative limit_ma) was not obvious on first read",
+      "report says 'When 0 s' even for failures later in the run",
+      "B lines in motor.log were not immediately obvious to parse"
+    ],
+    "best_moment": "Seeing 30/30 after the anti-windup fix; the current limiter and trip logic all worked on the motor model.",
+    "worst_moment": "Getting kicked out of the block after four twin runs while the fixed code was already written.",
+    "suggestions": [
+      "Make the failure report give the actual time in the run, not '0 s'.",
+      "Allow reading motor.log or filtering it from the participant terminal, or at least say the file path clearly."
+    ],
+    "quote": "If you know STM32 motor control the task itself is straightforward, but the tool wrapper and the raw motor.log make the debugging slower than it should be."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

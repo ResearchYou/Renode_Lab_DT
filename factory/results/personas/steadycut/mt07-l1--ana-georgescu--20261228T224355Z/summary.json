@@ -1,0 +1,254 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mt07-l1--ana-georgescu--20261228T224355Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/steadycut:mt07-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 37.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 148,
+      "minutes": 37.0,
+      "runs": 4,
+      "checks": 1,
+      "tokens": {
+        "input": 1546043,
+        "output": 8953,
+        "reasoning": 34365
+      },
+      "wall_seconds": 601.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 358487,
+        "output": 733,
+        "reasoning": 345
+      },
+      "wall_seconds": 51.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T22:45:12Z",
+      "minute": 33.75,
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 33.9,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 28.635,
+      "memory_peak_bytes": 929947648,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T22:49:28Z",
+      "minute": 36.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 34.1,
+      "queue_seconds": 4.6,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 29.475,
+      "memory_peak_bytes": 924381184,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T22:50:30Z",
+      "minute": 36.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 36.1,
+      "queue_seconds": 4.3,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.802,
+      "memory_peak_bytes": 930340864,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T22:51:34Z",
+      "minute": 36.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 34.0,
+      "queue_seconds": 5.3,
+      "n": 4,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.724,
+      "memory_peak_bytes": 928862208,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T22:54:02Z",
+      "minute": 37.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 35.0,
+      "queue_seconds": 6.0,
+      "n": 5,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.993,
+      "memory_peak_bytes": 924897280,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T22:45:00Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/steadycut:mt07-l1",
+    "scenario": "steadycut",
+    "gate": {
+      "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mt08/margins-l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mt07/graded-l1/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f"
+  ],
+  "tokens_total": {
+    "input": 1904530,
+    "output": 9686,
+    "reasoning": 34710
+  },
+  "wall_seconds": 652.9,
+  "queue_seconds_total": 25.5,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 57,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Integral clamp and gain mismatch caused speed-band failure (settled at 3450 instead of 4600 rpm); diagnosed from motor.log duty/speed rows.",
+        "minutes": 10,
+        "resolved_by": "reading output/motor.log"
+      },
+      {
+        "what": "Raised-command overshoot and load-drop droop came from integrator windup and brittle error gating across seeds with different motor gains.",
+        "minutes": 20,
+        "resolved_by": "motor.log analysis and controller redesign"
+      }
+    ],
+    "confusing_terms": [
+      "B line duty units in motor.log (ten-thousandths vs permille)",
+      "what exactly 'raised command' covers in the overshoot check"
+    ],
+    "best_moment": "Seeing the first motor.log where the speed held the command through the load step after the feedforward and anti-windup fix.",
+    "worst_moment": "Discovering that each run drew a seed with a different motor gain, so a controller tuned on one run failed the next.",
+    "suggestions": [
+      "Include the failing time window or command in the speed-band and overshoot check messages; currently I had to scan motor.log by hand.",
+      "State the expected motor gain range or provide the motor constants in the statement so students can tune a controller deliberately instead of reverse-engineering logs.",
+      "Mention that the evaluation seed changes each run, so students do not overfit one plant draw.",
+      "Note in the statement that sc_io.c's sc_bridge_off leaves the duty compare registers set, since that differs from a typical HAL shutdown."
+    ],
+    "quote": "It is a solid little closed-loop motor lab: the twin behaves convincingly, but tuning is easier once you know the plant gain varies per seed."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

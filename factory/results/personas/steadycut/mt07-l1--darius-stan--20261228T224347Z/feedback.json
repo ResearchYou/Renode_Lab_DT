@@ -1,0 +1,27 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 77,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "My PI loop used signed target/rpm for reverse, so the integral went negative and duty clamped to 0 — motor never spun", "minutes": 12, "resolved_by": "reading motor.log B lines"},
+    {"what": "Commutation check failed after my change because a Hall interrupt could change the code between my 1 ms tick's sc_hall() read and sc_bridge()", "minutes": 8, "resolved_by": "irq_lock guess"},
+    {"what": "Overshoot and speed-band kept trading off: feedforward constant / gain tuning on the motor model", "minutes": 15, "resolved_by": "logs and 3 twin runs"}
+  ],
+  "confusing_terms": ["permille vs ten-thousandths in B lines", "sc_pi_step hold flag semantics", "rated current / over us in S lines"],
+  "best_moment": "Seeing 16/16 pass after the last integral-gate tweak, because I thought the hardware part was too hard for me.",
+  "worst_moment": "Writing 153 lines in the first block and getting told the limit was 40, so I had to squash everything.",
+  "suggestions": ["Show the typing line budget before I start editing, not only on run/check", "Put the signs/magnitudes convention for reverse in the statement example"],
+  "quote": "It's a cool motor sim, you just have to actually read the log instead of blindly resubmitting like on Codeforces."
+}

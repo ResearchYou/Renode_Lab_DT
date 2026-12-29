@@ -1,0 +1,45 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 23 of 23 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+seed 1190123088 (SC_SEED=<n> replays one)
+renode seed 1190123088: {'exit_code': 0, 'wall_seconds': 22.102, 'cpu_seconds': 22.524, 'cpu_budget_seconds': 155.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 1.11, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 11.254, 'virtual_seconds': 11.264}
+the motor log of this run: /workspace/output/motor.log
+[PASS] The simulation runs to its end: Renode reached 11.254 s
+[PASS] The processor is idle for at least half of the run: seed 1190123088: your firmware executed 22082913 of the 1110000000 instructions a never-idle processor executes in the 11.1 s simulated (2%), the limit is half
+[PASS] Nothing drives the bridge before the first command: passed with seed 1190123088
+[PASS] The Hall code's pair is driven, at the right time: passed with seed 1190123088
+[PASS] The speed holds the command: passed with seed 1190123088
+[PASS] A stop turns the bridge off in time: passed with seed 1190123088
+[PASS] A jam trips the drive: passed with seed 1190123088
+[PASS] An invalid Hall code trips the drive: passed with seed 1190123088
+[PASS] A command after a trip restarts the drive: passed with seed 1190123088
+[PASS] No phase current passes 9.0 A: passed with seed 1190123088
+[PASS] The current stays above rated for 20 ms at most: passed with seed 1190123088
+[FAIL] A raised command is not overshot by 8 %: seed 1190123088: highest speed above a raised command is 12.78 % (limit 8.0 %). Look at motor.log.
+       expected the speed reaches at most 8 % above each raised command, got seed 1190123088: highest speed above a raised command is 12.78 % (limit 8.0 %). Look at motor.log.
+wall seconds: {'build': 12.2, 'host': 0.1, 'renode': 22.102, 'total': 35.8}
+Since the earlier run: 2 fixed, 1 broken, 0 still failing (points 24 -> 28).
+  fixed    peak-current: No phase current passes 9.0 A
+  fixed    over-current-time: The current stays above rated for 20 ms at most
+  BROKEN   overshoot: A raised command is not overshot by 8 %
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=stm32f4-steadycut variant=level-2 passed=0 score=28/30 checks=14/15 task=12/13 verdict=fail
+=== Report ===
+28 of 30 points; 1 required check failed; task progress 12 of 13 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] The processor is idle for at least half of the run
+[PASS] Nothing drives the bridge before the first command
+[PASS] The Hall code's pair is driven, at the right time
+[PASS] The speed holds the command
+[PASS] A stop turns the bridge off in time
+[PASS] A jam trips the drive
+[PASS] An invalid Hall code trips the drive
+[PASS] A command after a trip restarts the drive
+[PASS] No phase current passes 9.0 A
+[PASS] The current stays above rated for 20 ms at most
+[FAIL] A raised command is not overshot by 8 %: seed 1190123088: highest speed above a raised command is 12.78 % (limit 8.0 %). Look at motor.log.
+Full log: logs/run-02.log
+Full report: output/report.html

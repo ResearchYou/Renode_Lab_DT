@@ -1,0 +1,178 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mt07-l2--ana-georgescu--20261228T231642Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/steadycut:mt07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 25.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 102,
+      "minutes": 25.5,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 838951,
+        "output": 7702,
+        "reasoning": 15791
+      },
+      "wall_seconds": 411.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T23:20:29Z",
+      "minute": 25.25,
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.1,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 32.948,
+      "memory_peak_bytes": 928124928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:22:35Z",
+      "minute": 25.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.2,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 33.421,
+      "memory_peak_bytes": 969797632,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T23:20:13Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/steadycut:mt07-l2",
+    "scenario": "steadycut",
+    "gate": {
+      "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mt07/m2/p1/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/mt07/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1"
+  ],
+  "tokens_total": {
+    "input": 838951,
+    "output": 7702,
+    "reasoning": 15791
+  },
+  "wall_seconds": 411.9,
+  "queue_seconds_total": 12.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 26,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Reading sc_hall() outside irq_lock in the tick raced with the Hall ISR and drove a stale pair for about 1 ms, failing commutation",
+        "minutes": 5,
+        "resolved_by": "reading sc_hall() inside irq_lock"
+      }
+    ],
+    "confusing_terms": [
+      "\"floor\" in the sc_limit_step wording (negative limit with the same signed comparison rule)",
+      "\"wrong pattern with the bridge on is 994 us\" at 0 s in the report without the motor.log time of the offending edge"
+    ],
+    "best_moment": "Seeing all level 2 checks go green on the second seed after fixing a one-line race.",
+    "worst_moment": "The commutation check failed with 994 us while every other check passed, and the report said \"When 0 s\" instead of naming the edge.",
+    "suggestions": [
+      "Name the motor.log timestamp of the first wrong Hall pattern in the commutation failure detail.",
+      "State the clock-reorder rule directly as \"use signed differences for now - last_edge\" in the problem statement.",
+      "Explain the negative limit case with the braking-current example in the statement, not only in the header comment."
+    ],
+    "quote": "A realistic and compact motor-control lab; the two trips and the latch are the real lesson, and the Hall/tick race is a fair embedded-systems trap."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

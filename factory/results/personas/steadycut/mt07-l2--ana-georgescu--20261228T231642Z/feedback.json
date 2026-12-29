@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 26,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Reading sc_hall() outside irq_lock in the tick raced with the Hall ISR and drove a stale pair for about 1 ms, failing commutation", "minutes": 5, "resolved_by": "reading sc_hall() inside irq_lock"}
+  ],
+  "confusing_terms": [
+    "\"floor\" in the sc_limit_step wording (negative limit with the same signed comparison rule)",
+    "\"wrong pattern with the bridge on is 994 us\" at 0 s in the report without the motor.log time of the offending edge"
+  ],
+  "best_moment": "Seeing all level 2 checks go green on the second seed after fixing a one-line race.",
+  "worst_moment": "The commutation check failed with 994 us while every other check passed, and the report said \"When 0 s\" instead of naming the edge.",
+  "suggestions": [
+    "Name the motor.log timestamp of the first wrong Hall pattern in the commutation failure detail.",
+    "State the clock-reorder rule directly as \"use signed differences for now - last_edge\" in the problem statement.",
+    "Explain the negative limit case with the braking-current example in the statement, not only in the header comment."
+  ],
+  "quote": "A realistic and compact motor-control lab; the two trips and the latch are the real lesson, and the Hall/tick race is a fair embedded-systems trap."
+}

@@ -1,0 +1,274 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mt07-l1--darius-stan--20261228T224347Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/steadycut:mt07-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 61.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 37,
+      "minutes": 37.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 307630,
+        "output": 4130,
+        "reasoning": 4258
+      },
+      "wall_seconds": 108.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 7,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 1042239,
+        "output": 2886,
+        "reasoning": 6404
+      },
+      "wall_seconds": 154.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 4,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 1618374,
+        "output": 2575,
+        "reasoning": 5472
+      },
+      "wall_seconds": 203.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T22:44:54Z",
+      "minute": 37.0,
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 31.9,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 27.371,
+      "memory_peak_bytes": 926179328,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T22:46:40Z",
+      "minute": 44.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 35.0,
+      "queue_seconds": 5.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 29.1,
+      "memory_peak_bytes": 922144768,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T22:48:20Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 34.1,
+      "queue_seconds": 5.5,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.613,
+      "memory_peak_bytes": 923480064,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T22:49:48Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 35.0,
+      "queue_seconds": 6.4,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.559,
+      "memory_peak_bytes": 929046528,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T22:50:51Z",
+      "minute": 61.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+      "wall_seconds": 37.2,
+      "queue_seconds": 6.1,
+      "n": 5,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.092,
+      "memory_peak_bytes": 924737536,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T22:44:44Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/steadycut:mt07-l1",
+    "scenario": "steadycut",
+    "gate": {
+      "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mt08/margins-l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mt07/graded-l1/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f"
+  ],
+  "tokens_total": {
+    "input": 2968243,
+    "output": 9591,
+    "reasoning": 16134
+  },
+  "wall_seconds": 466.1,
+  "queue_seconds_total": 28.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 77,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "My PI loop used signed target/rpm for reverse, so the integral went negative and duty clamped to 0 \u2014 motor never spun",
+        "minutes": 12,
+        "resolved_by": "reading motor.log B lines"
+      },
+      {
+        "what": "Commutation check failed after my change because a Hall interrupt could change the code between my 1 ms tick's sc_hall() read and sc_bridge()",
+        "minutes": 8,
+        "resolved_by": "irq_lock guess"
+      },
+      {
+        "what": "Overshoot and speed-band kept trading off: feedforward constant / gain tuning on the motor model",
+        "minutes": 15,
+        "resolved_by": "logs and 3 twin runs"
+      }
+    ],
+    "confusing_terms": [
+      "permille vs ten-thousandths in B lines",
+      "sc_pi_step hold flag semantics",
+      "rated current / over us in S lines"
+    ],
+    "best_moment": "Seeing 16/16 pass after the last integral-gate tweak, because I thought the hardware part was too hard for me.",
+    "worst_moment": "Writing 153 lines in the first block and getting told the limit was 40, so I had to squash everything.",
+    "suggestions": [
+      "Show the typing line budget before I start editing, not only on run/check",
+      "Put the signs/magnitudes convention for reverse in the statement example"
+    ],
+    "quote": "It's a cool motor sim, you just have to actually read the log instead of blindly resubmitting like on Codeforces."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

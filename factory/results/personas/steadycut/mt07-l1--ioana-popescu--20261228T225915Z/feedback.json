@@ -1,0 +1,28 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The speed overshot the raised command and the reverse start because the PI integral wound up while duty was saturated; I had to read motor.log and add feedforward and anti-windup.", "minutes": 40, "resolved_by": "reading motor.log and re-tuning the controller"}
+  ],
+  "confusing_terms": ["ten-thousandths in the B lines of motor.log", "integral windup / anti-windup"],
+  "best_moment": "Seeing the third run print PASS on every check and 16 of 16 points.",
+  "worst_moment": "Getting the typing-limit rejection in the first two blocks and having to put half my code back.",
+  "suggestions": [
+    "Show the failed check's time and a short hint about windup in the report, not just the percentage.",
+    "Make the typing allowance in the first block big enough to write one full file."
+  ],
+  "quote": "It was frustrating when the speed oscillated, but reading motor.log and fixing the PI myself was really satisfying."
+}

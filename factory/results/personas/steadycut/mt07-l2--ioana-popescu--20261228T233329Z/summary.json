@@ -1,0 +1,268 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mt07-l2--ioana-popescu--20261228T233329Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/steadycut:mt07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 85.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 176004,
+        "output": 1981,
+        "reasoning": 8002
+      },
+      "wall_seconds": 131.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 303626,
+        "output": 2408,
+        "reasoning": 6159
+      },
+      "wall_seconds": 243.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 32,
+      "minutes": 25.6,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 1272370,
+        "output": 4092,
+        "reasoning": 16866
+      },
+      "wall_seconds": 421.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T23:38:10Z",
+      "minute": 60.0,
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.1,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.553,
+      "memory_peak_bytes": 930742272,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:40:31Z",
+      "minute": 60.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.1,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 33.063,
+      "memory_peak_bytes": 927236096,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:44:08Z",
+      "minute": 83.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 38.1,
+      "queue_seconds": 5.7,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.432,
+      "memory_peak_bytes": 932155392,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:45:04Z",
+      "minute": 83.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 37.1,
+      "queue_seconds": 5.0,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.059,
+      "memory_peak_bytes": 931885056,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:46:00Z",
+      "minute": 85.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 38.1,
+      "queue_seconds": 5.9,
+      "n": 5,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.173,
+      "memory_peak_bytes": 927580160,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T23:35:19Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/steadycut:mt07-l2",
+    "scenario": "steadycut",
+    "gate": {
+      "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mt07/m2/p1/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/mt07/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1"
+  ],
+  "tokens_total": {
+    "input": 1752000,
+    "output": 8481,
+    "reasoning": 31027
+  },
+  "wall_seconds": 795.6,
+  "queue_seconds_total": 29.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      4,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Tuning the current limiter so current never passed 9 A and stayed above 4 A for at most 20 ms; my first limiter moved duty too slowly and then oscillated around rated current.",
+        "minutes": 45,
+        "resolved_by": "reading motor.log and my own debugging (no hint needed)"
+      },
+      {
+        "what": "Overshoot after a raised command appeared once the limiter worked; the speed PI integral was winding up while the limiter clamped the duty.",
+        "minutes": 15,
+        "resolved_by": "reading plan.txt and motor.log, then holding the speed integral when current-limited"
+      }
+    ],
+    "confusing_terms": [
+      "ceiling and floor bound in sc_limit_step",
+      "the clock race between the tick and the Hall interrupt",
+      "duty values printed in ten-thousandths in motor.log"
+    ],
+    "best_moment": "Seeing run 5 print all checks green and 30 of 30 points after fixing the integral wind-up.",
+    "worst_moment": "Run 2 still failing both current checks after I changed the limiter step, because the current kept chattering just above 4 A.",
+    "suggestions": [
+      "In the report, point directly to the time window in motor.log where the longest over-current interval happens, like the jam example shows.",
+      "Mention in the statement that the speed integrator can wind up when the current limiter clamps the duty.",
+      "A short list of typical motor model values (resistance/inductance) or a hint on how fast duty changes would make the limiter tuning less guesswork."
+    ],
+    "quote": "It was hard and I spent a lot of time reading motor.log, but when all 30 points turned green I really felt like I understood current limiting and integrator windup."
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}

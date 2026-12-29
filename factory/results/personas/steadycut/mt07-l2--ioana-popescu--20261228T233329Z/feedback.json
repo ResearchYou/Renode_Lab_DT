@@ -1,0 +1,34 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 4, 3, 4, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Tuning the current limiter so current never passed 9 A and stayed above 4 A for at most 20 ms; my first limiter moved duty too slowly and then oscillated around rated current.", "minutes": 45, "resolved_by": "reading motor.log and my own debugging (no hint needed)"},
+    {"what": "Overshoot after a raised command appeared once the limiter worked; the speed PI integral was winding up while the limiter clamped the duty.", "minutes": 15, "resolved_by": "reading plan.txt and motor.log, then holding the speed integral when current-limited"}
+  ],
+  "confusing_terms": [
+    "ceiling and floor bound in sc_limit_step",
+    "the clock race between the tick and the Hall interrupt",
+    "duty values printed in ten-thousandths in motor.log"
+  ],
+  "best_moment": "Seeing run 5 print all checks green and 30 of 30 points after fixing the integral wind-up.",
+  "worst_moment": "Run 2 still failing both current checks after I changed the limiter step, because the current kept chattering just above 4 A.",
+  "suggestions": [
+    "In the report, point directly to the time window in motor.log where the longest over-current interval happens, like the jam example shows.",
+    "Mention in the statement that the speed integrator can wind up when the current limiter clamps the duty.",
+    "A short list of typical motor model values (resistance/inductance) or a hint on how fast duty changes would make the limiter tuning less guesswork."
+  ],
+  "quote": "It was hard and I spent a lot of time reading motor.log, but when all 30 points turned green I really felt like I understood current limiting and integrator windup."
+}

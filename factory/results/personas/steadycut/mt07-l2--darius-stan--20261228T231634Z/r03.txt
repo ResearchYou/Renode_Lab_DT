@@ -1,0 +1,46 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 23 of 23 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+seed 1032143739 (SC_SEED=<n> replays one)
+renode seed 1032143739: {'exit_code': 0, 'wall_seconds': 17.776, 'cpu_seconds': 18.384, 'cpu_budget_seconds': 155.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.971, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 11.115, 'virtual_seconds': 11.125}
+the motor log of this run: /workspace/output/motor.log
+[PASS] The simulation runs to its end: Renode reached 11.115 s
+[PASS] The processor is idle for at least half of the run: seed 1032143739: your firmware executed 20289935 of the 1100000000 instructions a never-idle processor executes in the 11.0 s simulated (2%), the limit is half
+[PASS] Nothing drives the bridge before the first command: passed with seed 1032143739
+[PASS] The Hall code's pair is driven, at the right time: passed with seed 1032143739
+[FAIL] The speed holds the command: seed 1032143739: worst 10 ms mean error over the command is 79.91 % (limit 10.0 %). Look at motor.log.
+       expected the 10 ms mean stays within 10 % of the command from 0.7 s after a command or load step, got seed 1032143739: worst 10 ms mean error over the command is 79.91 % (limit 10.0 %). Look at motor.log.
+[PASS] A stop turns the bridge off in time: passed with seed 1032143739
+[PASS] A jam trips the drive: passed with seed 1032143739
+[FAIL] An invalid Hall code trips the drive: seed 1032143739: the motor was not turning at half the command 1 ms before the Hall fault at 9.151 s: speed at 9.150 s was 1615 rpm against a command of 3400 rpm. Look at motor.log.
+       expected the bridge is off within 5 ms of the first invalid code and stays off until a command, got seed 1032143739: the motor was not turning at half the command 1 ms before the Hall fault at 9.151 s: speed at 9.150 s was 1615 rpm against a command of 3400 rpm. Look at motor.log.
+[PASS] A command after a trip restarts the drive: passed with seed 1032143739
+[PASS] No phase current passes 9.0 A: passed with seed 1032143739
+[PASS] The current stays above rated for 20 ms at most: passed with seed 1032143739
+[PASS] A raised command is not overshot by 8 %: passed with seed 1032143739
+wall seconds: {'build': 11.4, 'host': 0.1, 'renode': 17.776, 'total': 30.4}
+Since the earlier run: 1 fixed, 2 broken, 0 still failing (points 27 -> 24).
+  fixed    peak-current: No phase current passes 9.0 A
+  BROKEN   speed-band: The speed holds the command
+  BROKEN   hall-trip: An invalid Hall code trips the drive
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=stm32f4-steadycut variant=level-2 passed=0 score=24/30 checks=13/15 task=11/13 verdict=fail
+=== Report ===
+24 of 30 points; 2 required checks failed; task progress 11 of 13 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] The processor is idle for at least half of the run
+[PASS] Nothing drives the bridge before the first command
+[PASS] The Hall code's pair is driven, at the right time
+[FAIL] The speed holds the command: seed 1032143739: worst 10 ms mean error over the command is 79.91 % (limit 10.0 %). Look at motor.log.
+[PASS] A stop turns the bridge off in time
+[PASS] A jam trips the drive
+[FAIL] An invalid Hall code trips the drive: seed 1032143739: the motor was not turning at half the command 1 ms before the Hall fault at 9.151 s: speed at 9.150 s was 1615 rpm against a command of 3400 rpm. Look at motor.log.
+[PASS] A command after a trip restarts the drive
+[PASS] No phase current passes 9.0 A
+[PASS] The current stays above rated for 20 ms at most
+[PASS] A raised command is not overshot by 8 %
+Full log: logs/run-03.log
+Full report: output/report.html

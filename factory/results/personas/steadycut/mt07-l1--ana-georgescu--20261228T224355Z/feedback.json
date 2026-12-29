@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 57,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Integral clamp and gain mismatch caused speed-band failure (settled at 3450 instead of 4600 rpm); diagnosed from motor.log duty/speed rows.", "minutes": 10, "resolved_by": "reading output/motor.log"},
+    {"what": "Raised-command overshoot and load-drop droop came from integrator windup and brittle error gating across seeds with different motor gains.", "minutes": 20, "resolved_by": "motor.log analysis and controller redesign"}
+  ],
+  "confusing_terms": [
+    "B line duty units in motor.log (ten-thousandths vs permille)",
+    "what exactly 'raised command' covers in the overshoot check"
+  ],
+  "best_moment": "Seeing the first motor.log where the speed held the command through the load step after the feedforward and anti-windup fix.",
+  "worst_moment": "Discovering that each run drew a seed with a different motor gain, so a controller tuned on one run failed the next.",
+  "suggestions": [
+    "Include the failing time window or command in the speed-band and overshoot check messages; currently I had to scan motor.log by hand.",
+    "State the expected motor gain range or provide the motor constants in the statement so students can tune a controller deliberately instead of reverse-engineering logs.",
+    "Mention that the evaluation seed changes each run, so students do not overfit one plant draw.",
+    "Note in the statement that sc_io.c's sc_bridge_off leaves the duty compare registers set, since that differs from a typical HAL shutdown."
+  ],
+  "quote": "It is a solid little closed-loop motor lab: the twin behaves convincingly, but tuning is easier once you know the plant gain varies per seed."
+}

@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The current limit was too slow to catch the jam spike and then windup in the PI broke overshoot; finding both from motor.log took a couple of runs.", "minutes": 15, "resolved_by": "reading motor.log and changing the limiter and hold logic"}
+  ],
+  "confusing_terms": ["sc_limit_step floor for negative limit_ma", "peak-current judged after half of first command", "over-current-time rolling 100 ms window"],
+  "best_moment": "Seeing 30/30 after the anti-windup one-line fix turned the last red check green.",
+  "worst_moment": "Staring at the 10.894 A jam spike in motor.log and realizing my 50-per-ms limiter was way too slow.",
+  "suggestions": [
+    "Put the failing time in ms directly in the report instead of '0 s'.",
+    "Show the peak current and worst over-current window times in the failure detail.",
+    "Mention the overcurrent callback more clearly when current limits are graded."
+  ],
+  "quote": "It's a quick loop once you grep motor.log, just make sure you use the overcurrent callback or the jam spike bites you."
+}

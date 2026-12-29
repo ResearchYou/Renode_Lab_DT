@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Speed overshot the raised command by 31% because my PI integral wound up; I had to read motor.log to see the duty and speed behavior.", "minutes": 15, "resolved_by": "reading motor.log and retuning the controller myself"}],
+  "confusing_terms": ["ten-thousandths in the B log line", "never-idle processor baseline for the idle check"],
+  "best_moment": "Seeing all checks go green with 16/16 after replacing the naive PI with feedforward plus a limited integral.",
+  "worst_moment": "Finding out my first controller failed only the overshoot check and the report gave the percentage but not the exact time or duty to inspect.",
+  "suggestions": ["Include the timestamp and speed/duty trace around the failing check in the report.", "Add a direct SC_SEED replay command for the student, not just a note in the problem statement.", "Let the report show the measured peak speed and the command value directly."],
+  "quote": "The level-1 control loop is a solid little embedded exercise, but the tooling feels like a black box compared with my STM32 debugger; give me a breakpoint or a seed replay and I would finish in half the time."
+}

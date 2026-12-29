@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 78,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Peak current was 9.9 A at the jam because the 1 ms limiter was too slow; making it faster broke the speed check.", "minutes": 20, "resolved_by": "over-current interrupt in sc_on_overcurrent"}
+  ],
+  "confusing_terms": ["ceiling vs floor bound", "current sign for braking", "permille duty"],
+  "best_moment": "Seeing 30/30 after the over-current callback fixed the jam spike.",
+  "worst_moment": "The first peak-current attack pushed me over the typing limit, then run 3 broke speed-band and hall-trip with the aggressive limiter.",
+  "suggestions": ["Show a small timing diagram for the jam current spike.", "The statement is too long; put the current-limit API usage near the examples."],
+  "quote": "It was a lot of text but the simulator is cool and I got all the checks green with an interrupt."
+}

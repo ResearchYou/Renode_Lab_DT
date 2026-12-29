@@ -1,0 +1,241 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mt07-l2--darius-stan--20261228T231634Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/steadycut:mt07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 35.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 4,
+      "checks": 3,
+      "tokens": {
+        "input": 1119235,
+        "output": 6266,
+        "reasoning": 19473
+      },
+      "wall_seconds": 651.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T23:18:43Z",
+      "minute": 39.0,
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.1,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 32.921,
+      "memory_peak_bytes": 923914240,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:24:25Z",
+      "minute": 33.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 39.1,
+      "queue_seconds": 6.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 32.817,
+      "memory_peak_bytes": 926244864,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:25:30Z",
+      "minute": 33.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 36.1,
+      "queue_seconds": 5.6,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 30.543,
+      "memory_peak_bytes": 924475392,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T23:26:41Z",
+      "minute": 35.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+      "wall_seconds": 37.1,
+      "queue_seconds": 4.9,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.18,
+      "memory_peak_bytes": 925696000,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 2,
+      "block": 1,
+      "at": "2026-12-28T23:17:13Z"
+    },
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-28T23:17:13Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T23:16:55Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T23:18:31Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-28T23:23:37Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/steadycut:mt07-l2",
+    "scenario": "steadycut",
+    "gate": {
+      "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mt07/m2/p1/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/mt07/graded-l2/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1"
+  ],
+  "tokens_total": {
+    "input": 1119235,
+    "output": 6266,
+    "reasoning": 19473
+  },
+  "wall_seconds": 651.6,
+  "queue_seconds_total": 23.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 78,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Peak current was 9.9 A at the jam because the 1 ms limiter was too slow; making it faster broke the speed check.",
+        "minutes": 20,
+        "resolved_by": "over-current interrupt in sc_on_overcurrent"
+      }
+    ],
+    "confusing_terms": [
+      "ceiling vs floor bound",
+      "current sign for braking",
+      "permille duty"
+    ],
+    "best_moment": "Seeing 30/30 after the over-current callback fixed the jam spike.",
+    "worst_moment": "The first peak-current attack pushed me over the typing limit, then run 3 broke speed-band and hall-trip with the aggressive limiter.",
+    "suggestions": [
+      "Show a small timing diagram for the jam current spike.",
+      "The statement is too long; put the current-limit API usage near the examples."
+    ],
+    "quote": "It was a lot of text but the simulator is cool and I got all the checks green with an interrupt."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

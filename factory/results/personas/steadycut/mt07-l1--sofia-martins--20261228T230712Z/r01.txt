@@ -1,0 +1,31 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 16 of 16 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+seed 1769820665 (SC_SEED=<n> replays one)
+renode seed 1769820665: {'exit_code': 0, 'wall_seconds': 18.896, 'cpu_seconds': 18.751, 'cpu_budget_seconds': 95.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.725, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 8.111, 'virtual_seconds': 8.121}
+the motor log of this run: /workspace/output/motor.log
+[PASS] The simulation runs to its end: Renode reached 8.111 s
+[PASS] The processor is idle for at least half of the run: seed 1769820665: your firmware executed 15298828 of the 800000000 instructions a never-idle processor executes in the 8.0 s simulated (2%), the limit is half
+[PASS] Nothing drives the bridge before the first command: passed with seed 1769820665
+[FAIL] The Hall code's pair is driven, at the right time: seed 1769820665: wrong pattern with the bridge on is 1094 us (limit 200 us). Look at motor.log.
+       expected with the bridge on the driven pair is the Hall code's, the low side at duty 0, wrong for at most 200 us, 200 or more edges answered, got seed 1769820665: wrong pattern with the bridge on is 1094 us (limit 200 us). Look at motor.log.
+[FAIL] The speed holds the command: seed 1769820665: worst 10 ms mean error over the command is 29.28 % (limit 10.0 %). Look at motor.log.
+       expected the 10 ms mean stays within 10 % of the command from 0.7 s after a command or load step, got seed 1769820665: worst 10 ms mean error over the command is 29.28 % (limit 10.0 %). Look at motor.log.
+[PASS] A stop turns the bridge off in time: passed with seed 1769820665
+[PASS] A raised command is not overshot by 8 %: passed with seed 1769820665
+wall seconds: {'build': 12.3, 'host': 0.1, 'renode': 18.896, 'total': 32.5}
+LAB_RESULT scenario=stm32f4-steadycut variant=level-1 passed=0 score=10/16 checks=8/10 task=6/8 verdict=fail
+=== Report ===
+10 of 16 points; 2 required checks failed; task progress 6 of 8 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] The processor is idle for at least half of the run
+[PASS] Nothing drives the bridge before the first command
+[FAIL] The Hall code's pair is driven, at the right time: seed 1769820665: wrong pattern with the bridge on is 1094 us (limit 200 us). Look at motor.log.
+[FAIL] The speed holds the command: seed 1769820665: worst 10 ms mean error over the command is 29.28 % (limit 10.0 %). Look at motor.log.
+[PASS] A stop turns the bridge off in time
+[PASS] A raised command is not overshot by 8 %
+Full log: logs/run-01.log
+Full report: output/report.html
