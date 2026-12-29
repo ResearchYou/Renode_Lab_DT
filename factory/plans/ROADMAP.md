@@ -214,3 +214,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MeterLink (29 Dec 23:17): build step 1, first half, in work (`lk02`, branch `stm32f4/meterlink`).
 
 > AquaLine and YubiKey (29 Dec 23:32): `aql24` and `yk19` are candidates, every gate item PASS but (g). Promotion waits for the surface comparison (queued) and, where the surface changed, a persona round. HALO's round uses the ladders rewritten for hc24. Next for HALO's tag: the statement's level 2 starter failures and paths.
+
+> MeterLink (29 Dec 23:42): step 1 first half done and pushed (`stm32f4/meterlink` `7e612fd6`); the first risk serves. Second half (measurements of section 9) is with worker lk03. Then step 2: grade.py and host suite; step 3: the reference in C.

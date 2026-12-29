@@ -4441,3 +4441,16 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - HALO statement defect found on the way: `problem/problem.md` line 148 lists the level 2 starter's failures without
   `science`, which fails in both flown starter rows (233 and 238 of 258 blocks); the statement also names
   `ide/problem/incidents/` and `docs/SCENARIO.md`. To correct with HALO's next tag.
+
+## 29 Dec 23:42: MeterLink's reader flies; a "repeat" is one binary twice
+
+- lk02's result was checked by judging every flown log again with the hub's `link.py` (38 logs, a script of mine, not the
+  worker's `judge.py`): all check sets as reported. My own first pass flagged 30 rows because I called
+  `link.draw(seed, level)` for `link.draw(level, seed)`; the rows where seed equals level passed, which is what gave it away.
+- The worker reported "across pods the logs differ by 1 us from the emulator tick". The two pods flew different smoke
+  binaries (sources changed at 23:27, pods started 23:26 and 23:30). Rule: before a difference between two runs is
+  given a cause, check that the two ran the same binary (file times against `container_started`, or a hash in the log).
+- A decimal `8408` for `0x8408` in the C# CRC cost one pod. The prediction file caught nothing here, the first pod did:
+  first pod = one plain run alone, as the brief asked.
+- Open for the SPEC: the register table answers real bytes for a register a later step names and zeros for one never
+  named; the end marker is on Renode's console (the proof of the end is the log's `END` line until step 4).

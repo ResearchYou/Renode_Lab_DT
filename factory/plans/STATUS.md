@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 23:32
+Last update: 2026-12-29 23:42
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 23:42: MeterLink build step 1, first half, committed on `stm32f4/meterlink` (`7e612fd6`, pushed).**
+  Worker lk02 (27 minutes, 4 pods of 10): `ReaderPeer.cs`, harness firmware, plan and judge tools, a smoke firmware
+  with five switches. First risk of the spec: it serves. 37 flown runs (plain at both levels, five wrong variants at
+  level 2, 5 seeds each); I re-judged all of them from the flown logs with the hub's `link.py`: every failed-check set
+  equals the model's flight on the same plan and equals the prediction written 5 minutes before the first pod. Same seed
+  twice in one pod: logs byte-equal. Plain run: 6.5 s wall and 689 MiB (L1), 13.7 s and 815 MiB (L2). Tests 12 passed.
+  Not yet measured: section 9's assumed constants, a repeat across pods with one binary, and whether the register table
+  may tell named from unnamed registers. Worker lk03 (brief `w228-lk03.txt`, limit 02:30) measures them.
 - **29 Dec 23:32: AquaLine `aql24` and YubiKey `yk19` are candidates with every gate item PASS but (g); HALO hints rewritten for hc24.**
   AquaLine `aql24`/`aql24-l2` (image of `3a3bfd97`, head `a828ba13`): 78 mutants a level, `mismatch=0 OK` after one EXPECTED row
   (`bus_reads_five`: alarm-word now `sometimes`, it hangs on one HMI sample at 1.1 s); no void row in 16 tables; 58 margins,
