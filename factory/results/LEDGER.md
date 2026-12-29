@@ -4207,3 +4207,8 @@ Reading the whole diff found four things the goal check would have passed.
 
 - GhostTag, HALO, VanGate, UndaVerde: references pass on both clocks. A wrapper at the binary reaches any script without touching a generator.
 - A delay with no spread at all (VanGate, 66 µs eight times) is a mark of the shared clock; on own clocks the same delay is 400 to 504 µs.
+
+## 29 Dec 09:49: per-run record on the platform
+
+- `dev/run-record` b55e5430: the runner keeps each run in the layout the class page reads; 18 tests. Not run in the IDE image: the relay's Docker lives on a root disk with 1.3 GB free.
+- A design rule written by me broke the reader (`-` at the end of a name): the worker kept the rule and said so, which is what the brief asked.
