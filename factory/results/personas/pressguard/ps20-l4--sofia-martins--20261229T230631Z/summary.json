@@ -1,0 +1,193 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l4--sofia-martins--20261229T230631Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/pressguard:ps20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 38.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 57,
+      "minutes": 38.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 1144610,
+        "output": 4809,
+        "reasoning": 28759
+      },
+      "wall_seconds": 920.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T23:10:07Z",
+      "minute": 38.0,
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 343.8,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 338.924,
+      "memory_peak_bytes": 1069330432,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T23:15:58Z",
+      "minute": 38.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 343.2,
+      "queue_seconds": 4.6,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 338.613,
+      "memory_peak_bytes": 1067470848,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T23:06:49Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T23:09:55Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l4",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l4/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l4/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967"
+  ],
+  "tokens_total": {
+    "input": 1144610,
+    "output": 4809,
+    "reasoning": 28759
+  },
+  "wall_seconds": 920.9,
+  "queue_seconds_total": 9.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "At boot the input word is 0 before the first INPUT telegram arrives, so my e-stop check entered STOPPED at 0.004 s and the channels never became IDLE; the first twin report showed state=6 and all operator events skipped.",
+        "minutes": 4,
+        "resolved_by": "reading the boot-ready failure detail and realising raw=0 at boot does not mean the E-stop contacts are open"
+      }
+    ],
+    "confusing_terms": [
+      "controller share",
+      "cross-monitor / crosslink",
+      "passivation and reintegration",
+      "antivalent pair vs equivalent pair",
+      "RESET falling edge vs rising edge",
+      "PG_FAULT_ESTOP described as 'reserved, never set' while the header also mentions an optional estop_fault",
+      "'leaving MUTED earlier stops the ram short of BDC' was not clear as a transition rule",
+      "the distinction between the channel STOPPED state and a latched e-stop / fault lockout"
+    ],
+    "best_moment": "Seeing the normal cycle go IDLE -> CLOSING -> MUTED -> DWELL -> RETURN on the sample test after writing the state machine.",
+    "worst_moment": "The first twin run failing boot-ready with state=6 at 0.004 s because the empty input word before the first telegram looked like both E-stops open.",
+    "suggestions": [
+      "Add a short timing/state diagram showing exactly which module processes the RESET falling edge first and when each latch clears.",
+      "State explicitly in the BOOT row that no valid input word exists before the first two telegrams, so the E-stop pair must not be judged from raw=0 at power-on.",
+      "Give one worked example of a reset edge where the fault has not been cleared yet (such as D2) and show the expected state and fault bits.",
+      "Clarify the wording for leaving MUTED early and whether releasing the two-hand buttons in MUTED or DWELL stops the stroke."
+    ],
+    "quote": "The state machine itself is very logical once you map every term to the table, but I spent as much time parsing the English and the wording of edge cases as writing the C."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

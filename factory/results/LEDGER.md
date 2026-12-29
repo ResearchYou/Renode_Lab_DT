@@ -4502,3 +4502,16 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   97 and 91 minutes against 90), each after three or four failed local checks; the other three passed in 30 to 36
   minutes with at most one. The local check, not the twin run, is where the slower personas spend their time. Whether
   90 minutes is the right budget for level 1 is a question for the round's reading, not answered here.
+
+## 30 Dec 01:39: PinVault hint ladders merged, chain i queued, lk04 out
+
+- Worker ph01 (DeepSeek, 01:21 to 01:36): two hint ladders for `pv10`, 45 and 77 claims checked, all true; 50 and
+  65 backticked names found in the surface, none missing. Its calibration found what it should: HALO's ladder against
+  PinVault's surface reports 24 names not found. Checked again before the commit: hint 1 at both levels against the
+  flown starter rows (3 of 9 and 9 of 14 checks), journal sizes (1024 given at level 1, 64 in the level 2 starter),
+  sample test names, lid, wear and erase numbers, two mutant lines. Merged as `b2da3ced`.
+- The hints quote numbers of one seed (11 at level 1, 12 at level 2) and say so; a persona's own run has other
+  numbers. The level 2 ladder is 15 hints long: whether personas need them is what the round shows.
+- Chain i (`chain-day30i.sh`) waits for chain h. PressGuard: level 3's last session still runs; levels 1, 2, 4 done.
+- Worker lk04 (MeterLink step 2 without the grader) out at 01:40 with limit 02:50, one worker only: 2.9 GB of
+  memory available on the relay. PARTIAL is allowed; each deliverable is finished before the next starts.

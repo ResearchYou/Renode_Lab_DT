@@ -1,0 +1,43 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "At boot the input word is 0 before the first INPUT telegram arrives, so my e-stop check entered STOPPED at 0.004 s and the channels never became IDLE; the first twin report showed state=6 and all operator events skipped.",
+      "minutes": 4,
+      "resolved_by": "reading the boot-ready failure detail and realising raw=0 at boot does not mean the E-stop contacts are open"
+    }
+  ],
+  "confusing_terms": [
+    "controller share",
+    "cross-monitor / crosslink",
+    "passivation and reintegration",
+    "antivalent pair vs equivalent pair",
+    "RESET falling edge vs rising edge",
+    "PG_FAULT_ESTOP described as 'reserved, never set' while the header also mentions an optional estop_fault",
+    "'leaving MUTED earlier stops the ram short of BDC' was not clear as a transition rule",
+    "the distinction between the channel STOPPED state and a latched e-stop / fault lockout"
+  ],
+  "best_moment": "Seeing the normal cycle go IDLE -> CLOSING -> MUTED -> DWELL -> RETURN on the sample test after writing the state machine.",
+  "worst_moment": "The first twin run failing boot-ready with state=6 at 0.004 s because the empty input word before the first telegram looked like both E-stops open.",
+  "suggestions": [
+    "Add a short timing/state diagram showing exactly which module processes the RESET falling edge first and when each latch clears.",
+    "State explicitly in the BOOT row that no valid input word exists before the first two telegrams, so the E-stop pair must not be judged from raw=0 at power-on.",
+    "Give one worked example of a reset edge where the fault has not been cleared yet (such as D2) and show the expected state and fault bits.",
+    "Clarify the wording for leaving MUTED early and whether releasing the two-hand buttons in MUTED or DWELL stops the stroke."
+  ],
+  "quote": "The state machine itself is very logical once you map every term to the table, but I spent as much time parsing the English and the wording of edge cases as writing the C."
+}
