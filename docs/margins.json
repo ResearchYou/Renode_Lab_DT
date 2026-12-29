@@ -1,10 +1,10 @@
 {
  "schema": "lab.margins/1",
- "commit": "d0463f84",
+ "commit": "bf78e500",
  "image": [
-  "timecage:tc11-l1",
-  "timecage:tc11-l2",
-  "timecage:tc11-l3"
+  "timecage:tc12-l1",
+  "timecage:tc12-l2",
+  "timecage:tc12-l3"
  ],
  "margins": [
   {
@@ -17,7 +17,7 @@
    "worst": 199,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
    "margin": 0.5025
   },
   {
@@ -30,7 +30,7 @@
    "worst": 6,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
    "margin": 0.988
   },
   {
@@ -43,7 +43,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -56,7 +56,7 @@
    "worst": 10,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
    "margin": 0.98
   },
   {
@@ -69,7 +69,7 @@
    "worst": 0.6747,
    "worst_draw": "seed 50008",
    "draws": 20,
-   "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
    "margin": 0.3253
   },
   {
@@ -82,7 +82,7 @@
    "worst": 0.6747,
    "worst_draw": "seed 50008",
    "draws": 20,
-   "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
    "margin": 0.3253
   },
   {
@@ -95,7 +95,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -105,11 +105,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 50,
-   "worst": 13.321,
+   "worst": 18.625,
    "worst_draw": "seed 50004",
    "draws": 20,
-   "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
-   "margin": 0.7336
+   "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
+   "margin": 0.6275
   },
   {
    "check": "release-once",
@@ -121,7 +121,7 @@
    "worst": 207,
    "worst_draw": "seed 50010",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 0.4825
   },
   {
@@ -134,7 +134,7 @@
    "worst": 64,
    "worst_draw": "seed 9",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 0.872
   },
   {
@@ -147,7 +147,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -160,7 +160,7 @@
    "worst": 11,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 0.978
   },
   {
@@ -173,7 +173,7 @@
    "worst": 0.6649,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 0.3351
   },
   {
@@ -186,7 +186,7 @@
    "worst": 0.6649,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 0.3351
   },
   {
@@ -199,7 +199,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -212,7 +212,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -225,7 +225,7 @@
    "worst": 1,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 0.998
   },
   {
@@ -238,7 +238,7 @@
    "worst": 2,
    "worst_draw": "seed 9",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 0.998
   },
   {
@@ -251,7 +251,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -264,7 +264,7 @@
    "worst": 0.6649,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
    "margin": 0.3351
   },
   {
@@ -274,11 +274,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 50,
-   "worst": 13.035,
-   "worst_draw": "seed 5",
+   "worst": 15.605,
+   "worst_draw": "seed 7",
    "draws": 20,
-   "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.7393
+   "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.6879
   },
   {
    "check": "release-once",
@@ -290,7 +290,7 @@
    "worst": 215,
    "worst_draw": "seed 50009",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 0.4625
   },
   {
@@ -303,7 +303,7 @@
    "worst": 79.0,
    "worst_draw": "seed 4",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 0.842
   },
   {
@@ -316,7 +316,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -329,7 +329,7 @@
    "worst": 13,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 0.974
   },
   {
@@ -342,7 +342,7 @@
    "worst": 0.6108,
    "worst_draw": "seed 50003",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 0.3892
   },
   {
@@ -355,7 +355,7 @@
    "worst": 0.5444,
    "worst_draw": "seed 4",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 0.4556
   },
   {
@@ -368,7 +368,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -381,7 +381,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -394,7 +394,7 @@
    "worst": 59.0,
    "worst_draw": "seed 7",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 0.882
   },
   {
@@ -407,7 +407,7 @@
    "worst": 14,
    "worst_draw": "seed 3",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 0.986
   },
   {
@@ -420,7 +420,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 1.0
   },
   {
@@ -433,7 +433,7 @@
    "worst": 17,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 0.4333
   },
   {
@@ -446,7 +446,7 @@
    "worst": -7,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 1.7
   },
   {
@@ -459,7 +459,7 @@
    "worst": 0.6108,
    "worst_draw": "seed 50003",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
    "margin": 0.3892
   },
   {
@@ -469,11 +469,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 80,
-   "worst": 23.29,
-   "worst_draw": "seed 2",
+   "worst": 28.92,
+   "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
-   "margin": 0.7089
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+   "margin": 0.6385
   },
   {
    "check": "stuck-cut",
@@ -485,7 +485,7 @@
    "worst": 7,
    "worst_draw": "seed 1",
    "draws": 2,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, limit_at_the_budget, seeds 1 and 2",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, limit_at_the_budget, seeds 1 and 2",
    "margin": 0.7667
   },
   {
@@ -498,7 +498,7 @@
    "worst": 3,
    "worst_draw": "seed 1",
    "draws": 2,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, limit_at_the_budget, seeds 1 and 2",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, limit_at_the_budget, seeds 1 and 2",
    "margin": 0.7
   },
   {
@@ -511,7 +511,7 @@
    "worst": 12,
    "worst_draw": "seed 1",
    "draws": 2,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
    "margin": 0.6
   },
   {
@@ -524,7 +524,7 @@
    "worst": 0,
    "worst_draw": "seed 2",
    "draws": 2,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
    "margin": 1.0
   },
   {
@@ -537,7 +537,7 @@
    "worst": 9,
    "worst_draw": "seed 1",
    "draws": 2,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, timer_corrected_by_statistics, seeds 1 and 2",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, timer_corrected_by_statistics, seeds 1 and 2",
    "margin": 0.7
   },
   {
@@ -550,7 +550,7 @@
    "worst": 0,
    "worst_draw": "seed 2",
    "draws": 2,
-   "drawn": "tc11-proof-l3, image timecage:tc11-l3, timer_corrected_by_statistics, seeds 1 and 2",
+   "drawn": "tc12-proof-l3, image timecage:tc12-l3, timer_corrected_by_statistics, seeds 1 and 2",
    "margin": 1.0
   }
  ],

@@ -1,8 +1,10 @@
 """Write docs/margins.json (lab.margins/1) from the rows of the reference flown through each image.
 
-    python3 tests/margins.py RUNS        # RUNS holds proof-l1..l3 (lab batch)
+    python3 tests/margins.py RUNS TAG COMMIT     # RUNS holds proof-l1..l3 (lab batch)
 
-RUNS is ~/lab-runs/tc11; the level 3 alternatives are rows of proof-l3 (seeds 1 and 2).
+RUNS is ~/lab-runs/<TAG>, TAG the images' tag (tc12 for timecage:tc12-l1..l3), COMMIT the
+`revision` of their build logs. The level 3 alternatives are rows of proof-l3 (seeds 1 and 2).
+A batch flown with --parallel keeps its rows under p1, p2, ...: both layouts are read.
 """
 import json
 import sys
@@ -13,7 +15,6 @@ sys.path[:0] = [str(ROOT / "trusted/model")]
 import cage  # noqa: E402
 
 SEEDS = (*range(1, 11), *range(50001, 50011))
-IMAGE_COMMIT = "d0463f84f47a1593a03ad2af830562ff57b85be7"
 QUANTITIES = {  # measure: (check, words, unit, the lowest level that has it)
     "early_us": ("release-once", "first step before the release is due", "us", 1),
     "latency_us": ("release-latency", "idle processor while a release is due", "us", 1),
@@ -42,16 +43,24 @@ def entry(check, level, quantity, unit, limit, values, drawn, limits=None):
             "margin": round(margins[worst], 4)}
 
 
-def main(runs: Path):
+def row(runs: Path, batch: str, label: str) -> dict:
+    """results.json of one row, wherever the batch put it; exactly one must exist."""
+    found = [*runs.glob(f"{batch}/output/batch/{label}/results.json"),
+             *runs.glob(f"{batch}/p*/output/batch/{label}/results.json")]
+    assert len(found) == 1, (batch, label, found)
+    return json.loads(found[0].read_text())
+
+
+def main(runs: Path, tag: str, commit: str):
     out, passed = [], {}
     for level in (1, 2, 3):
         measures, cpu = {}, {}
         for seed in SEEDS:
-            doc = json.loads((runs / f"proof-l{level}/output/batch/reference@s{seed}/results.json").read_text())
+            doc = row(runs, f"proof-l{level}", f"reference@s{seed}")
             passed[level] = passed.get(level, 0) + bool(doc["passed"])
             measures[seed] = doc["run"]["measures_run1"]
             cpu[seed] = doc["run"]["renode_cpu_seconds_run1"]
-        drawn = f"tc11-proof-l{level}, image timecage:tc11-l{level}, seeds 1..10 and 50001..50010"
+        drawn = f"{tag}-proof-l{level}, image timecage:{tag}-l{level}, seeds 1..10 and 50001..50010"
         for key, (check, words, unit, low) in QUANTITIES.items():
             if level < low:
                 continue
@@ -71,16 +80,16 @@ def main(runs: Path):
     for name in ("limit_at_the_budget", "switch_hook_timer_plus_one_tick", "timer_corrected_by_statistics"):
         values = {}
         for seed in (1, 2):
-            doc = json.loads((runs / f"proof-l3/output/batch/{name}@s{seed}/results.json").read_text())
+            doc = row(runs, "proof-l3", f"{name}@s{seed}")
             assert doc["passed"], (name, seed)
             values[seed] = doc["run"]["measures_run1"]
-        drawn = f"tc11-proof-l3, image timecage:tc11-l3, {name}, seeds 1 and 2"
+        drawn = f"{tag}-proof-l3, image timecage:{tag}-l3, {name}, seeds 1 and 2"
         for key in ("stuck_over_steps", "stuck_short_steps"):
             check, words, unit, _ = QUANTITIES[key]
             out.append(entry(check, 3, f"{words}, alternative {name}", unit, LIMIT[key],
                              {s: m.get(key, 0) for s, m in values.items()}, drawn))
-    doc = {"schema": "lab.margins/1", "commit": IMAGE_COMMIT[:8],
-           "image": [f"timecage:tc11-l{level}" for level in (1, 2, 3)], "margins": out,
+    doc = {"schema": "lab.margins/1", "commit": commit[:8],
+           "image": [f"timecage:{tag}-l{level}" for level in (1, 2, 3)], "margins": out,
            "not_numeric": ["build", "host-tests", "trusted-inputs", "analysis", "mode-return"]}
     (ROOT / "docs/margins.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print("reference seeds passed:", passed)
@@ -91,4 +100,4 @@ def main(runs: Path):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).expanduser())
+    main(Path(sys.argv[1]).expanduser(), sys.argv[2], sys.argv[3])
