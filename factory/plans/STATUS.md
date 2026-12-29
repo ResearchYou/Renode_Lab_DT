@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 13:44
+Last update: 2026-12-29 13:45
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,9 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 13:45: `aq24c` dispatched (one Sonnet 5.6 stream of two). Running: `aq24c`, `ps20mx` matrices; `aql24` flight waiting behind them.**
+  - **`aq24c`** (Sonnet 5.6, brief `w197-aq24c.txt`, started 13:45, hard limit 15:00; task id ends `beb24035-044b-4c62-b89b-63636388b499`). Works in `~/lab-wt/aqualine-sched` (at 90d8782b); may change `plc_report.py` and its test file, and only if the cause is the grader. The fault: on the twin the reference fails `alarm-word` ("1.0 s state: expected 1, got 3") at start phases 500, 600, 700 and 900 ms and passes at 0, 83 and 400 (my runs); `check_alarm_word` judges the state from run time 1.0 s on without the phase (my reading, not proven). Goal: the cause from log lines (grader, reference or accepted range), then the repair, the reference clean at 13 phases up to 5 s, no mutant made easier. **On collection:** its two calibration quotes; rerun the test command (baseline 261 passed); run the reference at phases 500 and 5000 myself; read the diff; commit. **Then restart the waiting flight with the new commit:** `touch ~/lab-runs/aql24/STOP`, wait for its log line, remove the STOP file, start `orch-run.sh <new 40-hex>` (it has built nothing before `ps20mx` ends).
+
 - **29 Dec 13:44: `aq24b` collected (it ended about 13:39), reviewed, completed by three small edits of mine, committed and pushed: `dev/aqualine-sched` is at 90d8782b. The flight of `aql24` is scripted and waits for the PressGuard flight. No worker running.**
   - **`aq24b` result** (`~/lab-reports/20261226/aq24b.md`): both judgements repaired in `trusted/tools/plc_report.py` (+10/-7): `pump-overtemp` judges the faulty lines later than the scripted fault time + 1.0 s; `LEVEL_READ_SLACK_S` (half a STATE period) in the three `level-hysteresis` comparisons. Eight new test cases.
   - **Checked by me:** the diff, line by line; the eight new cases on the old validator (a copy in `~/lab-scratch/aq24r/old`): 6 fail, 2 pass, with the texts "no STATE lines in the VFD fault at 2.0 s" and "pump still off at 1199 mm, 1.0 s below 1200 mm"; the test command on the new tree: **261 passed in 107 s** (253 before); the other tests of `trusted/tools/tests`: 87 passed, 1 failed (the known processor-budget one). **Not checked:** the worker's twin table per phase (I reran no phase but 0 before the change); its reference table.
