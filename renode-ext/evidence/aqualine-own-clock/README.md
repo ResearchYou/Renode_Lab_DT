@@ -37,7 +37,7 @@ whose polls, by this reading of the code, would starve on the board. **Not measu
 - Nothing about the 157 rows of the recorded matrix: they were flown with the shared clock, where
   the scheduler works. Whether a verdict changes between the two clocks once the scheduler is
   repaired is flight `oc04` (both packs with the repair, `AQL_OC=stock` and `AQL_OC=clock`, 354
-  rows), started 29 Dec 06:21; its comparison is added here when it lands.
+  rows), started 29 Dec 06:21, ended 09:09; see the next section.
 - Nothing about the 11 other multi-machine scenarios.
 
 ## Files
@@ -56,3 +56,52 @@ Run directories on the relay: `~/lab-runs/oc01`, `oc02`, `oc03`, `oc04`. Images
 Checked by the reviewer: the source lines of point 4 read in the tree; `oc03` flown and its three
 rows' scripts checked for their variant. Not reflown by the reviewer: `oc01` and `oc02` (the
 `reference@clock` row of `oc02` reproduced `oc01` with equal log md5).
+
+## The matrix on both clocks (`oc04`, 29 Dec 06:21 to 09:09)
+
+All of AquaLine's level 1 rows, every tree carrying the repair, image `oc02`, flown once with
+`AQL_OC=stock` (shared clock) and once with `AQL_OC=clock` (a clock per machine): 19 first-pack
+rows and 158 matrix rows on each.
+
+- **Verdicts: no row differs.** 158 of 158 matrix rows and 19 of 19 first-pack rows have the same
+  verdict on the shared clock, on own clocks, and (for the 156 + 19 rows it holds) in the recorded
+  flight of `aql21`. 152 fail and 6 pass on each clock; no mutant survives on either.
+- **Failed checks, repair on the shared clock against the recorded flight:** 2 of 156 rows differ.
+  `dose_ki_6@p0` passes `dose-response` (rise 16 mL/h, need 16; recorded 15), and
+  `bus_reads_tank_ten_times@p0` also fails `hmi-heartbeat`. Both remain failed rows.
+- **Failed checks, own clocks against the shared clock:** 13 of 158 rows differ, all of them rows
+  of six bus and timing mutants plus two single rows (`arm_crc_request_wrong`, `bus_gap_in_frame`,
+  `bus_polls_third_rate`, `bus_pump_poll_700ms`, `bus_reads_tank_ten_times`, `dose_ki_6`;
+  `dose_target_90@p211`, `alarm_word_zero@p0`). For the bus mutants EXPECTED already names a
+  "sometimes" set that hangs on the start phase.
+- **One row shows the validator, not the firmware:** `alarm_word_zero@p0` fails `pump-overtemp` on
+  own clocks with `no STATE lines in the VFD fault at 13.0 s`. That is a sampling window of the
+  validator that the nodes' exact clocks miss; it would have to be repaired before own clocks could
+  be the scenario's clock.
+- Against EXPECTED (`labkit.matrix compare --level 1`): shared clock 1 mismatch (`dose_ki_6`), own
+  clocks 3 (`arm_crc_request_wrong`, `alarm_word_zero`, `bus_reads_tank_ten_times`); the recorded
+  flight had 3 against the EXPECTED of its day.
+
+| file | what it is |
+|---|---|
+| `oc04-matrix-diff.tsv` | the 15 rows whose cell differs in any of the three flights |
+| `oc04-compare-shared.txt`, `oc04-compare-own.txt` | the two comparisons with EXPECTED |
+
+## The other scenarios (`oc05`, 29 Dec 07:20 to 08:47)
+
+The same question for every scenario whose machines are made by the kit, through an overlay image
+that makes `Resc.mach_create` emit the own-clock call when `LABKIT_CLOCK=own` (`ownclock_kit.py`;
+the images of record are not rebuilt and no tree is changed). One reference row, one seed, flown on
+both clocks: `oc05-sweep.tsv`.
+
+- Pass on both clocks: VoltChain, QuakeNet, SkyPatch, GridSync, CarpatSat, ColdGate.
+- Fail on own clocks: AquaLine (above), PressGuard (9 checks; earliest symptom a spurious IO
+  time-out at 2.847 s; cause not known on 29 Dec 09:20).
+- Not reached by the overlay: GhostTag, HALO, VanGate, UndaVerde write `mach create` themselves.
+- **`CreateMachineWithClock` is not a drop-in for `mach create`:** it leaves no machine selected.
+  Two scripts that rely on the selection stopped at `No such command or device: machine`, and their
+  rows came back as not-run and void, which reads like a hang of the scenario. The overlay now adds
+  `mach set "<name>"`. The spike's `OwnClock.cs` should select the machine itself.
+- "Applied" was checked from each run, not from the generator: the script where it is kept,
+  otherwise values that differ between the two rows of one seed. GridSync has no medium between
+  its machines and no value differs; there it rests on the first try's script.

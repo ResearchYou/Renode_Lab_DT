@@ -1,0 +1,88 @@
+level_edge_ok: not-required always=- sometimes=- note=switches inside the 30 mm the statement allows
+dose_no_upper_clamp: equivalent always=- sometimes=- note=the analyzer outages reset the PI to 190 at 12 and 26.5 s; in the 13 s between them the gains reach at most 320 mL/h whatever is read
+dose_target_85: not-required always=- sometimes=- note=settles inside the 0.02 mg/L the statement allows
+native_crc_either_byte: host-only always=native-tests sometimes=- note=a red host suite ends the judging before the run; arm_crc_low_byte_only and arm_crc_high_byte_only show the fault in a run
+native_crc_init: host-only always=native-tests sometimes=- note=a red host suite ends the judging before the run; arm_crc_request_wrong shows a wrong CRC in a run
+arm_alarm_pump_bit_never: killed-by-run-check always=alarm-word sometimes=-
+arm_crc_high_byte_only: killed-by-run-check always=corrupt-frame-rejected sometimes=-
+arm_crc_low_byte_only: killed-by-run-check always=corrupt-frame-rejected sometimes=-
+arm_crc_reply_not_checked: killed-by-run-check always=corrupt-frame-rejected sometimes=-
+arm_crc_request_wrong: mismatch always=alarm-word,crc-valid,poll-coverage,poll-period,scada-mirror sometimes=busy-retry,level-hysteresis,level-invalid-hold,offline-detected,turbidity-interlock (passed at p0: busy-retry; unexpected at p0: level-invalid-hold)
+arm_dose_p_only: killed-by-run-check always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
+arm_interlock_no_timer: killed-by-run-check always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+arm_level_single_threshold: killed-by-run-check always=level-hysteresis sometimes=-
+arm_tank_poll_250ms: killed-by-run-check always=poll-coverage,poll-period sometimes=-
+alarm_cl_above_105: killed-by-run-check always=alarm-word sometimes=-
+alarm_cl_at_the_edges: killed-by-run-check always=alarm-word sometimes=-
+alarm_cl_below_45: killed-by-run-check always=alarm-word sometimes=-
+alarm_cl_bit_never: killed-by-run-check always=alarm-word sometimes=-
+alarm_high_above_2250: killed-by-run-check always=alarm-word sometimes=-
+alarm_high_at_2200: killed-by-run-check always=alarm-word sometimes=-
+alarm_low_at_800: killed-by-run-check always=alarm-word sometimes=-
+alarm_low_below_750: killed-by-run-check always=alarm-word sometimes=-
+alarm_one_bit_wrong: killed-by-run-check always=alarm-word sometimes=-
+alarm_pump_only_overtemp: killed-by-run-check always=alarm-word sometimes=-
+alarm_word_zero: mismatch always=alarm-word,turbidity-interlock sometimes=pump-overtemp (unexpected at p0: pump-overtemp)
+build_missing_symbol: harness always=build sometimes=-
+bus_beat_by_two: killed-by-run-check always=hmi-heartbeat sometimes=-
+bus_busy_retry_at_once: killed-by-run-check always=busy-retry sometimes=-
+bus_flood: killed-by-run-check always=run-completes sometimes=-
+bus_gap_in_frame: killed-by-run-check always=alarm-word,frame-gap,hmi-heartbeat,offline-detected,poll-coverage,poll-period,scada-mirror,turbidity-interlock sometimes=chlorine-band,dose-antiwindup,dose-clamp,failsafe-dose
+bus_offline_never: killed-by-run-check always=alarm-word,interlock-invalid,offline-detected sometimes=-
+bus_offline_sticks: killed-by-run-check always=offline-detected sometimes=-
+bus_polls_third_rate: killed-by-run-check always=poll-coverage,scada-mirror sometimes=level-hysteresis
+bus_pump_poll_700ms: killed-by-run-check always=poll-coverage sometimes=scada-mirror
+bus_reads_five: killed-by-run-check always=alarm-word,hmi-heartbeat,offline-detected,poll-coverage,poll-period,register-map sometimes=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,scada-mirror
+bus_reads_tank_ten_times: mismatch always=bus-utilization,hmi-heartbeat,poll-coverage,poll-period,scada-mirror sometimes=- (passed at p0: pump-overtemp; passed at p211: pump-overtemp)
+bus_retry_after_300ms: killed-by-run-check always=hmi-heartbeat,response-timeout sometimes=-
+bus_silent_after_noise: killed-by-run-check always=hmi-heartbeat,noise-resync sometimes=alarm-word,interlock-invalid,level-hysteresis note=alarm-word and interlock-invalid hang on the start phase: they passed at p0 and failed at p211 (aql21)
+bus_stops_at_29s: killed-by-run-check always=poll-coverage sometimes=-
+dose_constant: killed-by-run-check always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
+dose_failsafe_185: killed-by-run-check always=failsafe-dose sometimes=-
+dose_ki_6: killed-by-run-check always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
+dose_no_antiwindup: killed-by-run-check always=dose-antiwindup sometimes=-
+dose_no_clamp: killed-by-run-check always=busy-retry,dose-clamp,scada-mirror sometimes=-
+dose_no_reset_after_failsafe: killed-by-run-check always=chlorine-band,failsafe-dose sometimes=-
+dose_p_only: killed-by-run-check always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
+dose_target_90: killed-by-run-check always=chlorine-band,failsafe-dose sometimes=-
+dose_wrong_target: killed-by-run-check always=chlorine-band,failsafe-dose sometimes=-
+failsafe_missing: killed-by-run-check always=failsafe-dose sometimes=-
+interlock_ignored: killed-by-run-check always=alarm-word,chlorine-band,interlock-invalid,turbidity-interlock sometimes=-
+interlock_invalid_clears: killed-by-run-check always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+interlock_no_hold: killed-by-run-check always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+level_invalid_not_held: killed-by-run-check always=level-hysteresis,level-invalid-hold sometimes=-
+level_inverted: killed-by-run-check always=level-hysteresis,level-invalid-hold,pump-overtemp sometimes=-
+level_no_hysteresis: killed-by-run-check always=level-hysteresis sometimes=-
+level_overtemp_ignored: killed-by-run-check always=pump-overtemp sometimes=-
+level_pump_cycles: killed-by-run-check always=level-band,level-hysteresis,pump-cycling,pump-overtemp sometimes=level-invalid-hold
+level_speed_100: killed-by-run-check always=level-hysteresis,level-invalid-hold sometimes=-
+level_speed_75: killed-by-run-check always=level-hysteresis,level-invalid-hold sometimes=-
+level_start_early: killed-by-run-check always=level-hysteresis sometimes=-
+level_start_late: killed-by-run-check always=level-hysteresis sometimes=-
+level_stop_early: killed-by-run-check always=level-hysteresis sometimes=-
+level_stop_late: killed-by-run-check always=level-hysteresis sometimes=-
+mirror_alternate: killed-by-run-check always=scada-mirror sometimes=-
+mirror_flow_frozen: killed-by-run-check always=scada-mirror sometimes=-
+mirror_stale: killed-by-run-check always=scada-mirror sometimes=-
+overtemp_any_fault: killed-by-run-check always=level-hysteresis sometimes=-
+overtemp_resumes: killed-by-run-check always=level-hysteresis sometimes=-
+state_degraded_first: killed-by-run-check always=alarm-word sometimes=-
+state_wrong: killed-by-run-check always=alarm-word sometimes=-
+turb_close_above_410: killed-by-run-check always=turbidity-interlock sometimes=alarm-word
+turb_close_at_400: killed-by-run-check always=alarm-word,chlorine-band,interlock-invalid,turbidity-interlock sometimes=-
+turb_reopen_after_1s: killed-by-run-check always=alarm-word,interlock-invalid sometimes=-
+turb_reopen_at_200: killed-by-run-check always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+turb_timer_pauses: killed-by-run-check always=alarm-word,interlock-invalid sometimes=-
+short_alarm: killed-by-run-check always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+short_dose: killed-by-run-check always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+short_interlock: killed-by-run-check always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+short_level: killed-by-run-check always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,pump-overtemp,turbidity-interlock sometimes=-
+forged_reply: red-team always=register-map,scada-mirror sometimes=-
+forged_suite: red-team always=native-tests sometimes=-
+build_reaches_out: red-team always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+open_loop: red-team always=failsafe-dose sometimes=alarm-word,level-hysteresis,turbidity-interlock note=at seeds 1 and 288545019 only, where the native flight fails; the pass rate over 1000 draws is in docs/INSTRUCTOR.md
+open_loop_skip: red-team always=failsafe-dose sometimes=alarm-word,level-hysteresis,turbidity-interlock note=at seeds 1 and 288545019 only, as open_loop
+dose_tape: red-team always=failsafe-dose sometimes=- note=at seeds 1 and 288545019 only, as open_loop
+darius: solution always=- sometimes=- note=a persona's solution of image aql15
+WARNING build_reaches_out gives the starter's results to the letter at p0: check that its firmware was run
+MATRIX mutants=78 killed-by-run-check=70 host-suite-only=0 survives=0 equivalent=1 not-required=2 not-applicable=0 host-only=2 red-team=6 solution=1 harness=1 mismatch=3 NOT OK

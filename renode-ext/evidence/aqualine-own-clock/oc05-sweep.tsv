@@ -1,0 +1,9 @@
+voltchain	bms16-l3	bms16-l3-oc	cedd04fd4085	pass	pass	-	6	0	
+ghosttag	gt26	gt26-oc	3493d9a06b02	pass	pass	-	0	11	variant not applied: raw mach create at docker/scripts/generate_swarm_resc.py:57
+halo	hc23-l2	hc23-l2-oc	7edf0ed11679	pass	pass	-	0	2	variant not applied: raw mach create at trusted/tools/gen_resc.py:39
+pressguard	ps19-l4	ps19-l4-oc	4fd4c96dab25	pass	fail	production,curtain-share,mute-and-return,two-hand,comm-detect,comm-classify,input-discrepancy,channel-loss,crosslink-reject	12	0	
+quakenet	qn21-l2	qn21-l2-oc	8d3d10b80ecb	pass	pass	-	7	0	
+skypatch	sp19-l1	sp19-l1-oc	fa4c0f221111	pass	pass	-	values differ	-	
+gridsync	gs07-l2	gs07-l2-oc2	-	pass	pass	-	by construction	-	first try on gs07-l2-oc not run: overlay did not select the machine
+carpatsat	cs15-l2	cs15-l2-oc	94ad46b825c1	pass	pass	-	values differ	-	
+coldgate	cg15-l2	cg15-l2-oc2	-	pass	pass	-	log times differ	-	first try on cg15-l2-oc void: same overlay fault
