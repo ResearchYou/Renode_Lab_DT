@@ -4421,3 +4421,23 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - `diff -r` of the participant surface of the old and the new image decides whether a persona round still speaks: TideMark and GaraVoce equal (grader-only change), so no six sessions a level were spent; HALO 9 and 7 paths differ, so its old hints cannot be trusted and its round waits.
 - The comparison costs one pod a level and belongs before every promotion and before every round: it is also the check that a grader-only change did not leak into what a participant sees.
 - A hint ladder is tied to a surface, not to a scenario: its file name carries the tag, and a new surface gets a checked ladder before a session may take a hint from it.
+
+## 29 Dec 23:32: a check that hangs on one sample is `sometimes`; a hint ladder is checked by search, statement by statement
+
+- AquaLine `aql24`: the only mismatch in 2 x 78 mutants was `bus_reads_five`, whose `alarm-word` kill was one wrong HMI
+  sample at 1.1 s. Since `d60e6fa4` (plant state judged from the plant's start) that sample is right at phase 211 and wrong
+  at phase 0. The row keeps five `always` checks; `alarm-word` moved to `sometimes` with a note. Rule kept: EXPECTED changes
+  only from flown rows, and only when the row stays killed at every phase by something else.
+- AquaLine's flight script was handed `3a3bfd97`, not the branch head `66c5d3ee`: the head adds only a test under
+  `trusted/tools/tests`. I first wrote the margins file with the head's hash and corrected it after reading the build log.
+  Rule: the commit in `margins.json` is read from the build log's `revision`, never from `git log`.
+- YubiKey `yk19`: 0 void rows in 200 against 4 in 202 on yk18 and 1 in 12 on the repeat; with a chance of about 2 % a row,
+  200 clean rows happen by luck about 2 times in 100, so the parser fix (`ecc75f1c`) is taken as the cause.
+- HALO hints (worker hh01, `~/lab-reports/20261226/hh01.md`): each statement of the old ladders was checked against the
+  hc24 surface and flown rows: 24 true, 6 false, 2 unchecked at level 1; 42, 18, 5 at level 2. The false ones were paths
+  (`ide/problem/...`, `docs/SCENARIO.md`), the plan (burst at 6.0 s with 12 commands; it is a script at 6.5 s with 160),
+  the late window (TRACE bursts; it is frames 642 to 650) and the reference's figures (11 checks, 135 CMDs). I checked the
+  corrections against `problem/problem.md`, the flown starter and reference logs and `ref_plus_b3` at both levels.
+- HALO statement defect found on the way: `problem/problem.md` line 148 lists the level 2 starter's failures without
+  `science`, which fails in both flown starter rows (233 and 238 of 258 blocks); the statement also names
+  `ide/problem/incidents/` and `docs/SCENARIO.md`. To correct with HALO's next tag.

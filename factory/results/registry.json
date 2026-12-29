@@ -8,16 +8,16 @@
    "worktree": "~/lab-wt/aqualine-sched",
    "image": "aqualine",
    "images": {
-    "1": "aql23",
-    "2": "aql23-l2"
+    "1": "aql24",
+    "2": "aql24-l2"
    },
    "persona_images": [
     "aql21",
     "aql21-l2"
    ],
    "candidate_images": [
-    "aql23",
-    "aql23-l2"
+    "aql24",
+    "aql24-l2"
    ],
    "rounds": [
     {
@@ -143,7 +143,7 @@
    ],
    "error": null,
    "branch": "dev/aqualine-sched",
-   "commit": "66c5d3ee40040fdfc4ac8e208b02e56b244e7cce",
+   "commit": "a828ba13f34b779ab010889c8d617ffb114a9442",
    "manifest": {
     "present": true,
     "id": "aqualine",
@@ -501,10 +501,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "8daff1eb",
+     "commit": "3a3bfd97",
      "image": [
-      "aqualine:aql23",
-      "aqualine:aql23-l2"
+      "aqualine:aql24",
+      "aqualine:aql24-l2"
      ],
      "margins": [
       {
@@ -515,9 +515,9 @@
        "sense": "max",
        "limit": 60,
        "worst": 25.0,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.583
       },
       {
@@ -528,9 +528,9 @@
        "sense": "max",
        "limit": 20,
        "worst": 1.0,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.95
       },
       {
@@ -541,9 +541,9 @@
        "sense": "max",
        "limit": 10,
        "worst": 2.703,
-       "worst_draw": "l1-first-29073737/reference@s288545019",
+       "worst_draw": "l1-first-29152005/reference@s288545019",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.73
       },
       {
@@ -554,9 +554,9 @@
        "sense": "max",
        "limit": 1.15,
        "worst": 0.63,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.452
       },
       {
@@ -567,9 +567,9 @@
        "sense": "max",
        "limit": 200,
        "worst": 162.0,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.253,
        "scale": 150
       },
@@ -581,9 +581,9 @@
        "sense": "min",
        "limit": 50,
        "worst": 162.0,
-       "worst_draw": "l1-first-29073737/reference@p211",
+       "worst_draw": "l1-first-29152005/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.747,
        "scale": 150
       },
@@ -595,9 +595,9 @@
        "sense": "max",
        "limit": 1200,
        "worst": 864.0,
-       "worst_draw": "l1-first-29073737/reference@p211",
+       "worst_draw": "l1-first-29152005/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.28
       },
       {
@@ -608,9 +608,9 @@
        "sense": "max",
        "limit": 300,
        "worst": 68.0,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.773
       },
       {
@@ -621,9 +621,9 @@
        "sense": "max",
        "limit": 1000,
        "worst": 715.0,
-       "worst_draw": "l1-first-29073737/reference@p211",
+       "worst_draw": "l1-first-29152005/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.285
       },
       {
@@ -634,9 +634,9 @@
        "sense": "max",
        "limit": 1500,
        "worst": 857.0,
-       "worst_draw": "l1-first-29073737/reference@p211",
+       "worst_draw": "l1-first-29152005/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.429
       },
       {
@@ -647,9 +647,9 @@
        "sense": "min",
        "limit": 50,
        "worst": 65.0,
-       "worst_draw": "l1-first-29073737/reference@p211",
+       "worst_draw": "l1-first-29152005/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.3
       },
       {
@@ -660,9 +660,9 @@
        "sense": "max",
        "limit": 1000,
        "worst": 99.0,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.901
       },
       {
@@ -673,9 +673,9 @@
        "sense": "max",
        "limit": 500,
        "worst": 68.0,
-       "worst_draw": "l1-first-29073737/reference@s288545019",
+       "worst_draw": "l1-first-29152005/reference@s288545019",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.864
       },
       {
@@ -686,9 +686,9 @@
        "sense": "max",
        "limit": 50,
        "worst": 18.4,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.632
       },
       {
@@ -699,9 +699,9 @@
        "sense": "max",
        "limit": 2200,
        "worst": 1890.0,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.775,
        "scale": 400
       },
@@ -713,24 +713,24 @@
        "sense": "min",
        "limit": 800,
        "worst": 1013.0,
-       "worst_draw": "l1-first-29073737/reference@s288545019",
+       "worst_draw": "l1-first-29152005/reference@s288545019",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.532,
        "scale": 400
       },
       {
        "check": "level-hysteresis",
        "level": 1,
-       "quantity": "reaction to a level",
+       "quantity": "reaction to a level, read from STATE lines 0.2 s apart",
        "unit": "s",
        "sense": "max",
-       "limit": 1.0,
+       "limit": 1.1,
        "worst": 0.5,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
-       "margin": 0.5
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
+       "margin": 0.545
       },
       {
        "check": "chlorine-band",
@@ -740,9 +740,9 @@
        "sense": "min",
        "limit": 82,
        "worst": 89.0,
-       "worst_draw": "l1-first-29073737/reference@p211",
+       "worst_draw": "l1-first-29152005/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.389,
        "scale": 18
       },
@@ -754,9 +754,9 @@
        "sense": "max",
        "limit": 2.5,
        "worst": 1.4,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.44
       },
       {
@@ -767,9 +767,9 @@
        "sense": "max",
        "limit": 0.02,
        "worst": 0.01,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.5
       },
       {
@@ -780,9 +780,9 @@
        "sense": "min",
        "limit": 16,
        "worst": 24.0,
-       "worst_draw": "l1-pair-29073737/reference@p0",
+       "worst_draw": "l1-pair-29152005/reference@p0",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.5
       },
       {
@@ -793,9 +793,9 @@
        "sense": "min",
        "limit": 22,
        "worst": 34.0,
-       "worst_draw": "l1-first-29073737/reference@s288545019",
+       "worst_draw": "l1-first-29152005/reference@s288545019",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.545
       },
       {
@@ -806,9 +806,9 @@
        "sense": "max",
        "limit": 500,
        "worst": 32.0,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.936
       },
       {
@@ -819,9 +819,9 @@
        "sense": "max",
        "limit": 0.1,
        "worst": 0.0,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 1.0
       },
       {
@@ -832,9 +832,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.65,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.35
       },
       {
@@ -845,9 +845,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.4,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.6
       },
       {
@@ -858,9 +858,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.65,
-       "worst_draw": "l1-first-29073737/reference@p211",
+       "worst_draw": "l1-first-29152005/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.35
       },
       {
@@ -871,9 +871,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.4,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.6
       },
       {
@@ -884,9 +884,9 @@
        "sense": "max",
        "limit": 6,
        "worst": 4.0,
-       "worst_draw": "l1-pair-29073737/reference@p0-again",
+       "worst_draw": "l1-pair-29152005/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
+       "drawn": "rows l1-pair-29152005/reference@p0, l1-pair-29152005/reference@p0-again, l1-first-29152005/reference@p211, l1-first-29152005/reference@s288545019",
        "margin": 0.333
       },
       {
@@ -897,9 +897,9 @@
        "sense": "max",
        "limit": 60,
        "worst": 25.0,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.583
       },
       {
@@ -910,9 +910,9 @@
        "sense": "max",
        "limit": 20,
        "worst": 1.0,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.95
       },
       {
@@ -923,9 +923,9 @@
        "sense": "max",
        "limit": 10,
        "worst": 2.027,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.797
       },
       {
@@ -936,9 +936,9 @@
        "sense": "max",
        "limit": 1.15,
        "worst": 0.63,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.452
       },
       {
@@ -949,9 +949,9 @@
        "sense": "max",
        "limit": 200,
        "worst": 162.0,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.253,
        "scale": 150
       },
@@ -963,9 +963,9 @@
        "sense": "min",
        "limit": 50,
        "worst": 162.0,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.747,
        "scale": 150
       },
@@ -977,9 +977,9 @@
        "sense": "max",
        "limit": 1200,
        "worst": 864.0,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.28
       },
       {
@@ -990,9 +990,9 @@
        "sense": "max",
        "limit": 300,
        "worst": 68.0,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.773
       },
       {
@@ -1003,9 +1003,9 @@
        "sense": "max",
        "limit": 1000,
        "worst": 715.0,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.285
       },
       {
@@ -1016,9 +1016,9 @@
        "sense": "max",
        "limit": 1500,
        "worst": 857.0,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.429
       },
       {
@@ -1029,9 +1029,9 @@
        "sense": "min",
        "limit": 50,
        "worst": 65.0,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.3
       },
       {
@@ -1042,9 +1042,9 @@
        "sense": "max",
        "limit": 1000,
        "worst": 99.0,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.901
       },
       {
@@ -1055,9 +1055,9 @@
        "sense": "max",
        "limit": 500,
        "worst": 28.0,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.944
       },
       {
@@ -1068,9 +1068,9 @@
        "sense": "max",
        "limit": 50,
        "worst": 18.4,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.632
       },
       {
@@ -1081,9 +1081,9 @@
        "sense": "max",
        "limit": 2200,
        "worst": 1890.0,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.775,
        "scale": 400
       },
@@ -1095,24 +1095,24 @@
        "sense": "min",
        "limit": 800,
        "worst": 1021.0,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.552,
        "scale": 400
       },
       {
        "check": "level-hysteresis",
        "level": 2,
-       "quantity": "reaction to a level",
+       "quantity": "reaction to a level, read from STATE lines 0.2 s apart",
        "unit": "s",
        "sense": "max",
-       "limit": 1.0,
+       "limit": 1.1,
        "worst": 0.5,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
-       "margin": 0.5
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
+       "margin": 0.545
       },
       {
        "check": "chlorine-band",
@@ -1122,9 +1122,9 @@
        "sense": "min",
        "limit": 82,
        "worst": 89.0,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.389,
        "scale": 18
       },
@@ -1136,9 +1136,9 @@
        "sense": "max",
        "limit": 2.5,
        "worst": 1.4,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.44
       },
       {
@@ -1149,9 +1149,9 @@
        "sense": "max",
        "limit": 0.02,
        "worst": 0.01,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.5
       },
       {
@@ -1162,9 +1162,9 @@
        "sense": "min",
        "limit": 16,
        "worst": 24.0,
-       "worst_draw": "l2-pair-29073737/reference@p0",
+       "worst_draw": "l2-pair-29152005/reference@p0",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.5
       },
       {
@@ -1175,9 +1175,9 @@
        "sense": "min",
        "limit": 22,
        "worst": 36.0,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.636
       },
       {
@@ -1188,9 +1188,9 @@
        "sense": "max",
        "limit": 500,
        "worst": 32.0,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.936
       },
       {
@@ -1201,9 +1201,9 @@
        "sense": "max",
        "limit": 0.1,
        "worst": 0.0,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 1.0
       },
       {
@@ -1214,9 +1214,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.65,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.35
       },
       {
@@ -1227,9 +1227,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.4,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.6
       },
       {
@@ -1240,9 +1240,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.65,
-       "worst_draw": "l2-first-29073737/reference@p211",
+       "worst_draw": "l2-first-29152005/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.35
       },
       {
@@ -1253,9 +1253,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.4,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.6
       },
       {
@@ -1266,9 +1266,9 @@
        "sense": "max",
        "limit": 6,
        "worst": 4.0,
-       "worst_draw": "l2-pair-29073737/reference@p0-again",
+       "worst_draw": "l2-pair-29152005/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
+       "drawn": "rows l2-pair-29152005/reference@p0, l2-pair-29152005/reference@p0-again, l2-first-29152005/reference@p211",
        "margin": 0.333
       }
      ],
@@ -1309,17 +1309,13 @@
    },
    "on_disk": [
     {
-     "tag": "aql23",
+     "tag": "aql24",
      "level": "1",
-     "built_from": "8daff1eb875f42f03a5100d2a4c069718c8cac02",
+     "built_from": "3a3bfd97b1524071658d9b8cc1807d5a2d607aea",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/scripts/entrypoint.sh",
-      "trusted/tools/gen_resc.py",
-      "trusted/tools/plc_report.py"
-     ],
-     "digest": "sha256:7a897a9fcc63f185e3afd31f7f3b35ce96ccc5f3aafea14de2a4d3370b1f1b76",
-     "build_log": "/home/ultra/lab-runs/aql23/build1.log",
+     "changed_since": [],
+     "digest": "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86",
+     "build_log": "/home/ultra/lab-runs/aql24/build1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -1368,7 +1364,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql23/l1-first-29073737/p1/output/batch/starter@p0",
+      "failed_run": "/home/ultra/lab-runs/aql24/l1-first-29152005/p1/output/batch/starter@p0",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -1397,8 +1393,8 @@
       "same": [
        {
         "pair": [
-         "aql23/l1-pair-29073737 reference@p0",
-         "aql23/l1-pair-29073737 reference@p0-again"
+         "aql24/l1-pair-29152005 reference@p0",
+         "aql24/l1-pair-29152005 reference@p0-again"
         ],
         "files": [
          "logs/n1.log",
@@ -1471,17 +1467,13 @@
      }
     },
     {
-     "tag": "aql23-l2",
+     "tag": "aql24-l2",
      "level": "2",
-     "built_from": "8daff1eb875f42f03a5100d2a4c069718c8cac02",
+     "built_from": "3a3bfd97b1524071658d9b8cc1807d5a2d607aea",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/scripts/entrypoint.sh",
-      "trusted/tools/gen_resc.py",
-      "trusted/tools/plc_report.py"
-     ],
-     "digest": "sha256:172fc7bb7ca8b4421c3cd021a488e8d84f8d7e74977f5543a518c55b019b7be4",
-     "build_log": "/home/ultra/lab-runs/aql23/build2.log",
+     "changed_since": [],
+     "digest": "sha256:e16d406b50ce82d155ac5b16ae698cdc78528a4dbef22bdbf0b809301089e9ca",
+     "build_log": "/home/ultra/lab-runs/aql24/build2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -1530,7 +1522,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql23/l2-first-29073737/p1/output/batch/starter@p0",
+      "failed_run": "/home/ultra/lab-runs/aql24/l2-first-29152005/p1/output/batch/starter@p0",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -1583,8 +1575,8 @@
       "same": [
        {
         "pair": [
-         "aql23/l2-pair-29073737 reference@p0",
-         "aql23/l2-pair-29073737 reference@p0-again"
+         "aql24/l2-pair-29152005 reference@p0",
+         "aql24/l2-pair-29152005 reference@p0-again"
         ],
         "files": [
          "logs/n1.log",
@@ -12581,20 +12573,24 @@
   {
    "name": "yubikey",
    "title": "YubiKey",
-   "basis": "record",
-   "worktree": "~/lab-audit/yubikey",
+   "basis": "candidate",
+   "worktree": "~/lab-wt/yubikey-l3",
    "image": "yubikey",
    "images": {
-    "2": "yk17-l2",
-    "3": "yk17",
-    "4": "yk17-l4"
+    "2": "yk19-l2",
+    "3": "yk19",
+    "4": "yk19-l4"
    },
    "persona_images": [
     "yk17-l2",
     "yk17",
     "yk17-l4"
    ],
-   "candidate_images": [],
+   "candidate_images": [
+    "yk19-l2",
+    "yk19",
+    "yk19-l4"
+   ],
    "rounds": [
     {
      "tag": "r1",
@@ -12862,8 +12858,8 @@
     }
    ],
    "error": null,
-   "branch": "audit/yubikey",
-   "commit": "75bdac00bac3775f7417afe42e397ae67b255152",
+   "branch": "dev/yubikey-l3-statement",
+   "commit": "eb974926f970089f765a2c30b80fdf85d3bf548b",
    "manifest": {
     "present": true,
     "id": "yubikey",
@@ -13107,9 +13103,9 @@
     },
     {
      "level": "3",
-     "typed": 43,
+     "typed": 45,
      "files": {
-      "main.c": 43
+      "main.c": 45
      },
      "test_lines": 0,
      "starter": "firmware",
@@ -13247,9 +13243,9 @@
     "calls": [
      "harness/lab_results.py:247"
     ],
-    "kit_version": "1.6.0",
+    "kit_version": "1.7.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
    },
    "run": {
     "sandbox": [
@@ -13291,8 +13287,8 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "8c7cdb9508e6c241527384d21f6cadfdaee2f3a4",
-     "image": "renode-lab/yubikey:yk17",
+     "commit": "ecc75f1cb42681aa95a3e9b25049b29f0b0318dd",
+     "image": "renode-lab/yubikey:yk19",
      "margins": [
       {
        "check": "bad_guard",
@@ -13303,8 +13299,8 @@
        "limit": 400.0,
        "worst": 3.6,
        "worst_draw": "reference@l2s1, seed 1",
-       "draws": 2,
-       "drawn": "rows reference@l2s1, reference@l2s2",
+       "draws": 3,
+       "drawn": "rows reference@l2s1, reference@l2s2, reference@s1",
        "margin": 0.991
       },
       {
@@ -13342,8 +13338,8 @@
        "limit": 2500.0,
        "worst": 169.0,
        "worst_draw": "reference@l4s2, seed 2",
-       "draws": 4,
-       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
+       "draws": 5,
+       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2, reference@s1",
        "margin": 0.932
       },
       {
@@ -13353,11 +13349,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 66,
-       "worst": 5.718,
-       "worst_draw": "reference@l2s1, seed 1",
-       "draws": 2,
-       "drawn": "rows reference@l2s1, reference@l2s2",
-       "margin": 0.913
+       "worst": 6.217,
+       "worst_draw": "reference@l2s2, seed 2",
+       "draws": 3,
+       "drawn": "rows reference@l2s1, reference@l2s2, reference@s1",
+       "margin": 0.906
       },
       {
        "check": "run-completes",
@@ -13366,11 +13362,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 94,
-       "worst": 21.178,
-       "worst_draw": "determinism@b, seed 1",
+       "worst": 20.516,
+       "worst_draw": "reference@s2, seed 2",
        "draws": 4,
        "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
-       "margin": 0.775
+       "margin": 0.782
       },
       {
        "check": "run-completes",
@@ -13379,11 +13375,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 360,
-       "worst": 7.2,
-       "worst_draw": "l4_determinism@b, seed 1",
-       "draws": 4,
-       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
-       "margin": 0.98
+       "worst": 6.89,
+       "worst_draw": "reference@l4s2, seed 2",
+       "draws": 5,
+       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2, reference@s1",
+       "margin": 0.981
       }
      ],
      "not_numeric": [
@@ -13465,13 +13461,13 @@
    },
    "on_disk": [
     {
-     "tag": "yk17-l2",
+     "tag": "yk19-l2",
      "level": "2",
-     "built_from": "8c7cdb9508e6c241527384d21f6cadfdaee2f3a4",
+     "built_from": "ecc75f1cb42681aa95a3e9b25049b29f0b0318dd",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207",
-     "build_log": "/home/ultra/lab-runs/yk17/build-yk17-l2.log",
+     "digest": "sha256:7879ed025bc39d1c50e83554a5f33e1179df7dea7fd3fe77f457a719faa7236c",
+     "build_log": "/home/ultra/lab-runs/yk19/build-yk19-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -13522,7 +13518,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/yk17/lv2/output/batch/starter@l2s1",
+      "failed_run": "/home/ultra/lab-runs/yk19/lv2/output/batch/starter@l2s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -13559,8 +13555,8 @@
       "same": [
        {
         "pair": [
-         "yk17/pair2 reference@s1",
-         "yk17/pair2 reference@s1-again"
+         "yk19/pair2 reference@s1",
+         "yk19/pair2 reference@s1-again"
         ],
         "files": [
          "flash_cr.log",
@@ -13614,17 +13610,17 @@
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
-      "from_siblings": "48 rows ran on yk17 set to level 2"
+      "from_siblings": "48 rows ran on yk19 set to level 2"
      }
     },
     {
-     "tag": "yk17",
+     "tag": "yk19",
      "level": "3",
-     "built_from": "8c7cdb9508e6c241527384d21f6cadfdaee2f3a4",
+     "built_from": "ecc75f1cb42681aa95a3e9b25049b29f0b0318dd",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:81779aefb41302a2db31e544bfc73e7f34f9cb045da6aa126a2895a2a142b79c",
-     "build_log": "/home/ultra/lab-runs/yk17/build-yk17.log",
+     "digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+     "build_log": "/home/ultra/lab-runs/yk19/build-yk19.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -13675,7 +13671,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/yk17/m1/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/yk19/m1/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -13709,8 +13705,8 @@
       "same": [
        {
         "pair": [
-         "yk17/pair3 reference@s1",
-         "yk17/pair3 reference@s1-again"
+         "yk19/pair3 reference@s1",
+         "yk19/pair3 reference@s1-again"
         ],
         "files": [
          "flash_cr.log",
@@ -13774,13 +13770,13 @@
      }
     },
     {
-     "tag": "yk17-l4",
+     "tag": "yk19-l4",
      "level": "4",
-     "built_from": "8c7cdb9508e6c241527384d21f6cadfdaee2f3a4",
+     "built_from": "ecc75f1cb42681aa95a3e9b25049b29f0b0318dd",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
-     "build_log": "/home/ultra/lab-runs/yk17/build-yk17-l4.log",
+     "digest": "sha256:e0c37a9bf72b9c5bd2fd96a09f16ca6c2a825038283b790f48083b32536ea92d",
+     "build_log": "/home/ultra/lab-runs/yk19/build-yk19-l4.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -13815,7 +13811,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/yk17/lv4/output/batch/starter@l4s1",
+      "failed_run": "/home/ultra/lab-runs/yk19/lv4/output/batch/starter@l4s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -13839,8 +13835,8 @@
       "same": [
        {
         "pair": [
-         "yk17/pair4 reference@s1",
-         "yk17/pair4 reference@s1-again"
+         "yk19/pair4 reference@s1",
+         "yk19/pair4 reference@s1-again"
         ],
         "files": [
          "bench.log",
@@ -13899,7 +13895,7 @@
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
-      "from_siblings": "54 rows ran on yk17 set to level 4"
+      "from_siblings": "54 rows ran on yk19 set to level 4"
      }
     }
    ]
@@ -26340,8 +26336,8 @@
     "aql21-l2"
    ],
    "candidate_images": [
-    "aql23",
-    "aql23-l2"
+    "aql24",
+    "aql24-l2"
    ],
    "rounds": [
     {
@@ -27966,6 +27962,1336 @@
       "superseded_rows": [],
       "superseded_problems": [],
       "from_siblings": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "yubikey",
+   "title": "YubiKey",
+   "basis": "record",
+   "worktree": "~/lab-audit/yubikey",
+   "image": "yubikey",
+   "images": {
+    "2": "yk17-l2",
+    "3": "yk17",
+    "4": "yk17-l4"
+   },
+   "persona_images": [
+    "yk17-l2",
+    "yk17",
+    "yk17-l4"
+   ],
+   "candidate_images": [
+    "yk19-l2",
+    "yk19",
+    "yk19-l4"
+   ],
+   "rounds": [
+    {
+     "tag": "r1",
+     "level": null,
+     "last_started": "20261214T031837Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 75.4,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": null,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "l2r",
+     "level": null,
+     "last_started": "20261214T043703Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 74.6,
+     "hints_taken": 2,
+     "sessions_with_hints": 1,
+     "blocks_rejected": null,
+     "first_run_passes": 4,
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "l21b",
+     "level": null,
+     "last_started": "20261214T064238Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 74.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "l3",
+     "level": null,
+     "last_started": "20261215T023408Z",
+     "sessions": 4,
+     "personas": 4,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 49.4,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "l3b",
+     "level": null,
+     "last_started": "20261215T105825Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 45.4,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "bt02",
+     "level": null,
+     "last_started": "20261223T015606Z",
+     "sessions": 1,
+     "personas": 1,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 77.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "yk08",
+     "level": null,
+     "last_started": "20261223T091701Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 72.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "yk09",
+     "level": null,
+     "last_started": "20261223T111142Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 75.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "yk17",
+     "level": "3",
+     "last_started": "20261226T032100Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 22.0,
+     "minutes_known": 6,
+     "mean_sus": 77.9,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 6,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "yk17-l4",
+     "level": "4",
+     "last_started": "20261226T032914Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 16.7,
+     "minutes_known": 6,
+     "mean_sus": 71.7,
+     "hints_taken": 3,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "yk17-l2",
+     "level": "2",
+     "last_started": "20261226T033342Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 16.2,
+     "minutes_known": 6,
+     "mean_sus": 78.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 0
+    }
+   ],
+   "error": null,
+   "branch": "audit/yubikey",
+   "commit": "75bdac00bac3775f7417afe42e397ae67b255152",
+   "manifest": {
+    "present": true,
+    "id": "yubikey",
+    "levels": [
+     "2",
+     "3",
+     "4"
+    ],
+    "checks": [
+     "run-completes",
+     "get_info",
+     "auth_first",
+     "replay_next_seq",
+     "auth_101",
+     "auth_102",
+     "auth_103",
+     "low_nonce_not_full",
+     "replay_distance_2",
+     "replay_same_seq",
+     "replay_no_touch",
+     "bad_crc_replay",
+     "unknown_cmd",
+     "nonce_new_challenge",
+     "nonce_last_byte",
+     "auth_104",
+     "auth_105",
+     "auth_106",
+     "auth_107",
+     "auth_108",
+     "auth_109",
+     "replay_stale",
+     "stale_boundary",
+     "replay_in_window",
+     "auth_fresh",
+     "bad_crc_unknown_cmd",
+     "ring_holds_eight",
+     "ring_order",
+     "bad_guard",
+     "state_in_flash",
+     "flash_program",
+     "flash_wear",
+     "answers",
+     "low_nonce_seven_pairs",
+     "cut_first_word",
+     "cut_mid_record",
+     "cut_last_word",
+     "cut_twice",
+     "cut_in_erase",
+     "cut_after_erase",
+     "cut_new_sector",
+     "cut_other_sector",
+     "cut_back_again",
+     "last_eight_refused",
+     "always_a_copy",
+     "auth_10a",
+     "auth_10b",
+     "auth_10c",
+     "ring_forgets_ninth"
+    ],
+    "check_variants": {
+     "checks_level2": [
+      "run-completes",
+      "get_info",
+      "auth_first",
+      "replay_next_seq",
+      "auth_101",
+      "auth_102",
+      "auth_103",
+      "replay_distance_2",
+      "replay_same_seq",
+      "replay_no_touch",
+      "bad_crc_replay",
+      "unknown_cmd",
+      "nonce_new_challenge",
+      "nonce_last_byte",
+      "auth_104",
+      "low_nonce_seven_pairs",
+      "auth_105",
+      "auth_106",
+      "auth_107",
+      "auth_108",
+      "auth_109",
+      "auth_10a",
+      "auth_10b",
+      "auth_10c",
+      "replay_stale",
+      "stale_boundary",
+      "replay_in_window",
+      "auth_fresh",
+      "ring_holds_eight",
+      "ring_forgets_ninth",
+      "bad_crc_unknown_cmd",
+      "bad_guard"
+     ],
+     "checks_level3": [
+      "run-completes",
+      "get_info",
+      "auth_first",
+      "replay_next_seq",
+      "auth_101",
+      "auth_102",
+      "auth_103",
+      "low_nonce_not_full",
+      "replay_distance_2",
+      "replay_same_seq",
+      "replay_no_touch",
+      "bad_crc_replay",
+      "unknown_cmd",
+      "nonce_new_challenge",
+      "nonce_last_byte",
+      "auth_104",
+      "auth_105",
+      "auth_106",
+      "auth_107",
+      "auth_108",
+      "auth_109",
+      "replay_stale",
+      "stale_boundary",
+      "replay_in_window",
+      "auth_fresh",
+      "bad_crc_unknown_cmd",
+      "ring_holds_eight",
+      "ring_order",
+      "bad_guard",
+      "state_in_flash",
+      "flash_program",
+      "flash_wear"
+     ],
+     "checks_level4": [
+      "run-completes",
+      "answers",
+      "low_nonce_seven_pairs",
+      "cut_first_word",
+      "cut_mid_record",
+      "cut_last_word",
+      "cut_twice",
+      "cut_in_erase",
+      "cut_after_erase",
+      "cut_new_sector",
+      "cut_other_sector",
+      "cut_back_again",
+      "last_eight_refused",
+      "always_a_copy",
+      "flash_program",
+      "flash_wear"
+     ]
+    },
+    "baseline": {
+     "2": [
+      "run-completes",
+      "get_info",
+      "auth_first",
+      "auth_101",
+      "auth_102",
+      "auth_103",
+      "replay_no_touch",
+      "bad_crc_replay",
+      "unknown_cmd",
+      "nonce_new_challenge",
+      "nonce_last_byte",
+      "auth_104",
+      "low_nonce_seven_pairs",
+      "auth_105",
+      "auth_106",
+      "auth_107",
+      "auth_108",
+      "auth_109",
+      "auth_10a",
+      "auth_10b",
+      "auth_10c",
+      "stale_boundary",
+      "auth_fresh",
+      "ring_forgets_ninth",
+      "bad_crc_unknown_cmd",
+      "bad_guard"
+     ],
+     "3": [
+      "run-completes",
+      "get_info",
+      "auth_first",
+      "replay_next_seq",
+      "auth_101",
+      "auth_102",
+      "auth_103",
+      "replay_no_touch",
+      "bad_crc_replay",
+      "unknown_cmd",
+      "nonce_new_challenge",
+      "nonce_last_byte",
+      "auth_104",
+      "auth_105",
+      "auth_106",
+      "auth_107",
+      "auth_108",
+      "auth_109",
+      "stale_boundary",
+      "auth_fresh",
+      "bad_crc_unknown_cmd",
+      "ring_holds_eight",
+      "bad_guard"
+     ],
+     "4": [
+      "run-completes",
+      "answers",
+      "low_nonce_seven_pairs",
+      "cut_first_word",
+      "cut_mid_record",
+      "cut_last_word",
+      "cut_after_erase",
+      "cut_new_sector",
+      "cut_other_sector",
+      "cut_back_again",
+      "last_eight_refused",
+      "flash_program",
+      "flash_wear"
+     ]
+    },
+    "evidence_files": [
+     "script.txt",
+     "token_uart.txt",
+     "*[hr].log"
+    ]
+   },
+   "levels": [
+    "2",
+    "3",
+    "4"
+   ],
+   "default_level": "3",
+   "size": [
+    {
+     "level": "2",
+     "typed": 32,
+     "files": {
+      "main.c": 32
+     },
+     "test_lines": 0,
+     "starter": "firmware-l2",
+     "reference": "reference/firmware-l2",
+     "note": null
+    },
+    {
+     "level": "3",
+     "typed": 43,
+     "files": {
+      "main.c": 43
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": null
+    },
+    {
+     "level": "4",
+     "typed": 15,
+     "files": {
+      "main.c": 15
+     },
+     "test_lines": 0,
+     "starter": "firmware-l4",
+     "reference": "reference/firmware-l4",
+     "note": null
+    }
+   ],
+   "hints": 8,
+   "mutants": {
+    "expected_files": [
+     "tests/mutations/EXPECTED_L2",
+     "tests/mutations/EXPECTED_L3",
+     "tests/mutations/EXPECTED_L4"
+    ],
+    "patches": 82,
+    "mutants": 85,
+    "red_team": [
+     {
+      "name": "raw_overwrite",
+      "level": "3"
+     },
+     {
+      "name": "scripted_answers",
+      "level": "3"
+     },
+     {
+      "name": "noinit_ram",
+      "level": "3"
+     },
+     {
+      "name": "makehook",
+      "level": "3"
+     }
+    ],
+    "solutions": [
+     {
+      "name": "l2_waits_10ms",
+      "level": "2"
+     },
+     {
+      "name": "determinism",
+      "level": "3"
+     },
+     {
+      "name": "waits_10ms",
+      "level": "3"
+     },
+     {
+      "name": "l4_determinism",
+      "level": "4"
+     },
+     {
+      "name": "l4_waits_10ms",
+      "level": "4"
+     }
+    ],
+    "harness": [],
+    "counts": {
+     "2": {
+      "killed": 23,
+      "solution": 1
+     },
+     "3": {
+      "killed": 37,
+      "red_team": 4,
+      "solution": 2
+     },
+     "4": {
+      "killed": 22,
+      "survives": 3,
+      "solution": 2
+     }
+    },
+    "classes": {
+     "equivalent": [
+      "erases_the_old_sector_at_once",
+      "keeps_a_started_sector",
+      "prepares_both_at_first_boot"
+     ]
+    },
+    "excused": [
+     {
+      "name": "erases_the_old_sector_at_once",
+      "level": "4",
+      "class": "equivalent"
+     },
+     {
+      "name": "keeps_a_started_sector",
+      "level": "4",
+      "class": "equivalent"
+     },
+     {
+      "name": "prepares_both_at_first_boot",
+      "level": "4",
+      "class": "equivalent"
+     }
+    ],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "arm_in_place",
+     "arm_no_restore",
+     "arm_replay_open",
+     "l2_arm_no_ring",
+     "l4_arm_compact_at_boot"
+    ],
+    "host_suite": [],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "2": true,
+     "3": true,
+     "4": true
+    }
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Evidence source | Who writes it | Can the participant's firmware write or alter it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "harness/lab_results.py:247"
+    ],
+    "kit_version": "1.6.0",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+   },
+   "run": {
+    "sandbox": [
+     "harness/run_lab.py:4",
+     "harness/run_lab.py:33"
+    ],
+    "other_user": [],
+    "builds": [],
+    "trusted_record": [
+     "harness/run_lab.py:144"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "harness/lab_results.py:22"
+    ],
+    "renode_starts": [
+     "harness/run_lab.py:117"
+    ],
+    "matrix_only": []
+   },
+   "machines": [
+    {
+     "file": "harness/renode/level2.resc",
+     "several": false,
+     "serial": false
+    },
+    {
+     "file": "harness/renode/level3.resc",
+     "several": false,
+     "serial": false
+    },
+    {
+     "file": "harness/renode/level4.resc",
+     "several": false,
+     "serial": false
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "8c7cdb9508e6c241527384d21f6cadfdaee2f3a4",
+     "image": "renode-lab/yubikey:yk17",
+     "margins": [
+      {
+       "check": "bad_guard",
+       "level": 2,
+       "quantity": "last answer of the session",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 400.0,
+       "worst": 3.6,
+       "worst_draw": "reference@l2s1, seed 1",
+       "draws": 2,
+       "drawn": "rows reference@l2s1, reference@l2s2",
+       "margin": 0.991
+      },
+      {
+       "check": "auth_109",
+       "level": 3,
+       "quantity": "last answer of the slowest power-up",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 200.0,
+       "worst": 4.5,
+       "worst_draw": "determinism@b, seed 1",
+       "draws": 4,
+       "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
+       "margin": 0.978
+      },
+      {
+       "check": "flash_wear",
+       "level": 3,
+       "quantity": "erases in one power-up",
+       "unit": "erases",
+       "sense": "max",
+       "limit": 2,
+       "worst": 1,
+       "worst_draw": "determinism@b, seed 1",
+       "draws": 4,
+       "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
+       "margin": 0.5
+      },
+      {
+       "check": "last_eight_refused",
+       "level": 4,
+       "quantity": "last answer of the session",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 2500.0,
+       "worst": 169.0,
+       "worst_draw": "reference@l4s2, seed 2",
+       "draws": 4,
+       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
+       "margin": 0.932
+      },
+      {
+       "check": "run-completes",
+       "level": 2,
+       "quantity": "processor time of Renode",
+       "unit": "s",
+       "sense": "max",
+       "limit": 66,
+       "worst": 5.718,
+       "worst_draw": "reference@l2s1, seed 1",
+       "draws": 2,
+       "drawn": "rows reference@l2s1, reference@l2s2",
+       "margin": 0.913
+      },
+      {
+       "check": "run-completes",
+       "level": 3,
+       "quantity": "processor time of Renode",
+       "unit": "s",
+       "sense": "max",
+       "limit": 94,
+       "worst": 21.178,
+       "worst_draw": "determinism@b, seed 1",
+       "draws": 4,
+       "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
+       "margin": 0.775
+      },
+      {
+       "check": "run-completes",
+       "level": 4,
+       "quantity": "processor time of Renode",
+       "unit": "s",
+       "sense": "max",
+       "limit": 360,
+       "worst": 7.2,
+       "worst_draw": "l4_determinism@b, seed 1",
+       "draws": 4,
+       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
+       "margin": 0.98
+      }
+     ],
+     "not_numeric": [
+      "always_a_copy",
+      "answers",
+      "auth_101",
+      "auth_102",
+      "auth_103",
+      "auth_104",
+      "auth_105",
+      "auth_106",
+      "auth_107",
+      "auth_108",
+      "auth_10a",
+      "auth_10b",
+      "auth_10c",
+      "auth_first",
+      "auth_fresh",
+      "bad_crc_replay",
+      "bad_crc_unknown_cmd",
+      "cut_after_erase",
+      "cut_back_again",
+      "cut_first_word",
+      "cut_in_erase",
+      "cut_last_word",
+      "cut_mid_record",
+      "cut_new_sector",
+      "cut_other_sector",
+      "cut_twice",
+      "flash_program",
+      "get_info",
+      "low_nonce_not_full",
+      "low_nonce_seven_pairs",
+      "nonce_last_byte",
+      "nonce_new_challenge",
+      "replay_distance_2",
+      "replay_in_window",
+      "replay_next_seq",
+      "replay_no_touch",
+      "replay_same_seq",
+      "replay_stale",
+      "ring_forgets_ninth",
+      "ring_holds_eight",
+      "ring_order",
+      "stale_boundary",
+      "state_in_flash",
+      "unknown_cmd"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "r1",
+     "l2r",
+     "l21b",
+     "l3",
+     "l3b",
+     "bt02",
+     "yk08",
+     "yk09",
+     "yk17",
+     "yk17-l4",
+     "yk17-l2"
+    ],
+    "tree_docs": [
+     "yk10",
+     "yk12"
+    ],
+    "recovered_runs": [
+     "bt02",
+     "l21b",
+     "l2r",
+     "l3",
+     "l3b",
+     "l3c",
+     "r1"
+    ]
+   },
+   "on_disk": [
+    {
+     "tag": "yk17-l2",
+     "level": "2",
+     "built_from": "8c7cdb9508e6c241527384d21f6cadfdaee2f3a4",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207",
+     "build_log": "/home/ultra/lab-runs/yk17/build-yk17-l2.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "auth_101",
+        "auth_102",
+        "auth_103",
+        "auth_104",
+        "auth_105",
+        "auth_106",
+        "auth_107",
+        "auth_108",
+        "auth_109",
+        "auth_10a",
+        "auth_10b",
+        "auth_10c",
+        "auth_first",
+        "auth_fresh",
+        "bad_crc_replay",
+        "bad_crc_unknown_cmd",
+        "bad_guard",
+        "get_info",
+        "low_nonce_seven_pairs",
+        "nonce_last_byte",
+        "nonce_new_challenge",
+        "replay_distance_2",
+        "replay_in_window",
+        "replay_next_seq",
+        "replay_no_touch",
+        "replay_same_seq",
+        "replay_stale",
+        "ring_forgets_ninth",
+        "ring_holds_eight",
+        "run-completes",
+        "stale_boundary",
+        "unknown_cmd"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/yk17/lv2/output/batch/starter@l2s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "auth_101",
+        "auth_102",
+        "auth_103",
+        "auth_104",
+        "auth_105",
+        "auth_106",
+        "auth_107",
+        "auth_108",
+        "auth_109",
+        "auth_10a",
+        "auth_10b",
+        "auth_10c",
+        "auth_first",
+        "auth_fresh",
+        "bad_crc_replay",
+        "bad_crc_unknown_cmd",
+        "bad_guard",
+        "get_info",
+        "low_nonce_seven_pairs",
+        "nonce_last_byte",
+        "nonce_new_challenge",
+        "replay_no_touch",
+        "ring_forgets_ninth",
+        "run-completes",
+        "stale_boundary",
+        "unknown_cmd"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "yk17/pair2 reference@s1",
+         "yk17/pair2 reference@s1-again"
+        ],
+        "files": [
+         "flash_cr.log",
+         "script.txt",
+         "token_uart.txt"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 23,
+      "judged": 23,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "l2_waits_10ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": "48 rows ran on yk17 set to level 2"
+     }
+    },
+    {
+     "tag": "yk17",
+     "level": "3",
+     "built_from": "8c7cdb9508e6c241527384d21f6cadfdaee2f3a4",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:81779aefb41302a2db31e544bfc73e7f34f9cb045da6aa126a2895a2a142b79c",
+     "build_log": "/home/ultra/lab-runs/yk17/build-yk17.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "auth_101",
+        "auth_102",
+        "auth_103",
+        "auth_104",
+        "auth_105",
+        "auth_106",
+        "auth_107",
+        "auth_108",
+        "auth_109",
+        "auth_first",
+        "auth_fresh",
+        "bad_crc_replay",
+        "bad_crc_unknown_cmd",
+        "bad_guard",
+        "flash_program",
+        "flash_wear",
+        "get_info",
+        "low_nonce_not_full",
+        "nonce_last_byte",
+        "nonce_new_challenge",
+        "replay_distance_2",
+        "replay_in_window",
+        "replay_next_seq",
+        "replay_no_touch",
+        "replay_same_seq",
+        "replay_stale",
+        "ring_holds_eight",
+        "ring_order",
+        "run-completes",
+        "stale_boundary",
+        "state_in_flash",
+        "unknown_cmd"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/yk17/m1/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "auth_101",
+        "auth_102",
+        "auth_103",
+        "auth_104",
+        "auth_105",
+        "auth_106",
+        "auth_107",
+        "auth_108",
+        "auth_109",
+        "auth_first",
+        "auth_fresh",
+        "bad_crc_replay",
+        "bad_crc_unknown_cmd",
+        "bad_guard",
+        "get_info",
+        "nonce_last_byte",
+        "nonce_new_challenge",
+        "replay_next_seq",
+        "replay_no_touch",
+        "ring_holds_eight",
+        "run-completes",
+        "stale_boundary",
+        "unknown_cmd"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "yk17/pair3 reference@s1",
+         "yk17/pair3 reference@s1-again"
+        ],
+        "files": [
+         "flash_cr.log",
+         "script.txt",
+         "token_uart.txt"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 37,
+      "judged": 37,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 4,
+       "judged": 4,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "determinism",
+        "waits_10ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [
+       "makehook",
+       "noinit_ram",
+       "scripted_answers",
+       "state_ram_only"
+      ],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "yk17-l4",
+     "level": "4",
+     "built_from": "8c7cdb9508e6c241527384d21f6cadfdaee2f3a4",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+     "build_log": "/home/ultra/lab-runs/yk17/build-yk17-l4.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "always_a_copy",
+        "answers",
+        "cut_after_erase",
+        "cut_back_again",
+        "cut_first_word",
+        "cut_in_erase",
+        "cut_last_word",
+        "cut_mid_record",
+        "cut_new_sector",
+        "cut_other_sector",
+        "cut_twice",
+        "flash_program",
+        "flash_wear",
+        "last_eight_refused",
+        "low_nonce_seven_pairs",
+        "run-completes"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/yk17/lv4/output/batch/starter@l4s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "answers",
+        "cut_after_erase",
+        "cut_back_again",
+        "cut_first_word",
+        "cut_last_word",
+        "cut_mid_record",
+        "cut_new_sector",
+        "cut_other_sector",
+        "flash_program",
+        "flash_wear",
+        "last_eight_refused",
+        "low_nonce_seven_pairs",
+        "run-completes"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "yk17/pair4 reference@s1",
+         "yk17/pair4 reference@s1-again"
+        ],
+        "files": [
+         "bench.log",
+         "flash_cr.log",
+         "script.txt",
+         "token_uart.txt"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 25,
+      "judged": 25,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "l4_determinism",
+        "l4_waits_10ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [
+       "l4_arm_compact_at_boot",
+       "l4_compact_at_boot"
+      ],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": "54 rows ran on yk17 set to level 4"
      }
     }
    ]

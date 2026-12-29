@@ -212,3 +212,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > TideMark (29 Dec 23:17): `tm12-l1/-l2` of record; surface equal to `tm10`, the rounds on `tm10` speak for it (persona README).
 > HALO (29 Dec 23:17): round on `hc24` held: the surface changed against `hc12`, `hh01` checks the hint ladders first.
 > MeterLink (29 Dec 23:17): build step 1, first half, in work (`lk02`, branch `stm32f4/meterlink`).
+
+> AquaLine and YubiKey (29 Dec 23:32): `aql24` and `yk19` are candidates, every gate item PASS but (g). Promotion waits for the surface comparison (queued) and, where the surface changed, a persona round. HALO's round uses the ladders rewritten for hc24. Next for HALO's tag: the statement's level 2 starter failures and paths.
