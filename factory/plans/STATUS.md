@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 08:22
+Last update: 2026-12-29 08:48
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 08:48: own-clock sweep of the kit scenarios complete: 6 of 8 references pass on both clocks; AquaLine (repaired) and PressGuard (cause unknown) fail on own clocks. Engine still down (503 at 08:48).**
+  - Flown by me after the worker's stream ended (`~/lab-runs/oc05/rest.sh`, `rest2.sh`, `rest3.sh`; my rows appended to the worker's `results.tsv`, my section appended to `~/lab-reports/20261226/oc05.md`): CarpatSat `cs15-l2` pass / pass (142 s, 171 s; 6 check details differ by 1 ms); GridSync `gs07-l2` pass / pass (90 s, 90 s); ColdGate `cg15-l2` pass / pass (170 s, 189 s; log times differ).
+  - **Overlay fault found and repaired:** GridSync's first own row was NOT RUN (600 s) and ColdGate's VOID (751 s). Not the scenarios: `emulation CreateMachineWithClock` does not select the machine it makes, as `mach create` does; both scripts rely on that and stopped at `No such command or device: machine`. `~/lab-runs/oc05/overlay2/` adds `mach set "<name>"`; images `gs07-l2-oc2`, `cg15-l2-oc2`. PressGuard, VoltChain, QuakeNet, SkyPatch and AquaLine call `mach_set` themselves (read in their generators), so PressGuard's 9 failed checks are not this fault. For the Renode chapter: an `OwnClock` meant as a drop-in for `mach create` has to select the machine.
+  - GridSync's "applied" is by construction only (no medium between its machines, no value differs, script of a passing row not kept).
+  - Both waiting briefs now name overlay2 and the `mach set` rule (`w185-oc06.txt` 997 words, `w186-oc07.txt` 1,038 words).
+  - Open after this sweep: PressGuard's cause (oc06); GhostTag, HALO, VanGate, UndaVerde (oc07); QuakeNet's margins on own clocks (sync-accuracy max 414 us against its bound, not looked up yet).
 - **29 Dec 08:22: FEP engine down since about 08:12 (gateway 503, probe 502; tunnel up). `oc05` ended with it, half done: PressGuard's reference FAILS on own clocks. Two briefs wait for the engine.**
   - **Engine:** `fep-probe.py` six times 08:17 to 08:21: `health 503`, `probe 502` each time. Tunnel service running, port 19132 listening. The engine is the owner's: not touched. No DeepSeek stream is running. Token still expires 18:11.
   - **`oc05` (DeepSeek, 07:20 to 08:12, ended without a final answer; report `~/lab-reports/20261226/oc05.md` is its 08:07 state):** overlay `~/lab-runs/oc05/overlay/` makes the kit's `mach_create` honour `LABKIT_CLOCK=own`; images `<tag>-oc` built for all 11 scenarios. Calibration on `aql21-oc` held: stock passes, own fails the 15 known checks, script 6 `CreateMachineWithClock` and 0 `mach create` (read by me). Survey of 22 in `survey.tsv`: 12 scenarios have more than one machine.

@@ -4186,3 +4186,9 @@ Reading the whole diff found four things the goal check would have passed.
 - Six references flown on both clocks. VoltChain, QuakeNet, SkyPatch pass on both. PressGuard fails 9 checks on own clocks (first symptom an IO timeout at 2.847 s). GhostTag and HALO: the overlay did not reach their scripts, so their passes are no result.
 - The worker ended when the FEP gateway began answering 503 (about 08:12). Its report was updated after every scenario, as the brief of oc07 now asks: nothing was lost. Remaining three kit scenarios flown by me.
 - Lesson: "applied" must be shown from the run, not from the generator's source. Where the script is not kept, two rows of one seed whose measured values differ show it; a wrapper that writes its counts into the output is asked for in oc07.
+
+## 29 Dec 08:48: own-clock sweep, second half
+
+- CarpatSat, GridSync, ColdGate pass on both clocks. With the first half: 8 references flown with the variant applied, 6 pass on both, AquaLine and PressGuard fail on own clocks.
+- Two rows were lost to the overlay, not to the scenarios (not-run, void): `CreateMachineWithClock` leaves no machine selected. Read the Renode log of a row that did not finish before naming a cause: the answer was in line 7.
+- Engine down from about 08:12; nothing dispatched.
