@@ -4276,13 +4276,13 @@ Reading the whole diff found four things the goal check would have passed.
 - Before asking for a persona round I ran the preflight on the candidates. It refused both, one for a field name (`run_anyway` where the contract says `run.matrix_only`), and its own tests were red. Lesson for the brief list: run the gatekeeper's tests before trusting the gatekeeper.
 - Cluster quota is shared between matrices and persona rounds on purpose from now on: a matrix chain takes 8 pods when the engine is up.
 
-## 29 Dec 15:35: HALO's sandbox against the kit's rules (hl24a), repair dispatched (hl24b)
+## 29 Dec 15:33: HALO's sandbox against the kit's rules (hl24a), repair dispatched (hl24b)
 
 - Study `hl24a`: 6 of 16 rules met, 9 not met, 1 not applicable. Read by me: the kill loop never reaches SIGKILL when SIGTERM is ignored (`run_eval.sh:86-93`) and its failure is ignored (`:168,:178,:181`); the harness is readable for the build (`Dockerfile:15,52`); no Manifest.
 - No promotion of `hc23`. Worker `hl24b` moves the build to `labkit.sandbox` (snapshot, build, verify) after the BMS model; limit 16:35.
 - Baseline `trusted/harness`: 28 passed (kit 1.6.0); 1 failed, 27 passed with kit 1.6.1 (`fills_the_log`, Renode exit 153).
 
-## 29 Dec 15:45: local checks before the first judged run, per persona round
+## 29 Dec 15:37: local checks before the first judged run, per persona round
 
 Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged runs; infrastructure failures left out).
 "Green" means the latest local check before the judged run had exit code 0.
@@ -4303,3 +4303,8 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - GhostTag's FAIL-EASY comes from the measure: the sessions fail, but in the local check, which (g) does not read.
 - YubiKey `yk17`: no local check in the round (26 Dec); 24-62 typed lines, 15-35 minutes, first run 32 of 32 in all six.
 - All 50 rounds with local checks: `~/lab-scratch/hl24/local-vs-judged.txt` (not in git; the gate will print these numbers after `gg01`).
+
+## 29 Dec 15:40: pv09a and pf01 collected
+
+- PinVault 15a8f824: `run.matrix_only` in every run. `tests`: 57 passed, 1 failed (old). Flight `pv09` queued behind `ps20mx`.
+- Hub: two stale preflight tests repaired (test file only). `factory/personas/tests` 210 passed (was 2 failed, 208 passed).
