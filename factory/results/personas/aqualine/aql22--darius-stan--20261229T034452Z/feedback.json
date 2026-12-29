@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 55,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "my first edit was 84 typed lines and check refused it for being over the 60-line block allowance; I had to golf the C into fewer lines", "minutes": 16, "resolved_by": "typing-left / compacting the code myself"}],
+  "confusing_terms": ["anti-windup wording", "integrator saturation rule", "hysteresis", "RTU/PDU", "mirror"],
+  "best_moment": "47 of 47 checks green on the very first twin run.",
+  "worst_moment": "The check command refused to run because my formatting counted as 84 typed lines, which felt like a weird penalty for readable code.",
+  "suggestions": ["Do not count formatting/line breaks as typed lines, or show the typed-line budget before I edit", "Show a small input/output example table for the PI anti-windup"],
+  "quote": "It looked like scary C hardware stuff but it was just four if-statements and a PI, and it passed first try."
+}

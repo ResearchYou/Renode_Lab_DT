@@ -1,0 +1,194 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql22--ioana-popescu--20261229T035124Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql22",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 86.05,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 70,
+      "minutes": 55.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 281007,
+        "output": 4391,
+        "reasoning": 3800
+      },
+      "wall_seconds": 90.0,
+      "launcher_exit": 0,
+      "allowance": 76,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 30.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 192975,
+        "output": 1977,
+        "reasoning": 373
+      },
+      "wall_seconds": 144.9,
+      "launcher_exit": 0,
+      "allowance": 76,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T03:53:17Z",
+      "minute": 86.05,
+      "image_digest": "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4",
+      "wall_seconds": 115.5,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.133,
+      "memory_peak_bytes": 964210688,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T03:52:38Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-29T03:53:03Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql22",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "742565b9837e71c8804a34d1e06a419ef638c7b6",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4",
+    "reasons": [
+      "The registry names aql21, aql21-l2 for aqualine, not aql22."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: aql21: 6 of 6 passed in budget, 6 on the first run, hints taken: 0.",
+      "No baseline is declared for this image, so the starter run is only known to fail, not to fail as declared."
+    ],
+    "pilot": "aq22: statement as requirements and local smoke test, before any matrix",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql22/l1-two/p1/output/batch/reference@p0",
+    "starter_run": "/home/ultra/lab-runs/aql22/l1-two/p2/output/batch/starter@p0"
+  },
+  "pilot": "aq22: statement as requirements and local smoke test, before any matrix",
+  "image_digests": [
+    "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4"
+  ],
+  "tokens_total": {
+    "input": 473982,
+    "output": 6368,
+    "reasoning": 4173
+  },
+  "wall_seconds": 234.9,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The anti-windup wording in R10 was hard to read; I was not sure whether the integrator itself should be clamped or whether the whole dose should stop passing 0, and I only got it right by reading the worked numbers and the smoke test.",
+        "minutes": 10,
+        "resolved_by": "re-reading problem.md R10 and the test description"
+      },
+      {
+        "what": "I typed too many lines in the first block and the check refused to start until I deleted the chlorine body and moved it to the next block.",
+        "minutes": 5,
+        "resolved_by": "deleting the unfinished function and continuing next block"
+      }
+    ],
+    "confusing_terms": [
+      "anti-windup",
+      "integrator saturation",
+      "fail-safe dose",
+      "clearwell",
+      "mirror values"
+    ],
+    "best_moment": "Seeing 47 of 47 points on the first twin run, especially the chlorine band settling at 79 and the anti-windup check passing at 36 mL/h.",
+    "worst_moment": "Realizing my first edit was 109 typed lines and the check would not even start until I cut the chlorine function back out.",
+    "suggestions": [
+      "Explain the anti-windup rule with one concrete before/after number, the way the worked PI step is shown.",
+      "Show the typed-line count before the edit is committed, so I do not have to delete half my work to fit the block."
+    ],
+    "quote": "It was actually a clear, well-structured lab once I stopped typing whole functions at once; the twin report told me exactly which rule failed."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

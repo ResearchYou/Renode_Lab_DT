@@ -149,3 +149,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Renode extensions (29 Dec 04:46): exploration done on `dev/renode-extensions`: own clock per machine (cause of the quantised timers found, 41-line repair, reproduced by the reviewer), timed CAN, RS-485 pair, model oracles. Next: one multi-machine scenario flown with own clocks; owner's calls: upstream reports, hardware comparison, whether this becomes a thesis chapter.
 
 > AquaLine (29 Dec 05:26): level 1 FAIL-EASY explained by `aq22a` (statement holds the solution, local check rehearses it). `aq22b` rewrites the statement as requirements and trims the local sample on `dev/aqualine-statement`; pilot round before any matrix.
+
+> AquaLine (29 Dec 06:02): pilot `aql22` six of six at the first run; `dev/aqualine-statement` not promoted. Candidate, not started: a level whose statement gives the plant and the bands and leaves the controller to the student (checks on the plant, not on `190 + 8 * error`). Own clocks: `oc01` breaks the reference with the stock hub; `oc02` looks for the cause and flies the repair's variants.

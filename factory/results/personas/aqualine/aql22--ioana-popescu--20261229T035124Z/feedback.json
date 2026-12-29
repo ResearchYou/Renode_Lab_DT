@@ -1,0 +1,43 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The anti-windup wording in R10 was hard to read; I was not sure whether the integrator itself should be clamped or whether the whole dose should stop passing 0, and I only got it right by reading the worked numbers and the smoke test.",
+      "minutes": 10,
+      "resolved_by": "re-reading problem.md R10 and the test description"
+    },
+    {
+      "what": "I typed too many lines in the first block and the check refused to start until I deleted the chlorine body and moved it to the next block.",
+      "minutes": 5,
+      "resolved_by": "deleting the unfinished function and continuing next block"
+    }
+  ],
+  "confusing_terms": [
+    "anti-windup",
+    "integrator saturation",
+    "fail-safe dose",
+    "clearwell",
+    "mirror values"
+  ],
+  "best_moment": "Seeing 47 of 47 points on the first twin run, especially the chlorine band settling at 79 and the anti-windup check passing at 36 mL/h.",
+  "worst_moment": "Realizing my first edit was 109 typed lines and the check would not even start until I cut the chlorine function back out.",
+  "suggestions": [
+    "Explain the anti-windup rule with one concrete before/after number, the way the worked PI step is shown.",
+    "Show the typed-line count before the edit is committed, so I do not have to delete half my work to fit the block."
+  ],
+  "quote": "It was actually a clear, well-structured lab once I stopped typing whole functions at once; the twin report told me exactly which rule failed."
+}

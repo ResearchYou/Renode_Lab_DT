@@ -1,0 +1,195 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql22--sofia-martins--20261229T035152Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/aqualine:aql22",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 56.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 45,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 261767,
+        "output": 2899,
+        "reasoning": 10722
+      },
+      "wall_seconds": 143.1,
+      "launcher_exit": 0,
+      "allowance": 90,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 319723,
+        "output": 2095,
+        "reasoning": 2834
+      },
+      "wall_seconds": 169.9,
+      "launcher_exit": 0,
+      "allowance": 90,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T03:54:59Z",
+      "minute": 56.67,
+      "image_digest": "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4",
+      "wall_seconds": 117.6,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 111.062,
+      "memory_peak_bytes": 953225216,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T03:54:04Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-29T03:54:33Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql22",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "742565b9837e71c8804a34d1e06a419ef638c7b6",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4",
+    "reasons": [
+      "The registry names aql21, aql21-l2 for aqualine, not aql22."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: aql21: 6 of 6 passed in budget, 6 on the first run, hints taken: 0.",
+      "No baseline is declared for this image, so the starter run is only known to fail, not to fail as declared."
+    ],
+    "pilot": "aq22: statement as requirements and local smoke test, before any matrix",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql22/l1-two/p1/output/batch/reference@p0",
+    "starter_run": "/home/ultra/lab-runs/aql22/l1-two/p2/output/batch/starter@p0"
+  },
+  "pilot": "aq22: statement as requirements and local smoke test, before any matrix",
+  "image_digests": [
+    "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4"
+  ],
+  "tokens_total": {
+    "input": 581490,
+    "output": 4994,
+    "reasoning": 13556
+  },
+  "wall_seconds": 313.0,
+  "queue_seconds_total": 6.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "R10 anti-windup wording: 'a call whose dose would pass a limit in the direction of the error' - I was not sure whether to test the dose before or after adding Ki*error*dt.",
+        "minutes": 5,
+        "resolved_by": "re-read R10 with the worked step and checked against F7/F16 wording"
+      },
+      {
+        "what": "The checks use 'clt' and 'ds' without defining them, and R7 mentions F16 before the fault table defines it.",
+        "minutes": 3,
+        "resolved_by": "read the fault table and guessed from context"
+      }
+    ],
+    "confusing_terms": [
+      "F16 referenced in R7 before it is defined in the fault table",
+      "clt (true chlorine) used in the chlorine-band check without a glossary entry",
+      "ds (dose) used in dose-response check without a glossary entry",
+      "R10 'pass a limit in the direction of the error' is hard to parse literally",
+      "R14 'after its first answer' - exact instant where the 2 s timer starts"
+    ],
+    "best_moment": "Seeing 47 of 47 points and all twelve checks green on the first twin run after matching my equations to the worked example.",
+    "worst_moment": "Staring at R10 and F16 trying to decide exactly when the integrator must freeze, afraid a wrong reading would only show up in one F7 sample.",
+    "suggestions": [
+      "Add glossary entries for clt and ds, and move or repeat the definition of F16 near R7.",
+      "Give one concrete sentence or worked step for R10 showing whether the limit check uses the dose before or after adding the integral term.",
+      "State explicitly in R14 whether the 2 s timer starts at the call time of the first valid below-2.00 reading."
+    ],
+    "quote": "If you write down the equations first and keep the state in static variables, the twin run does exactly what the maths predicts."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

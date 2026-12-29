@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "R10 anti-windup wording: was not sure if the check meant the output or the integrator passing the limit, had to re-read it slowly", "minutes": 5, "resolved_by": "reading problem.md R10"}
+  ],
+  "confusing_terms": ["anti-windup", "PDU", "T3.5", "clearwell"],
+  "best_moment": "Pasting the four functions straight from the spec and seeing 47/47 green on the very first twin run.",
+  "worst_moment": "The spec is a wall of text at 2 a.m. and I burned time skimming the glossary and fault table before I could start typing.",
+  "suggestions": [
+    "Put a compact function-by-function cheat sheet of just the formulas and thresholds at the top of the task.",
+    "Collapse the long fault table into a short checklist on one screen.",
+    "Make the host check run the important logic rules, not just one smoke case per function, so I can iterate without waiting for the twin."
+  ],
+  "quote": "Honestly the spec basically writes the code for you, I just pasted the rules in and got all green on run one."
+}

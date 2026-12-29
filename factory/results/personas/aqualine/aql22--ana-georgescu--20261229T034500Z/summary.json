@@ -1,0 +1,165 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql22--ana-georgescu--20261229T034500Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql22",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 33.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 135,
+      "minutes": 33.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 302394,
+        "output": 3941,
+        "reasoning": 4347
+      },
+      "wall_seconds": 203.9,
+      "launcher_exit": 0,
+      "allowance": 240,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T03:46:00Z",
+      "minute": 33.75,
+      "image_digest": "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4",
+      "wall_seconds": 130.0,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 124.327,
+      "memory_peak_bytes": 956272640,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T03:45:52Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql22",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "742565b9837e71c8804a34d1e06a419ef638c7b6",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4",
+    "reasons": [
+      "The registry names aql21, aql21-l2 for aqualine, not aql22."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: aql21: 6 of 6 passed in budget, 6 on the first run, hints taken: 0.",
+      "No baseline is declared for this image, so the starter run is only known to fail, not to fail as declared."
+    ],
+    "pilot": "aq22: statement as requirements and local smoke test, before any matrix",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql22/l1-two/p1/output/batch/reference@p0",
+    "starter_run": "/home/ultra/lab-runs/aql22/l1-two/p2/output/batch/starter@p0"
+  },
+  "pilot": "aq22: statement as requirements and local smoke test, before any matrix",
+  "image_digests": [
+    "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4"
+  ],
+  "tokens_total": {
+    "input": 302394,
+    "output": 3941,
+    "reasoning": 4347
+  },
+  "wall_seconds": 203.9,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Anti-windup wording: whether the integrator should be clamped at 0 or held once the dose would pass 0 mL/h; the check detail ('held integrator gives at least 30; one that ran on gives at most 14') only appears after a twin run.",
+        "minutes": 8,
+        "resolved_by": "Read the dose-antiwindup wording in the checks section and implemented conditional integration on the pre-update dose."
+      }
+    ],
+    "confusing_terms": [
+      "held integrator vs one that ran on (dose-antiwindup description)",
+      "a reading of 4000 and above as invalid level",
+      "pump_valid described as 'the VFD has answered at least once' while an offline VFD still keeps the stale fault code input"
+    ],
+    "best_moment": "The single twin run came back 47/47 with the chlorine PI settling at exactly 80.0 mean after the storm.",
+    "worst_moment": "Having to infer the exact conditional-integration semantics from one sentence, because a post-clamp implementation is the natural C translation and fails only on the twin.",
+    "suggestions": [
+      "Spell out the anti-windup update rule as code-level pseudocode (what value of dose decides whether the integrator update is skipped) and show the post-clamp vs conditional-integration recovery difference.",
+      "Have the control smoke test tell a student more than 'alive': include one anti-windup step and one strict-threshold edge (4.00 NTU, 1.00 mg/L) so the native check catches the common mistakes.",
+      "Document that pump_valid stays true after the VFD goes offline and that motor_fault keeps its last value, or clear it on offline, so a student knows the intended alarm-bit-5 behaviour.",
+      "Note in the renode README that the VFD overtemp auto-clears without a fault-reset coil; on real nRF52/STM32 hardware a student would expect a latched drive fault requiring reset."
+    ],
+    "quote": "It's a tight, well-specified Modbus controller lab that a senior Zephyr engineer solves in one sitting, with one subtle anti-windup rule that will trip up most students."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

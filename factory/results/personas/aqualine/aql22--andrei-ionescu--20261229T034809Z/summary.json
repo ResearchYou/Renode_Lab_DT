@@ -1,0 +1,158 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql22--andrei-ionescu--20261229T034809Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql22",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 30.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 105,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 267106,
+        "output": 2922,
+        "reasoning": 2746
+      },
+      "wall_seconds": 179.3,
+      "launcher_exit": 0,
+      "allowance": 210,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T03:49:06Z",
+      "minute": 30.0,
+      "image_digest": "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4",
+      "wall_seconds": 115.5,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.795,
+      "memory_peak_bytes": 962359296,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T03:48:56Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql22",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "742565b9837e71c8804a34d1e06a419ef638c7b6",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4",
+    "reasons": [
+      "The registry names aql21, aql21-l2 for aqualine, not aql22."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: aql21: 6 of 6 passed in budget, 6 on the first run, hints taken: 0.",
+      "No baseline is declared for this image, so the starter run is only known to fail, not to fail as declared."
+    ],
+    "pilot": "aq22: statement as requirements and local smoke test, before any matrix",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql22/l1-two/p1/output/batch/reference@p0",
+    "starter_run": "/home/ultra/lab-runs/aql22/l1-two/p2/output/batch/starter@p0"
+  },
+  "pilot": "aq22: statement as requirements and local smoke test, before any matrix",
+  "image_digests": [
+    "sha256:2c1446b550f634a0e6c69e0b5b285bd49ff061fab2b68c221749544ed26835e4"
+  ],
+  "tokens_total": {
+    "input": 267106,
+    "output": 2922,
+    "reasoning": 2746
+  },
+  "wall_seconds": 179.3,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "virtual second vs real second",
+      "twin run",
+      "F1..F16 fault labels without the table open"
+    ],
+    "best_moment": "The first twin run came back 47/47 with all 12 task checks passing, no debugging needed.",
+    "worst_moment": "Reading the long problem statement and realizing the Zephyr devicetree/Kconfig stuff I expected was not actually part of the task.",
+    "suggestions": [
+      "Put a short quick-start at the top of the problem statement; the rules are good but buried after a lot of glossary and checklist text.",
+      "Expose the build/run tooling similarly to CubeIDE or at least print the exact compiler command when check fails.",
+      "Give a sample of the report format before the first twin run so participants know what the check names mean."
+    ],
+    "quote": "It's a solid Modbus PLC control exercise in plain C; if you already know embedded, you'll finish the twin run in one shot, but the Zephyr tooling feels nothing like Keil or CubeIDE."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

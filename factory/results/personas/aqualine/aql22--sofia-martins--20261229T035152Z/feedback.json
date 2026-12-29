@@ -1,0 +1,44 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "R10 anti-windup wording: 'a call whose dose would pass a limit in the direction of the error' - I was not sure whether to test the dose before or after adding Ki*error*dt.",
+      "minutes": 5,
+      "resolved_by": "re-read R10 with the worked step and checked against F7/F16 wording"
+    },
+    {
+      "what": "The checks use 'clt' and 'ds' without defining them, and R7 mentions F16 before the fault table defines it.",
+      "minutes": 3,
+      "resolved_by": "read the fault table and guessed from context"
+    }
+  ],
+  "confusing_terms": [
+    "F16 referenced in R7 before it is defined in the fault table",
+    "clt (true chlorine) used in the chlorine-band check without a glossary entry",
+    "ds (dose) used in dose-response check without a glossary entry",
+    "R10 'pass a limit in the direction of the error' is hard to parse literally",
+    "R14 'after its first answer' - exact instant where the 2 s timer starts"
+  ],
+  "best_moment": "Seeing 47 of 47 points and all twelve checks green on the first twin run after matching my equations to the worked example.",
+  "worst_moment": "Staring at R10 and F16 trying to decide exactly when the integrator must freeze, afraid a wrong reading would only show up in one F7 sample.",
+  "suggestions": [
+    "Add glossary entries for clt and ds, and move or repeat the definition of F16 near R7.",
+    "Give one concrete sentence or worked step for R10 showing whether the limit check uses the dose before or after adding the integral term.",
+    "State explicitly in R14 whether the 2 s timer starts at the call time of the first valid below-2.00 reading."
+  ],
+  "quote": "If you write down the equations first and keep the state in static variables, the twin run does exactly what the maths predicts."
+}

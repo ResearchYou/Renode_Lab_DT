@@ -4151,3 +4151,11 @@ Reading the whole diff found four things the goal check would have passed.
 - Reviewer's changes: the worker turned the pseudocode into a requirement that was the pseudocode in prose (R10), and kept old passages beside the new numbered ones (statement 371 lines; 355 after review).
 - Lesson: "requirement, not procedure" needs an example of each in the brief; a worker told to keep line ranges keeps them even when its own new text repeats them. Next brief of this kind: say "a kept passage that an R line repeats is removed".
 - Measure kept for the gate: local check catches 17 of 56 control mutants after, 38 before.
+
+## 29 Dec 06:02: AquaLine pilot aql22 and own-clock flight oc01
+
+- Pilot aql22: six of six at the first judged run, 0 hints. Statement without pseudocode plus a smoke-only local check changed nothing measurable (minutes at pass 30 to 86 against 26 to 79).
+- Lesson: for these personas a complete specification is enough, in whatever form it is written and whether or not a local check rehearses it. Two scenarios, two cuts, no effect. Do not spend another round on this lever. Levers that did work are properties of the task, not of its text.
+- Lesson: the pre-round number (mutants caught by the local check, 38 to 17) moved and the round did not; it is a property of the handout, not a predictor of these personas.
+- oc01: one-change flight (own clock only) breaks the reference. The brief's "one change only" made the result easy to read but tested half of a repair whose README already said the hub must follow. Next time a repair has parts, fly the parts as variants in one image (oc02 does, by an environment variable).
+- Cost: aq22a 5 min, aq22b 10 min, pilot 13 min wall, oc01 37 min; all DeepSeek.
