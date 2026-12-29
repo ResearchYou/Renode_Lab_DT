@@ -141,3 +141,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > TurnKeeper (29 Dec 00:51): bn08 committed by the reviewer (c066d3e2), images `bn08-l1/-l2` built, references pass at seeds 1 and 2; matrices flying; then margins, docs, gate, and the turn of `turnkeeper/scenario` to the new head.
 > QuakeNet (29 Dec 00:51): `qn21-l2` round done (six of six in budget, four at the first run): every gate item PASS.
 > UI (29 Dec 00:51): redesign of panel and report on `dev/ui-redesign`, draft PR #4; open: a run in the real container, a test with people, bringing the panel to the scenario branches.
+> TurnKeeper (29 Dec 02:08): `bn08` flown (mismatch 0, margins at least 28.6 %), promoted to the images of record; rounds `bn08-l1`, `bn08-l2` in flight; verdict on (g) when they end.
+> SteadyCut (29 Dec 02:08): `mt07-l1`, `mt07-l2` rounds done, none passed at the first run, six of six in budget at both levels: every gate item PASS.
+> GhostTag (29 Dec 02:08): cause of the first-run passes studied (`docs/gt27a-study.md`); statement of levels 2 and 3 cut on `dev/ghosttag-statement` (J1..J16), image `gt27-l2`, pilot round in flight; the full matrix flies only if the pilot shows a change.

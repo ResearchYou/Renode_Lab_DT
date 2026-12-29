@@ -29,7 +29,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | TimeCage | record | `timecage/scenario` | `7556193` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
 | QuietTick | record | `quiettick/scenario` | `f3d0a89` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 42 (L1: 19 killed, 2 red_team, 7 solution; L2: 41 killed, 2 red_team, 9 solution) |
 | StackWatch | record | `stackwatch/scenario` | `5c81d37` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 48 (L1: 22 killed, 2 red_team, 9 solution; L2: 27 killed, 2 red_team, 10 solution) |
-| TurnKeeper | record | `turnkeeper/scenario` | `1f9f8f2` | 22 | L1: 2, L2: 2 | L1: 153, L2: 184 | n/a | 44 (L1: 21 killed, 4 red_team, 5 solution; L2: 21 killed, 4 red_team, 12 solution, 2 survives) |
+| TurnKeeper | record | `turnkeeper/scenario` | `57b876c` | 22 | L1: 2, L2: 2 | L1: 174, L2: 161 | n/a | 48 (L1: 28 killed, 4 red_team, 8 solution; L2: 18 killed, 4 red_team, 13 solution, 2 survives) |
 | SteadyCut | record | `steadycut/scenario` | `2e8f677` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 26 (L1: 2 host_only, 12 killed, 1 red_team, 3 solution, 1 survives; L2: 1 host_only, 24 killed, 1 red_team, 6 solution, 1 survives) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
@@ -93,8 +93,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | QuietTick | 2 | `qt07d-l2` | c8af3dd | 47ee5305f3d7 | 24 of 24 | 1 of 1 | 41 of 41 | 0 | 0 |
 | StackWatch | 1 | `sw06-l1` | 259fafc | 97320de8665a | 23 of 23 | 1 of 1 | 22 of 22 | 0 | 0 |
 | StackWatch | 2 | `sw06-l2` | 259fafc | 85e0cd892d02 | 23 of 23 | 4 of 4 | 27 of 27 | 0 | 0 |
-| TurnKeeper | 1 | `bn06-l1` | 23dffb6 | 1b9f0bd375ce | 24 of 24 | 4 of 4 | 21 of 21 | 0 | 0 |
-| TurnKeeper | 2 | `bn06-l2` | 23dffb6 | 4407e8391886 | 24 of 24 | 4 of 4 | 23 of 23 | 0 | 0 |
+| TurnKeeper | 1 | `bn08-l1` | c066d3e | cd91f4adcd85 | 27 of 27 | 4 of 4 | 28 of 28 | 0 | 0 |
+| TurnKeeper | 2 | `bn08-l2` | c066d3e | 1617cb17725e | 27 of 27 | 4 of 4 | 20 of 20 | 0 | 0 |
 | SteadyCut | 1 | `mt07-l1` | 9b1108e | fbf9cc214682 | 25 of 25 | 4 of 4 | 15 of 15 | 0 | 0 |
 | SteadyCut | 2 | `mt07-l2` | 9b1108e | d11eeace7d50 | 25 of 25 | 4 of 4 | 26 of 26 | 0 | 0 |
 
@@ -150,8 +150,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | QuietTick | 2 | firmware with levels/2/firmware | 70 | `src/app.c` 46, `src/meter_pure.c` 23, `app.conf` 1 |
 | StackWatch | 1 | firmware | 105 | `src/watch.c` 57, `src/watch_pure.c` 48 |
 | StackWatch | 2 | firmware with levels/2/firmware | 57 | `src/watch.c` 57 |
-| TurnKeeper | 1 | firmware | 153 | `src/tk_frame.c` 86, `src/turnkeeper.c` 67 |
-| TurnKeeper | 2 | firmware with levels/2/firmware | 184 | `src/turnkeeper.c` 179, `src/tk_frame.c` 5 |
+| TurnKeeper | 1 | firmware | 174 | `src/turnkeeper.c` 88, `src/tk_frame.c` 86 |
+| TurnKeeper | 2 | firmware with levels/2/firmware | 161 | `src/turnkeeper.c` 156, `src/tk_frame.c` 5 |
 | SteadyCut | 1 | firmware | 141 | `src/steadycut.c` 98, `src/sc_pure.c` 43 |
 | SteadyCut | 2 | firmware with levels/2/firmware | 65 | `src/steadycut.c` 51, `src/sc_pure.c` 14 |
 
@@ -180,7 +180,7 @@ baseline is given per level).
 - TimeCage: **build**, host-tests, **trusted-inputs**, analysis, release-once, release-latency, deadline, priority, critical-deadline, budget-cut, overrun-report, mode-change, mode-return, miss-report, stuck-cut, run-completes
 - QuietTick: **build**, host-tests, **trusted-inputs**, answers, answer-deadline, deferred-deadline, pulse-count, temp-value, temp-grid, idle-cost, pulse-cost, period-change, run-completes
 - StackWatch: **build**, host-tests, **trusted-inputs**, record-written, record-content, ring-sequence, boot-report, safe-state, restart-hold, quiet-life, overflow, supervision, cut, silent-death, run-completes
-- TurnKeeper: **build**, host-tests, **trusted-inputs**, run-completes, idle, frame-check, retry, search, new-master, lost-token, postponed, deferred, sole, poll-rate, ignores, turn, token, poll-answer, reply, outbox, one-frame, frame-gap
+- TurnKeeper: **build**, host-tests, **trusted-inputs**, run-completes, idle, frame-check, retry, search, new-master, lost-token, sole, poll-rate, ignores, turn, token, poll-answer, reply, postponed, deferred, outbox, one-frame, frame-gap
 - SteadyCut: **build**, host-tests, **trusted-inputs**, run-completes, no-start, commutation, speed-band, stop, stall-trip, hall-trip, restart, peak-current, over-current-time, overshoot, idle
 
 ## Persona rounds
@@ -279,9 +279,11 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuietTick | `qt07d-l1` (current) | 6 | 6 | 6 | 46.2 | 72.5 | 2 | 0 | 2 |
 | StackWatch | `sw06-l1` (current) | 6 | 6 | 6 | 56.8 | 66.2 | 6 | 0 | 2 |
 | StackWatch | `sw06-l2` (current) | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
-| TurnKeeper | `bn06-l1` (current) | 6 | 6 | 6 | 53.4 | 75.8 | 0 | 0 | 6 |
-| TurnKeeper | `bn06-l2` (current) | 6 | 6 | 4 | 76.7 | 56.7 | 7 | 0 | 0 |
-| SteadyCut | no round | | | | | | | | |
+| TurnKeeper | `bn06-l1` | 6 | 6 | 6 | 53.4 | 75.8 | 0 | 0 | 6 |
+| TurnKeeper | `bn06-l2` | 6 | 6 | 4 | 76.7 | 56.7 | 7 | 0 | 0 |
+| TurnKeeper | `bn08-l1` (current) | 3 | 3 | 3 | 68 | 71.7 | 0 | 0 | 2 |
+| SteadyCut | `mt07-l1` (current) | 6 | 6 | 6 | 45.8 | 65.8 | 0 | 0 | 0 |
+| SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
 
 ## Image tags seen
 
@@ -307,5 +309,5 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt07d-l1`, `qt07d-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw06-l1`, `sw06-l2` | none | `sw06-l1`, `sw06-l2` | `sw05d-lN` | none |
-| TurnKeeper | `bn06-l1`, `bn06-l2` | none | `bn06-l1`, `bn06-l2` | `bn05e-l1` | none |
-| SteadyCut | `mt07-l1`, `mt07-l2` | none | none | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |
+| TurnKeeper | `bn08-l1`, `bn08-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1` | `bn05e-l1`, `bn08-l1`, `bn08-l2` | none |
+| SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |

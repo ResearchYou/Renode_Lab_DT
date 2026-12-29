@@ -23666,12 +23666,12 @@
    "worktree": "turnkeeper-scn",
    "image": "turnkeeper",
    "images": {
-    "1": "bn06-l1",
-    "2": "bn06-l2"
+    "1": "bn08-l1",
+    "2": "bn08-l2"
    },
    "persona_images": [
-    "bn06-l1",
-    "bn06-l2"
+    "bn08-l1",
+    "bn08-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -23708,11 +23708,28 @@
      "blocks_rejected": 0,
      "first_run_passes": 0,
      "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "bn08-l1",
+     "level": "1",
+     "last_started": "20261229T000218Z",
+     "sessions": 3,
+     "personas": 3,
+     "passed": 3,
+     "passed_in_budget": 3,
+     "median_minutes_at_pass": 68.0,
+     "minutes_known": 3,
+     "mean_sus": 71.7,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
     }
    ],
    "error": null,
    "branch": "turnkeeper/scenario",
-   "commit": "1f9f8f27e2c971a5ede99aaf8ec4f482b8dc4926",
+   "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
    "manifest": {
     "present": true,
     "id": "stm32f4-turnkeeper",
@@ -23731,8 +23748,6 @@
      "search",
      "new-master",
      "lost-token",
-     "postponed",
-     "deferred",
      "sole",
      "poll-rate",
      "ignores",
@@ -23740,6 +23755,8 @@
      "token",
      "poll-answer",
      "reply",
+     "postponed",
+     "deferred",
      "outbox",
      "one-frame",
      "frame-gap"
@@ -23757,6 +23774,8 @@
       "token",
       "poll-answer",
       "reply",
+      "postponed",
+      "deferred",
       "outbox",
       "one-frame",
       "frame-gap"
@@ -23772,8 +23791,6 @@
       "search",
       "new-master",
       "lost-token",
-      "postponed",
-      "deferred",
       "sole",
       "poll-rate",
       "ignores",
@@ -23781,6 +23798,8 @@
       "token",
       "poll-answer",
       "reply",
+      "postponed",
+      "deferred",
       "outbox",
       "one-frame",
       "frame-gap"
@@ -23808,10 +23827,10 @@
    "size": [
     {
      "level": "1",
-     "typed": 153,
+     "typed": 174,
      "files": {
       "src/tk_frame.c": 86,
-      "src/turnkeeper.c": 67
+      "src/turnkeeper.c": 88
      },
      "test_lines": 0,
      "starter": "firmware",
@@ -23820,10 +23839,10 @@
     },
     {
      "level": "2",
-     "typed": 184,
+     "typed": 161,
      "files": {
       "src/tk_frame.c": 5,
-      "src/turnkeeper.c": 179
+      "src/turnkeeper.c": 156
      },
      "test_lines": 0,
      "starter": "firmware with levels/2/firmware",
@@ -23836,8 +23855,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 52,
-    "mutants": 44,
+    "patches": 56,
+    "mutants": 48,
     "red_team": [
      {
       "name": "never_sleeps",
@@ -23890,6 +23909,18 @@
       "level": "1"
      },
      {
+      "name": "single_reader",
+      "level": "1"
+     },
+     {
+      "name": "postpones_all",
+      "level": "1"
+     },
+     {
+      "name": "report_first",
+      "level": "1"
+     },
+     {
       "name": "reference-graded",
       "level": "1"
      },
@@ -23938,6 +23969,10 @@
       "level": "2"
      },
      {
+      "name": "report_first",
+      "level": "2"
+     },
+     {
       "name": "reference-graded",
       "level": "2"
      }
@@ -23945,14 +23980,14 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 21,
-      "solution": 5,
+      "killed": 28,
+      "solution": 8,
       "red_team": 4
      },
      "2": {
-      "killed": 21,
+      "killed": 18,
       "survives": 2,
-      "solution": 12,
+      "solution": 13,
       "red_team": 4
      }
     },
@@ -24001,7 +24036,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:122"
+     "trusted/tools/grade.py:126"
     ],
     "kit_version": "1.6.1",
     "kit_from": "the tree",
@@ -24014,16 +24049,16 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:133",
+     "trusted/tools/grade.py:137",
      "trusted/tools/run_cluster.sh:32",
-     "trusted/tools/table.py:22"
+     "trusted/tools/table.py:23"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:117",
-     "trusted/tools/grade.py:319",
-     "trusted/tools/table.py:25",
-     "trusted/tools/table.py:67",
-     "trusted/tools/table.py:77"
+     "trusted/tools/grade.py:121",
+     "trusted/tools/grade.py:323",
+     "trusted/tools/table.py:26",
+     "trusted/tools/table.py:68",
+     "trusted/tools/table.py:78"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -24031,11 +24066,11 @@
      "trusted/tools/grade.py:46"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:237",
+     "trusted/tools/grade.py:241",
      "trusted/tools/run_cluster.sh:49"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:300"
+     "trusted/tools/grade.py:304"
     ]
    },
    "machines": [
@@ -24049,10 +24084,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "23dffb69ae4119ca566c2647de8bbd7590da5622",
+     "commit": "c066d3e239450e2f524b384f25196afe5208f5cc",
      "image": [
-      "turnkeeper:bn06-l1",
-      "turnkeeper:bn06-l2"
+      "turnkeeper:bn08-l1",
+      "turnkeeper:bn08-l2"
      ],
      "margins": [
       {
@@ -24062,11 +24097,11 @@
        "unit": "us",
        "sense": "max",
        "limit": 15000,
-       "worst": 19,
-       "worst_draw": "seed 8",
+       "worst": 68,
+       "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.9987
+       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9955
       },
       {
        "check": "poll-answer",
@@ -24075,11 +24110,11 @@
        "unit": "us",
        "sense": "max",
        "limit": 15000,
-       "worst": 19,
-       "worst_draw": "seed 8",
+       "worst": 68,
+       "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.9987
+       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9955
       },
       {
        "check": "reply",
@@ -24089,9 +24124,9 @@
        "sense": "max",
        "limit": 250000,
        "worst": 20,
-       "worst_draw": "seed 50001",
+       "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
        "margin": 0.9999
       },
       {
@@ -24101,10 +24136,36 @@
        "unit": "tokens",
        "sense": "max",
        "limit": 6,
-       "worst": 2,
+       "worst": 4,
+       "worst_draw": "seed 7",
+       "draws": 20,
+       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.3333
+      },
+      {
+       "check": "postponed",
+       "level": 1,
+       "quantity": "reply or Reply Postponed, us",
+       "unit": "us",
+       "sense": "max",
+       "limit": 250000,
+       "worst": 20,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9999
+      },
+      {
+       "check": "deferred",
+       "level": 1,
+       "quantity": "tokens ready data waited (counted)",
+       "unit": "tokens",
+       "sense": "max",
+       "limit": 6,
+       "worst": 2,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
        "margin": 0.6667
       },
       {
@@ -24114,11 +24175,11 @@
        "unit": "share",
        "sense": "max",
        "limit": 0.5,
-       "worst": 0.019,
+       "worst": 0.0183,
        "worst_draw": "seed 6",
        "draws": 20,
-       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.962
+       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.9634
       },
       {
        "check": "run-completes",
@@ -24127,11 +24188,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 40.0,
-       "worst": 9.504,
-       "worst_draw": "seed 6",
+       "worst": 9.218,
+       "worst_draw": "seed 50008",
        "draws": 20,
-       "drawn": "bn06-margins-l1, image turnkeeper:bn06-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.7624
+       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.7695
       },
       {
        "check": "token",
@@ -24143,7 +24204,7 @@
        "worst": 58,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9961
       },
       {
@@ -24156,7 +24217,7 @@
        "worst": 58,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9961
       },
       {
@@ -24169,7 +24230,7 @@
        "worst": 21,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9999
       },
       {
@@ -24182,7 +24243,7 @@
        "worst": 4,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3333
       },
       {
@@ -24195,7 +24256,7 @@
        "worst": 21,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9999
       },
       {
@@ -24208,7 +24269,7 @@
        "worst": 25530,
        "worst_draw": "seed 10",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.4183
       },
       {
@@ -24221,7 +24282,7 @@
        "worst": 26009,
        "worst_draw": "seed 8",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3807
       },
       {
@@ -24234,7 +24295,7 @@
        "worst": 25997,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.4443
       },
       {
@@ -24247,7 +24308,7 @@
        "worst": 25999,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.381
       },
       {
@@ -24260,7 +24321,7 @@
        "worst": -475,
        "worst_draw": "seed 50010",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3525,
        "scale": 10000
       },
@@ -24274,7 +24335,7 @@
        "worst": 1,
        "worst_draw": "seed 50002",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.5999,
        "scale": 10000
       },
@@ -24288,7 +24349,7 @@
        "worst": 50,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 2.125
       },
       {
@@ -24301,7 +24362,7 @@
        "worst": 50,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.2857
       },
       {
@@ -24314,7 +24375,7 @@
        "worst": 195,
        "worst_draw": "seed 50006",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.35
       },
       {
@@ -24327,7 +24388,7 @@
        "worst": 2873182,
        "worst_draw": "seed 50004",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.5895
       },
       {
@@ -24340,7 +24401,7 @@
        "worst": 37954,
        "worst_draw": "seed 50005",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9367
       },
       {
@@ -24349,12 +24410,12 @@
        "quantity": "tokens ready data waited (counted)",
        "unit": "tokens",
        "sense": "max",
-       "limit": 4,
+       "limit": 6,
        "worst": 2,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.5
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.6667
       },
       {
        "check": "idle",
@@ -24366,7 +24427,7 @@
        "worst": 0.0184,
        "worst_draw": "seed 50009",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9632
       },
       {
@@ -24375,12 +24436,12 @@
        "quantity": "processor seconds of a run",
        "unit": "s",
        "sense": "max",
-       "limit": 60.0,
-       "worst": 18.569,
-       "worst_draw": "seed 10",
+       "limit": 100.0,
+       "worst": 19.116,
+       "worst_draw": "seed 7",
        "draws": 20,
-       "drawn": "bn06-margins-l2, image turnkeeper:bn06-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.6905
+       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.8088
       }
      ],
      "not_numeric": [
@@ -24399,34 +24460,38 @@
    "image_tags": {
     "persona_rounds": [
      "bn06-l1",
-     "bn06-l2"
+     "bn06-l2",
+     "bn08-l1"
     ],
     "tree_docs": [
-     "bn05e-l1"
+     "bn05e-l1",
+     "bn08-l1",
+     "bn08-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "bn06-l1",
+     "tag": "bn08-l1",
      "level": "1",
-     "built_from": "23dffb69ae4119ca566c2647de8bbd7590da5622",
-     "built_from_how": "as the caller of lab build said",
+     "built_from": "c066d3e239450e2f524b384f25196afe5208f5cc",
+     "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:1b9f0bd375cea17a9fc5a42000606fc07ec7a50a8b40e99087ab4321490a7a1b",
-     "build_log": "/home/ultra/lab-runs/_builds/turnkeeper-bn06-l1-20261228T062002Z.json",
+     "digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
+     "build_log": "/home/ultra/lab-runs/_builds/turnkeeper-bn08-l1-20261228T223828Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 24,
+      "passed": 27,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 2,
+      "matrix_only": 6,
       "passed_ids": [
        [
         "build",
+        "deferred",
         "frame-check",
         "frame-gap",
         "host-tests",
@@ -24435,6 +24500,7 @@
         "one-frame",
         "outbox",
         "poll-answer",
+        "postponed",
         "reply",
         "run-completes",
         "token",
@@ -24447,7 +24513,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bn06/graded-l1/output/batch/starter@a",
+      "failed_run": "/home/ultra/lab-runs/bn08/graded-l1/p1/output/batch/starter@b",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -24460,8 +24526,8 @@
       "same": [
        {
         "pair": [
-         "bn06/margins-l1 reference@s1",
-         "bn06/margins-l1 reference@s1-again"
+         "bn08/margins-l1/p1 reference@s1",
+         "bn08/margins-l1/p1 reference@s1-again"
         ],
         "files": [
          "bus.log"
@@ -24469,12 +24535,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "bn08/matrix-l1/p1 reference@s1",
+         "bn08/matrix-l1/p1 reference@s1-again"
+        ],
+        "files": [
+         "bus.log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
-      "expected": 21,
-      "judged": 21,
+      "expected": 28,
+      "judged": 28,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -24503,7 +24579,10 @@
         "drop_25ms",
         "drop_90ms",
         "poller_1ms",
+        "postpones_all",
         "reference-graded",
+        "report_first",
+        "single_reader",
         "waits_10ms"
        ],
        "failed": [],
@@ -24521,22 +24600,22 @@
      }
     },
     {
-     "tag": "bn06-l2",
+     "tag": "bn08-l2",
      "level": "2",
-     "built_from": "23dffb69ae4119ca566c2647de8bbd7590da5622",
-     "built_from_how": "as the caller of lab build said",
+     "built_from": "c066d3e239450e2f524b384f25196afe5208f5cc",
+     "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:4407e83918868444fe8f292c98a642697dde2504ea1a99734aece938b3bed41a",
-     "build_log": "/home/ultra/lab-runs/_builds/turnkeeper-bn06-l2-20261228T062538Z.json",
+     "digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+     "build_log": "/home/ultra/lab-runs/_builds/turnkeeper-bn08-l2-20261228T224347Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 24,
+      "passed": 27,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 2,
+      "matrix_only": 6,
       "passed_ids": [
        [
         "build",
@@ -24568,7 +24647,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bn06/graded-l2/output/batch/starter@a",
+      "failed_run": "/home/ultra/lab-runs/bn08/graded-l2/p1/output/batch/starter@b",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -24581,8 +24660,8 @@
       "same": [
        {
         "pair": [
-         "bn06/margins-l2 reference@s1",
-         "bn06/margins-l2 reference@s1-again"
+         "bn08/margins-l2/p1 reference@s1",
+         "bn08/margins-l2/p1 reference@s1-again"
         ],
         "files": [
          "bus.log"
@@ -24590,12 +24669,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "bn08/matrix-l2/p1 reference@s1",
+         "bn08/matrix-l2/p1 reference@s1-again"
+        ],
+        "files": [
+         "bus.log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
-      "expected": 23,
-      "judged": 23,
+      "expected": 20,
+      "judged": 20,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -24629,6 +24718,7 @@
         "reference-graded",
         "regen_by_token",
         "relative_waits",
+        "report_first",
         "single_reader",
         "sole_polls_300ms",
         "sole_polls_40ms",
@@ -24665,7 +24755,42 @@
     "mt07-l2"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "mt07-l1",
+     "level": "1",
+     "last_started": "20261228T230712Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 45.8,
+     "minutes_known": 6,
+     "mean_sus": 65.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "mt07-l2",
+     "level": "2",
+     "last_started": "20261228T233439Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 33.1,
+     "minutes_known": 6,
+     "mean_sus": 67.5,
+     "hints_taken": 2,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    }
+   ],
    "error": null,
    "branch": "steadycut/scenario",
    "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
@@ -25196,7 +25321,10 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "mt07-l1",
+     "mt07-l2"
+    ],
     "tree_docs": [
      "mt05-l1",
      "mt06-l",

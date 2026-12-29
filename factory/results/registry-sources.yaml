@@ -126,7 +126,7 @@ scenarios:
     title: TurnKeeper
     personas: turnkeeper
     image: turnkeeper
-    record:    {worktree: turnkeeper-scn, ref: 1f9f8f27, images: {1: bn06-l1, 2: bn06-l2}}
+    record:    {worktree: turnkeeper-scn, ref: 57b876ca, images: {1: bn08-l1, 2: bn08-l2}}
   steadycut:
     title: SteadyCut
     personas: steadycut

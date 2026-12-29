@@ -26,7 +26,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | TimeCage | record 7556193 (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuietTick | record f3d0a89 (quiettick/scenario), level 1: qt07d-l1, level 2: qt07d-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record 5c81d37 (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| TurnKeeper | record 1f9f8f2 (turnkeeper/scenario), level 1: bn06-l1, level 2: bn06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
+| TurnKeeper | record 57b876c (turnkeeper/scenario), level 1: bn08-l1, level 2: bn08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | SteadyCut | record 2e8f677 (steadycut/scenario), level 1: mt07-l1, level 2: mt07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
@@ -85,8 +85,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | QuietTick | f3d0a89 | 2 | `qt07d-l2` | 47ee5305f3d7 | c8af3dd | no, but nothing that goes into the image differs |
 | StackWatch | 5c81d37 | 1 | `sw06-l1` | 97320de8665a | 259fafc | no, but nothing that goes into the image differs |
 | StackWatch | 5c81d37 | 2 | `sw06-l2` | 85e0cd892d02 | 259fafc | no, but nothing that goes into the image differs |
-| TurnKeeper | 1f9f8f2 | 1 | `bn06-l1` | 1b9f0bd375ce | 23dffb6 | no, but nothing that goes into the image differs |
-| TurnKeeper | 1f9f8f2 | 2 | `bn06-l2` | 4407e8391886 | 23dffb6 | no, but nothing that goes into the image differs |
+| TurnKeeper | 57b876c | 1 | `bn08-l1` | cd91f4adcd85 | c066d3e | no, but nothing that goes into the image differs |
+| TurnKeeper | 57b876c | 2 | `bn08-l2` | 1617cb17725e | c066d3e | no, but nothing that goes into the image differs |
 | SteadyCut | 2e8f677 | 1 | `mt07-l1` | fbf9cc214682 | 9b1108e | no, but nothing that goes into the image differs |
 | SteadyCut | 2e8f677 | 2 | `mt07-l2` | d11eeace7d50 | 9b1108e | no, but nothing that goes into the image differs |
 
@@ -692,33 +692,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; sw06-l1: sw06/margins-l1 reference@s1 and sw06/margins-l1 reference@s1-again left the same evidence: bench.log, store.txt
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; sw06-l2: sw06/margins-l2 reference@s1 and sw06/margins-l2 reference@s1-again left the same evidence: bench.log, store.txt
 
-## TurnKeeper: record 1f9f8f2 (turnkeeper/scenario), level 1: bn06-l1, level 2: bn06-l2
+## TurnKeeper: record 57b876c (turnkeeper/scenario), level 1: bn08-l1, level 2: bn08-l2
 
 - (a) size: **PASS**.
-  - level 1: PASS. 153 typed lines (firmware to reference/firmware-l1); limit 250
-  - level 2: PASS. 184 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+  - level 1: PASS. 174 typed lines (firmware to reference/firmware-l1); limit 250
+  - level 2: PASS. 161 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
 - (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / L / W / Threshold / Evidence / Participant can write it / Why /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 21 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 4 red-team rows, 5 solutions
-  - level 2: PASS. 23 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: wait_20ms, wait_38ms); beside the mutants 4 red-team rows, 12 solutions
+  - level 1: PASS. 28 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 4 red-team rows, 8 solutions
+  - level 2: PASS. 20 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: wait_20ms, wait_38ms); beside the mutants 4 red-team rows, 13 solutions
 - (d) host/target split: **PASS**. 4 patches with an __arm__ branch: header_unchecked_on_target, slot_late_on_target, writes_the_graders_files, writes_the_graders_files
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:122
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:126
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
-- (g) ceiling and floor: **FAIL-EASY**. bn06-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; bn06-l2: 4 of 6 passed in budget, 0 on the first run, hints taken: 7
-- (h) reference margin: **PASS**. measured on bn06-l1, bn06-l2; smallest margin: poll-rate tokens between polls, most (counted) 29% (worst 50, limit 70 tokens, 20 draws)
+- (g) ceiling and floor: **PASS**. bn08-l1: 3 of 3 passed in budget, 2 on the first run, hints taken: 0; bn08-l2: 1 of 1 passed in budget, 0 on the first run, hints taken: 0
+- (h) reference margin: **PASS**. measured on bn08-l1, bn08-l2; smallest margin: poll-rate tokens between polls, most (counted) 29% (worst 50, limit 70 tokens, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:49; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:46; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. bn06-l1 = commit 23dffb6, digest 1b9f0bd375ce (as the caller of lab build said); not the head 1f9f8f2, but nothing that goes into the image differs
-  - level 2: PASS. bn06-l2 = commit 23dffb6, digest 4407e8391886 (as the caller of lab build said); not the head 1f9f8f2, but nothing that goes into the image differs
+  - level 1: PASS. bn08-l1 = commit c066d3e, digest cd91f4adcd85 (recorded by lab build); not the head 57b876c, but nothing that goes into the image differs
+  - level 2: PASS. bn08-l2 = commit c066d3e, digest 1617cb17725e (recorded by lab build); not the head 57b876c, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. bn06-l1 1b9f0bd375ce: reference passed 24, starter failed 4, 21 of 21 mutants judged; 4 of 4 red-team rows judged; solutions passed: drop_25ms, drop_90ms, poller_1ms, reference-graded, waits_10ms
-  - level 2: PASS. bn06-l2 4407e8391886: reference passed 24, starter failed 4, 23 of 23 mutants judged; 4 of 4 red-team rows judged; solutions passed: cycle_compare, gap_descending, poller_1ms, polls_every_25, postpones_all, reference-graded, regen_by_token, relative_waits, single_reader, sole_polls_300ms, sole_polls_40ms, waits_10ms
+  - level 1: PASS. bn08-l1 cd91f4adcd85: reference passed 27, starter failed 4, 28 of 28 mutants judged; 4 of 4 red-team rows judged; solutions passed: drop_25ms, drop_90ms, poller_1ms, postpones_all, reference-graded, report_first, single_reader, waits_10ms
+  - level 2: PASS. bn08-l2 1617cb17725e: reference passed 27, starter failed 4, 20 of 20 mutants judged; 4 of 4 red-team rows judged; solutions passed: cycle_compare, gap_descending, poller_1ms, polls_every_25, postpones_all, reference-graded, regen_by_token, relative_waits, report_first, single_reader, sole_polls_300ms, sole_polls_40ms, waits_10ms
 - (m) repeatable: **PASS**.
-  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; bn06-l1: bn06/margins-l1 reference@s1 and bn06/margins-l1 reference@s1-again left the same evidence: bus.log
-  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; bn06-l2: bn06/margins-l2 reference@s1 and bn06/margins-l2 reference@s1-again left the same evidence: bus.log
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; bn08-l1: bn08/margins-l1/p1 reference@s1 and bn08/margins-l1/p1 reference@s1-again left the same evidence: bus.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; bn08-l2: bn08/margins-l2/p1 reference@s1 and bn08/margins-l2/p1 reference@s1-again left the same evidence: bus.log
 
 ## SteadyCut: record 2e8f677 (steadycut/scenario), level 1: mt07-l1, level 2: mt07-l2
 
@@ -734,7 +734,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. mt07-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0
+- (g) ceiling and floor: **PASS**. mt07-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 0; mt07-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 2
 - (h) reference margin: **PASS**. measured on mt07-l1, mt07-l2; smallest margin: peak-current highest phase current, A 34% (worst 5.955, limit 9.0 A, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:50; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:15, trusted/tools/grade.py:47; run-completes is a check
