@@ -22,7 +22,10 @@ import pytest
 TOOLS = Path(__file__).resolve().parent.parent
 SCRIPT = TOOLS / "validate.py"
 sys.path.insert(0, str(TOOLS))
+import labkit  # noqa: E402
 import validate as V  # noqa: E402
+
+KIT_VERSION = tuple(int(part) for part in labkit.__version__.split("."))
 
 IMPLEMENTED_IDS = [
     "native-suite", "boot-ready", "production", "curtain-stop", "curtain-share",
@@ -1006,11 +1009,28 @@ def test_a_simulation_over_its_processor_budget_fails_the_firmware(tmp_path: Pat
     """The later segments were not started then (run_segments.sh)."""
     files = base_files()
     _cut(files, "P", "n2", 0.3)
+    _cut(files, "P", "n4", 0.3)
     files["P/renode.json"] = _renode_json(36, exit_code=152, cpu_exceeded=True, end_reached=False, cpu_seconds=1051.0)
     for rel in [rel for rel in files if rel[:2] in ("N/", "E/")]:
         del files[rel]
-    rc, _data, row = _ending(tmp_path, files)
+    rc, data, row = _ending(tmp_path, files)
     assert (rc, row["passed"]) == (1, False) and "the limit is 600 s" in row["detail"]
+    others = {c["id"]: c for c in data["checks"] if c["id"] != "run-completes"}
+    assert others.pop("native-suite")["passed"] is True
+    assert all(c["passed"] is None and c["not_run"] for c in others.values())
+
+
+@pytest.mark.skipif(KIT_VERSION < (1, 6, 1), reason="labkit 1.6.0 blamed the firmware for every budget stop")
+def test_a_processor_budget_stop_at_or_after_half_of_the_plan_is_void(tmp_path: Path) -> None:
+    files = base_files()
+    _cut(files, "P", "n2", 0.7)
+    _cut(files, "P", "n4", 0.7)
+    files["P/renode.json"] = _renode_json(36, exit_code=152, cpu_exceeded=True, end_reached=False, cpu_seconds=1051.0)
+    for rel in [rel for rel in files if rel[:2] in ("N/", "E/")]:
+        del files[rel]
+    rc, data, row = _ending(tmp_path, files)
+    assert (rc, data["void"], row["passed"]) == (3, True, None)
+    assert all(c["passed"] is None for c in data["checks"])
 
 
 def test_the_budgets_leave_an_honest_slow_solution_room() -> None:
