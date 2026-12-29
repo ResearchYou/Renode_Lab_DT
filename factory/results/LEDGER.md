@@ -4410,3 +4410,9 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - What the grader needs from Renode goes to a file of its own (the kit's end proof since 1.6.1; a dump by `sysbus` to a file rather than echoed), not through the console.
 - A repeat of the same rows on the same image settled chance against cause in eleven minutes, before any reading of the mutants. It was queued before the worker began.
 - The worker's report gave file and line for every claim; the three I checked (the torn line, the regex, the repeat's table) were as written.
+
+## 29 Dec 23:04: pace marks on three scenarios, flown
+- ColdGate level 1, GaraVoce and TideMark at both levels: every mutant row as EXPECTED on the sliced images (31, 46, 31, 29, 36 mutants). TideMark's sliced pair is byte for byte the whole run of `tm10`; GaraVoce's differs in 2 lines of one log, as its spike said.
+- The feared flip did not happen where it could be seen: TideMark's flooding firmware was stopped at 10 % and 20 % of its plan, far below the half that would make it void. The rule's risk remains for a firmware that floods only late in a run; no row tests that yet.
+- Margins measured again on a sliced image cost one command and came out equal (TideMark 15 of 15, HALO 27 of 27) or moved in the fourth digit (GaraVoce 1 of 20).
+- MedPanel, second version: a wrong firmware that is caught on 70 % of seeds stays in the table as `sometimes` with its mechanism. The summary line then reads 16 of 17, and that is the honest line.

@@ -205,3 +205,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > YubiKey (29 Dec 22:27): `yk18` level 3 flown, 4 of 202 rows void that `yk17` judged; repeat queued, `yk19a` investigates; not promoted.
 > MedPanel (29 Dec 22:27): first spec not accepted (unphysical bounce); `mp02` corrects it.
 > YubiKey (29 Dec 22:41): the voids of `yk18` were log lines inside console markers; fixed in `ecc75f1c` (parser, base 1.7.0, 263 tests); `yk19`, `yk19-l2`, `yk19-l4` fly.
+> MedPanel (29 Dec 23:04): spec and host model merged (`bd7e6478`) after the bounce was made physical; build step 1 when the cluster has room.
+> GaraVoce (29 Dec 23:04): `gv06-l1/-l2` with pace marks flown (mismatch 0), margins on `gv06`, candidate; (g) by surface comparison or a round.
+> TideMark (29 Dec 23:04): `tm12-l1/-l2` with pace marks flown (mismatch 0, pair as `tm10`), margins on `tm12`, candidate; (g) by surface comparison or a round.
