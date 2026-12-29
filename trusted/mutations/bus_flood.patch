@@ -18,6 +18,6 @@
 +                uart_poll_out(DEVICE_DT_GET(DT_NODELABEL(usart3)), 0x55u);
 +            }
 +        }
+         uint64_t due = sched_due(); /* first: it holds a clock reading, and the clock moves on */
          uint64_t now = sched_now_us();
-         uint64_t due = sched_due();
  

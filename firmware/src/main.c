@@ -42,8 +42,8 @@ int main(void)
     online_lines();
 
     for (;;) {
+        uint64_t due = sched_due(); /* first: it holds a clock reading, and the clock moves on */
         uint64_t now = sched_now_us();
-        uint64_t due = sched_due();
 
         if (due <= now) {
             (void)sched_run(due);

@@ -243,9 +243,8 @@ bool sched_repeat_at(uint64_t *due_us)
 /* Earliest moment the item may go, never in the past. An offline unit is probed once a second
  * at least (the spec asks for >= 1 Hz) whichever its poll period; the HMI also for a pending
  * alarm. */
-static uint64_t slot_due(struct item *item)
+static uint64_t slot_due(struct item *item, uint64_t now)
 {
-    uint64_t now = now_us();
     uint64_t due;
 
     if (!item->online) {
@@ -263,12 +262,13 @@ static uint64_t slot_due(struct item *item)
 uint64_t sched_due(void)
 {
     uint64_t soonest = next_alarm_us < next_hmi_us ? next_alarm_us : next_hmi_us;
+    uint64_t now = now_us(); /* one reading for all items: an overdue item is due at it */
 
     for (size_t i = 0; i < ITEM_COUNT; i++) {
         if (items[i].unit == UNIT_HMI) {
             continue;
         }
-        uint64_t at = slot_due(&items[i]);
+        uint64_t at = slot_due(&items[i], now);
 
         if (at < soonest) {
             soonest = at;
@@ -311,7 +311,8 @@ bool sched_run(uint64_t due_us)
         }
     }
     if (due_us >= next_hmi_us) {
-        bool tank_first = items[0].online && now_us() >= slot_due(&items[0]);
+        uint64_t now = now_us();
+        bool tank_first = items[0].online && now >= slot_due(&items[0], now);
         uint64_t end;
 
         /* last_try_us is the slot, not the moment the slot's requests finished: the tank
@@ -341,7 +342,7 @@ bool sched_run(uint64_t due_us)
         return true;
     }
     for (size_t i = 0; i < ITEM_COUNT; i++) {
-        if (items[i].unit != UNIT_HMI && due_us >= slot_due(&items[i])) {
+        if (items[i].unit != UNIT_HMI && due_us >= slot_due(&items[i], due_us)) {
             note(&items[i]);
             items[i].run();
             return true;

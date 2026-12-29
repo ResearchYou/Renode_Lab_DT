@@ -109,7 +109,15 @@ Changed lines from the starter, code without blank lines and comments in bracket
 
 Level 1 is at its ceiling: the statement gives the numbers and 47 lines are enough. Use it for a
 two-hour lab. Level 2 (`--build-arg LEVEL=2`) gives the control functions and asks for retries,
-time-outs, the poll table and offline tracking from the timing rules.
+time-outs, the poll table and offline tracking from the timing rules. The given scheduler in
+`firmware/src` and `reference/firmware/src` takes one clock reading per decision (`sched_due()` for
+all items, and `sched_run()` for the slot it tests) so an overdue poll is not starved when the clock
+moves on between two readings. Until `aq23` it compared two readings, and on a clock that advances
+between them only the 1 s HMI slot fired. Neither Renode's shared clock nor the host twin showed it:
+on both, the clock stands still between two readings in one turn of a machine.
+`tests/host_twin/test_sched_clock.py` runs `sched.c` on a clock that moves on every reading. It does
+not cover the order of the two lines in `main.c`; the flight on own clocks does. Not measured on
+hardware.
 
 `LAB_LEVEL=core` leaves F1, F3 and F5 out, and `corrupt-frame-rejected`, `busy-retry` and
 `noise-resync` with them.
