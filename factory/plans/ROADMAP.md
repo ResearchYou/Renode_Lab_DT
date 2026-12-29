@@ -171,3 +171,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > PressGuard (29 Dec 12:25): step 1 done, `dev/pressguard-wire` 939ef101: reference 17 of 17 on both clocks on a trial image. Next: statement and docs, the plant's period, then images of the four levels from one commit, first packs and the matrices.
 
 > PressGuard (29 Dec 12:47): wire, statement text and send period are on `dev/pressguard-wire` (37be7c9e); images `ps20-l1..l4` and the 522-row matrix are flying (`~/lab-runs/ps20mx`). If the matrix agrees with EXPECTED, `ps20` becomes the gate's candidate and is the first scenario whose record would also hold on own clocks by construction of its network.
+
+> AquaLine validator (29 Dec 13:30): two checks judge by the stamp of one STATE line (`pump-overtemp` from the first line that shows the fault, `level-hysteresis` with `> 1.0` on stamps 0.2 s apart). Repair briefed as `aq24b` on `dev/aqualine-sched`; then image `aql24` and matrices on both clocks. Backlog from the same study: the reference's `alarm-word` at start phases of 500 ms and more (twin only).

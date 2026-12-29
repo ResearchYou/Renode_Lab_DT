@@ -4238,3 +4238,9 @@ Reading the whole diff found four things the goal check would have passed.
 
 - PressGuard on two-station links passes its reference on own clocks at both seeds and on all four levels on the shared clock, with repeatable pairs. The matrix decides the rest.
 - One passing reference per scenario does not clear a network; a static reading of who may send on each medium (hub01) is the cheap complement to the sweep.
+
+## 29 Dec 13:30: aq24a collected
+
+- A row that fails different checks on the two clocks is mostly the mutant (15 of 25 checks) or a value on its bound (7); the validator accounts for 3, and those 3 are not own-clock faults: they are verdicts that hang on the stamp of one 0.2 s log line.
+- A flight that keeps only the tail of the logs cannot explain its own failures. Own-clock flights keep full node logs from now on.
+- A study that finishes in six minutes is checked the same way as a long one: three of its claims reproduced by me before its proposal became a brief.
