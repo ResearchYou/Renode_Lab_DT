@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 12:28
+Last update: 2026-12-29 12:33
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,9 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 12:33: `ps20d` collected, reviewed, committed and pushed on `dev/pressguard-wire`: the statement and docs tell the two-station wiring.**
+  - Worker (Sonnet 5.6, 12:27 to 12:31, report `~/lab-reports/20261226/ps20d.md`): 11 sentences in `tools/statement/problem.src.md` (29 diff lines), 21 in docs, five statements regenerated. Every changed sentence read by me against the three generators. **Changed by me:** the instructor note in `docs/SCENARIO.md` pointed at a file outside the repository; it now names the evidence on `dev/renode-extensions` and the 9 of 17. **Rerun by me:** `build.py` leaves the tree as it is; the three phrase searches find nothing; the only number on a changed line is `4 ms` on both sides (the `main.c` row); `test_levels.py` and `test_wires.py`: 39 passed. Left as it is, rightly: `problem.src.md:37` ("shared with the operator panel" is still true through the plant's relay). Noticed, not changed: `trusted/README.md:64-66` says 25 s and 20 s for P and E where the generator's default is 36 s.
+  - **Streams:** Sonnet 1 of 2 (`ps20c` second attempt, limit 14:15).
 - **29 Dec 12:28: `ps20c` stopped at its calibration, rightly: my brief measured the period wrongly. Brief corrected, second attempt dispatched.**
   - The brief took the difference between consecutive `tx_input conn=A` lines as the period, but the plant logs that line only when the input word changes (means of 256 to 342 ms on `f3`). The worker changed nothing and proposed the right measure: time difference over `seq` difference. On `~/lab-runs/ps20w/f3` (before the change): stock 8000.72 / 8000.69 / 8000.50 µs (N / P / E), own 8565.20 / 8569.19 / 8566.20 µs (`~/lab-runs/ps20p/calib/`). So the defect shows only on own clocks, as `oc06` said.
   - **Second attempt** (Sonnet 5.6, same brief `w191-ps20c.txt` with the section "HOW THE PERIOD IS MEASURED", started 12:28, hard limit 14:15; task id ends `0123abd7-5050-41ca-a6d8-b7928d402a7b`; the first task id `6376e5c5...` is finished). Same worktree, same goal check with the corrected measure; `fake_ch` may be reported as "changed, not measured".
