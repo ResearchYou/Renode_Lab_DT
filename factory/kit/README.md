@@ -88,7 +88,9 @@ A script can make its own pace marks: `Resc.run_for(seconds, marks=N)` splits th
 slices and has the monitor append `LABKIT-AT <token> at=<virtual seconds>` to the proof file after
 each slice but the last. `run_renode` then reports `reached_seconds` (0.0 if no mark was reached),
 and `completion.judge` counts it as a time beside the trusted logs' stamps for the budget rule.
-Marks are opt-in: `marks=0` leaves a script byte for byte as before.
+Marks are opt-in: `marks=0` leaves a script byte for byte as before. The script must have set its
+quantum first: every mark lies on a whole number of quanta, because a slice that ends between two
+quanta gives another run.
 
 Processor seconds are not the firmware's alone: a loaded host adds to them (148 and 179 s for the same
 firmware and seed in two pods), so a stop near the budget voids, which needs a `stamp` log. Give

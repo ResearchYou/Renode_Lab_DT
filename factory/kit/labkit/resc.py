@@ -106,6 +106,7 @@ class Resc:
         self._lines: list[str] = []
         self._planned = 0.0
         self._token = secrets.token_hex(8)
+        self._quantum_us = 0  # the quantum this script set; marks need it
         self._machines = 0
         self._released: int | None = None  # machines that existed when the real-time hold was lifted
 
@@ -152,6 +153,7 @@ class Resc:
 
     def quantum(self, seconds: float) -> Resc:
         self._lines.append(f'emulation SetGlobalQuantum "{format_duration(seconds)}"')
+        self._quantum_us = round(seconds * 1_000_000)
         return self
 
     def serial_execution(self) -> Resc:
@@ -192,10 +194,17 @@ class Resc:
         else:
             if marks == 1 or marks < 0:
                 raise ValueError("marks must be 0 or at least 2")
+            if not self._quantum_us:
+                raise ValueError("marks need the quantum: call quantum() before run_for")
+            # Every slice but the last is a whole number of quanta: a RunFor that ends between two
+            # quanta gives another run (ColdGate cg16spike: 32.5 s in 33 equal slices, off the 100 us
+            # quantum, left other trusted logs; 10 slices of 3.25 s left the same, in both levels).
             total = round(seconds * 1_000_000)
-            slices = [total * (i + 1) // marks - total * i // marks for i in range(marks)]
+            quanta = total // self._quantum_us
+            slices = [(quanta * (i + 1) // marks - quanta * i // marks) * self._quantum_us for i in range(marks)]
             if any(part == 0 for part in slices):
-                raise ValueError("more marks than microseconds")
+                raise ValueError("more marks than quanta")
+            slices[-1] += total - quanta * self._quantum_us
             for index, part in enumerate(slices):
                 self._lines.append(f'emulation RunFor "{format_duration(part / 1_000_000)}"')
                 if index < marks - 1:  # the end marker speaks for the last slice

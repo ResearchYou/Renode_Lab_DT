@@ -375,7 +375,7 @@ def _mark_tokens(text: str) -> list[str]:
 
 
 def test_marks_split_the_run_into_exact_slices_with_one_token() -> None:
-    script = Resc().mach_create("a").run_for(10.6, marks=10)
+    script = Resc().mach_create("a").quantum(0.0001).run_for(10.6, marks=10)
     lines = script.text().splitlines()
     runs = [line for line in lines if line.startswith("emulation RunFor ")]
     marks = [line for line in lines if resc_module.MARK_WORD in line]
@@ -387,29 +387,38 @@ def test_marks_split_the_run_into_exact_slices_with_one_token() -> None:
     assert len(tokens) == 1
     assert script._planned == 10.6
 
-    other = Resc().mach_create("a").run_for(10.6, marks=10)
+    other = Resc().mach_create("a").quantum(0.0001).run_for(10.6, marks=10)
     assert tokens.isdisjoint(_mark_tokens(other.text()))
 
 
-def test_marks_of_one_second_are_three_slices_summing_to_one() -> None:
-    lines = Resc().run_for(1, marks=3).text().splitlines()
+def test_marks_lie_on_whole_quanta_and_the_last_slice_takes_the_rest() -> None:
+    lines = Resc().quantum(0.0001).run_for(1, marks=3).text().splitlines()
     runs = [line for line in lines if line.startswith("emulation RunFor ")]
-    assert runs == ['emulation RunFor "00:00:00.333333"', 'emulation RunFor "00:00:00.333333"',
-                    'emulation RunFor "00:00:00.333334"']
-    assert sum(_duration_micros(line) for line in runs) == 1_000_000
+    assert runs == ['emulation RunFor "00:00:00.333300"', 'emulation RunFor "00:00:00.333300"',
+                    'emulation RunFor "00:00:00.333400"']
+    # 32.5 s in 33 slices, the row that gave another run when its slices were equal microseconds
+    runs = [_duration_micros(line) for line in Resc().quantum(0.0001).run_for(32.5, marks=33).text().splitlines()
+            if line.startswith("emulation RunFor ")]
+    assert len(runs) == 33 and sum(runs) == 32_500_000 and all(part % 100 == 0 for part in runs)
+    # a plan that is no whole number of quanta: only the last slice is off the quantum
+    runs = [_duration_micros(line) for line in Resc().quantum(0.3).run_for(1, marks=3).text().splitlines()
+            if line.startswith("emulation RunFor ")]
+    assert runs == [300_000, 300_000, 400_000]
 
 
 def test_bad_mark_counts_are_refused() -> None:
     with pytest.raises(ValueError):
-        Resc().run_for(1, marks=1)
+        Resc().quantum(0.0001).run_for(1, marks=1)
     with pytest.raises(ValueError):
-        Resc().run_for(1, marks=-1)
-    with pytest.raises(ValueError, match="more marks than microseconds"):
-        Resc().run_for(0.000001, marks=2)
+        Resc().quantum(0.0001).run_for(1, marks=-1)
+    with pytest.raises(ValueError, match="more marks than quanta"):
+        Resc().quantum(0.0001).run_for(0.0001, marks=2)
+    with pytest.raises(ValueError, match="marks need the quantum"):
+        Resc().run_for(1, marks=2)
 
 
 def _marked_script(tmp_path: Path) -> tuple[Path, str, str]:
-    script = Resc().mach_create("a").run_for(10.6, marks=10).finish()
+    script = Resc().mach_create("a").quantum(0.0001).run_for(10.6, marks=10).finish()
     text = script.text()
     token = _mark_tokens(text)[0]
     marker = text.splitlines()[-2].split('"')[1]
