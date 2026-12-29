@@ -46,17 +46,17 @@ Rules for the flash (they are checked):
 - A word can be programmed once after an erase. Changing it again needs an erase of the whole
   sector. The simulator would let you overwrite a word; real flash would not, and
   `FLASH_PROGRAM` fails.
-- Write each record to a new slot. The records written since power-on stay in the sector until
-  no slot is blank; the 28 requests never get that far.
-- Every erase wears the sector out. At most **2 erases per power-up** are allowed: one at
-  boot, and one if the sector is full.
+- At each power cut and at the end of the run, sector 1 must still hold the record of every
+  AUTH accepted since power-on. `FLASH_PROGRAM` also fails when one of them was overwritten
+  or erased. The 28 requests never fill the sector.
+- Every erase wears the sector out. At most **2 erases per power-up** are allowed;
+  `FLASH_WEAR` checks this.
 - Use the given driver unchanged. The checks count its accesses to the flash controller.
 
 Two facts that cost time if you do not know them:
 
 - In this simulator a sector that was never erased reads `0x00000000`, so on the very first
-  boot no slot looks blank. (A new real chip reads `0xFFFFFFFF`.) Erase the sector at boot
-  when it holds no valid record.
+  boot no slot looks blank. (A new real chip reads `0xFFFFFFFF`.)
 - An erase and the write after it are two steps. A power cut between them would lose the
   state, because sector 1 is the only copy. This lab never cuts the power there.
 
@@ -82,17 +82,12 @@ for you and is not graded.
 
 ### Worked example
 
-After `AUTH_103` the token has accepted four AUTHs. The counter is 4 and the ring holds four
-pairs. `persist_state` has written four records, one per AUTH:
-
-```
-slot 0: counter 1, 1 pair    slot 1: counter 2, 2 pairs
-slot 2: counter 3, 3 pairs   slot 3: counter 4, 4 pairs   slot 4..52: blank
-```
-
-The power is cut. At boot `restore_state` finds that slot 3 has the highest counter and loads
-it. It may then **compact** the sector: erase it and write that one record back to slot 0, so
-the sector does not fill up over many boots. The next accepted AUTH answers with counter 5.
+Before the first power cut the token accepts `AUTH_FIRST` (request 2), `AUTH_101` (request 4),
+`AUTH_102` (request 5) and `AUTH_103` (request 6); `REPLAY_NEXT_SEQ` (request 3) is refused.
+The counter is 4 and the ring holds those four pairs. The power is cut, and `restore_state`
+recovers them at boot. `LOW_NONCE_NOT_FULL` (request 7) is then accepted and answers `OK`
+with counter 5. `REPLAY_DISTANCE_2` (request 8, request 4 again) answers `ERR_REPLAY`, as it
+would before the cut.
 
 ## The protocol (given)
 

@@ -361,9 +361,8 @@ static int record_write(uint32_t slot, const struct token_record *rec)
  * When it returns, sector 1 holds a valid record with auth_counter,
  * replay_count, replay_next and all 8 ring pairs from after this AUTH. An
  * erased slot (magic 0xFFFFFFFF) is free; a slot with a bad magic or CRC is
- * neither free nor state. When no slot is free the sector is erased first; the
- * lab never cuts the power between that erase and the write that follows. A
- * failed write is reported with uart_puts().
+ * neither free nor state. The lab never cuts the power between an erase and
+ * the write that follows it. A failed write is reported with uart_puts().
  *
  * TODO: implement persist_state here. */
 static void persist_state(void)
@@ -376,7 +375,7 @@ static void persist_state(void)
  *
  * When it returns, the state is that of the newest valid record in sector 1
  * (the valid one with the highest counter), or the initial empty state when
- * there is none, and sector 1 has blank slots for the records to come.
+ * there is none.
  *
  * TODO: implement restore_state here. */
 static void restore_state(void)
