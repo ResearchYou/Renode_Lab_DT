@@ -3928,6 +3928,23 @@
      "blocks_rejected": 0,
      "first_run_passes": 6,
      "first_run_passes_no_hint": 6
+    },
+    {
+     "tag": "gt27-l2",
+     "level": "2",
+     "last_started": "20261229T002454Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 71.6,
+     "minutes_known": 6,
+     "mean_sus": 65.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
     }
    ],
    "error": null,
@@ -4761,7 +4778,8 @@
      "gt24",
      "gt26-l1",
      "gt26-l2",
-     "gt26"
+     "gt26",
+     "gt27-l2"
     ],
     "tree_docs": [
      "gt15",
@@ -23712,19 +23730,36 @@
     {
      "tag": "bn08-l1",
      "level": "1",
-     "last_started": "20261229T000218Z",
-     "sessions": 3,
-     "personas": 3,
-     "passed": 3,
-     "passed_in_budget": 3,
-     "median_minutes_at_pass": 68.0,
-     "minutes_known": 3,
-     "mean_sus": 71.7,
+     "last_started": "20261229T000818Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 72.5,
+     "minutes_known": 6,
+     "mean_sus": 70.8,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5
+    },
+    {
+     "tag": "bn08-l2",
+     "level": "2",
+     "last_started": "20261229T003139Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 63.0,
+     "minutes_known": 6,
+     "mean_sus": 67.9,
+     "hints_taken": 3,
+     "sessions_with_hints": 2,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
     }
    ],
    "error": null,
@@ -24461,7 +24496,8 @@
     "persona_rounds": [
      "bn06-l1",
      "bn06-l2",
-     "bn08-l1"
+     "bn08-l1",
+     "bn08-l2"
     ],
     "tree_docs": [
      "bn05e-l1",

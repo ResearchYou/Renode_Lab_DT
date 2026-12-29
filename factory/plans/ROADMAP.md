@@ -144,3 +144,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > TurnKeeper (29 Dec 02:08): `bn08` flown (mismatch 0, margins at least 28.6 %), promoted to the images of record; rounds `bn08-l1`, `bn08-l2` in flight; verdict on (g) when they end.
 > SteadyCut (29 Dec 02:08): `mt07-l1`, `mt07-l2` rounds done, none passed at the first run, six of six in budget at both levels: every gate item PASS.
 > GhostTag (29 Dec 02:08): cause of the first-run passes studied (`docs/gt27a-study.md`); statement of levels 2 and 3 cut on `dev/ghosttag-statement` (J1..J16), image `gt27-l2`, pilot round in flight; the full matrix flies only if the pilot shows a change.
+> TurnKeeper (29 Dec 02:57): `bn08-l2` round six of six in budget, none at the first run: every gate item PASS on `bn08`. Level 1 remains near the personas' ceiling (five of six at the first run).
+> GhostTag (29 Dec 02:57): pilot on the cut statement `gt27-l2`: six of six at the first run. The cut is not promoted and its matrix is not flown; next is study option Q8 (withhold local journal fixtures, or a target-only power cut).
