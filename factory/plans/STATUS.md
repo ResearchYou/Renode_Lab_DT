@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 06:27
+Last update: 2026-12-29 07:21
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 07:21: check-in. First 19 repaired rows equal on both clocks; two workers dispatched.**
+  - `oc04` (mine, detached): `f-stock` and `f-clock` landed 06:36 and 06:39: 19 rows each, verdict and failed set of every row equal between the recorded `aql21` flight, repaired shared clock and repaired own clocks (0 differences). `m-stock` (started 06:36) and `m-clock` (06:39) in flight, 158 rows each on 4 pods, expected about 09:15; log `~/lab-runs/oc04/fly.log`.
+  - **Running (DeepSeek, 2 streams):**
+    - `aq23`, taskId `...delegate-task%3Acf641281-dc38-4378-b34d-957e48adb915`, brief `w184-aq23.txt`, limit 09:00, tree `~/lab-wt/aqualine-sched` (`dev/aqualine-sched`, from 742565b9): the scheduler repair in starter, reference and red-team trees, the 7 mutant patches that touch `sched.c`/`main.c`, a host test with a clock that advances on every reading (must fail before, pass after). Baseline `1 failed, 338 passed in 127 s` (whole `tests/host_twin trusted/tools/tests`). Report `~/lab-reports/20261226/aq23.md`. No pod.
+    - `oc05`, taskId `...delegate-task%3A7a1f8b91-11b8-419f-8afa-8d475245d6a0`, brief `w183-oc05.txt`, limit 10:00: an overlay image on each image of record that makes the kit's `mach_create` honour `LABKIT_CLOCK=own`; calibrated on AquaLine's known answers; survey of the 22 scenarios (`~/lab-runs/oc05/survey.tsv`); then each multi-machine scenario's reference flown on shared and own clocks. Images only with tags ending `-oc`. Report `~/lab-reports/20261226/oc05.md`.
+  - **On collection.** aq23: whole diff, rerun the new test on the untouched and the repaired code myself, rerun the baseline, check each regenerated patch applies and still says its wrong form; commit on `dev/aqualine-sched`; then image `aql23` (both levels) and the matrix of record are mine, after `oc04` says whether rows differ. oc05: check the calibration rows first, then each own row's script for `CreateMachineWithClock`; a reference failing on own clocks is a finding to diagnose, not yet a defect.
+  - Decided: no further persona round today on statement or local-check cuts (two scenarios, no effect). Engine token ends 18:11; workers end before 16:30.
 - **29 Dec 06:27: AquaLine's given scheduler works only on Renode's shared clock; confirmed by repair; matrix on both clocks in flight.**
   - `oc02` (DeepSeek, 05:57 to 06:14, report `~/lab-reports/20261226/oc02.md`, runs `~/lab-runs/oc02/`): image `renode-lab/aqualine:oc02` (sha256:b7edef40...) = 742565b9 with `AQL_OC` choosing the clock variant. `reference@stock` passes; `clock`, `clock+hook`, `clock+hub`, `all` fail the same 15 checks. Diagnosis from the logs: no frame is lost; after boot the PLC sends nothing for 860 ms, then only the 1 s HMI slot's requests.
   - Read by me in the source: `main.c:45-48` reads the clock, then `sched_due()` -> `slot_due()` (`sched.c:243-257`) reads it again and returns the later reading for an overdue item; `due <= now` holds only if both readings are the same microsecond (`sched.c:311`, `:341` likewise). Clock = `k_cycle_get_64()` in us. Same code in starter and reference.

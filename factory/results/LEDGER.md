@@ -4167,3 +4167,9 @@ Reading the whole diff found four things the goal check would have passed.
 - Lesson: variants in one image by an environment variable (oc02) gave five answers for one build; the control row (`stock` on the new image) is what made the others readable.
 - Mistake (mine): a recursive glob followed a self-link inside a copied pack into the original pack and changed 18 files; restored by exact inverse and verified against the tree. Rules from it: copy packs with `cp -a` only after `find SRC -type l` is empty; patch scripts list their files without following links (`os.walk(followlinks=False)`) and refuse a path outside the copy; originals under `~/lab-reports/*/O1-packs-*` could be made read-only.
 - Worker slip to watch: a link appeared inside an original pack during oc02 although the brief named the pack read-only.
+
+## 29 Dec 07:21: check-in
+
+- oc04 first packs: 19 rows, no difference between recorded flight, repaired shared clock and repaired own clocks.
+- Dispatched aq23 (scheduler repair in the AquaLine tree) and oc05 (own-clock sweep through a kit overlay on the images of record: no scenario tree is copied or patched).
+- Brief lesson applied: known answers as calibration before the sweep (AquaLine stock passes, own fails 15 named checks); "variant not applied" as an allowed result so that a row whose script still says `mach create` is not read as "no change".
