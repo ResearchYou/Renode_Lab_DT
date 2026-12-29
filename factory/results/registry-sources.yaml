@@ -57,7 +57,7 @@ scenarios:
     title: SkyPatch
     personas: skypatch
     image: skypatch
-    record:    {worktree: ~/lab-audit/skypatch, ref: 43da698f, images: {1: sp19-l1}}
+    record:    {worktree: ~/lab-audit/skypatch, ref: 7532017f, images: {1: sp19-l1}}   # 43da698f until 29 Dec 13:37; 7532017f adds docs/INSTRUCTOR.md only, no file of the image
   vangate:
     title: VanGate
     personas: vangate

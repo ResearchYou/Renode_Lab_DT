@@ -4250,3 +4250,9 @@ Reading the whole diff found four things the goal check would have passed.
 - Of 16 media in 12 scenarios, 4 have more than two stations and nothing that keeps senders apart: three are PressGuard's (repaired), one is SkyPatch's radio. The sweep on own clocks had passed SkyPatch, so a passing reference did not show it.
 - Renode delivers CAN, Ethernet and BLE frames whole: no arbitration and no collision is modelled. UART hubs forward byte by byte and a UART writes at once, so a frame's air time exists only in the firmware's sleep and in the validator's charge.
 - My quick count on a gateway log was not a measurement (loop-time stamps in 1 ms steps). It went into the brief as a warning, not into the record as a number.
+
+## 29 Dec 13:39: sp20a collected, SkyPatch record moved to 7532017f (docs only)
+
+- SkyPatch's shared radio lets frames overlap in charged air time about 500 times a run, on either clock. It costs no frame, because Renode's hub delivers a frame at the instant it is written. A limit of the model, now written in the instructor page, not a defect of a check.
+- A fidelity gap that no check or promise depends on is documented with its measurement, not repaired, when the repair would cost a full re-flight and move the scenario's central race.
+- 17 unplanned check-sum drops in 22 passing reference runs are an observation without a cause. Recorded as such, with the one run that would explain it queued.

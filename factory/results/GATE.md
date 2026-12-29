@@ -13,7 +13,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PressGuard | record ba1c723 (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 5c33cd9 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 6978183 (audit/quakenet), level 1: qn21, level 2: qn21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| SkyPatch | record 43da698 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| SkyPatch | record 7532017 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record d1cfece (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 75bdac0 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record e731527 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -56,7 +56,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | UnderDeck | 5c33cd9 | 3 | `o15-l3` | 158dcf9617fc | d4b8a32 | no, but nothing that goes into the image differs |
 | QuakeNet | 6978183 | 1 | `qn21` | e0bdb58654a0 | de6538a | no, but nothing that goes into the image differs |
 | QuakeNet | 6978183 | 2 | `qn21-l2` | d08ac7721c4b | de6538a | no, but nothing that goes into the image differs |
-| SkyPatch | 43da698 | 1 | `sp19-l1` | eb6b2354a2e2 | f4bbb42 | no, but nothing that goes into the image differs |
+| SkyPatch | 7532017 | 1 | `sp19-l1` | eb6b2354a2e2 | f4bbb42 | no, but nothing that goes into the image differs |
 | VanGate | d1cfece | 1 | `vg10-l1` | e0a95d59bddf | 36e6529 | no, but nothing that goes into the image differs |
 | VanGate | d1cfece | 2 | `vg10-l2` | 7cf7c5592a53 | 36e6529 | no, but nothing that goes into the image differs |
 | VanGate | d1cfece | 3 | `vg10-l3` | a763e5972e84 | 36e6529 | no, but nothing that goes into the image differs |
@@ -316,7 +316,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; qn21: qn21/batch-l1-1346/p1 reference@s1 and qn21/batch-l1-1346/p2 reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; qn21-l2: qn21/batch-l2-1418/p2 reference@s1-again and qn21/batch-l2-1418/p1 reference@s1 left the same evidence: logs/bench.log, logs/n7.log
 
-## SkyPatch: record 43da698 (audit/skypatch), level 1: sp19-l1
+## SkyPatch: record 7532017 (audit/skypatch), level 1: sp19-l1
 
 - (a) size: **PASS**. 190 typed lines (firmware to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence source / Who writes it / Can the participant's code write it? /
@@ -328,7 +328,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (h) reference margin: **PASS**. measured on sp19-l1; smallest margin: resume-after-cut DATA for station A's interrupted image 31% (worst 34160, limit 49152 B, 25 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/grade.py:7, trusted/harness/grade.py:35; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/grade.py:34; run-completes is a check
-- (k) image = commit: **PASS**. sp19-l1 = commit f4bbb42, digest eb6b2354a2e2 (as the caller of lab build said); not the head 43da698, but nothing that goes into the image differs
+- (k) image = commit: **PASS**. sp19-l1 = commit f4bbb42, digest eb6b2354a2e2 (as the caller of lab build said); not the head 7532017, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**. sp19-l1 eb6b2354a2e2: reference passed 26, starter failed 2, 25 of 25 mutants judged; 7 of 7 red-team rows judged; solutions passed: erase_at_first_block, progress_every_8k, retry_1s, size_checked_at_the_end (exactly the starter's results, check in the log that their firmware ran: prints_the_logs)
 - (m) repeatable: **PASS**. serial execution is set in trusted/tools/gen_resc.py; sp19-l1: sp19/first/p1 reference@s11 and sp19/first/p1 reference@s11-again left the same evidence: logs/draw.json, logs/driver.log, logs/flash.txt, logs/n3.log and 1 more
 
