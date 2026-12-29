@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "a9161d8e",
+ "commit": "fc3ddcc4",
  "image": [
-  "renode-lab/pinvault:pv08-l1",
-  "renode-lab/pinvault:pv08-l2"
+  "renode-lab/pinvault:pv10-l1",
+  "renode-lab/pinvault:pv10-l2"
  ],
  "margins": [
   {
