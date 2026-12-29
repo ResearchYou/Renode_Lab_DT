@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -103,7 +104,9 @@ def build_script(plan: Plan, out: Path, gw_elf: Path, client_elf: Path, device_e
     script.serial_execution()
     script.lift_realtime_hold()
     script.raw(meter(out / "meter.txt"))
-    script.run_for(plan.end_ms / 1000 + EXTRA_S)
+    # SPIKE (not for an image students get): CG_SPIKE_MARKS=N cuts the run into N slices with the
+    # kit's pace marks, to see whether a sliced run leaves the same trusted logs as a whole one.
+    script.run_for(plan.end_ms / 1000 + EXTRA_S, marks=int(os.environ.get("CG_SPIKE_MARKS", "0")))
     script.raw(meter(out / "meter.txt"))
     script.finish()
     return script.text()

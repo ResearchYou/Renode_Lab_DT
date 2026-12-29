@@ -52,4 +52,7 @@ RUN if [ -d harness/level/firmware ]; then rm -rf firmware_seed && mv harness/le
     && chmod -R go-rwx harness \
     && find harness -name __pycache__ -type d -prune -exec rm -rf {} +
 
+# SPIKE: the kit of dev/kit-pace-marks (52b48ee2) over the base image's kit.
+COPY spike-kit/labkit/ /opt/labkit/labkit/
+
 ENTRYPOINT ["/bin/bash"]
