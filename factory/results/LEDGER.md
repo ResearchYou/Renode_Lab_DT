@@ -4192,3 +4192,9 @@ Reading the whole diff found four things the goal check would have passed.
 - CarpatSat, GridSync, ColdGate pass on both clocks. With the first half: 8 references flown with the variant applied, 6 pass on both, AquaLine and PressGuard fail on own clocks.
 - Two rows were lost to the overlay, not to the scenarios (not-run, void): `CreateMachineWithClock` leaves no machine selected. Read the Renode log of a row that did not finish before naming a cause: the answer was in line 7.
 - Engine down from about 08:12; nothing dispatched.
+
+## 29 Dec 09:16: check-in; AquaLine matrix on both clocks
+
+- 158 + 19 rows on each clock with the repaired scheduler: every verdict equal, no survivor. 13 rows change which checks fail on own clocks; one of them is the validator's sampling window, not the firmware.
+- One mutant row (`dose_ki_6@p0`) sits exactly on its bound and flipped one check with the repair: a mutant whose kill hangs on one count belongs in "sometimes".
+- Engine down since about 08:12: oc06 and oc07 went to Sonnet 5.6, two streams.
