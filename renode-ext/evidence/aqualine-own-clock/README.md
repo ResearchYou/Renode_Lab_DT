@@ -158,6 +158,6 @@ Report: `oc06-pressguard-report.md`; the confirming change to the spike's hub: `
   No check fails for it.
 
 Both scenarios that fail on own clocks fail for something the shared clock was hiding in the lab's
-own code: a scheduler that needed two clock readings to be equal (AquaLine) and a wire with no
-access rule (PressGuard). In 12 references, no failure was traced to a student-facing reference
-solution.
+own code: a given scheduler that needed two clock readings to be equal (AquaLine; the file is
+handed to the student and is also in the reference) and a wire with no access rule (PressGuard's
+harness). In 12 references, no failure was traced to the part of a solution the student writes.
