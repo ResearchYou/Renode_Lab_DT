@@ -161,3 +161,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Renode extensions (29 Dec 09:47): own clocks now reach every multi-machine scenario (kit overlay, or a launch-time rewrite for the four with their own generators). 10 of 12 references pass on both clocks unchanged. Open before own clocks can be any scenario's clock: PressGuard's cause, margins on own clocks, AquaLine's validator window.
 
 > Platform (29 Dec 09:47): `dev/run-record` adds a per-run record (student, run, time, source hash, results) written by the IDE's runner in the layout the class page reads. Then: one real round through the IDE image, PR to the default branch.
+
+> PressGuard (29 Dec 10:24): on own clocks channels A and B collide on the one hub the harness gives them; the shared clock hid it. Product repair to choose: a line per channel in the generators, or an access rule in the protocol. Until then PressGuard's record stands on the shared clock and the scenario cannot move to own clocks.

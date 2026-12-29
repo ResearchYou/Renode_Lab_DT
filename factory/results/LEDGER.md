@@ -4212,3 +4212,8 @@ Reading the whole diff found four things the goal check would have passed.
 
 - `dev/run-record` b55e5430: the runner keeps each run in the layout the class page reads; 18 tests. Not run in the IDE image: the relay's Docker lives on a root disk with 1.3 GB free.
 - A design rule written by me broke the reader (`-` at the end of a name): the worker kept the rule and said so, which is what the brief asked.
+
+## 29 Dec 10:24: PressGuard's cause
+
+- Two stations, one wire, same instant, no access rule: whole frames were a gift of the shared clock's turns. A time-ordered hub is not a wire either; it interleaves equal-time bytes.
+- Both own-clock failures in 12 references sit in the lab's own code (a given scheduler, a harness network), none in what a student writes.
