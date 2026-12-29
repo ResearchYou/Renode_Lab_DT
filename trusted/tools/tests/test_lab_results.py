@@ -29,8 +29,11 @@ for place in (os.environ.get("LABKIT_DIR"), "/opt/labkit",
 else:
     pytest.skip("no labkit on this host", allow_module_level=True)
 
+import labkit  # noqa: E402
 import lab_results  # noqa: E402
 import plc_report  # noqa: E402
+
+KIT_VERSION = tuple(int(part) for part in labkit.__version__.split("."))
 
 
 def yaml_list(key: str) -> list[str]:
@@ -132,12 +135,15 @@ def test_a_node_that_failed_voids_the_run(tmp_path: Path, damage, text: str) -> 
     assert text in doc["infrastructure_error"]["text"]
 
 
-def ends(tmp_path: Path, cut: float | None = None, extra: str = "", **renode) -> tuple[int, dict]:
-    """One run of the validator: n2's log cut at a share of its length or longer by a line, and how Renode ended."""
+def ends(tmp_path: Path, cut: float | None = None, extra: str = "", cut_all: float | None = None,
+         **renode) -> tuple[int, dict]:
+    """One run of the validator: n2's log (or every field log) cut at a share of its length or longer by a line, and how Renode ended."""
     dump = write_dump(tmp_path / "work/dump")
-    path = dump / "n2.log"
-    text = path.read_text()
-    path.write_text((text if cut is None else text[:int(len(text) * cut)]) + extra)
+    paths = sorted(dump.glob("n*.log")) if cut_all is not None else [dump / "n2.log"]
+    share = cut_all if cut_all is not None else cut
+    for path in paths:
+        text = path.read_text()
+        path.write_text((text if share is None else text[:int(len(text) * share)]) + extra)
     (dump.parent / "renode.json").write_text(json.dumps({**FINISHED, **renode}))
     status, doc, _ = judge(tmp_path, dump.parent)
     return status, doc
@@ -153,14 +159,24 @@ def test_a_whole_run_completes_and_is_judged(tmp_path: Path) -> None:
 @pytest.mark.parametrize("how", [
     {"cut": 0.9},  # a node the PLC reaches booted and stopped
     {"extra": "N2 RX_OVERRUN t=20500000 n=1024\n"},  # the bus was flooded
-    {"cut": 0.7, "exit_code": 152, "cpu_exceeded": True, "end_reached": False, "cpu_seconds": 901.0},
+    {"cut_all": 0.3, "exit_code": 152, "cpu_exceeded": True, "end_reached": False, "cpu_seconds": 901.0},
 ], ids=["node stopped", "bytes lost", "processor budget"])
 def test_a_run_the_firmware_ended_fails_and_nothing_else_is_judged(tmp_path: Path, how: dict) -> None:
     status, doc = ends(tmp_path, **how)
     assert (status, doc["verdict"]) == (1, "fail")
     assert [check["id"] for check in doc["checks"] if check["passed"] is False] == ["run-completes"]
+    if "cpu_exceeded" in how:
+        row = next(check for check in doc["checks"] if check["id"] == "run-completes")
+        assert "used 901 s of processor time, the limit is 900 s" in row["detail"]
     assert {check["id"] for check in doc["checks"] if check["passed"]} == STAGE_CHECKS
     assert {check["id"] for check in doc["checks"]} == set(lab_results.CHECKS)
+
+
+@pytest.mark.skipif(KIT_VERSION < (1, 6, 1), reason="labkit 1.6.0 blamed the firmware for every budget stop")
+def test_a_processor_budget_stop_at_or_after_half_of_the_plan_is_void(tmp_path: Path) -> None:
+    status, doc = ends(tmp_path, cut_all=0.7, exit_code=152, cpu_exceeded=True, end_reached=False, cpu_seconds=901.0)
+    assert (status, doc["verdict"]) == (3, "void")
+    assert {check["id"] for check in doc["checks"] if check["passed"] is not None} == STAGE_CHECKS
 
 
 @pytest.mark.parametrize("how", [
