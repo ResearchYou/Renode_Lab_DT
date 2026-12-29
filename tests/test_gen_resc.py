@@ -24,7 +24,7 @@ def test_the_script_has_five_machines_one_switch_one_hub(script):
     assert sum(x.startswith("emulation CreateUARTHub") for x in lines) == 1
     assert 'emulation SetGlobalQuantum "00:00:00.000100"' in lines
     assert "emulation SetGlobalSerialExecution true" in lines
-    assert 'emulation RunFor "00:01:00.500000"' in lines and lines[-1] == "quit" and "LABKIT-END" in lines[-2]
+    assert sum(x.startswith("emulation RunFor ") for x in lines) == 10 and lines[-1] == "quit" and "LABKIT-END" in lines[-2]
 
 
 def test_every_trusted_node_gets_its_page_before_the_run(script):

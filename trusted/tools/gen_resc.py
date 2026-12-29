@@ -33,6 +33,10 @@ import plan_page  # noqa: E402
 from trusted.model.cg_plan import Plan, draw  # noqa: E402
 
 QUANTUM_S = 0.0001
+# Pace marks cut the run into ten slices and write the virtual time into the proof file
+# between them, so labkit.completion knows how far a processor-budget stop had come
+# even though ColdGate's trusted logs carry only end= lines and no time of their own.
+MARKS = 10
 EXTRA_S = 0.5              # after the END lines of the nodes
 F7 = ROOT / "trusted" / "renode" / "stm32f7_discovery-bb.repl"
 NET = ("gw", "scada", "panel")          # STM32F746, usart1 console
@@ -103,7 +107,7 @@ def build_script(plan: Plan, out: Path, gw_elf: Path, client_elf: Path, device_e
     script.serial_execution()
     script.lift_realtime_hold()
     script.raw(meter(out / "meter.txt"))
-    script.run_for(plan.end_ms / 1000 + EXTRA_S)
+    script.run_for(plan.end_ms / 1000 + EXTRA_S, marks=MARKS)
     script.raw(meter(out / "meter.txt"))
     script.finish()
     return script.text()
