@@ -33,7 +33,7 @@ def run(tmp_path, monkeypatch):
             (tmp_path / "work/front.log").write_text("\n".join(spoil(host_twin.log(library, Plan(SEED)))) + "\n")
             (tmp_path / "work/uart.log").write_text("PASS everything\n")
             Path(log).write_text("")
-            return {"exit_code": 0, "end_reached": True, "planned_seconds": 230.0, "wall_seconds": 1.0, "cpu_seconds": 1.0, "timed_out": False,
+            return {"exit_code": 0, "end_reached": True, "planned_seconds": Plan(SEED).end / 1e6, "wall_seconds": 1.0, "cpu_seconds": 1.0, "timed_out": False,
                     "cpu_exceeded": False, "cpu_budget_seconds": 300, **ending}
 
         monkeypatch.setattr(grade, "run_renode", renode)
@@ -52,8 +52,8 @@ def verdicts(document):
 
 
 def cut_front(share: float):
-    """The front's trusted log cut at a share of the 230 s plan."""
-    return lambda log: [line for line in log if int(line.split()[1]) < share * 230e9]
+    """The front's trusted log cut at a share of the plan."""
+    return lambda log: [line for line in log if int(line.split()[1]) < share * Plan(SEED).end * 1e3]
 
 
 def test_reference_passes_with_a_report(run):
@@ -86,18 +86,57 @@ def test_what_ends_a_run_early(run):
         run(reference, spoil=lambda log: [line for line in log if not line.startswith("ENTRY") or " 7 " not in line])
 
 
-@pytest.mark.parametrize("share", [0.3, 0.7])
-def test_a_processor_budget_stop_before_the_end_fails_the_firmware_wherever_it_was(run, share):
-    """The front's log has an end line and no time stamp the kit reads, so the kit knows no time:
-    its rule "processor budget used up, no time known from any log" blames the firmware, also at
-    0.7 of the plan, where a log with a stamp would make the run void."""
+def test_a_processor_budget_stop_at_0_3_of_the_plan_fails_the_firmware(run):
+    """The front's log is cut at 0.3 of the plan: its last own-clock line says the run had not
+    come half of its plan, so the processor budget stop is the firmware's (exit 1)."""
     reference = ROOT / "reference/firmware-l1"
-    code, doc = run(reference, spoil=cut_front(share), cpu_exceeded=True, exit_code=152, end_reached=False)
+    code, doc = run(reference, spoil=cut_front(0.3), cpu_exceeded=True, exit_code=152, end_reached=False)
     assert code == 1 and verdicts(doc)["run-completes"] is False
     row = next(c for c in doc["checks"] if c["id"] == "run-completes")
     assert "the limit is 300 s" in row["detail"]
     assert {c["id"] for c in doc["checks"] if c["passed"] is not None} == {
         "build", "native-tests", "trusted-inputs", "run-completes"}
+
+
+@pytest.mark.skipif(KIT_VERSION < (1, 6, 1), reason="labkit 1.6.0 blamed the firmware for every budget stop")
+def test_a_processor_budget_stop_at_0_7_of_the_plan_is_void(run):
+    """The front's log is cut at 0.7 of the plan: it had come more than half of its plan, so the
+    processor budget stop is the platform's (void, exit 3), and nothing beyond the host checks is
+    judged."""
+    reference = ROOT / "reference/firmware-l1"
+    code, doc = run(reference, spoil=cut_front(0.7), cpu_exceeded=True, exit_code=152, end_reached=False)
+    assert code == 3
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert row["passed"] is None
+    assert {c["id"] for c in doc["checks"] if c["passed"] is not None} == {
+        "build", "native-tests", "trusted-inputs"}
+
+
+def test_a_missing_end_line_without_a_budget_stop_is_void(run):
+    """The front's log without its END line and no budget stop: the front's own last timestamp is
+    more than within_s before the plan, so the run is void (exit 3) even though end_reached is true."""
+    reference = ROOT / "reference/firmware-l1"
+    code, doc = run(reference, spoil=lambda log: log[:-1])
+    assert code == 3
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert row["passed"] is None
+    assert {c["id"] for c in doc["checks"] if c["passed"] is not None} == {
+        "build", "native-tests", "trusted-inputs"}
+
+
+def test_a_firmware_cannot_move_the_reached_time(run):
+    """Lines that only answer the firmware (RESULT, BOLT, NV) at 0.9 of the plan do not move the
+    reached time: only the front's own scheduled lines do, and they were cut at 0.3."""
+    reference = ROOT / "reference/firmware-l1"
+
+    def spoil(log):
+        late = int(0.9 * Plan(SEED).end * 1e3)
+        return [*cut_front(0.3)(log), f"RESULT {late} 1 1 -1 -1", f"BOLT {late + 1} 1", f"NV {late + 2} 22 00000000"]
+
+    code, doc = run(reference, spoil=spoil, cpu_exceeded=True, exit_code=152, end_reached=False)
+    assert code == 1 and verdicts(doc)["run-completes"] is False
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert "the limit is 300 s" in row["detail"]
 
 
 @pytest.mark.parametrize("setting", ["1", ""])

@@ -176,8 +176,15 @@ def emulate(results: Results, seed: int) -> int | None:
     results.run_info(seed=seed, virtual_seconds=plan.end / 1e6, renode_exit=ran["exit_code"],
                      renode_wall_seconds=ran["wall_seconds"], renode_cpu_seconds=ran["cpu_seconds"])
     print(f"renode: {ran}")
-    # The front ends its log by its own clock, whatever the firmware does.
-    ended = completion.judge(ran, [completion.TrustedLog("vault front", WORK / "front.log", boot="START ", end=r"END \d+$", reached=False)])
+    # The front logs by its own clock whatever the firmware does: ENTRY, LID and FRESH (OnTick and
+    # OnLid, driven by the script's timer) and the closing END line, whose time is the run's
+    # reached time (START names the boot). RESULT, BOLT, NV, ERASE and CUT answer the firmware and
+    # are left out so it cannot move that time. Only END lies within within_s of the plan: seed 11
+    # END 233470000000 ns (233.47 s) vs plan.end/1e6 233.47 s at level 1, and END 574970000000 ns
+    # (574.97 s) vs 574.97 s at level 2; both differences 0.0, so 0.01 s admits only the END line.
+    ended = completion.judge(ran, [completion.TrustedLog(
+        "vault front", WORK / "front.log", boot="START ", stamp=r"(?:ENTRY|LID|FRESH|END) (\d+)(?: |$)",
+        within_s=0.01, unit_s=1e-9, reached=False)])
     lines = (WORK / "front.log").read_text(encoding="ascii").splitlines() if ended.complete else []
     if any(line.startswith("FLOOD ") for line in lines):
         ended = completion.Completion("firmware", "the firmware wrote to the hub without end, more than 60000 times", planned_s=ended.planned_s)
