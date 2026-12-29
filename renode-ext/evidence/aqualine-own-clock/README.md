@@ -105,3 +105,29 @@ both clocks: `oc05-sweep.tsv`.
 - "Applied" was checked from each run, not from the generator: the script where it is kept,
   otherwise values that differ between the two rows of one seed. GridSync has no medium between
   its machines and no value differs; there it rests on the first try's script.
+
+## The four scenarios that write `mach create` themselves (`oc07`, 29 Dec 09:16 to 09:44)
+
+GhostTag, HALO, VanGate and UndaVerde were reached without touching their generators: a wrapper
+(`renode-clock.py`, 107 lines) stands where the Renode binary stood and, with `LABKIT_CLOCK=own`,
+runs a copy of the script in which every `mach create "X"` is `emulation CreateMachineWithClock "X"`
+and `mach set "X"`. It writes one line per start with the number of lines rewritten and left.
+Table: `oc07-sweep.tsv`. One flight per row; spread between flights was not measured.
+
+- Calibration first: AquaLine's unrepaired reference passes through the wrapper on the shared clock
+  and fails the same 15 checks on own clocks as in `oc05` (6 lines rewritten, 0 left).
+- All four references pass on both clocks: GhostTag (11 machines, 11 rewritten), HALO (2),
+  VanGate (5), UndaVerde level 3 (4). No row has a line left and none holds `No such command`.
+  Checked by the orchestrator from the rows: verdicts and check counts in each `results.json`,
+  the wrapper's line in each row's output, machine counts against `oc05`'s survey.
+- The measurements move, which is the evidence that the clocks were in use. VanGate's door-routing
+  delay is 66 µs in all 8 changes on the shared clock (minimum = median = maximum) and 400 to 504 µs
+  on own clocks; its largest UDS latency goes from 338 to 510 µs. UndaVerde's corridor offset goes
+  from 0.80 to 1.32 ms against a limit of 5. A delay with no spread at all is what a clock that
+  stands still within a turn produces.
+- The wrapper sees script files only. A machine made at run time from Python or a monitor command
+  would not be counted; none of the four does that.
+
+State after both sweeps: of 12 references with more than one machine, 10 pass on both clocks as they
+are, AquaLine passes after the repair of its given scheduler, PressGuard fails 9 checks (cause in
+work on 29 Dec 09:50).

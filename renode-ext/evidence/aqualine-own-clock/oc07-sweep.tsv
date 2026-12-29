@@ -1,0 +1,11 @@
+scenario	image	revision	row	verdict	failed_checks	failed_count	seconds	renode_starts	rewritten	mach_create_left	no_such_command
+aqualine	aql21-oc7	742565b9	reference@stock	pass	-	0	191	1	0	6	0
+aqualine	aql21-oc7	742565b9	reference@own	fail	poll-coverage,poll-period,response-timeout,corrupt-frame-rejected,offline-detected,scada-mirror,chlorine-band,dose-response,turbidity-interlock,failsafe-dose,alarm-word,dose-clamp,dose-antiwindup,pump-overtemp,interlock-invalid	15	229	1	6	0	0
+ghosttag	gt26-oc7	f7b77a00	reference@stock	pass	-	0	405	1	0	11	0
+ghosttag	gt26-oc7	f7b77a00	reference@own	pass	-	0	588	1	11	0	0
+halo	hc23-l2-oc7	7c8abd20	reference@stock	pass	-	0	119	1	0	2	0
+halo	hc23-l2-oc7	7c8abd20	reference@own	pass	-	0	123	1	2	0	0
+vangate	vg10-l3-oc7	36e65293	reference@stock	pass	-	0	138	1	0	5	0
+vangate	vg10-l3-oc7	36e65293	reference@own	pass	-	0	163	1	5	0	0
+undaverde	uv15-l3-oc7	548d7fcf	reference@stock	pass	-	0	233	1	0	4	0
+undaverde	uv15-l3-oc7	548d7fcf	reference@own	pass	-	0	257	1	4	0	0
