@@ -4454,3 +4454,12 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   first pod = one plain run alone, as the brief asked.
 - Open for the SPEC: the register table answers real bytes for a register a later step names and zeros for one never
   named; the end marker is on Renode's console (the proof of the end is the log's `END` line until step 4).
+
+## 29 Dec 23:46: the surface comparison sorts a new image's levels into three cases
+
+- Equal surface (YubiKey levels 2 and 4, ColdGate cg17, GaraVoce, TideMark): the old round speaks for the image.
+- Statement or starter changed (YubiKey level 3, AquaLine level 1, HALO): a round is owed, and its ladder is checked
+  against the new surface first: by a worker where the change is large (HALO, AquaLine), by me where it is small
+  (YubiKey level 3: 36 changed lines; I checked hint 1's counts against the flown starter and each name by grep).
+- Given code changed in a line the participant neither writes nor is asked about (AquaLine level 2, one moved line):
+  carried over as a judgement, and the README says it is not an equality.
