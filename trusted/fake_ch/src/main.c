@@ -384,7 +384,10 @@ static void work_entry(void *a, void *b, void *c)
         if (!role_ok) {
             /* not a channel: valve off (send_outputs already sends 0), nothing else */
             if (now - last_tx_us >= TX_PERIOD_US) {
-                last_tx_us = now;
+                last_tx_us += TX_PERIOD_US;
+                if (now - last_tx_us >= TX_PERIOD_US) {
+                    last_tx_us = now; /* far behind: no burst */
+                }
                 send_outputs(now);
             }
             while (pg_node_tx_pending()) {
@@ -428,7 +431,10 @@ static void work_entry(void *a, void *b, void *c)
             valve_up = false;
         }
         if (now - last_tx_us >= TX_PERIOD_US) {
-            last_tx_us = now;
+            last_tx_us += TX_PERIOD_US;
+            if (now - last_tx_us >= TX_PERIOD_US) {
+                last_tx_us = now; /* far behind: no burst */
+            }
             send_outputs(now);
         }
         while (pg_node_tx_pending()) {

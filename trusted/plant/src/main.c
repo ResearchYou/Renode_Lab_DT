@@ -428,7 +428,10 @@ static void work_entry(void *a, void *b, void *c)
             pump_state = false;
         }
         if (now - last_tx_us >= TX_PERIOD_US) {
-            last_tx_us = now;
+            last_tx_us += TX_PERIOD_US;
+            if (now - last_tx_us >= TX_PERIOD_US) {
+                last_tx_us = now; /* far behind: no burst */
+            }
             send_inputs(now);
         }
         while (pg_node_tx_pending()) {
