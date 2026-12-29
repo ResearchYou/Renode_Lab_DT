@@ -4375,3 +4375,11 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - `gw.log` of a ColdGate reference run is empty; a compare that tests "not empty" must say "empty" and not "missing".
 - Rule taken into `RUNTIME.md` section 10: an even number of slices (a mark says "this far at least", and one must lie on half of the plan); a sliced image is flown as its own reference.
 - Not known: why a cut moves a latency by two instructions in two of seven places; a script with resets inside or between runs (YubiKey).
+
+## 29 Dec 20:28: a 15 ms watchdog on a 4 ms scan trips by phase, not by the gap alone
+
+- PressGuard `ps20`, 66 mutants a level: level 1 as predicted; levels 2 to 4 one row off, `wd15`, also red in `comm-benign` and `production`.
+- The gap F9 makes is 16.0 ms on `ps19` and `ps20` alike. `ps19` and hostsim do not trip, `ps20` does at both seeds: the scan samples the time since the last frame every 4 ms, and 15 is reached only for a frame-to-scan phase of 3 ms or more.
+- `wd20` cannot trip at any phase (the largest sample is below 16). The prediction file had looked at three limit families and not at F9.
+- EXPECTED: the two checks are `sometimes` for `wd15`. After that all four levels compare with `mismatch=0`.
+- A count in a flight script stopped HALO's flight although all four reference rows had passed: it read a directory that `--parallel` does not write. Third occurrence today. A script's own check must fail loudly when it finds no row at all.
