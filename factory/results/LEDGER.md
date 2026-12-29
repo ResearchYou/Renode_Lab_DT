@@ -4263,3 +4263,9 @@ Reading the whole diff found four things the goal check would have passed.
 - A reaction time is counted from the event, not from the first sample that shows it. The old rule could leave nothing to judge and then blamed the firmware.
 - A pinned row that came from flights graded by the old rule was changed with a comment that says no flown row backs the new value yet. The flight that will back it is queued behind the PressGuard matrices.
 - From now on a matrix flight keeps the full output of every row (about 1 MB a row): two studies today could not re-judge flown rows because the logs were cut.
+
+## 29 Dec 13:58: aq24c collected, dev/aqualine-sched at 3a3bfd97
+
+- A mutant "killed" only by a check that also fails the reference is not killed. The worker stopped as briefed when four kills vanished; three of the four were variants the statement allows.
+- An accepted range is a claim. `AQL_PHASE_MS` up to 60 s was accepted and the reference fails from 1.2 s on; the range is now what was measured (0 to 1000 ms, twin, 25 ms steps).
+- Three grader faults in AquaLine in one day, all found by flying the same rows on a second clock and asking why they differ, none of them a fault of the second clock.

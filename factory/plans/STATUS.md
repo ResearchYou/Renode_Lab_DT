@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 13:45
+Last update: 2026-12-29 13:58
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 13:58: `aq24c` collected (it ended about 13:53), checked, committed and pushed with a second fix of mine: `dev/aqualine-sched` is at 3a3bfd97. The waiting `aql24` flight was restarted on that commit. No worker running.**
+  - **`aq24c` result** (`~/lab-reports/20261226/aq24c.md`): cause G, the grader. `check_alarm_word` judged `PLANT_STATE` from run time 1.0 s without the start phase; at 500 ms the analyzer's first valid answer comes at 1.085 s, the reference shows state 3 at 1.024 s (`control.c:141`, as `problem.md:202-203` asks) and failed. One line: `t >= STATE_STARTUP_S + logs.phase_s`. Two new test cases; the passing one fails on the old grader. Commit d60e6fa4.
+  - **Its STOP, decided by me:** four mutants lost their only kill at 500 and 700 ms (`dose_no_upper_clamp`, `dose_target_85`, `level_edge_ok`, `turb_timer_pauses`). Three of them are in EXPECTED as `always=- sometimes=-` (equivalent or allowed by the statement), so the old grader was failing correct variants there; all 44 changed mutant lines lose `alarm-word` at 500 and 700 ms only, each with the reference's own false text (read in `~/lab-scratch/aq24c/perphase.txt`). Nothing changes at phases up to 300 ms, which is where runs are drawn (0 to 251) and flown (0 and 211). The repair stands.
+  - **Checked by me:** the diff; the reference on the twin with the repaired grader at 53 phases from 0 to 1300 ms in steps of 25: one fails, 1200 ms (`alarm-word` "25.5 s bit 5: expected 0, got 1"); 1800 ms fails `chlorine-band`, 5000 ms six checks (the worker: 2000 ms two). **Not checked:** the worker's Step 1 log quotes.
+  - **Second fix, mine** (commit 3a3bfd97): `AQL_PHASE_MS` is accepted up to 1000 ms, not 60000 (`docker/scripts/entrypoint.sh`, `trusted/tools/gen_resc.py`), with the reason in the entrypoint's comment and in `docs/INSTRUCTOR.md`. Beyond about 1 s the run's script no longer fits its 30 s; no drawn run changes. All tests of `trusted/tools/tests` and `tests/host_twin`: 350 passed, 1 failed (the known processor-budget test). No test of the new bound itself: the entrypoint has no test harness on the host; the image flight will show a normal row still starts.
+  - **`aql24` flight restarted** at 13:58 with `orch-run.sh 3a3bfd97…` (the first start had only waited: stopped with the STOP file, log line "STOP file found", file removed). It still waits for `~/lab-runs/ps20mx/run.log` to end with `done`.
+
 - **29 Dec 13:45: `aq24c` dispatched (one Sonnet 5.6 stream of two). Running: `aq24c`, `ps20mx` matrices; `aql24` flight waiting behind them.**
   - **`aq24c`** (Sonnet 5.6, brief `w197-aq24c.txt`, started 13:45, hard limit 15:00; task id ends `beb24035-044b-4c62-b89b-63636388b499`). Works in `~/lab-wt/aqualine-sched` (at 90d8782b); may change `plc_report.py` and its test file, and only if the cause is the grader. The fault: on the twin the reference fails `alarm-word` ("1.0 s state: expected 1, got 3") at start phases 500, 600, 700 and 900 ms and passes at 0, 83 and 400 (my runs); `check_alarm_word` judges the state from run time 1.0 s on without the phase (my reading, not proven). Goal: the cause from log lines (grader, reference or accepted range), then the repair, the reference clean at 13 phases up to 5 s, no mutant made easier. **On collection:** its two calibration quotes; rerun the test command (baseline 261 passed); run the reference at phases 500 and 5000 myself; read the diff; commit. **Then restart the waiting flight with the new commit:** `touch ~/lab-runs/aql24/STOP`, wait for its log line, remove the STOP file, start `orch-run.sh <new 40-hex>` (it has built nothing before `ps20mx` ends).
 
