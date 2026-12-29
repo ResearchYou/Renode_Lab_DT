@@ -4,6 +4,7 @@ import json
 import tempfile
 from pathlib import Path
 
+import labkit
 import checks
 import grade
 import host_twin
@@ -13,6 +14,7 @@ from vault_plan import Plan
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 21
+KIT_VERSION = tuple(int(part) for part in labkit.__version__.split("."))
 
 
 @pytest.fixture
@@ -49,6 +51,11 @@ def verdicts(document):
     return {c["id"]: c["passed"] for c in document["checks"]}
 
 
+def cut_front(share: float):
+    """The front's trusted log cut at a share of the 230 s plan."""
+    return lambda log: [line for line in log if int(line.split()[1]) < share * 230e9]
+
+
 def test_reference_passes_with_a_report(run):
     code, doc = run(ROOT / "reference/firmware-l1")
     assert code == 0 and doc["passed"] and set(verdicts(doc)) == set(checks.ids(1))
@@ -66,12 +73,31 @@ def test_what_ends_a_run_early(run):
     reference = ROOT / "reference/firmware-l1"
     assert run(reference, spoil=lambda log: log[:-1])[0] == 3  # the front did not reach its end
     assert run(reference, exit_code=1)[0] == 3
+    # labkit 1.6.1: the budget ran out after the end marker and the trusted END line, so the run
+    # is complete and judged as a normal run.
     code, doc = run(reference, cpu_exceeded=True, exit_code=152)
-    assert code == 1 and verdicts(doc)["run-completes"] is False
+    if KIT_VERSION >= (1, 6, 1):
+        assert code == 0 and doc["passed"]
+    else:
+        assert code == 1 and verdicts(doc)["run-completes"] is False
     code, doc = run(reference, spoil=lambda log: [*log[:90], "FLOOD 5", log[-1]])
     assert code == 1 and verdicts(doc)["run-completes"] is False
     with pytest.raises(checks.EvidenceError):
         run(reference, spoil=lambda log: [line for line in log if not line.startswith("ENTRY") or " 7 " not in line])
+
+
+@pytest.mark.parametrize("share", [0.3, 0.7])
+def test_a_processor_budget_stop_before_the_end_fails_the_firmware_wherever_it_was(run, share):
+    """The front's log has an end line and no time stamp the kit reads, so the kit knows no time:
+    its rule "processor budget used up, no time known from any log" blames the firmware, also at
+    0.7 of the plan, where a log with a stamp would make the run void."""
+    reference = ROOT / "reference/firmware-l1"
+    code, doc = run(reference, spoil=cut_front(share), cpu_exceeded=True, exit_code=152, end_reached=False)
+    assert code == 1 and verdicts(doc)["run-completes"] is False
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert "the limit is 300 s" in row["detail"]
+    assert {c["id"] for c in doc["checks"] if c["passed"] is not None} == {
+        "build", "native-tests", "trusted-inputs", "run-completes"}
 
 
 @pytest.mark.parametrize("setting", ["1", ""])
