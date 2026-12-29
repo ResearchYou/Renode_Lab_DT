@@ -4229,3 +4229,7 @@ Reading the whole diff found four things the goal check would have passed.
 - The simulator's board lacked a UART the design assumed; the worker's first flight showed it in one line. Ask a study to check the platform file, not only the device tree.
 - A mutant whose kill hangs on one count of a measurement belongs in `sometimes` from the start: the host twin already said so at phases the matrix does not fly.
 - A full `/tmp` reads like 142 broken tests. Look at the first error before believing a red suite.
+
+## 29 Dec 12:28: a calibration that stopped a worker
+
+- I wrote a measurement into a brief without looking at one log line first. The calibration (known answer before the change) caught it in two minutes and the worker stopped instead of fitting the numbers. Keep writing calibrations; read one line of the log before defining a measure on it.

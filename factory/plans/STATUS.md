@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 12:27
+Last update: 2026-12-29 12:28
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,10 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 12:28: `ps20c` stopped at its calibration, rightly: my brief measured the period wrongly. Brief corrected, second attempt dispatched.**
+  - The brief took the difference between consecutive `tx_input conn=A` lines as the period, but the plant logs that line only when the input word changes (means of 256 to 342 ms on `f3`). The worker changed nothing and proposed the right measure: time difference over `seq` difference. On `~/lab-runs/ps20w/f3` (before the change): stock 8000.72 / 8000.69 / 8000.50 µs (N / P / E), own 8565.20 / 8569.19 / 8566.20 µs (`~/lab-runs/ps20p/calib/`). So the defect shows only on own clocks, as `oc06` said.
+  - **Second attempt** (Sonnet 5.6, same brief `w191-ps20c.txt` with the section "HOW THE PERIOD IS MEASURED", started 12:28, hard limit 14:15; task id ends `0123abd7-5050-41ca-a6d8-b7928d402a7b`; the first task id `6376e5c5...` is finished). Same worktree, same goal check with the corrected measure; `fake_ch` may be reported as "changed, not measured".
+  - **Streams:** Sonnet 2 of 2 (`ps20c` second attempt, `ps20d`).
 - **29 Dec 12:27: two Sonnet 5.6 workers dispatched for PressGuard's next steps: `ps20c` (trusted senders keep 8 ms on any clock) and `ps20d` (statement and docs tell the new wiring).**
   - **`ps20c`** (brief `w191-ps20c.txt`, started {T}, hard limit 14:15; task id ends `6376e5c5-0477-4541-b8b8-6744b7f5c4a4`). Its own worktree `~/lab-wt/pressguard-period` (branch `dev/pressguard-period` at 939ef101, local only), so that its trial image does not pick up `ps20d`'s half-made text. Files: `trusted/plant/src/main.c`, `trusted/fake_ch/src/main.c`, new `tools/hostsim/tests/test_period.py`. Goal check: host suite 1 failed / 285 + new passed / 1 xfailed; trial image `ps20p-l4-tN` and `-tN-oc` (at most two); `reference@stock` and `reference@own` 17 of 17; INPUT period of `tx_input conn=A` mean 8000 ± 1 µs on both rows, calibrated on `~/lab-runs/ps20w/f3` (expected about 8001 and 8560); every check detail that differs from `f3`. Runs `~/lab-runs/ps20p/`. **On collection:** diff, rerun the suite with `TMPDIR=~/lab-scratch/pt`, recompute the periods from the logs myself, then commit and cherry-pick onto `dev/pressguard-wire`.
   - **`ps20d`** (brief `w192-ps20d.txt`, started {T}, hard limit 13:45; task id ends `c815e85c-0d40-4d54-9567-d084eb40598b`). Worktree `~/lab-wt/pressguard-wire`. Files: `tools/statement/problem.src.md`, the five generated `ide/problem` files, `docs/SCENARIO.md`, `docs/INSTRUCTOR.md`, three READMEs, `scenario.yaml`. No requirement, number or bound may change. Goal check: `build.py` regenerates, `test_levels.py` passes, four searches for the old sentences find nothing, table old → new with the generator line behind each new sentence. **On collection:** read every changed sentence against the generators; check that no number moved; commit on `dev/pressguard-wire`.
