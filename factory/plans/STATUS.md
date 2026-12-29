@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 15:20
+Last update: 2026-12-29 15:35
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 15:35: HALO's own sandbox does not meet the kit's rules; repair dispatched.** `hl24a` (DeepSeek, 3 min, report `~/lab-reports/20261226/hl24a.md`): 16 rules of `SANDBOX.md`, 6 met, 9 not met, 1 not applicable. Read by me in `~/lab-audit/halo` (0879d266): `trusted/harness/run_eval.sh:84-103` returns 1 after 5 s of SIGTERM without sending SIGKILL and lines 168, 178, 181 ignore it, so a process that ignores SIGTERM lives through the Renode run; `docker/Dockerfile:15,52` leave `/workspace/harness` readable for the participant's build; no record or comparison of trusted files; no limits on the build but the 300 s timer. No false pass was shown: the verdict comes from the bus controller's log in a 0700 directory of root. The phase on the command line of `lab_results.py` (rule 8) has no reader once the build's processes are dead: left as it is, to be written as a sentence. Not checked by me: the six MET rows. Decided: no sentence for the gate's UNKNOWN and no promotion of `hc23`; HALO adopts `labkit.sandbox` the way BMS does (`run_bms.sh`). Worker `hl24b` (DeepSeek, brief `w201-hl24b.txt`, worktree `~/lab-wt/halo-sandbox`, branch `dev/halo-sandbox`, limit 16:35). Baseline: `trusted/harness` 28 passed with kit 1.6.0 (`~/lab-scratch/hl24/kit160`); with the hub's kit 1.6.1 `test_firmware_that_fills_the_log_ends_the_run` fails (Renode exit 153, void instead of a failed `run-completes`): the third scenario where kit 1.6.1 changes a result. On collection: rerun the tests, read the diff, commit; image `hc24-l1/-l2`, `labkit.sandbox --selftest` in a pod, the whole matrix again; persona round only on that image.
 - **29 Dec 15:20: check-in. The engine is back and a new token is minted (ends 30 Dec 14:44). No worker was running. Three DeepSeek workers dispatched: `pv09a`, `pf01`, `hl24a`. Flights: `ps20mx` matrices still out; `aql24` waits behind them, now on 8 pods.**
   - **Engine** (`fep-probe.py`, 15:14 and 15:19): healthy, 2 ready workers, first token after 1.2 s and 0.3 s. Token ends 2026-12-30 14:44:00: **`TOKEN_GUARD='2026-12-30 13:00'`** in every chain; no launch in hours 03 and 04 (restart at 04:00). The Sonnet fallback ends here: workers are DeepSeek on opencode again, at most six streams, probe before adding one.
   - **Relay:** memory 3 GB available at 15:14 (lower than this morning's 4.4), `/` 96 %, `/tmp` 72 %. Three workers, not six, until the memory is read again.

@@ -4275,3 +4275,9 @@ Reading the whole diff found four things the goal check would have passed.
 - The engine answered again at 15:14 after about seven hours, with a token to 30 Dec 14:44. The day on the fallback (Sonnet 5.6, two streams) gave: PressGuard's wiring repaired, three AquaLine grader faults found and repaired, the media study, SkyPatch's radio limit measured.
 - Before asking for a persona round I ran the preflight on the candidates. It refused both, one for a field name (`run_anyway` where the contract says `run.matrix_only`), and its own tests were red. Lesson for the brief list: run the gatekeeper's tests before trusting the gatekeeper.
 - Cluster quota is shared between matrices and persona rounds on purpose from now on: a matrix chain takes 8 pods when the engine is up.
+
+## 29 Dec 15:35: HALO's sandbox against the kit's rules (hl24a), repair dispatched (hl24b)
+
+- Study `hl24a`: 6 of 16 rules met, 9 not met, 1 not applicable. Read by me: the kill loop never reaches SIGKILL when SIGTERM is ignored (`run_eval.sh:86-93`) and its failure is ignored (`:168,:178,:181`); the harness is readable for the build (`Dockerfile:15,52`); no Manifest.
+- No promotion of `hc23`. Worker `hl24b` moves the build to `labkit.sandbox` (snapshot, build, verify) after the BMS model; limit 16:35.
+- Baseline `trusted/harness`: 28 passed (kit 1.6.0); 1 failed, 27 passed with kit 1.6.1 (`fills_the_log`, Renode exit 153).
