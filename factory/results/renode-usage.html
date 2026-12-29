@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Renode usage across the lab</title>
+<style>
+  .wrap { font-family: var(--font-sans); color: var(--foreground); font-size: 13px; line-height: 1.4; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .kpi b { display: block; font-size: 26px; font-weight: 600; line-height: 1.15; }
+  .kpi span { color: var(--muted-foreground); font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 28px; }
+  h3 { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+  .sub { color: var(--muted-foreground); font-size: 12px; margin: 0 0 10px; }
+  .row { display: grid; grid-template-columns: 128px 1fr 74px; align-items: center; gap: 8px; height: 22px; border-radius: 4px; }
+  .row:hover { background: var(--secondary); }
+  .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track { height: 12px; position: relative; }
+  .bar { height: 12px; background: var(--chart-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .val small { color: var(--muted-foreground); font-size: 11px; }
+  .note { color: var(--muted-foreground); font-size: 12px; margin-top: 18px; }
+  #tip { position: fixed; pointer-events: none; display: none; background: var(--popover); color: var(--popover-foreground);
+         border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12px; max-width: 280px; z-index: 5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><b>22</b><span>scenarios, all on Renode 1.16.1</span></div>
+    <div class="kpi"><b>73</b><span>emulated machines in the graded runs</span></div>
+    <div class="kpi"><b>3</b><span>microcontrollers, all Arm Cortex-M</span></div>
+    <div class="kpi"><b>18</b><span>custom C# device models, about 10,700 lines</span></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Counted at each scenario branch's head on 29 Dec 2026. Machines are counted at each scenario's largest level. Bars inside one panel share a scale; panels do not.</p>
+</div>
+<div id="tip"></div>
+<script>
+const panels = [
+  { t: "Microcontroller, by emulated machine", s: "Share of the 73 machines", unit: "machines", total: 73, rows: [
+    ["STM32F407", 58, "20 scenarios; Renode's stm32f4 / stm32f4_discovery platform"],
+    ["nRF52840", 12, "2 scenarios: GhostTag (11 machines) and PinVault (1)"],
+    ["STM32F746", 3, "1 scenario: three of ColdGate's five machines, on a custom platform file"] ] },
+  { t: "How the machines of a scenario are linked", s: "Scenarios of 22; ColdGate counts under two links", unit: "scenarios", total: 22, rows: [
+    ["Single machine", 10, "UnderDeck, YubiKey, PinVault, GaraVoce, TideMark, TimeCage, QuietTick, StackWatch, TurnKeeper, SteadyCut"],
+    ["UART hub", 8, "AquaLine, VoltChain, HALO, PressGuard, QuakeNet, SkyPatch, ColdGate, UndaVerde"],
+    ["CAN hub", 2, "VanGate (two buses) and CarpatSat"],
+    ["BLE radio medium", 1, "GhostTag: 11 nodes, 92 m range, 10 µs quantum"],
+    ["Ethernet switch", 1, "ColdGate (it also has an RS-485 UART hub)"],
+    ["Shared C# model", 1, "GridSync: three nodes coupled through one model"] ] },
+  { t: "What plays the outside world", s: "Scenarios of 22; each scenario is in exactly one row (model only, firmware only, or both)", unit: "scenarios", total: 22, rows: [
+    ["C# model", 12, "A custom peripheral model in Renode simulates the plant, the peer or the bus"],
+    ["Trusted firmware", 7, "Other emulated machines run firmware the student cannot change: AquaLine, VoltChain, HALO, PressGuard, SkyPatch, ColdGate, GhostTag"],
+    ["Both", 3, "QuakeNet, VanGate, CarpatSat"] ] },
+  { t: "Zephyr driver classes the firmware switches on", s: "Scenarios of 22 with the class enabled in a firmware config; the custom-registers row has none", unit: "scenarios", total: 22, rows: [
+    ["UART / serial", 14, "12 of them interrupt-driven; the rest use it as a console"],
+    ["Custom registers", 6, "No driver class enabled: the firmware talks to the C# model's memory-mapped registers (YubiKey is bare-metal, not Zephyr)"],
+    ["GPIO", 4, "QuakeNet, TideMark, UndaVerde, SteadyCut"],
+    ["Flash", 3, "GhostTag, SkyPatch, plus YubiKey's bare-metal flash code"],
+    ["CAN", 2, "VanGate, CarpatSat"],
+    ["PWM", 2, "UnderDeck, SteadyCut"],
+    ["SPI", 1, "TideMark"],
+    ["I2C + sensor", 1, "QuakeNet"],
+    ["Bluetooth LE", 1, "GhostTag"],
+    ["Ethernet / TCP-IP", 1, "ColdGate"] ] },
+  { t: "Machines per scenario", s: "Emulated machines in one graded run", unit: "machines", total: 73, rows: [
+    ["GhostTag", 11], ["QuakeNet", 8], ["AquaLine", 6], ["VoltChain", 6], ["PressGuard", 5], ["SkyPatch", 5],
+    ["VanGate", 5], ["ColdGate", 5], ["UndaVerde", 4], ["GridSync", 3], ["CarpatSat", 3], ["HALO", 2],
+    ["10 others, each", 1, "UnderDeck, YubiKey, PinVault, GaraVoce, TideMark, TimeCage, QuietTick, StackWatch, TurnKeeper, SteadyCut"] ], noshare: true },
+  { t: "Custom C# model code per scenario", s: "Lines of C#; 15 scenarios have at least one model", unit: "lines", total: 10741, rows: [
+    ["VanGate", 2014, "LabSTMCAN: a CAN controller model"], ["CarpatSat", 1981, "LabSTMCAN: near copy of VanGate's"],
+    ["UnderDeck", 870, "QuadPlant: quadcopter plant"], ["TideMark", 854, "TM24: SPI sensor with chip-select and interrupt lines"],
+    ["YubiKey", 708, "MockUSBHIDHost and PowerCutBench"], ["TurnKeeper", 674, "BusPeer"],
+    ["UndaVerde", 640, "SignalHead, CentreModel, BusLogger"], ["TimeCage", 514, "OvenBench"],
+    ["StackWatch", 468, "PumpBench"], ["SteadyCut", 436, "MotorPlant"], ["GridSync", 357, "GridClock"],
+    ["QuietTick", 347, "MeterPeer"], ["PinVault", 321, "VaultFront"], ["QuakeNet", 309, "QnAccel"], ["GaraVoce", 248, "GaraCodec"] ] },
+  { t: "Bus interfaces the C# models implement", s: "Models of 18; a model can implement several", unit: "models", total: 18, rows: [
+    ["32-bit registers", 17, "IDoubleWordPeripheral: memory-mapped register block"],
+    ["Fixed size", 15, "IKnownSize"],
+    ["CAN", 2, "ICAN: the two LabSTMCAN models"],
+    ["GPIO input", 2, "IGPIOReceiver: TM24 and SignalHead"],
+    ["16-bit registers", 2, "IWordPeripheral: QuadPlant and PowerCutBench"],
+    ["8-bit registers", 2, "IBytePeripheral: QuadPlant and PowerCutBench"],
+    ["SPI", 1, "ISPIPeripheral: TM24"] ] },
+  { t: "Firmware base", s: "Scenarios of 22", unit: "scenarios", total: 22, rows: [
+    ["Zephyr 4.4.1", 21, "All scenarios except YubiKey"],
+    ["Bare-metal", 1, "YubiKey: Makefile and linker script, no RTOS"] ] }
+];
+const grid = document.getElementById("grid"), tip = document.getElementById("tip");
+const fmt = n => n.toLocaleString("en-US");
+for (const p of panels) {
+  const max = Math.max(...p.rows.map(r => r[1]));
+  const sec = document.createElement("section");
+  sec.innerHTML = `<h3>${p.t}</h3><p class="sub">${p.s}</p>`;
+  for (const [name, v, more] of p.rows) {
+    const share = Math.round(100 * v / p.total);
+    const row = document.createElement("div");
+    row.className = "row"; row.tabIndex = 0;
+    row.innerHTML = `<div class="name">${name}</div><div class="track"><div class="bar" style="width:${100 * v / max}%"></div></div>` +
+      `<div class="val">${fmt(v)}${p.noshare ? "" : ` <small>${share} %</small>`}</div>`;
+    row.dataset.tip = `${name}: ${fmt(v)} ${p.unit}` + (p.noshare ? "" : ` (${share} % of ${fmt(p.total)})`) + (more ? `. ${more}` : "");
+    row.setAttribute("aria-label", row.dataset.tip);
+    sec.appendChild(row);
+  }
+  grid.appendChild(sec);
+}
+function show(e, el) {
+  tip.textContent = el.dataset.tip; tip.style.display = "block";
+  const r = el.getBoundingClientRect();
+  const x = e.clientX !== undefined && e.clientX ? e.clientX : r.left + 40, y = e.clientY !== undefined && e.clientY ? e.clientY : r.bottom;
+  tip.style.left = Math.min(x + 12, window.innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = (y + 14) + "px";
+}
+document.querySelectorAll(".row").forEach(el => {
+  el.addEventListener("mousemove", e => show(e, el));
+  el.addEventListener("focus", e => show(e, el));
+  el.addEventListener("mouseleave", () => tip.style.display = "none");
+  el.addEventListener("blur", () => tip.style.display = "none");
+});
+</script>
+</body>
+</html>
