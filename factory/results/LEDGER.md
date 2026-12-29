@@ -4490,3 +4490,15 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   code in a variable before any other command runs, and `prep-ps20.sh` prints the surface's file count.
 - Two chains of two sessions are four sessions: 1.2 GB of relay memory. Workers and four sessions do not fit together
   under the 12.5 GB slice tonight.
+
+## 30 Dec 01:21: PinVault's first clean flight; what the PressGuard rounds show so far
+
+- `pv10` confirms the cause of pv09's void rows (the run judged against the script's end, 50 ms past the plan's): same
+  rows, same images but for the one-line fix, 0 void of 191.
+- PinVault's margins tool reads a row's `output/` directory (front.log), which only rows flown with `--full-output`
+  keep: 5 of 7 reference rows. The other two (matrix batches) have results.json only. A flight script's reference
+  rows should all keep full output.
+- PressGuard `ps20`, 22 sessions finished, all passed. At level 1 three of six personas passed after the budget (101,
+  97 and 91 minutes against 90), each after three or four failed local checks; the other three passed in 30 to 36
+  minutes with at most one. The local check, not the twin run, is where the slower personas spend their time. Whether
+  90 minutes is the right budget for level 1 is a question for the round's reading, not answered here.

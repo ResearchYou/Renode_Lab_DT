@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 00:02
+Last update: 2026-12-30 01:21
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,16 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 01:21 (check-in 01:14): PinVault `pv10` is its first image of record; PressGuard rounds nearly done.**
+  PinVault (`pinvault/scenario` `339363b5`): flight `pv10` 191 matrix rows, none void (pv09: 183 of 187), 40 and 33
+  mutants `mismatch=0 OK`, 21 margins equal pv08, every gate item PASS but (g) (never had a round). Surfaces extracted
+  (15 files a level). Worker ph01 writes its hint ladders (`w230-ph01.txt`, limit 02:40, worktree
+  `~/lab-wt/pinvault-hints`, branch `dev/pinvault-hints-pv10`, task uuid `ca6ef765-a774-4c81-8fb2-999039fb9820`).
+  PressGuard `ps20` rounds: l1 6 of 6 passed (3 within the 90 minutes, 3 over by 11 to 27), l2 6 of 6 (5 in budget),
+  l3 5 of 5 and l4 5 of 5 so far (sofia-martins still running on both); gate (g) reads PASS. Queue: HALO (f), YubiKey L3
+  (g), AquaLine L1 (h); nothing launches in hours 03 and 04. Ready to dispatch when ph01 ends (memory: 2.5 GB available
+  with one worker and two sessions): MeterLink step 2 without the grader, brief `w231-lk04.txt` (model into the tree,
+  plan in range over 4000 plans, validator's void rules, participant host suite; limit to set before 03:00).
 - **30 Dec 00:02: PressGuard persona rounds started at 00:00 (`ps20-l1` and `ps20-l2` first, four sessions at a time).**
   They had waited on two surfaces that did not exist: the extractions of `ps20-l1` and `-l2` timed out on quota at 21:27
   and 22:27 (16 of 16 CPUs for an hour each) and left empty directories; I had recorded "four surfaces" from the script's
