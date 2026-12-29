@@ -1,0 +1,31 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 102,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "R11 and R12 give 25-30 ms in the text but 18-42 ms in the limit column, and it was not clear whether the search starts at the silent station or at the next address; I also first thought there were 14 polls instead of 15.", "minutes": 25, "resolved_by": "hint 1 and the twin report"},
+    {"what": "During the long embedded noise frame I sent retry tokens while the bus was busy; the report's RX ... busy lines were hard to read and I only understood after checking bus.log around the embedded frame.", "minutes": 20, "resolved_by": "the report and bus.log"}
+  ],
+  "confusing_terms": ["MS/TP", "CRC", "RTOS", "ISR", "UART/USART", "embedded", "busy", "trusted-inputs", "twin", "poll (for master vs poll answered)"],
+  "best_moment": "Seeing all 22 checks pass and 55/55 points after realizing every wait is just one deadline measured from the last byte on the bus.",
+  "worst_moment": "After fixing successor and search I still got 44/55 because the long embedded frame made me transmit on a busy bus, and the report said I sent a token when it was not my turn.",
+  "suggestions": [
+    "Expand MS/TP, CRC, RTOS and ISR at first use, and explain what the twin and trusted-inputs mean.",
+    "Make R11 and R12 use one timing range consistently and say explicitly that the search starts at the address after the silent station and includes the silent address last.",
+    "Explain in the report what RX ... busy means and that a long foreign frame still counts as the successor starting.",
+    "State clearly that while alone the 300 ms poll rule replaces the 50-token poll rule."
+  ],
+  "quote": "It is a demanding lab, but once you write each timeout as a deadline from the last byte, the protocol becomes a clear state machine and the report tells you exactly where to look."
+}

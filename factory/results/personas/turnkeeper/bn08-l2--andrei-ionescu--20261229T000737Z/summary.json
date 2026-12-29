@@ -1,0 +1,237 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn08-l2--andrei-ionescu--20261229T000737Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/turnkeeper:bn08-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 46.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 139,
+      "minutes": 39.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 1235317,
+        "output": 6331,
+        "reasoning": 37701
+      },
+      "wall_seconds": 806.1,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 2170224,
+        "output": 5254,
+        "reasoning": 16428
+      },
+      "wall_seconds": 389.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:15:27Z",
+      "minute": 39.71,
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 33.9,
+      "queue_seconds": 4.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 29.751,
+      "memory_peak_bytes": 933490688,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T00:21:28Z",
+      "minute": 46.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 38.1,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.765,
+      "memory_peak_bytes": 935235584,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T00:23:57Z",
+      "minute": 46.28,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 32.9,
+      "queue_seconds": 4.9,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 19,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.034,
+      "memory_peak_bytes": 930177024,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T00:26:43Z",
+      "minute": 46.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 33.9,
+      "queue_seconds": 5.2,
+      "n": 4,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.682,
+      "memory_peak_bytes": 926945280,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 2,
+      "at": "2026-12-29T00:26:07Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T00:15:12Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn08-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn08/matrix-l2/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn08/graded-l2/p2/output/batch/starter@c"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a"
+  ],
+  "tokens_total": {
+    "input": 3405541,
+    "output": 11585,
+    "reasoning": 54129
+  },
+  "wall_seconds": 1195.8,
+  "queue_seconds_total": 19.5,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 2
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      3,
+      4,
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Sole-master token ownership: token-to-self was rejected and reports were marked sent without the token; search start address and the 15-address count were also off",
+        "minutes": 25,
+        "resolved_by": "hint 1 and bus.log inspection"
+      }
+    ],
+    "confusing_terms": [
+      "make a new token",
+      "given your token",
+      "while station X may still start",
+      "your search began with address X, it begins at Y"
+    ],
+    "best_moment": "Seeing 24/24 host tests pass on the first compile and then 55/55 after fixing sole mode.",
+    "worst_moment": "Reading that a report sent after my own token-to-self was 'without the token' and that a token to myself was treated as giving the token to myself as another station.",
+    "suggestions": [
+      "State explicitly what keeps token ownership in sole mode and whether token-to-self is legal.",
+      "Make checker messages say expected vs actual in unambiguous grammar.",
+      "Give one concrete timing diagram for search, retry and sole mode.",
+      "Make hint 1 specific to sole mode instead of a generic deadline checklist."
+    ],
+    "quote": "The bus log and checks are sharp enough to debug a protocol, but the token-ownership rules in the checker feel like hidden requirements compared to a real MS/TP spec."
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}

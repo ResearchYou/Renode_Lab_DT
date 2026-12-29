@@ -1,0 +1,35 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "When alone after a failed search I kept sending tokens to myself; the report said no successor had answered the search and later that a token to myself was unsolicited. I had to stop sending a token and just keep the token while sending reports and polls.", "minutes": 18, "resolved_by": "run report error text"},
+    {"what": "Search order wording: I started polling the silent station itself, then tried stopping at my own address, before getting the address-after-silent and full wrap right.", "minutes": 12, "resolved_by": "run report error text"}
+  ],
+  "confusing_terms": [
+    "search upwards from the silent station (start at silent address, after it, or stop at your own address?)",
+    "slot",
+    "regenerate/make the token",
+    "successor has answered your search"
+  ],
+  "best_moment": "Seeing 55/55 and all 22 checks turn green on the seventh run.",
+  "worst_moment": "Burning three runs in a row on the alone-on-the-bus token rule because the error text only hinted at what not to do.",
+  "suggestions": [
+    "Say explicitly in the statement that a sole master holds the token and sends reports without sending a token frame.",
+    "Make the search error say whether the first poll should be the silent station's own address or the next one, and when the scan ends.",
+    "Let the typing meter show the projected session minutes before I write 80 lines, not only after."
+  ],
+  "quote": "Fun state-machine puzzle with a fast twin loop, but the alone/search edge cases cost me a few runs of guessing from cryptic check messages."
+}

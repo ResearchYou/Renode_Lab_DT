@@ -1,0 +1,35 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 2
+  },
+  "sus": [3, 3, 3, 3, 4, 3, 3, 3, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Sole-master token ownership: token-to-self was rejected and reports were marked sent without the token; search start address and the 15-address count were also off", "minutes": 25, "resolved_by": "hint 1 and bus.log inspection"}
+  ],
+  "confusing_terms": [
+    "make a new token",
+    "given your token",
+    "while station X may still start",
+    "your search began with address X, it begins at Y"
+  ],
+  "best_moment": "Seeing 24/24 host tests pass on the first compile and then 55/55 after fixing sole mode.",
+  "worst_moment": "Reading that a report sent after my own token-to-self was 'without the token' and that a token to myself was treated as giving the token to myself as another station.",
+  "suggestions": [
+    "State explicitly what keeps token ownership in sole mode and whether token-to-self is legal.",
+    "Make checker messages say expected vs actual in unambiguous grammar.",
+    "Give one concrete timing diagram for search, retry and sole mode.",
+    "Make hint 1 specific to sole mode instead of a generic deadline checklist."
+  ],
+  "quote": "The bus log and checks are sharp enough to debug a protocol, but the token-ownership rules in the checker feel like hidden requirements compared to a real MS/TP spec."
+}

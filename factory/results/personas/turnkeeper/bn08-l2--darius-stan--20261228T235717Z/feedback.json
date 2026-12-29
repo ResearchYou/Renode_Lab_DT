@@ -1,0 +1,30 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Search poll order: I started polling at the silent station instead of the address after it.", "minutes": 15, "resolved_by": "run report: 'it begins at 5'"},
+    {"what": "Writing the retry/search/alone timer state machine with the right 27 ms waits and the 25-token poll counter.", "minutes": 20, "resolved_by": "trial and error from run reports"}
+  ],
+  "confusing_terms": ["successor", "slot time", "poll for master", "guarded token", "frame gap", "regen"],
+  "best_moment": "Seeing the twin print 24 of 24 host tests PASS right after my two little functions worked.",
+  "worst_moment": "Getting a report saying my search began at address 4 instead of 5 after spending a whole block on the timer code.",
+  "suggestions": [
+    "less text, put the expected frames and timings in a small table or example",
+    "a simple state diagram for retry/search/poll/alone would save a lot of guessing",
+    "the per-block typing limit is odd when the fix is a state machine in one file"
+  ],
+  "quote": "It's a lot of reading and weird C timing stuff, but the simulator verdicts are cool and it feels great when all the checks go green."
+}

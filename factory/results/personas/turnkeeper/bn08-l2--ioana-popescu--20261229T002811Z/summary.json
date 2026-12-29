@@ -1,0 +1,226 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn08-l2--ioana-popescu--20261229T002811Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn08-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 81.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 239173,
+        "output": 2952,
+        "reasoning": 13955
+      },
+      "wall_seconds": 404.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 27,
+      "minutes": 21.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 157597,
+        "output": 1179,
+        "reasoning": 1149
+      },
+      "wall_seconds": 31.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1024071,
+        "output": 4200,
+        "reasoning": 16601
+      },
+      "wall_seconds": 309.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:36:10Z",
+      "minute": 70.4,
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 36.0,
+      "queue_seconds": 4.2,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.845,
+      "memory_peak_bytes": 979771392,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T00:39:53Z",
+      "minute": 81.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 37.0,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.201,
+      "memory_peak_bytes": 932700160,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T00:29:50Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T00:34:42Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-29T00:35:14Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn08-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn08/matrix-l2/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn08/graded-l2/p2/output/batch/starter@c"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a"
+  ],
+  "tokens_total": {
+    "input": 1420841,
+    "output": 8331,
+    "reasoning": 31705
+  },
+  "wall_seconds": 746.1,
+  "queue_seconds_total": 10.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 82,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding exactly when retry, successor search and new-master polling should run, and why a bad-header frame must not trigger a retry",
+        "minutes": 20,
+        "resolved_by": "reading the check failure and the bus.log around the badhdr event"
+      }
+    ],
+    "confusing_terms": [
+      "slot time",
+      "no-token time",
+      "poll one address between you and your successor",
+      "usage timeout",
+      "poll-rate wording: every 50 tokens, or oftener but not oftener than every 25"
+    ],
+    "best_moment": "Seeing run-02 turn all 22 checks green after fixing the poll-reply successor and the bad-header retry behaviour.",
+    "worst_moment": "Typing too many lines in block 3 and realising the block took 40 minutes instead of 20.",
+    "suggestions": [
+      "Add one small diagram or timing example of the token retry, search and poll cycle so the order of the 27 ms waits is easier to picture.",
+      "Show the token count or poll interval in the report so it is easier to debug the poll-rate check."
+    ],
+    "quote": "It is a hard lab, but seeing the token ring recover after a dead successor is actually really satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -1,0 +1,67 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 24 of 24 cases right
+[PASS] The grader's own files are unchanged after your build: 104852 trusted files unchanged
+seed 550267496 (TK_SEED=<n> replays one)
+renode seed 550267496: {'exit_code': 0, 'wall_seconds': 15.263, 'cpu_seconds': 16.331, 'cpu_budget_seconds': 100.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.563, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 26.0, 'virtual_seconds': 26.01}
+the bus log of this run: /workspace/output/bus.log
+[PASS] The simulation runs to its end: Renode reached 26 s
+[PASS] The processor is idle for at least half of the run: seed 550267496: your node executed 43011059 of the 2590000000 instructions a never-idle processor executes in the 25.9 s simulated (2%), the limit is half
+[PASS] Your frames are well formed: passed with seed 550267496
+[PASS] The token is sent again, once, to a silent successor: passed with seed 550267496
+[FAIL] A new successor is searched address by address: seed 550267496: your next search poll at bus.log 15377855 came 250996 us after the last byte: allowed 18000 to 42000 us. Look at bus.log 15377855.
+       expected polls upwards from the silent station, each 18 to 42 ms after silence, skipping yourself, got seed 550267496: your next search poll at bus.log 15377855 came 250996 us after the last byte: allowed 18000 to 42000 us. Look at bus.log 15377855.
+[PASS] A new master is found and given the token: passed with seed 550267496
+[PASS] A lost token is made in your slot: passed with seed 550267496
+[PASS] Alone on the bus you go on: passed with seed 550267496
+[FAIL] New masters are polled for, not too often: seed 550267496: your poll at bus.log 948475: 0 tokens since the poll before, allowed 16 to 70. Look at bus.log 948475.
+       expected 16 to 70 of your tokens between two polls, got seed 550267496: your poll at bus.log 948475: 0 tokens since the poll before, allowed 16 to 70. Look at bus.log 948475.
+[FAIL] What asks nothing of you draws nothing: seed 550267496: you sent a token to 4 at bus.log 894394: the frame before it (the embedded frame ending at bus.log 949762) asks nothing of you, so you owe no frame. Look at bus.log 894394.
+       expected no frame after a wrong, foreign, broadcast or unfinished frame, got seed 550267496: you sent a token to 4 at bus.log 894394: the frame before it (the embedded frame ending at bus.log 949762) asks nothing of you, so you owe no frame. Look at bus.log 894394.
+[FAIL] You send only when it is your turn: seed 550267496: you sent a token to 4 at bus.log 894394 without the token and without being polled or asked. Look at bus.log 894394.
+       expected frames only while you hold the token or in answer to a poll or request for you, got seed 550267496: you sent a token to 4 at bus.log 894394 without the token and without being polled or asked. Look at bus.log 894394.
+[PASS] The token is used in time and passed on: passed with seed 550267496
+[PASS] A poll is answered: passed with seed 550267496
+[PASS] A request is answered with a fresh value: passed with seed 550267496
+[PASS] A slow point is postponed: passed with seed 550267496
+[PASS] The postponed data follows with a token: passed with seed 550267496
+[PASS] Every queued report is sent once, with a token: passed with seed 550267496
+[PASS] One data frame a token: passed with seed 550267496
+[PASS] A silence inside a frame is judged right: passed with seed 550267496
+wall seconds: {'build': 11.3, 'host': 0.1, 'renode': 15.263, 'total': 27.8}
+Since the earlier run: 4 fixed, 1 broken, 3 still failing (points 35 -> 44).
+  fixed    retry: The token is sent again, once, to a silent successor
+  fixed    lost-token: A lost token is made in your slot
+  fixed    sole: Alone on the bus you go on
+  fixed    token: The token is used in time and passed on
+  BROKEN   ignores: What asks nothing of you draws nothing
+  failing  search: A new successor is searched address by address (different message now)
+  failing  poll-rate: New masters are polled for, not too often (different message now)
+  failing  turn: You send only when it is your turn (different message now)
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=stm32f4-turnkeeper variant=level-2 passed=0 score=44/55 checks=18/22 task=16/20 verdict=fail
+=== Report ===
+44 of 55 points; 4 required checks failed; task progress 16 of 20 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] The processor is idle for at least half of the run
+[PASS] Your frames are well formed
+[PASS] The token is sent again, once, to a silent successor
+[FAIL] A new successor is searched address by address: seed 550267496: your next search poll at bus.log 15377855 came 250996 us after the last byte: allowed 18000 to 42000 us. Look at bus.log 15377855.
+[PASS] A new master is found and given the token
+[PASS] A lost token is made in your slot
+[PASS] Alone on the bus you go on
+[FAIL] New masters are polled for, not too often: seed 550267496: your poll at bus.log 948475: 0 tokens since the poll before, allowed 16 to 70. Look at bus.log 948475.
+[FAIL] What asks nothing of you draws nothing: seed 550267496: you sent a token to 4 at bus.log 894394: the frame before it (the embedded frame ending at bus.log 949762) asks nothing of you, so you owe no frame. Look at bus.log 894394.
+[FAIL] You send only when it is your turn: seed 550267496: you sent a token to 4 at bus.log 894394 without the token and without being polled or asked. Look at bus.log 894394.
+[PASS] The token is used in time and passed on
+[PASS] A poll is answered
+[PASS] A request is answered with a fresh value
+[PASS] A slow point is postponed
+[PASS] The postponed data follows with a token
+[PASS] Every queued report is sent once, with a token
+[PASS] One data frame a token
+[PASS] A silence inside a frame is judged right
+Full log: logs/run-03.log
+Full report: output/report.html

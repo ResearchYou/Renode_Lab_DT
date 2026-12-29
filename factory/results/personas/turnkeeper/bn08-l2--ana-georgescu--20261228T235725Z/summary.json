@@ -1,0 +1,222 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn08-l2--ana-georgescu--20261228T235725Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/turnkeeper:bn08-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 36.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 146,
+      "minutes": 36.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 1271612,
+        "output": 9318,
+        "reasoning": 34197
+      },
+      "wall_seconds": 651.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 595470,
+        "output": 1962,
+        "reasoning": 1814
+      },
+      "wall_seconds": 195.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:04:20Z",
+      "minute": 36.25,
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 32.9,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.039,
+      "memory_peak_bytes": 928235520,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T00:08:23Z",
+      "minute": 36.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 34.0,
+      "queue_seconds": 5.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 21,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.814,
+      "memory_peak_bytes": 938848256,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T00:10:21Z",
+      "minute": 36.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 35.0,
+      "queue_seconds": 6.1,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.948,
+      "memory_peak_bytes": 932253696,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T00:04:08Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn08-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on bn06-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now bn08-l1, bn08-l2); bn06-l2: 4 of 6 passed in budget, 0 on the first run, hints taken: 7 (the persona image is now bn08-l1, bn08-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn08/matrix-l2/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn08/graded-l2/p2/output/batch/starter@c"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a"
+  ],
+  "tokens_total": {
+    "input": 1867082,
+    "output": 11280,
+    "reasoning": 36011
+  },
+  "wall_seconds": 846.0,
+  "queue_seconds_total": 16.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 76,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 5,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Successor search wording: I polled the silent station itself, then stopped before it; the grader wanted a full sweep starting after the silent station and ending back at it.",
+        "minutes": 18,
+        "resolved_by": "run-twin check message"
+      },
+      {
+        "what": "A corrupt badhdr frame and a cut oversized frame kept me in the token-ACK wait, so I retried the token late and started a bogus search; any bus byte must cancel the retry.",
+        "minutes": 14,
+        "resolved_by": "run-twin check message and bus.log"
+      }
+    ],
+    "confusing_terms": [
+      "poll upwards from the silent station",
+      "badhdr",
+      "EV cut",
+      "EV noise embedded",
+      "bus.log RX/TX labels are relative to the node"
+    ],
+    "best_moment": "Seeing all 22 checks turn green with the processor only 2% busy, because the deadline state machine slept in k_msgq_get exactly as a real Zephyr node should.",
+    "worst_moment": "Realising my synchronous handler turned a single corrupt frame into a chain of bogus retries and a wrong successor at 1694 ms.",
+    "suggestions": [
+      "State explicitly that successor search starts at the address after the silent station, sweeps all 15 other addresses, and ends at the silent station.",
+      "State that any received frame or byte cancels the successor's 25-30 ms start timer, even a corrupt or oversized frame.",
+      "Clarify whether sole-mode polling restarts after the self address or continues from the end of the search sweep.",
+      "Make the 300-token new-master limit safe for the full 14-address span, or say what poll interval is expected.",
+      "Note in the log legend that RX lines are this node's transmissions and TX lines are other stations."
+    ],
+    "quote": "It is a genuinely good MS/TP-style state-machine lab, but read the search-order error message carefully or you will burn a run on wording."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

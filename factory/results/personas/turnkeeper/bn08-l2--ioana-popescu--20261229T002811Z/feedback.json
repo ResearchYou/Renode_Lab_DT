@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 82,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 3, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Understanding exactly when retry, successor search and new-master polling should run, and why a bad-header frame must not trigger a retry",
+      "minutes": 20,
+      "resolved_by": "reading the check failure and the bus.log around the badhdr event"
+    }
+  ],
+  "confusing_terms": [
+    "slot time",
+    "no-token time",
+    "poll one address between you and your successor",
+    "usage timeout",
+    "poll-rate wording: every 50 tokens, or oftener but not oftener than every 25"
+  ],
+  "best_moment": "Seeing run-02 turn all 22 checks green after fixing the poll-reply successor and the bad-header retry behaviour.",
+  "worst_moment": "Typing too many lines in block 3 and realising the block took 40 minutes instead of 20.",
+  "suggestions": [
+    "Add one small diagram or timing example of the token retry, search and poll cycle so the order of the 27 ms waits is easier to picture.",
+    "Show the token count or poll interval in the report so it is easier to debug the poll-rate check."
+  ],
+  "quote": "It is a hard lab, but seeing the token ring recover after a dead successor is actually really satisfying."
+}

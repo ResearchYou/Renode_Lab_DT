@@ -1,0 +1,237 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn08-l2--darius-stan--20261228T235717Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn08-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 80.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 6,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 365521,
+        "output": 2778,
+        "reasoning": 17413
+      },
+      "wall_seconds": 312.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 308588,
+        "output": 1827,
+        "reasoning": 3935
+      },
+      "wall_seconds": 117.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 27,
+      "minutes": 27.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 559634,
+        "output": 2849,
+        "reasoning": 4957
+      },
+      "wall_seconds": 152.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T23:57:44Z",
+      "minute": 6.0,
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 27.7,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 22.697,
+      "memory_peak_bytes": 926130176,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T00:03:39Z",
+      "minute": 53.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 37.0,
+      "queue_seconds": 5.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.313,
+      "memory_peak_bytes": 932478976,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T00:06:12Z",
+      "minute": 80.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+      "wall_seconds": 37.3,
+      "queue_seconds": 6.5,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 30.833,
+      "memory_peak_bytes": 931282944,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T23:57:36Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn08-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on bn06-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now bn08-l1, bn08-l2); bn06-l2: 4 of 6 passed in budget, 0 on the first run, hints taken: 7 (the persona image is now bn08-l1, bn08-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn08/matrix-l2/p2/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/bn08/graded-l2/p2/output/batch/starter@c"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a"
+  ],
+  "tokens_total": {
+    "input": 1233743,
+    "output": 7454,
+    "reasoning": 26305
+  },
+  "wall_seconds": 581.8,
+  "queue_seconds_total": 17.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Search poll order: I started polling at the silent station instead of the address after it.",
+        "minutes": 15,
+        "resolved_by": "run report: 'it begins at 5'"
+      },
+      {
+        "what": "Writing the retry/search/alone timer state machine with the right 27 ms waits and the 25-token poll counter.",
+        "minutes": 20,
+        "resolved_by": "trial and error from run reports"
+      }
+    ],
+    "confusing_terms": [
+      "successor",
+      "slot time",
+      "poll for master",
+      "guarded token",
+      "frame gap",
+      "regen"
+    ],
+    "best_moment": "Seeing the twin print 24 of 24 host tests PASS right after my two little functions worked.",
+    "worst_moment": "Getting a report saying my search began at address 4 instead of 5 after spending a whole block on the timer code.",
+    "suggestions": [
+      "less text, put the expected frames and timings in a small table or example",
+      "a simple state diagram for retry/search/poll/alone would save a lot of guessing",
+      "the per-block typing limit is odd when the fix is a state machine in one file"
+    ],
+    "quote": "It's a lot of reading and weird C timing stuff, but the simulator verdicts are cool and it feels great when all the checks go green."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
