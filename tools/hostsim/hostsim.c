@@ -21,13 +21,14 @@
 #define TICK_US 500
 #define MAXN 6
 #define MAXT 8
-#define PORTS 6 /* index = UART number; 0 unused, 2 is the console */
+#define PORTS 7 /* index = UART number; 0 unused, 2 is the console */
 #define STACK (256 * 1024)
 #define FIFO 65536
 #define FLASH 0x080E0000ul
 #define FLASH_LEN 0x20000ul
 
-const struct device hs_dev_usart1 = {1}, hs_dev_usart2 = {2}, hs_dev_usart3 = {3}, hs_dev_uart4 = {4}, hs_dev_uart5 = {5};
+const struct device hs_dev_usart1 = {1}, hs_dev_usart2 = {2}, hs_dev_usart3 = {3}, hs_dev_uart4 = {4}, hs_dev_uart5 = {5},
+                    hs_dev_usart6 = {6};
 
 struct co {
     ucontext_t ctx;
@@ -260,7 +261,7 @@ static bool step_node(struct node *n)
             got = true;
         }
         if (got && p->en) {
-            p->cb(l == 1 ? &hs_dev_usart1 : l == 3 ? &hs_dev_usart3 : l == 4 ? &hs_dev_uart4 : &hs_dev_uart5,
+            p->cb(l == 1 ? &hs_dev_usart1 : l == 3 ? &hs_dev_usart3 : l == 4 ? &hs_dev_uart4 : l == 5 ? &hs_dev_uart5 : &hs_dev_usart6,
                   p->user);
             any = true;
         }

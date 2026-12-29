@@ -6,9 +6,10 @@
         --no-hmi --seconds 20
 
 Creates ``out-dir/hmi.resc`` (P) or ``out-dir/e.resc`` (E): n2 (role 0x02, plant), the
-channel machines n0 (role 0x0A, channel A) and n1 (role 0x0B, channel B) and the HMI n4 on the
-one hub ``cellnet`` (there is no n3 in P and E to bridge plantnet and cellnet, so the plant's
-USART1 and the channels' USART1 share the hub), USART2 of each to its log (n0.log, n1.log,
+channel machines n0 (role 0x0A, channel A) and n1 (role 0x0B, channel B) and the HMI n4. Every
+hub has two stations (there is no n3 in P and E, so the plant is wired to each of the others:
+``cellnet`` n2.usart1-n0.usart1, ``cellnet_b`` n2.usart3-n1.usart1, ``hminet``
+n2.uart4-n4.usart1), USART2 of each to its log (n0.log, n1.log,
 n2.log, n4.log), the channels' USART3 on the ``crosslink`` hub (n0 <-> n1, ps-03e), 100 us
 quantum,
 serial execution, 25 virtual seconds (P) or ``--seconds`` (E) and quit. The plan's H1 events are
@@ -48,6 +49,8 @@ QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
 HUB_PLANT = "plantnet"
 HUB_CELL = "cellnet"
+HUB_CELL_B = "cellnet_b"
+HUB_HMI = "hminet"
 HUB_XLINK = "crosslink"
 SECONDS = 36.0
 
@@ -88,11 +91,12 @@ def build_script(plant: Path, fake: Path, hmi: Path | None, seed: int, out_dir: 
             for line in op_words(build_plan(seed, segment)):
                 script.raw(line)
         script.uart_file("usart2", str(out_dir / f"{name}.log"))
-    # P and E have no n3: the plant and the channels share one hub so INPUT/OUTPUT reach them.
-    hub = [("n2", "usart1"), ("n0", "usart1"), ("n1", "usart1")]
+    # P and E have no n3: the plant has one link to each channel and, in P, one to the HMI, whose
+    # frames and the channels' STATUS frames it passes on. Two stations a hub: none can collide.
+    script.uart_hub(HUB_CELL, [("n2", "usart1"), ("n0", "usart1")])
+    script.uart_hub(HUB_CELL_B, [("n2", "usart3"), ("n1", "usart1")])
     if hmi is not None:
-        hub.append(("n4", "usart1"))
-    script.uart_hub(HUB_CELL, hub)
+        script.uart_hub(HUB_HMI, [("n2", "uart4"), ("n4", "usart1")])
     # USART3 of n0/n1: the crosslink to the partner (a channel without it latches SAFE on
     # partner silence 20 ms after boot). The fake channels leave USART3 unused, so this is
     # harmless for them.

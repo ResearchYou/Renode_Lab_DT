@@ -5,8 +5,9 @@
     gen_resc_net.py --plant ... --fake ... --net ... --hmi hmi.elf --seed 1 --out-dir /tmp/pg
 
 Creates ``out-dir/net.resc``: n2 (role 0x02, plant) on plantnet, n3 (role 0x03, network) between
-plantnet (USART1) and cellnet (USART3), the channel machines n0 (role 0x0A, channel A) and
-n1 (role 0x0B, channel B) on cellnet (USART1, the channels' network line), their crosslink
+plantnet (USART1) and the channels, the channel machines n0 (role 0x0A, channel A) and
+n1 (role 0x0B, channel B), each on its own link to n3 (USART1, the channels' network line;
+hubs ``cellnet``: n3's USART3; ``cellnet_b``: n3's USART6), their crosslink
 (USART3) through n3 (hubs ``crosslink``: n0 and n3's UART4; ``crosslink_b``: n1 and n3's UART5;
 ps-03e and the crosslink probes), USART2 of each to its log (n0.log, n1.log,
 n3.log, n2.log), 100 us quantum, serial execution, 34 virtual
@@ -16,7 +17,7 @@ operator table (n2's contacts stay idle) in ps-02b; ps-05 writes a trusted recov
 recovery-only AUTO param 1 at 21.5 s before C1) into n2's flash at 0x080E0000 so a closing
 stroke is under the F faults and C1 starts at TDC on every seed, and writes the plan's V1 time
 in ms at 0x080E2000 (word 0; 0/0xFFFFFFFF = none). Without ``--hmi`` there is no HMI node (ps-02b). With
-``--hmi``, n4 (role 0x04, HMI) sits on cellnet (USART1) with an empty command table (word 0 =
+``--hmi``, n4 (role 0x04, HMI) is linked to the plant (hub ``hminet``: n2's UART4 and n4's USART1), with an empty command table (word 0 =
 0 at 0x080E0000) and logs to out-dir/n4.log (ps-02c). The old fake-channel 15-17 s OUTPUT
 faults are off (no PG_FAKE_OUTPUT_FAULTS in the build).
 """
@@ -37,8 +38,11 @@ from labkit.resc import Resc  # noqa: E402
 from generate_plan import OP_TABLE_ADDR, TABLE_ADDR, build_plan, table_words, xl_words  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
+# Renode 1.16.1's stm32f4.repl has no USART6; n3 needs it for channel B's link (RM0090: IRQ 71).
+USART6 = "usart6: UART.STM32_UART @ sysbus <0x40011400, +0x100> { -> nvic@71 }"
 ROLE_ADDR = 0x080FC000
 V1_ADDR = 0x080E2000
+VIA_NET_ADDR = 0x080E2004  # n2: both channels are behind n3
 OP_AUTO_ID = 12
 OP_RESET_ID = 17
 OP_C1_ID = 18
@@ -82,6 +86,8 @@ QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
 HUB_PLANT = "plantnet"
 HUB_CELL = "cellnet"
+HUB_CELL_B = "cellnet_b"
+HUB_HMI = "hminet"
 HUB_XLINK = "crosslink"
 HUB_XLINK_B = "crosslink_b"
 SECONDS = 34.0
@@ -103,6 +109,8 @@ def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
         script.mach_create(name)
         script.mach_set(name)
         script.platform(PLATFORM)
+        if name == "n3":
+            script.raw(f'machine LoadPlatformDescriptionFromString "{USART6}"')
         script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
         script.load_elf(str(elf))
         script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role}")
@@ -117,12 +125,13 @@ def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
                 script.raw(line)
             v1 = next(e for e in plan_n if e.get("id") == "V1")
             script.raw(f"sysbus WriteDoubleWord 0x{V1_ADDR:08X} {round(v1['t_s'] * 1000)}")
+            script.raw(f"sysbus WriteDoubleWord 0x{VIA_NET_ADDR:08X} 1")
         script.uart_file("usart2", str(out_dir / f"{name}.log"))
     script.uart_hub(HUB_PLANT, [("n2", "usart1"), ("n3", "usart1")])
-    cell = [("n3", "usart3"), ("n0", "usart1"), ("n1", "usart1")]
+    script.uart_hub(HUB_CELL, [("n3", "usart3"), ("n0", "usart1")])
+    script.uart_hub(HUB_CELL_B, [("n3", "usart6"), ("n1", "usart1")])
     if hmi is not None:
-        cell.append(("n4", "usart1"))
-    script.uart_hub(HUB_CELL, cell)
+        script.uart_hub(HUB_HMI, [("n2", "uart4"), ("n4", "usart1")])
     # The crosslink runs through n3, which passes it on and changes telegrams in the probes: one hub per
     # channel. P and E have no n3 and connect A and B directly (gen_resc_hmi.py).
     script.uart_hub(HUB_XLINK, [("n0", "usart3"), ("n3", "uart4")])

@@ -64,6 +64,39 @@ def test_target_only_defect_is_seen_by_the_unit_board_and_the_run(tmp_path: Path
     assert "native-suite" in run["failed"] and "on the board" in run["details"]["native-suite"]
 
 
+def test_the_plant_relays_between_the_channels_and_the_hmi(tmp_path: Path) -> None:
+    """The HMI is linked to the plant only: a STATUS frame of each channel reaches it, and its command
+    reaches both channels. The given channel drops HMI frames unread, so this build logs them first."""
+    bld, dump, stage = tmp_path / "build", tmp_path / "dump", tmp_path / "stage"
+    bld.mkdir()
+    dump.mkdir()
+    hostsim.build_trusted(bld)
+    hostsim.suite.stage(ROOT / "reference/firmware", stage)
+    src = stage / "src/main.c"
+    text = src.read_text()
+    old = "    if (f->type != PG_TYPE_INPUT || f->src != PG_ADDR_IO || f->dst != ch_addr) {"
+    assert old in text
+    src.write_text(text.replace(old, """    if (f->type == PG_TYPE_HMI) {
+        log_post("GOT_HMI src=%u dst=%u", (unsigned)f->src, (unsigned)f->dst);
+    }
+""" + old, 1))
+    hostsim.build_channel(stage, bld)
+    elf = bld / "plant.so"
+    plan = hostsim.sh([sys.executable, hostsim.TOOLS / "generate_plan.py", "--seed", 3, "--segment", "P"])
+    (dump / "plan.jsonl").write_text(plan.stdout)
+    gen = hostsim.sh([sys.executable, hostsim.TOOLS / "gen_resc_hmi.py", "--plant", elf, "--fake", elf, "--hmi", elf,
+                      "--seed", 3, "--out-dir", dump])
+    assert gen.returncode == 0, gen.stderr
+    cfg = dump / "hostsim.cfg"
+    cfg.write_text(hostsim.config_from_resc((dump / "hmi.resc").read_text(), bld, dump))
+    assert hostsim.sh([bld / "hostsim", cfg], timeout=60).returncode == 0
+    hmi = (dump / "n4.log").read_text()
+    for ch in "AB":
+        assert re.search(rf"^PG_HMI_STATUS t=\d+ src={ch} ", hmi, re.M), ch
+    for node in ("n0", "n1"):
+        assert "GOT_HMI src=64 dst=0" in (dump / f"{node}.log").read_text(), node
+
+
 @pytest.mark.parametrize("halted, other", [("n1", "A"), ("n0", "B")])
 def test_a_halted_channel_is_silent_behind_the_forwarder(tmp_path: Path, halted: str, other: str) -> None:
     """In segment N the crosslink runs through n3. A channel that halts in a closing stroke must still be

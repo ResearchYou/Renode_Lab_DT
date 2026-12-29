@@ -1,9 +1,12 @@
 /*
  * PressGuard plant node n2: ram physics, light curtain and the IO block.
  *
- * USART1 is plantnet: INPUT telegrams go to channel A (0x0A) and B (0x0B) every 8 ms and the
- * OUTPUT telegrams of both channels drive the down valves through the IO block's own receivers
- * (pg_rx per connection). A channel's valve follows its VALVE_DOWN bit only while its receiver
+ * INPUT telegrams go to channel A (0x0A) and B (0x0B) every 8 ms and the OUTPUT telegrams of
+ * both channels drive the down valves through the IO block's own receivers
+ * (pg_rx per connection). Every serial link has two stations. USART1 goes to channel A and
+ * USART3 to channel B; in segment N USART1 goes to n3, which serves both. UART4 goes to the HMI:
+ * the plant passes the channels' STATUS frames on to it and its commands on to the channels.
+ * A channel's valve follows its VALVE_DOWN bit only while its receiver
  * is enabled; any error or timeout drops that channel's valves at once. A's VALVE_UP drives the
  * return valve. USART2 carries the evidence log: PLANT, EVT and IO lines from one logger thread.
  */
@@ -11,6 +14,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include <zephyr/device.h>
 #include <zephyr/kernel.h>
 
 #include "pg_frame.h"
@@ -40,6 +44,10 @@ struct k_msgq log_queue;
  * script wrote one, so the plant then uses the plain contacts with no operator. */
 #define OP_TABLE_WORDS (1u + 2u * PG_OP_TABLE_MAX)
 #define PLANT_FAULT_ADDR 0x080E2000u /* trusted script: V1 time in ms, 0/0xFFFFFFFF = none */
+#define PLANT_VIA_NET_ADDR 0x080E2004u /* trusted script: 1 = both channels are behind n3 (N) */
+#define PORT_A 0u   /* USART1: channel A, or n3 */
+#define PORT_B 1u   /* USART3: channel B */
+#define PORT_HMI 2u /* UART4 */
 
 static const uint32_t out_conn[CH_COUNT] = {PG_CONN_A_IO, PG_CONN_B_IO};
 static const uint32_t in_conn[CH_COUNT] = {PG_CONN_IO_A, PG_CONN_IO_B};
@@ -52,6 +60,7 @@ static struct pg_op op;
 static struct pg_op_faults op_faults;
 static uint16_t inputs_now;
 static bool have_table;
+static bool via_net;
 static struct pg_rx out_rx[CH_COUNT];
 static uint16_t in_seq[CH_COUNT];
 static uint16_t out_seq[CH_COUNT];
@@ -233,6 +242,39 @@ static const char *err_name(enum pg_comm_error kind)
     }
 }
 
+/* Queue a frame on the link of its destination; destination 0 (the HMI's) goes to both channels. */
+static void send_to_channels(uint8_t dst, const uint8_t *frame, size_t n)
+{
+    if (via_net) {
+        pg_node_tx_frame_port(PORT_A, frame, n);
+        return;
+    }
+    if (dst != PG_ADDR_B) {
+        pg_node_tx_frame_port(PORT_A, frame, n);
+    }
+    if (dst != PG_ADDR_A) {
+        pg_node_tx_frame_port(PORT_B, frame, n);
+    }
+}
+
+/* The HMI hop: STATUS frames of the channels go up to the HMI, its commands down to them. */
+static void relay(unsigned port, const struct pg_frame *f)
+{
+    bool from_hmi = port == PORT_HMI;
+
+    if (f->type != (from_hmi ? PG_TYPE_HMI : PG_TYPE_STATUS)) {
+        return;
+    }
+    uint8_t frame[PG_MAX_FRAME];
+    size_t n = pg_frame_build(f->dst, f->src, f->type, f->payload, f->payload_len, frame);
+
+    if (from_hmi) {
+        send_to_channels(f->dst, frame, n);
+    } else {
+        pg_node_tx_frame_port(PORT_HMI, frame, n);
+    }
+}
+
 static void handle_frame(const struct pg_frame *f, uint64_t now)
 {
     if (f->type != PG_TYPE_OUTPUT || f->dst != PG_ADDR_IO) {
@@ -313,7 +355,7 @@ static void send_inputs(uint64_t now)
                      ch_name[ch], (unsigned)inputs, (unsigned)in_seq[ch]);
         }
         n = pg_frame_build(ch_addr[ch], PG_ADDR_IO, PG_TYPE_INPUT, pdu_bytes, sizeof(pdu_bytes), frame);
-        pg_node_tx_frame(frame, n);
+        send_to_channels(ch_addr[ch], frame, n);
         in_seq[ch]++;
     }
 }
@@ -326,6 +368,9 @@ static void work_entry(void *a, void *b, void *c)
     ARG_UNUSED(b);
     ARG_UNUSED(c);
     pg_node_init();
+    pg_node_add_port(PORT_B, DEVICE_DT_GET(DT_NODELABEL(usart3)));
+    pg_node_add_port(PORT_HMI, DEVICE_DT_GET(DT_NODELABEL(uart4)));
+    via_net = *(const volatile uint32_t *)PLANT_VIA_NET_ADDR == 1u;
     pg_press_init(&press);
     contacts.estop[0] = true;
     contacts.estop[1] = true;
@@ -368,8 +413,13 @@ static void work_entry(void *a, void *b, void *c)
 
         k_usleep(WORK_LOOP_US);
         now = pg_now_us();
-        while (pg_node_poll_rx(&f, payload_copy)) {
-            handle_frame(&f, now);
+        for (unsigned port = 0; port < PG_PORTS; port++) {
+            while (pg_node_poll_rx_port(port, &f, payload_copy)) {
+                relay(port, &f);
+                if (port != PORT_HMI) {
+                    handle_frame(&f, now);
+                }
+            }
         }
         poll_timeouts(now);
         /* The script is the fake channel's OUTPUT bit at 1 s: the plant starts its first down

@@ -1,11 +1,12 @@
 /*
- * PressGuard network node n3: repeater between plantnet (USART1) and cellnet (USART3) with the
- * fault injector of spec section 5 (F1-F9).
+ * PressGuard network node n3: repeater between plantnet (USART1) and the two cell links (channel A
+ * on USART3, channel B on USART6) with the fault injector of spec section 5 (F1-F9).
  *
  * Every frame parsed on plantnet goes through the injector of the connection it belongs to
- * (IO->A, IO->B) and comes out on cellnet; every frame parsed on cellnet goes through the
- * injector of its connection (A->IO, B->IO) and comes out on plantnet. Other frames pass
- * untouched. USART2 carries the injection log: "PG_INJ t=<us> fault=<F0..F9> conn=<id> ..." for
+ * (IO->A, IO->B) and comes out on the cell link of its destination; every frame parsed on a cell
+ * link goes through the injector of its connection (A->IO, B->IO) and comes out on plantnet.
+ * Other frames pass untouched (one for neither channel goes out on both cell links). USART2
+ * carries the injection log: "PG_INJ t=<us> fault=<F0..F9> conn=<id> ..." for
  * every injected frame and "NET t=<us> fwd_up=<n> fwd_down=<n>" once per virtual second.
  *
  * The fault table (common/pg_net_table.h) is written into flash at PG_NET_TABLE_ADDR by the
@@ -61,13 +62,16 @@ struct k_msgq log_queue;
 #define SEC_S 1000000u
 
 #define NET_UPLINK 0u /* plantnet: USART1 */
-#define NET_DOWNLINK 1u /* cellnet: USART3 */
-#define NET_LINKS 2u
+#define NET_DOWNLINK 1u /* the cell: as a link, channel A's on USART3 */
+#define NET_DOWNLINK_B 2u /* channel B's link: USART6 */
+#define NET_LINKS 3u
+#define NET_DIRS 2u
 #define XL_SIDES 2u /* 0: channel A's hub, 1: channel B's */
 
 static const struct device *const link_uart[NET_LINKS] = {
     DEVICE_DT_GET(DT_NODELABEL(usart1)),
     DEVICE_DT_GET(DT_NODELABEL(usart3)),
+    DEVICE_DT_GET(DT_NODELABEL(usart6)),
 };
 
 static const struct device *const xl_uart[XL_SIDES] = {
@@ -99,7 +103,7 @@ static struct fault_entry table[PG_NET_TABLE_MAX];
 static uint32_t table_count;
 static uint32_t next_arm;
 
-static uint32_t fwd[NET_LINKS]; /* forwarded frames per direction (0 up, 1 down) */
+static uint32_t fwd[NET_DIRS]; /* forwarded frames per direction (0 up, 1 down) */
 
 struct xl_probe {
     uint32_t t_ms;
@@ -263,6 +267,32 @@ static void link_tx_flush(unsigned link)
         }
         tx_tail[link] = (tx_tail[link] + 1u) % PG_TX_FRAMES;
     }
+}
+
+/* Queue a frame going in direction dir: in the cell on the link of its destination, on both when
+ * it names neither channel. */
+static void dir_tx_queue(unsigned dir, uint8_t dst, const uint8_t *bytes, size_t len)
+{
+    if (dir == NET_UPLINK) {
+        link_tx_queue(NET_UPLINK, bytes, len);
+        return;
+    }
+    if (dst != PG_ADDR_B) {
+        link_tx_queue(NET_DOWNLINK, bytes, len);
+    }
+    if (dst != PG_ADDR_A) {
+        link_tx_queue(NET_DOWNLINK_B, bytes, len);
+    }
+}
+
+static void dir_tx_flush(unsigned dir)
+{
+    if (dir == NET_UPLINK) {
+        link_tx_flush(NET_UPLINK);
+        return;
+    }
+    link_tx_flush(NET_DOWNLINK);
+    link_tx_flush(NET_DOWNLINK_B);
 }
 
 /* ---- fault table ------------------------------------------------------------------------ */
@@ -593,7 +623,7 @@ static void emit_wire(unsigned out_link, const struct pg_frame *f)
     uint8_t wire[PG_MAX_FRAME];
     size_t len = pg_frame_build(f->dst, f->src, f->type, f->payload, f->payload_len, wire);
 
-    link_tx_queue(out_link, wire, len);
+    dir_tx_queue(out_link, f->dst, wire, len);
 }
 
 static void drain_injector(unsigned out_link, uint32_t now)
@@ -662,7 +692,7 @@ static void work_entry(void *a, void *b, void *c)
             while (link_poll_rx(link, &f, &frame_link)) {
                 int conn = connection_of(link, &f);
 
-                if (link == NET_DOWNLINK) {
+                if (link != NET_UPLINK) {
                     xl_watch_output(&f, now);
                 }
 
@@ -671,7 +701,7 @@ static void work_entry(void *a, void *b, void *c)
                     f.payload = payload_copy;
                     if (pg_inject_push(&inj[conn], &f, (uint32_t)now)) {
                         drain_injector(out_link, (uint32_t)now);
-                        link_tx_flush(out_link);
+                        dir_tx_flush(out_link);
                     }
                 } else {
                     emit_wire(out_link, &f);
@@ -679,7 +709,7 @@ static void work_entry(void *a, void *b, void *c)
                 }
             }
             drain_injector(out_link, (uint32_t)now);
-            link_tx_flush(out_link);
+            dir_tx_flush(out_link);
         }
         if (now >= next_sec) {
             next_sec = now + SEC_S;

@@ -5,8 +5,8 @@
 
 Creates ``out-dir/plant.resc``: n2 (role 0x02, plant), n3 (role 0x0A, fake channel A) and n4
 (role 0x0B, fake channel B), the same fake_ch ELF on the two channel machines, built with
-PG_FAKE_OUTPUT_FAULTS for the old scripted 15/16/17 s OUTPUT faults, all on the ``plantnet``
-hub; USART2 of each to its log (n2.log, n3.log, n4.log), 100 us quantum, serial execution,
+PG_FAKE_OUTPUT_FAULTS for the old scripted 15/16/17 s OUTPUT faults, each on its own link to
+the plant (hubs ``plantnet``: n2's USART1; ``plantnet_b``: n2's USART3); USART2 of each to its log (n2.log, n3.log, n4.log), 100 us quantum, serial execution,
 20 virtual seconds and quit. n2's flash gets an operator table (pg_op_table.h) with three
 normal O1 starts at 1.0, 6.0 and 11.0 s, so the fake channels run three complete strokes and
 check_plant.py sees the 1500/1600/1700 ms INPUT faults on a live bus.
@@ -35,6 +35,7 @@ ROLE_FAKE_B = 0x0B
 QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
 HUB = "plantnet"
+HUB_B = "plantnet_b"
 SECONDS = 20.0
 OP_O1 = 1
 OP_STROKE_TIMES_MS = (1000, 6000, 11000)
@@ -68,7 +69,8 @@ def build_script(plant: Path, fake: Path, out_dir: Path) -> Resc:
             for i, word in enumerate(op_table_words()):
                 script.raw(f"sysbus WriteDoubleWord 0x{OP_TABLE_ADDR + 4 * i:08X} {word}")
         script.uart_file("usart2", str(out_dir / f"{name}.log"))
-    script.uart_hub(HUB, [("n2", "usart1"), ("n3", "usart1"), ("n4", "usart1")])
+    script.uart_hub(HUB, [("n2", "usart1"), ("n3", "usart1")])
+    script.uart_hub(HUB_B, [("n2", "usart3"), ("n4", "usart1")])
     script.raw("logLevel 3")
     script.quantum(QUANTUM_S)
     script.serial_execution()
