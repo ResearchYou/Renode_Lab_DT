@@ -146,6 +146,11 @@ open: firmware that writes to a register the chip does not have gets a warning l
 containers until they were killed. `completion.judge` counts it as the firmware's doing, so `run-completes`
 fails and the run is not void. What a scenario does: [RUNTIME.md](RUNTIME.md), section 6.
 
+**New in 1.7.0.** A script can note how far the run had come: pace marks (above, under the table of
+endings). A scenario whose trusted logs carry no time of their own was always blamed for a processor
+budget stop; with marks the kit knows whether the run was at half of its plan. Nothing changes for a
+script without marks. What a scenario does, and what was measured: [RUNTIME.md](RUNTIME.md), section 10.
+
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
 ([tables](../results/feedback/FEEDBACK-TABLES.md)). Give a failing check the first pair that

@@ -227,3 +227,41 @@ part of any scenario; a scenario that uses it measures again.
 - **Not known.** The MAC model ignores the receive poll demand register, so recovery from a full receive ring is
   untested: no grading under a broadcast flood before it is.
 
+## 10. Pace marks: a sliced run (labkit 1.7.0, spikes of 29 December)
+
+A run stopped at its processor budget is the firmware's below half of the plan and void from there on
+(`completion.judge`). The time comes from a trusted log's stamps. ColdGate, GaraVoce, TideMark level 1,
+TimeCage level 1 and YubiKey have no such line, or lose it when the firmware is silent, so the kit knew no
+time and blamed the firmware every time. With marks the script itself notes the virtual time: the run is
+cut into N `RunFor` slices and the monitor writes a line to the proof file between them.
+
+Measured on the cluster, reference trees, images that differ from the flown ones only in the kit:
+
+- **Cuts lie on whole quanta.** ColdGate (four machines, quantum 100 us, serial execution), `cg16spike`:
+  32.5 s in 33 equal slices, off the quantum, changed all five trusted logs (208 of 217 lines of
+  `scada.log`). With the kit's cuts on whole quanta, `cg16spike2`: 33, 10 and 7 slices, two seeds, both
+  levels: 30 of 30 files byte-identical to the whole run, and a sliced run flown twice 10 of 10.
+- **A script that set no quantum.** GaraVoce (one machine), `gv05spike`: setting 100 us changes nothing
+  (six files, both levels), and the whole rows equal the rows flown on `gv04`.
+- **One machine, sliced.** GaraVoce with 7, 8 and 20 slices, both levels: 17 of 18 files byte-identical to
+  the whole run. The one that differs, `events.log` at level 1 with 8 slices, has 2 of 3001 lines in which a
+  latency reads 0.125 us more (two instructions at 16 MIPS); each is the first `DONE` line after a cut, and
+  the five other cuts left no trace. The sliced run repeats itself byte for byte. The cause is not found.
+- **Verdicts.** Equal to the whole run, check for check and detail for detail, in all 26 rows.
+- **Cost.** Inside the spread between two equal rows (ColdGate level 1: 98.6 s whole, 101.4 and 102.8 s
+  sliced; the flight before had 105.7, 105.5 and 101.4 s).
+
+What a scenario does to adopt it:
+
+1. Take the base `...-kit1.7.0` with its next tag.
+2. Have the script set its quantum (`Resc.quantum`), then `run_for(seconds, marks=N)`. A script written by
+   hand takes the lines from `labkit.resc.paced_run` with one `mark_token()` for the whole script, and
+   writes `pace_mark(token)` itself after a run that is not the last.
+3. Take an even N, so that one mark lies on half of the plan: a mark says "this far at least", and with
+   seven slices a run stopped at 0.55 of its plan reads 0.43 and is blamed on the firmware.
+4. Hand `run_renode`'s record to `completion.judge` as it is; `reached_seconds` is in it.
+5. A sliced image is its own reference. Fly its pair and its matrix anew and compare verdicts with the
+   last image; do not expect evidence with times finer than a microsecond to be byte-identical to an
+   image that ran whole.
+6. Keep a test that a complete run in which the firmware stays silent is complete (ColdGate's
+   `silent` rows: a stamp taken from a client's log was rejected because that line is missing there).
