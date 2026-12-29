@@ -4403,3 +4403,10 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - Rule: the plant is physical. A wrong firmware that physics does not catch is an accepted design or a `sometimes` row, never a reason to change the plant. A brief for a spec says this beside "each mutant caught on every seed", or the second sentence wins.
 - HALO `hc24`: 49 mutants a level as EXPECTED, margins equal to `hc23` in all 27 values: a change of the build path (sandbox) that leaves the evidence byte-identical leaves the margins, and measuring them again costs one command.
 - YubiKey `yk18`: 4 of 202 rows void with two different sentences, on an image that differs from the last one by documentation only. A void that appears without a change of code is the platform's until shown otherwise; the rows fly again before anybody reasons about the mutants.
+
+## 29 Dec 22:41: a console is written by two writers
+- Renode's logger and the monitor write the same console. A harness that matches a whole line there (a marker, a number) loses it when a log line lands inside: YubiKey, 4 of 202 rows void, 1 of 12 on the repeat, the twin row judged.
+- Removing the log text is not enough: its newline stays and keeps the two halves apart. Remove the line with its newline, and test by putting a log line at every character of every marker.
+- What the grader needs from Renode goes to a file of its own (the kit's end proof since 1.6.1; a dump by `sysbus` to a file rather than echoed), not through the console.
+- A repeat of the same rows on the same image settled chance against cause in eleven minutes, before any reading of the mutants. It was queued before the worker began.
+- The worker's report gave file and line for every claim; the three I checked (the torn line, the regex, the repeat's table) were as written.
