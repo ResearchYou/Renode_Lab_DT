@@ -24,16 +24,18 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 try:
-    from labkit.resc import Resc
+    from labkit.resc import Resc, mark_token, paced_run
 except ImportError:
     for _p in ("/opt/labkit", str(Path.home() / "Renode_Lab_DT-factory/factory/kit")):
         if _p not in sys.path:
             sys.path.append(_p)
-    from labkit.resc import Resc  # noqa: E402
+    from labkit.resc import Resc, mark_token, paced_run  # noqa: E402
 
 import plan as tm_plan  # noqa: E402
 
 QUANTUM_S = 0.0001
+# Ten slices per run, one pace mark between each: the fifth mark lies on half the plan.
+MARKS = 10
 DEFAULT_SECONDS = {1: 10.0, 2: 30.0}
 RUN_B_SECONDS = 2.0
 
@@ -149,6 +151,7 @@ def _write(d: dict, level: int, elf: str | Path, out: str | Path, *,
     hook_path.write_text(_uart_hook_source(uart_log), encoding="utf-8")
     model_path = Path(model).resolve() if model is not None else ROOT / "trusted" / "renode" / "TM24.cs"
     planned = default_s if seconds is None else float(seconds)
+    token = mark_token()
     lines = [
         f"include @{model_path}",
         'mach create "n0"',
@@ -162,12 +165,12 @@ def _write(d: dict, level: int, elf: str | Path, out: str | Path, *,
         f"python \"import sys; sys.path.insert(0, {str(out)!r})\"",
         'python "import uart_hook"',
         'sysbus.usart2 AddLineHook "" "import uart_hook; uart_hook.line_hook(line, monitor)"',
-        f'emulation SetGlobalQuantum "00:00:00.000100"',
+        f'emulation SetGlobalQuantum "{_duration(QUANTUM_S)}"',
         "emulation SetGlobalSerialExecution true",
         # The base image's labkit predates Resc.lift_realtime_hold; the monitor command is the
         # same one the driver probe used (spike drv01-q5e/q7).
         "emulation SetGlobalAdvanceImmediately true",
-        f'emulation RunFor "{_duration(planned)}"',
+        *paced_run(planned, marks=MARKS, quantum_s=QUANTUM_S, token=token),
         _end_log_command(tm24_raw, tm24_log),
         *_end_marker(planned),
         "quit",

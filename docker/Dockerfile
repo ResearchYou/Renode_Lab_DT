@@ -1,7 +1,7 @@
 # The TideMark scenario image, one per level: --build-arg LAB_LEVEL=1 (default) or 2.
 # The pick stage keeps the other level's starter out of the image's layers (the level 2
 # starter is the level 1 solution).  No reference tree and no mutant is copied.
-ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1
+ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0
 
 FROM ${BASE} AS pick
 ARG LAB_LEVEL=1

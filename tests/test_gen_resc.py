@@ -21,7 +21,7 @@ def test_resc_has_one_machine_quantum_serial_model_wiring_and_end(tmp_path):
     assert (tmp_path / "uart.log").is_file() and (tmp_path / "uart.log").read_text() == ""
     assert "sysbus.spi1.tm24 LogPath" in text and "tm24.raw.log" in text and "tm24.log" in text
     assert "sysbus.spi1.tm24 Plan" in text and "plan.txt" in text
-    assert 'emulation RunFor "00:00:10.000000"' in text
+    assert text.count('emulation RunFor "00:00:01.000000"') == gen_resc.MARKS
     assert "' END' + chr(10)" in text
     assert 'echo "LABKIT-END ' in text and text.rstrip().endswith("quit")
     assert "tm24.log" in text and "plan.txt" in text
@@ -39,14 +39,14 @@ def test_fault_switches_show_in_the_plan(tmp_path):
 
 
 def test_write_pair_writes_a_and_b_with_their_durations(tmp_path):
-    for level, secs_a in ((1, "00:00:10.000000"), (2, "00:00:30.000000")):
+    for level, secs_a in ((1, "00:00:01.000000"), (2, "00:00:03.000000")):
         out = tmp_path / f"l{level}"
         pa, pb = gen_resc.write_pair(2, level, "/tmp/fw.elf", out)
         assert pa == out / "a" / "run.resc" and pb == out / "b" / "run.resc"
         ta = pa.read_text()
         tb = pb.read_text()
-        assert f'emulation RunFor "{secs_a}"' in ta
-        assert 'emulation RunFor "00:00:02.000000"' in tb
+        assert ta.count(f'emulation RunFor "{secs_a}"') == gen_resc.MARKS
+        assert tb.count('emulation RunFor "00:00:00.200000"') == gen_resc.MARKS
         a = plan.load(out / "a" / "plan.txt")
         b = plan.load(out / "b" / "plan.txt")
         assert a["seed"] == 2 and a["level"] == level
