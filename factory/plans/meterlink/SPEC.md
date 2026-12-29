@@ -79,7 +79,8 @@ limits are on the simulated time between bytes it has logged."
   its drawn `gap` after the one before it is done, or after that one's `limit`. Done: connect and
   disconnect when accepted, probe when refused, a read when the message is whole and the reader has
   acknowledged it; noise and dup at their limit. So the reader is never silent longer than a gap
-  except where the plan says so. The plan's end is fixed: the sum of all gaps and limits.
+  except where the plan says so. The plan's end is fixed: 200 ms plus the sum of all gaps and
+  limits, cut down to a whole 100 ms, and three stamps (300 ms) added.
 - **Acknowledging.** It holds an acknowledgement for a drawn 40..60 ms after the first information
   frame not yet acknowledged, then sends one `ready` with its receive number. It takes information
   frames in order only and drops others.
@@ -95,6 +96,10 @@ limits are on the simulated time between bytes it has logged."
 - **Dup:** the reader repeats its last request frame, byte for byte.
 - Register values are a function of the seed, the register and the reader's request number; the
   model sets them when it sends the request.
+  The register table answers any register at any time. A register no request names answers four
+  zero bytes on the twin (the model's `Sim` returns `value(seed, reg, 0, 4)`); no check reads such
+  an answer. An extra ask fails no check, except a `READ` during a `dup` step, which fails `once`
+  (measured in `lk03`, M7).
 
 **Log** (`reader.log`, every line starts with the virtual time in us): `TX <hex>` a reader byte,
 `RX <hex>` a firmware byte, `EV step <i> <kind>` at each step, `EV dropped` directly after the last
@@ -182,7 +187,7 @@ registers 4..8 bytes, long 200..900 bytes, every value of 8 bytes or more holdin
 `7D`. The connect's largest field: 32..64 at level 1, 32..48 at level 2. Acknowledgement delay
 40..60 ms. Gaps between steps 100..200 ms.
 
-| In every plan | L1 (7.4..8.1 s) | L2 (31..37 s planned end) |
+| In every plan | L1 (end 7.4..8.1 s) | L2 (end 31.1..37.1 s) |
 |---|---|---|
 | connections (windows) | 2 (two of 1..4) | 3 (4, one of 1..2, one of 2..4, shuffled) |
 | short reads / long reads | 8 / 0 | 8 / 5 (three of 600..900) |
