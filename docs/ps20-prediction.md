@@ -67,3 +67,16 @@ s14 only, `wd15` valve-monitor extra at s14 only, `redteam_timeline` valve-monit
 no extra check; the looser limits (`clim50`, `silence60`, `vlim50`, `vlim60`) still fail only
 their EXPECTED checks; the tight `clim10`/`vlim20`/`wd20` are the only boundary rows whose
 lists exceed EXPECTED.
+
+## wd15, after the flight (ps20, 29 December)
+
+Predicted above: same as EXPECTED. Flown on `ps20-l2`, `-l3`, `-l4` at seeds 3 and 14: `comm-benign` and
+`production` fail as well (F9 trips both channels, the stroke stops). On `ps19` they passed.
+F9 delays one IO->A INPUT frame by 8 ms onto the slot of the next one (`n3.log`: `PG_INJ t=19256092 fault=F9
+conn=IO->A t_due=19264092`), so two accepted frames are 16.0 ms apart on both images. The watchdog is looked
+at every 4 ms scan: the scans see `since` = p, p+4, p+8, p+12 for a phase p between frame and scan of 0 to 4 ms,
+and 15 ms trips only when p is 3 ms or more. The two-station links of `ps20` moved that phase; `ps19` and
+hostsim sample 10 and 14 and do not trip. `wd20` cannot trip at any phase (largest sample below 16).
+So the two checks are `sometimes` for `wd15`: the board decides by its link phase, which hostsim does not
+model to the millisecond (six hostsim runs: both checks pass; report `ps21a`, worker, checked by flight rows).
+The prediction rule of this file missed it because it looked at the three limit families and not at F9's gap.

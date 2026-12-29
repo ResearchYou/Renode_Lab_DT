@@ -171,7 +171,7 @@ vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discr
 vlim20: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
-wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
+wd15: always=channel-loss,comm-classify,native-suite sometimes=comm-benign,production,valve-monitor
 wd20: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
 wd40: always=comm-classify,native-suite,production sometimes=-
 wd45: always=comm-classify,native-suite,production sometimes=-
@@ -248,7 +248,7 @@ vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discr
 vlim20: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
-wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
+wd15: always=channel-loss,comm-classify,native-suite sometimes=comm-benign,production,valve-monitor
 wd20: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
 wd40: always=comm-classify,native-suite,production sometimes=-
 wd45: always=comm-classify,native-suite,production sometimes=-
@@ -325,7 +325,7 @@ vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discr
 vlim20: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
-wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
+wd15: always=channel-loss,comm-classify,native-suite sometimes=comm-benign,production,valve-monitor
 wd20: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
 wd40: always=comm-classify,native-suite,production sometimes=-
 wd45: always=comm-classify,native-suite,production sometimes=-
