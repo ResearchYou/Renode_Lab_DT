@@ -4202,3 +4202,8 @@ Reading the whole diff found four things the goal check would have passed.
 ## 29 Dec 09:22: the real-student pilot
 
 - It ran on GhostTag before this ledger began; students gave praise only. A pilot that asks for opinions measures politeness. The next one has to log runs.
+
+## 29 Dec 10:00: own clocks on the last four scenarios
+
+- GhostTag, HALO, VanGate, UndaVerde: references pass on both clocks. A wrapper at the binary reaches any script without touching a generator.
+- A delay with no spread at all (VanGate, 66 µs eight times) is a mark of the shared clock; on own clocks the same delay is 400 to 504 µs.
