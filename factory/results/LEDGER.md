@@ -4233,3 +4233,8 @@ Reading the whole diff found four things the goal check would have passed.
 ## 29 Dec 12:28: a calibration that stopped a worker
 
 - I wrote a measurement into a brief without looking at one log line first. The calibration (known answer before the change) caught it in two minutes and the worker stopped instead of fitting the numbers. Keep writing calibrations; read one line of the log before defining a measure on it.
+
+## 29 Dec 13:16: check-in
+
+- PressGuard on two-station links passes its reference on own clocks at both seeds and on all four levels on the shared clock, with repeatable pairs. The matrix decides the rest.
+- One passing reference per scenario does not clear a network; a static reading of who may send on each medium (hub01) is the cheap complement to the sweep.
