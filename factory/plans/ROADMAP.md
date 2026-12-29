@@ -177,3 +177,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Shared media (29 Dec 13:32): `hub01` classed every medium of the 12 multi-machine scenarios (`factory/plans/MEDIA-STUDY-hub01.md`). Open: SkyPatch's radio (`sp20a` measures overlapping air time in flown runs). Candidates: a kit rule that a hub with more than two stations names its access rule; a per-scenario wiring test; an UndaVerde check that names a sending controller.
 
 > SkyPatch radio (29 Dec 13:39): overlaps measured (`sp20a`), limit of the model written in `docs/INSTRUCTOR.md` (record 7532017f, image unchanged). Open: the cause of 17 unplanned `GW_CRC_BAD` lines in 22 reference runs (one row with the hub's bytes logged, after `ps20mx`). A carrier-sense repair is a candidate only together with a new SkyPatch image for another reason.
+
+> AquaLine `aql24` (29 Dec 13:44): validator repair committed (90d8782b); flight chained behind `ps20mx`. After it: EXPECTED from flown rows, margins, candidate images in the registry, then the own-clock matrix with full logs and the persona round when the engine is back.

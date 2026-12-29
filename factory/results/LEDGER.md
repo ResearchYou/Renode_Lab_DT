@@ -4256,3 +4256,10 @@ Reading the whole diff found four things the goal check would have passed.
 - SkyPatch's shared radio lets frames overlap in charged air time about 500 times a run, on either clock. It costs no frame, because Renode's hub delivers a frame at the instant it is written. A limit of the model, now written in the instructor page, not a defect of a check.
 - A fidelity gap that no check or promise depends on is documented with its measurement, not repaired, when the repair would cost a full re-flight and move the scenario's central race.
 - 17 unplanned check-sum drops in 22 passing reference runs are an observation without a cause. Recorded as such, with the one run that would explain it queued.
+
+## 29 Dec 13:44: aq24b collected, dev/aqualine-sched at 90d8782b
+
+- A limit that is read from samples has to say how it treats the sample step. `level-hysteresis` now passes five steps and fails six on either clock; before, 10 us of stamp drift decided.
+- A reaction time is counted from the event, not from the first sample that shows it. The old rule could leave nothing to judge and then blamed the firmware.
+- A pinned row that came from flights graded by the old rule was changed with a comment that says no flown row backs the new value yet. The flight that will back it is queued behind the PressGuard matrices.
+- From now on a matrix flight keeps the full output of every row (about 1 MB a row): two studies today could not re-judge flown rows because the logs were cut.
