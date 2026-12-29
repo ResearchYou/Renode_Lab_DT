@@ -1,11 +1,10 @@
 # MeterLink: what is trusted (build step 1, first half)
 
 The grader judges with `link.evaluate` from `reader.log` and the plan. The console is not graded.
-This is the world the smoke firmware was flown against in `lk02-*`; the other section 9
-measurements and the reference are later tasks.
+This is the world the smoke firmware was flown against in `lk02-*` and `lk03-*`; the reference
+is a later task.
 
 ## What the grader trusts
-
 | Trusted | Why the participant cannot shape it |
 |---|---|
 | the workflow's harness files `src/main.c`, `src/ml_io.c`, `include/meterlink.h`, `prj.conf`, the overlay, `CMakeLists.txt` | harness-owned, replaced before the build (SPEC section 7) |
@@ -39,7 +38,6 @@ model's and are different on a second read and on a repeated request. The firmwa
 the seed, the plan or the future, and cannot write the log.
 
 ### Registers (`0x50000000`, byte offsets; also in `include/meterlink.h`'s harness)
-
 The firmware shares the address space, so it can touch these without `ml_io.c`. None is an
 answer.
 
@@ -57,7 +55,6 @@ never named in the plan is four zero bytes (not judged; the reference asks only 
 request's register).
 
 ### The log
-
 One record a line, `<t_us> ...` in virtual time (the reader synchronises the CPU clock before
 stamping; a model byte takes 260 us, at the end of which it is logged `TX` and handed to the
 UART):
@@ -73,12 +70,9 @@ UART):
 | `STAMP` | every 100 ms by the reader's own clock | `100000 STAMP` |
 | `END` | at the plan's end, after other events at that instant | `7900000 END` |
 
-The first examples are lines of `lk02-smoke1c` (`l1s1-plain`); the four fault lines are
-`lk02-matrixA2` (`l2s1-plain`).
-
-`link.parse` reads all of them. A run without `ML_PEER_FINISHED`, without the first `STAMP`
-line, or without `END` is void, not a failure (a log cut before `END`, or with a half last
-line, is void).
+The first examples are `lk02-smoke1c`; the four fault lines are `lk02-matrixA2`. `link.parse`
+reads all of them. A run without `ML_PEER_FINISHED`, the first `STAMP` or `END` is void (a cut
+before `END`, or with a half last line, is void).
 
 ## The harness and the smoke firmware
 
@@ -104,18 +98,24 @@ reference.
 | plain smoke, level 2 seed 1 | wall 13.73 s, processor 25.13 s (user 21.47 + sys 3.66), Renode maxrss 834104 kB | `lk02-matrixA2` `l2s1-plain` |
 | the first risk (SPEC section 9) | serves: 37 runs, every check set equal on twin and model; the table is in `~/lab-reports/20261226/lk02.md` | `lk02-matrixA2`, `lk02-matrixB2`, `lk02-smoke1c` |
 | same seed twice in one pod | `cmp` equal for `reader.log` at both levels | `lk02-matrixA2` |
-| a model byte's 260 us, reaction, `ml_reg_read` cost | not measured here (later step 1 half) | |
+| M1 firmware burst, 300 then 1000 bytes in one `ml_send` | all in order; 75 us and 250 us first to last; largest neighbour gap 1 us | `lk03-m1` `m1-burst` |
+| M2 1000 flood frames during 4x64-byte firmware bursts | 1000 of 1000 good frames counted, lost 0 (neither queue nor UART) | `lk03-m2m3` `m2-flood` |
+| M3 `ml_reg_read` + `ml_fcs`, 4 / 64 / 900 bytes, READ to first RX | 1 / 6 / 81 us without check; 3 / 41 / 569 us with check; 900 with check leaves 99.43 % of 100000 us | `lk03-m2m3` `m3-reads` |
+| M4 plain smoke 10 runs a level, min / median / max | L1 wall 6.01/6.34/6.49 s, proc 9.97/10.50/10.72 s, maxrss 699928/706946/749372 kB; L2 wall 12.04/12.56/12.93 s, proc 21.88/22.98/23.74 s, maxrss 774236/779558/787388 kB | `lk03-m4` |
+| M4 never-sleeping probe (`ml_byte_get(b, 0)` poll), L2 s1 | wall 84.99 s, proc 162.72 s (user 147.30 + sys 15.42), maxrss 1677000 kB | `lk03-spin` |
+| M5 step time / plan limit, 20 plain runs | steps that can finish early: nearest 25.6 % (`l2s2` step 15 read); `noise`, `dup` and the L2 mute read run to limit by design | `lk03-m4` |
+| M6 same binary across pods | `cmp` equal L1 s1 and L2 s1 (`k8s-worker2` vs `k8s-worker1`); also equal to lk02 after the `flood` edit | `lk03-m4`, `lk03-m2m3` |
+| M7 register never named in the plan | `ReaderPeer.cs` answers four zero bytes; `link.Sim` returns `value(seed, reg, 0, 4)`; no check fails except a `READ` in `dup` (`once`) | `docs/SPEC-DELTA-lk03.md` |
 
-`ml_reg_read` of 900 bytes is 2 + 225 model register accesses (one write to `0x004`, one read
-of `0x008`, 225 word reads of the window); each is a `ReadDoubleWord`/`WriteDoubleWord`
-callback in `ReaderPeer.cs`.
+`ml_reg_read` of 900 bytes is 2 + 225 model register accesses (write `0x004`, read `0x008`,
+225 word reads); each is a callback in `ReaderPeer.cs`.
 
 ## Running it
 
 ```bash
 bash trusted/tools/stage.sh STAGE          # firmware, reader, tools, smoke, link.py, plans
 lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0 --firmware STAGE \
-  --firmware-path /work/p --collect /workspace/output --id lk02-NAME --out OUT --cpu 2 --mem 3Gi \
+  --firmware-path /work/p --collect /workspace/output --id lk03-NAME --out OUT --cpu 2 --mem 3Gi \
   --cmd 'cd /work/p && bash trusted/tools/run_cluster.sh l1s1-plain:l1s1:120:smoke:'
 python -B trusted/tools/judge.py OUT/output/output/l1s1-plain/reader.log \
   --plan OUT/output/output/l1s1-plain/plan.json --variant reference --show
