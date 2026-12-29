@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 09:16
+Last update: 2026-12-29 09:22
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,10 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 09:22: owner's answer on the real-student pilot: it has already happened, on GhostTag, and gave nothing usable.**
+  - Owner (09:17): a small pilot with real students ran on GhostTag; the only feedback was praise ("amazing", "the best lab they ever did"), so nothing can be concluded from it. The question "a pilot with real students" leaves the open list.
+  - **What follows.** A second pilot must not depend on what students say. The numbers the persona rounds give (runs, first passing run, minutes to pass, checks failed first, hints) are the ones to take from students, from the platform's record and not from a form. `IDEAS-LAB.md` line 92 names what that record lacks: student id, submission time, hint use, source hash. Nothing in the blueprint writes such a record today (search for `student_id`, `submission`, `attempt` in its Python and JavaScript: no file). Candidate work, not started: a per-run record written by the platform around `results.json`, so that `factory/instructor/class_view.py` reads a real class as it reads a persona round (only `students()` changes).
+  - **Asked of the owner:** whether any record of that pilot survived the wipe (who finished, in how many runs, in how long), or what they remember of it; even rough numbers would be the first real point against the personas' six of six at the first run on GhostTag.
 - **29 Dec 09:16: check-in. `oc04` collected: no verdict differs between the clocks in 177 rows. Engine down for an hour: `oc06` and `oc07` dispatched on Sonnet 5.6 (the standing fallback, two at most).**
   - **`oc04` (mine, ended 09:09):** matrix of 158 rows on each clock, every tree with the repair. Verdict: 0 rows differ between shared clock, own clocks and the recorded `aql21` flight (152 fail, 6 pass on each); no mutant survives on either clock. Failed sets: 2 of 156 rows differ between the recorded flight and the repair on the shared clock (`dose_ki_6@p0` passes `dose-response` with rise 16 mL/h of 16 needed, recorded 15; `bus_reads_tank_ten_times@p0` adds `hmi-heartbeat`); 13 of 158 between shared and own, all bus or timing mutants. `alarm_word_zero@p0` on own clocks fails `pump-overtemp` with `no STATE lines in the VFD fault at 13.0 s`: a sampling window of the validator, to repair before own clocks could be AquaLine's clock. Against EXPECTED: shared 1 mismatch (`dose_ki_6`), own 3. Files `~/lab-runs/oc04/{compare-stock.txt,compare-clock.txt,matrix-diff.tsv}`; copied with a README section to `dev/renode-extensions` ba924b2e (pushed), with the sweep table of `oc05`.
   - **Running (Sonnet 5.6, 2 streams, limit 10:45):**

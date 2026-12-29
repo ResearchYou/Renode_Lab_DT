@@ -4198,3 +4198,7 @@ Reading the whole diff found four things the goal check would have passed.
 - 158 + 19 rows on each clock with the repaired scheduler: every verdict equal, no survivor. 13 rows change which checks fail on own clocks; one of them is the validator's sampling window, not the firmware.
 - One mutant row (`dose_ki_6@p0`) sits exactly on its bound and flipped one check with the repair: a mutant whose kill hangs on one count belongs in "sometimes".
 - Engine down since about 08:12: oc06 and oc07 went to Sonnet 5.6, two streams.
+
+## 29 Dec 09:22: the real-student pilot
+
+- It ran on GhostTag before this ledger began; students gave praise only. A pilot that asks for opinions measures politeness. The next one has to log runs.
