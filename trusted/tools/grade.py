@@ -154,6 +154,14 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
     print(f"renode: {run}")
     trusted = [
         completion.TrustedLog("bus log", WORK / "bus.log", end=r"\d+ END txerr=", boot=r"\d+ BOOT node=bus "),
+        # The bus node logs EPS by its own timer (EPS_PERIOD_MS=100 ms, trusted/node/bus/src/main.c:32)
+        # at every next_eps deadline from the plan's phase whatever the firmware sends (:236, :406,
+        # :443, :534-535); bus.log timestamps are milliseconds (unit_s=1e-3). In the whole reference
+        # run cs04/ref/output/cs_out/s1 bus.log the last stamp is `123975 EPS id=0x100` and run.json
+        # planned_seconds is 124.3 s: 0.325 s before the planned end, plus two 0.1 s periods gives
+        # within_s=0.525 s.
+        completion.TrustedLog("bus log clock", WORK / "bus.log", stamp=r"^(\d+) EPS id=0x100 ",
+                              within_s=0.525, unit_s=1e-3, boot=r"\d+ BOOT node=bus "),
         completion.TrustedLog("radio log", WORK / "radio.log", end=r"\d+ END txerr=", boot=r"\d+ BOOT node=radio "),
     ]
     ended = completion.judge(run, trusted).stop(results, checks.table(level), OUT)
