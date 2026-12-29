@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import labkit
 import pytest
 import token_script as ts
 import token_script2 as ts2
@@ -13,6 +14,8 @@ import twin
 
 lab_results = pytest.importorskip("lab_results")
 run_lab = pytest.importorskip("run_lab")
+
+KIT_VERSION = tuple(int(part) for part in labkit.__version__.split("."))
 
 ROOT = Path(__file__).resolve().parents[1]
 RAN = {"exit_code": 0, "wall_seconds": 70.0, "cpu_seconds": 20.0, "cpu_budget_seconds": 100, "timed_out": False,
@@ -37,6 +40,13 @@ def whole(request, tmp_path_factory) -> tuple[int, str]:
 
 def planned(level: int) -> float:
     return lab_results.LEVELS[level].planned_s
+
+
+def cut_log(level: int, log: str, share: float) -> str:
+    """The trusted log cut at ``share`` of the planned time: its last END stamp lies there."""
+    full_end = twin.end_line(level, planned(level))
+    assert log.endswith(full_end)
+    return log[:-len(full_end)] + twin.end_line(level, share * planned(level))
 
 
 def stop(level: int, log: str | None, tmp_path: Path, **ran):
@@ -90,11 +100,36 @@ def test_an_end_before_the_planned_time_fails_the_run(whole, tmp_path):
     assert early != log and stop(level, early, tmp_path)[0] == 1
 
 
-@pytest.mark.parametrize("ran, code", [(dict(cpu_exceeded=True, exit_code=125), 1), (dict(timed_out=True, exit_code=124), 3),
-                                       (dict(exit_code=-9), 3)])
-def test_the_processor_budget_is_the_firmwares_and_the_rest_the_platforms(whole, tmp_path, ran, code):
-    got, doc = stop(*whole, tmp_path, **ran)
+@pytest.mark.parametrize("ran, cut, code", [(dict(cpu_exceeded=True, exit_code=125), 0.3, 1),
+                                           (dict(timed_out=True, exit_code=124), None, 3),
+                                           (dict(exit_code=-9), None, 3)])
+def test_the_processor_budget_is_the_firmwares_and_the_rest_the_platforms(whole, tmp_path, ran, cut, code):
+    level, log = whole
+    if cut is not None:
+        log = cut_log(level, log, cut)
+    got, doc = stop(level, log, tmp_path, **ran)
     assert got == code and verdicts(doc) == ({("run-completes", False)} if code == 1 else set())
+    if "cpu_exceeded" in ran:
+        row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+        assert "the limit is 100 s" in row["detail"]
+
+
+@pytest.mark.skipif(KIT_VERSION < (1, 6, 1), reason="labkit 1.6.0 blamed the firmware for every budget stop")
+def test_a_processor_budget_stop_at_or_after_half_of_the_plan_is_void(whole, tmp_path):
+    level, log = whole
+    got, doc = stop(level, cut_log(level, log, 0.7), tmp_path, cpu_exceeded=True, exit_code=125)
+    assert (got, doc["verdict"], verdicts(doc)) == (3, "void", set())
+
+
+def test_a_processor_budget_stop_after_the_end_marker_is_a_complete_run(whole, tmp_path):
+    # labkit 1.6.1 judges a run complete when its end marker and trusted END line are there and the
+    # processor budget ran out after them.
+    level, log = whole
+    got, doc = stop(level, log, tmp_path, cpu_exceeded=True, exit_code=125)
+    if KIT_VERSION >= (1, 6, 1):
+        assert (got, doc) == (None, None)
+    else:
+        assert got == 1 and verdicts(doc) == {("run-completes", False)}
 
 
 def test_a_token_that_never_answers_completes_and_is_told_which_requests_failed(tmp_path):
