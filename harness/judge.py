@@ -36,7 +36,9 @@ CR_PG, CR_SER, CR_MER, CR_STRT = 1 << 0, 1 << 1, 1 << 2, 1 << 16
 
 HOST_RE = re.compile(r"MOCK_USB_HOST: (?P<event>[A-Z_]+)(?P<rest>[^\r\n]*)")
 FIELD_RE = re.compile(r"(\w+)=(\S+)")
-LOG_LINE_RE = re.compile(r"\d{2}:\d{2}:\d{2}\.\d+\s+\[[A-Z]+\][^\n]*")
+# A line of Renode's log in the console, with its own newline: the logger writes while the monitor is
+# still printing, so its line can land inside a marker or a byte, and what stood around it must meet again.
+LOG_LINE_RE = re.compile(r"\d{2}:\d{2}:\d{2}\.\d+\s+\[[A-Z]+\][^\n]*\n?")
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 HEX_BYTE_RE = re.compile(r"0x([0-9A-Fa-f]{2})\b")
 

@@ -74,6 +74,29 @@ def test_monitor_output_with_colours_and_log_lines_inside_is_read():
     assert failed(console='echo "YK-FLASH-BEGIN 1"\n' + noisy) == {}
 
 
+TORN = "20:32:53.0583 [INFO] token: Machine paused.\n"
+
+
+@pytest.mark.parametrize("marker", ["YK-FLASH-BEGIN 2\n", "YK-FLASH-END 2\n"])
+def test_a_log_line_that_lands_inside_a_marker_does_not_hide_the_dump(marker):
+    """Renode's logger writes its line while the monitor is still echoing a marker, at any character
+    (flight yk18: `YK-FLASH-BEGI18:54:07.9040 [INFO] token: Machine paused.` and `N 2` on the next
+    line; 4 of 202 rows void, 1 of 12 when the same rows flew again). The log line goes with its own
+    newline, so the two halves of the marker meet again."""
+    console, _ = flash()
+    assert console.count(marker) == 1
+    for at in range(len(marker)):
+        torn = console.replace(marker, marker[:at] + TORN + marker[at:])
+        assert failed(console=torn) == {}, at
+
+
+def test_a_log_line_that_lands_inside_the_bytes_of_a_dump_does_not_change_them():
+    console, _ = flash()
+    start = console.index("YK-FLASH-BEGIN 2\n") + len("YK-FLASH-BEGIN 2\n")
+    for at in range(start, start + 40):  # inside the first bytes: between and inside `0x..` words
+        assert failed(console=console[:at] + TORN + console[at:]) == {}, at
+
+
 @pytest.mark.parametrize("broken, text", [
     (lambda: dict(log=host_log().replace("SCRIPT rows", "SCRIPT row")), "did not load the script"),
     (lambda: dict(log=host_log().replace("RESUME row=7", "RESUM")), "power cut did not happen"),
