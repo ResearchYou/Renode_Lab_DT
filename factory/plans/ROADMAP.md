@@ -163,3 +163,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Platform (29 Dec 09:47): `dev/run-record` adds a per-run record (student, run, time, source hash, results) written by the IDE's runner in the layout the class page reads. Then: one real round through the IDE image, PR to the default branch.
 
 > PressGuard (29 Dec 10:24): on own clocks channels A and B collide on the one hub the harness gives them; the shared clock hid it. Product repair to choose: a line per channel in the generators, or an access rule in the protocol. Until then PressGuard's record stands on the shared clock and the scenario cannot move to own clocks.
+
+> PressGuard (29 Dec 11:24): repair chosen after the study `ps20a`: every serial link has two stations (plant to each channel and to the HMI; the network node serves both channel lines), on `dev/pressguard-wire`. Order: code and harness (`ps20b`, reference on both clocks), statement and docs, plant period, images of four levels, first packs, matrices. `ps19` stays the record until all of it holds.
