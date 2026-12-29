@@ -802,6 +802,8 @@ RECOVERY_DOSE_TOL_ML_H = 2  # one unit of rounding, one of integration if two re
 # writes with the 0.4 s the given actions.c leaves between pump writes, and one 0.2 s STATE step.
 OVERTEMP_REACT_S = 1.0
 LEVEL_REACT_S = 1.0
+# A time read from STATE lines 0.2 s apart cannot tell 1.0 s from 1.0 s plus a few microseconds: half a period more.
+LEVEL_READ_SLACK_S = STATE_PERIOD_US / 2e6
 LEVEL_ANSWER_S = 0.7  # 0.2 s poll + 30 %, two pump writes 0.4 s apart
 LEVEL_PUMP_ON_MM = 1200
 LEVEL_PUMP_OFF_MM = 1800
@@ -1432,19 +1434,20 @@ def pump_runs(state: State) -> bool:
 
 def check_pump_overtemp(logs: Logs, states: list[State]) -> str:
     """The scripted VFD FAULT_CODE 3 at 2.0..3.4 s and 13.0..14.4 s meets a running pump: from 1.0 s
-    after the fault appears the pump is off for as long as the fault is reported."""
+    after the scripted fault time the pump is off for as long as the fault is reported."""
     count = 0
     for from_s, to_s in VFD_FAULTS_S:
         from_s, to_s = from_s + logs.phase_s, to_s + logs.phase_s
         # n1 holds its plant back while a frame is on the wire, so a STATE line on the fault's edge
         # can still show the tick before it, at the start and at the end. The last faulty line is
-        # then one period past the window; without it nothing is left to judge.
+        # then one period past the window. The 1.0 s counts from the scripted time, not from the first
+        # line that shows the fault: a late first line would move the limit past a short fault.
         faulty = [s for s in states_in(states, from_s, to_s + STATE_PERIOD_S) if s.fields.get("vf", 0) == OVERTEMP_FAULT]
-        judged = [s for s in faulty if s.t_us > faulty[0].t_us + OVERTEMP_REACT_S + CLOCK_SLACK_S]
+        judged = [s for s in faulty if s.t_us > from_s + OVERTEMP_REACT_S + CLOCK_SLACK_S]
         bad = [s for s in judged if pump_runs(s)]
         if bad:
             return line("pump-overtemp", False,
-                        f"t={bad[0].t_us:.2f} s: pump still on {bad[0].t_us - faulty[0].t_us:.1f} s after VFD fault "
+                        f"t={bad[0].t_us:.2f} s: pump still on {bad[0].t_us - from_s:.1f} s after VFD fault "
                         f"{OVERTEMP_FAULT} appeared (limit {OVERTEMP_REACT_S:.1f} s)")
         if not any(pump_runs(s) for s in states_in(states, from_s - 2 * STATE_PERIOD_S, from_s)):
             return line("pump-overtemp", False, f"the pump was not running when the VFD fault appeared at {from_s:.1f} s, "
@@ -1537,7 +1540,7 @@ def check_level_hysteresis(logs: Logs, states: list[State]) -> str:
             if (a >= limit > b) if falling else (a <= limit < b):
                 jumped = level_scripted(before.t_us - logs.phase_s) or level_scripted(after.t_us - logs.phase_s)
                 passed = after.t_us if jumped else before.t_us + (after.t_us - before.t_us) * (a - limit) / (a - b)
-                return t - passed > LEVEL_REACT_S
+                return t - passed > LEVEL_REACT_S + LEVEL_READ_SLACK_S
         return False
 
     switches = [item for item in pump_switches(logs) if item[0] >= STATE_GRACE_S]
@@ -1571,10 +1574,10 @@ def check_level_hysteresis(logs: Logs, states: list[State]) -> str:
         faulty = s.fields.get("vf", 0) == OVERTEMP_FAULT
         since_low = (since_low or s.t_us) if level < LEVEL_PUMP_ON_MM and not faulty and not pump_runs(s) else None
         since_high = (since_high or s.t_us) if level > LEVEL_PUMP_OFF_MM and pump_runs(s) else None
-        if since_low is not None and s.t_us - since_low > LEVEL_REACT_S:
+        if since_low is not None and s.t_us - since_low > LEVEL_REACT_S + LEVEL_READ_SLACK_S:
             wrong.append((s.t_us, f"pump still off at {level} mm, {s.t_us - since_low:.1f} s below {LEVEL_PUMP_ON_MM} mm"))
             break
-        if since_high is not None and s.t_us - since_high > LEVEL_REACT_S:
+        if since_high is not None and s.t_us - since_high > LEVEL_REACT_S + LEVEL_READ_SLACK_S:
             wrong.append((s.t_us, f"pump still on at {level} mm, {s.t_us - since_high:.1f} s above {LEVEL_PUMP_OFF_MM} mm"))
             break
     detail = f"{starts} starts and {stops} stops by level judged"

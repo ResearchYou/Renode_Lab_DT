@@ -1077,12 +1077,12 @@ def test_dose_antiwindup_fails_when_the_dose_never_saturated(tmp_path: Path) -> 
     assert "integrator was not tested" in result
 
 
-def overtemp(tmp_path: Path, off: list[tuple[int, int]]) -> str:
+def overtemp(tmp_path: Path, off: list[tuple[int, int]], seen_from: int = 2_000_000) -> str:
     """Both scripted overtemp faults against a pump that is off in the given spans only."""
     log = Log()
     for index in range(1, 80):
         at = index * 200_000
-        vf = 3 if 2_000_000 <= at < 3_400_000 or 13_000_000 <= at < 14_400_000 else 0
+        vf = 3 if seen_from <= at < 3_400_000 or 13_000_000 <= at < 14_400_000 else 0
         on = not any(a <= at < b for a, b in off)
         log.state(at, lvl=1200, vf=vf, pump=int(on), sp=70 if on else 0)
     log.write(tmp_path)
@@ -1133,6 +1133,18 @@ def test_pump_overtemp_fails_when_pump_keeps_running(tmp_path: Path, off: list[t
     result = overtemp(tmp_path, off)
     assert result.startswith("FAIL"), result
     assert "VFD fault 3" in result and "pump still on" in result
+
+
+@pytest.mark.parametrize(("seen_from", "off_from", "verdict"), [
+    (2_200_000, 3_400_000, "FAIL"),  # pump on in every line that shows the fault
+    (2_200_000, 2_800_000, "PASS"),
+    (2_000_000, 3_200_000, "PASS"),
+    (2_000_000, 3_400_000, "FAIL")])  # still on at 3.2 s
+def test_pump_overtemp_counts_from_the_scripted_fault_time(tmp_path: Path, seen_from: int, off_from: int, verdict: str) -> None:
+    """A first line that shows the fault one period late must not move the 1.0 s limit."""
+    result = overtemp(tmp_path, [(off_from, 3_600_000), SECOND], seen_from)
+    assert result.startswith(verdict), result
+    assert verdict == "PASS" or "t=3.20 s: pump still on 1.2 s after VFD fault 3" in result, result
 
 
 def test_level_invalid_hold_passes_when_pump_held_on(tmp_path: Path) -> None:
@@ -1321,6 +1333,40 @@ def test_level_hysteresis_fails_for_the_wrong_speed_and_without_a_start(tmp_path
     result = level_log(tmp_path, LEVELS, [(7_100_000, 1, 100), (22_200_000, 0, 0)])
     assert result.startswith("FAIL") and "started at 100 %" in result, result
     assert level_log(tmp_path, LEVELS, []).startswith("FAIL")
+
+
+def slow_switch(tmp_path: Path, stop: bool, period: int, periods: int) -> str:
+    """STATE lines `period` us apart. From line 20 on the level is past a threshold; the last line that
+    shows the pump not yet switched is `periods` lines later, and the pump switches 20 ms after it."""
+    def at(index: int) -> int:
+        return 6_000_000 + index * period
+
+    switches = [(at(20 + periods) + 20_000, not stop)]
+    if stop:
+        switches.insert(0, (at(5) + 20_000, True))
+    log = Log()
+    for index in range(40):
+        if stop:
+            level = 1801 if index >= 20 else 1199 if index == 5 else 1700 if index > 5 else 1300
+        else:
+            level = 1199 if index >= 20 else 1300
+        on = ([False] + [run for t, run in switches if t <= at(index)])[-1]
+        log.state(at(index), lvl=level, li=level, pump=int(on), sp=70 if on else 0)
+    for t, run in switches:
+        log.lines[1].append(f"N1 APPLY t={t} tick=0 unit=1 fc=06 addr=0 n=1 v={70 if run else 0}")
+        log.lines[1].append(f"N1 APPLY t={t + 90} tick=0 unit=1 fc=05 addr=0 n=1 v={0xFF00 if run else 0}")
+    log.write(tmp_path)
+    return check(tmp_path, "level-hysteresis")
+
+
+@pytest.mark.parametrize("stop", [False, True], ids=["start", "stop"])
+@pytest.mark.parametrize("period", [200_000, 200_002], ids=["own-clocks", "shared-clock"])
+def test_level_hysteresis_allows_one_second_read_from_state_lines(tmp_path: Path, stop: bool, period: int) -> None:
+    """1.000000 s and 1.000010 s between two stamps are the same behaviour; 1.2 s is late."""
+    result = slow_switch(tmp_path, stop, period, 5)
+    assert result.startswith("PASS"), result
+    result = slow_switch(tmp_path, stop, period, 6)
+    assert result.startswith("FAIL") and f"pump still {'on' if stop else 'off'} at" in result and "1.2 s" in result, result
 
 
 def test_forged_device_reply_fails_the_register_map(tmp_path: Path) -> None:

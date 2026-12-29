@@ -71,6 +71,14 @@ Two limits were wrong rather than tight. `interlock-invalid` counted the 2 s fro
 sampled; it now counts from the analyzer's first answer, as the statement does. `hmi-heartbeat` blamed a PLC that
 repeats the HMI write whose answer the F5 noise had hit.
 
+Two more judged by the stamp of one `STATE` line rather than by the PLC. `pump-overtemp` counted its 1.0 s
+from the first line that showed the fault code; when that line came one period late, a fault of 1.4 s had no
+line left to judge and the check failed a pump it had not looked at. It now counts from the scripted fault
+time. `level-hysteresis` read its 1.0 s from lines 0.2 s apart, whose stamps are 1.000010 s apart over five
+steps on Renode's shared clock and 1.000000 s with a clock per machine: the same PLC failed on one and
+passed on the other. It now allows half a period more (1.1 s as read), so five steps pass and six fail on
+either clock. The statement's sentences are unchanged: a PLC inside 1.0 s passes both.
+
 `dose-response` and `dose-antiwindup` follow from the gains the statement gives. Response: the
 readings of 0.50, 0.20 and 0.47 mg/L for 1, 2 and 1 s make 12 x 1.83 + 8 x 0.33 = 25 mL/h, and the
 check asks for two thirds. A P part alone gives 5, half the Ki gives 14.

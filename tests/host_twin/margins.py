@@ -57,6 +57,11 @@ def tightest(check: str, constant: str) -> Callable[[Lines, Path], list[float]]:
     return read
 
 
+def as_read(read: Callable[[Lines, Path], list[float]]) -> Callable[[Lines, Path], list[float]]:
+    """The level times with the half STATE period the grader allows on top of LEVEL_REACT_S."""
+    return lambda lines, logs: [value + plc_report.LEVEL_READ_SLACK_S for value in read(lines, logs)]
+
+
 def coverage(lines: Lines, _: Path) -> list[float]:
     pairs = re.findall(r"scheduled (\d+) seen (\d+)", lines["poll-coverage"])
     return [max(0.0, 100 * (1 - int(seen) / int(due))) for due, seen in pairs]
@@ -92,7 +97,8 @@ ROWS = [
     Row("bus-utilization", "share of the time a byte is on the bus", "%", "max", 50, found("bus-utilization", r"^PASS\s+\S+\s+([\d.]+) %")),
     Row("level-band", "highest level", "mm", "max", 2200, found("level-band", r"\.\.(\d+) mm"), 400),
     Row("level-band", "lowest level", "mm", "min", 800, found("level-band", r"level (\d+)\.\."), 400),
-    Row("level-hysteresis", "reaction to a level", "s", "max", 1.0, tightest("level-hysteresis", "LEVEL_REACT_S")),
+    Row("level-hysteresis", "reaction to a level, read from STATE lines 0.2 s apart", "s", "max",
+        plc_report.LEVEL_REACT_S + plc_report.LEVEL_READ_SLACK_S, as_read(tightest("level-hysteresis", "LEVEL_REACT_S"))),
     Row("chlorine-band", "time inside 0.50..1.00 mg/L", "%", "min", 82, found("chlorine-band", r"(\d+)% in"), 18),
     Row("chlorine-band", "longest time below 0.20 mg/L", "s", "max", 2.5, found("chlorine-band", r"low run ([\d.]+) s")),
     Row("chlorine-band", "settled chlorine, distance from 0.80 mg/L", "mg/L", "max", 0.02,
