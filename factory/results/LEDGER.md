@@ -4324,3 +4324,9 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 
 - Cause of 6 of 6 first-run passes: the statement and the starter's comments give the algorithm; 43 lines in one file; helpers given.
 - Experiment `yk18`: the same grader, a statement without the recipe. One variable changes between the rounds `yk17` and `yk18`.
+
+## 29 Dec 16:12: kit 1.6.1 differences (kit161a), YubiKey statement (yk18b)
+
+- Kit 1.6.1 needs no change. HALO's harness dropped the kit's `output_exceeded` (fixed, 7927b251). AquaLine, PressGuard, PinVault: stale tests (`kt02`).
+- YubiKey 8db4ae21: level 3 statement without the recipe; code md5 unchanged; `tests` 268 passed, 4 failed, 5 skipped (as before).
+- Flights started: `hc24` from 7927b251, `yk18` from 8db4ae21.
