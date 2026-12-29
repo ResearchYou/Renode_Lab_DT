@@ -881,12 +881,39 @@ def numbers(values: list[Any]) -> list[float]:
     return [float(v) for v in values if isinstance(v, (int, float)) and not isinstance(v, bool)]
 
 
+def started(entry: dict[str, Any]) -> str:
+    """The start of a run or a local check as text; an entry without one is before everything."""
+    return str(entry.get("started") or "")
+
+
 def round_facts(tag: str, docs: list[dict[str, Any]]) -> dict[str, Any]:
     minutes = numbers([doc.get("minutes_at_pass") for doc in docs])
     sus = numbers([doc.get("sus") for doc in docs])
     rejected = numbers([doc.get("blocks_rejected") for doc in docs])
     level = re.search(r"-l(\d)$", tag)
     first = [doc for doc in docs if round_table.first_run_pass(doc)]
+    local_sessions = local_total = local_failed = failed_first = untroubled = judged_fail = judged_fail_green = 0
+    for doc in docs:
+        checks = [check for check in doc.get("checks") or []
+                  if isinstance(check, dict) and check.get("infra_error") is not True]
+        if checks:
+            local_sessions += 1
+        local_total += len(checks)
+        local_failed += sum(1 for check in checks if check.get("exit_code") != 0)
+        runs = round_table.judged_runs(doc)
+        failed_before_first = bool(runs) and any(
+            check.get("exit_code") != 0 and started(check) < started(runs[0]) for check in checks)
+        if failed_before_first:
+            failed_first += 1
+        if round_table.first_run_pass(doc) and not doc.get("hints") and not failed_before_first:
+            untroubled += 1
+        for run in runs:
+            if run.get("passed"):
+                continue
+            judged_fail += 1
+            earlier = [check for check in checks if started(check) < started(run)]
+            if earlier and max(earlier, key=started).get("exit_code") == 0:
+                judged_fail_green += 1
     return {
         "tag": tag,
         "level": level[1] if level else None,
@@ -903,6 +930,13 @@ def round_facts(tag: str, docs: list[dict[str, Any]]) -> dict[str, Any]:
         "blocks_rejected": int(sum(rejected)) if rejected else None,
         "first_run_passes": len(first),
         "first_run_passes_no_hint": sum(not doc.get("hints") for doc in first),
+        "sessions_with_local_checks": local_sessions,
+        "local_checks": local_total,
+        "local_checks_failed": local_failed,
+        "sessions_failed_local_first": failed_first,
+        "first_run_passes_untroubled": untroubled,
+        "judged_failures": judged_fail,
+        "judged_failures_after_green_local": judged_fail_green,
     }
 
 

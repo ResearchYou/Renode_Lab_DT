@@ -304,7 +304,7 @@ def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
         return UNKNOWN, "no persona round", ""
     labels, words = [], []
     for r in rounds:
-        if r["first_run_passes_no_hint"] == r["sessions"]:
+        if r.get("first_run_passes_untroubled", r["first_run_passes_no_hint"]) == r["sessions"]:
             labels.append("FAIL-EASY")
         elif r["passed_in_budget"] == 0:
             labels.append("FAIL-HARD")
@@ -312,6 +312,9 @@ def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
             labels.append(PASS)
         words.append(f"{r['tag']}: {r['passed_in_budget']} of {r['sessions']} passed in budget, "
                      f"{r['first_run_passes']} on the first run, hints taken: {r['hints_taken']}")
+        if r.get("sessions_with_local_checks"):
+            words[-1] += (f", failed a local check before the first judged run: "
+                          f"{r['sessions_failed_local_first']} of {r['sessions']} sessions")
         if r["tag"] not in entry["persona_images"]:
             words[-1] += f" (the persona image is now {', '.join(entry['persona_images']) or 'none'})"
     failed = [label for label in labels if label != PASS]

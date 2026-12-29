@@ -590,6 +590,76 @@ def test_a_round_on_a_tag_that_does_not_name_its_level_is_judged_too(world) -> N
     assert items(entry)["g"].shown == "FAIL-EASY"
 
 
+def test_round_facts_counts_local_checks(world) -> None:
+    docs = [summary("d1--ana--20260101T000000Z", "demo:d1", checks=[
+                {"started": "2026-01-01T00:00:00Z", "exit_code": 1},
+                {"started": "2026-01-01T00:01:00Z", "exit_code": 0}],
+                runs=[{"passed": True, "started": "2026-01-01T00:02:00Z"}]),
+            summary("d1--bob--20260101T000000Z", "demo:d1", runs=[{"passed": True, "started": "2026-01-01T00:02:00Z"}])]
+    r = world(rounds=docs)["rounds"][0]
+    assert (r["sessions_with_local_checks"], r["local_checks"], r["local_checks_failed"]) == (1, 2, 1)
+    assert (r["sessions_failed_local_first"], r["first_run_passes_untroubled"]) == (1, 1)
+    assert (r["judged_failures"], r["judged_failures_after_green_local"]) == (0, 0)
+
+
+def test_a_local_check_with_an_infrastructure_error_is_not_counted(world) -> None:
+    docs = [summary("d1--ana--20260101T000000Z", "demo:d1", checks=[
+                {"started": "2026-01-01T00:00:00Z", "exit_code": 1, "infra_error": True}],
+                runs=[{"passed": True, "started": "2026-01-01T00:02:00Z"}])]
+    r = world(rounds=docs)["rounds"][0]
+    assert (r["sessions_with_local_checks"], r["local_checks"], r["local_checks_failed"]) == (0, 0, 0)
+    assert (r["sessions_failed_local_first"], r["first_run_passes_untroubled"]) == (0, 1)
+
+
+def test_a_failed_local_check_after_the_first_judged_run_is_not_failed_local_first(world) -> None:
+    docs = [summary("d1--ana--20260101T000000Z", "demo:d1", checks=[
+                {"started": "2026-01-01T01:00:00Z", "exit_code": 1}],
+                runs=[{"passed": True, "started": "2026-01-01T00:00:00Z"}])]
+    r = world(rounds=docs)["rounds"][0]
+    assert (r["local_checks"], r["local_checks_failed"], r["sessions_with_local_checks"]) == (1, 1, 1)
+    assert (r["sessions_failed_local_first"], r["first_run_passes_untroubled"]) == (0, 1)
+
+
+def test_judged_failure_after_green_local_check_is_counted(world) -> None:
+    docs = [summary("d1--ana--20260101T000000Z", "demo:d1", passed=False,
+                    checks=[{"started": "2026-01-01T00:00:00Z", "exit_code": 0}],
+                    runs=[{"passed": False, "started": "2026-01-01T00:01:00Z"}]),
+            summary("d1--bob--20260101T000000Z", "demo:d1", passed=False,
+                    checks=[{"started": "2026-01-01T00:00:00Z", "exit_code": 1}],
+                    runs=[{"passed": False, "started": "2026-01-01T00:01:00Z"}]),
+            summary("d1--cid--20260101T000000Z", "demo:d1", passed=False,
+                    runs=[{"passed": False, "started": "2026-01-01T00:01:00Z"}])]
+    r = world(rounds=docs)["rounds"][0]
+    assert (r["judged_failures"], r["judged_failures_after_green_local"]) == (3, 1)
+
+
+def test_gate_failed_local_check_before_the_first_run_is_not_too_easy(world) -> None:
+    docs = [summary("d1--ana--20260101T000000Z", "demo:d1", checks=[
+                {"started": "2026-01-01T00:00:00Z", "exit_code": 1}],
+                runs=[{"passed": True, "started": "2026-01-01T00:02:00Z"}]),
+            summary("d1--bob--20260101T000000Z", "demo:d1",
+                    runs=[{"passed": True, "started": "2026-01-01T00:02:00Z"}])]
+    item = items(world(rounds=docs, images={"all": "d1"}))["g"]
+    assert item.status == "PASS"
+    assert "failed a local check before the first judged run: 1 of 2 sessions" in item.evidence
+
+
+def test_gate_without_checks_keeps_todays_words(world) -> None:
+    docs = [summary("d1--ana--20260101T000000Z", "demo:d1"), summary("d1--bob--20260101T000000Z", "demo:d1")]
+    item = items(world(rounds=docs, images={"all": "d1"}))["g"]
+    assert item.shown == "FAIL-EASY"
+    assert item.evidence == "d1: 2 of 2 passed in budget, 2 on the first run, hints taken: 0"
+
+
+def test_difficulty_with_a_round_lacking_the_new_keys() -> None:
+    round_doc = {"tag": "d2", "level": None, "sessions": 2, "first_run_passes_no_hint": 2,
+                 "first_run_passes": 2, "passed_in_budget": 2, "hints_taken": 0}
+    entry = {"rounds": [round_doc], "persona_images": ["d2"], "images": {"all": "d2"}}
+    status, words, badge = gate.difficulty(entry)
+    assert (status, badge) == (gate.FAIL, "FAIL-EASY")
+    assert words == "d2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0"
+
+
 # ---- margins
 
 @pytest.mark.parametrize("change, status", [
