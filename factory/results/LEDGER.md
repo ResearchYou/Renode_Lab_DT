@@ -4222,3 +4222,10 @@ Reading the whole diff found four things the goal check would have passed.
 
 - Three Sonnet workers this morning ended in 2, 28 and 64 minutes, all inside their goal checks; every one was read against its rows before anything was written down.
 - Brief lesson: a rule I write into a design (a name may end in `-`) is a rule the worker keeps even when it breaks the reader. Ask the worker to list such edges, as `rr01` did unasked.
+
+## 29 Dec 12:25: PressGuard's wire repaired on a branch; AquaLine's new flight of record
+
+- A topology rule (two stations per link) is testable from the generated scripts alone, and the test is four lines per segment.
+- The simulator's board lacked a UART the design assumed; the worker's first flight showed it in one line. Ask a study to check the platform file, not only the device tree.
+- A mutant whose kill hangs on one count of a measurement belongs in `sometimes` from the start: the host twin already said so at phases the matrix does not fly.
+- A full `/tmp` reads like 142 broken tests. Look at the first error before believing a red suite.

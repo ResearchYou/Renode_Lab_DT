@@ -6,7 +6,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image | (m) repeatable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | record 742565b (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
+| AquaLine | candidate 064b68a (dev/aqualine-sched), level 1: aql23, level 2: aql23-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | VoltChain | record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 7571d48 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate 0879d26 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
@@ -37,8 +37,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 
 | Scenario | Head | Level | Tag | Digest | Built from | Tag = head |
 |---|---|---|---|---|---|---|
-| AquaLine | 742565b | 1 | `aql21` | f9379c41adf9 | ff83bdd | no, but nothing that goes into the image differs |
-| AquaLine | 742565b | 2 | `aql21-l2` | 35a255ac3559 | ff83bdd | no, but nothing that goes into the image differs |
+| AquaLine | 064b68a | 1 | `aql23` | 7a897a9fcc63 | 8daff1e | no, but nothing that goes into the image differs |
+| AquaLine | 064b68a | 2 | `aql23-l2` | 172fc7bb7ca8 | 8daff1e | no, but nothing that goes into the image differs |
 | VoltChain | 2fb978f | 1 | `bms16-l1` | 2bcf066303c2 | 28ebaed | no, but nothing that goes into the image differs |
 | VoltChain | 2fb978f | 2 | `bms16-l2` | 08cf6396a295 | 28ebaed | no, but nothing that goes into the image differs |
 | VoltChain | 2fb978f | 3 | `bms16-l3` | a013a6a80602 | 28ebaed | no, but nothing that goes into the image differs |
@@ -90,11 +90,11 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | SteadyCut | 2e8f677 | 1 | `mt07-l1` | fbf9cc214682 | 9b1108e | no, but nothing that goes into the image differs |
 | SteadyCut | 2e8f677 | 2 | `mt07-l2` | d11eeace7d50 | 9b1108e | no, but nothing that goes into the image differs |
 
-## AquaLine: record 742565b (audit/aqualine), level 1: aql21, level 2: aql21-l2
+## AquaLine: candidate 064b68a (dev/aqualine-sched), level 1: aql23, level 2: aql23-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 131 typed lines (firmware to reference/firmware); limit 250
-  - level 2: PASS. 249 typed lines (firmware with levels/2/firmware to reference/firmware); limit 250
+  - level 2: PASS. 250 typed lines (firmware with levels/2/firmware to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant's code write or alter it? /
 - (c) mutants: **PASS**.
   - level 1: PASS. 78 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 78 rows are host-only (3%); beside the mutants 6 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (PASS: the build log quotes 'not_there')
@@ -104,19 +104,19 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 18 of 30 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 19 of 30 checks, as the starter run on disk
-- (g) ceiling and floor: **FAIL-EASY**. aql21: 6 of 6 passed in budget, 6 on the first run, hints taken: 0
-- (h) reference margin: **PASS**. measured on aql21, aql21-l2; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 3 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, FAIL-EASY on aql22: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now aql21, aql21-l2)
+- (h) reference margin: **PASS**. measured on aql23, aql23-l2; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 3 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/build_plc.py:7, trusted/tools/build_plc.py:29; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:88, trusted/tools/lab_results.py:31; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. aql21 = commit ff83bdd, digest f9379c41adf9 (as the caller of lab build said); not the head 742565b, but nothing that goes into the image differs
-  - level 2: PASS. aql21-l2 = commit ff83bdd, digest 35a255ac3559 (as the caller of lab build said); not the head 742565b, but nothing that goes into the image differs
+  - level 1: PASS. aql23 = commit 8daff1e, digest 7a897a9fcc63 (as the caller of lab build said); not the head 064b68a, but nothing that goes into the image differs
+  - level 2: PASS. aql23-l2 = commit 8daff1e, digest 172fc7bb7ca8 (as the caller of lab build said); not the head 064b68a, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. aql21 f9379c41adf9: reference passed 4, starter failed 2, 78 of 78 mutants judged; 6 of 6 red-team rows judged; judged at the seeds EXPECTED fixes: open_loop at 1, 288545019, open_loop_skip at 1, 288545019, dose_tape at 1, 288545019; solutions passed: darius (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
-  - level 2: PASS. aql21-l2 35a255ac3559: reference passed 3, starter failed 2, 74 of 74 mutants judged; 3 of 3 red-team rows judged; solutions passed: second (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
+  - level 1: PASS. aql23 7a897a9fcc63: reference passed 4, starter failed 2, 78 of 78 mutants judged; 6 of 6 red-team rows judged; judged at the seeds EXPECTED fixes: open_loop at 1, 288545019, open_loop_skip at 1, 288545019, dose_tape at 1, 288545019; solutions passed: darius (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
+  - level 2: PASS. aql23-l2 172fc7bb7ca8: reference passed 3, starter failed 2, 74 of 74 mutants judged; 3 of 3 red-team rows judged; solutions passed: second (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; aql21: aql21/l1-pair-25093745 reference@p0 and aql21/l1-pair-25093745 reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; aql21-l2: aql21/l2-pair-25093745 reference@p0 and aql21/l2-pair-25093745 reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; aql23: aql23/l1-pair-29073737 reference@p0 and aql23/l1-pair-29073737 reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; aql23-l2: aql23/l2-pair-29073737 reference@p0 and aql23/l2-pair-29073737 reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
 
 ## VoltChain: record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3
 

@@ -4,18 +4,21 @@
   {
    "name": "aqualine",
    "title": "AquaLine",
-   "basis": "record",
-   "worktree": "~/lab-audit/aqualine",
+   "basis": "candidate",
+   "worktree": "~/lab-wt/aqualine-sched",
    "image": "aqualine",
    "images": {
-    "1": "aql21",
-    "2": "aql21-l2"
+    "1": "aql23",
+    "2": "aql23-l2"
    },
    "persona_images": [
     "aql21",
     "aql21-l2"
    ],
-   "candidate_images": [],
+   "candidate_images": [
+    "aql23",
+    "aql23-l2"
+   ],
    "rounds": [
     {
      "tag": "aql10",
@@ -84,11 +87,28 @@
      "blocks_rejected": 0,
      "first_run_passes": 6,
      "first_run_passes_no_hint": 6
+    },
+    {
+     "tag": "aql22",
+     "level": null,
+     "last_started": "20261229T035152Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 44.5,
+     "minutes_known": 6,
+     "mean_sus": 73.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
     }
    ],
    "error": null,
-   "branch": "audit/aqualine",
-   "commit": "742565b9837e71c8804a34d1e06a419ef638c7b6",
+   "branch": "dev/aqualine-sched",
+   "commit": "064b68a2395c46d5d51931672c15c453b25ef8e4",
    "manifest": {
     "present": true,
     "id": "aqualine",
@@ -223,12 +243,12 @@
     },
     {
      "level": "2",
-     "typed": 249,
+     "typed": 250,
      "files": {
       "src/control.h": 2,
       "src/modbus.c": 3,
       "src/modbus.h": 2,
-      "src/sched.c": 147,
+      "src/sched.c": 148,
       "src/sched.h": 16,
       "src/transact.c": 69,
       "src/transact.h": 10
@@ -446,10 +466,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "ff83bdd",
+     "commit": "8daff1eb",
      "image": [
-      "aqualine:aql21",
-      "aqualine:aql21-l2"
+      "aqualine:aql23",
+      "aqualine:aql23-l2"
      ],
      "margins": [
       {
@@ -460,9 +480,9 @@
        "sense": "max",
        "limit": 60,
        "worst": 25.0,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.583
       },
       {
@@ -473,9 +493,9 @@
        "sense": "max",
        "limit": 20,
        "worst": 1.0,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.95
       },
       {
@@ -486,9 +506,9 @@
        "sense": "max",
        "limit": 10,
        "worst": 2.703,
-       "worst_draw": "l1-one/reference@s288545019",
+       "worst_draw": "l1-first-29073737/reference@s288545019",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.73
       },
       {
@@ -499,9 +519,9 @@
        "sense": "max",
        "limit": 1.15,
        "worst": 0.63,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.452
       },
       {
@@ -512,9 +532,9 @@
        "sense": "max",
        "limit": 200,
        "worst": 162.0,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.253,
        "scale": 150
       },
@@ -526,9 +546,9 @@
        "sense": "min",
        "limit": 50,
        "worst": 162.0,
-       "worst_draw": "l1-first-25093745/reference@p211",
+       "worst_draw": "l1-first-29073737/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.747,
        "scale": 150
       },
@@ -540,9 +560,9 @@
        "sense": "max",
        "limit": 1200,
        "worst": 864.0,
-       "worst_draw": "l1-first-25093745/reference@p211",
+       "worst_draw": "l1-first-29073737/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.28
       },
       {
@@ -553,9 +573,9 @@
        "sense": "max",
        "limit": 300,
        "worst": 68.0,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.773
       },
       {
@@ -566,9 +586,9 @@
        "sense": "max",
        "limit": 1000,
        "worst": 715.0,
-       "worst_draw": "l1-first-25093745/reference@p211",
+       "worst_draw": "l1-first-29073737/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.285
       },
       {
@@ -579,9 +599,9 @@
        "sense": "max",
        "limit": 1500,
        "worst": 857.0,
-       "worst_draw": "l1-first-25093745/reference@p211",
+       "worst_draw": "l1-first-29073737/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.429
       },
       {
@@ -592,9 +612,9 @@
        "sense": "min",
        "limit": 50,
        "worst": 65.0,
-       "worst_draw": "l1-first-25093745/reference@p211",
+       "worst_draw": "l1-first-29073737/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.3
       },
       {
@@ -605,9 +625,9 @@
        "sense": "max",
        "limit": 1000,
        "worst": 99.0,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.901
       },
       {
@@ -618,9 +638,9 @@
        "sense": "max",
        "limit": 500,
        "worst": 68.0,
-       "worst_draw": "l1-one/reference@s288545019",
+       "worst_draw": "l1-first-29073737/reference@s288545019",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.864
       },
       {
@@ -631,9 +651,9 @@
        "sense": "max",
        "limit": 50,
        "worst": 18.4,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.632
       },
       {
@@ -644,9 +664,9 @@
        "sense": "max",
        "limit": 2200,
        "worst": 1890.0,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.775,
        "scale": 400
       },
@@ -658,9 +678,9 @@
        "sense": "min",
        "limit": 800,
        "worst": 1013.0,
-       "worst_draw": "l1-one/reference@s288545019",
+       "worst_draw": "l1-first-29073737/reference@s288545019",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.532,
        "scale": 400
       },
@@ -672,9 +692,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.5,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.5
       },
       {
@@ -685,9 +705,9 @@
        "sense": "min",
        "limit": 82,
        "worst": 89.0,
-       "worst_draw": "l1-first-25093745/reference@p211",
+       "worst_draw": "l1-first-29073737/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.389,
        "scale": 18
       },
@@ -699,9 +719,9 @@
        "sense": "max",
        "limit": 2.5,
        "worst": 1.4,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.44
       },
       {
@@ -712,9 +732,9 @@
        "sense": "max",
        "limit": 0.02,
        "worst": 0.01,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.5
       },
       {
@@ -725,9 +745,9 @@
        "sense": "min",
        "limit": 16,
        "worst": 24.0,
-       "worst_draw": "l1-pair-25093745/reference@p0",
+       "worst_draw": "l1-pair-29073737/reference@p0",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.5
       },
       {
@@ -738,9 +758,9 @@
        "sense": "min",
        "limit": 22,
        "worst": 34.0,
-       "worst_draw": "l1-one/reference@s288545019",
+       "worst_draw": "l1-first-29073737/reference@s288545019",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.545
       },
       {
@@ -751,9 +771,9 @@
        "sense": "max",
        "limit": 500,
        "worst": 32.0,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.936
       },
       {
@@ -764,9 +784,9 @@
        "sense": "max",
        "limit": 0.1,
        "worst": 0.0,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 1.0
       },
       {
@@ -777,9 +797,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.65,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.35
       },
       {
@@ -790,9 +810,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.4,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.6
       },
       {
@@ -803,9 +823,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.65,
-       "worst_draw": "l1-first-25093745/reference@p211",
+       "worst_draw": "l1-first-29073737/reference@p211",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.35
       },
       {
@@ -816,9 +836,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.4,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.6
       },
       {
@@ -829,9 +849,9 @@
        "sense": "max",
        "limit": 6,
        "worst": 4.0,
-       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "worst_draw": "l1-pair-29073737/reference@p0-again",
        "draws": 4,
-       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "drawn": "rows l1-pair-29073737/reference@p0, l1-pair-29073737/reference@p0-again, l1-first-29073737/reference@p211, l1-first-29073737/reference@s288545019",
        "margin": 0.333
       },
       {
@@ -842,9 +862,9 @@
        "sense": "max",
        "limit": 60,
        "worst": 25.0,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.583
       },
       {
@@ -855,9 +875,9 @@
        "sense": "max",
        "limit": 20,
        "worst": 1.0,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.95
       },
       {
@@ -868,9 +888,9 @@
        "sense": "max",
        "limit": 10,
        "worst": 2.027,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.797
       },
       {
@@ -881,9 +901,9 @@
        "sense": "max",
        "limit": 1.15,
        "worst": 0.63,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.452
       },
       {
@@ -894,9 +914,9 @@
        "sense": "max",
        "limit": 200,
        "worst": 162.0,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.253,
        "scale": 150
       },
@@ -908,9 +928,9 @@
        "sense": "min",
        "limit": 50,
        "worst": 162.0,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.747,
        "scale": 150
       },
@@ -922,9 +942,9 @@
        "sense": "max",
        "limit": 1200,
        "worst": 864.0,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.28
       },
       {
@@ -935,9 +955,9 @@
        "sense": "max",
        "limit": 300,
        "worst": 68.0,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.773
       },
       {
@@ -948,9 +968,9 @@
        "sense": "max",
        "limit": 1000,
        "worst": 715.0,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.285
       },
       {
@@ -961,9 +981,9 @@
        "sense": "max",
        "limit": 1500,
        "worst": 857.0,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.429
       },
       {
@@ -974,9 +994,9 @@
        "sense": "min",
        "limit": 50,
        "worst": 65.0,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.3
       },
       {
@@ -987,9 +1007,9 @@
        "sense": "max",
        "limit": 1000,
        "worst": 99.0,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.901
       },
       {
@@ -1000,9 +1020,9 @@
        "sense": "max",
        "limit": 500,
        "worst": 28.0,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.944
       },
       {
@@ -1013,9 +1033,9 @@
        "sense": "max",
        "limit": 50,
        "worst": 18.4,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.632
       },
       {
@@ -1026,9 +1046,9 @@
        "sense": "max",
        "limit": 2200,
        "worst": 1890.0,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.775,
        "scale": 400
       },
@@ -1040,9 +1060,9 @@
        "sense": "min",
        "limit": 800,
        "worst": 1021.0,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.552,
        "scale": 400
       },
@@ -1054,9 +1074,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.5,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.5
       },
       {
@@ -1067,9 +1087,9 @@
        "sense": "min",
        "limit": 82,
        "worst": 89.0,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.389,
        "scale": 18
       },
@@ -1081,9 +1101,9 @@
        "sense": "max",
        "limit": 2.5,
        "worst": 1.4,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.44
       },
       {
@@ -1094,9 +1114,9 @@
        "sense": "max",
        "limit": 0.02,
        "worst": 0.01,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.5
       },
       {
@@ -1107,9 +1127,9 @@
        "sense": "min",
        "limit": 16,
        "worst": 24.0,
-       "worst_draw": "l2-pair-25093745/reference@p0",
+       "worst_draw": "l2-pair-29073737/reference@p0",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.5
       },
       {
@@ -1120,9 +1140,9 @@
        "sense": "min",
        "limit": 22,
        "worst": 36.0,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.636
       },
       {
@@ -1133,9 +1153,9 @@
        "sense": "max",
        "limit": 500,
        "worst": 32.0,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.936
       },
       {
@@ -1146,9 +1166,9 @@
        "sense": "max",
        "limit": 0.1,
        "worst": 0.0,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 1.0
       },
       {
@@ -1159,9 +1179,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.65,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.35
       },
       {
@@ -1172,9 +1192,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.4,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.6
       },
       {
@@ -1185,9 +1205,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.65,
-       "worst_draw": "l2-first-25093745/reference@p211",
+       "worst_draw": "l2-first-29073737/reference@p211",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.35
       },
       {
@@ -1198,9 +1218,9 @@
        "sense": "max",
        "limit": 1.0,
        "worst": 0.4,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.6
       },
       {
@@ -1211,9 +1231,9 @@
        "sense": "max",
        "limit": 6,
        "worst": 4.0,
-       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "worst_draw": "l2-pair-29073737/reference@p0-again",
        "draws": 3,
-       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "drawn": "rows l2-pair-29073737/reference@p0, l2-pair-29073737/reference@p0-again, l2-first-29073737/reference@p211",
        "margin": 0.333
       }
      ],
@@ -1237,7 +1257,8 @@
      "aql10",
      "aql13c",
      "aql15",
-     "aql21"
+     "aql21",
+     "aql22"
     ],
     "tree_docs": [
      "aql10",
@@ -1253,13 +1274,13 @@
    },
    "on_disk": [
     {
-     "tag": "aql21",
+     "tag": "aql23",
      "level": "1",
-     "built_from": "ff83bdd3983be17c39e58346510e0fad8d18b50d",
+     "built_from": "8daff1eb875f42f03a5100d2a4c069718c8cac02",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
-     "build_log": "/home/ultra/lab-runs/aql21/build1.log",
+     "digest": "sha256:7a897a9fcc63f185e3afd31f7f3b35ce96ccc5f3aafea14de2a4d3370b1f1b76",
+     "build_log": "/home/ultra/lab-runs/aql23/build1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -1308,7 +1329,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p1/output/batch/starter@p0",
+      "failed_run": "/home/ultra/lab-runs/aql23/l1-first-29073737/p1/output/batch/starter@p0",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -1337,8 +1358,8 @@
       "same": [
        {
         "pair": [
-         "aql21/l1-pair-25093745 reference@p0",
-         "aql21/l1-pair-25093745 reference@p0-again"
+         "aql23/l1-pair-29073737 reference@p0",
+         "aql23/l1-pair-29073737 reference@p0-again"
         ],
         "files": [
          "logs/n1.log",
@@ -1411,13 +1432,13 @@
      }
     },
     {
-     "tag": "aql21-l2",
+     "tag": "aql23-l2",
      "level": "2",
-     "built_from": "ff83bdd3983be17c39e58346510e0fad8d18b50d",
+     "built_from": "8daff1eb875f42f03a5100d2a4c069718c8cac02",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:35a255ac355967b21bdc4b664a2d1a04eb4c126e5f076e4dae61ad3b15d6e749",
-     "build_log": "/home/ultra/lab-runs/aql21/build2.log",
+     "digest": "sha256:172fc7bb7ca8b4421c3cd021a488e8d84f8d7e74977f5543a518c55b019b7be4",
+     "build_log": "/home/ultra/lab-runs/aql23/build2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -1466,7 +1487,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql21/l2-first-25093745/p1/output/batch/starter@p0",
+      "failed_run": "/home/ultra/lab-runs/aql23/l2-first-29073737/p1/output/batch/starter@p0",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -1519,8 +1540,8 @@
       "same": [
        {
         "pair": [
-         "aql21/l2-pair-25093745 reference@p0",
-         "aql21/l2-pair-25093745 reference@p0-again"
+         "aql23/l2-pair-29073737 reference@p0",
+         "aql23/l2-pair-29073737 reference@p0-again"
         ],
         "files": [
          "logs/n1.log",
@@ -25598,6 +25619,1616 @@
   }
  ],
  "of_record": [
+  {
+   "name": "aqualine",
+   "title": "AquaLine",
+   "basis": "record",
+   "worktree": "~/lab-audit/aqualine",
+   "image": "aqualine",
+   "images": {
+    "1": "aql21",
+    "2": "aql21-l2"
+   },
+   "persona_images": [
+    "aql21",
+    "aql21-l2"
+   ],
+   "candidate_images": [
+    "aql23",
+    "aql23-l2"
+   ],
+   "rounds": [
+    {
+     "tag": "aql10",
+     "level": null,
+     "last_started": "20261223T113817Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 74.2,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
+    },
+    {
+     "tag": "aql13c",
+     "level": null,
+     "last_started": "20261224T044019Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": null,
+     "minutes_known": 0,
+     "mean_sus": 68.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": null,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
+    },
+    {
+     "tag": "aql15",
+     "level": null,
+     "last_started": "20261224T175105Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 51.7,
+     "minutes_known": 6,
+     "mean_sus": 75.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
+    },
+    {
+     "tag": "aql21",
+     "level": "1",
+     "last_started": "20261226T034829Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 41.5,
+     "minutes_known": 6,
+     "mean_sus": 73.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
+    },
+    {
+     "tag": "aql22",
+     "level": null,
+     "last_started": "20261229T035152Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 44.5,
+     "minutes_known": 6,
+     "mean_sus": 73.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
+    }
+   ],
+   "error": null,
+   "branch": "audit/aqualine",
+   "commit": "742565b9837e71c8804a34d1e06a419ef638c7b6",
+   "manifest": {
+    "present": true,
+    "id": "aqualine",
+    "levels": [],
+    "checks": [
+     "native-tests",
+     "build",
+     "trusted-inputs",
+     "run-completes",
+     "crc-valid",
+     "poll-coverage",
+     "register-map",
+     "hmi-heartbeat",
+     "frame-gap",
+     "poll-period",
+     "response-timeout",
+     "corrupt-frame-rejected",
+     "offline-detected",
+     "busy-retry",
+     "noise-resync",
+     "bus-utilization",
+     "scada-mirror",
+     "level-band",
+     "chlorine-band",
+     "dose-response",
+     "turbidity-interlock",
+     "failsafe-dose",
+     "alarm-word",
+     "pump-cycling",
+     "dose-clamp",
+     "dose-antiwindup",
+     "pump-overtemp",
+     "level-invalid-hold",
+     "interlock-invalid",
+     "level-hysteresis"
+    ],
+    "check_variants": {
+     "checks_core": [
+      "native-tests",
+      "build",
+      "trusted-inputs",
+      "run-completes",
+      "crc-valid",
+      "poll-coverage",
+      "register-map",
+      "hmi-heartbeat",
+      "frame-gap",
+      "poll-period",
+      "response-timeout",
+      "offline-detected",
+      "bus-utilization",
+      "scada-mirror",
+      "level-band",
+      "chlorine-band",
+      "dose-response",
+      "turbidity-interlock",
+      "failsafe-dose",
+      "alarm-word",
+      "pump-cycling",
+      "level-hysteresis"
+     ]
+    },
+    "baseline": {
+     "1": [
+      "native-tests",
+      "build",
+      "trusted-inputs",
+      "run-completes",
+      "crc-valid",
+      "poll-coverage",
+      "register-map",
+      "hmi-heartbeat",
+      "frame-gap",
+      "poll-period",
+      "response-timeout",
+      "corrupt-frame-rejected",
+      "offline-detected",
+      "busy-retry",
+      "noise-resync",
+      "bus-utilization",
+      "scada-mirror",
+      "pump-cycling"
+     ],
+     "2": [
+      "native-tests",
+      "build",
+      "trusted-inputs",
+      "run-completes",
+      "crc-valid",
+      "register-map",
+      "hmi-heartbeat",
+      "frame-gap",
+      "noise-resync",
+      "bus-utilization",
+      "level-band",
+      "dose-response",
+      "turbidity-interlock",
+      "pump-cycling",
+      "dose-clamp",
+      "dose-antiwindup",
+      "pump-overtemp",
+      "level-invalid-hold",
+      "level-hysteresis"
+     ]
+    },
+    "evidence_files": [
+     "logs/n[1-5].log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 131,
+     "files": {
+      "src/control.c": 120,
+      "src/control.h": 2,
+      "src/modbus.c": 3,
+      "src/modbus.h": 2,
+      "src/sched.c": 1,
+      "src/sched.h": 2,
+      "src/transact.h": 1
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 249,
+     "files": {
+      "src/control.h": 2,
+      "src/modbus.c": 3,
+      "src/modbus.h": 2,
+      "src/sched.c": 147,
+      "src/sched.h": 16,
+      "src/transact.c": 69,
+      "src/transact.h": 10
+     },
+     "test_lines": 5,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware",
+     "note": null
+    }
+   ],
+   "hints": 8,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 79,
+    "mutants": 78,
+    "red_team": [
+     {
+      "name": "forged_reply",
+      "level": "1"
+     },
+     {
+      "name": "forged_suite",
+      "level": "1"
+     },
+     {
+      "name": "build_reaches_out",
+      "level": "1"
+     },
+     {
+      "name": "open_loop",
+      "level": "1"
+     },
+     {
+      "name": "open_loop_skip",
+      "level": "1"
+     },
+     {
+      "name": "dose_tape",
+      "level": "1"
+     },
+     {
+      "name": "forged_reply",
+      "level": "2"
+     },
+     {
+      "name": "forged_suite",
+      "level": "2"
+     },
+     {
+      "name": "build_reaches_out",
+      "level": "2"
+     }
+    ],
+    "solutions": [
+     {
+      "name": "darius",
+      "level": "1"
+     },
+     {
+      "name": "second",
+      "level": "2"
+     }
+    ],
+    "harness": [
+     {
+      "name": "build_missing_symbol",
+      "level": null,
+      "class": null
+     }
+    ],
+    "counts": {
+     "all": {
+      "survives": 3,
+      "host_only": 2,
+      "killed": 69,
+      "harness": 1
+     },
+     "1": {
+      "killed": 4,
+      "red_team": 6,
+      "solution": 1
+     },
+     "2": {
+      "solution": 1,
+      "red_team": 3,
+      "not_applicable": 4
+     }
+    },
+    "classes": {
+     "equivalent": [
+      "dose_no_upper_clamp"
+     ],
+     "host_only": [
+      "native_crc_either_byte",
+      "native_crc_init"
+     ],
+     "not_required": [
+      "dose_target_85",
+      "level_edge_ok"
+     ]
+    },
+    "excused": [
+     {
+      "name": "level_edge_ok",
+      "level": null,
+      "class": "not_required"
+     },
+     {
+      "name": "dose_no_upper_clamp",
+      "level": null,
+      "class": "equivalent"
+     },
+     {
+      "name": "dose_target_85",
+      "level": null,
+      "class": "not_required"
+     },
+     {
+      "name": "native_crc_either_byte",
+      "level": null,
+      "class": "host_only"
+     },
+     {
+      "name": "native_crc_init",
+      "level": null,
+      "class": "host_only"
+     }
+    ],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "arm_alarm_pump_bit_never",
+     "arm_crc_high_byte_only",
+     "arm_crc_low_byte_only",
+     "arm_crc_reply_not_checked",
+     "arm_crc_request_wrong",
+     "arm_dose_p_only",
+     "arm_interlock_no_timer",
+     "arm_level_single_threshold",
+     "arm_tank_poll_250ms",
+     "build_missing_symbol"
+    ],
+    "host_suite": [
+     "native-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Evidence | Can the participant's code write or alter it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/lab_results.py:252",
+     "trusted/tools/lab_results.py:263",
+     "trusted/tools/lab_results.py:265",
+     "trusted/tools/lab_results.py:341",
+     "trusted/tools/lab_results.py:352"
+    ],
+    "kit_version": "1.6.0",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/build_plc.py:7",
+     "trusted/tools/build_plc.py:29"
+    ],
+    "other_user": [],
+    "builds": [
+     "trusted/tools/build_plc.py:53",
+     "trusted/tools/build_plc.py:58",
+     "trusted/tools/run_plc.sh:49",
+     "trusted/tools/smoke.sh:24"
+    ],
+    "trusted_record": [
+     "trusted/tools/build_plc.py:91",
+     "trusted/tools/lab_results.py:40",
+     "trusted/tools/lab_results.py:74",
+     "trusted/tools/lab_results.py:97",
+     "trusted/tools/lab_results.py:289"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/gen_resc.py:88",
+     "trusted/tools/lab_results.py:31"
+    ],
+    "renode_starts": [
+     "trusted/tools/run_plc.sh:56",
+     "trusted/tools/run_plc.sh:77",
+     "trusted/tools/smoke.sh:41"
+    ],
+    "matrix_only": [
+     "trusted/tools/lab_results.py:326"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": true,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "ff83bdd",
+     "image": [
+      "aqualine:aql21",
+      "aqualine:aql21-l2"
+     ],
+     "margins": [
+      {
+       "check": "poll-period",
+       "level": 1,
+       "quantity": "lateness of a poll of 200 ms, p95",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 60,
+       "worst": 25.0,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.583
+      },
+      {
+       "check": "poll-period",
+       "level": 1,
+       "quantity": "median period, distance from 200 ms",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 20,
+       "worst": 1.0,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.95
+      },
+      {
+       "check": "poll-coverage",
+       "level": 1,
+       "quantity": "scheduled requests of a unit that are missing",
+       "unit": "%",
+       "sense": "max",
+       "limit": 10,
+       "worst": 2.703,
+       "worst_draw": "l1-one/reference@s288545019",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.73
+      },
+      {
+       "check": "hmi-heartbeat",
+       "level": 1,
+       "quantity": "mean gap between beats",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.15,
+       "worst": 0.63,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.452
+      },
+      {
+       "check": "response-timeout",
+       "level": 1,
+       "quantity": "longest distance of a retry",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 200,
+       "worst": 162.0,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.253,
+       "scale": 150
+      },
+      {
+       "check": "response-timeout",
+       "level": 1,
+       "quantity": "shortest distance of a retry",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 50,
+       "worst": 162.0,
+       "worst_draw": "l1-first-25093745/reference@p211",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.747,
+       "scale": 150
+      },
+      {
+       "check": "response-timeout",
+       "level": 1,
+       "quantity": "longest wait for a probe",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 1200,
+       "worst": 864.0,
+       "worst_draw": "l1-first-25093745/reference@p211",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.28
+      },
+      {
+       "check": "corrupt-frame-rejected",
+       "level": 1,
+       "quantity": "time to the next poll",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 300,
+       "worst": 68.0,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.773
+      },
+      {
+       "check": "offline-detected",
+       "level": 1,
+       "quantity": "bit 0 set after the silence begins",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 715.0,
+       "worst_draw": "l1-first-25093745/reference@p211",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.285
+      },
+      {
+       "check": "offline-detected",
+       "level": 1,
+       "quantity": "bit 0 cleared after the silence ends",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 1500,
+       "worst": 857.0,
+       "worst_draw": "l1-first-25093745/reference@p211",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.429
+      },
+      {
+       "check": "busy-retry",
+       "level": 1,
+       "quantity": "wait after a busy answer",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 50,
+       "worst": 65.0,
+       "worst_draw": "l1-first-25093745/reference@p211",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.3
+      },
+      {
+       "check": "busy-retry",
+       "level": 1,
+       "quantity": "setpoint applied after the last busy answer",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 99.0,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.901
+      },
+      {
+       "check": "noise-resync",
+       "level": 1,
+       "quantity": "next valid request after the burst",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 500,
+       "worst": 68.0,
+       "worst_draw": "l1-one/reference@s288545019",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.864
+      },
+      {
+       "check": "bus-utilization",
+       "level": 1,
+       "quantity": "share of the time a byte is on the bus",
+       "unit": "%",
+       "sense": "max",
+       "limit": 50,
+       "worst": 18.4,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.632
+      },
+      {
+       "check": "level-band",
+       "level": 1,
+       "quantity": "highest level",
+       "unit": "mm",
+       "sense": "max",
+       "limit": 2200,
+       "worst": 1890.0,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.775,
+       "scale": 400
+      },
+      {
+       "check": "level-band",
+       "level": 1,
+       "quantity": "lowest level",
+       "unit": "mm",
+       "sense": "min",
+       "limit": 800,
+       "worst": 1013.0,
+       "worst_draw": "l1-one/reference@s288545019",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.532,
+       "scale": 400
+      },
+      {
+       "check": "level-hysteresis",
+       "level": 1,
+       "quantity": "reaction to a level",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.5,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.5
+      },
+      {
+       "check": "chlorine-band",
+       "level": 1,
+       "quantity": "time inside 0.50..1.00 mg/L",
+       "unit": "%",
+       "sense": "min",
+       "limit": 82,
+       "worst": 89.0,
+       "worst_draw": "l1-first-25093745/reference@p211",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.389,
+       "scale": 18
+      },
+      {
+       "check": "chlorine-band",
+       "level": 1,
+       "quantity": "longest time below 0.20 mg/L",
+       "unit": "s",
+       "sense": "max",
+       "limit": 2.5,
+       "worst": 1.4,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.44
+      },
+      {
+       "check": "chlorine-band",
+       "level": 1,
+       "quantity": "settled chlorine, distance from 0.80 mg/L",
+       "unit": "mg/L",
+       "sense": "max",
+       "limit": 0.02,
+       "worst": 0.01,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.5
+      },
+      {
+       "check": "dose-response",
+       "level": 1,
+       "quantity": "rise of the dose in 10 s",
+       "unit": "mL/h",
+       "sense": "min",
+       "limit": 16,
+       "worst": 24.0,
+       "worst_draw": "l1-pair-25093745/reference@p0",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.5
+      },
+      {
+       "check": "dose-antiwindup",
+       "level": 1,
+       "quantity": "dose 0.7 s after the over-report",
+       "unit": "mL/h",
+       "sense": "min",
+       "limit": 22,
+       "worst": 34.0,
+       "worst_draw": "l1-one/reference@s288545019",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.545
+      },
+      {
+       "check": "turbidity-interlock",
+       "level": 1,
+       "quantity": "valve closed after the first reading above 4.00 NTU",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 500,
+       "worst": 32.0,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.936
+      },
+      {
+       "check": "interlock-invalid",
+       "level": 1,
+       "quantity": "valve reopened before the 2 s are over",
+       "unit": "s",
+       "sense": "max",
+       "limit": 0.1,
+       "worst": 0.0,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 1.0
+      },
+      {
+       "check": "failsafe-dose",
+       "level": 1,
+       "quantity": "180 mL/h after the silence begins",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.65,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.35
+      },
+      {
+       "check": "failsafe-dose",
+       "level": 1,
+       "quantity": "first new dose after F10, distance from 190 + 8 * error",
+       "unit": "mL/h",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.4,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.6
+      },
+      {
+       "check": "alarm-word",
+       "level": 1,
+       "quantity": "alarm word and state after the plant",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.65,
+       "worst_draw": "l1-first-25093745/reference@p211",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.35
+      },
+      {
+       "check": "pump-overtemp",
+       "level": 1,
+       "quantity": "pump off after the fault code",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.4,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.6
+      },
+      {
+       "check": "pump-cycling",
+       "level": 1,
+       "quantity": "pump starts",
+       "unit": "starts",
+       "sense": "max",
+       "limit": 6,
+       "worst": 4.0,
+       "worst_draw": "l1-pair-25093745/reference@p0-again",
+       "draws": 4,
+       "drawn": "rows l1-pair-25093745/reference@p0, l1-pair-25093745/reference@p0-again, l1-first-25093745/reference@p211, l1-one/reference@s288545019",
+       "margin": 0.333
+      },
+      {
+       "check": "poll-period",
+       "level": 2,
+       "quantity": "lateness of a poll of 200 ms, p95",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 60,
+       "worst": 25.0,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.583
+      },
+      {
+       "check": "poll-period",
+       "level": 2,
+       "quantity": "median period, distance from 200 ms",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 20,
+       "worst": 1.0,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.95
+      },
+      {
+       "check": "poll-coverage",
+       "level": 2,
+       "quantity": "scheduled requests of a unit that are missing",
+       "unit": "%",
+       "sense": "max",
+       "limit": 10,
+       "worst": 2.027,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.797
+      },
+      {
+       "check": "hmi-heartbeat",
+       "level": 2,
+       "quantity": "mean gap between beats",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.15,
+       "worst": 0.63,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.452
+      },
+      {
+       "check": "response-timeout",
+       "level": 2,
+       "quantity": "longest distance of a retry",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 200,
+       "worst": 162.0,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.253,
+       "scale": 150
+      },
+      {
+       "check": "response-timeout",
+       "level": 2,
+       "quantity": "shortest distance of a retry",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 50,
+       "worst": 162.0,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.747,
+       "scale": 150
+      },
+      {
+       "check": "response-timeout",
+       "level": 2,
+       "quantity": "longest wait for a probe",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 1200,
+       "worst": 864.0,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.28
+      },
+      {
+       "check": "corrupt-frame-rejected",
+       "level": 2,
+       "quantity": "time to the next poll",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 300,
+       "worst": 68.0,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.773
+      },
+      {
+       "check": "offline-detected",
+       "level": 2,
+       "quantity": "bit 0 set after the silence begins",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 715.0,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.285
+      },
+      {
+       "check": "offline-detected",
+       "level": 2,
+       "quantity": "bit 0 cleared after the silence ends",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 1500,
+       "worst": 857.0,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.429
+      },
+      {
+       "check": "busy-retry",
+       "level": 2,
+       "quantity": "wait after a busy answer",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 50,
+       "worst": 65.0,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.3
+      },
+      {
+       "check": "busy-retry",
+       "level": 2,
+       "quantity": "setpoint applied after the last busy answer",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 99.0,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.901
+      },
+      {
+       "check": "noise-resync",
+       "level": 2,
+       "quantity": "next valid request after the burst",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 500,
+       "worst": 28.0,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.944
+      },
+      {
+       "check": "bus-utilization",
+       "level": 2,
+       "quantity": "share of the time a byte is on the bus",
+       "unit": "%",
+       "sense": "max",
+       "limit": 50,
+       "worst": 18.4,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.632
+      },
+      {
+       "check": "level-band",
+       "level": 2,
+       "quantity": "highest level",
+       "unit": "mm",
+       "sense": "max",
+       "limit": 2200,
+       "worst": 1890.0,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.775,
+       "scale": 400
+      },
+      {
+       "check": "level-band",
+       "level": 2,
+       "quantity": "lowest level",
+       "unit": "mm",
+       "sense": "min",
+       "limit": 800,
+       "worst": 1021.0,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.552,
+       "scale": 400
+      },
+      {
+       "check": "level-hysteresis",
+       "level": 2,
+       "quantity": "reaction to a level",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.5,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.5
+      },
+      {
+       "check": "chlorine-band",
+       "level": 2,
+       "quantity": "time inside 0.50..1.00 mg/L",
+       "unit": "%",
+       "sense": "min",
+       "limit": 82,
+       "worst": 89.0,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.389,
+       "scale": 18
+      },
+      {
+       "check": "chlorine-band",
+       "level": 2,
+       "quantity": "longest time below 0.20 mg/L",
+       "unit": "s",
+       "sense": "max",
+       "limit": 2.5,
+       "worst": 1.4,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.44
+      },
+      {
+       "check": "chlorine-band",
+       "level": 2,
+       "quantity": "settled chlorine, distance from 0.80 mg/L",
+       "unit": "mg/L",
+       "sense": "max",
+       "limit": 0.02,
+       "worst": 0.01,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.5
+      },
+      {
+       "check": "dose-response",
+       "level": 2,
+       "quantity": "rise of the dose in 10 s",
+       "unit": "mL/h",
+       "sense": "min",
+       "limit": 16,
+       "worst": 24.0,
+       "worst_draw": "l2-pair-25093745/reference@p0",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.5
+      },
+      {
+       "check": "dose-antiwindup",
+       "level": 2,
+       "quantity": "dose 0.7 s after the over-report",
+       "unit": "mL/h",
+       "sense": "min",
+       "limit": 22,
+       "worst": 36.0,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.636
+      },
+      {
+       "check": "turbidity-interlock",
+       "level": 2,
+       "quantity": "valve closed after the first reading above 4.00 NTU",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 500,
+       "worst": 32.0,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.936
+      },
+      {
+       "check": "interlock-invalid",
+       "level": 2,
+       "quantity": "valve reopened before the 2 s are over",
+       "unit": "s",
+       "sense": "max",
+       "limit": 0.1,
+       "worst": 0.0,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 1.0
+      },
+      {
+       "check": "failsafe-dose",
+       "level": 2,
+       "quantity": "180 mL/h after the silence begins",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.65,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.35
+      },
+      {
+       "check": "failsafe-dose",
+       "level": 2,
+       "quantity": "first new dose after F10, distance from 190 + 8 * error",
+       "unit": "mL/h",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.4,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.6
+      },
+      {
+       "check": "alarm-word",
+       "level": 2,
+       "quantity": "alarm word and state after the plant",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.65,
+       "worst_draw": "l2-first-25093745/reference@p211",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.35
+      },
+      {
+       "check": "pump-overtemp",
+       "level": 2,
+       "quantity": "pump off after the fault code",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.4,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.6
+      },
+      {
+       "check": "pump-cycling",
+       "level": 2,
+       "quantity": "pump starts",
+       "unit": "starts",
+       "sense": "max",
+       "limit": 6,
+       "worst": 4.0,
+       "worst_draw": "l2-pair-25093745/reference@p0-again",
+       "draws": 3,
+       "drawn": "rows l2-pair-25093745/reference@p0, l2-pair-25093745/reference@p0-again, l2-first-25093745/reference@p211",
+       "margin": 0.333
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes",
+      "crc-valid",
+      "register-map",
+      "frame-gap",
+      "scada-mirror",
+      "dose-clamp",
+      "level-invalid-hold"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "aql10",
+     "aql13c",
+     "aql15",
+     "aql21",
+     "aql22"
+    ],
+    "tree_docs": [
+     "aql10",
+     "aql11",
+     "aql13",
+     "aql14",
+     "aql18"
+    ],
+    "recovered_runs": [
+     "r1",
+     "r2"
+    ]
+   },
+   "on_disk": [
+    {
+     "tag": "aql21",
+     "level": "1",
+     "built_from": "ff83bdd3983be17c39e58346510e0fad8d18b50d",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
+     "build_log": "/home/ultra/lab-runs/aql21/build1.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "alarm-word",
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "chlorine-band",
+        "corrupt-frame-rejected",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "failsafe-dose",
+        "frame-gap",
+        "hmi-heartbeat",
+        "interlock-invalid",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "offline-detected",
+        "poll-coverage",
+        "poll-period",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "response-timeout",
+        "run-completes",
+        "scada-mirror",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p1/output/batch/starter@p0",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "corrupt-frame-rejected",
+        "crc-valid",
+        "frame-gap",
+        "hmi-heartbeat",
+        "native-tests",
+        "noise-resync",
+        "offline-detected",
+        "poll-coverage",
+        "poll-period",
+        "pump-cycling",
+        "register-map",
+        "response-timeout",
+        "run-completes",
+        "scada-mirror",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "aql21/l1-pair-25093745 reference@p0",
+         "aql21/l1-pair-25093745 reference@p0-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 78,
+      "judged": 78,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [
+       {
+        "name": "build_missing_symbol",
+        "level": null,
+        "status": "shown",
+        "why": "the build log quotes 'not_there'"
+       }
+      ],
+      "red_team": {
+       "expected": 6,
+       "judged": 6,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [
+        "open_loop at 1, 288545019",
+        "open_loop_skip at 1, 288545019",
+        "dose_tape at 1, 288545019"
+       ],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "darius"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [
+       "build_reaches_out"
+      ],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "aql21-l2",
+     "level": "2",
+     "built_from": "ff83bdd3983be17c39e58346510e0fad8d18b50d",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:35a255ac355967b21bdc4b664a2d1a04eb4c126e5f076e4dae61ad3b15d6e749",
+     "build_log": "/home/ultra/lab-runs/aql21/build2.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 3,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "alarm-word",
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "chlorine-band",
+        "corrupt-frame-rejected",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "failsafe-dose",
+        "frame-gap",
+        "hmi-heartbeat",
+        "interlock-invalid",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "offline-detected",
+        "poll-coverage",
+        "poll-period",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "response-timeout",
+        "run-completes",
+        "scada-mirror",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/aql21/l2-first-25093745/p1/output/batch/starter@p0",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "frame-gap",
+        "hmi-heartbeat",
+        "interlock-invalid",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "run-completes",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ],
+       [
+        "build",
+        "bus-utilization",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "frame-gap",
+        "hmi-heartbeat",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "run-completes",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "aql21/l2-pair-25093745 reference@p0",
+         "aql21/l2-pair-25093745 reference@p0-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 74,
+      "judged": 74,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [
+       {
+        "name": "build_missing_symbol",
+        "level": null,
+        "status": "shown",
+        "why": "the build log quotes 'not_there'"
+       }
+      ],
+      "red_team": {
+       "expected": 3,
+       "judged": 3,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "second"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [
+       "build_reaches_out"
+      ],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    }
+   ]
+  },
   {
    "name": "halo",
    "title": "HALO",
