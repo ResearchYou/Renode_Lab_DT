@@ -4281,3 +4281,25 @@ Reading the whole diff found four things the goal check would have passed.
 - Study `hl24a`: 6 of 16 rules met, 9 not met, 1 not applicable. Read by me: the kill loop never reaches SIGKILL when SIGTERM is ignored (`run_eval.sh:86-93`) and its failure is ignored (`:168,:178,:181`); the harness is readable for the build (`Dockerfile:15,52`); no Manifest.
 - No promotion of `hc23`. Worker `hl24b` moves the build to `labkit.sandbox` (snapshot, build, verify) after the BMS model; limit 16:35.
 - Baseline `trusted/harness`: 28 passed (kit 1.6.0); 1 failed, 27 passed with kit 1.6.1 (`fills_the_log`, Renode exit 153).
+
+## 29 Dec 15:45: local checks before the first judged run, per persona round
+
+Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged runs; infrastructure failures left out).
+"Green" means the latest local check before the judged run had exit code 0.
+
+| Round | Sessions | First judged run passed | Sessions that failed a local check before it | Local checks failed / all | Judged runs failed / all | Judged failures after a green local check |
+|---|---|---|---|---|---|---|
+| gt20 | 5 | 3 | 4 | 24 / 33 | 7 / 13 | 4 |
+| gt26-l1 | 6 | 6 | 3 | 7 / 13 | 0 / 6 | 0 |
+| gt26-l2 | 6 | 6 | 4 | 7 / 13 | 0 / 6 | 0 |
+| gt27-l2 | 6 | 6 | 4 | 5 / 11 | 0 / 6 | 0 |
+| gt26 | 6 | 6 | 5 | 20 / 26 | 0 / 6 | 0 |
+| aql22 | 6 | 6 | 2 | 2 / 8 | 0 / 6 | 0 |
+| ps19-l1 | 6 | 5 | 4 | 6 / 12 | 1 / 7 | 1 |
+| ps19-l4 | 6 | 0 | 5 | 6 / 15 | 10 / 16 | 10 |
+| uv15-l1 | 6 | 0 | 2 | 3 / 18 | 17 / 23 | 17 |
+| mt07-l2 | 6 | 0 | 0 | 0 / 10 | 15 / 21 | 14 |
+
+- GhostTag's FAIL-EASY comes from the measure: the sessions fail, but in the local check, which (g) does not read.
+- YubiKey `yk17`: no local check in the round (26 Dec); 24-62 typed lines, 15-35 minutes, first run 32 of 32 in all six.
+- All 50 rounds with local checks: `~/lab-scratch/hl24/local-vs-judged.txt` (not in git; the gate will print these numbers after `gg01`).
