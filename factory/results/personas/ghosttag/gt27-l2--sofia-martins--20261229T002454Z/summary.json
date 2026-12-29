@@ -1,0 +1,226 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt27-l2--sofia-martins--20261229T002454Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 80.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 769036,
+        "output": 10953,
+        "reasoning": 17300
+      },
+      "wall_seconds": 406.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 553731,
+        "output": 4352,
+        "reasoning": 3414
+      },
+      "wall_seconds": 89.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 52,
+      "minutes": 34.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 493655,
+        "output": 2646,
+        "reasoning": 644
+      },
+      "wall_seconds": 306.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:34:36Z",
+      "minute": 80.0,
+      "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+      "wall_seconds": 204.5,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 198.26,
+      "memory_peak_bytes": 1152057344,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T00:31:28Z",
+      "exit_code": 1,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-29T00:32:11Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-29T00:34:26Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt27-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "7571d48e7548498b716658573fe87e1514cb4b4f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+    "reasons": [
+      "The registry names gt26-l1, gt26-l2, gt26 for ghosttag, not gt27-l2.",
+      "No starter run of exactly this build (518bb34aca70) is on disk."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; gt26: 6 of 6 passed in budget, 6 on the first run, hints taken: 0."
+    ],
+    "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt27/ref-l2/output/batch/reference@s0"
+  },
+  "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+  "image_digests": [
+    "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d"
+  ],
+  "tokens_total": {
+    "input": 1816422,
+    "output": 17951,
+    "reasoning": 21358
+  },
+  "wall_seconds": 802.0,
+  "queue_seconds_total": 6.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      2,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Trying to type both TODO 5 and TODO 6 at once exceeded the block typing allowance; I had to revert TODO 6 to its stub and rewrite it compactly in the next block.",
+        "minutes": 10,
+        "resolved_by": "re-reading the typing-left message and splitting the work across blocks"
+      },
+      {
+        "what": "The definition of an uncertain slot in J8 and the slot-101 special case were dense to parse in English; I re-read the word table and J8 several times before trusting my scan logic.",
+        "minutes": 10,
+        "resolved_by": "rereading problem.md and the worked journal examples"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot",
+      "torn slot",
+      "torn body",
+      "first erased slot",
+      "resume epoch",
+      "lease_end",
+      "EID",
+      "MAC",
+      "CRC",
+      "SipHash",
+      "ratchet",
+      "journal checkpoint"
+    ],
+    "best_moment": "Seeing `check` pass all the journal areas on the first try after writing the boot scan, and then seeing all 11 twin checks pass with energy 75/80.",
+    "worst_moment": "The block refused to run `check` because my first edit was 95 typed lines against a 60-line allowance, so I had to delete my TODO 6 work and redo it in compact form.",
+    "suggestions": [
+      "Split J8 into shorter bullets, especially the special case when the newest record is in slot 101.",
+      "Define abbreviations such as EID, MAC and CRC in the prose near their first use, not only in the table.",
+      "Show the remaining typed-line allowance before I start editing, and warn when a block is over budget.",
+      "Give a rough line-count expectation per TODO so students can plan the block typing pace."
+    ],
+    "quote": "The worked records and the local check make the journal state machine very learnable, but read J8 slowly and split your typing across blocks."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

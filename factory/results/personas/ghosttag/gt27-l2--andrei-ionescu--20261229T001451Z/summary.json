@@ -1,0 +1,170 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt27-l2--andrei-ionescu--20261229T001451Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 27.71,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 97,
+      "minutes": 27.7,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 1111743,
+        "output": 18952,
+        "reasoning": 15765
+      },
+      "wall_seconds": 579.9,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:20:55Z",
+      "minute": 27.71,
+      "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+      "wall_seconds": 206.7,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 201.69,
+      "memory_peak_bytes": 1269850112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T00:20:26Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T00:20:42Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt27-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "7571d48e7548498b716658573fe87e1514cb4b4f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+    "reasons": [
+      "The registry names gt26-l1, gt26-l2, gt26 for ghosttag, not gt27-l2.",
+      "No starter run of exactly this build (518bb34aca70) is on disk."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; gt26: 6 of 6 passed in budget, 6 on the first run, hints taken: 0."
+    ],
+    "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt27/ref-l2/output/batch/reference@s0"
+  },
+  "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+  "image_digests": [
+    "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d"
+  ],
+  "tokens_total": {
+    "input": 1111743,
+    "output": 18952,
+    "reasoning": 15765
+  },
+  "wall_seconds": 579.9,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 28,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Assumed encode_record() filled in the commit word, but it leaves bytes 36..39 erased; the fresh record failed with commit=missing. Fixed commit_record() to write 0xC01117ED in its own final 4-byte write.",
+        "minutes": 5,
+        "resolved_by": "self after check output"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot versus torn slot wording in the journal contract",
+      "resume epoch versus lease_end versus RAM epoch took a re-read to keep straight"
+    ],
+    "best_moment": "The first twin run came back 11/11 with recovered=1 and energy=75/80, including the torn-commit power cut at page rollover.",
+    "worst_moment": "The lab harness rejected my first edit for being 129 typed lines over the 140-line block allowance, so I had to compact working code just to run check.",
+    "suggestions": [
+      "Raise the typing allowance for a first implementation pass or count final file size instead of every rewrite.",
+      "Add a Zephyr/Kconfig step to the lab; main.c and the build hide almost all of Zephyr, so I did not learn much Zephyr despite the goal.",
+      "Show the commit word explicitly in the encode_record helper or comment that it is left erased."
+    ],
+    "quote": "Skip Zephyr if you want, but the flash journal and power-cut state machine are a genuinely good embedded interview problem."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

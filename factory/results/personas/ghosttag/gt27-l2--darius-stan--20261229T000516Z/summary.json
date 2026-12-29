@@ -1,0 +1,221 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt27-l2--darius-stan--20261229T000516Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 131.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 151634,
+        "output": 1970,
+        "reasoning": 6963
+      },
+      "wall_seconds": 160.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 103414,
+        "output": 1538,
+        "reasoning": 1657
+      },
+      "wall_seconds": 42.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 155331,
+        "output": 1242,
+        "reasoning": 1600
+      },
+      "wall_seconds": 44.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 227445,
+        "output": 1398,
+        "reasoning": 885
+      },
+      "wall_seconds": 303.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:10:48Z",
+      "minute": 131.0,
+      "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+      "wall_seconds": 209.7,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 203.825,
+      "memory_peak_bytes": 1126068224,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 3,
+      "started": "2026-12-29T00:09:07Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 4,
+      "started": "2026-12-29T00:10:35Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt27-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "7571d48e7548498b716658573fe87e1514cb4b4f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+    "reasons": [
+      "The registry names gt26-l1, gt26-l2, gt26 for ghosttag, not gt27-l2.",
+      "No starter run of exactly this build (518bb34aca70) is on disk."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; gt26: 6 of 6 passed in budget, 6 on the first run, hints taken: 0."
+    ],
+    "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt27/ref-l2/output/batch/reference@s0"
+  },
+  "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+  "image_digests": [
+    "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d"
+  ],
+  "tokens_total": {
+    "input": 637824,
+    "output": 6148,
+    "reasoning": 11105
+  },
+  "wall_seconds": 551.8,
+  "queue_seconds_total": 5.9,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 131,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      4,
+      3,
+      3,
+      4,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Figuring out resume epoch vs lease_end and when an uncertain slot adds 32, from the dense journal rules",
+        "minutes": 30,
+        "resolved_by": "worked examples in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch vs lease_end",
+      "uncertain slot",
+      "torn slot",
+      "generation",
+      "lease renewal"
+    ],
+    "best_moment": "run-twin came back 11/11 and said GHOSTTAG FLEET SURVIVED THE APOCALYPSE on the first try.",
+    "worst_moment": "Reading the flash journal contract felt like way too much text, the worked record examples were the only thing that made it click.",
+    "suggestions": [
+      "Start with a step-by-step short version of the journal rules and put the edge cases after",
+      "Show more worked examples for torn slot and rollover cases",
+      "The error printouts were pretty good but the spec wording could be simpler"
+    ],
+    "quote": "The spec is a wall of text but the twin is cool and the flash rules are kind of fun once the examples click."
+  },
+  "feedback_problems": [],
+  "sus": 42.5
+}

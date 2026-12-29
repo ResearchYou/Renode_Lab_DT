@@ -1,0 +1,235 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt27-l2--ioana-popescu--20261229T002446Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 130.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 598295,
+        "output": 4542,
+        "reasoning": 13846
+      },
+      "wall_seconds": 308.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 32,
+      "minutes": 25.6,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 184706,
+        "output": 1043,
+        "reasoning": 1337
+      },
+      "wall_seconds": 31.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 300496,
+        "output": 1732,
+        "reasoning": 1080
+      },
+      "wall_seconds": 41.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 269668,
+        "output": 1215,
+        "reasoning": 755
+      },
+      "wall_seconds": 32.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 178817,
+        "output": 472,
+        "reasoning": 75
+      },
+      "wall_seconds": 211.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:31:42Z",
+      "minute": 130.4,
+      "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+      "wall_seconds": 202.5,
+      "queue_seconds": 7.2,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 195.299,
+      "memory_peak_bytes": 1121075200,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 3,
+      "started": "2026-12-29T00:30:49Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 4,
+      "started": "2026-12-29T00:31:24Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt27-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "7571d48e7548498b716658573fe87e1514cb4b4f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+    "reasons": [
+      "The registry names gt26-l1, gt26-l2, gt26 for ghosttag, not gt27-l2.",
+      "No starter run of exactly this build (518bb34aca70) is on disk."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; gt26: 6 of 6 passed in budget, 6 on the first run, hints taken: 0."
+    ],
+    "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt27/ref-l2/output/batch/reference@s0"
+  },
+  "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+  "image_digests": [
+    "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d"
+  ],
+  "tokens_total": {
+    "input": 1531982,
+    "output": 9004,
+    "reasoning": 17093
+  },
+  "wall_seconds": 624.6,
+  "queue_seconds_total": 7.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 150,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding when an uncertain slot makes the boot skip two leases and where the next record should be written without overwriting a torn slot",
+        "minutes": 35,
+        "resolved_by": "re-reading J6, J8 and J9 in the problem statement and watching the check journal dumps"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot",
+      "resume epoch vs RAM epoch",
+      "torn body vs torn commit",
+      "lease renewal and rollover"
+    ],
+    "best_moment": "Seeing the full sample suite pass with failures=0 after implementing next_payload.",
+    "worst_moment": "The block where I typed too many lines and had to delete half-written code to stay under the 50-line allowance.",
+    "suggestions": [
+      "Show the expected lease and next slot in the journal checkpoint failure output so it is easier to see which rule was violated.",
+      "Explain uncertain slots with one small timeline diagram of the flash pages."
+    ],
+    "quote": "It was a hard lab, but the journal rules make sense once you draw the two flash pages, and passing the twin felt great."
+  },
+  "feedback_problems": [],
+  "sus": 47.5
+}

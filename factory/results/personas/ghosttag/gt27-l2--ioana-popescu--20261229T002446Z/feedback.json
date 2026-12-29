@@ -1,0 +1,37 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 150,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 4, 3, 3, 3, 3, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Understanding when an uncertain slot makes the boot skip two leases and where the next record should be written without overwriting a torn slot",
+      "minutes": 35,
+      "resolved_by": "re-reading J6, J8 and J9 in the problem statement and watching the check journal dumps"
+    }
+  ],
+  "confusing_terms": [
+    "uncertain slot",
+    "resume epoch vs RAM epoch",
+    "torn body vs torn commit",
+    "lease renewal and rollover"
+  ],
+  "best_moment": "Seeing the full sample suite pass with failures=0 after implementing next_payload.",
+  "worst_moment": "The block where I typed too many lines and had to delete half-written code to stay under the 50-line allowance.",
+  "suggestions": [
+    "Show the expected lease and next slot in the journal checkpoint failure output so it is easier to see which rule was violated.",
+    "Explain uncertain slots with one small timeline diagram of the flash pages."
+  ],
+  "quote": "It was a hard lab, but the journal rules make sense once you draw the two flash pages, and passing the twin felt great."
+}

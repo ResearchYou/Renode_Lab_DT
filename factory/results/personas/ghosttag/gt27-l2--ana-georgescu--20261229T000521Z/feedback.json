@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 5,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [5, 2, 5, 1, 5, 2, 4, 1, 5, 2],
+  "nps": 9,
+  "stuck_points": [
+    {"what": "The initial implementation exceeded the block's typed-line allowance and had to be compacted before check would run.", "minutes": 5, "resolved_by": "typing-left feedback and manual compaction"}
+  ],
+  "confusing_terms": [
+    "uncertain slot wording for the newest-record-at-slot-101 case was dense on first read",
+    "the difference between the record's stored resume-epoch key and state.epoch_key is subtle"
+  ],
+  "best_moment": "The first twin run passed all 11/11 checks with the exact expected tag 1 recovery and 75/80 energy budget.",
+  "worst_moment": "The harness refused check at 184 typed lines and I had to compact working code to get under the 160-line allowance.",
+  "suggestions": [
+    "Explicitly state whether blank lines count toward the typed-line allowance before the first edit.",
+    "Add a small worked example for the J8 slot-101 uncertain-slot check in the journal contract."
+  ],
+  "quote": "A slick, well-specified flash-journal firmware lab with excellent failure diagnostics; strong students will learn real durability reasoning, though the 40-byte slot and line-typing budget feel slightly artificial."
+}

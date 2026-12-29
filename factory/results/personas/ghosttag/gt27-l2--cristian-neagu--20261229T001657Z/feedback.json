@@ -1,0 +1,26 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 68,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "The typing line allowance rejected my first single-pass implementation (207 lines vs 100 allowance), so check would not even start until I cut it in half and retyped the rest next block.", "minutes": 29, "resolved_by": "moved half the code to the next block"}],
+  "confusing_terms": ["uncertain slot", "resume epoch versus RAM epoch"],
+  "best_moment": "All 11/11 twin checks went green on the very first run with energy 75/80.",
+  "worst_moment": "Writing the whole solution at once and having check refuse to start because of the typing line counter.",
+  "suggestions": [
+    "Raise the per-block typing allowance or split the file so a first-pass implementation fits in one block.",
+    "Count only the final code in the file toward the line allowance rather than every replaced line."
+  ],
+  "quote": "Once I split my code to fit the typing counter, it passed every check on the first twin run, but that counter was annoying as hell."
+}

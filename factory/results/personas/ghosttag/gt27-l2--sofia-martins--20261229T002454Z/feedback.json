@@ -1,0 +1,52 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 2, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Trying to type both TODO 5 and TODO 6 at once exceeded the block typing allowance; I had to revert TODO 6 to its stub and rewrite it compactly in the next block.",
+      "minutes": 10,
+      "resolved_by": "re-reading the typing-left message and splitting the work across blocks"
+    },
+    {
+      "what": "The definition of an uncertain slot in J8 and the slot-101 special case were dense to parse in English; I re-read the word table and J8 several times before trusting my scan logic.",
+      "minutes": 10,
+      "resolved_by": "rereading problem.md and the worked journal examples"
+    }
+  ],
+  "confusing_terms": [
+    "uncertain slot",
+    "torn slot",
+    "torn body",
+    "first erased slot",
+    "resume epoch",
+    "lease_end",
+    "EID",
+    "MAC",
+    "CRC",
+    "SipHash",
+    "ratchet",
+    "journal checkpoint"
+  ],
+  "best_moment": "Seeing `check` pass all the journal areas on the first try after writing the boot scan, and then seeing all 11 twin checks pass with energy 75/80.",
+  "worst_moment": "The block refused to run `check` because my first edit was 95 typed lines against a 60-line allowance, so I had to delete my TODO 6 work and redo it in compact form.",
+  "suggestions": [
+    "Split J8 into shorter bullets, especially the special case when the newest record is in slot 101.",
+    "Define abbreviations such as EID, MAC and CRC in the prose near their first use, not only in the table.",
+    "Show the remaining typed-line allowance before I start editing, and warn when a block is over budget.",
+    "Give a rough line-count expectation per TODO so students can plan the block typing pace."
+  ],
+  "quote": "The worked records and the local check make the journal state machine very learnable, but read J8 slowly and split your typing across blocks."
+}

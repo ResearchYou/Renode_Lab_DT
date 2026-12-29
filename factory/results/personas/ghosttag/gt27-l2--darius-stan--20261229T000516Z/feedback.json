@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 131,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 4, 3, 3, 4, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Figuring out resume epoch vs lease_end and when an uncertain slot adds 32, from the dense journal rules", "minutes": 30, "resolved_by": "worked examples in problem.md"}
+  ],
+  "confusing_terms": ["resume epoch vs lease_end", "uncertain slot", "torn slot", "generation", "lease renewal"],
+  "best_moment": "run-twin came back 11/11 and said GHOSTTAG FLEET SURVIVED THE APOCALYPSE on the first try.",
+  "worst_moment": "Reading the flash journal contract felt like way too much text, the worked record examples were the only thing that made it click.",
+  "suggestions": ["Start with a step-by-step short version of the journal rules and put the edge cases after", "Show more worked examples for torn slot and rollover cases", "The error printouts were pretty good but the spec wording could be simpler"],
+  "quote": "The spec is a wall of text but the twin is cool and the flash rules are kind of fun once the examples click."
+}

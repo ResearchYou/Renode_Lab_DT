@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt27-l2--ana-georgescu--20261229T000521Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 29.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 118,
+      "minutes": 29.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 875719,
+        "output": 12341,
+        "reasoning": 15884
+      },
+      "wall_seconds": 670.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T00:12:56Z",
+      "minute": 29.5,
+      "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+      "wall_seconds": 202.5,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 196.285,
+      "memory_peak_bytes": 1128816640,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T00:12:40Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt27-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "7571d48e7548498b716658573fe87e1514cb4b4f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d",
+    "reasons": [
+      "The registry names gt26-l1, gt26-l2, gt26 for ghosttag, not gt27-l2.",
+      "No starter run of exactly this build (518bb34aca70) is on disk."
+    ],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1; gt26-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; gt26: 6 of 6 passed in budget, 6 on the first run, hints taken: 0."
+    ],
+    "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt27/ref-l2/output/batch/reference@s0"
+  },
+  "pilot": "gt27-l2 is built from the cut statement (journal pseudocode, lease table and worked examples removed) and only its reference has flown; the round asks whether the cut changes the first-run passes before the nine-hour matrix is flown",
+  "image_digests": [
+    "sha256:518bb34aca7079938d0fda51d8f68f91a0dc2fbc99bc23d5f853569bccbd3b0d"
+  ],
+  "tokens_total": {
+    "input": 875719,
+    "output": 12341,
+    "reasoning": 15884
+  },
+  "wall_seconds": 670.6,
+  "queue_seconds_total": 6.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 5,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      5,
+      2,
+      5,
+      1,
+      5,
+      2,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 9,
+    "stuck_points": [
+      {
+        "what": "The initial implementation exceeded the block's typed-line allowance and had to be compacted before check would run.",
+        "minutes": 5,
+        "resolved_by": "typing-left feedback and manual compaction"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot wording for the newest-record-at-slot-101 case was dense on first read",
+      "the difference between the record's stored resume-epoch key and state.epoch_key is subtle"
+    ],
+    "best_moment": "The first twin run passed all 11/11 checks with the exact expected tag 1 recovery and 75/80 energy budget.",
+    "worst_moment": "The harness refused check at 184 typed lines and I had to compact working code to get under the 160-line allowance.",
+    "suggestions": [
+      "Explicitly state whether blank lines count toward the typed-line allowance before the first edit.",
+      "Add a small worked example for the J8 slot-101 uncertain-slot check in the journal contract."
+    ],
+    "quote": "A slick, well-specified flash-journal firmware lab with excellent failure diagnostics; strong students will learn real durability reasoning, though the 40-byte slot and line-typing budget feel slightly artificial."
+  },
+  "feedback_problems": [],
+  "sus": 90.0
+}
