@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+QUANTUM_S = 0.0001
 
 
 def seconds_of(plan: Path) -> float:
@@ -15,7 +16,7 @@ def seconds_of(plan: Path) -> float:
     raise ValueError(f"{plan}: no end_us")
 
 
-def script(*, elf: Path, plan: Path, out: Path, logging: bool = True) -> str:
+def script(*, elf: Path, plan: Path, out: Path, logging: bool = True, marks: int = 0) -> str:
     secs = seconds_of(plan) + 0.01
     lines = [
         f"include @{ROOT / 'trusted/renode/OvenBench.cs'}",
@@ -32,7 +33,14 @@ def script(*, elf: Path, plan: Path, out: Path, logging: bool = True) -> str:
         f"sysbus.oven Logging {'true' if logging else 'false'}",
         f'sysbus.oven Plan "{plan}"',
         "emulation SetGlobalAdvanceImmediately true",
-        f'emulation RunFor "00:00:{secs:09.6f}"',
+    ]
+    if marks:
+        from labkit.resc import mark_token, paced_run
+        lines.append(f'emulation SetGlobalQuantum "00:00:{QUANTUM_S:09.6f}"')
+        lines += paced_run(secs, marks=marks, quantum_s=QUANTUM_S, token=mark_token())
+    else:
+        lines.append(f'emulation RunFor "00:00:{secs:09.6f}"')
+    lines += [
         "sysbus.oven Finish",
         "quit",
     ]

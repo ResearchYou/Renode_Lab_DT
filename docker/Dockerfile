@@ -1,7 +1,7 @@
 # The TimeCage scenario image, one per level: --build-arg LAB_LEVEL=1 (default), 2 or 3.
 # The pick stage keeps the other levels' starters out of the image's layers (the starter of a
 # level holds the solution of the level below).  No reference, alternative or mutant is copied.
-ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1
+ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0
 
 FROM ${BASE} AS pick
 ARG LAB_LEVEL=1

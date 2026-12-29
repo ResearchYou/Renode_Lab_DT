@@ -61,6 +61,8 @@ STUDENT_FILES = ("src/sched.c", "src/sched_pure.c")
 MAX_FILE_BYTES = 1 << 20
 RUNS_PER_EVALUATION = 2
 STEP_ITERS = 1000
+# Ten slices: the fifth pace mark (10.005 s) lies on half of the 20 s plan.
+MARKS = 10
 # Processor seconds of one run: 3 times the reference's worst measured through run_renode, rounded
 # up to 10 s (docs/MEASUREMENTS.md). Processor seconds depend on the node's load (21 % between two
 # pods was seen), so the margin is wide. Never cut by what an evaluation has already used.
@@ -197,7 +199,7 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, k: int, wa
     plan_path.write_text("\n".join(gen_plan.plan_lines(
         cage.draw(seed, level), iters=STEP_ITERS, end_us=cage.RUN_US, step_us=cage.STEP_US)) + "\n",
         encoding="ascii")
-    script = gen_resc.script(elf=elf, plan=plan_path, out=folder)
+    script = gen_resc.script(elf=elf, plan=plan_path, out=folder, marks=MARKS)
     assert script.endswith("quit\n")
     resc = folder / "run.resc"
     resc.write_text(script[:-len("quit\n")] + "\n".join(end_marker(gen_resc.seconds_of(plan_path)))
