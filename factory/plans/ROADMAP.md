@@ -195,3 +195,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Kit pace marks, first flight (29 Dec 19:18): the condition holds on ColdGate for cuts on whole quanta and fails for cuts between them; the kit now cuts on whole quanta only. Left before a harness uses marks: `cg16spike2` (33 slices on quanta), one scenario with a single machine, then the kit goes into the hub as 1.7.0 with a base image of its own.
 
 > Kit pace marks in the hub (29 Dec 20:02): labkit 1.7.0 with base image `...-kit1.7.0`. This replaces the plan of 16:45 to move the images to 1.6.1 after model changes: the harnesses without a time of their own take marks instead (ColdGate flying as `cg17`; GaraVoce and TideMark in work; TimeCage next; YubiKey after a spike with its resets). Each is then built on 1.7.0 and flown anew: pair, references, matrix. The scenarios that give a stamp (HALO `caf9ce9c`, GridSync `83a0bc24`, CarpatSat `e6dfb83c`, PinVault) need no marks; they move to the 1.7.0 base with their next tag. Open, for the Renode track: the 0.125 us shift after a cut on GaraVoce.
+
+> PinVault (29 Dec 21:18): `pv09` void by the harness (planned time taken from the script, 0.05 s past the plan); fixed in `fc3ddcc4`, `pv10` flies with the references first.
+> TimeCage (29 Dec 21:18): pace marks in `bf78e500`, flight `tc12` queued (pairs, proof, matrix at three levels).
+> MeterLink (29 Dec 21:18): candidate C4 as the lab's own windowed link; spec and host model in work (`lk01`, `dev/meterlink-spec`).

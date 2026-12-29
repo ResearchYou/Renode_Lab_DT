@@ -4391,3 +4391,9 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - The flight script flew 185 rows after two void references. New flight scripts read the first rows and stop on a void reference (`pv10`), as `gv06` and `tc12` stop on a pair that differs.
 - My compare glob `pv09-l1-m*` also matched `.client.log` files, so the compare files held one error line and the log still said `done`. Named directories now; `done` after rc 2 says nothing about the result.
 - FEP engine: connection reset by peer on health and probe since about 20:41, tunnel up. Worker `tc12b` died with it; its packs were complete and I ran its goal checks myself (rows equal to `tc11`'s, diff 0 lines at three levels).
+
+## 29 Dec 21:18: the engine's port is closed on its host; a full cluster is the bottleneck, not workers
+- The tunnel's own journal told where the outage is: `connect failed: Connection refused` since 20:41:12. The probe's "connection reset by peer" alone did not say whether the tunnel or the engine was gone. Read the tunnel's journal first.
+- Eight flights were started within three hours on a namespace of 16 CPUs; the last four waited more than 30 minutes for their first pod, a pair of two rows took 30 minutes. A flight started into a full quota costs nothing but orders nothing either: `lab` gives room to whoever polls first.
+- With the engine down and the cluster full, the only worker task that could be checked was one without flights: a specification with a host model (MeterLink).
+- ColdGate level 1 with pace marks: 31 mutants, every row as EXPECTED. No row of that level was stopped by the processor budget, so the pace rule's risk is still untested there.
