@@ -49,7 +49,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             public int Index;
             public string Kind = "", What = "";
             public long Gap, Limit;
-            public int Window, Maxi, Reg, N, Serial, Split, Cut;
+            public int Window, Maxi, Reg, N, Serial, Split, Cut, Count;
+            public long FGap;
             public bool Quiet;
             public Dictionary<string, long> Faults = new Dictionary<string, long>();
             public long AckNo, FrameNo;
@@ -200,6 +201,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         case "split": s.Split = (int)x; break;
                         case "cut": s.Cut = (int)x; break;
                         case "quiet": s.Quiet = x != 0; break;
+                        case "count": s.Count = (int)x; break;
+                        case "fgap": s.FGap = x; break;
                         case "lose_i": case "lose_ack": case "rnr": case "rnr_us": case "mute":
                             s.Faults[p[0]] = x; break;
                         default: throw new InvalidDataException("unknown field: " + line);
@@ -286,6 +289,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 }
                 Send(f);
             }
+            else if(k == "flood")
+            {
+                var f = Build(addr, CtrlS(RR, vr), new byte[0]);
+                var t0 = Now();
+                for(var n = 0; n < s.Count; n++)
+                {
+                    SendAt(f, t0 + n * (f.Length * ByteUs + s.FGap));
+                }
+            }
         }
 
         private void Request(byte[] msg)
@@ -317,6 +329,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             var s = step;
             if(a != addr || s == null || mute) return;
+            if(s.Kind == "flood") return;
             if(rest != null && rest.Item1 == s.Index && (IsI(ctrl) || IsS(ctrl))
                 && (ctrl >> 5) == vs % 8)
             {
@@ -537,7 +550,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void Send(byte[] data)
         {
-            var t0 = Now();
+            SendAt(data, Now());
+        }
+
+        private void SendAt(byte[] data, long t0)
+        {
             for(var i = 0; i < data.Length; i++)
             {
                 var b = data[i];

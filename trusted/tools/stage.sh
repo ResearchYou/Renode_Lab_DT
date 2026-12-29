@@ -18,3 +18,6 @@ for level in 1 2; do
     "$PY" -B "$ROOT/trusted/tools/gen_plan.py" --level "$level" --seed "$seed" --out "$1/plans/l${level}s$seed"
   done
 done
+for kind in m1 m2 m3; do
+  "$PY" -B "$ROOT/trusted/tools/gen_probe.py" --kind "$kind" --out "$1/plans/probe-$kind"
+done
