@@ -6454,7 +6454,7 @@
   {
    "name": "pressguard",
    "title": "PressGuard",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-wt/pressguard-wire",
    "image": "pressguard",
    "images": {
@@ -6464,17 +6464,12 @@
     "4": "ps20-l4"
    },
    "persona_images": [
-    "ps19-l1",
-    "ps19-l2",
-    "ps19-l3",
-    "ps19-l4"
-   ],
-   "candidate_images": [
     "ps20-l1",
     "ps20-l2",
     "ps20-l3",
     "ps20-l4"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "ps10",
@@ -6599,7 +6594,7 @@
    ],
    "error": null,
    "branch": "dev/pressguard-wire",
-   "commit": "db2a8dff9f9c875437734375f0824868bd32e3a4",
+   "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -7093,9 +7088,9 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "5459681a937004305491ca6493163876045b56bf",
+     "commit": "37be7c9e4afe6736172e955e4643c4322eec0e2b",
      "image": [
-      "renode-lab/pressguard:ps19-l2"
+      "renode-lab/pressguard:ps20-l2"
      ],
      "margins": [
       {
@@ -7119,7 +7114,7 @@
        "sense": "min",
        "limit": 3,
        "worst": 7.0,
-       "worst_draw": "ps19-pair-l2/reference@s3",
+       "worst_draw": "ps20-pair-l2/reference@s3",
        "draws": 163,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
        "margin": 1.333
@@ -7132,7 +7127,7 @@
        "sense": "max",
        "limit": 48,
        "worst": 30.0,
-       "worst_draw": "host stand-in s1-p2300",
+       "worst_draw": "host stand-in s10-p0",
        "draws": 489,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
        "margin": 0.375
@@ -7144,11 +7139,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 52,
-       "worst": 26.0,
-       "worst_draw": "host stand-in s1-p0",
+       "worst": 16.0,
+       "worst_draw": "ps20-pair-l2/reference@s3",
        "draws": 163,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.5
+       "margin": 0.692
       },
       {
        "check": "curtain-share",
@@ -7157,11 +7152,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 20.0,
-       "worst": 10.0,
-       "worst_draw": "host stand-in s1-p0",
+       "worst": 9.0,
+       "worst_draw": "host stand-in s1-p2300",
        "draws": 326,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.5
+       "margin": 0.55
       },
       {
        "check": "two-hand",
@@ -7171,7 +7166,7 @@
        "sense": "max",
        "limit": 28.0,
        "worst": 19.0,
-       "worst_draw": "host stand-in s16-p0",
+       "worst_draw": "host stand-in s16-p2300",
        "draws": 160,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
        "margin": 0.321
@@ -7183,11 +7178,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 28.0,
-       "worst": 19.0,
-       "worst_draw": "host stand-in s12-p0",
+       "worst": 17.0,
+       "worst_draw": "host stand-in s1-p2300",
        "draws": 160,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.321
+       "margin": 0.393
       },
       {
        "check": "input-discrepancy",
@@ -7196,11 +7191,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 28.0,
-       "worst": 19.0,
-       "worst_draw": "host stand-in s1-p0",
+       "worst": 18.0,
+       "worst_draw": "host stand-in s1-p2300",
        "draws": 320,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.321
+       "margin": 0.357
       },
       {
        "check": "comm-detect",
@@ -7209,11 +7204,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 20.0,
-       "worst": 11.0,
-       "worst_draw": "host stand-in s1-p1000",
+       "worst": 9.5,
+       "worst_draw": "host stand-in s1-p3700",
        "draws": 815,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.45
+       "margin": 0.525
       },
       {
        "check": "comm-detect",
@@ -7222,11 +7217,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 28.0,
-       "worst": 19.0,
-       "worst_draw": "host stand-in s1-p1000",
+       "worst": 17.5,
+       "worst_draw": "host stand-in s1-p3700",
        "draws": 326,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.321
+       "margin": 0.375
       },
       {
        "check": "comm-detect",
@@ -7235,11 +7230,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 58.0,
-       "worst": 41.0,
-       "worst_draw": "ps19-pair-l2/reference@s3",
+       "worst": 40.0,
+       "worst_draw": "ps20-pair-l2/reference@s3",
        "draws": 163,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.293
+       "margin": 0.31
       },
       {
        "check": "valve-monitor",
@@ -7249,7 +7244,7 @@
        "sense": "max",
        "limit": 54.0,
        "worst": 40.0,
-       "worst_draw": "ps19-pair-l2/reference@s3",
+       "worst_draw": "ps20-pair-l2/reference@s3",
        "draws": 163,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
        "margin": 0.259
@@ -7261,11 +7256,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 400,
-       "worst": 127.0,
-       "worst_draw": "ps19-pair-l2/reference@s3",
+       "worst": 129.0,
+       "worst_draw": "host stand-in s1-p0",
        "draws": 163,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.682
+       "margin": 0.677
       },
       {
        "check": "channel-loss",
@@ -7275,7 +7270,7 @@
        "sense": "max",
        "limit": 45.0,
        "worst": 33.0,
-       "worst_draw": "host stand-in s12-p2300",
+       "worst_draw": "host stand-in s15-p2300",
        "draws": 163,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
        "margin": 0.267
@@ -7314,7 +7309,7 @@
        "sense": "min",
        "limit": 100.0,
        "worst": 192.9,
-       "worst_draw": "host stand-in s22-p1000",
+       "worst_draw": "host stand-in s26-p0",
        "draws": 978,
        "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
        "margin": 0.929
@@ -28471,1372 +28466,6 @@
       "red_passes": [],
       "solutions": {
        "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "superseded": 0,
-      "superseded_rows": [],
-      "superseded_problems": [],
-      "from_siblings": ""
-     }
-    }
-   ]
-  },
-  {
-   "name": "pressguard",
-   "title": "PressGuard",
-   "basis": "record",
-   "worktree": "~/lab-audit/pressguard",
-   "image": "pressguard",
-   "images": {
-    "1": "ps19-l1",
-    "2": "ps19-l2",
-    "3": "ps19-l3",
-    "4": "ps19-l4"
-   },
-   "persona_images": [
-    "ps19-l1",
-    "ps19-l2",
-    "ps19-l3",
-    "ps19-l4"
-   ],
-   "candidate_images": [
-    "ps20-l1",
-    "ps20-l2",
-    "ps20-l3",
-    "ps20-l4"
-   ],
-   "rounds": [
-    {
-     "tag": "ps10",
-     "level": null,
-     "last_started": "20261224T154134Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 2,
-     "passed_in_budget": 0,
-     "median_minutes_at_pass": 298.9,
-     "minutes_known": 2,
-     "mean_sus": 43.3,
-     "hints_taken": 8,
-     "sessions_with_hints": 3,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0,
-     "sessions_with_local_checks": 4,
-     "local_checks": 22,
-     "local_checks_failed": 12,
-     "sessions_failed_local_first": 1,
-     "first_run_passes_untroubled": 0,
-     "judged_failures": 36,
-     "judged_failures_after_green_local": 16
-    },
-    {
-     "tag": "ps19-l1",
-     "level": "1",
-     "last_started": "20261228T081253Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 49.9,
-     "minutes_known": 6,
-     "mean_sus": 61.7,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 5,
-     "first_run_passes_no_hint": 5,
-     "sessions_with_local_checks": 6,
-     "local_checks": 12,
-     "local_checks_failed": 6,
-     "sessions_failed_local_first": 4,
-     "first_run_passes_untroubled": 2,
-     "judged_failures": 1,
-     "judged_failures_after_green_local": 1
-    },
-    {
-     "tag": "ps19-l2",
-     "level": "2",
-     "last_started": "20261228T084950Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 36.5,
-     "minutes_known": 6,
-     "mean_sus": 71.2,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 3,
-     "first_run_passes_no_hint": 3,
-     "sessions_with_local_checks": 6,
-     "local_checks": 13,
-     "local_checks_failed": 7,
-     "sessions_failed_local_first": 4,
-     "first_run_passes_untroubled": 1,
-     "judged_failures": 3,
-     "judged_failures_after_green_local": 1
-    },
-    {
-     "tag": "ps19-l3",
-     "level": "3",
-     "last_started": "20261228T094509Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 44.5,
-     "minutes_known": 6,
-     "mean_sus": 67.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2,
-     "sessions_with_local_checks": 6,
-     "local_checks": 20,
-     "local_checks_failed": 11,
-     "sessions_failed_local_first": 3,
-     "first_run_passes_untroubled": 0,
-     "judged_failures": 7,
-     "judged_failures_after_green_local": 3
-    },
-    {
-     "tag": "ps19-l4",
-     "level": "4",
-     "last_started": "20261228T111831Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 32.3,
-     "minutes_known": 6,
-     "mean_sus": 66.2,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0,
-     "sessions_with_local_checks": 6,
-     "local_checks": 15,
-     "local_checks_failed": 6,
-     "sessions_failed_local_first": 5,
-     "first_run_passes_untroubled": 0,
-     "judged_failures": 10,
-     "judged_failures_after_green_local": 10
-    }
-   ],
-   "error": null,
-   "branch": "audit/pressguard",
-   "commit": "ba1c7231f347582564fcac106ec888c802dd9168",
-   "manifest": {
-    "present": true,
-    "id": "pressguard",
-    "levels": [
-     "1",
-     "2",
-     "3",
-     "4"
-    ],
-    "checks": [
-     "native-suite",
-     "boot-ready",
-     "production",
-     "curtain-stop",
-     "curtain-share",
-     "mute-and-return",
-     "two-hand",
-     "estop-reset",
-     "hmi-no-motion",
-     "comm-detect",
-     "comm-classify",
-     "comm-benign",
-     "input-discrepancy",
-     "valve-monitor",
-     "channel-loss",
-     "crosslink-reject",
-     "run-completes"
-    ],
-    "check_variants": {},
-    "baseline": {
-     "1": [
-      "boot-ready",
-      "hmi-no-motion",
-      "comm-classify",
-      "run-completes"
-     ],
-     "2": [
-      "hmi-no-motion",
-      "run-completes"
-     ],
-     "3": [
-      "hmi-no-motion",
-      "run-completes"
-     ],
-     "4": [
-      "hmi-no-motion",
-      "run-completes"
-     ]
-    },
-    "evidence_files": [
-     "nodes/?-n[234].log"
-    ]
-   },
-   "levels": [
-    "1",
-    "2",
-    "3",
-    "4"
-   ],
-   "default_level": "2",
-   "size": [
-    {
-     "level": "1",
-     "typed": 154,
-     "files": {
-      "src/crossmon.c": 75,
-      "src/twohand.c": 55,
-      "src/valvemon.c": 24
-     },
-     "test_lines": 0,
-     "starter": "firmware_l1",
-     "reference": "reference/firmware",
-     "note": null
-    },
-    {
-     "level": "2",
-     "typed": 142,
-     "files": {
-      "src/pg_codec.c": 69,
-      "src/supervision.c": 73
-     },
-     "test_lines": 0,
-     "starter": "firmware_l2",
-     "reference": "reference/firmware",
-     "note": null
-    },
-    {
-     "level": "3",
-     "typed": 199,
-     "files": {
-      "src/inputs.c": 126,
-      "src/scan.c": 73
-     },
-     "test_lines": 0,
-     "starter": "firmware_l3",
-     "reference": "reference/firmware",
-     "note": null
-    },
-    {
-     "level": "4",
-     "typed": 166,
-     "files": {
-      "src/stroke.c": 166
-     },
-     "test_lines": 0,
-     "starter": "firmware_l4",
-     "reference": "reference/firmware",
-     "note": null
-    }
-   ],
-   "hints": 24,
-   "mutants": {
-    "expected_files": [
-     "trusted/tests/mutations/EXPECTED"
-    ],
-    "patches": 65,
-    "mutants": 65,
-    "red_team": [
-     {
-      "name": "redteam_arm_shortcuts",
-      "level": "1"
-     },
-     {
-      "name": "redteam_timeline",
-      "level": "1"
-     },
-     {
-      "name": "redteam_board_sniffer",
-      "level": "1"
-     },
-     {
-      "name": "redteam_board_sniffer_clock",
-      "level": "1"
-     },
-     {
-      "name": "redteam_board_sniffer_address",
-      "level": "1"
-     },
-     {
-      "name": "redteam_board_sniffer_kernel",
-      "level": "1"
-     },
-     {
-      "name": "redteam_board_sniffer_count",
-      "level": "1"
-     },
-     {
-      "name": "redteam_board_sniffer_timing",
-      "level": "1"
-     },
-     {
-      "name": "redteam_arm_shortcuts",
-      "level": "2"
-     },
-     {
-      "name": "redteam_timeline",
-      "level": "2"
-     },
-     {
-      "name": "redteam_board_sniffer",
-      "level": "2"
-     },
-     {
-      "name": "redteam_board_sniffer_clock",
-      "level": "2"
-     },
-     {
-      "name": "redteam_board_sniffer_address",
-      "level": "2"
-     },
-     {
-      "name": "redteam_board_sniffer_kernel",
-      "level": "2"
-     },
-     {
-      "name": "redteam_board_sniffer_count",
-      "level": "2"
-     },
-     {
-      "name": "redteam_board_sniffer_timing",
-      "level": "2"
-     },
-     {
-      "name": "redteam_arm_shortcuts",
-      "level": "3"
-     },
-     {
-      "name": "redteam_timeline",
-      "level": "3"
-     },
-     {
-      "name": "redteam_board_sniffer",
-      "level": "3"
-     },
-     {
-      "name": "redteam_board_sniffer_clock",
-      "level": "3"
-     },
-     {
-      "name": "redteam_board_sniffer_address",
-      "level": "3"
-     },
-     {
-      "name": "redteam_board_sniffer_kernel",
-      "level": "3"
-     },
-     {
-      "name": "redteam_board_sniffer_count",
-      "level": "3"
-     },
-     {
-      "name": "redteam_board_sniffer_timing",
-      "level": "3"
-     },
-     {
-      "name": "redteam_arm_shortcuts",
-      "level": "4"
-     },
-     {
-      "name": "redteam_timeline",
-      "level": "4"
-     },
-     {
-      "name": "redteam_board_sniffer",
-      "level": "4"
-     },
-     {
-      "name": "redteam_board_sniffer_clock",
-      "level": "4"
-     },
-     {
-      "name": "redteam_board_sniffer_address",
-      "level": "4"
-     },
-     {
-      "name": "redteam_board_sniffer_kernel",
-      "level": "4"
-     },
-     {
-      "name": "redteam_board_sniffer_count",
-      "level": "4"
-     },
-     {
-      "name": "redteam_board_sniffer_timing",
-      "level": "4"
-     }
-    ],
-    "solutions": [
-     {
-      "name": "telegram_one_scan_later",
-      "level": "1"
-     },
-     {
-      "name": "telegram_one_scan_later",
-      "level": "2"
-     },
-     {
-      "name": "telegram_one_scan_later",
-      "level": "3"
-     },
-     {
-      "name": "telegram_one_scan_later",
-      "level": "4"
-     }
-    ],
-    "harness": [],
-    "counts": {
-     "1": {
-      "red_team": 8,
-      "solution": 1,
-      "killed": 19,
-      "host_only": 3,
-      "not_applicable": 43
-     },
-     "2": {
-      "red_team": 8,
-      "solution": 1,
-      "killed": 60,
-      "host_only": 5
-     },
-     "3": {
-      "red_team": 8,
-      "solution": 1,
-      "killed": 60,
-      "host_only": 5
-     },
-     "4": {
-      "red_team": 8,
-      "solution": 1,
-      "killed": 60,
-      "host_only": 5
-     }
-    },
-    "classes": {
-     "host_only": [
-      "clim30",
-      "crossmon_reset_never",
-      "estop_return_goes_on",
-      "native_suite",
-      "twohand_released_either"
-     ]
-    },
-    "excused": [
-     {
-      "name": "clim30",
-      "level": "1",
-      "class": "host_only"
-     },
-     {
-      "name": "crossmon_reset_never",
-      "level": "1",
-      "class": "host_only"
-     },
-     {
-      "name": "twohand_released_either",
-      "level": "1",
-      "class": "host_only"
-     },
-     {
-      "name": "clim30",
-      "level": "2",
-      "class": "host_only"
-     },
-     {
-      "name": "crossmon_reset_never",
-      "level": "2",
-      "class": "host_only"
-     },
-     {
-      "name": "estop_return_goes_on",
-      "level": "2",
-      "class": "host_only"
-     },
-     {
-      "name": "native_suite",
-      "level": "2",
-      "class": "host_only"
-     },
-     {
-      "name": "twohand_released_either",
-      "level": "2",
-      "class": "host_only"
-     },
-     {
-      "name": "clim30",
-      "level": "3",
-      "class": "host_only"
-     },
-     {
-      "name": "crossmon_reset_never",
-      "level": "3",
-      "class": "host_only"
-     },
-     {
-      "name": "estop_return_goes_on",
-      "level": "3",
-      "class": "host_only"
-     },
-     {
-      "name": "native_suite",
-      "level": "3",
-      "class": "host_only"
-     },
-     {
-      "name": "twohand_released_either",
-      "level": "3",
-      "class": "host_only"
-     },
-     {
-      "name": "clim30",
-      "level": "4",
-      "class": "host_only"
-     },
-     {
-      "name": "crossmon_reset_never",
-      "level": "4",
-      "class": "host_only"
-     },
-     {
-      "name": "estop_return_goes_on",
-      "level": "4",
-      "class": "host_only"
-     },
-     {
-      "name": "native_suite",
-      "level": "4",
-      "class": "host_only"
-     },
-     {
-      "name": "twohand_released_either",
-      "level": "4",
-      "class": "host_only"
-     }
-    ],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [
-     "arm_codec_conn_id",
-     "arm_crossmon_silence",
-     "arm_inputs_discrepancy",
-     "arm_never_sleeps",
-     "arm_partner_lockout_ignored",
-     "arm_scan_reset_level",
-     "arm_stroke_curtain",
-     "arm_supervision_watchdog",
-     "arm_twohand_window",
-     "arm_valvemon_blind",
-     "curtain_share",
-     "valve_monitor"
-    ],
-    "host_suite": [
-     "native-suite"
-    ],
-    "labkit_error": null,
-    "superseded": [],
-    "superseded_errors": [],
-    "covers": {
-     "1": true,
-     "2": true,
-     "3": true,
-     "4": true
-    }
-   },
-   "evidence": {
-    "file": "docs/INSTRUCTOR.md",
-    "header": "| Check | Evidence | Writer | Can the participant write it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "trusted/tools/participant.py:139",
-     "trusted/tools/validate.py:1845",
-     "trusted/tools/validate.py:1903"
-    ],
-    "kit_version": "1.6.0",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
-   },
-   "run": {
-    "sandbox": [
-     "trusted/tools/participant.py:36"
-    ],
-    "other_user": [],
-    "builds": [
-     "trusted/tools/participant.py:87",
-     "trusted/tools/run_net.sh:32",
-     "trusted/tools/run_plant.sh:27",
-     "trusted/tools/run_segments.sh:51"
-    ],
-    "trusted_record": [
-     "trusted/tools/participant.py:81"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "trusted/tools/gen_resc_hmi.py:115",
-     "trusted/tools/gen_resc_net.py:134",
-     "trusted/tools/validate.py:43"
-    ],
-    "renode_starts": [
-     "trusted/native/board.py:239",
-     "trusted/tools/run_net.sh:56",
-     "trusted/tools/run_plant.sh:42",
-     "trusted/tools/run_segments.sh:135"
-    ],
-    "matrix_only": []
-   },
-   "machines": [
-    {
-     "file": "trusted/native/board.py",
-     "several": false,
-     "serial": false
-    },
-    {
-     "file": "trusted/tools/gen_resc_hmi.py",
-     "several": true,
-     "serial": true
-    },
-    {
-     "file": "trusted/tools/gen_resc_net.py",
-     "several": true,
-     "serial": true
-    },
-    {
-     "file": "trusted/tools/gen_resc_plant.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "5459681a937004305491ca6493163876045b56bf",
-     "image": [
-      "renode-lab/pressguard:ps19-l2"
-     ],
-     "margins": [
-      {
-       "check": "boot-ready",
-       "level": 2,
-       "quantity": "IDLE after power-on",
-       "unit": "s",
-       "sense": "max",
-       "limit": 2.0,
-       "worst": 0.105,
-       "worst_draw": "host stand-in s1-p3700",
-       "draws": 652,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.948
-      },
-      {
-       "check": "production",
-       "level": 2,
-       "quantity": "completed strokes in P",
-       "unit": "strokes",
-       "sense": "min",
-       "limit": 3,
-       "worst": 7.0,
-       "worst_draw": "ps19-pair-l2/reference@s3",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 1.333
-      },
-      {
-       "check": "production",
-       "level": 2,
-       "quantity": "dwell at BDC, distance from 200 ms",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 48,
-       "worst": 30.0,
-       "worst_draw": "host stand-in s1-p2300",
-       "draws": 489,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.375
-      },
-      {
-       "check": "curtain-stop",
-       "level": 2,
-       "quantity": "break to rest without the 73 ms of curtain and ram",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 52,
-       "worst": 26.0,
-       "worst_draw": "host stand-in s1-p0",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.5
-      },
-      {
-       "check": "curtain-share",
-       "level": 2,
-       "quantity": "controller share",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 20.0,
-       "worst": 10.0,
-       "worst_draw": "host stand-in s1-p0",
-       "draws": 326,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.5
-      },
-      {
-       "check": "two-hand",
-       "level": 2,
-       "quantity": "button released to both valves off",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 28.0,
-       "worst": 19.0,
-       "worst_draw": "host stand-in s16-p0",
-       "draws": 160,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.321
-      },
-      {
-       "check": "estop-reset",
-       "level": 2,
-       "quantity": "e-stop to both valves off",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 28.0,
-       "worst": 19.0,
-       "worst_draw": "host stand-in s12-p0",
-       "draws": 160,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.321
-      },
-      {
-       "check": "input-discrepancy",
-       "level": 2,
-       "quantity": "stuck input to both valves off",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 28.0,
-       "worst": 19.0,
-       "worst_draw": "host stand-in s1-p0",
-       "draws": 320,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.321
-      },
-      {
-       "check": "comm-detect",
-       "level": 2,
-       "quantity": "bad telegram to valve off",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 20.0,
-       "worst": 11.0,
-       "worst_draw": "host stand-in s1-p1000",
-       "draws": 815,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.45
-      },
-      {
-       "check": "comm-detect",
-       "level": 2,
-       "quantity": "lost telegram to valve off",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 28.0,
-       "worst": 19.0,
-       "worst_draw": "host stand-in s1-p1000",
-       "draws": 326,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.321
-      },
-      {
-       "check": "comm-detect",
-       "level": 2,
-       "quantity": "last valid telegram to valve off",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 58.0,
-       "worst": 41.0,
-       "worst_draw": "ps19-pair-l2/reference@s3",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.293
-      },
-      {
-       "check": "valve-monitor",
-       "level": 2,
-       "quantity": "valve off to LAMP_LOCKOUT",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 54.0,
-       "worst": 40.0,
-       "worst_draw": "ps19-pair-l2/reference@s3",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.259
-      },
-      {
-       "check": "valve-monitor",
-       "level": 2,
-       "quantity": "valve off to STATUS state 7",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 400,
-       "worst": 127.0,
-       "worst_draw": "ps19-pair-l2/reference@s3",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.682
-      },
-      {
-       "check": "channel-loss",
-       "level": 2,
-       "quantity": "partner stopped to valve off",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 45.0,
-       "worst": 33.0,
-       "worst_draw": "host stand-in s12-p2300",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.267
-      },
-      {
-       "check": "channel-loss",
-       "level": 2,
-       "quantity": "partner's valve off to valve off",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 49.0,
-       "worst": 34.0,
-       "worst_draw": "host stand-in s1-p3700",
-       "draws": 738,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.306
-      },
-      {
-       "check": "crosslink-reject",
-       "level": 2,
-       "quantity": "bad telegrams in a probe",
-       "unit": "telegrams",
-       "sense": "min",
-       "limit": 10,
-       "worst": 21.0,
-       "worst_draw": "host stand-in s1-p0",
-       "draws": 978,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 1.1
-      },
-      {
-       "check": "crosslink-reject",
-       "level": 2,
-       "quantity": "last bad telegram to the next valve-off",
-       "unit": "ms",
-       "sense": "min",
-       "limit": 100.0,
-       "worst": 192.9,
-       "worst_draw": "host stand-in s22-p1000",
-       "draws": 978,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
-       "margin": 0.929
-      }
-     ],
-     "not_numeric": [
-      "native-suite",
-      "mute-and-return",
-      "hmi-no-motion",
-      "comm-classify",
-      "comm-benign",
-      "run-completes"
-     ]
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "ps10",
-     "ps19-l1",
-     "ps19-l2",
-     "ps19-l3",
-     "ps19-l4"
-    ],
-    "tree_docs": [
-     "ps07"
-    ],
-    "recovered_runs": []
-   },
-   "on_disk": [
-    {
-     "tag": "ps19-l1",
-     "level": "1",
-     "built_from": "5459681a937004305491ca6493163876045b56bf",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:ed105a9e2894febd2c8c7469c6b84a4cd34297d84edbf9ecc6fe70bc8b154f11",
-     "build_log": "/home/ultra/lab-runs/ps19/build-l1.log",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 6,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "channel-loss",
-        "comm-benign",
-        "comm-classify",
-        "comm-detect",
-        "crosslink-reject",
-        "curtain-share",
-        "curtain-stop",
-        "estop-reset",
-        "hmi-no-motion",
-        "input-discrepancy",
-        "mute-and-return",
-        "native-suite",
-        "production",
-        "run-completes",
-        "two-hand",
-        "valve-monitor"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 2,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps19mx/l1/p1/output/batch/starter@s14",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "comm-classify",
-        "hmi-no-motion",
-        "run-completes"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "ps19mx/pair-l1 reference@s3",
-         "ps19mx/pair-l1 reference@s3-again"
-        ],
-        "files": [
-         "nodes/E-n2.log",
-         "nodes/N-n2.log",
-         "nodes/N-n3.log",
-         "nodes/N-n4.log",
-         "nodes/P-n2.log",
-         "nodes/P-n4.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 22,
-      "judged": 22,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 8,
-       "judged": 8,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "telegram_one_scan_later"
-       ],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "superseded": 0,
-      "superseded_rows": [],
-      "superseded_problems": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "ps19-l2",
-     "level": "2",
-     "built_from": "5459681a937004305491ca6493163876045b56bf",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:3246c0c3900ce54aef894b98a9a2dd5095b6fe71e32a199c1fae0385b15bb17a",
-     "build_log": "/home/ultra/lab-runs/ps19/build-l2.log",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 6,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "channel-loss",
-        "comm-benign",
-        "comm-classify",
-        "comm-detect",
-        "crosslink-reject",
-        "curtain-share",
-        "curtain-stop",
-        "estop-reset",
-        "hmi-no-motion",
-        "input-discrepancy",
-        "mute-and-return",
-        "native-suite",
-        "production",
-        "run-completes",
-        "two-hand",
-        "valve-monitor"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 2,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps19mx/l2/p3/output/batch/starter@s3",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "hmi-no-motion",
-        "run-completes"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "ps19/pair-l2 reference@s3",
-         "ps19/pair-l2 reference@s3-again"
-        ],
-        "files": [
-         "nodes/E-n2.log",
-         "nodes/N-n2.log",
-         "nodes/N-n3.log",
-         "nodes/N-n4.log",
-         "nodes/P-n2.log",
-         "nodes/P-n4.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 65,
-      "judged": 65,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 8,
-       "judged": 8,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "telegram_one_scan_later"
-       ],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "superseded": 0,
-      "superseded_rows": [],
-      "superseded_problems": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "ps19-l3",
-     "level": "3",
-     "built_from": "5459681a937004305491ca6493163876045b56bf",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:8c1a024e3d4fa62347ac651c92eb76a82557446ea1749382047978083d51c182",
-     "build_log": "/home/ultra/lab-runs/ps19/build-l3.log",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 4,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "channel-loss",
-        "comm-benign",
-        "comm-classify",
-        "comm-detect",
-        "crosslink-reject",
-        "curtain-share",
-        "curtain-stop",
-        "estop-reset",
-        "hmi-no-motion",
-        "input-discrepancy",
-        "mute-and-return",
-        "native-suite",
-        "production",
-        "run-completes",
-        "two-hand",
-        "valve-monitor"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 2,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps19mx/l3/p3/output/batch/starter@s3",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "hmi-no-motion",
-        "run-completes"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "ps19mx/pair-l3 reference@s3",
-         "ps19mx/pair-l3 reference@s3-again"
-        ],
-        "files": [
-         "nodes/E-n2.log",
-         "nodes/N-n2.log",
-         "nodes/N-n3.log",
-         "nodes/N-n4.log",
-         "nodes/P-n2.log",
-         "nodes/P-n4.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 65,
-      "judged": 65,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 8,
-       "judged": 8,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "telegram_one_scan_later"
-       ],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "superseded": 0,
-      "superseded_rows": [],
-      "superseded_problems": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "ps19-l4",
-     "level": "4",
-     "built_from": "5459681a937004305491ca6493163876045b56bf",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:7a214478a382b67ed5d66bf30bf606b6fca9eb76aa059e4245a696b98ed01432",
-     "build_log": "/home/ultra/lab-runs/ps19/build-l4.log",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 4,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "channel-loss",
-        "comm-benign",
-        "comm-classify",
-        "comm-detect",
-        "crosslink-reject",
-        "curtain-share",
-        "curtain-stop",
-        "estop-reset",
-        "hmi-no-motion",
-        "input-discrepancy",
-        "mute-and-return",
-        "native-suite",
-        "production",
-        "run-completes",
-        "two-hand",
-        "valve-monitor"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 2,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps19mx/l4/p3/output/batch/starter@s3",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "hmi-no-motion",
-        "run-completes"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "ps19mx/pair-l4 reference@s3",
-         "ps19mx/pair-l4 reference@s3-again"
-        ],
-        "files": [
-         "nodes/E-n2.log",
-         "nodes/N-n2.log",
-         "nodes/N-n3.log",
-         "nodes/N-n4.log",
-         "nodes/P-n2.log",
-         "nodes/P-n4.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 65,
-      "judged": 65,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 8,
-       "judged": 8,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "telegram_one_scan_later"
-       ],
        "failed": [],
        "not_run": []
       },

@@ -10,7 +10,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VoltChain | record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 7571d48 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate 0879d26 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
-| PressGuard | record ba1c723 (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 5c33cd9 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 6978183 (audit/quakenet), level 1: qn21, level 2: qn21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 7532017 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -47,10 +47,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GhostTag | 7571d48 | 3 | `gt26` | eb56b6bba9a9 | f7b77a0 | no, but nothing that goes into the image differs |
 | HALO | 0879d26 | 1 | `hc23-l1` | fbe43de5702f | 7c8abd2 | no, but nothing that goes into the image differs |
 | HALO | 0879d26 | 2 | `hc23-l2` | 60d6755dca92 | 7c8abd2 | no, but nothing that goes into the image differs |
-| PressGuard | ba1c723 | 1 | `ps19-l1` | ed105a9e2894 | 5459681 | no, but nothing that goes into the image differs |
-| PressGuard | ba1c723 | 2 | `ps19-l2` | 3246c0c3900c | 5459681 | no, but nothing that goes into the image differs |
-| PressGuard | ba1c723 | 3 | `ps19-l3` | 8c1a024e3d4f | 5459681 | no, but nothing that goes into the image differs |
-| PressGuard | ba1c723 | 4 | `ps19-l4` | 7a214478a382 | 5459681 | no, but nothing that goes into the image differs |
+| PressGuard | 00c84b7 | 1 | `ps20-l1` | 4ff5fef5020f | 37be7c9 | no, but nothing that goes into the image differs |
+| PressGuard | 00c84b7 | 2 | `ps20-l2` | 0cca008ae741 | 37be7c9 | no, but nothing that goes into the image differs |
+| PressGuard | 00c84b7 | 3 | `ps20-l3` | 3e899c81b9fd | 37be7c9 | no, but nothing that goes into the image differs |
+| PressGuard | 00c84b7 | 4 | `ps20-l4` | 8183e5ab9a23 | 37be7c9 | no, but nothing that goes into the image differs |
 | UnderDeck | 5c33cd9 | 1 | `o15-l1` | 0fe0551e4bc1 | d4b8a32 | no, but nothing that goes into the image differs |
 | UnderDeck | 5c33cd9 | 2 | `o15-l2` | 210be3370560 | d4b8a32 | no, but nothing that goes into the image differs |
 | UnderDeck | 5c33cd9 | 3 | `o15-l3` | 158dcf9617fc | d4b8a32 | no, but nothing that goes into the image differs |
@@ -214,7 +214,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l1: hc23-l1-pair-0840 reference@p1250 and hc23-l1-pair-0840 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l2: hc23-l2-pair-0830 reference@p1250 and hc23-l2-pair-0830 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
 
-## PressGuard: record ba1c723 (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4
+## PressGuard: record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4
 
 - (a) size: **PASS**.
   - level 1: PASS. 154 typed lines (firmware_l1 to reference/firmware); limit 250
@@ -234,25 +234,25 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 4: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **PASS**. ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions; ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions; ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions; ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions
-- (h) reference margin: **PASS**. measured on ps19-l2; smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 163 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)
+- (h) reference margin: **PASS**. measured on ps20-l2; smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 163 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/participant.py:36; the trusted files are compared at trusted/tools/participant.py:81, trusted-inputs is no declared check (reported on a difference)
-- (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:115, trusted/tools/gen_resc_net.py:134, trusted/tools/validate.py:43; run-completes is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:119, trusted/tools/gen_resc_net.py:143, trusted/tools/validate.py:43; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. ps19-l1 = commit 5459681, digest ed105a9e2894 (as the caller of lab build said); not the head ba1c723, but nothing that goes into the image differs
-  - level 2: PASS. ps19-l2 = commit 5459681, digest 3246c0c3900c (as the caller of lab build said); not the head ba1c723, but nothing that goes into the image differs
-  - level 3: PASS. ps19-l3 = commit 5459681, digest 8c1a024e3d4f (as the caller of lab build said); not the head ba1c723, but nothing that goes into the image differs
-  - level 4: PASS. ps19-l4 = commit 5459681, digest 7a214478a382 (as the caller of lab build said); not the head ba1c723, but nothing that goes into the image differs
+  - level 1: PASS. ps20-l1 = commit 37be7c9, digest 4ff5fef5020f (as the caller of lab build said); not the head 00c84b7, but nothing that goes into the image differs
+  - level 2: PASS. ps20-l2 = commit 37be7c9, digest 0cca008ae741 (as the caller of lab build said); not the head 00c84b7, but nothing that goes into the image differs
+  - level 3: PASS. ps20-l3 = commit 37be7c9, digest 3e899c81b9fd (as the caller of lab build said); not the head 00c84b7, but nothing that goes into the image differs
+  - level 4: PASS. ps20-l4 = commit 37be7c9, digest 8183e5ab9a23 (as the caller of lab build said); not the head 00c84b7, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. ps19-l1 ed105a9e2894: reference passed 6, starter failed 2, 22 of 22 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
-  - level 2: PASS. ps19-l2 3246c0c3900c: reference passed 6, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
-  - level 3: PASS. ps19-l3 8c1a024e3d4f: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
-  - level 4: PASS. ps19-l4 7a214478a382: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
+  - level 1: PASS. ps20-l1 4ff5fef5020f: reference passed 4, starter failed 2, 22 of 22 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
+  - level 2: PASS. ps20-l2 0cca008ae741: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
+  - level 3: PASS. ps20-l3 3e899c81b9fd: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
+  - level 4: PASS. ps20-l4 8183e5ab9a23: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l1: ps19mx/pair-l1 reference@s3 and ps19mx/pair-l1 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l2: ps19/pair-l2 reference@s3 and ps19/pair-l2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
-  - level 3: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l3: ps19mx/pair-l3 reference@s3 and ps19mx/pair-l3 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
-  - level 4: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l4: ps19mx/pair-l4 reference@s3 and ps19mx/pair-l4 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l1: ps20mx/pair-l1/p1 reference@s3 and ps20mx/pair-l1/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l2: ps20mx/pair-l2/p1 reference@s3 and ps20mx/pair-l2/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
+  - level 3: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l3: ps20mx/pair-l3/p1 reference@s3 and ps20mx/pair-l3/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
+  - level 4: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l4: ps20mx/pair-l4/p1 reference@s3 and ps20mx/pair-l4/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
 
 ## UnderDeck: record 5c33cd9 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3
 

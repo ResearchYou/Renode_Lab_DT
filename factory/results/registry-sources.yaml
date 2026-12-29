@@ -42,8 +42,7 @@ scenarios:
     title: PressGuard
     personas: pressguard
     image: pressguard
-    record:    {worktree: ~/lab-audit/pressguard, ref: ba1c7231, images: {1: ps19-l1, 2: ps19-l2, 3: ps19-l3, 4: ps19-l4}}
-    candidate: {worktree: ~/lab-wt/pressguard-wire, images: {1: ps20-l1, 2: ps20-l2, 3: ps20-l3, 4: ps20-l4}}
+    record:    {worktree: ~/lab-wt/pressguard-wire, ref: 00c84b75, images: {1: ps20-l1, 2: ps20-l2, 3: ps20-l3, 4: ps20-l4}}
   underdeck:
     title: UnderDeck
     personas: underdeck
