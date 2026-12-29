@@ -179,3 +179,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > SkyPatch radio (29 Dec 13:39): overlaps measured (`sp20a`), limit of the model written in `docs/INSTRUCTOR.md` (record 7532017f, image unchanged). Open: the cause of 17 unplanned `GW_CRC_BAD` lines in 22 reference runs (one row with the hub's bytes logged, after `ps20mx`). A carrier-sense repair is a candidate only together with a new SkyPatch image for another reason.
 
 > AquaLine `aql24` (29 Dec 13:44): validator repair committed (90d8782b); flight chained behind `ps20mx`. After it: EXPECTED from flown rows, margins, candidate images in the registry, then the own-clock matrix with full logs and the persona round when the engine is back.
+
+> Engine back (29 Dec 15:20): persona rounds queue: PressGuard `ps20` (after matrices and gate), AquaLine `aql24`, HALO `hc23` (after the sandbox comparison `hl24a`), PinVault on a new image `pv09` (harness field `run.matrix_only`, worker `pv09a`). Hub: `pf01` repairs the preflight's two red tests.

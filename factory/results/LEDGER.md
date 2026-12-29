@@ -4269,3 +4269,9 @@ Reading the whole diff found four things the goal check would have passed.
 - A mutant "killed" only by a check that also fails the reference is not killed. The worker stopped as briefed when four kills vanished; three of the four were variants the statement allows.
 - An accepted range is a claim. `AQL_PHASE_MS` up to 60 s was accepted and the reference fails from 1.2 s on; the range is now what was measured (0 to 1000 ms, twin, 25 ms steps).
 - Three grader faults in AquaLine in one day, all found by flying the same rows on a second clock and asking why they differ, none of them a fault of the second clock.
+
+## 29 Dec 15:20: check-in, the engine is back
+
+- The engine answered again at 15:14 after about seven hours, with a token to 30 Dec 14:44. The day on the fallback (Sonnet 5.6, two streams) gave: PressGuard's wiring repaired, three AquaLine grader faults found and repaired, the media study, SkyPatch's radio limit measured.
+- Before asking for a persona round I ran the preflight on the candidates. It refused both, one for a field name (`run_anyway` where the contract says `run.matrix_only`), and its own tests were red. Lesson for the brief list: run the gatekeeper's tests before trusting the gatekeeper.
+- Cluster quota is shared between matrices and persona rounds on purpose from now on: a matrix chain takes 8 pods when the engine is up.
