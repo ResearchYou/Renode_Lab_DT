@@ -4335,3 +4335,7 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 
 - Four trees, one test file each; all green with kit 1.6.1. PinVault's harness gives the kit no time stamp: every budget stop is the firmware's (`pv09b` repairs).
 - Lesson for briefs: say "no monkeypatching of the harness or the kit" where a test must show what the harness does.
+
+## 29 Dec 16:36: PinVault caeeb888
+
+- The front's log goes to the kit with a stamp on its own scheduled lines. `tests` 62 passed. Flight `pv09` builds from caeeb888 after `ps20mx`.
