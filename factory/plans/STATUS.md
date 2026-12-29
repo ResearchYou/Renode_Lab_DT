@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 11:16
+Last update: 2026-12-29 11:17
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,10 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **29 Dec 11:17: `cv01` collected, reviewed, committed into the hub: the class page reads run records.**
+  - Worker (Sonnet 5.6, 11:16 to 11:17, report `~/lab-reports/20261226/cv01.md`): `class_view.py` +59/-8, tests +67. Whole diff read. **Changed by me:** the "Passed: run N" column and the median in the header counted judged runs while "Runs" counted started ones (a student showed "run 2" beside 5 runs); both now count started runs when records exist (`pass_run`), and the header says that the check table counts judged runs only when a run was not judged. **Rerun by me:** `pytest factory/instructor -q` 13 passed (6 before), in the worktree and in the hub after the cherry-pick; demo class with one hand-made unjudged run (`~/lab-scratch/cv01/orch-111737/class.html`): ana `run 3`, 4 runs, 1 not judged; dan `no`, 1 run, 0 not judged; persona rounds `qn21-l2` and `gt27-l2` rendered by the old and the new file: `cmp` rc 0 for both.
+  - Committed on `dev/class-view-records` and cherry-picked into `dev/scenario-factory` (the hub had moved, so no fast-forward); the side branch is local only and its worktree `~/lab-wt/class-view` can go.
+  - **Streams:** Sonnet 1 of 2 (`ps20a`, limit 12:45); DeepSeek 0. Cluster: `aql23` matrices.
 - **29 Dec 11:16: check-in. Nothing was running to collect (three workers were collected between 09:44 and 10:24, entries below). Engine down for three hours (503/502 at 11:14). Two Sonnet 5.6 workers dispatched: `ps20a` and `cv01`.**
   - **`aql23` matrices** (mine, cluster only): 117 of 156 rows (level 1) and 111 of 148 (level 2) back at 11:14; `orch-run.log` ends with `done` when both are compared, about 12:00 to 12:15. On collection: as written in the 09:16 entry (`compare-l1.txt`, `compare-l2.txt`; rows that differ from EXPECTED go to the host twin before EXPECTED changes; `dose_ki_6` is expected to sit on its bound).
   - **`ps20a`** (Sonnet 5.6, brief `w188-ps20a.txt`, started 11:16, hard limit 12:45; task id ends `23c11c94-6da5-4d47-85fb-b9463b203f04`). Reading study on `~/lab-audit/pressguard` (ba1c7231), changes nothing: which repair gives channels A and B a wire they cannot collide on, R1 a line per channel or R2 an access rule; Q1 to Q8 with file:line, two complete file lists, the mutant rows that would move, the plant's 8.56 ms period. Report `~/lab-reports/20261226/ps20a.md`. **On collection:** calibration C1 to C3 first; check three file:line quotes by hand; `git status --short` of the tree empty; then choose R1 or R2 and write the change brief (worktree from `audit/pressguard`, new image, the whole level 4 matrix again because every row's wire changes).
