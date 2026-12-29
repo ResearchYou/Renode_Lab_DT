@@ -84,6 +84,12 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 | a trusted node that never booted, or that the firmware cannot reach, did not end | void |
 | a trusted node the firmware can reach booted and did not end | failed check `run-completes` |
 
+A script can make its own pace marks: `Resc.run_for(seconds, marks=N)` splits the run into N exact
+slices and has the monitor append `LABKIT-AT <token> at=<virtual seconds>` to the proof file after
+each slice but the last. `run_renode` then reports `reached_seconds` (0.0 if no mark was reached),
+and `completion.judge` counts it as a time beside the trusted logs' stamps for the budget rule.
+Marks are opt-in: `marks=0` leaves a script byte for byte as before.
+
 Processor seconds are not the firmware's alone: a loaded host adds to them (148 and 179 s for the same
 firmware and seed in two pods), so a stop near the budget voids, which needs a `stamp` log. Give
 each node a line it logs by its own clock; the starter must pass `run-completes`, so it belongs in

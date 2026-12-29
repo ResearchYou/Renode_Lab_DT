@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -332,3 +333,140 @@ def test_the_command_for_shell_entrypoints(tmp_path: Path) -> None:
     assert done.returncode == 5  # 9: standard input was at end of file
     assert json.loads((tmp_path / "run.json").read_text())["end_reached"] is True
     assert "--console --plain" in (tmp_path / "log").read_text()
+
+
+def test_run_for_without_marks_keeps_the_script_text_byte_for_byte() -> None:
+    script = (Resc()
+              .comment("demo kit marks")
+              .mach_create("a")
+              .platform("/lab/a.repl")
+              .load_elf("/lab/fw.elf")
+              .uart_file("usart1", "/tmp/a.uart")
+              .log_file("/tmp/a.log")
+              .quantum(0.5)
+              .serial_execution()
+              .lift_realtime_hold()
+              .run_for(10.6)
+              .run_for(2.5))
+    assert script.text() == (
+        '# demo kit marks\n'
+        'mach create "a"\n'
+        'machine LoadPlatformDescription @/lab/a.repl\n'
+        'sysbus LoadELF @/lab/fw.elf\n'
+        'sysbus.usart1 CreateFileBackend @/tmp/a.uart true\n'
+        'logFile @/tmp/a.log true\n'
+        'emulation SetGlobalQuantum "00:00:00.500000"\n'
+        'emulation SetGlobalSerialExecution true\n'
+        'emulation SetGlobalAdvanceImmediately true\n'
+        'emulation RunFor "00:00:10.600000"\n'
+        'emulation RunFor "00:00:02.500000"\n'
+    )
+
+
+def _duration_micros(line: str) -> int:
+    match = re.fullmatch(r'emulation RunFor "(\d\d):(\d\d):(\d\d)\.(\d{6})"', line)
+    assert match
+    hours, minutes, seconds, micros = (int(value) for value in match.groups())
+    return ((hours * 60 + minutes) * 60 + seconds) * 1_000_000 + micros
+
+
+def _mark_tokens(text: str) -> list[str]:
+    return re.findall(rf"{resc_module.MARK_WORD} ([0-9a-f]+) at=", text)
+
+
+def test_marks_split_the_run_into_exact_slices_with_one_token() -> None:
+    script = Resc().mach_create("a").run_for(10.6, marks=10)
+    lines = script.text().splitlines()
+    runs = [line for line in lines if line.startswith("emulation RunFor ")]
+    marks = [line for line in lines if resc_module.MARK_WORD in line]
+
+    assert len(runs) == 10 and len(marks) == 9
+    assert sum(_duration_micros(line) for line in runs) == 10_600_000
+    assert all(line.startswith('python "') and line.count('"') == 2 for line in marks)
+    tokens = set(_mark_tokens("\n".join(marks)))
+    assert len(tokens) == 1
+    assert script._planned == 10.6
+
+    other = Resc().mach_create("a").run_for(10.6, marks=10)
+    assert tokens.isdisjoint(_mark_tokens(other.text()))
+
+
+def test_marks_of_one_second_are_three_slices_summing_to_one() -> None:
+    lines = Resc().run_for(1, marks=3).text().splitlines()
+    runs = [line for line in lines if line.startswith("emulation RunFor ")]
+    assert runs == ['emulation RunFor "00:00:00.333333"', 'emulation RunFor "00:00:00.333333"',
+                    'emulation RunFor "00:00:00.333334"']
+    assert sum(_duration_micros(line) for line in runs) == 1_000_000
+
+
+def test_bad_mark_counts_are_refused() -> None:
+    with pytest.raises(ValueError):
+        Resc().run_for(1, marks=1)
+    with pytest.raises(ValueError):
+        Resc().run_for(1, marks=-1)
+    with pytest.raises(ValueError, match="more marks than microseconds"):
+        Resc().run_for(0.000001, marks=2)
+
+
+def _marked_script(tmp_path: Path) -> tuple[Path, str, str]:
+    script = Resc().mach_create("a").run_for(10.6, marks=10).finish()
+    text = script.text()
+    token = _mark_tokens(text)[0]
+    marker = text.splitlines()[-2].split('"')[1]
+    return script.write(tmp_path / "run.resc"), token, marker
+
+
+def test_mark_lines_of_the_right_token_are_read_and_others_are_ignored(tmp_path: Path) -> None:
+    path, token, _ = _marked_script(tmp_path)
+    wrong = "f" * 16 if token != "f" * 16 else "0" * 16
+    proof_lines = [
+        f"{resc_module.MARK_WORD} {token} at=1.06",
+        f"{resc_module.MARK_WORD} {token} at=2.12",
+        f"{resc_module.MARK_WORD} {token} at=3.18",
+        f"{resc_module.MARK_WORD} {wrong} at=9.0",
+        f"{resc_module.MARK_WORD} {token} at=abc",
+        f"{resc_module.MARK_WORD} {token} at=5.5 trailing",
+        f"x {resc_module.MARK_WORD} {token} at=6.5",
+    ]
+    body = "".join(f"echo '{line}' >> \"$LABKIT_END_FILE\"\n" for line in proof_lines) + "exit 0\n"
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, body))
+    assert info["reached_seconds"] == 3.18 and info["end_reached"] is False
+
+
+def test_a_marked_script_that_reached_no_mark_has_zero_reached_seconds(tmp_path: Path) -> None:
+    path, _, _ = _marked_script(tmp_path)
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, "exit 0\n"))
+    assert info["reached_seconds"] == 0.0 and info["end_reached"] is False
+
+
+def test_a_script_without_marks_has_no_reached_seconds(tmp_path: Path) -> None:
+    path, marker = finished_script(tmp_path)
+    body = f"echo '{marker} at=12.5' >> \"$LABKIT_END_FILE\"\necho '{marker}'\nexit 0\n"
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, body))
+    expected = {"exit_code": 0, "cpu_budget_seconds": None, "timed_out": False, "cpu_exceeded": False,
+                "output_exceeded": "", "output_limit_mib": 64.0, "end_reached": True,
+                "end_seen_in": ["file", "console"], "planned_seconds": 12.5, "virtual_seconds": 12.5}
+    for key, value in expected.items():
+        assert info[key] == value
+    assert set(info) == set(expected) | {"reached_seconds", "wall_seconds", "cpu_seconds", "output_mib"}
+    assert info["reached_seconds"] is None
+
+    plain = tmp_path / "plain.resc"
+    plain.write_text("quit\n")
+    bare = run_renode(plain, tmp_path / "bare.log", timeout_s=30, renode=fake_renode(tmp_path, "exit 0\n"))
+    assert bare["reached_seconds"] is None
+    expected_bare = {"exit_code": 0, "cpu_budget_seconds": None, "timed_out": False, "cpu_exceeded": False,
+                     "output_exceeded": "", "output_limit_mib": 64.0, "end_reached": None,
+                     "end_seen_in": [], "planned_seconds": None, "virtual_seconds": None}
+    for key, value in expected_bare.items():
+        assert bare[key] == value
+    assert set(bare) == set(expected_bare) | {"reached_seconds", "wall_seconds", "cpu_seconds", "output_mib"}
+
+
+def test_all_marks_and_the_end_marker_reach_the_planned_time(tmp_path: Path) -> None:
+    path, token, marker = _marked_script(tmp_path)
+    marks = "".join(f"echo '{resc_module.MARK_WORD} {token} at={1.06 * k:.2f}' >> \"$LABKIT_END_FILE\"\n"
+                    for k in range(1, 10))
+    body = marks + f"echo '{marker} at=10.6' >> \"$LABKIT_END_FILE\"\necho '{marker}'\nexit 0\n"
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, body))
+    assert info["end_reached"] is True and info["reached_seconds"] == 10.6

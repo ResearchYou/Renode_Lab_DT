@@ -154,7 +154,8 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
           pace: float = 0.5) -> Completion:
     """Judge the ending of one Renode process.
 
-    ``run`` is what ``run_renode`` returned (or its JSON file, loaded); ``planned_s`` is needed only
+    ``run`` is what ``run_renode`` returned (or its JSON file, loaded); ``reached_seconds``, when the
+    script wrote pace marks, counts beside the trusted logs' stamps. ``planned_s`` is needed only
     when the script's end marker does not name the time. A run stopped at its processor budget is the
     firmware's when it had reached less than ``pace`` of the planned time. A run of several flights or
     segments is judged once per process; stop at the first that is not complete.
@@ -165,6 +166,9 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
     planned = run.get("planned_seconds") if planned_s is None else planned_s
     states = [(log, *_problem(log, planned)) for log in trusted]
     times = [state[3] for state in states if state[3] is not None]
+    reached_seconds = run.get("reached_seconds")
+    if isinstance(reached_seconds, (int, float)) and not isinstance(reached_seconds, bool):
+        times.append(reached_seconds)
     reached = round(max(times), 6) if times else None
     where = "" if reached is None else f" at about {reached:.1f} s" + (f" of {planned:g} s" if planned else "")
 
