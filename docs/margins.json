@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "7c8abd2",
+ "commit": "7927b25",
  "image": [
-  "halo:hc23-l1",
-  "halo:hc23-l2"
+  "halo:hc24-l1",
+  "halo:hc24-l2"
  ],
  "margins": [
   {
