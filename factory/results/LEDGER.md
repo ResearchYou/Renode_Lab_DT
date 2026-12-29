@@ -4308,3 +4308,9 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 
 - PinVault 15a8f824: `run.matrix_only` in every run. `tests`: 57 passed, 1 failed (old). Flight `pv09` queued behind `ps20mx`.
 - Hub: two stale preflight tests repaired (test file only). `factory/personas/tests` 210 passed (was 2 failed, 208 passed).
+
+## 29 Dec 15:48: HALO through labkit.sandbox (hl24b), flight hc24
+
+- 552facd2 on `dev/halo-sandbox`: snapshot, build, verify; harness closed in the image. `trusted/harness` 36 passed (28 before).
+- Not run in an image yet. `hc24` builds now; selftest and pairs after `ps20mx`; matrices after `pv09`.
+- A deadlock of two pytest waiters (mine and a worker's) cost 6 minutes; `~/lab-scratch/bin/pt-wait.sh` reads process names instead.
