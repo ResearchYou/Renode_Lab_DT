@@ -182,9 +182,11 @@ def emulate(results: Results, seed: int) -> int | None:
     # are left out so it cannot move that time. Only END lies within within_s of the plan: seed 11
     # END 233470000000 ns (233.47 s) vs plan.end/1e6 233.47 s at level 1, and END 574970000000 ns
     # (574.97 s) vs 574.97 s at level 2; both differences 0.0, so 0.01 s admits only the END line.
+    # The planned time is the plan's, not the script's: the script runs 0.05 s longer for the front's
+    # last tick, and against that end every run was 0.05 s short and void (flight pv09, 183 of 187 rows; the other 4 failed before the run).
     ended = completion.judge(ran, [completion.TrustedLog(
         "vault front", WORK / "front.log", boot="START ", stamp=r"(?:ENTRY|LID|FRESH|END) (\d+)(?: |$)",
-        within_s=0.01, unit_s=1e-9, reached=False)])
+        within_s=0.01, unit_s=1e-9, reached=False)], planned_s=plan.end / 1e6)
     lines = (WORK / "front.log").read_text(encoding="ascii").splitlines() if ended.complete else []
     if any(line.startswith("FLOOD ") for line in lines):
         ended = completion.Completion("firmware", "the firmware wrote to the hub without end, more than 60000 times", planned_s=ended.planned_s)

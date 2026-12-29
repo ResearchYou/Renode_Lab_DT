@@ -33,7 +33,7 @@ def run(tmp_path, monkeypatch):
             (tmp_path / "work/front.log").write_text("\n".join(spoil(host_twin.log(library, Plan(SEED)))) + "\n")
             (tmp_path / "work/uart.log").write_text("PASS everything\n")
             Path(log).write_text("")
-            return {"exit_code": 0, "end_reached": True, "planned_seconds": Plan(SEED).end / 1e6, "wall_seconds": 1.0, "cpu_seconds": 1.0, "timed_out": False,
+            return {"exit_code": 0, "end_reached": True, "planned_seconds": Plan(SEED).end / 1e6 + 0.05, "wall_seconds": 1.0, "cpu_seconds": 1.0, "timed_out": False,
                     "cpu_exceeded": False, "cpu_budget_seconds": 300, **ending}
 
         monkeypatch.setattr(grade, "run_renode", renode)
