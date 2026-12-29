@@ -1,0 +1,206 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l4--darius-stan--20261229T222909Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 37.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 37,
+      "minutes": 37.0,
+      "runs": 3,
+      "checks": 1,
+      "tokens": {
+        "input": 1385664,
+        "output": 5499,
+        "reasoning": 24517
+      },
+      "wall_seconds": 1368.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:32:54Z",
+      "minute": 37.0,
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 371.7,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 365.667,
+      "memory_peak_bytes": 1077403648,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:39:26Z",
+      "minute": 37.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 359.4,
+      "queue_seconds": 7.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 352.269,
+      "memory_peak_bytes": 1073266688,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:45:47Z",
+      "minute": 37.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 363.5,
+      "queue_seconds": 7.5,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 355.982,
+      "memory_peak_bytes": 1068597248,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:32:38Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l4",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l4/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l4/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967"
+  ],
+  "tokens_total": {
+    "input": 1385664,
+    "output": 5499,
+    "reasoning": 24517
+  },
+  "wall_seconds": 1368.2,
+  "queue_seconds_total": 20.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 46,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      4,
+      3,
+      3,
+      3,
+      4,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "At boot my state went straight to STOPPED because raw inputs were 0 before the first INPUT telegram arrived, so the E-stop looked open",
+        "minutes": 5,
+        "resolved_by": "run-twin report and reading scan.c"
+      },
+      {
+        "what": "The ram stopped at 394.29 mm entering the mute zone because I checked twohand_held before mute_zone_ok in CLOSING",
+        "minutes": 4,
+        "resolved_by": "run-twin report and guessing the release timing"
+      }
+    ],
+    "confusing_terms": [
+      "passivation",
+      "antivalent pair",
+      "falling edge",
+      "equivalent pair",
+      "discrepancy time",
+      "latch",
+      "lockout vs safe"
+    ],
+    "best_moment": "Seeing 100/100 after the third twin run, with all 17 checks green and 7 strokes in segment P.",
+    "worst_moment": "First twin run had 0 strokes and state=6 at boot, and it took almost six minutes of wall time to see it.",
+    "suggestions": [
+      "Say explicitly which transition wins when CLOSING sees MUTE_ZONE and button release in the same scan",
+      "The problem statement is way too long; put the state table and the reset rules nearer the top",
+      "Give a short list of what raw inputs are before the first valid telegram at boot"
+    ],
+    "quote": "It's a cool simulator and the twin verdict is clear, but there's way too much text to read before you can write the state machine."
+  },
+  "feedback_problems": [],
+  "sus": 42.5
+}

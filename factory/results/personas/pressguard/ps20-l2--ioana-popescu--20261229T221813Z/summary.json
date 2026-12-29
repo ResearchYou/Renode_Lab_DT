@@ -1,0 +1,261 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l2--ioana-popescu--20261229T221813Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 94.4,
+  "passed_in_budget": false,
+  "overrun_minutes": 32.8,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 22.4,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 771173,
+        "output": 8245,
+        "reasoning": 5032
+      },
+      "wall_seconds": 126.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 305886,
+        "output": 1709,
+        "reasoning": 1064
+      },
+      "wall_seconds": 31.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 45,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 322397,
+        "output": 1547,
+        "reasoning": 1117
+      },
+      "wall_seconds": 33.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 2,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 424670,
+        "output": 1163,
+        "reasoning": 2367
+      },
+      "wall_seconds": 439.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:21:26Z",
+      "minute": 92.8,
+      "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+      "wall_seconds": 20.4,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.017,
+      "memory_peak_bytes": 709382144,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:22:18Z",
+      "minute": 94.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+      "wall_seconds": 377.9,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 372.617,
+      "memory_peak_bytes": 1125695488,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:19:48Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T22:20:07Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-29T22:20:38Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-29T22:21:08Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-29T22:22:09Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l2",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l2/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l2/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9"
+  ],
+  "tokens_total": {
+    "input": 1824126,
+    "output": 12664,
+    "reasoning": 9580
+  },
+  "wall_seconds": 630.4,
+  "queue_seconds_total": 11.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 113,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The hidden native suite failed three supervision watchdog/re-sync checks because pg_classify expected a fixed PDU length from the connection id, while the test sent 8-byte OUTPUT PDUs on the IO->A id; the failure text was long and hard to parse.",
+        "minutes": 20,
+        "resolved_by": "run-twin native-suite output: changed pg_classify to accept any of the three safety PDU lengths"
+      }
+    ],
+    "confusing_terms": [
+      "implicit connection id folded into CRC-32",
+      "passivation and reintegration on RESET falling edge",
+      "antivalent pair",
+      "watchdog counting one timeout however long the silence lasts"
+    ],
+    "best_moment": "Seeing the second twin run print NATIVE_SUITE passed=167 and all 17 checks PASS with 100/100.",
+    "worst_moment": "Getting 24/24 on the sample tests and then seeing the hidden native suite fail three supervision checks with a very long error message.",
+    "suggestions": [
+      "Make the hidden native-suite failure output shorter and say which attack/check line failed more plainly.",
+      "Mention early that the typing allowance is per block and that going over it slows the session, or show a warning before the file is completely rewritten.",
+      "Clarify in the pg_classify comment that the length check is only whether len is one of the three safety PDU sizes, not tied to the connection id.",
+      "Give a short example of a RESET-edge reintegration sequence in the watch/playback notes."
+    ],
+    "quote": "The CRC and the state machine were actually understandable once the sample tests were green, but reading the huge hidden-test failure line was scary."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

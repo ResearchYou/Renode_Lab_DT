@@ -1,0 +1,208 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l4--andrei-ionescu--20261229T224028Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 27.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 27.1,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 903124,
+        "output": 4108,
+        "reasoning": 15268
+      },
+      "wall_seconds": 534.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 334021,
+        "output": 699,
+        "reasoning": 143
+      },
+      "wall_seconds": 368.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:42:43Z",
+      "minute": 26.86,
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 371.7,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 365.71,
+      "memory_peak_bytes": 1074941952,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:49:34Z",
+      "minute": 27.14,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 351.1,
+      "queue_seconds": 5.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 346.087,
+      "memory_peak_bytes": 1079037952,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:42:34Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-29T22:49:24Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l4",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l4/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l4/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967"
+  ],
+  "tokens_total": {
+    "input": 1237145,
+    "output": 4807,
+    "reasoning": 15411
+  },
+  "wall_seconds": 902.5,
+  "queue_seconds_total": 11.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 47,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Channels came up STOPPED at 0.004 s because raw inputs were 0 before the first INPUT telegram and my e-stop check latched in BOOT.",
+        "minutes": 5,
+        "resolved_by": "read run-01.log/report and fixed in stroke.c"
+      },
+      {
+        "what": "Strokes aborted at p=394.29 mm at the mute-zone edge because I checked two-hand release before entering MUTED.",
+        "minutes": 5,
+        "resolved_by": "read report detail and reordered CLOSING checks in stroke.c"
+      }
+    ],
+    "confusing_terms": [
+      "mute_zone_ok comment says spool switch must be closed but the given implementation ignores ch_b",
+      "estop_fault field vs PG_FAULT_ESTOP reserved never set",
+      "LOCKOUT vs SAFE priority wording and faulted flag meaning"
+    ],
+    "best_moment": "Getting 17/17 and 100/100 on the second twin run after fixing the boot and mute-zone edge cases, with O2 controller share at 7 ms.",
+    "worst_moment": "Seeing both channels stuck in state 6 STOPPED at 4 ms after all 24 sample tests went green, because boot raw=0 was not obvious from the state table.",
+    "suggestions": [
+      "Say explicitly in the state table that BOOT must ignore the e-stop bit until inputs arrive.",
+      "Mention that MUTE_ZONE entry wins over a simultaneous button release at the CLOSING boundary.",
+      "Make the given mute_zone_ok helper match its own comment about the spool switch or update the comment."
+    ],
+    "quote": "It is a solid state-machine exercise with a good twin, but be ready for Renode/Zephyr plumbing and a couple of boot-edge gotchas the sample tests do not catch."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

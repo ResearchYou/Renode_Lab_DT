@@ -1,0 +1,263 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l4--ioana-popescu--20261229T225542Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 40.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 0,
+      "checks": 6,
+      "tokens": {
+        "input": 2262123,
+        "output": 9728,
+        "reasoning": 25232
+      },
+      "wall_seconds": 267.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 939649,
+        "output": 1483,
+        "reasoning": 4061
+      },
+      "wall_seconds": 782.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T23:00:25Z",
+      "minute": 38.4,
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 376.9,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 371.392,
+      "memory_peak_bytes": 1073283072,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T23:07:24Z",
+      "minute": 40.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 342.8,
+      "queue_seconds": 7.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 335.618,
+      "memory_peak_bytes": 1073430528,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:55:54Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T22:57:41Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-29T22:57:58Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-29T22:58:42Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2026-12-29T22:58:58Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 1,
+      "started": "2026-12-29T22:59:36Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 2,
+      "started": "2026-12-29T23:00:13Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 2,
+      "started": "2026-12-29T23:07:15Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l4",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l4/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l4/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967"
+  ],
+  "tokens_total": {
+    "input": 3201772,
+    "output": 11211,
+    "reasoning": 29293
+  },
+  "wall_seconds": 1050.7,
+  "queue_seconds_total": 12.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 62,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "I declared the input word as bool instead of uint16_t, so every bit test and mask was wrong and the channel stayed in STOPPED",
+        "minutes": 15,
+        "resolved_by": "spotted it myself while printing the raw input value"
+      },
+      {
+        "what": "The first all-zero input word at boot looked like an open emergency stop and latched STOPPED forever",
+        "minutes": 10,
+        "resolved_by": "twin report and boot-ready failure detail"
+      },
+      {
+        "what": "Releasing the two-hand buttons in the same scan as the mute zone entered aborted the closing stroke at 394.29 mm instead of entering MUTED",
+        "minutes": 10,
+        "resolved_by": "reading the production failure p=394.29 mm in the twin report"
+      }
+    ],
+    "confusing_terms": [
+      "equivalent pair and antivalent pair",
+      "passivation and reintegration",
+      "controller share",
+      "falling edge of RESET",
+      "black channel"
+    ],
+    "best_moment": "Seeing all 17 checks pass and 100/100 after the second twin run, with 7 completed strokes in P.",
+    "worst_moment": "When the sample test compiled but the channels sat in STOPPED and my debug print showed raw=0eaf even though I had declared raw as bool.",
+    "suggestions": [
+      "The task statement is long; a short checklist of the edge cases for the stroke state machine would help.",
+      "The compiler warning about misleading indentation was confusing when the actual issue was default -Werror.",
+      "It would be useful to mention explicitly that the input word can be zero before the first valid INPUT telegram."
+    ],
+    "quote": "It was a hard lab, but once I understood the state machine and fixed my silly bool mistake, seeing the full press cycle work on the twin was really satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "First twin run failed E1-E3 and X1 because after a latched input fault the release before RESET wiped cleared_closed in my inputs.c recovery sequence, so the reset edge did not clear the fault and segment E never started another closing stroke.", "minutes": 10, "resolved_by": "run 2 report detail and reading the validator message (no hint)"}
+  ],
+  "confusing_terms": [
+    "'has been seen in its open state and then in its valid closed state' — unclear whether it means the current state at the RESET edge or a historical sequence; it has to be historical.",
+    "Typing allowance wording: the block cost jumps with typed lines beyond the nominal pace (about 150 lines already cost 37 minutes), which is not obvious from 'about 80 lines fit in this block'."
+  ],
+  "best_moment": "Seeing all 17 checks green at 100/100 on the second twin run after one targeted fix to the fault-clear sequence.",
+  "worst_moment": "The first run scoring 89/100 with segment E never closing because of a single line in the latched-fault recovery tracking.",
+  "suggestions": [
+    "State explicitly whether the open-then-closed fault-clear evidence is historical and survives a later release before RESET.",
+    "Show the live per-block typing cost before a large edit, or let participants see the running line count while drafting, since the first draft can silently blow past the planned block time."
+  ],
+  "quote": "A solid, realistic black-channel safety exercise with good diagnostics, though one fault-clear wording subtlety and the harsh typing-time accounting will trip up students."
+}

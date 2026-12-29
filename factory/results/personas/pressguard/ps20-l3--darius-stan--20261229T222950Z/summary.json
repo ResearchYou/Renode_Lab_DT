@@ -1,0 +1,258 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l3--darius-stan--20261229T222950Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 100.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 655195,
+        "output": 7872,
+        "reasoning": 8288
+      },
+      "wall_seconds": 173.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 558433,
+        "output": 1526,
+        "reasoning": 2541
+      },
+      "wall_seconds": 39.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 4517145,
+        "output": 5352,
+        "reasoning": 19259
+      },
+      "wall_seconds": 981.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:30:02Z",
+      "minute": 0.0,
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 20.5,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.952,
+      "memory_peak_bytes": 698023936,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:33:55Z",
+      "minute": 99.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 374.1,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 369.226,
+      "memory_peak_bytes": 1071689728,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:43:02Z",
+      "minute": 100.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 19.4,
+      "queue_seconds": 5.0,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.415,
+      "memory_peak_bytes": 716644352,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:43:27Z",
+      "minute": 100.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 365.6,
+      "queue_seconds": 5.0,
+      "n": 4,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 360.562,
+      "memory_peak_bytes": 1066070016,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 3,
+      "at": "2026-12-29T22:42:26Z"
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "at": "2026-12-29T22:42:44Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l3",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l3/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l3/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a"
+  ],
+  "tokens_total": {
+    "input": 5730773,
+    "output": 14750,
+    "reasoning": 30088
+  },
+  "wall_seconds": 1194.4,
+  "queue_seconds_total": 21.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 100,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Typing counter: my first version was 184 lines and the 40-line block allowance rejected the run; had to write it in tiny chunks.",
+        "minutes": 40,
+        "resolved_by": "self: saved draft outside firmware and retyped in blocks"
+      },
+      {
+        "what": "After an input fault in segment E the press would not move again after RESET; I was resetting cleared_closed when the two-hand pair was released before the reset edge.",
+        "minutes": 35,
+        "resolved_by": "self: made open/closed seen flags sticky; hint 4 confirmed the clearing rule"
+      }
+    ],
+    "confusing_terms": [
+      "antivalent pair",
+      "equivalent pair",
+      "discrepancy time",
+      "passivation",
+      "reintegration",
+      "OSSD"
+    ],
+    "best_moment": "Seeing 17/17 PASS and 100/100 after fixing the sticky clearing flag.",
+    "worst_moment": "Getting blocked by the 40-line typing cap and burning a whole 40-minute block on half a module.",
+    "suggestions": [
+      "Use way fewer words in problem.md and put the input/output examples first.",
+      "Show the secret test failure expressions right in the sample suite too.",
+      "Raise the per-block typed line allowance; 40 lines is brutal for C.",
+      "Explain the state/flag fields of headers in one short table instead of comments everywhere."
+    ],
+    "quote": "Cool sim and the failing checks actually tell you what to fix, but the wall of text and the typing limit nearly killed me."
+  },
+  "feedback_problems": [],
+  "sus": 37.5
+}

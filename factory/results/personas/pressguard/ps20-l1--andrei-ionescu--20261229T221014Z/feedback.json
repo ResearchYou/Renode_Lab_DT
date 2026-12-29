@@ -1,0 +1,29 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 6,
+  "stuck_points": [],
+  "confusing_terms": [
+    "controller share wording in the report",
+    "why two-hand NC release accepts open or closed while the equivalent pairs do not"
+  ],
+  "best_moment": "The sample suite and the first twin run both went green immediately after writing the three modules.",
+  "worst_moment": "Typing all three modules at once silently ate 34 minutes of session time before I even ran anything.",
+  "suggestions": [
+    "Show the typing-cost timer live while editing, not only when check or run-twin starts.",
+    "Let the level 1 task state the exact state-machine fields more directly; I mostly reverse-engineered intent from the headers."
+  ],
+  "quote": "The task itself is clean and close to real dual-channel safety logic, but the tooling treats typing budget like a hidden billing meter and feels far less transparent than an embedded IDE."
+}

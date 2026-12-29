@@ -1,0 +1,241 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l1--sofia-martins--20261229T221918Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/pressguard:ps20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 90.66,
+  "passed_in_budget": false,
+  "overrun_minutes": 20.66,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 48,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 535159,
+        "output": 3966,
+        "reasoning": 12385
+      },
+      "wall_seconds": 174.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 32,
+      "minutes": 21.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 358259,
+        "output": 1162,
+        "reasoning": 1120
+      },
+      "wall_seconds": 21.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 377246,
+        "output": 1789,
+        "reasoning": 1758
+      },
+      "wall_seconds": 25.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 401784,
+        "output": 938,
+        "reasoning": 482
+      },
+      "wall_seconds": 390.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:23:03Z",
+      "minute": 90.66,
+      "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+      "wall_seconds": 372.8,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 367.556,
+      "memory_peak_bytes": 1073127424,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:21:23Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T22:21:57Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-29T22:22:26Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-29T22:22:48Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l1",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l1/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l1/p4/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b"
+  ],
+  "tokens_total": {
+    "input": 1672448,
+    "output": 7855,
+    "reasoning": 15745
+  },
+  "wall_seconds": 611.3,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 111,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The valve-monitor wording: whether the 30 ms disagreement timer starts from the last agreeing scan or from the first disagreeing scan, and whether exactly 30 ms faults.",
+        "minutes": 10,
+        "resolved_by": "re-reading problem.md limits table and the sample tests"
+      },
+      {
+        "what": "The cross-monitor silence check: at boot before any XSTATE arrives, whether silence should fault immediately or only after 20 ms.",
+        "minutes": 5,
+        "resolved_by": "re-reading crossmon.h and tracing the first scan in scan.c"
+      }
+    ],
+    "confusing_terms": [
+      "Renode (never defined, only appears in the README and report)",
+      "Zephyr",
+      "IDE terminal (the brief mentions check there, but the workspace is not an IDE)",
+      "FC (in the scan.h comment 'FC or IO connection id')",
+      "the sentence 'check (only if the brief lists it)'"
+    ],
+    "best_moment": "The first full run-twin passed all 17 checks and 100/100 points, including the hidden native suite, on the first attempt.",
+    "worst_moment": "The problem statement was 519 lines long and I was not sure whether my reading of the 20 ms conflict boundary was right until the twin run took several minutes to confirm it.",
+    "suggestions": [
+      "Define Renode, Zephyr and the IDE terminal near the start of problem.md.",
+      "Put a short note at the top that check costs no twin run and is the fast feedback loop.",
+      "Make the timer boundary rule uniform in the wording, or add one worked example for 'exactly X tolerated vs X faults'.",
+      "Keep the timing limits table together with the module TODO descriptions so a careful reader can find them without rereading 500 lines."
+    ],
+    "quote": "The lab is long and has some undefined names, but once I wrote the inequalities down carefully the three modules were clear and the twin report was very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

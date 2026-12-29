@@ -1,0 +1,30 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 46,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 4, 3, 4, 3, 3, 3, 4, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "At boot my state went straight to STOPPED because raw inputs were 0 before the first INPUT telegram arrived, so the E-stop looked open", "minutes": 5, "resolved_by": "run-twin report and reading scan.c"},
+    {"what": "The ram stopped at 394.29 mm entering the mute zone because I checked twohand_held before mute_zone_ok in CLOSING", "minutes": 4, "resolved_by": "run-twin report and guessing the release timing"}
+  ],
+  "confusing_terms": ["passivation", "antivalent pair", "falling edge", "equivalent pair", "discrepancy time", "latch", "lockout vs safe"],
+  "best_moment": "Seeing 100/100 after the third twin run, with all 17 checks green and 7 strokes in segment P.",
+  "worst_moment": "First twin run had 0 strokes and state=6 at boot, and it took almost six minutes of wall time to see it.",
+  "suggestions": [
+    "Say explicitly which transition wins when CLOSING sees MUTE_ZONE and button release in the same scan",
+    "The problem statement is way too long; put the state table and the reset rules nearer the top",
+    "Give a short list of what raw inputs are before the first valid telegram at boot"
+  ],
+  "quote": "It's a cool simulator and the twin verdict is clear, but there's way too much text to read before you can write the state machine."
+}

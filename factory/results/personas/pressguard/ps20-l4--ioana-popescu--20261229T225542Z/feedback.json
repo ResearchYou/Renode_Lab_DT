@@ -1,0 +1,37 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 62,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "I declared the input word as bool instead of uint16_t, so every bit test and mask was wrong and the channel stayed in STOPPED", "minutes": 15, "resolved_by": "spotted it myself while printing the raw input value"},
+    {"what": "The first all-zero input word at boot looked like an open emergency stop and latched STOPPED forever", "minutes": 10, "resolved_by": "twin report and boot-ready failure detail"},
+    {"what": "Releasing the two-hand buttons in the same scan as the mute zone entered aborted the closing stroke at 394.29 mm instead of entering MUTED", "minutes": 10, "resolved_by": "reading the production failure p=394.29 mm in the twin report"}
+  ],
+  "confusing_terms": [
+    "equivalent pair and antivalent pair",
+    "passivation and reintegration",
+    "controller share",
+    "falling edge of RESET",
+    "black channel"
+  ],
+  "best_moment": "Seeing all 17 checks pass and 100/100 after the second twin run, with 7 completed strokes in P.",
+  "worst_moment": "When the sample test compiled but the channels sat in STOPPED and my debug print showed raw=0eaf even though I had declared raw as bool.",
+  "suggestions": [
+    "The task statement is long; a short checklist of the edge cases for the stroke state machine would help.",
+    "The compiler warning about misleading indentation was confusing when the actual issue was default -Werror.",
+    "It would be useful to mention explicitly that the input word can be zero before the first valid INPUT telegram."
+  ],
+  "quote": "It was a hard lab, but once I understood the state machine and fixed my silly bool mistake, seeing the full press cycle work on the twin was really satisfying."
+}

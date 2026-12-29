@@ -1,0 +1,27 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 34,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["antivalent", "connection id folded into CRC-32", "XSTATE"],
+  "best_moment": "Filling in the three stub files and watching all 17 checks go green on the very first twin run.",
+  "worst_moment": "The first report dumped 18 failing native test lines at once, way more noise than I needed to see one red check at a time.",
+  "suggestions": [
+    "Show only the first failing native check by default, with a flag for the full list.",
+    "Put the required behavior for each stub function in a short comment next to its TODO.",
+    "Make the startup run skip straight to a one-line summary after the first failure."
+  ],
+  "quote": "Took me one edit pass and one run to get 100/100, though I had to skim through a wall of test output first."
+}

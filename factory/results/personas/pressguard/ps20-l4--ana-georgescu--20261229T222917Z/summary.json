@@ -1,0 +1,169 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l4--ana-georgescu--20261229T222917Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 39.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 158,
+      "minutes": 39.5,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 785977,
+        "output": 4578,
+        "reasoning": 22106
+      },
+      "wall_seconds": 652.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:33:44Z",
+      "minute": 39.5,
+      "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+      "wall_seconds": 380.0,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 373.611,
+      "memory_peak_bytes": 1074200576,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:33:17Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T22:33:28Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l4",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l4/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l4/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967"
+  ],
+  "tokens_total": {
+    "input": 785977,
+    "output": 4578,
+    "reasoning": 22106
+  },
+  "wall_seconds": 652.8,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 44,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The build uses -Werror and rejected the given unused static helper any_fault after I wrote the whole state machine in one block; a one-line edit fixed it.",
+        "minutes": 1,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "mute_zone_ok() comment says the spool switch must be closed, but the implementation only checks MUTE_ZONE and not(TDC and BDC)",
+      "PG_FAULT_ESTOP is documented as reserved/never set, while fault_bits() maps the optional estop_fault input to it",
+      "The typing allowance message charged 39.5 minutes for 158 typed lines in the first block, which was surprising for a single-function TODO"
+    ],
+    "best_moment": "The full twin passing all 17 checks with 100/100 on the first attempt, including 167/167 hidden native tests.",
+    "worst_moment": "Realising I had typed 158 lines in the first block and burned 39.5 minutes of session time at once.",
+    "suggestions": [
+      "Make the mute_zone_ok() comment match its implementation or add the spool switch check if intended.",
+      "Either split pg_stroke_step into smaller TODOs or tell participants the single function is ~165 lines and will consume most of a block's typing allowance.",
+      "Clarify whether the optional estop_fault input is expected to set PG_FAULT_ESTOP given the reserved-bit wording in problem.md."
+    ],
+    "quote": "This is a solid, realistic safety-controller lab: the black-channel CRC, 1oo2 cross-monitor and reset-edge locking are the right kind of hard, though students will need the report and node logs to debug it."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

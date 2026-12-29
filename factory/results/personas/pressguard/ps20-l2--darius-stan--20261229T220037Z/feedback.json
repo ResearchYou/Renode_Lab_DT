@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 4, 3, 3, 4, 3, 3, 4, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "C pointers and size_t in the codec signatures, had to copy the style from the example and poke it until it compiled", "minutes": 10, "resolved_by": "problem examples and sample tests"}
+  ],
+  "confusing_terms": ["antivalent", "passivation", "PDU", "OSSD", "implicit connection id", "controller share"],
+  "best_moment": "Running the full twin and seeing 17/17 checks green after only writing two files.",
+  "worst_moment": "The problem statement is a wall of text and I had to hunt for the byte examples and the check values.",
+  "suggestions": ["Put the worked byte example and the test commands right at the top.", "Shorten the spec, there is too much text before the examples.", "Give more starter code in supervision.c so C beginners do not have to guess the struct field conventions."],
+  "quote": "It looks scary with all the hardware stuff, but if you just copy the examples and submit to the tests it is pretty doable."
+}

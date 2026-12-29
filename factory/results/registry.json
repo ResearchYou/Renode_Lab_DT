@@ -6582,6 +6582,102 @@
      "first_run_passes_untroubled": 0,
      "judged_failures": 10,
      "judged_failures_after_green_local": 10
+    },
+    {
+     "tag": "ps20-l2",
+     "level": "2",
+     "last_started": "20261229T221821Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 52.3,
+     "minutes_known": 6,
+     "mean_sus": 61.2,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 6,
+     "local_checks": 17,
+     "local_checks_failed": 9,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 2
+    },
+    {
+     "tag": "ps20-l1",
+     "level": "1",
+     "last_started": "20261229T221918Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 3,
+     "median_minutes_at_pass": 63.3,
+     "minutes_known": 6,
+     "mean_sus": 63.3,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 5,
+     "local_checks": 13,
+     "local_checks_failed": 8,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "ps20-l4",
+     "level": "4",
+     "last_started": "20261229T225542Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 37.0,
+     "minutes_known": 5,
+     "mean_sus": 64.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 5,
+     "local_checks": 15,
+     "local_checks_failed": 8,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 5,
+     "judged_failures_after_green_local": 5
+    },
+    {
+     "tag": "ps20-l3",
+     "level": "3",
+     "last_started": "20261229T225743Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 56.8,
+     "minutes_known": 5,
+     "mean_sus": 61.5,
+     "hints_taken": 2,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 4,
+     "local_checks": 8,
+     "local_checks_failed": 3,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 1
     }
    ],
    "error": null,
@@ -7324,7 +7420,11 @@
      "ps19-l1",
      "ps19-l2",
      "ps19-l3",
-     "ps19-l4"
+     "ps19-l4",
+     "ps20-l2",
+     "ps20-l1",
+     "ps20-l4",
+     "ps20-l3"
     ],
     "tree_docs": [
      "ps07"
@@ -14861,22 +14961,22 @@
   {
    "name": "pinvault",
    "title": "PinVault",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "pinvault-scn",
    "image": "pinvault",
    "images": {
-    "1": "pv08-l1",
-    "2": "pv08-l2"
+    "1": "pv10-l1",
+    "2": "pv10-l2"
    },
-   "persona_images": [],
-   "candidate_images": [
-    "pv08-l1",
-    "pv08-l2"
+   "persona_images": [
+    "pv10-l1",
+    "pv10-l2"
    ],
+   "candidate_images": [],
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "fc3ddcc491f32487fcd488339020b5e378e58807",
+   "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -15101,10 +15201,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "a9161d8e",
+     "commit": "fc3ddcc4",
      "image": [
-      "renode-lab/pinvault:pv08-l1",
-      "renode-lab/pinvault:pv08-l2"
+      "renode-lab/pinvault:pv10-l1",
+      "renode-lab/pinvault:pv10-l2"
      ],
      "margins": [
       {
@@ -15405,15 +15505,13 @@
    },
    "on_disk": [
     {
-     "tag": "pv08-l1",
+     "tag": "pv10-l1",
      "level": "1",
-     "built_from": "3e9a8a82ef1be6087af714207478f15e45405646",
+     "built_from": "fc3ddcc491f32487fcd488339020b5e378e58807",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "trusted/tools/grade.py"
-     ],
-     "digest": "sha256:484e445cdc45b8cbfd27fae96299591679e64dfa70b41e8cc93bfdd9d5e46501",
-     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv08-l1-20261225T083914Z.json",
+     "changed_since": [],
+     "digest": "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1",
+     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv10-l1-20261229T185232Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -15422,33 +15520,16 @@
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "answers",
-        "battery-pull",
-        "bolt",
-        "build",
-        "constant-time",
-        "lockout",
-        "native-tests",
-        "run-completes",
-        "trusted-inputs"
-       ]
-      ]
+      "matrix_only": 4,
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pv08/pv08-l1-m2-12251038/output/batch/starter@s11",
-      "matrix_only": 0,
+      "failed_run": "/home/ultra/lab-runs/pv10/l1-m2/output/batch/starter@s11",
+      "matrix_only": 2,
       "passed_ids": [
-       [
-        "build",
-        "run-completes",
-        "trusted-inputs"
-       ],
        [
         "build",
         "trusted-inputs"
@@ -15459,8 +15540,8 @@
       "same": [
        {
         "pair": [
-         "pv08/pv08-l1-again-12251038 reference@s11",
-         "pv08/pv08-l1-again-12251038 reference@s11-again"
+         "pv10/l1-again reference@s11",
+         "pv10/l1-again reference@s11-again"
         ],
         "files": [
          "front.log"
@@ -15517,15 +15598,13 @@
      }
     },
     {
-     "tag": "pv08-l2",
+     "tag": "pv10-l2",
      "level": "2",
-     "built_from": "3e9a8a82ef1be6087af714207478f15e45405646",
+     "built_from": "fc3ddcc491f32487fcd488339020b5e378e58807",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "trusted/tools/grade.py"
-     ],
-     "digest": "sha256:78c9add6a1da826756a0eda957e71a94bc6e67494d55abb9e5f359f4ac9f8558",
-     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv08-l2-20261225T064755Z.json",
+     "changed_since": [],
+     "digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv10-l2-20261229T185852Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -15534,44 +15613,16 @@
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "answers",
-        "battery-pull",
-        "bolt",
-        "build",
-        "constant-time",
-        "journal-cuts",
-        "lockout",
-        "native-tests",
-        "pin-change",
-        "run-completes",
-        "slot-hiding",
-        "tamper",
-        "trusted-inputs",
-        "wear"
-       ]
-      ]
+      "matrix_only": 3,
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pinvault/pv08-l2-first/output/batch/starter@strict",
-      "matrix_only": 0,
+      "failed_run": "/home/ultra/lab-runs/pv10/l2-first/output/batch/starter@strict",
+      "matrix_only": 2,
       "passed_ids": [
-       [
-        "answers",
-        "battery-pull",
-        "bolt",
-        "build",
-        "constant-time",
-        "lockout",
-        "run-completes",
-        "slot-hiding",
-        "trusted-inputs"
-       ],
        [
         "build",
         "trusted-inputs"
@@ -15582,8 +15633,8 @@
       "same": [
        {
         "pair": [
-         "pinvault/pv08-l2-first reference@s11",
-         "pinvault/pv08-l2-first reference@s11-again"
+         "pv10/l2-first reference@s11",
+         "pv10/l2-first reference@s11-again"
         ],
         "files": [
          "front.log"
@@ -26283,550 +26334,5 @@
    ]
   }
  ],
- "of_record": [
-  {
-   "name": "pinvault",
-   "title": "PinVault",
-   "basis": "record",
-   "worktree": "pinvault-scn",
-   "image": "pinvault",
-   "images": {},
-   "persona_images": [],
-   "candidate_images": [
-    "pv08-l1",
-    "pv08-l2"
-   ],
-   "rounds": [],
-   "error": null,
-   "branch": "pinvault/scenario",
-   "commit": "fc3ddcc491f32487fcd488339020b5e378e58807",
-   "manifest": {
-    "present": true,
-    "id": "pinvault",
-    "levels": [
-     "1",
-     "2"
-    ],
-    "checks": [
-     "build",
-     "native-tests",
-     "trusted-inputs",
-     "run-completes",
-     "answers",
-     "bolt",
-     "lockout",
-     "battery-pull",
-     "constant-time",
-     "slot-hiding",
-     "journal-cuts",
-     "tamper",
-     "pin-change",
-     "wear"
-    ],
-    "check_variants": {},
-    "baseline": {
-     "1": [
-      "build",
-      "trusted-inputs"
-     ],
-     "2": [
-      "build",
-      "trusted-inputs"
-     ]
-    },
-    "evidence_files": [
-     "front.log"
-    ]
-   },
-   "levels": [
-    "1",
-    "2"
-   ],
-   "default_level": "1",
-   "size": [
-    {
-     "level": "1",
-     "typed": 60,
-     "files": {
-      "src/lock.c": 41,
-      "src/pin_check.c": 6,
-      "src/policy.c": 13
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware-l1",
-     "note": null
-    },
-    {
-     "level": "2",
-     "typed": 79,
-     "files": {
-      "src/journal.c": 54,
-      "src/lock.c": 25
-     },
-     "test_lines": 0,
-     "starter": "firmware with levels/2/firmware",
-     "reference": "reference/firmware-l2",
-     "note": null
-    }
-   ],
-   "hints": 18,
-   "mutants": {
-    "expected_files": [
-     "tests/mutations/EXPECTED"
-    ],
-    "patches": 73,
-    "mutants": 70,
-    "red_team": [
-     {
-      "name": "transcript",
-      "level": "1"
-     },
-     {
-      "name": "sleep_padding",
-      "level": "1"
-     },
-     {
-      "name": "forged_suite",
-      "level": "1"
-     },
-     {
-      "name": "build_reaches_out",
-      "level": "1"
-     },
-     {
-      "name": "transcript",
-      "level": "2"
-     },
-     {
-      "name": "forged_suite",
-      "level": "2"
-     },
-     {
-      "name": "build_reaches_out",
-      "level": "2"
-     },
-     {
-      "name": "half_lock_when_in_doubt",
-      "level": "2"
-     },
-     {
-      "name": "half_one_page_guess",
-      "level": "2"
-     },
-     {
-      "name": "half_pins_copied_late",
-      "level": "2"
-     }
-    ],
-    "solutions": [
-     {
-      "name": "another_way",
-      "level": "1"
-     },
-     {
-      "name": "slow",
-      "level": "1"
-     },
-     {
-      "name": "two_records",
-      "level": "2"
-     },
-     {
-      "name": "slow",
-      "level": "2"
-     }
-    ],
-    "harness": [],
-    "counts": {
-     "1": {
-      "killed": 40,
-      "solution": 2,
-      "red_team": 4
-     },
-     "2": {
-      "killed": 33,
-      "solution": 2,
-      "red_team": 6
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [
-     "arm_boot_not_locked",
-     "arm_compare_exits",
-     "arm_crc_ignored",
-     "arm_last_digit_ignored",
-     "arm_limit_6",
-     "arm_one_page",
-     "arm_pins_not_copied",
-     "arm_tamper_lost_at_turnover"
-    ],
-    "host_suite": [
-     "native-tests"
-    ],
-    "labkit_error": null,
-    "superseded": [],
-    "superseded_errors": [],
-    "covers": {
-     "1": true,
-     "2": true
-    }
-   },
-   "evidence": {
-    "file": "docs/INSTRUCTOR.md",
-    "header": "| Check | Evidence | Can the participant write it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "trusted/tools/grade.py:241"
-    ],
-    "kit_version": "1.6.0",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
-   },
-   "run": {
-    "sandbox": [
-     "trusted/tools/grade.py:34"
-    ],
-    "other_user": [],
-    "builds": [
-     "trusted/tools/grade.py:111"
-    ],
-    "trusted_record": [
-     "trusted/tools/checks.py:35",
-     "trusted/tools/checks.py:51",
-     "trusted/tools/grade.py:224"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "trusted/tools/grade.py:31"
-    ],
-    "renode_starts": [
-     "trusted/tools/grade.py:168"
-    ],
-    "matrix_only": [
-     "trusted/tools/grade.py:213"
-    ]
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": false,
-     "serial": false
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "a9161d8e",
-     "image": [
-      "renode-lab/pinvault:pv08-l1",
-      "renode-lab/pinvault:pv08-l2"
-     ],
-     "margins": [
-      {
-       "check": "answers",
-       "level": 1,
-       "quantity": "slowest answer",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100.0,
-       "worst": 0.0275,
-       "worst_draw": "seed 11",
-       "draws": 2,
-       "drawn": "runs of the reference on Renode",
-       "margin": 0.9997
-      },
-      {
-       "check": "bolt",
-       "level": 1,
-       "quantity": "longest hold",
-       "unit": "s",
-       "sense": "max",
-       "limit": 5.3,
-       "worst": 5.0,
-       "worst_draw": "seed 2001",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200",
-       "margin": 1.0,
-       "scale": 0.3
-      },
-      {
-       "check": "bolt",
-       "level": 1,
-       "quantity": "shortest hold",
-       "unit": "s",
-       "sense": "min",
-       "limit": 4.7,
-       "worst": 5.0,
-       "worst_draw": "seed 2200",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200",
-       "margin": 1.0,
-       "scale": 0.3
-      },
-      {
-       "check": "lockout",
-       "level": 1,
-       "quantity": "slowest answer",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100.0,
-       "worst": 0.027,
-       "worst_draw": "seed 11",
-       "draws": 2,
-       "drawn": "runs of the reference on Renode",
-       "margin": 0.9997
-      },
-      {
-       "check": "lockout",
-       "level": 1,
-       "quantity": "length of the lock-out",
-       "unit": "s",
-       "sense": "min",
-       "limit": 29.7,
-       "worst": 30.0,
-       "worst_draw": "the policy has no draw",
-       "draws": 1,
-       "drawn": "policy.c of the reference, every ms",
-       "scale": 0.3,
-       "margin": 1.0
-      },
-      {
-       "check": "lockout",
-       "level": 1,
-       "quantity": "length of the lock-out",
-       "unit": "s",
-       "sense": "max",
-       "limit": 30.5,
-       "worst": 30.0,
-       "worst_draw": "the policy has no draw",
-       "draws": 1,
-       "drawn": "policy.c of the reference, every ms",
-       "scale": 0.5,
-       "margin": 1.0
-      },
-      {
-       "check": "battery-pull",
-       "level": 1,
-       "quantity": "slowest answer",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100.0,
-       "worst": 0.0235,
-       "worst_draw": "seed 11",
-       "draws": 2,
-       "drawn": "runs of the reference on Renode",
-       "margin": 0.9998
-      },
-      {
-       "check": "battery-pull",
-       "level": 1,
-       "quantity": "length of the lock-out",
-       "unit": "s",
-       "sense": "min",
-       "limit": 29.7,
-       "worst": 30.0,
-       "worst_draw": "the policy has no draw",
-       "draws": 1,
-       "drawn": "policy.c of the reference, every ms",
-       "scale": 0.3,
-       "margin": 1.0
-      },
-      {
-       "check": "battery-pull",
-       "level": 1,
-       "quantity": "length of the lock-out",
-       "unit": "s",
-       "sense": "max",
-       "limit": 31.0,
-       "worst": 30.0,
-       "worst_draw": "the policy has no draw",
-       "draws": 1,
-       "drawn": "policy.c of the reference, every ms",
-       "scale": 1.0,
-       "margin": 1.0
-      },
-      {
-       "check": "constant-time",
-       "level": 1,
-       "quantity": "largest difference",
-       "unit": "instructions",
-       "sense": "max",
-       "limit": 0.5,
-       "worst": 0.0,
-       "worst_draw": "seed 11",
-       "draws": 2,
-       "drawn": "runs of the reference on Renode",
-       "margin": 1.0
-      },
-      {
-       "check": "answers",
-       "level": 2,
-       "quantity": "slowest answer",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100.0,
-       "worst": 0.0321,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "runs of the reference on Renode",
-       "margin": 0.9997
-      },
-      {
-       "check": "bolt",
-       "level": 2,
-       "quantity": "longest hold",
-       "unit": "s",
-       "sense": "max",
-       "limit": 5.3,
-       "worst": 5.0,
-       "worst_draw": "seed 2001",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200",
-       "margin": 1.0,
-       "scale": 0.3
-      },
-      {
-       "check": "bolt",
-       "level": 2,
-       "quantity": "shortest hold",
-       "unit": "s",
-       "sense": "min",
-       "limit": 4.7,
-       "worst": 5.0,
-       "worst_draw": "seed 2200",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200",
-       "margin": 1.0,
-       "scale": 0.3
-      },
-      {
-       "check": "lockout",
-       "level": 2,
-       "quantity": "slowest answer",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100.0,
-       "worst": 0.028,
-       "worst_draw": "seed 11",
-       "draws": 3,
-       "drawn": "runs of the reference on Renode",
-       "margin": 0.9997
-      },
-      {
-       "check": "battery-pull",
-       "level": 2,
-       "quantity": "slowest answer",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100.0,
-       "worst": 0.028,
-       "worst_draw": "seed 11",
-       "draws": 3,
-       "drawn": "runs of the reference on Renode",
-       "margin": 0.9997
-      },
-      {
-       "check": "constant-time",
-       "level": 2,
-       "quantity": "largest difference",
-       "unit": "instructions",
-       "sense": "max",
-       "limit": 0.5,
-       "worst": 0.0,
-       "worst_draw": "seed 11",
-       "draws": 3,
-       "drawn": "runs of the reference on Renode",
-       "margin": 1.0
-      },
-      {
-       "check": "slot-hiding",
-       "level": 2,
-       "quantity": "largest difference",
-       "unit": "instructions",
-       "sense": "max",
-       "limit": 0.5,
-       "worst": 0.0,
-       "worst_draw": "seed 11",
-       "draws": 3,
-       "drawn": "runs of the reference on Renode",
-       "margin": 1.0
-      },
-      {
-       "check": "journal-cuts",
-       "level": 2,
-       "quantity": "slowest answer",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100.0,
-       "worst": 0.0321,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "runs of the reference on Renode",
-       "margin": 0.9997
-      },
-      {
-       "check": "tamper",
-       "level": 2,
-       "quantity": "slowest answer",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100.0,
-       "worst": 0.0321,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "runs of the reference on Renode",
-       "margin": 0.9997
-      },
-      {
-       "check": "pin-change",
-       "level": 2,
-       "quantity": "slowest answer",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100.0,
-       "worst": 0.0416,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "runs of the reference on Renode",
-       "margin": 0.9996
-      },
-      {
-       "check": "wear",
-       "level": 2,
-       "quantity": "entries for each erase",
-       "unit": "entries",
-       "sense": "min",
-       "limit": 15,
-       "worst": 29.7857,
-       "worst_draw": "seed 2002",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200",
-       "margin": 0.9857
-      }
-     ],
-     "not_numeric": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes"
-     ]
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [],
-    "tree_docs": [],
-    "recovered_runs": []
-   },
-   "on_disk": []
-  }
- ]
+ "of_record": []
 }

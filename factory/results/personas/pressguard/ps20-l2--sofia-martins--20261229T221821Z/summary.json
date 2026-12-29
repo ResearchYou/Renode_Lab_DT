@@ -1,0 +1,241 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l2--sofia-martins--20261229T221821Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/pressguard:ps20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 59.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 53,
+      "minutes": 35.3,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 783441,
+        "output": 4179,
+        "reasoning": 9800
+      },
+      "wall_seconds": 150.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 24.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 805242,
+        "output": 2736,
+        "reasoning": 4860
+      },
+      "wall_seconds": 474.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:21:37Z",
+      "minute": 58.0,
+      "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+      "wall_seconds": 20.4,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.877,
+      "memory_peak_bytes": 708276224,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:22:24Z",
+      "minute": 59.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+      "wall_seconds": 375.9,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 370.533,
+      "memory_peak_bytes": 1076166656,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:18:34Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T22:20:22Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-29T22:20:33Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-29T22:21:25Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 2,
+      "started": "2026-12-29T22:22:15Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l2",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l2/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l2/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9"
+  ],
+  "tokens_total": {
+    "input": 1588683,
+    "output": 6915,
+    "reasoning": 14660
+  },
+  "wall_seconds": 625.2,
+  "queue_seconds_total": 11.9,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      4,
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Understanding CRC-32 and the implicit connection id, and implementing the reflected bit loop from the glossary description.",
+        "minutes": 12,
+        "resolved_by": "problem.md check values and worked example (no hint needed)"
+      },
+      {
+        "what": "pg_classify assumed the expected PDU length from the connection id; the hidden native suite feeds an 8-byte OUTPUT PDU with an INPUT connection id, so valid telegrams were rejected and the watchdog timed out early.",
+        "minutes": 8,
+        "resolved_by": "run-twin native failure messages showing 164/167 passed and the three watchdog expressions"
+      }
+    ],
+    "confusing_terms": [
+      "black channel",
+      "PDU",
+      "passivation",
+      "reintegration",
+      "connection id",
+      "CRC-16/CCITT-FALSE and CRC-32 (expanded but not explained)",
+      "OSSD",
+      "equivalent pair and antivalent pair",
+      "NO/NC abbreviations",
+      "lockout",
+      "the sentence 'a swapped pair gives two' sequence errors"
+    ],
+    "best_moment": "Seeing the sample suite go to 24/24 and then the full twin score 100/100 with all 17 checks green.",
+    "worst_moment": "The hidden native suite reporting 3 watchdog failures after everything seemed fine, because I had guessed the PDU length from the connection id.",
+    "suggestions": [
+      "Add a short plain-language explanation of what a CRC checksum is and how the bit loop works, not only the polynomial and initial value.",
+      "State explicitly in the pg_classify contract whether the length check is per connection id or just one of the three safety PDU sizes (8, 9, 12).",
+      "Include the worked-example frame bytes as a test in the sample suite so the byte order and connection id are checked against an external vector.",
+      "Clarify the sentence about swapped pairs giving two sequence errors with a small step-by-step example of the received sequence numbers."
+    ],
+    "quote": "It is very dense and full of abbreviations, but once you decode the jargon the worked examples and timing tables make the safety logic satisfying to implement."
+  },
+  "feedback_problems": [],
+  "sus": 45.0
+}

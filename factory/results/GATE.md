@@ -10,14 +10,14 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VoltChain | record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 7571d48 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 5c33cd9 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 6978183 (audit/quakenet), level 1: qn21, level 2: qn21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 7532017 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record d1cfece (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record eb97492 (dev/yubikey-l3-statement), level 2: yk19-l2, level 3: yk19, level 4: yk19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record e731527 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| PinVault | candidate fc3ddcc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| PinVault | record 339363b (pinvault/scenario), level 1: pv10-l1, level 2: pv10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record a1638e3 (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 8bc25be (dev/tidemark-pace-marks), level 1: tm12-l1, level 2: tm12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -65,8 +65,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | YubiKey | eb97492 | 4 | `yk19-l4` | e0c37a9bf72b | ecc75f1 | no, but nothing that goes into the image differs |
 | GridSync | e731527 | 1 | `gs07-l1` | fa22f0212be3 | 981b720 | no, but nothing that goes into the image differs |
 | GridSync | e731527 | 2 | `gs07-l2` | 094d11fde2d9 | 981b720 | no, but nothing that goes into the image differs |
-| PinVault | fc3ddcc | 1 | `pv08-l1` | 484e445cdc45 | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
-| PinVault | fc3ddcc | 2 | `pv08-l2` | 78c9add6a1da | 3e9a8a8 | **no**, 1 files of the image differ: trusted/tools/grade.py |
+| PinVault | 339363b | 1 | `pv10-l1` | 55a7e8269ff5 | fc3ddcc | no, but nothing that goes into the image differs |
+| PinVault | 339363b | 2 | `pv10-l2` | d59f264c1981 | fc3ddcc | no, but nothing that goes into the image differs |
 | GaraVoce | 779542d | 1 | `gv06-l1` | 3ccec023c993 | 8f154c1 | no, but nothing that goes into the image differs |
 | GaraVoce | 779542d | 2 | `gv06-l2` | 98e10c73be7e | 8f154c1 | no, but nothing that goes into the image differs |
 | CarpatSat | a1638e3 | 1 | `cs15-l1` | 00ab30843046 | ae0ca75 | no, but nothing that goes into the image differs |
@@ -234,7 +234,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 4: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)
+- (g) ceiling and floor: **PASS**. ps20-l1: 3 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions; ps20-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions; ps20-l3: 5 of 5 passed in budget, 3 on the first run, hints taken: 2, failed a local check before the first judged run: 2 of 5 sessions; ps20-l4: 5 of 5 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 5 sessions
 - (h) reference margin: **PASS**. measured on ps20-l2; smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 163 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/participant.py:36; the trusted files are compared at trusted/tools/participant.py:81, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:119, trusted/tools/gen_resc_net.py:143, trusted/tools/validate.py:43; run-completes is a check
@@ -428,7 +428,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; gs07-l1: gs07/l1-pair-1848/p3 reference@s11 and gs07/l1-pair-1848/p1 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; gs07-l2: gs07/l2-pair-1848/p2 reference@s11 and gs07/l2-pair-1848/p3 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
 
-## PinVault: candidate fc3ddcc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2
+## PinVault: record 339363b (pinvault/scenario), level 1: pv10-l1, level 2: pv10-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 60 typed lines (firmware to reference/firmware-l1); limit 250
@@ -440,21 +440,21 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (d) host/target split: **PASS**. 8 patches with an __arm__ branch: arm_boot_not_locked, arm_compare_exits, arm_crc_ignored, arm_last_digit_ignored, arm_limit_6, arm_one_page, arm_pins_not_copied, arm_tamper_lost_at_turnover
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:241
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 14 checks; no graded starter run of the judged tree on disk
-  - level 2: PASS. scenario.yaml baseline: 2 of 14 checks; no graded starter run of the judged tree on disk
+  - level 1: PASS. scenario.yaml baseline: 2 of 14 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 14 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **PASS**. measured on pv08-l1, pv08-l2; smallest margin: wear entries for each erase 99% (worst 29.7857, limit 15 entries, 200 draws)
+- (h) reference margin: **PASS**. measured on pv10-l1, pv10-l2; smallest margin: wear entries for each erase 99% (worst 29.7857, limit 15 entries, 200 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:34; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:31; run-completes is a check
-- (k) image = commit: **FAIL**.
-  - level 1: FAIL. pv08-l1 = commit 3e9a8a8, digest 484e445cdc45 (as the caller of lab build said); 1 files that go into the image are different in the judged commit fc3ddcc: trusted/tools/grade.py
-  - level 2: FAIL. pv08-l2 = commit 3e9a8a8, digest 78c9add6a1da (as the caller of lab build said); 1 files that go into the image are different in the judged commit fc3ddcc: trusted/tools/grade.py
-- (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. pv08-l1 484e445cdc45: its runs are about another tree than the judged one, see (k)
-  - level 2: UNKNOWN. pv08-l2 78c9add6a1da: its runs are about another tree than the judged one, see (k)
-- (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; pv08-l1: its runs are about another tree than the judged one, see (k)
-  - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; pv08-l2: its runs are about another tree than the judged one, see (k)
+- (k) image = commit: **PASS**.
+  - level 1: PASS. pv10-l1 = commit fc3ddcc, digest 55a7e8269ff5 (as the caller of lab build said); not the head 339363b, but nothing that goes into the image differs
+  - level 2: PASS. pv10-l2 = commit fc3ddcc, digest d59f264c1981 (as the caller of lab build said); not the head 339363b, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. pv10-l1 55a7e8269ff5: reference passed 4, starter failed 3, 40 of 40 mutants judged; 4 of 4 red-team rows judged; solutions passed: another_way, slow
+  - level 2: PASS. pv10-l2 d59f264c1981: reference passed 3, starter failed 3, 33 of 33 mutants judged; 6 of 6 red-team rows judged; solutions passed: slow, two_records (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
+- (m) repeatable: **PASS**.
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; pv10-l1: pv10/l1-again reference@s11 and pv10/l1-again reference@s11-again left the same evidence: front.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; pv10-l2: pv10/l2-first reference@s11 and pv10/l2-first reference@s11-again left the same evidence: front.log
 
 ## GaraVoce: record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2
 

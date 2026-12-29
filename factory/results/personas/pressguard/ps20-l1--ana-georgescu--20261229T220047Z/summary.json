@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l1--ana-georgescu--20261229T220047Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 36.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 144,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 471609,
+        "output": 5458,
+        "reasoning": 9701
+      },
+      "wall_seconds": 146.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 293683,
+        "output": 1637,
+        "reasoning": 653
+      },
+      "wall_seconds": 398.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:03:18Z",
+      "minute": 36.0,
+      "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+      "wall_seconds": 374.9,
+      "queue_seconds": 4.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 370.463,
+      "memory_peak_bytes": 1067442176,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:03:00Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l1",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l1/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l1/p4/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b"
+  ],
+  "tokens_total": {
+    "input": 765292,
+    "output": 7095,
+    "reasoning": 10354
+  },
+  "wall_seconds": 545.0,
+  "queue_seconds_total": 4.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The simulated operator leaves TH_x_NC open when the button is released, which is not how a real antivalent NC contact behaves; reading inputs.c clarified the model.",
+        "minutes": 4,
+        "resolved_by": "reading the given inputs.c comments"
+      }
+    ],
+    "confusing_terms": [
+      "Released antivalent pair allowing NC open (unlike real hardware)",
+      "Exact boundary wording for discrepancy, valve-limit, cross-monitor and two-hand windows"
+    ],
+    "best_moment": "The full twin passed all 17 checks on the first run, with valve-off margins well inside the times listed in the specification.",
+    "worst_moment": "Realizing the released two-hand NC convention contradicted real safety wiring and having to override hardware intuition to match the lab model.",
+    "suggestions": [
+      "State up front that the simulated operator leaves TH_x_NC open at rest, and explain how that differs from real antivalent wiring.",
+      "Highlight the inclusive versus exclusive timing boundaries in the task brief or starter comments.",
+      "Clarify the cross-monitor rule that a wrong sequence number desynchronizes the stream while a CRC or length error is simply ignored."
+    ],
+    "quote": "A solid, well-scoped state-machine lab that rewards careful reading of the protocol boundaries, though mentors should explain the non-physical antivalent contact model first."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

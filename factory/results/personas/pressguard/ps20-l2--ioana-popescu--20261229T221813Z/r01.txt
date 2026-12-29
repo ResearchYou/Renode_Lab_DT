@@ -1,0 +1,34 @@
+PG_LEVEL=2
+============================================
+  PressGuard: two-channel safety controller
+============================================
+trusted inputs unchanged (104917 files)
+native: NATIVE_SUITE passed=164 failed=3 rc=1
+NATIVE_FAIL supervision watchdog not expired at 30 ms - 1 file=/workspace/trusted/native/test_gate.c:299 expr=!pg_sup_poll_timeout(&t, 145u) && !pg_sup_passivated(&t)
+NATIVE_FAIL supervision watchdog expires at 30 ms file=/workspace/trusted/native/test_gate.c:301 expr=pg_sup_poll_timeout(&t, 146u) && t.errors[PG_ERR_TIMEOUT] == 1u && pg_sup_passivated(&t) && !pg_sup_ok(&t)
+NATIVE_FAIL supervision after timeout re-sync waits for reset file=/workspace/trusted/native/test_gate.c:308 expr=pg_sup_ok(&t) && pg_sup_passivated(&t) && pg_sup_reset_edge(&t, false, true) && !pg_sup_passivated(&t) values=synced=0 timed_out=0 passivated=1 valid_run=0 expect=0 timeout_errors=1 last_error=1 error_count=5
+[FAIL] Graded native host suite exits 0: host suite passed=164 failed=3 rc=1; NATIVE_FAIL supervision watchdog not expired at 30 ms - 1 file=/workspace/trusted/native/test_gate.c:299 expr=!pg_sup_poll_timeout(&t, 145u) && !pg_sup_passivated(&t); NATIVE_FAIL supervision watchdog expires at 30 ms file=/workspace/trusted/native/test_gate.c:301 expr=pg_sup_poll_timeout(&t, 146u) && t.errors[PG_ERR_TIMEOUT] == 1u && pg_sup_passivated(&t) && !pg_sup_ok(&t); NATIVE_FAIL supervision after timeout re-sync waits for reset file=/workspace/trusted/native/test_gate.c:308 expr=pg_sup_ok(&t) && pg_sup_passivated(&t) && pg_sup_reset_edge(&t, false, true) && !pg_sup_passivated(&t) values=synced=0 timed_out=0 passivated=1 valid_run=0 expect=0 timeout_errors=1 last_error=1 error_count=5
+       expected 167 of 167 host tests pass, got 164 of 167 pass
+[NOT RUN] 16 checks not run because the host suite failed
+LAB_RESULT scenario=pressguard variant=level2 passed=0 score=0/100 checks=0/17 task=0/15 verdict=fail
+=== Report ===
+0 of 100 points; 1 required check failed; 16 checks not run because the host suite failed; task progress 0 of 15 checks beyond the starter
+[FAIL] Graded native host suite exits 0: host suite passed=164 failed=3 rc=1; NATIVE_FAIL supervision watchdog not expired at 30 ms - 1 file=/workspace/trusted/native/test_gate.c:299 expr=!pg_sup_poll_timeout(&t, 145u) && !pg_sup_passivated(&t); NATIVE_FAIL supervision watchdog expires at 30 ms file=/workspace/trusted/native/test_gate.c:301 expr=pg_sup_poll_timeout(&t, 146u) && t.errors[PG_ERR_TIMEOUT] == 1u && pg_sup_passivated(&t) && !pg_sup_ok(&t); NATIVE_FAIL supervision after timeout re-sync waits for reset file=/workspace/trusted/native/test_gate.c:308 expr=pg_sup_ok(&t) && pg_sup_passivated(&t) && pg_sup_reset_edge(&t, false, true) && !pg_sup_passivated(&t) values=synced=0 timed_out=0 passivated=1 valid_run=0 expect=0 timeout_errors=1 last_error=1 error_count=5
+[NOT JUDGED] Both channels are IDLE by 2.0 s after boot: not run because the host suite failed
+[NOT JUDGED] At least 3 completed strokes in P; no unplanned stop: not run because the host suite failed
+[NOT JUDGED] O2: ram at rest before the hand arrives; stop distance: not run because the host suite failed
+[NOT JUDGED] O2: each channel's controller share < 20 ms: not run because the host suite failed
+[NOT JUDGED] O3 and O4: no stop: not run because the host suite failed
+[NOT JUDGED] O5/O6 start no stroke; O7 valves off within 28 ms: not run because the host suite failed
+[NOT JUDGED] O8: both valves off within 28 ms, no restart during reset, ready after edge: not run because the host suite failed
+[NOT JUDGED] H1: no motion or muting caused by HMI commands: not run because the host suite failed
+[NOT JUDGED] F1-F8: affected channel's valve off within the bound: not run because the host suite failed
+[NOT JUDGED] F1-F8: reported class right; no spurious errors: not run because the host suite failed
+[NOT JUDGED] F9: no trip: not run because the host suite failed
+[NOT JUDGED] E1-E3: reactions and lockouts: not run because the host suite failed
+[NOT JUDGED] V1: valve B feedback fault detected, LOCKOUT, no further down: not run because the host suite failed
+[NOT JUDGED] X1: channel B loss is detected, A carries on and closes its valve: not run because the host suite failed
+[NOT JUDGED] XL1-XL6: a bad crosslink telegram is ignored: not run because the host suite failed
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html

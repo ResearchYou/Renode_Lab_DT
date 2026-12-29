@@ -1,0 +1,35 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 113,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The hidden native suite failed three supervision watchdog/re-sync checks because pg_classify expected a fixed PDU length from the connection id, while the test sent 8-byte OUTPUT PDUs on the IO->A id; the failure text was long and hard to parse.", "minutes": 20, "resolved_by": "run-twin native-suite output: changed pg_classify to accept any of the three safety PDU lengths"}
+  ],
+  "confusing_terms": [
+    "implicit connection id folded into CRC-32",
+    "passivation and reintegration on RESET falling edge",
+    "antivalent pair",
+    "watchdog counting one timeout however long the silence lasts"
+  ],
+  "best_moment": "Seeing the second twin run print NATIVE_SUITE passed=167 and all 17 checks PASS with 100/100.",
+  "worst_moment": "Getting 24/24 on the sample tests and then seeing the hidden native suite fail three supervision checks with a very long error message.",
+  "suggestions": [
+    "Make the hidden native-suite failure output shorter and say which attack/check line failed more plainly.",
+    "Mention early that the typing allowance is per block and that going over it slows the session, or show a warning before the file is completely rewritten.",
+    "Clarify in the pg_classify comment that the length check is only whether len is one of the three safety PDU sizes, not tied to the connection id.",
+    "Give a short example of a RESET-edge reintegration sequence in the watch/playback notes."
+  ],
+  "quote": "The CRC and the state machine were actually understandable once the sample tests were green, but reading the huge hidden-test failure line was scary."
+}

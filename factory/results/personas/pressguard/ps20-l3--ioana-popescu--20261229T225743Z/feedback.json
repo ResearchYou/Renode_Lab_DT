@@ -1,0 +1,34 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 72,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 3, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding how the equivalent and antivalent discrepancy pairs should latch and clear on the RESET falling edge, especially D2 where the pair was never seen open", "minutes": 12, "resolved_by": "re-read problem.md and inputs.h"}
+  ],
+  "confusing_terms": [
+    "equivalent pair vs antivalent pair",
+    "discrepancy time",
+    "passivation and reintegration",
+    "cross-monitor conflict",
+    "controller share"
+  ],
+  "best_moment": "Seeing all 17 checks pass on the very first full run after only writing inputs.c and pg_scan().",
+  "worst_moment": "The protocol and timing rules filled a very long problem statement, and the typing budget made me squash my code into fewer lines than I would have liked.",
+  "suggestions": [
+    "Split the long protocol section into a short checklist next to each TODO.",
+    "Make the typed-line budget per block more generous so students do not have to compress code unnaturally."
+  ],
+  "quote": "It was a long and detailed spec, but once I read the given modules the two TODOs were clear and everything passed!"
+}

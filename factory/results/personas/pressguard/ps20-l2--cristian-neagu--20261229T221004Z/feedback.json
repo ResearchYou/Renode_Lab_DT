@@ -1,0 +1,27 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 48,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["antivalent pair", "OSSD", "passivation", "falling edge"],
+  "best_moment": "The first full twin run came back 100/100 with all 17 checks green, so the whole thing worked end to end in one shot.",
+  "worst_moment": "Waiting several minutes for the twin run just to find out whether the supervisor changes worked, when the sample suite had taken seconds.",
+  "suggestions": [
+    "Make the full twin run faster or print per-check progress while it runs.",
+    "Put the supervision struct field meanings right next to the functions that use them in the starter comments.",
+    "Keep the sample suite as fast as it is; that quick loop was the best part."
+  ],
+  "quote": "Honestly it was a fun two-hour-before-deadline pace: the sample tests gave instant feedback and the twin run went green on the first try."
+}

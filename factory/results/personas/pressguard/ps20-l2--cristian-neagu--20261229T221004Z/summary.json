@@ -1,0 +1,180 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l2--cristian-neagu--20261229T221004Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 45.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 69,
+      "minutes": 27.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 275652,
+        "output": 3459,
+        "reasoning": 3318
+      },
+      "wall_seconds": 68.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 45,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 307766,
+        "output": 1846,
+        "reasoning": 1270
+      },
+      "wall_seconds": 404.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:11:41Z",
+      "minute": 45.6,
+      "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+      "wall_seconds": 372.7,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 368.028,
+      "memory_peak_bytes": 1064189952,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:11:00Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-29T22:11:30Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l2",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l2/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l2/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9"
+  ],
+  "tokens_total": {
+    "input": 583418,
+    "output": 5305,
+    "reasoning": 4588
+  },
+  "wall_seconds": 473.2,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 48,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "antivalent pair",
+      "OSSD",
+      "passivation",
+      "falling edge"
+    ],
+    "best_moment": "The first full twin run came back 100/100 with all 17 checks green, so the whole thing worked end to end in one shot.",
+    "worst_moment": "Waiting several minutes for the twin run just to find out whether the supervisor changes worked, when the sample suite had taken seconds.",
+    "suggestions": [
+      "Make the full twin run faster or print per-check progress while it runs.",
+      "Put the supervision struct field meanings right next to the functions that use them in the starter comments.",
+      "Keep the sample suite as fast as it is; that quick loop was the best part."
+    ],
+    "quote": "Honestly it was a fun two-hour-before-deadline pace: the sample tests gave instant feedback and the twin run went green on the first try."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

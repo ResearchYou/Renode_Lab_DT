@@ -1,0 +1,164 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l1--cristian-neagu--20261229T221105Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 30.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 76,
+      "minutes": 30.4,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 854506,
+        "output": 5394,
+        "reasoning": 5853
+      },
+      "wall_seconds": 470.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:11:12Z",
+      "minute": 0.0,
+      "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+      "wall_seconds": 18.4,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.09,
+      "memory_peak_bytes": 679047168,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:12:37Z",
+      "minute": 30.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+      "wall_seconds": 374.2,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 368.679,
+      "memory_peak_bytes": 1070981120,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l1",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l1/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l1/p4/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b"
+  ],
+  "tokens_total": {
+    "input": 854506,
+    "output": 5394,
+    "reasoning": 5853
+  },
+  "wall_seconds": 470.3,
+  "queue_seconds_total": 10.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "antivalent",
+      "connection id folded into CRC-32",
+      "XSTATE"
+    ],
+    "best_moment": "Filling in the three stub files and watching all 17 checks go green on the very first twin run.",
+    "worst_moment": "The first report dumped 18 failing native test lines at once, way more noise than I needed to see one red check at a time.",
+    "suggestions": [
+      "Show only the first failing native check by default, with a flag for the full list.",
+      "Put the required behavior for each stub function in a short comment next to its TODO.",
+      "Make the startup run skip straight to a one-line summary after the first failure."
+    ],
+    "quote": "Took me one edit pass and one run to get 100/100, though I had to skim through a wall of test output first."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

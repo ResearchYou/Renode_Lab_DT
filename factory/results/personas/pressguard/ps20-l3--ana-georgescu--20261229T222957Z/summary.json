@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l3--ana-georgescu--20261229T222957Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 37.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 148,
+      "minutes": 37.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 1821680,
+        "output": 13225,
+        "reasoning": 20935
+      },
+      "wall_seconds": 1069.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:33:59Z",
+      "minute": 37.25,
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 377.2,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 370.801,
+      "memory_peak_bytes": 1072730112,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T22:41:32Z",
+      "minute": 37.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 368.7,
+      "queue_seconds": 4.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 364.296,
+      "memory_peak_bytes": 1070321664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:33:51Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T22:41:23Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l3",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l3/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l3/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a"
+  ],
+  "tokens_total": {
+    "input": 1821680,
+    "output": 13225,
+    "reasoning": 20935
+  },
+  "wall_seconds": 1069.6,
+  "queue_seconds_total": 10.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 37,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First twin run failed E1-E3 and X1 because after a latched input fault the release before RESET wiped cleared_closed in my inputs.c recovery sequence, so the reset edge did not clear the fault and segment E never started another closing stroke.",
+        "minutes": 10,
+        "resolved_by": "run 2 report detail and reading the validator message (no hint)"
+      }
+    ],
+    "confusing_terms": [
+      "'has been seen in its open state and then in its valid closed state' \u2014 unclear whether it means the current state at the RESET edge or a historical sequence; it has to be historical.",
+      "Typing allowance wording: the block cost jumps with typed lines beyond the nominal pace (about 150 lines already cost 37 minutes), which is not obvious from 'about 80 lines fit in this block'."
+    ],
+    "best_moment": "Seeing all 17 checks green at 100/100 on the second twin run after one targeted fix to the fault-clear sequence.",
+    "worst_moment": "The first run scoring 89/100 with segment E never closing because of a single line in the latched-fault recovery tracking.",
+    "suggestions": [
+      "State explicitly whether the open-then-closed fault-clear evidence is historical and survives a later release before RESET.",
+      "Show the live per-block typing cost before a large edit, or let participants see the running line count while drafting, since the first draft can silently blow past the planned block time."
+    ],
+    "quote": "A solid, realistic black-channel safety exercise with good diagnostics, though one fault-clear wording subtlety and the harsh typing-time accounting will trip up students."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

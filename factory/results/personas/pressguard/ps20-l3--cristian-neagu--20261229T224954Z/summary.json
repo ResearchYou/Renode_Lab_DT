@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l3--cristian-neagu--20261229T224954Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 56.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 39.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 1030917,
+        "output": 6645,
+        "reasoning": 9660
+      },
+      "wall_seconds": 109.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 43,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 548785,
+        "output": 2404,
+        "reasoning": 1272
+      },
+      "wall_seconds": 402.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:52:04Z",
+      "minute": 56.8,
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 369.6,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 364.011,
+      "memory_peak_bytes": 1069895680,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:51:34Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-29T22:51:55Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l3",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l3/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l3/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a"
+  ],
+  "tokens_total": {
+    "input": 1579702,
+    "output": 9049,
+    "reasoning": 10932
+  },
+  "wall_seconds": 512.3,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Typing allowance cut me off mid-task in block 1 at 100 lines, so I had to revert scan.c and redo it next block before check would even run",
+        "minutes": 5,
+        "resolved_by": "reverted scan.c and wrote it in block 2"
+      }
+    ],
+    "confusing_terms": [
+      "antivalent pair",
+      "equivalent pair",
+      "OSSD",
+      "discrepancy time",
+      "passivation"
+    ],
+    "best_moment": "The sample check suite went all green right after I finished scan.c, and the first twin run came back 17/17 and 100/100.",
+    "worst_moment": "Getting blocked by the typing allowance at the end of block 1 after writing inputs.c and scan.c, then having to throw away scan.c and retype it in block 2.",
+    "suggestions": [
+      "Let typed lines carry over between blocks or warn before the hard allowance is exceeded",
+      "Show a quick line estimate or per-module effort hint before I start typing"
+    ],
+    "quote": "Once you get past the typing budget, the loop is fast: the sample tests tell you what's broken and the twin just runs, and I passed everything on the first full run."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

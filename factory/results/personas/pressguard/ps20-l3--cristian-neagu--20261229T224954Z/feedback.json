@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "Typing allowance cut me off mid-task in block 1 at 100 lines, so I had to revert scan.c and redo it next block before check would even run", "minutes": 5, "resolved_by": "reverted scan.c and wrote it in block 2"}],
+  "confusing_terms": ["antivalent pair", "equivalent pair", "OSSD", "discrepancy time", "passivation"],
+  "best_moment": "The sample check suite went all green right after I finished scan.c, and the first twin run came back 17/17 and 100/100.",
+  "worst_moment": "Getting blocked by the typing allowance at the end of block 1 after writing inputs.c and scan.c, then having to throw away scan.c and retype it in block 2.",
+  "suggestions": ["Let typed lines carry over between blocks or warn before the hard allowance is exceeded", "Show a quick line estimate or per-module effort hint before I start typing"],
+  "quote": "Once you get past the typing budget, the loop is fast: the sample tests tell you what's broken and the twin just runs, and I passed everything on the first full run."
+}

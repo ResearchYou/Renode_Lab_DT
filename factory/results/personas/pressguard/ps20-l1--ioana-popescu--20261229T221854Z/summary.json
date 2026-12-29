@@ -1,0 +1,241 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l1--ioana-popescu--20261229T221854Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 96.8,
+  "passed_in_budget": false,
+  "overrun_minutes": 26.8,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 494776,
+        "output": 2792,
+        "reasoning": 2213
+      },
+      "wall_seconds": 73.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 30,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 302780,
+        "output": 978,
+        "reasoning": 6880
+      },
+      "wall_seconds": 81.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 594171,
+        "output": 2424,
+        "reasoning": 1613
+      },
+      "wall_seconds": 39.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 281686,
+        "output": 519,
+        "reasoning": 183
+      },
+      "wall_seconds": 383.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:22:14Z",
+      "minute": 96.8,
+      "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+      "wall_seconds": 374.9,
+      "queue_seconds": 4.6,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 370.265,
+      "memory_peak_bytes": 1076006912,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:19:10Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T22:19:53Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-29T22:21:22Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-29T22:21:55Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l1",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l1/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l1/p4/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b"
+  ],
+  "tokens_total": {
+    "input": 1673413,
+    "output": 6713,
+    "reasoning": 10889
+  },
+  "wall_seconds": 577.9,
+  "queue_seconds_total": 4.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 117,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Getting the valve monitor disagreement timer to start at the first disagreeing scan without an extra field in the struct; I reused fault_ms as a flag before the latch.",
+        "minutes": 15,
+        "resolved_by": "my own debugging with the sample tests"
+      },
+      {
+        "what": "The typing-line allowance counted rewritten lines too, so I went over 50 twice in one block and had to squeeze statements onto single lines.",
+        "minutes": 10,
+        "resolved_by": "deleting and combining lines myself"
+      }
+    ],
+    "confusing_terms": [
+      "black channel",
+      "passivation and reintegration",
+      "antivalent pair",
+      "cross-monitor silence vs conflict",
+      "controller share",
+      "XDATA/XSTATE fault bits reserved vs used"
+    ],
+    "best_moment": "Seeing the whole sample suite go green 24/24 after writing crossmon, then the full twin pass 17/17 on the first run.",
+    "worst_moment": "Hitting the 50-line allowance at 53 then 51 without changing the logic, just because I wrote the assignments one per line.",
+    "suggestions": [
+      "Show the typed-line counter before the edit too, or warn when a block approaches the pace, because rewriting lines counted against me.",
+      "The comments in valvemon.h mention since_ms but there is no field for whether the previous scan was in disagreement, which forced me to misuse fault_ms.",
+      "Maybe include one sample test for the reset edge clearing a latched crossmon/valvemon fault with the switch still disagreeing, since that rule was only in the text."
+    ],
+    "quote": "The lab is long and the line budget is strict, but once the three modules click the twin feedback is very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

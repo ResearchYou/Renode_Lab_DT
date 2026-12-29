@@ -75,8 +75,7 @@ scenarios:
     title: PinVault
     personas: pinvault
     image: pinvault
-    record:    {worktree: pinvault-scn, ref: pinvault/scenario, images: {}}
-    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv08-l1, 2: pv08-l2}}
+    record:    {worktree: pinvault-scn, ref: 339363b5, images: {1: pv10-l1, 2: pv10-l2}}   # first image of record, 30 Dec 01:17
   garavoce:
     title: GaraVoce
     personas: garavoce

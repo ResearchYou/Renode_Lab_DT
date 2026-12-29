@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l2--ana-georgescu--20261229T220048Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pressguard:ps20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 29.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 116,
+      "minutes": 29.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 877935,
+        "output": 6755,
+        "reasoning": 9207
+      },
+      "wall_seconds": 531.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:03:14Z",
+      "minute": 29.0,
+      "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+      "wall_seconds": 372.8,
+      "queue_seconds": 4.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 368.249,
+      "memory_peak_bytes": 1082052608,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:02:08Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T22:02:54Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l2",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l2/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l2/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9"
+  ],
+  "tokens_total": {
+    "input": 877935,
+    "output": 6755,
+    "reasoning": 9207
+  },
+  "wall_seconds": 531.0,
+  "queue_seconds_total": 4.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      1,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "pg_classify has no PDU type argument, so I had to infer INPUT/OUTPUT/XSTATE from the payload length and make a wrong length classify as crc.",
+        "minutes": 2,
+        "resolved_by": "read the header contract and spec section on error classes"
+      }
+    ],
+    "confusing_terms": [
+      "curtain-share validator detail prints 'value off' where it means 'valve off'"
+    ],
+    "best_moment": "The first full twin run came back 17/17 with 7.0 ms controller share on both channels, exactly as the timing budget predicted.",
+    "worst_moment": "Realising the 24-check sample suite does not cover the worked CRC vector or the lost reset-edge reintegration probe, so I had to reason those out from the spec alone.",
+    "suggestions": [
+      "Add the worked INPUT vector, the pg_crc32_conn(0, \"123456789\") check value and the lost-reset-edge reintegration case to the visible sample suite.",
+      "State explicitly in pg_codec.h that pg_classify identifies the PDU type by payload length.",
+      "Fix the 'value off' wording in the curtain-share validator detail.",
+      "Tell students early that the hidden native suite has 167 checks against 24 visible ones."
+    ],
+    "quote": "It is a well-specified safety protocol exercise: the hard part is reading the boundary rules carefully, not the code, and the twin behaves predictably enough that I would give it to students."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

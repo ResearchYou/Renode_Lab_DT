@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 26,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "At boot the input word was 0 before the first valid telegram, so my emergency-stop check immediately put both channels in STOPPED; the report showed state=6 at 0.004 s and I fixed the BOOT condition.", "minutes": 5, "resolved_by": "run 1 report"}],
+  "confusing_terms": ["antivalent pair", "O2 reaction bound wording", "how BOOT should treat the all-zero input word before the first telegram"],
+  "best_moment": "Seeing 17/17 green on the second run after a tiny BOOT fix, with 7 strokes in P and all fault checks passing.",
+  "worst_moment": "The first run burned several minutes and only scored 50/100 because boot went straight to STOPPED on the empty input word.",
+  "suggestions": ["State explicitly whether BOOT ignores E-stop contacts before the first valid INPUT telegram.", "Make the boot-state failure detail mention the all-zero input word, not just state=6."],
+  "quote": "The loop is quick once the report works, but the boot ordering gotcha cost me a whole run for no good reason."
+}

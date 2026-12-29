@@ -1,0 +1,31 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 100,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 3, 4, 3, 4, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Typing counter: my first version was 184 lines and the 40-line block allowance rejected the run; had to write it in tiny chunks.", "minutes": 40, "resolved_by": "self: saved draft outside firmware and retyped in blocks"},
+    {"what": "After an input fault in segment E the press would not move again after RESET; I was resetting cleared_closed when the two-hand pair was released before the reset edge.", "minutes": 35, "resolved_by": "self: made open/closed seen flags sticky; hint 4 confirmed the clearing rule"}
+  ],
+  "confusing_terms": ["antivalent pair", "equivalent pair", "discrepancy time", "passivation", "reintegration", "OSSD"],
+  "best_moment": "Seeing 17/17 PASS and 100/100 after fixing the sticky clearing flag.",
+  "worst_moment": "Getting blocked by the 40-line typing cap and burning a whole 40-minute block on half a module.",
+  "suggestions": [
+    "Use way fewer words in problem.md and put the input/output examples first.",
+    "Show the secret test failure expressions right in the sample suite too.",
+    "Raise the per-block typed line allowance; 40 lines is brutal for C.",
+    "Explain the state/flag fields of headers in one short table instead of comments everywhere."
+  ],
+  "quote": "Cool sim and the failing checks actually tell you what to fix, but the wall of text and the typing limit nearly killed me."
+}

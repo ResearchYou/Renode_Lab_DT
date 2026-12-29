@@ -1,0 +1,224 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l1--darius-stan--20261229T220037Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pressguard:ps20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 101.0,
+  "passed_in_budget": false,
+  "overrun_minutes": 11.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 401914,
+        "output": 2241,
+        "reasoning": 9452
+      },
+      "wall_seconds": 135.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 282739,
+        "output": 990,
+        "reasoning": 1084
+      },
+      "wall_seconds": 23.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 702981,
+        "output": 3331,
+        "reasoning": 2337
+      },
+      "wall_seconds": 433.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T22:03:47Z",
+      "minute": 101.0,
+      "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+      "wall_seconds": 387.9,
+      "queue_seconds": 20.7,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 367.208,
+      "memory_peak_bytes": 1081806848,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T22:02:41Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-29T22:03:06Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-29T22:03:38Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l1",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l1/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l1/p4/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b"
+  ],
+  "tokens_total": {
+    "input": 1387634,
+    "output": 6562,
+    "reasoning": 12873
+  },
+  "wall_seconds": 592.8,
+  "queue_seconds_total": 20.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 104,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      4,
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Valve monitor: figuring out that switch closed must equal NOT command, and getting the 30 ms boundary right",
+        "minutes": 15,
+        "resolved_by": "read valvemon.h and check output"
+      },
+      {
+        "what": "Cross-monitor sequence handling after a skipped or repeated XSTATE, and the 20 ms conflict/silence boundary",
+        "minutes": 20,
+        "resolved_by": "read problem.md and check output"
+      },
+      {
+        "what": "Typing limit ate my block minutes after rewriting whole C files instead of editing only changed lines",
+        "minutes": 10,
+        "resolved_by": "typing-left"
+      }
+    ],
+    "confusing_terms": [
+      "antivalent",
+      "equivalent pair",
+      "black channel",
+      "reintegration",
+      "passivation",
+      "connection id",
+      "1oo2"
+    ],
+    "best_moment": "The check went 24/24 and then the twin gave 100/100 on the very first full run.",
+    "worst_moment": "Rewriting twohand.c counted as 38 typed lines and cost me 38 minutes in the first block.",
+    "suggestions": [
+      "Show a counter before I edit a whole file, or count only changed lines, the typing budget was a trap.",
+      "Put a tiny C/pointer cheat sheet at the top for first-years who only know Python.",
+      "Shorten the problem statement, I skimmed it for examples and missed key rules.",
+      "Let the sample checker test the exact timing boundaries without needing the full twin."
+    ],
+    "quote": "Too much text and the typing limit got me, but the twin is a cool sim and my firmware passed 100/100."
+  },
+  "feedback_problems": [],
+  "sus": 45.0
+}

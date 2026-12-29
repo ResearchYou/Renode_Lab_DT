@@ -1,0 +1,52 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 104,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 4, 3, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Valve monitor: figuring out that switch closed must equal NOT command, and getting the 30 ms boundary right",
+      "minutes": 15,
+      "resolved_by": "read valvemon.h and check output"
+    },
+    {
+      "what": "Cross-monitor sequence handling after a skipped or repeated XSTATE, and the 20 ms conflict/silence boundary",
+      "minutes": 20,
+      "resolved_by": "read problem.md and check output"
+    },
+    {
+      "what": "Typing limit ate my block minutes after rewriting whole C files instead of editing only changed lines",
+      "minutes": 10,
+      "resolved_by": "typing-left"
+    }
+  ],
+  "confusing_terms": [
+    "antivalent",
+    "equivalent pair",
+    "black channel",
+    "reintegration",
+    "passivation",
+    "connection id",
+    "1oo2"
+  ],
+  "best_moment": "The check went 24/24 and then the twin gave 100/100 on the very first full run.",
+  "worst_moment": "Rewriting twohand.c counted as 38 typed lines and cost me 38 minutes in the first block.",
+  "suggestions": [
+    "Show a counter before I edit a whole file, or count only changed lines, the typing budget was a trap.",
+    "Put a tiny C/pointer cheat sheet at the top for first-years who only know Python.",
+    "Shorten the problem statement, I skimmed it for examples and missed key rules.",
+    "Let the sample checker test the exact timing boundaries without needing the full twin."
+  ],
+  "quote": "Too much text and the typing limit got me, but the twin is a cool sim and my firmware passed 100/100."
+}
