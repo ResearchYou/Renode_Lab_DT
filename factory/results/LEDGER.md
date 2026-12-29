@@ -4330,3 +4330,8 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - Kit 1.6.1 needs no change. HALO's harness dropped the kit's `output_exceeded` (fixed, 7927b251). AquaLine, PressGuard, PinVault: stale tests (`kt02`).
 - YubiKey 8db4ae21: level 3 statement without the recipe; code md5 unchanged; `tests` 268 passed, 4 failed, 5 skipped (as before).
 - Flights started: `hc24` from 7927b251, `yk18` from 8db4ae21.
+
+## 29 Dec 16:28: stale budget tests repaired (kt02)
+
+- Four trees, one test file each; all green with kit 1.6.1. PinVault's harness gives the kit no time stamp: every budget stop is the firmware's (`pv09b` repairs).
+- Lesson for briefs: say "no monkeypatching of the harness or the kit" where a test must show what the harness does.
