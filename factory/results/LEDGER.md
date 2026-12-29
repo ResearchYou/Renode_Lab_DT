@@ -4339,3 +4339,8 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 ## 29 Dec 16:36: PinVault caeeb888
 
 - The front's log goes to the kit with a stamp on its own scheduled lines. `tests` 62 passed. Flight `pv09` builds from caeeb888 after `ps20mx`.
+
+## 29 Dec 16:45: which harnesses give the kit a time (st01)
+
+- 13 paced, 1 END only (YubiKey), 8 `end=` only (HALO, GridSync, GaraVoce, CarpatSat, TideMark, ColdGate, UndaVerde with its own rule, TimeCage). None forgeable by firmware, by reading.
+- Repairs dispatched for GridSync and CarpatSat on unregistered branches.
