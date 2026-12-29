@@ -1,7 +1,7 @@
 #!/bin/bash
 # Put what a pod needs, and nothing else (the tree holds the owner's credential file), into DIR:
-# the harness firmware, the reader model and tools, the smoke firmware, the hub's link.py and
-# the plans of seeds 1..10 and 50001..50003 of both levels.
+# the harness firmware, the reader model and tools, the smoke firmware, the tree's link.py
+# (hub's as fallback) and the plans of seeds 1..10 and 50001..50003 of both levels.
 #   stage.sh DIR
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -11,7 +11,11 @@ rm -rf "$1"
 mkdir -p "$1/trusted/model" "$1/plans"
 cp -r "$ROOT/firmware" "$1/"
 cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/smoke" "$1/trusted/"
-cp "$HUB/link.py" "$1/trusted/model/link.py"
+if [ -f "$ROOT/trusted/model/link.py" ]; then
+  cp "$ROOT/trusted/model/link.py" "$1/trusted/model/link.py"
+else
+  cp "$HUB/link.py" "$1/trusted/model/link.py"
+fi
 find "$1" -name __pycache__ -prune -exec rm -rf {} +
 for level in 1 2; do
   for seed in $(seq 1 10) $(seq 50001 50003); do

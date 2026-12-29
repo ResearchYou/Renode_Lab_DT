@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HUB = Path(os.environ.get("ML_HUB", str(Path.home() / "Renode_Lab_DT-factory/factory/plans/meterlink")))
 LOCAL = ROOT / "trusted/model"
-for _p in (HUB, LOCAL):
+for _p in (LOCAL, HUB):
     if (_p / "link.py").exists():
         sys.path.insert(0, str(_p))
         break
