@@ -34,4 +34,7 @@ RUN if [ -d harness/level/firmware ]; then \
 RUN cd /tmp && renode --disable-xwt --console -e "include @/workspace/harness/model/GaraCodec.cs; mach create; machine LoadPlatformDescriptionFromString \"c: Miscellaneous.GaraCodec @ sysbus 0x50000000\"; echo \"GARACODEC-OK\"; quit" > /tmp/compile.log 2>&1 < /dev/null; \
     cat /tmp/compile.log; grep -q 'GARACODEC-OK' /tmp/compile.log && ! grep -qiE 'error|exception' /tmp/compile.log && rm -rf /tmp/compile.log /workspace/harness/model/__pycache__
 
+# SPIKE: the kit of dev/kit-pace-marks (f846d762) over the base image's kit.
+COPY spike-kit/labkit/ /opt/labkit/labkit/
+
 ENTRYPOINT ["/bin/bash"]

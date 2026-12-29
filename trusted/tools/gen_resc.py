@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from gv_plan import SECONDS, Plan
@@ -37,6 +38,9 @@ def write_run(elf: Path, model: Path, work: Path, plan: Plan, *, advance_immedia
         # that the evidence is byte-identical.
         script.raw("emulation SetGlobalAdvanceImmediately true")
     # The codec stops at the end of the recording; a little longer, so that its last burst is reached.
-    script.run_for(SECONDS[plan.level] + 0.02)
+    # SPIKE: GV_SPIKE_QUANTUM sets the sync quantum (seconds), GV_SPIKE_MARKS cuts the run into slices.
+    if os.environ.get("GV_SPIKE_QUANTUM"):
+        script.quantum(float(os.environ["GV_SPIKE_QUANTUM"]))
+    script.run_for(SECONDS[plan.level] + 0.02, marks=int(os.environ.get("GV_SPIKE_MARKS", "0")))
     script.finish()
     return script.write(work / "run.resc")
