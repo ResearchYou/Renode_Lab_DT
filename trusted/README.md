@@ -1,9 +1,9 @@
 # `trusted/common`: the HALO reference library
 
-**Change of user.** Participant code is built by `harness/run_eval.sh` with a change of user of its own
-(`setpriv` to uid 65534, an empty environment, a private copy, a time limit, then every process of that
-user is killed and one regular ELF is copied out), not with `labkit.sandbox`. The trusted bus controller
-is built first, in a directory with mode 0700, so the participant's build cannot read the phase of the run.
+**Change of user.** Participant code is built by `harness/run_eval.sh` through `labkit.sandbox`, as its own
+user in a private copy with limits; everything of that user is killed before the ELF is fetched, links are
+refused, and the trusted files are compared afterwards. The trusted bus controller is built first, in a
+directory with mode 0700, so the participant's build cannot read the phase of the run.
 
 The bus controller, the validator and the report use this library to build, parse and check the
 frames of `docs/SCENARIO.md`. The flight computer's firmware reimplements the algorithms in

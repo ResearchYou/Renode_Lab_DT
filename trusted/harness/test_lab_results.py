@@ -174,3 +174,15 @@ def test_a_build_failure_is_the_participants(tmp_path: Path) -> None:
     code, results, _ = run(tmp_path, None, "--build-failed", "main.c:3: error: expected ';'")
     assert code == 1
     assert verdicts(results) == {"build": False}
+
+
+def test_a_changed_trusted_file_is_a_failed_run_with_no_other_judged(tmp_path: Path) -> None:
+    changed = tmp_path / "changed"
+    changed.write_text("/workspace/harness/tools/halo_check.py changed\n"
+                       "/workspace/harness/tools/run_end.py changed\n")
+    code, results, _ = run(tmp_path, frames(whole_log()), "--trusted-changed", str(changed))
+    failed = [c for c in results["checks"] if c["passed"] is False]
+    assert code == 1 and results["verdict"] == "fail"
+    assert [c["id"] for c in failed] == ["trusted-inputs"]
+    assert "halo_check.py" in failed[0]["detail"] and "run_end.py" in failed[0]["detail"]
+    assert all(c["passed"] is None for c in results["checks"] if c["id"] != "trusted-inputs")

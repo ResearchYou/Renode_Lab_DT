@@ -9,10 +9,10 @@ ARG HALO_LEVEL=2
 ENV HALO_LEVEL=${HALO_LEVEL}
 
 # Platform layout (contract section 3): seeds, the trusted harness outside the participant
-# paths, scripts, output. Only /workspace/output and /tmp are writable for uid 65534.
+# paths, scripts, output. The harness is root-only (0700); scripts stay readable and not writable.
 RUN mkdir -p /workspace/firmware /workspace/output /workspace/renode \
     /workspace/firmware_seed /workspace/problem_seed /workspace/scripts /workspace/harness \
-    && chmod 0755 /workspace/harness /workspace/scripts
+    && chmod 0700 /workspace/harness && chmod 0755 /workspace/scripts
 
 WORKDIR /workspace
 
@@ -41,7 +41,8 @@ RUN sed -i "s/^CONFIG_HALO_LEVEL=.*/CONFIG_HALO_LEVEL=${HALO_LEVEL}/" \
          *) echo "HALO_LEVEL must be 1 or 2" >&2; exit 1 ;; \
        esac
 
-# setpriv (util-linux) runs participant code as uid 65534; pkill/pgrep (procps) clean up.
+# labkit.sandbox builds the participant's firmware as its own user and kills what it started;
+# util-linux and procps remain in the image.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends util-linux procps \
     && rm -rf /var/lib/apt/lists/* \
@@ -49,7 +50,8 @@ RUN apt-get update \
        /workspace/harness/tools/*.py /workspace/harness/harness/*.sh /workspace/harness/harness/*.py \
     && chown -R root:root /workspace/harness /workspace/scripts /workspace/output \
        /workspace/firmware_seed /workspace/problem_seed /workspace/renode \
-    && chmod -R go-w /workspace/harness /workspace/scripts /workspace/firmware_seed \
+    && chmod -R go-rwx /workspace/harness \
+    && chmod -R go-w /workspace/scripts /workspace/firmware_seed \
        /workspace/problem_seed /workspace/renode \
     && chown -R 65534:65534 /workspace/firmware \
     && mkdir -p /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase \

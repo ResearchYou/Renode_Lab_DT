@@ -219,6 +219,7 @@ def main() -> int:
     parser.add_argument("--build-failed", default="")
     parser.add_argument("--infra-error", default="", help="the bench failed before the run")
     parser.add_argument("--build-log", type=Path, default=None)
+    parser.add_argument("--trusted-changed", type=Path, default=None, help="labkit.sandbox verify's list")
     parser.add_argument("--run", type=Path, default=Path("run.json"),
                         help="what run_renode.py wrote about the Renode process")
     parser.add_argument("--fc-elf", type=Path, default=None, help="the participant's binary")
@@ -231,6 +232,23 @@ def main() -> int:
                      halo_phase_us=args.phase, halo_seed=args.seed,
                      virtual_seconds=0.0, matrix_only="")
     halo_check = _load_tool(TOOLS, "halo_check", "halo_check")
+    if args.trusted_changed is not None:
+        changed = [line for line in args.trusted_changed.read_text(errors="replace").splitlines() if line.strip()]
+        with contextlib.redirect_stdout(sys.stderr):
+            results.check("trusted-inputs",
+                          "The grader's own files are unchanged after your code was built", False,
+                          group="security",
+                          detail=f"{len(changed)} trusted files differ: {'; '.join(changed[:5])}")
+        print(f"trusted-inputs: FAIL {len(changed)} trusted files differ")
+        table = [
+            {"id": BUILD_CHECK[0], "weight": BUILD_CHECK[2], "group": BUILD_CHECK[1],
+             "title": BUILD_CHECK[3]},
+            {"id": RUN_CHECK[0], "weight": RUN_CHECK[1], "group": RUN_CHECK[2], "title": RUN_CHECK[3]},
+            *({"id": cid, "weight": weight, "group": group, "title": title}
+              for cid, weight, group, title in halo_check.CHECKS),
+        ]
+        with contextlib.redirect_stdout(sys.stderr):
+            return results.stop_after("comparison of the trusted files", table, args.output)
     if args.infra_error:
         all_checks = [(BUILD_CHECK[0], BUILD_CHECK[2], BUILD_CHECK[1], BUILD_CHECK[3])]
         return write_void(results, args.infra_error, args.output,

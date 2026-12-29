@@ -1,7 +1,10 @@
-"""run_eval.sh from start to end on a host: the real script, with stand-ins for west and Renode.
+"""run_eval.sh from start to end on a host: the real script, with stand-ins for west, Renode and
+labkit.sandbox (which needs root).
 
-Only three things of the script are changed: where the harness and the scratch directories are, and
-the change of user, which needs root. The stand-in for Renode writes a bus controller log.
+Only where the harness, the scratch directories and the memory limit are is changed in the copy of
+the script. The stand-in for Renode writes a bus controller log; the stand-in for the sandbox
+records its arguments, is a copy of the kit with sandbox.py replaced, and runs the build command
+in a copy of the source.
 """
 
 from __future__ import annotations
@@ -24,13 +27,49 @@ from test_halo_check import frames, whole_log  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not (LABKIT / "labkit").is_dir(), reason="no labkit; set LABKIT_DIR")
 
+FAKE_SANDBOX = '''import os, shutil, subprocess, sys, tempfile
+args = sys.argv[1:]
+with open(os.environ["CALLS"], "a") as calls:
+    calls.write("sandbox " + " ".join(args) + "\\n")
+command = args[0] if args else ""
+if command == "build":
+    log = args[args.index("--log") + 1]
+    code = int(os.environ.get("BUILD_EXIT", "0"))
+    if code == 1:
+        open(log, "w").write("x.c:1: error: made up\\n")
+        sys.exit(1)
+    if code != 0:
+        sys.exit(code)
+    source = args[args.index("--source") + 1]
+    rest = args[args.index("--") + 1:]
+    work = tempfile.mkdtemp()
+    try:
+        shutil.copytree(source, os.path.join(work, "app"))
+        with open(log, "wb") as handle:
+            done = subprocess.run(rest, cwd=work, stdout=handle, stderr=subprocess.STDOUT)
+        if done.returncode != 0:
+            sys.exit(1)
+        for item in [args[i + 1] for i, a in enumerate(args) if a == "--fetch"]:
+            name, _, dest = item.partition("=")
+            shutil.copyfile(os.path.join(work, name), dest)
+        sys.exit(0)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+if command == "verify":
+    code = int(os.environ.get("VERIFY_EXIT", "0"))
+    print("/workspace/harness/tools/halo_check.py changed" if code == 1 else "trusted inputs unchanged")
+    sys.exit(code)
+sys.exit(0)
+'''
 WEST = """#!/bin/sh
+echo "west $*" >> "$CALLS"
 while [ "$1" != -d ]; do shift; done
 case "$2" in *b-bc) stat -c %a "$(dirname "$2")" > "$(dirname "$2")/../work-mode" ;; esac
 mkdir -p "$2/zephyr"; printf '\\177ELFHALOPHAS\\377\\377\\377\\377' > "$2/zephyr/zephyr.elf"
 """
 RENODE = """#!/usr/bin/env python3
 import os, re, sys, time
+open(os.environ["CALLS"], "a").write("renode\\n")
 assert "--plain" in sys.argv and "--console" in sys.argv
 script = open(sys.argv[-1]).read()
 log = re.search(r"CreateFileBackend @(\\S+bc-evidence\\.log)", script)[1]
@@ -55,18 +94,19 @@ def run_eval(tmp_path: Path, log: str, fake: str = "", memory: str = "1100",
              harness: Path = HERE.parent, extra: dict[str, str] | None = None) -> tuple[int, Path, str]:
     tools = tmp_path / "bin"
     tools.mkdir()
-    for name, text in (("west", WEST), ("renode", RENODE), ("pkill", "#!/bin/sh\n"),
-                       ("pgrep", "#!/bin/sh\nexit 1\n"), ("chown", "#!/bin/sh\n")):
+    for name, text in (("west", WEST), ("renode", RENODE)):
         (tools / name).write_text(text)
         (tools / name).chmod(0o755)
+    kit = tmp_path / "kit"
+    if not (kit / "labkit").is_dir():
+        shutil.copytree(LABKIT / "labkit", kit / "labkit", ignore=shutil.ignore_patterns("__pycache__"))
+    (kit / "labkit/sandbox.py").write_text(FAKE_SANDBOX)
     text = (HERE / "run_eval.sh").read_text()
     for old, new, count in (("HARNESS=/workspace/harness", f"HARNESS={harness}", 1),
-                            ("/tmp/halo", f"{tmp_path}/halo", 3),
+                            ("/tmp/halo", f"{tmp_path}/halo", 1),
                             ("RENODE_MEMORY_MIB=1100", f"RENODE_MEMORY_MIB={memory}", 1)):
         assert text.count(old) == count, old
         text = text.replace(old, new)
-    text, changed = re.subn(r"    setpriv .*--clear-groups \\\n", "", text)
-    assert changed == 1 or changed == 2
     script = tmp_path / "run_eval.sh"
     script.write_text(text)
     (tmp_path / "bc.log").write_text(log)
@@ -76,8 +116,9 @@ def run_eval(tmp_path: Path, log: str, fake: str = "", memory: str = "1100",
     out = tmp_path / "output"
     out.mkdir(exist_ok=True)
     env = {**os.environ, "PATH": f"{tools}:{os.environ['PATH']}", "WEST_PYTHON": str(tools / "west"),
-           "FAKE_LOG": str(tmp_path / "bc.log"), "FAKE": fake, "LABKIT_DIR": str(LABKIT), "HALO_LEVEL": "1",
-           "PYTHONDONTWRITEBYTECODE": "1", "HALO_PHASE_US": "1250", **(extra or {})}
+           "FAKE_LOG": str(tmp_path / "bc.log"), "FAKE": fake, "LABKIT_DIR": str(kit), "HALO_LEVEL": "1",
+           "PYTHONDONTWRITEBYTECODE": "1", "HALO_PHASE_US": "1250", "CALLS": str(tmp_path / "calls"),
+           **(extra or {})}
     done = subprocess.run(["bash", str(script), str(firmware), str(out)], env=env, text=True,
                           capture_output=True, check=False, timeout=120)
     return done.returncode, out, done.stdout + done.stderr
@@ -165,3 +206,58 @@ def test_the_ready_built_bus_controller_is_taken_or_the_run_is_void(tmp_path: Pa
     else:
         assert code == 1, text
         assert (tmp_path / "halo/bc.elf").read_bytes() == b"\177ELF stored HALOPHAS\xe2\x04\x00\x00"
+
+
+def test_the_sandbox_steps_come_before_renode(tmp_path: Path) -> None:
+    code, out, text = run_eval(tmp_path, frames(whole_log()))
+    calls = [line if line == "renode" else " ".join(line.split()[:2])
+             for line in (tmp_path / "calls").read_text().splitlines()
+             if line.startswith(("sandbox ", "renode"))]
+    assert calls == ["sandbox snapshot", "sandbox build", "sandbox verify", "renode"], text
+    assert code == 1, text
+
+
+def test_the_script_has_no_user_change_of_its_own() -> None:
+    script = (HERE / "run_eval.sh").read_text()
+    for word in ("setpriv", "pkill", "pgrep", "65534"):
+        assert word not in script, word
+
+
+def test_a_red_build_stops_before_renode(tmp_path: Path) -> None:
+    code, out, text = run_eval(tmp_path, frames(whole_log()), extra={"BUILD_EXIT": "1"})
+    results = json.loads((out / "results.json").read_text())
+    failed = [c["id"] for c in results["checks"] if c["passed"] is False]
+    assert code == 1 and failed == ["build"] and results["verdict"] == "fail", text
+    assert "x.c:1: error: made up" in text
+    assert "renode" not in (tmp_path / "calls").read_text().splitlines()
+
+
+def test_a_sandbox_that_cannot_hold_is_void(tmp_path: Path) -> None:
+    code, out, text = run_eval(tmp_path, frames(whole_log()), extra={"BUILD_EXIT": "3"})
+    results = json.loads((out / "results.json").read_text())
+    assert code == 3 and results["verdict"] == "void" and results["void"] is True, text
+    assert all(c["passed"] is None for c in results["checks"])
+    assert "renode" not in (tmp_path / "calls").read_text().splitlines()
+
+
+def test_a_changed_trusted_file_stops_before_renode(tmp_path: Path) -> None:
+    code, out, text = run_eval(tmp_path, frames(whole_log()), extra={"VERIFY_EXIT": "1"})
+    results = json.loads((out / "results.json").read_text())
+    failed = [c for c in results["checks"] if c["passed"] is False]
+    assert code == 1 and results["verdict"] == "fail" and [c["id"] for c in failed] == ["trusted-inputs"], text
+    assert "halo_check.py" in failed[0]["detail"]
+    assert "renode" not in (tmp_path / "calls").read_text().splitlines()
+
+
+def test_the_dockerfile_closes_the_harness() -> None:
+    docker = (HERE.parents[1] / "docker/Dockerfile").read_text()
+    assert "chmod -R go-rwx /workspace/harness" in docker
+    assert "chmod 0700 /workspace/harness" in docker
+
+
+def test_the_build_hides_the_harness_and_the_work_directory(tmp_path: Path) -> None:
+    run_eval(tmp_path, frames(whole_log()))
+    build = [line for line in (tmp_path / "calls").read_text().splitlines()
+             if line.startswith("sandbox build ")][0]
+    assert f"--hide {HERE.parent}" in build
+    assert f"--hide {tmp_path / 'halo'}" in build

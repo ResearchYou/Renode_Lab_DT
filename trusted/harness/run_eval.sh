@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
-# Build the participant flight computer as uid 65534, run it against the trusted bus
+# Build the participant flight computer through labkit.sandbox, run it against the trusted bus
 # controller in Renode and write /workspace/output/results.json and report.html.
 #
 #     run_eval.sh [firmware_dir] [output_dir]
 #
 # Defaults: /workspace/firmware and /workspace/output. The trusted BC comes first, ready built from
-# the image, and gets the phase of the run; the FC is then copied to /tmp/halo-user and built there as 65534 (setpriv), every 65534
-# process is killed and only a regular ELF is copied out. The scenario level comes from
-# HALO_LEVEL (set by the image build arg, default 2). Exits 0 only if every check passed, 1 if
-# the firmware failed, 3 if the run is void because the bench failed.
+# the image, and gets the phase of the run; the trusted files are recorded and compared by content
+# around the FC build, which runs through labkit.sandbox and fetches one regular ELF. The scenario
+# level comes from HALO_LEVEL (set by the image build arg, default 2). Exits 0 only if every check
+# passed, 1 if the firmware failed or the trusted files changed, 3 if the run is void because the
+# bench failed.
 set -uo pipefail
 
 FIRMWARE_DIR="${1:-/workspace/firmware}"
 OUT="${2:-/workspace/output}"
 HARNESS=/workspace/harness
+LABKIT="${LABKIT_DIR:-/opt/labkit}"
 LEVEL="${HALO_LEVEL:-2}"
 case "$LEVEL" in
     1|2) ;;
@@ -40,9 +42,6 @@ else
 fi
 
 WORK=/tmp/halo
-USER_DIR=/tmp/halo-user
-UNTRUSTED_UID=65534
-UNTRUSTED_GID=65534
 WEST="${WEST_PYTHON:-west}"
 BUILD_TIMEOUT_S=300
 # Processor seconds Renode may use, and the wall clock limit above it. The reference needs at most
@@ -58,6 +57,11 @@ RENODE_OUTPUT_MIB=64
 # reads a long reply: 0.16 s in all when every science block comes back raw (hc21-exp-raw).
 VIRT_S=10.6
 SCI_N=512
+export PYTHONDONTWRITEBYTECODE=1 # a cache file root writes would look like a changed trusted file
+# The sandbox passes these on to the build; west has no workspace around the build's copy.
+export ZEPHYR_BASE="${ZEPHYR_BASE:-/opt/zephyrproject/zephyr}"
+export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-zephyr}"
+export ZEPHYR_SDK_INSTALL_DIR="${ZEPHYR_SDK_INSTALL_DIR:-/opt/zephyr-sdk}"
 
 mkdir -p "$OUT"
 rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/fc_console.log" "$OUT/bc_evidence.log" \
@@ -68,38 +72,8 @@ if [ ! -f "$FIRMWARE_DIR/CMakeLists.txt" ]; then
 fi
 FIRMWARE_DIR="$(cd "$FIRMWARE_DIR" && pwd)"
 
-# as_user CMD: run one shell command as nobody, in its own home, with nothing from root's env.
-as_user() {
-    (cd "$USER_DIR/run" && exec env -i \
-        HOME="$USER_DIR/home" \
-        PATH="/opt/zephyr-venv/bin:/usr/local/bin:/usr/bin:/bin" \
-        ZEPHYR_BASE="${ZEPHYR_BASE:-/opt/zephyrproject/zephyr}" \
-        ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-zephyr}" \
-        ZEPHYR_SDK_INSTALL_DIR="${ZEPHYR_SDK_INSTALL_DIR:-/opt/zephyr-sdk}" \
-        setpriv --reuid="$UNTRUSTED_UID" --regid="$UNTRUSTED_GID" --clear-groups \
-        /bin/bash -c "$1")
-}
-
-# Kill every process of uid 65534 and wait until none is left.
-kill_user_procs() {
-    local sig pid tries
-    for sig in TERM KILL; do
-        tries=0
-        pkill -"$sig" -u "$UNTRUSTED_UID" 2>/dev/null || true
-        while pgrep -u "$UNTRUSTED_UID" >/dev/null 2>&1; do
-            if [ "$tries" -ge 50 ]; then
-                echo "processes of uid $UNTRUSTED_UID still running after SIG$sig" >&2
-                ps -o pid,uid,stat,cmd -u "$UNTRUSTED_UID" >&2 || true
-                return 1
-            fi
-            for pid in $(pgrep -u "$UNTRUSTED_UID" 2>/dev/null || true); do
-                kill -"$sig" "$pid" 2>/dev/null || true
-            done
-            tries=$((tries + 1))
-            sleep 0.1
-        done
-    done
-    return 0
+sandbox() { # -P and /: no module comes from a directory of the participant
+    (cd / && PYTHONPATH="${LABKIT_DIR:-/opt/labkit}" exec python3 -P -m labkit.sandbox "$@")
 }
 
 fail_build() { # reason
@@ -117,7 +91,7 @@ void_run() { # reason
     exit 3
 }
 
-rm -rf "$WORK" "$USER_DIR"
+rm -rf "$WORK"
 # 0700: the phase is in the bus controller's ELF, and the participant's build runs next.
 mkdir -m 0700 "$WORK"
 mkdir "$WORK/dump"
@@ -143,58 +117,54 @@ else
 fi
 python3 "$HARNESS/tools/set_phase.py" "$WORK/bc.elf" "$PHASE" || void_run "the bus controller did not take the phase"
 
-# --- Untrusted phase: the FC build as uid 65534 in its own copy. ---
-mkdir -p "$USER_DIR/home/zcache" "$USER_DIR/app" "$USER_DIR/run"
-cp -r "$FIRMWARE_DIR/." "$USER_DIR/app/"
-chown -R "$UNTRUSTED_UID:$UNTRUSTED_GID" "$USER_DIR"
-
-# The build is started directly (not in a subshell, so $! is the setpriv process and the exit
-# status is the build's own) and the trusted side kills every 65534 process when the cap
-# expires.
-cd "$USER_DIR/run"
-env -i \
-    HOME="$USER_DIR/home" \
-    PATH="/opt/zephyr-venv/bin:/usr/local/bin:/usr/bin:/bin" \
-    ZEPHYR_BASE="${ZEPHYR_BASE:-/opt/zephyrproject/zephyr}" \
-    ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-zephyr}" \
-    ZEPHYR_SDK_INSTALL_DIR="${ZEPHYR_SDK_INSTALL_DIR:-/opt/zephyr-sdk}" \
-    setpriv --reuid="$UNTRUSTED_UID" --regid="$UNTRUSTED_GID" --clear-groups \
-    "$WEST" build -p always -b stm32f4_disco -d "$USER_DIR/app/build" "$USER_DIR/app" -- \
-    -DCONFIG_HALO_LEVEL="$LEVEL" -DUSER_CACHE_DIR="$USER_DIR/home/zcache" \
-    >"$OUT/build.log" 2>&1 &
-build_pid=$!
-( trap 'kill "$!" 2>/dev/null; exit 0' TERM # its sleep must not outlive the build
-  sleep "$BUILD_TIMEOUT_S" & wait "$!"
-  kill -TERM "$build_pid" 2>/dev/null; kill_user_procs ) >/dev/null 2>&1 &
-timer_pid=$!
-wait "$build_pid"
-build_ok=$?
-cd /
-kill "$timer_pid" 2>/dev/null || true
-wait "$timer_pid" 2>/dev/null || true
-if [ "$build_ok" -ne 0 ] && ! grep -qE "error:|undefined reference|fatal error" "$OUT/build.log"; then
-    reason="firmware build failed (exit $build_ok, see build.log)"
-    cp "$OUT/build.log" "$WORK/dump/build.log" 2>/dev/null || true
-    kill_user_procs || true
-    fail_build "$reason"
+# --- What the participant's code must not change, recorded before any of it runs. ---
+SCRIPTS=/workspace/scripts
+trusted_files=("$HARNESS" "$LABKIT" "$WORK/bc.elf")
+protected=(--protect "$LABKIT" --protect "$OUT")
+if [ -d "$SCRIPTS" ]; then
+    trusted_files+=("$SCRIPTS")
+    protected+=(--protect "$SCRIPTS")
 fi
-kill_user_procs || true
-if [ "$build_ok" -ne 0 ]; then
+quick=()
+for tree in "$(dirname "$ZEPHYR_BASE")" "$ZEPHYR_SDK_INSTALL_DIR" /opt/renode; do
+    if [ -d "$tree" ]; then
+        quick+=(--quick "$tree")
+    fi
+done
+sandbox snapshot "${quick[@]}" "$WORK/trusted.json" "${trusted_files[@]}" \
+    || void_run "the sandbox could not hold its guarantees"
+
+# --- Untrusted phase: the participant's build, as the sandbox's own user. ---
+build_status=0
+# shellcheck disable=SC2016 # $HOME is the sandbox user's
+sandbox build --source "$FIRMWARE_DIR" --log "$OUT/build.log" --hide "$HARNESS" --hide "$WORK" \
+    "${protected[@]}" --wall "$BUILD_TIMEOUT_S" --fetch "build/zephyr/zephyr.elf=$WORK/fc.elf" \
+    -- bash -c '"$0" build -p always -b stm32f4_disco -d build app -- -DCONFIG_HALO_LEVEL="$1" -DUSER_CACHE_DIR="$HOME/zcache"' \
+        "$WEST" "$LEVEL" || build_status=$?
+if [ "$build_status" -eq 1 ]; then
     echo "build of the flight computer failed:" >&2
     grep -E "error:|undefined reference|fatal error" "$OUT/build.log" | head -20 >&2 || tail -n 20 "$OUT/build.log" >&2
     reason="$(grep -m 1 -E "error:|undefined reference" "$OUT/build.log" || echo 'firmware build failed (see build.log)')"
     cp "$OUT/build.log" "$WORK/dump/build.log" 2>/dev/null || true
     fail_build "$reason"
+elif [ "$build_status" -ne 0 ]; then
+    void_run "the sandbox could not hold its guarantees"
 fi
 
-fc_elf="$USER_DIR/app/build/zephyr/zephyr.elf"
-if [ ! -f "$fc_elf" ] || [ -L "$fc_elf" ] || [ ! -f "$fc_elf" ] || [ "$(head -c 4 "$fc_elf" | od -An -tx1 | tr -d ' \n')" != "7f454c46" ]; then
-    echo "no regular ELF at $fc_elf after the unprivileged build" >&2
-    fail_build "firmware build produced no regular ELF"
+# --- Trusted phase: the build's user is gone; compare the trusted files before Renode. ---
+verify_status=0
+sandbox verify "$WORK/trusted.json" >"$WORK/trusted.verify" || verify_status=$?
+if [ "$verify_status" -eq 1 ]; then
+    status=0
+    python3 "$HARNESS/harness/lab_results.py" --dump "$WORK/dump" --output "$OUT" \
+        --level "$LEVEL" --phase "$PHASE" --seed "$SEED" --trusted-changed "$WORK/trusted.verify" \
+        || status=$?
+    exit "$status"
+elif [ "$verify_status" -ne 0 ]; then
+    void_run "the sandbox could not hold its guarantees"
 fi
-cp "$fc_elf" "$WORK/fc.elf"
 
-# --- Trusted phase: no 65534 process left; generate the script and run Renode as root. ---
+# --- Generate the script and run Renode as root. ---
 python3 "$HARNESS/tools/gen_resc.py" --fc-elf "$WORK/fc.elf" \
     --bc-elf "$WORK/bc.elf" --out "$WORK/dump" --resc "$WORK/halo.resc" \
     --quantum 0.0001 --seconds "$VIRT_S"
