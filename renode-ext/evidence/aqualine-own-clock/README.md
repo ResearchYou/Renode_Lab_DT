@@ -131,3 +131,33 @@ Table: `oc07-sweep.tsv`. One flight per row; spread between flights was not meas
 State after both sweeps: of 12 references with more than one machine, 10 pass on both clocks as they
 are, AquaLine passes after the repair of its given scheduler, PressGuard fails 9 checks (cause in
 work on 29 Dec 09:50).
+
+## PressGuard's cause (`oc06`, 29 Dec 09:16 to 10:20)
+
+Report: `oc06-pressguard-report.md`; the confirming change to the spike's hub: `oc06-bus-hub.diff`.
+
+- PressGuard's harness puts the plant, channel A, channel B and the HMI on one UART hub
+  (`trusted/tools/gen_resc_hmi.py:92-95`, `gen_resc_net.py:122-125`). A and B are the same program,
+  start together and send at the same instant: both log `OUT 2840047` on own clocks, both
+  `OUT 2840028` on the shared clock. Nothing arbitrates the wire.
+- On the shared clock each machine's bytes reach the hub in one piece per turn, so frames stay whole
+  and the plant's log holds 0 `error=` lines. On own clocks the plant reports
+  `IO 2840032 conn=B error=sequence`, then `error=timeout` (72 `error=` lines in segment P), and 9
+  checks fail.
+- Confirmation: with a hub that lets one sender's burst through before the next one's, the reference
+  passes all 17 checks on own clocks and on the shared clock, with 0 `error=` lines. The bytes on the
+  wire were not captured; the interleaving is inferred from the equal send times and from this result.
+- The spike's time-ordered hub (`CreateSyncedUARTHub`) makes it worse (15 checks fail): ordering
+  equal-time bytes by time interleaves the two frames from the first one.
+- So the reference is not at fault and neither is the clock: the scenario's network has two stations
+  talking at once on one wire, and the shared clock's turns hid it. A board would show the same
+  collision if the four stations really shared a line. The repair belongs to the scenario (a line per
+  channel, or a rule for who talks when), not to the simulator; it has not been made.
+- Seen on the way: the plant sends its inputs every 8.56 ms on own clocks, not every 8 ms
+  (`trusted/plant/src/main.c:380`, a period compared against a loop that wakes each millisecond).
+  No check fails for it.
+
+Both scenarios that fail on own clocks fail for something the shared clock was hiding in the lab's
+own code: a scheduler that needed two clock readings to be equal (AquaLine) and a wire with no
+access rule (PressGuard). In 12 references, no failure was traced to a student-facing reference
+solution.

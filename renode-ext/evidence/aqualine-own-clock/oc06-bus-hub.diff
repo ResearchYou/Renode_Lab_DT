@@ -1,0 +1,92 @@
+--- ../overlay/SyncedUARTHub.cs	2026-12-29 09:17:34.029164227 +0200
++++ SyncedUARTHub.cs	2026-12-29 09:53:05.678999009 +0200
+@@ -65,25 +65,73 @@
+ 
+         public ulong LateEvents { get; private set; }
+ 
++        // oc06: on a hub with more than two stations only one sender's burst is on the wire at a time.
++        // A sender keeps the wire until it has been silent for BusGap; the others' bytes wait, in order.
++        // Two-station hubs are full duplex and behave as before.
+         private void OnSync(TimeInterval elapsed)
+         {
+             var now = elapsed.Ticks;
+-            foreach(var c in pending.OrderBy(c => c.Item1).ThenBy(c => c.Item2.Name, StringComparer.Ordinal))    // stable: one sender's order is kept
++            var fresh = pending.OrderBy(c => c.Item1).ThenBy(c => c.Item2.Name, StringComparer.Ordinal).ToList();
++            pending.Clear();
++            if(stations.Count <= 2)
++            {
++                foreach(var c in fresh)
++                {
++                    var due = c.Item1 + latency;
++                    if(due <= now)
++                    {
++                        LateEvents++;
++                        due = now + 1;
++                    }
++                    Deliver(c.Item2, c.Item3, due - now);
++                }
++                return;
++            }
++            foreach(var c in fresh)
++            {
++                c.Item2.Waiting.Enqueue(Tuple.Create(c.Item1, c.Item3));
++            }
++            while(true)
+             {
+-                var due = c.Item1 + latency;
+-                if(due <= now)
++                if(owner == null)
++                {
++                    owner = stations.Where(s => s.Waiting.Count > 0).OrderBy(s => s.Waiting.Peek().Item1)
++                        .ThenBy(s => s.Name, StringComparer.Ordinal).FirstOrDefault();
++                    if(owner == null)
++                    {
++                        return;
++                    }
++                    ownerLast = owner.Waiting.Peek().Item1;
++                }
++                while(owner.Waiting.Count > 0)
+                 {
+-                    LateEvents++;
+-                    due = now + 1;
++                    var b = owner.Waiting.Dequeue();
++                    ownerLast = b.Item1;
++                    var due = Math.Max(Math.Max(b.Item1 + latency, now + 1), lastDue + 1000);
++                    lastDue = due;
++                    Deliver(owner, b.Item2, due - now);
+                 }
+-                foreach(var s in stations.Where(s => s != c.Item2))
++                if(now <= ownerLast + BusGap)
+                 {
+-                    s.Machine.ScheduleAction(TimeInterval.FromTicks(due - now), _ => s.Uart.WriteChar(c.Item3), "SyncedUARTHub");
++                    return;
+                 }
++                owner = null;
++            }
++        }
++
++        private void Deliver(Station from, byte value, ulong delay)
++        {
++            foreach(var s in stations.Where(s => s != from))
++            {
++                s.Machine.ScheduleAction(TimeInterval.FromTicks(delay), _ => s.Uart.WriteChar(value), "SyncedUARTHub");
+             }
+-            pending.Clear();
+         }
+ 
++        private Station owner;
++        private ulong ownerLast;
++        private ulong lastDue;
++        private const ulong BusGap = 300000;
++
+         private readonly ulong latency;
+         private readonly MasterTimeSource time;
+         private readonly List<Station> stations = new List<Station>();
+@@ -95,6 +143,7 @@
+             public IMachine Machine;
+             public string Name;
+             public Action<byte> Handler;
++            public readonly Queue<Tuple<ulong, byte>> Waiting = new Queue<Tuple<ulong, byte>>();
+         }
+     }
+ }
