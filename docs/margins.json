@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "bca36089",
+ "commit": "4e1c0035",
  "image": [
-  "tidemark:tm10-l1",
-  "tidemark:tm10-l2"
+  "tidemark:tm12-l1",
+  "tidemark:tm12-l2"
  ],
  "margins": [
   {
