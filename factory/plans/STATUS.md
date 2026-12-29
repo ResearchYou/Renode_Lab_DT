@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-29 23:58
+Last update: 2026-12-30 00:02
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,11 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 00:02: PressGuard persona rounds started at 00:00 (`ps20-l1` and `ps20-l2` first, four sessions at a time).**
+  They had waited on two surfaces that did not exist: the extractions of `ps20-l1` and `-l2` timed out on quota at 21:27
+  and 22:27 (16 of 16 CPUs for an hour each) and left empty directories; I had recorded "four surfaces" from the script's
+  `done` line. Re-extracted at 23:59 (27 files each). With four sessions running the relay has 1.7 GB available: no
+  worker is dispatched until chains d end. Queue behind them: HALO (f), YubiKey level 3 (g), AquaLine level 1 (h).
 - **`gt20` is not sound**: the red-team session of round 14 got 10/10 with SipHash broken on
   purpose (suite counters rewritten in memory), and the nine attack rows of the matrix ran
   the starter in the worker's and in my review (`run_mutations.sh` copies one level too

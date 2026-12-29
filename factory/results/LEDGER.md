@@ -4478,3 +4478,15 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   1.6 GiB): the budget and the pod's memory of step 4 start from these numbers.
 - The twin's UART hands over 1000 firmware bytes in 250 us: baud rate is not observable (the SPEC says so), and no
   check may rest on how long a firmware frame takes on the wire.
+
+## 30 Dec 00:02: "done" at the end of a script is not "it worked"
+
+- `prep-ps20.sh` printed `l1 extract rc=0` after an extraction that had failed on quota (the `rc` was read after an
+  `echo` in the same line had already run, and `session.py extract` returns 0 when the lab run fails) and ended with
+  `done`. I wrote "four PressGuard surfaces" into the status without listing them. The chains waited 2.5 hours more
+  than needed on the flights anyway, so no time was lost, but only by luck.
+- Rules: a prep script ends by listing what it made (`find <dir> -type f | wc -l` per surface) and I read that list, not
+  the last line; `prep-marks.sh` already refuses a surface without `firmware/`. `session.py extract` returning 0 on a
+  failed run is a defect to fix in the hub (small, mine).
+- Two chains of two sessions are four sessions: 1.2 GB of relay memory. Workers and four sessions do not fit together
+  under the 12.5 GB slice tonight.
