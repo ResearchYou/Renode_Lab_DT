@@ -59,18 +59,25 @@ Five Renode machines run `stm32f4_disco`. Only n0 and n1 run your code.
 | Node | Role | Firmware | UARTs |
 |---|---|---|---|
 | n0 | Safety channel A | yours | USART1 = cellnet, USART3 = crosslink, USART2 = console |
-| n1 | Safety channel B | yours (same ELF) | USART1 = cellnet, USART3 = crosslink, USART2 = console |
-| n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = plantnet, USART2 = evidence log |
-| n3 | Network repeater between plantnet and cellnet, and fault injector (cell network and crosslink) | trusted | USART1 = plantnet, USART3 = cellnet, UART4 and UART5 = crosslink (segment N), USART2 = injection log |
-| n4 | Operator panel (HMI), non-safety | trusted | USART1 = cellnet, USART2 = HMI log |
+| n1 | Safety channel B | yours (same ELF) | USART1 = cellnet_b, USART3 = crosslink, USART2 = console |
+| n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = cellnet, USART3 = cellnet_b (segments P, E); USART1 = plantnet (segment N); UART4 = hminet (segments P, N); USART2 = evidence log |
+| n3 | Network repeater between plantnet and the two channel lines, and fault injector (cell network and crosslink) | trusted | USART1 = plantnet, USART3 = cellnet, USART6 = cellnet_b, UART4 = crosslink, UART5 = crosslink_b (segment N), USART2 = injection log |
+| n4 | Operator panel (HMI), non-safety | trusted | USART1 = hminet, USART2 = HMI log |
 
-There are three UART hubs:
+Every serial line has two stations. These are the UART hubs:
 
-- `plantnet`: n2 and n3.
-- `cellnet`: n0, n1, n3 and n4.
-- `crosslink`: n0 and n1. In segment N it runs through n3, which passes every telegram on (and is where its crosslink faults happen).
+| Hub | Segments P and E | Segment N |
+|---|---|---|
+| `plantnet` | not used | n2 and n3 |
+| `cellnet` | n2 and n0 | n3 and n0 |
+| `cellnet_b` | n2 and n1 | n3 and n1 |
+| `hminet` | n2 and n4 (segment P only) | n2 and n4 |
+| `crosslink` | n0 and n1 | n0 and n3 |
+| `crosslink_b` | not used | n3 and n1 |
 
-Your channel cannot reach `plantnet`. Every node on `cellnet` sees every frame and filters by destination address.
+In segment N the crosslink runs through n3, which passes every telegram on (and is where its crosslink faults happen).
+
+Your channel cannot reach `plantnet`. It does not hear the other channel's frames on USART1, and it has no line to the HMI: the plant passes the channels' STATUS frames on to the HMI and the HMI's commands on to both channels (in segment N through n3). Your channel filters frames by destination address.
 
 Traffic in the cell:
 
@@ -84,7 +91,7 @@ Traffic in the cell:
 | A and B | HMI (n4) | STATUS (0x20) | every 100 ms |
 | HMI (n4) | both channels (address `0x00`) | HMI command (0x30) | at planned times, not periodic |
 
-The IO block's INPUT goes n2 -> plantnet -> n3 -> cellnet -> the channel. Your OUTPUT goes the same path back. n3 is the black channel: it may forward, hold, drop, repeat, insert, swap, corrupt or rewrite frames, and it recomputes the transport CRC after corrupting a frame.
+In segment N the IO block's INPUT goes n2 -> plantnet -> n3 -> `cellnet` (A) or `cellnet_b` (B) -> the channel. In segments P and E it goes from n2 over `cellnet` or `cellnet_b` to the channel. Your OUTPUT goes the same path back. n3 is the black channel: it may forward, hold, drop, repeat, insert, swap, corrupt or rewrite frames, and it recomputes the transport CRC after corrupting a frame.
 
 The IO block applies the same safety rules to the OUTPUT connections that your channel applies to its INPUT connection. It detects OUTPUT errors (crc, sequence, timeout), passivates its side, and re-enables a channel's valve after two consecutive valid OUTPUT telegrams.
 
@@ -369,7 +376,7 @@ All paths are under `/workspace/firmware` in the run image.
 
 | Path | State |
 |---|---|
-| `firmware/src/main.c` | Given complete. Zephyr plumbing: UART links on USART1 (cellnet) and USART3 (crosslink), transport frame parser, 4 ms scan timer and worker, logger. It reads the role word and calls the scan functions. The grader uses its own copy. |
+| `firmware/src/main.c` | Given complete. Zephyr plumbing: UART links on USART1 (`cellnet` on A, `cellnet_b` on B) and USART3 (crosslink), transport frame parser, 4 ms scan timer and worker, logger. It reads the role word and calls the scan functions. The grader uses its own copy. |
 | `firmware/include/pressguard.h` | Fixed participant datasheet: frame constants, addresses, types, PDU lengths, connection ids, timing constants, CRC parameters, INPUT/OUTPUT/STATE/ERROR/FAULT/HMI constants. |
 | `firmware/src/pg_codec.h`, `supervision.h`, `inputs.h`, `twohand.h`, `stroke.h`, `valvemon.h`, `crossmon.h`, `scan.h` | Fixed interfaces. All state lives in the structs these headers define; the function declarations are the contract. |
 | `firmware/src/inputs.c` | A stub module to write (TODO 3). |

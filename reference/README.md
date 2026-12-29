@@ -48,7 +48,7 @@ check).
 
 ## What the Zephyr main (next task) must wire
 
-- UARTs: USART1 = cellnet (INPUT from IO on `PG_CONN_IO_A`/`PG_CONN_IO_B` by channel, OUTPUT
+- UARTs: USART1 = `cellnet` on A, `cellnet_b` on B (INPUT from IO on `PG_CONN_IO_A`/`PG_CONN_IO_B` by channel, OUTPUT
   to `PG_ADDR_IO` from `output_pdu`), USART3 = crosslink (XSTATE to the partner
   `PG_ADDR_B`/`PG_ADDR_A` from `xstate`, receive via `pg_scan_xstate`), USART2 = console;
   HMI STATUS frames to `PG_ADDR_HMI` from `status`. Frames are transport frames

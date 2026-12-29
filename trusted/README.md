@@ -34,10 +34,10 @@ All builds and tests run on the cluster (never on a laptop):
 
 ## Network node (n3)
 
-`net/` is the n3 Zephyr app (spec section 2 and 5): USART1 = plantnet, USART3 = cellnet,
-USART2 = injection log. It forwards every frame between the two hubs, both directions, through
-one `pg_inject` per connection (`IO->A`, `IO->B` on plantnet->cellnet; `A->IO`, `B->IO` on
-cellnet->plantnet); other frames pass untouched. It also carries the channels' crosslink (UART4: A's hub, UART5: B's),
+`net/` is the n3 Zephyr app (spec section 2 and 5): USART1 = plantnet, USART3 = cellnet (channel A),
+USART6 = cellnet_b (channel B), USART2 = injection log. It forwards every frame between plantnet and the channels, both directions, through
+one `pg_inject` per connection (`IO->A`, `IO->B` on plantnet->channel; `A->IO`, `B->IO` on
+channel->plantnet); other frames pass untouched, and one for neither channel goes to both. It also carries the channels' crosslink (UART4: A's hub, UART5: B's),
 from the receive interrupt, and changes it in the probes of `common/pg_xl_table.h`
 ([SCENARIO.md](../docs/SCENARIO.md), "Crosslink probes"). Each injection is logged as
 `PG_INJ t=<us> fault=<F0..F9> conn=<id> ...` and `NET fwd_up=<n> fwd_down=<n>` once per virtual
@@ -46,13 +46,13 @@ then per plan F event `t_ms` and `fault << 8 | conn index`. `generate_plan.py --
 `sysbus WriteDoubleWord` lines; n3 reads the table once at boot and calls `pg_inject_arm` when
 each event's time comes (`net/src/main.c` `table_load` and `table_arm`, called from `work_entry`). `tools/run_net.sh SEED` builds
 plant, fake_ch and net, runs segment N for 21 virtual s (gen_resc_net.py: n2 on plantnet, n3
-between plantnet and cellnet, fake channel on cellnet as machine `n0` with its own OUTPUT
+between plantnet and the channels, fake channels `n0` (`cellnet`) and `n1` (`cellnet_b`) with their own OUTPUT
 faults off, log `n0.log`; `--with-hmi` adds n4 with an empty table) and runs
 `tools/check_inject.py`.
 
 ## HMI node (n4) and the three segments (ps-02c)
 
-`hmi/` is the n4 Zephyr app (spec section 2 and 3): USART1 = cellnet, USART2 = HMI log. It sends
+`hmi/` is the n4 Zephyr app (spec section 2 and 3): USART1 = hminet (to the plant), USART2 = HMI log. It sends
 the plan's H1 commands (type 0x30, dst 0x00 (HMI -> both), src 0x40, one byte: 0x01 START,
 0x02 MUTE_CURTAIN, 0x03 ACK) at the times of the command table at `0x080E0000` in its flash
 (`common/pg_hmi_table.h`, written by `gen_resc_hmi.py` from `generate_plan.py --resc-words
@@ -61,9 +61,9 @@ command sent and `PG_HMI_STATUS t=<us> src=<A|B> state=.. faults=.. err=.. count
 for each STATUS frame received (type 0x20, dst 0x40), and sends nothing else.
 
 `tools/run_segments.sh SEED` builds plant, fake_ch, net and hmi once, generates the three
-segments' scripts (P: gen_resc_hmi.py, 25 s, n2 + n0 + n4 on cellnet, H1 table in n4, no n3;
+segments' scripts (P: gen_resc_hmi.py, 25 s, n2 + n0 + n1 + n4, two stations a hub, H1 table in n4, no n3;
 N: gen_resc_net.py --hmi, 21 s, as run_net.sh plus n4 with an empty table; E: gen_resc_hmi.py
---no-hmi --seconds 20, n2 + n0 only, no tables), runs them together (or with `--serial` one
+--no-hmi --seconds 20, n2 + n0 + n1, no tables), runs them together (or with `--serial` one
 after the other), prints per-segment wall time and peak memory and the total wall time, then
 prints `inject:` from `check_inject.py` on N and `hmi:` from `check_hmi.py PLAN.jsonl n4.log` on
 P. `tools/tests/test_check_hmi.py` has one passing and one failing case per rule of
@@ -197,7 +197,7 @@ Places where the code cannot follow the spec, reported, spec unchanged:
 `pg_op_apply_faults(pg_press_inputs())`; the operator callback posts `EVT <t_us> ...` through the
 logger queue. `fake_ch` is one ELF on n0 (role 0x0A) and n1 (role 0x0B) at `0x080FC000`, each
 playing its own channel with the ps-03a test controller on INPUT and logging `OUT <t_us>` per
-OUTPUT telegram. P and E put n2, n0, n1 (and n4) on one hub (`cellnet`, no n3).
+OUTPUT telegram. P and E link n2 to n0 (`cellnet`), to n1 (`cellnet_b`) and, in P, to n4 (`hminet`); there is no n3.
 `pg_operator.c/.py`: an overlay event that lands while another runs waits in a pending queue
 (it was dropped before); O7's overlay ends on its reset falling edge (it never ended before and
 blocked O8). `generate_plan.py` spaces E1-E3 at least 2 s apart (each holds up to 1 s; window

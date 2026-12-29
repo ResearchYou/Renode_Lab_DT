@@ -3,7 +3,7 @@ title: "PressGuard: two-channel safety controller for a hydraulic press"
 hardware:
   - 2x STM32F4 (Cortex-M4F) safety channels on Renode, one ELF distinguished by a role word
   - 3x trusted STM32F4 nodes on Renode (press plant with IO block, network fault injector, HMI panel)
-  - UART hubs: plantnet, cellnet and a 4 ms crosslink between channels A and B
+  - UART hubs: two stations each; plantnet, cellnet, cellnet_b, hminet and a 4 ms crosslink between channels A and B (crosslink_b in segment N)
 toolchain: zephyr-4.4.1
 # What the plant, the network and the panel logged in virtual time, one file per segment and node. The entrypoint
 # leaves these logs in /tmp/pg; a row that is compared copies them (docs/INSTRUCTOR.md, "Repeatable").

@@ -45,13 +45,17 @@ IIIC (ISO 13851); stop categories and reset on a falling edge (ISO 13849-1); mut
 | Node | Role | Firmware | UARTs |
 |---|---|---|---|
 | n0 | Safety channel A | participant | USART1 = cellnet, USART3 = crosslink, USART2 = console |
-| n1 | Safety channel B (same ELF) | participant | same as n0 |
-| n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = plantnet, USART2 = evidence log |
-| n3 | Network (repeater between plantnet and cellnet) and fault injector | trusted | USART1 = plantnet, USART3 = cellnet, UART4 and UART5 = crosslink (segment N), USART2 = injection log |
-| n4 | Operator panel (HMI), non-safety | trusted | USART1 = cellnet, USART2 = HMI log |
+| n1 | Safety channel B (same ELF) | participant | USART1 = cellnet_b, USART3 = crosslink, USART2 = console |
+| n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = cellnet, USART3 = cellnet_b (P, E); USART1 = plantnet (N); UART4 = hminet (P, N); USART2 = evidence log |
+| n3 | Network (repeater between plantnet and the two channel lines) and fault injector | trusted | USART1 = plantnet, USART3 = cellnet, USART6 = cellnet_b, UART4 = crosslink, UART5 = crosslink_b (segment N), USART2 = injection log |
+| n4 | Operator panel (HMI), non-safety | trusted | USART1 = hminet, USART2 = HMI log |
 
-Hubs: `plantnet` (n2, n3), `cellnet` (n0, n1, n3, n4), `crosslink` (n0, n1; in segment N n0 and n3, and `crosslink_b` n1 and n3). The participant
-cannot reach plantnet. Every node on cellnet sees every frame and filters by destination.
+Hubs, two stations each: in segment N `plantnet` (n2, n3), `cellnet` (n3, n0), `cellnet_b` (n3, n1), `hminet` (n2, n4), `crosslink` (n0, n3) and `crosslink_b` (n3, n1); in segments P and E
+`cellnet` (n2, n0), `cellnet_b` (n2, n1), `crosslink` (n0, n1) and, in P only, `hminet` (n2, n4). The participant cannot reach plantnet. The plant passes the channels' STATUS frames on to the
+HMI and the HMI's commands on to both channels (in N through n3); every node still filters frames by destination.
+
+Why every link has two stations: the kit's UART hub does not arbitrate. Two stations that send at the same instant on one hub interleave byte by byte. The old layout, with the plant,
+both channels and the HMI on one hub, passed only on Renode's shared clock (evidence: branch `dev/renode-extensions`, `renode-ext/evidence/aqualine-own-clock/oc06-pressguard-report.md`; with a clock per machine the reference of `ps19-l4` failed 9 of 17 checks). `trusted/tools/tests/test_wires.py` now holds the rule.
 
 USART2 is the Zephyr console on `stm32f4_disco`, so every node logs there.
 
@@ -211,7 +215,7 @@ so a halted channel is as silent behind n3 as before it
 (`test_a_halted_channel_is_silent_behind_the_forwarder`). In Renode (`ps19-nodes-ps18` and `-ps19`, seed 3, the
 same image tree but for the forwarder and probes) the OUT lines of both channels are equal to the microsecond in all
 three segments. Seven times in N one channel's valve goes off after
-the other's, by 32 ms (once 24), the same on both, with n3 in the path as without: the delay is below what the 4 ms scan shows. P and E have no n3: A and B share one hub,
+the other's, by 32 ms (once 24), the same on both, with n3 in the path as without: the delay is below what the 4 ms scan shows. P and E have no n3: the crosslink connects A and B directly,
 and X1 and the partner stop of 45 ms are measured there.
 
 A probe is armed at its plan time `t_s`. It then takes a closing stroke (both OUTPUTs with
