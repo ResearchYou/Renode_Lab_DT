@@ -2,10 +2,10 @@
 """How far the reference stays from every numeric limit: docs/margins.json and the table in
 docs/INSTRUCTOR.md.
 
-    python tests/margins.py --l1 ~/lab-runs/cg15 --l2 ~/lab-runs/cg15/l2-accepted-1945
+    python tests/margins.py --tag cg17 --commit 5dc4e18d --l1 ~/lab-runs/cg17 --l2 ~/lab-runs/cg17/l2-accepted-1951
 
-The cluster rows are the `reference@*` rows flown on cg15 (pair and reference batches of both levels)
-(seeds 1, 1); the numbers are measured from the four trusted logs saved by `lab batch
+The cluster rows are the `reference@*` rows flown on the images of --tag (pair and reference batches of
+both levels); --commit is the `revision` of their build logs; the numbers are measured from the four trusted logs saved by `lab batch
 --full-output`.  The 1000-seed twin numbers are marked twin.
 """
 from __future__ import annotations
@@ -276,6 +276,7 @@ def main(argv=None) -> int:
     ap.add_argument("--l1", type=Path, required=True)
     ap.add_argument("--l2", type=Path, required=True)
     ap.add_argument("--commit", default=None)
+    ap.add_argument("--tag", required=True, help="the images' tag: cg17 for coldgate:cg17-l1, -l2")
     a = ap.parse_args(argv)
     runs = collect_runs([a.l1, a.l2])
     if not runs:
@@ -354,7 +355,7 @@ def main(argv=None) -> int:
     import subprocess
     commit = a.commit or subprocess.check_output(["git", "rev-parse", "--short=8", "HEAD"],
                                                   cwd=ROOT, text=True).strip()
-    doc = {"schema": "lab.margins/1", "commit": commit, "image": ["coldgate:cg15-l1", "coldgate:cg15-l2"],
+    doc = {"schema": "lab.margins/1", "commit": commit, "image": [f"coldgate:{a.tag}-l1", f"coldgate:{a.tag}-l2"],
            "failed_checks": {"1": 0, "2": 0}, "margins": out_rows, "counted": counted,
            "not_numeric": NOT_NUMERIC}
     (ROOT / "docs" / "margins.json").write_text(json.dumps(doc, indent=1) + "\n")
