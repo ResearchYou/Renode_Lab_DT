@@ -4357,3 +4357,11 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - ColdGate: the client's TX line is missing in the flown `silent` control rows; as a stamp it turns their verdict from `two-clients` failed into `run-completes` failed. Rejected, patch kept in `~/lab-reports/20261226/cg16a-rejected.patch`.
 - Lesson for briefs of this kind: the worker's tests used reference logs only. The goal check must include: the changed ending run over EVERY flown row of the last matrix (controls and mutants), and no row changes its `run-completes`. The orchestrator runs that before a commit in any case.
 - Lesson for the design: "plan-driven" lines of a trusted client are not own-clock lines when the client needs the firmware's answer to proceed. Scenarios without a trusted timer line wait for the kit's pace marks.
+
+## 29 Dec 19:18: a run cut into slices is the same run only when the cuts lie on whole quanta (cg16spike)
+
+- ColdGate, 4 machines, quantum 100 us, serial execution, reference row, levels 1 and 2: 10 slices on whole quanta: five trusted logs byte for byte as the whole run (seeds 1 and 2, repeated). 33 equal slices, ends between quanta: all five differ, the rows still pass.
+- Cost of slices: none measurable (105.7 s whole, 105.5 s in 10 slices of Renode wall time at level 1).
+- Kit `f846d762` (`dev/kit-pace-marks`): marks need the quantum and lie on whole quanta. Flight `cg16spike2` tests that 33 slices are then the same run.
+- Mistake of mine: the first flight's compare looked for rows under `l1/output/batch`, but `--parallel 2` puts them under `l1/p1/...`; 0 of 24 "the same" was a missing file every time. A compare step must fail loudly on a missing file, apart from a different one.
+- Not known: a script that sets no quantum (single machine). Study `st02` finds which scenarios that concerns.
