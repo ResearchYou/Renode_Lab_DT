@@ -85,7 +85,9 @@ def run(script: Path, log: Path, dump: Path, *, timeout_s: float, cpu_budget_s: 
         done.set()
         watcher.join()
     return {**info, "peak_mib": round(seen["peak"]), "memory_limit_mib": memory_mib,
-            "memory_exceeded": seen["exceeded"], "output_limit_mib": output_mib, "output_exceeded": seen["output"]}
+            "memory_exceeded": seen["exceeded"], "output_limit_mib": output_mib,
+            # labkit 1.6.1 has an output limit of its own and may stop the run first: its word stays.
+            "output_exceeded": seen["output"] or info.get("output_exceeded", "")}
 
 
 def main() -> int:
