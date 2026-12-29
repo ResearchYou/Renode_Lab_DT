@@ -35,7 +35,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 1,
+     "local_checks": 1,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "aql13c",
@@ -52,7 +59,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 12,
+     "local_checks_failed": 6,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "aql15",
@@ -69,7 +83,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 5,
+     "local_checks": 6,
+     "local_checks_failed": 1,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "aql21",
@@ -86,7 +107,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 7,
+     "local_checks_failed": 1,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "aql22",
@@ -103,12 +131,19 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
    "branch": "dev/aqualine-sched",
-   "commit": "064b68a2395c46d5d51931672c15c453b25ef8e4",
+   "commit": "3a3bfd97b1524071658d9b8cc1807d5a2d607aea",
    "manifest": {
     "present": true,
     "id": "aqualine",
@@ -1278,7 +1313,11 @@
      "level": "1",
      "built_from": "8daff1eb875f42f03a5100d2a4c069718c8cac02",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "docker/scripts/entrypoint.sh",
+      "trusted/tools/gen_resc.py",
+      "trusted/tools/plc_report.py"
+     ],
      "digest": "sha256:7a897a9fcc63f185e3afd31f7f3b35ce96ccc5f3aafea14de2a4d3370b1f1b76",
      "build_log": "/home/ultra/lab-runs/aql23/build1.log",
      "older_digests": 0,
@@ -1436,7 +1475,11 @@
      "level": "2",
      "built_from": "8daff1eb875f42f03a5100d2a4c069718c8cac02",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "docker/scripts/entrypoint.sh",
+      "trusted/tools/gen_resc.py",
+      "trusted/tools/plc_report.py"
+     ],
      "digest": "sha256:172fc7bb7ca8b4421c3cd021a488e8d84f8d7e74977f5543a518c55b019b7be4",
      "build_log": "/home/ultra/lab-runs/aql23/build2.log",
      "older_digests": 0,
@@ -1644,7 +1687,14 @@
      "sessions_with_hints": 3,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 6,
+     "local_checks": 24,
+     "local_checks_failed": 16,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 16,
+     "judged_failures_after_green_local": 14
     },
     {
      "tag": "bms16-l1",
@@ -1661,7 +1711,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "bms16-l2",
@@ -1678,7 +1735,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "bms16-l3",
@@ -1695,7 +1759,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 1,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 8,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -3693,7 +3764,14 @@
      "sessions_with_hints": 3,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 39,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "r3fix",
@@ -3710,7 +3788,14 @@
      "sessions_with_hints": 4,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 4,
+     "local_checks": 74,
+     "local_checks_failed": 62,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 60,
+     "judged_failures_after_green_local": 15
     },
     {
      "tag": "r4fix2",
@@ -3727,7 +3812,14 @@
      "sessions_with_hints": 5,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 5,
+     "local_checks": 98,
+     "local_checks_failed": 78,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 40,
+     "judged_failures_after_green_local": 26
     },
     {
      "tag": "r5fix3",
@@ -3744,7 +3836,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 4,
+     "local_checks": 101,
+     "local_checks_failed": 76,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 38,
+     "judged_failures_after_green_local": 25
     },
     {
      "tag": "r6fix",
@@ -3761,7 +3860,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": null,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 5,
+     "local_checks": 223,
+     "local_checks_failed": 191,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 37,
+     "judged_failures_after_green_local": 28
     },
     {
      "tag": "r7fix",
@@ -3778,7 +3884,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 5,
+     "local_checks": 33,
+     "local_checks_failed": 21,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 5,
+     "judged_failures_after_green_local": 2
     },
     {
      "tag": "gt17",
@@ -3795,7 +3908,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 5,
+     "local_checks": 20,
+     "local_checks_failed": 13,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 8,
+     "judged_failures_after_green_local": 4
     },
     {
      "tag": "gt18",
@@ -3812,7 +3932,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 5,
+     "local_checks": 19,
+     "local_checks_failed": 10,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 2
     },
     {
      "tag": "gt19",
@@ -3829,7 +3956,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 5,
+     "local_checks": 18,
+     "local_checks_failed": 11,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "gt20",
@@ -3846,7 +3980,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 5,
+     "local_checks": 33,
+     "local_checks_failed": 24,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 4
     },
     {
      "tag": "gt24-l1",
@@ -3863,7 +4004,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gt24-l2",
@@ -3880,7 +4028,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gt24",
@@ -3897,7 +4052,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 1,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gt26-l1",
@@ -3914,7 +4076,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 13,
+     "local_checks_failed": 7,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gt26-l2",
@@ -3931,7 +4100,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 13,
+     "local_checks_failed": 7,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gt26",
@@ -3948,7 +4124,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 26,
+     "local_checks_failed": 20,
+     "sessions_failed_local_first": 5,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gt27-l2",
@@ -3965,7 +4148,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 11,
+     "local_checks_failed": 5,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -5251,7 +5441,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "hc07-l2",
@@ -5268,7 +5465,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "hc12-l1",
@@ -5285,7 +5489,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 12,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "hc12-l2",
@@ -5302,7 +5513,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": null,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 11,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -6268,7 +6486,14 @@
      "sessions_with_hints": 3,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 4,
+     "local_checks": 22,
+     "local_checks_failed": 12,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 36,
+     "judged_failures_after_green_local": 16
     },
     {
      "tag": "ps19-l1",
@@ -6285,7 +6510,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 12,
+     "local_checks_failed": 6,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "ps19-l2",
@@ -6302,7 +6534,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 6,
+     "local_checks": 13,
+     "local_checks_failed": 7,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "ps19-l3",
@@ -6319,7 +6558,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 6,
+     "local_checks": 20,
+     "local_checks_failed": 11,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 3
     },
     {
      "tag": "ps19-l4",
@@ -6336,7 +6582,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 6,
+     "local_checks": 15,
+     "local_checks_failed": 6,
+     "sessions_failed_local_first": 5,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 10,
+     "judged_failures_after_green_local": 10
     }
    ],
    "error": null,
@@ -7592,7 +7845,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 6,
+     "local_checks": 59,
+     "local_checks_failed": 29,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 21,
+     "judged_failures_after_green_local": 16
     },
     {
      "tag": "o15-l1",
@@ -7609,7 +7869,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
+     "local_checks_failed": 1,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 4
     },
     {
      "tag": "o15-l2",
@@ -7626,7 +7893,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 5,
+     "local_checks": 8,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "o15-l3",
@@ -7643,7 +7917,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 6,
+     "local_checks": 12,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 5,
+     "judged_failures_after_green_local": 5
     }
    ],
    "error": null,
@@ -9488,7 +9769,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 3,
+     "local_checks": 13,
+     "local_checks_failed": 3,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 8,
+     "judged_failures_after_green_local": 7
     },
     {
      "tag": "qn07",
@@ -9505,7 +9793,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": null,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 6,
+     "local_checks": 19,
+     "local_checks_failed": 11,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 4
     },
     {
      "tag": "qn21",
@@ -9522,7 +9817,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 6,
+     "local_checks": 21,
+     "local_checks_failed": 13,
+     "sessions_failed_local_first": 5,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 3
     },
     {
      "tag": "qn21-l2",
@@ -9539,7 +9841,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 6,
+     "local_checks": 29,
+     "local_checks_failed": 19,
+     "sessions_failed_local_first": 5,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 3
     }
    ],
    "error": null,
@@ -10635,7 +10944,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 5,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -11098,7 +11414,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 10,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "vg09-l2",
@@ -11115,7 +11438,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 1,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "vg09-l3",
@@ -11132,7 +11462,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "vg10-l1",
@@ -11149,7 +11486,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 10,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "vg10-l2",
@@ -11166,7 +11510,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "vg10-l3",
@@ -11183,7 +11534,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -12250,7 +12608,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": null,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "l2r",
@@ -12267,7 +12632,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": null,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "l21b",
@@ -12284,7 +12656,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "l3",
@@ -12301,7 +12680,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "l3b",
@@ -12318,7 +12704,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "bt02",
@@ -12335,7 +12728,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "yk08",
@@ -12352,7 +12752,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "yk09",
@@ -12369,7 +12776,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "yk17",
@@ -12386,7 +12800,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 6,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "yk17-l4",
@@ -12403,7 +12824,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "yk17-l2",
@@ -12420,7 +12848,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -13497,7 +13932,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gs05-l2",
@@ -13514,7 +13956,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": 0,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 10,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gs06-l1",
@@ -13531,7 +13980,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gs06-l2",
@@ -13548,7 +14004,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": 0,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 11,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gs07-l1",
@@ -13565,7 +14028,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 6,
+     "local_checks": 10,
+     "local_checks_failed": 3,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 3
     },
     {
      "tag": "gs07-l2",
@@ -13582,7 +14052,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 5,
+     "local_checks": 10,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 2
     }
    ],
    "error": null,
@@ -14407,7 +14884,7 @@
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "5d75e9220a5f75686ee5dfd655ada8e5137340d1",
+   "commit": "15a8f824558c379934f6399d445a0fcad4d54379",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -14591,7 +15068,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:231"
+     "trusted/tools/grade.py:232"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -14608,7 +15085,7 @@
     "trusted_record": [
      "trusted/tools/checks.py:35",
      "trusted/tools/checks.py:51",
-     "trusted/tools/grade.py:213"
+     "trusted/tools/grade.py:215"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -14617,7 +15094,9 @@
     "renode_starts": [
      "trusted/tools/grade.py:168"
     ],
-    "matrix_only": []
+    "matrix_only": [
+     "trusted/tools/grade.py:204"
+    ]
    },
    "machines": [
     {
@@ -14938,7 +15417,9 @@
      "level": "1",
      "built_from": "3e9a8a82ef1be6087af714207478f15e45405646",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "trusted/tools/grade.py"
+     ],
      "digest": "sha256:484e445cdc45b8cbfd27fae96299591679e64dfa70b41e8cc93bfdd9d5e46501",
      "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv08-l1-20261225T083914Z.json",
      "older_digests": 0,
@@ -15048,7 +15529,9 @@
      "level": "2",
      "built_from": "3e9a8a82ef1be6087af714207478f15e45405646",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "trusted/tools/grade.py"
+     ],
      "digest": "sha256:78c9add6a1da826756a0eda957e71a94bc6e67494d55abb9e5f359f4ac9f8558",
      "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv08-l2-20261225T064755Z.json",
      "older_digests": 0,
@@ -15199,7 +15682,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "gv04-l2",
@@ -15216,7 +15706,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 5,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -16055,7 +16552,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "cs15-l1",
@@ -16072,7 +16576,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "cs15-l2",
@@ -16089,7 +16600,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": 0,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 11,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -17097,7 +17615,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "tm10-l2",
@@ -17114,7 +17639,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 5,
+     "local_checks": 9,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 2
     }
    ],
    "error": null,
@@ -17871,7 +18403,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 4
     },
     {
      "tag": "cg12-l2",
@@ -17888,7 +18427,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "cg15-l1",
@@ -17905,7 +18451,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 9,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "cg15-l2",
@@ -17922,7 +18475,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -18799,7 +19359,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 6,
+     "local_checks": 18,
+     "local_checks_failed": 3,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 17,
+     "judged_failures_after_green_local": 17
     },
     {
      "tag": "uv15-l2",
@@ -18816,7 +19383,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 6,
+     "local_checks": 7,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 9,
+     "judged_failures_after_green_local": 9
     },
     {
      "tag": "uv15-l3",
@@ -18833,7 +19407,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 6,
+     "local_checks": 11,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 5,
+     "judged_failures_after_green_local": 5
     }
    ],
    "error": null,
@@ -20282,7 +20863,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 6,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "tc11-l2",
@@ -20299,7 +20887,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": 0,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 8,
+     "judged_failures_after_green_local": 7
     },
     {
      "tag": "tc11-l3",
@@ -20316,7 +20911,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 2,
+     "local_checks": 2,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -21625,7 +22227,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 7,
+     "local_checks_failed": 1,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "qt04-l2",
@@ -21642,7 +22251,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 5,
+     "local_checks": 5,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 6,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "qt07d-l2",
@@ -21659,7 +22275,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 2,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 5,
+     "local_checks": 5,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "qt07d-l1",
@@ -21676,7 +22299,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": 0,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 5,
+     "local_checks": 7,
+     "local_checks_failed": 1,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 5,
+     "judged_failures_after_green_local": 3
     }
    ],
    "error": null,
@@ -22685,7 +23315,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": 0,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 6,
+     "judged_failures_after_green_local": 6
     },
     {
      "tag": "sw06-l2",
@@ -22702,7 +23339,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -23729,7 +24373,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "bn06-l2",
@@ -23746,7 +24397,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": 0,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 5,
+     "local_checks": 8,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 12,
+     "judged_failures_after_green_local": 11
     },
     {
      "tag": "bn08-l1",
@@ -23763,7 +24421,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 10,
+     "local_checks_failed": 4,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
     },
     {
      "tag": "bn08-l2",
@@ -23780,7 +24445,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": 0,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 5,
+     "local_checks": 7,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 17,
+     "judged_failures_after_green_local": 11
     }
    ],
    "error": null,
@@ -24828,7 +25500,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 5,
+     "local_checks": 6,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 19,
+     "judged_failures_after_green_local": 13
     },
     {
      "tag": "mt07-l2",
@@ -24845,7 +25524,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 6,
+     "local_checks": 10,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 15,
+     "judged_failures_after_green_local": 14
     }
    ],
    "error": null,
@@ -25653,7 +26339,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 1,
+     "local_checks": 1,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "aql13c",
@@ -25670,7 +26363,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 12,
+     "local_checks_failed": 6,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "aql15",
@@ -25687,7 +26387,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 5,
+     "local_checks": 6,
+     "local_checks_failed": 1,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "aql21",
@@ -25704,7 +26411,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 7,
+     "local_checks_failed": 1,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "aql22",
@@ -25721,7 +26435,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 2,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -27263,7 +27984,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "hc07-l2",
@@ -27280,7 +28008,14 @@
      "sessions_with_hints": 0,
      "blocks_rejected": null,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "hc12-l1",
@@ -27297,7 +28032,14 @@
      "sessions_with_hints": 1,
      "blocks_rejected": null,
      "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 12,
+     "judged_failures_after_green_local": 0
     },
     {
      "tag": "hc12-l2",
@@ -27314,7 +28056,14 @@
      "sessions_with_hints": 2,
      "blocks_rejected": null,
      "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 11,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -27748,7 +28497,7 @@
    "rounds": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "5d75e9220a5f75686ee5dfd655ada8e5137340d1",
+   "commit": "15a8f824558c379934f6399d445a0fcad4d54379",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -27932,7 +28681,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:231"
+     "trusted/tools/grade.py:232"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -27949,7 +28698,7 @@
     "trusted_record": [
      "trusted/tools/checks.py:35",
      "trusted/tools/checks.py:51",
-     "trusted/tools/grade.py:213"
+     "trusted/tools/grade.py:215"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -27958,7 +28707,9 @@
     "renode_starts": [
      "trusted/tools/grade.py:168"
     ],
-    "matrix_only": []
+    "matrix_only": [
+     "trusted/tools/grade.py:204"
+    ]
    },
    "machines": [
     {

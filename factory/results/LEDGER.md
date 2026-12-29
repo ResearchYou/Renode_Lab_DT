@@ -4314,3 +4314,8 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - 552facd2 on `dev/halo-sandbox`: snapshot, build, verify; harness closed in the image. `trusted/harness` 36 passed (28 before).
 - Not run in an image yet. `hc24` builds now; selftest and pairs after `ps20mx`; matrices after `pv09`.
 - A deadlock of two pytest waiters (mine and a worker's) cost 6 minutes; `~/lab-scratch/bin/pt-wait.sh` reads process names instead.
+
+## 29 Dec 15:58: gate (g) reads local checks (gg01)
+
+- FAIL-EASY now needs: every session passed its first judged run without a hint and without a failed local check before it.
+- GhostTag (g): PASS. YubiKey (g): FAIL-EASY, unchanged. `factory/bin/tests` 372 passed.
