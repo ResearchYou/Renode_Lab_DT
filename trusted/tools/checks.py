@@ -36,8 +36,7 @@ TABLE: dict[str, tuple[str, int, str]] = {
     "idle-end": ("functional", 3, "R15: silence gives the association up; short silence does not"),
 }
 
-ONLY_LEVEL_2 = ("long", "frame-size", "window-limit", "window-used", "not-ready", "retransmit",
-                "once", "idle-end")
+ONLY_LEVEL_2 = ("long", "frame-size", "window-limit", "window-used", "not-ready", "retransmit")
 
 
 def ids(level: int) -> tuple[str, ...]:

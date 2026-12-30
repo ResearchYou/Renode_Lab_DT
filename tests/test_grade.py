@@ -30,8 +30,8 @@ def excerpt():
 
 def test_table_levels_and_weights():
     assert [r["id"] for r in checks.table(1)] == ["build", "host-tests", *link.CHECKS1]
-    assert [r["id"] for r in checks.table(2)] == ["build", "host-tests", *link.CHECKS1, *link.CHECKS2]
-    assert sum(r["weight"] for r in checks.table(1)) == 21
+    assert [r["id"] for r in checks.table(2)] == ["build", "host-tests", *link.CHECKS2_ALL]
+    assert sum(r["weight"] for r in checks.table(1)) == 26
     assert sum(r["weight"] for r in checks.table(2)) == 43
     for row in checks.table(2):
         assert set(row) == {"id", "title", "group", "weight"}
@@ -71,7 +71,7 @@ def test_record_skips_run_completes_and_uses_table_metadata(tmp_path):
     assert verdict == "pass" and why == ""
     doc = results.to_dict()
     assert "run-completes" not in [c["id"] for c in doc["checks"]]
-    assert len(doc["checks"]) == 6
+    assert len(doc["checks"]) == 8
     assert results.write(tmp_path) == 0
 
 
@@ -123,3 +123,34 @@ def test_grade_points_the_model_at_the_harness_and_passes_the_level_budget(tmp_p
             grade.emulate(None, 1)
         assert seen["cpu_budget_s"] == grade.CPU_BUDGET_S[level]
         assert seen["timeout_s"] == 120.0
+
+
+# ---- lk13: level 1 has once and idle-end (D4) ----
+L1_CHECKS = ["framing", "connect", "reads", "split", "sequence", "ignores", "run-completes",
+             "once", "idle-end"]
+L2_CHECKS = ["framing", "connect", "reads", "split", "sequence", "ignores", "run-completes",
+             "long", "frame-size", "window-limit", "window-used", "not-ready", "retransmit",
+             "once", "idle-end"]
+
+
+def test_l1_check_table_gets_once_and_idle_end_same_weights_as_level2():
+    assert list(link.CHECKS1) == L1_CHECKS
+    assert list(checks.ids(1)) == ["build", "host-tests", *L1_CHECKS]
+    assert list(checks.ids(2)) == ["build", "host-tests", *L2_CHECKS]
+    t1 = {r["id"]: r for r in checks.table(1)}
+    t2 = {r["id"]: r for r in checks.table(2)}
+    assert sum(r["weight"] for r in checks.table(1)) == 26
+    assert sum(r["weight"] for r in checks.table(2)) == 43
+    for cid in ("once", "idle-end"):
+        assert t1[cid] == t2[cid]
+    assert t1["once"]["weight"] == 2 and t1["idle-end"]["weight"] == 3
+
+
+def test_level1_probe_refusal_owner_and_silent_fails_not_void():
+    plan = link.draw(1, 1)
+    silent, _, verdict = link.evaluate(link.fly(plan, "silent"), plan)
+    assert verdict == "fail" and silent["once"] and silent["idle-end"]
+    no_idle, _, verdict = link.evaluate(link.fly(plan, "no_idle"), plan)
+    assert verdict == "fail" and no_idle["idle-end"]
+    disc, _, verdict = link.evaluate(link.fly(plan, "disc_ignored"), plan)
+    assert verdict == "fail" and disc["connect"] and not disc["idle-end"], disc

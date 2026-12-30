@@ -57,10 +57,12 @@ def weights(level):
 def test_t1_check_table(level):
     w = weights(level)
     emitted = set(checks.ids(level)) | {"trusted-inputs"}
-    expected = [(cid, w[cid]) for cid in DOC["checks"] if cid in emitted]
+    pending = {"once", "idle-end"} if level == 1 else set()  # lk13: statement follows in build step
+    expected = [(cid, w[cid]) for cid in DOC["checks"] if cid in emitted and cid not in pending]
     got = check_table(text(level))
     assert got == expected, f"level {level}: got {got}, expected {expected}"
     assert sum(p for _, p in got) == (22 if level == 1 else 44)
+    assert sum(w[cid] for cid in emitted) == (27 if level == 1 else 44)
 
 
 # T2: every number with a unit in a rule equals the model's constant.

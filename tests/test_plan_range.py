@@ -144,7 +144,7 @@ def check_plan(plan, values, level, seed):
     assert plan["ack"] % 100 == 0, f"ack step {plan['ack']} ({where})"
     assert 0 <= plan["phase"] < link.TICK, f"phase {plan['phase']} ({where})"  # link.py:41,176
     assert plan["end"] > 0 and plan["end"] % link.STAMP == 0, f"end {plan['end']} ({where})"
-    top = 8_100_000 if level == 1 else 37_000_000
+    top = 14_500_000 if level == 1 else 37_000_000
     assert plan["steps"], f"no steps ({where})"
     for s in plan["steps"]:
         check_step(s, level, seed)
@@ -197,3 +197,64 @@ def test_parser_rejects_unknown_field_and_line():
         assert "unknown plan line" in str(e)
     else:
         raise AssertionError("unknown line accepted")
+
+# ---- lk13: level 1 gets R14/R15 in its plan (D2), level 2's draw stays equal (D3) ----
+import hashlib  # noqa: E402
+import json  # noqa: E402
+
+OLD_L1_KINDS = ("connect", "read", "read", "noise", "read", "noise", "read", "noise", "read",
+                "read", "disconnect", "probe", "connect", "read", "read", "disconnect")
+L2_DRAW_SHA256 = "f0a01948451e29458832d471a082fb37010331b981e4d521486ff335c32d7bf3"
+
+
+def is_subsequence(needle, haystack):
+    it = iter(haystack)
+    return all(any(x == y for y in it) for x in needle)
+
+
+def test_l1_plan_keeps_old_steps_and_adds_the_timed_rules():
+    for base in (1, 50001):
+        for seed in range(base, base + 1000):
+            plan = link.draw(1, seed)
+            steps = plan["steps"]
+            kinds = [s["kind"] for s in steps]
+            assert is_subsequence(OLD_L1_KINDS, kinds), (seed, kinds)
+            assert kinds.count("connect") == 3 and kinds.count("disconnect") == 2
+            assert kinds.count("probe") == 2
+            dups = [i for i, s in enumerate(steps) if s["kind"] == "dup"]
+            assert len(dups) == 1, seed
+            prev = steps[dups[0] - 1]
+            assert prev["kind"] == "read" and not prev.get("split") and prev["n"] <= 16, seed
+            shorts = [i for i, s in enumerate(steps)
+                      if s["kind"] == "read" and s.get("quiet")]
+            assert len(shorts) == 1, seed
+            short = steps[shorts[0]]
+            assert link.SHORT_QUIET[0] <= short["gap"] <= link.SHORT_QUIET[1], seed
+            assert not short.get("faults"), seed
+            longs = [i for i, s in enumerate(steps)
+                     if s["kind"] == "read" and "mute" in s.get("faults", {})]
+            assert len(longs) == 1, seed
+            long = steps[longs[0]]
+            assert link.LONG_QUIET[0] <= long["limit"] <= link.LONG_QUIET[1], seed
+            assert not long.get("quiet"), seed
+            assert steps[longs[0] + 1]["kind"] == "probe", seed
+            assert steps[longs[0] + 2]["kind"] == "connect", seed
+            assert shorts[0] > longs[0] + 2, seed          # (b) after the new connect
+            for s in steps:
+                bad = set(s.get("faults", {})) - {"mute"}
+                assert not bad, (seed, s["kind"], bad)     # no lost answer needs a resend
+
+
+def test_l1_reference_passes_without_a_resend_timer(monkeypatch):
+    monkeypatch.setattr(link, "T1", 10**9)
+    for base in (1, 50001):
+        for seed in range(base, base + 25):
+            plan = link.draw(1, seed)
+            result, _, verdict = link.evaluate(link.fly(plan, "reference"), plan)
+            assert verdict == "pass", (seed, {c: w for c, w in result.items() if w})
+
+
+def test_level2_draw_is_equal_to_d1ba8d47():
+    blob = "\n".join(json.dumps(link.draw(2, seed), sort_keys=True)
+                     for seed in range(1, 1001)).encode("ascii")
+    assert hashlib.sha256(blob).hexdigest() == L2_DRAW_SHA256
