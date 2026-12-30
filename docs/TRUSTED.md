@@ -1,8 +1,9 @@
-# PartiSafe: the trusted side (build step 1)
+# PartiSafe: the trusted side (build steps 1 and 2)
 
 Spec: `factory/plans/partisafe/SPEC.md` with the host model `parti.py` (hub). Differences found
 while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md) (level 1),
-[SPEC-DELTA-pb02.md](SPEC-DELTA-pb02.md) (level 2 and the measurements).
+[SPEC-DELTA-pb02.md](SPEC-DELTA-pb02.md) (level 2 and the measurements),
+[SPEC-DELTA-pb03.md](SPEC-DELTA-pb03.md) (plan ranges and the host suite).
 
 | File | What it is |
 |---|---|
@@ -11,11 +12,21 @@ while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md) (level 1),
 | [plugin.c](../firmware/src/plugin.c) | the eleven job kinds |
 | [ps.h](../firmware/include/ps.h), [ps_pure.h](../firmware/include/ps_pure.h) | the student interface |
 | [gen_plan.py](../trusted/tools/gen_plan.py), [gen_resc.py](../trusted/tools/gen_resc.py), [judge.py](../trusted/tools/judge.py) | plan, Renode script and symbols, verdict |
+| [parti.py](../trusted/model/parti.py) | byte copy of the hub's model, taken by the tools before the hub's |
+| [checks.py](../trusted/tools/checks.py) | check table of both levels; rows from `judge.judge` |
+| [driver.c](../trusted/native/driver.c), [suite.py](../trusted/native/suite.py) | the grader's host suite of `ps_pure.c`, for `labkit.hostjudge` |
+| [run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: known answers only |
 | [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets and runs |
 | [smoke](../trusted/smoke/smoke/supervisor.c) | smoke supervisor, level 1 and (`-DPS_LEVEL=2`) level 2, with a switch per flown row (not the reference) |
 | [measure](../trusted/smoke/measure/supervisor.c) | measuring supervisor: restarts, abort, overflow, refused give, watchpoint cost (`-DPS_MEASURE_F`) |
 
 `src/ps_pure.c` and `src/supervisor.c` in `firmware/` are the student's stubs.
+
+The host suite judges the table "The corners of the pure functions" (SPEC section 7) and nothing
+else. Inputs are drawn at each run, expected values come from the model, and the driver only
+returns what a function returned. `ps_pure.c` is compiled with `-DPS_LEVEL=1|2`; `suite.cases`
+takes the same level. Five accepted and eighteen wrong designs are in `tests/data/pure/`
+([test_host_designs.py](../tests/test_host_designs.py)). `grade.py` does not exist yet.
 
 ## Registers (`sysbus 0x50000000`, 32-bit, IRQ on NVIC line 62)
 
