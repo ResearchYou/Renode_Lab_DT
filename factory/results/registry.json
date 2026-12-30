@@ -15858,18 +15858,18 @@
    "worktree": "~/lab-wt/meterlink-scn",
    "image": "meterlink",
    "images": {
-    "1": "lk08-l1",
-    "2": "lk08-l2"
+    "1": "lk12-l1",
+    "2": "lk12-l2"
    },
    "persona_images": [
-    "lk08-l1",
-    "lk08-l2"
+    "lk12-l1",
+    "lk12-l2"
    ],
    "candidate_images": [],
    "rounds": [],
    "error": null,
    "branch": "stm32f4/meterlink",
-   "commit": "3b0ffe7c73063fb9be9b3ceaa02bc3aea6e9d77e",
+   "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
    "manifest": {
     "present": true,
     "id": "meterlink",
@@ -15920,10 +15920,10 @@
    "size": [
     {
      "level": "1",
-     "typed": 182,
+     "typed": 177,
      "files": {
       "src/meterlink.c": 114,
-      "src/ml_frame.c": 68
+      "src/ml_frame.c": 63
      },
      "test_lines": 0,
      "starter": "firmware",
@@ -15932,10 +15932,10 @@
     },
     {
      "level": "2",
-     "typed": 160,
+     "typed": 164,
      "files": {
       "src/meterlink.c": 151,
-      "src/ml_frame.c": 9
+      "src/ml_frame.c": 13
      },
      "test_lines": 0,
      "starter": "firmware with levels/2/firmware",
@@ -15948,12 +15948,16 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 34,
-    "mutants": 34,
+    "patches": 39,
+    "mutants": 39,
     "red_team": [],
     "solutions": [
      {
       "name": "extra_flags",
+      "level": "1"
+     },
+     {
+      "name": "other_codec",
       "level": "1"
      },
      {
@@ -15981,6 +15985,10 @@
       "level": "2"
      },
      {
+      "name": "other_codec",
+      "level": "2"
+     },
+     {
       "name": "paced_5ms",
       "level": "2"
      },
@@ -16001,6 +16009,10 @@
       "level": "2"
      },
      {
+      "name": "stored_frames",
+      "level": "2"
+     },
+     {
       "name": "t1_250ms",
       "level": "2"
      }
@@ -16008,12 +16020,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 15,
-      "solution": 4
+      "killed": 17,
+      "solution": 5
      },
      "2": {
-      "killed": 19,
-      "solution": 9
+      "killed": 22,
+      "solution": 11
      }
     },
     "classes": {},
@@ -16021,25 +16033,18 @@
     "unexcused": [],
     "unparsed": [],
     "patches_without_row": [],
-    "split_patches": [],
+    "split_patches": [
+     "arm_acked_any",
+     "arm_acked_one",
+     "arm_fcs_unchecked",
+     "arm_no_modulo",
+     "arm_no_unstuff"
+    ],
     "host_suite": [
      "host-tests"
     ],
     "labkit_error": null,
-    "superseded": [
-     {
-      "label": "cached_value@s1",
-      "batch": "lk10-matrix",
-      "reason": "repaired cached_value patch (cache_n wrapped to 0 when four entries were full); flown again in lk10-repair",
-      "level": null
-     },
-     {
-      "label": "cached_value@s2",
-      "batch": "lk10-matrix",
-      "reason": "repaired cached_value patch (cache_n wrapped to 0 when four entries were full); flown again in lk10-repair",
-      "level": null
-     }
-    ],
+    "superseded": [],
     "superseded_errors": [],
     "covers": {
      "1": true,
@@ -16101,8 +16106,185 @@
     }
    ],
    "margins": {
-    "file": null,
-    "doc": null,
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "ba176278",
+     "image": [
+      "renode-lab/meterlink:lk12-l1",
+      "renode-lab/meterlink:lk12-l2"
+     ],
+     "margins": [
+      {
+       "check": "connect",
+       "level": 1,
+       "quantity": "first byte of an owed answer",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 30,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.9997
+      },
+      {
+       "check": "connect",
+       "level": 2,
+       "quantity": "first byte of an owed answer",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 178,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.9982
+      },
+      {
+       "check": "reads",
+       "level": 1,
+       "quantity": "first byte of an owed answer",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 30,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.9997
+      },
+      {
+       "check": "reads",
+       "level": 2,
+       "quantity": "first byte of an owed answer",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 178,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.9982
+      },
+      {
+       "check": "split",
+       "level": 1,
+       "quantity": "first byte of an owed answer",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 30,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.9997
+      },
+      {
+       "check": "split",
+       "level": 2,
+       "quantity": "first byte of an owed answer",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 178,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.9982
+      },
+      {
+       "check": "long",
+       "level": 2,
+       "quantity": "first byte of an owed answer",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 178,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.9982
+      },
+      {
+       "check": "window-used",
+       "level": 2,
+       "quantity": "window filled",
+       "unit": "us",
+       "sense": "max",
+       "limit": 25000,
+       "worst": 310,
+       "worst_draw": "Renode seed 1",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.9876
+      },
+      {
+       "check": "not-ready",
+       "level": 2,
+       "quantity": "first frame after ready",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 58,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.9994
+      },
+      {
+       "check": "retransmit",
+       "level": 2,
+       "quantity": "sent again, least",
+       "unit": "us",
+       "sense": "min",
+       "limit": 150000,
+       "worst": 199501,
+       "worst_draw": "seed 2016",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.33
+      },
+      {
+       "check": "retransmit",
+       "level": 2,
+       "quantity": "sent again, most",
+       "unit": "us",
+       "sense": "max",
+       "limit": 350000,
+       "worst": 200998,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.4257
+      },
+      {
+       "check": "idle-end",
+       "level": 2,
+       "quantity": "last frame into a silence",
+       "unit": "us",
+       "sense": "max",
+       "limit": 2800000,
+       "worst": 1808814,
+       "worst_draw": "Renode seed 1",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "margin": 0.354
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "run-completes",
+      "framing",
+      "sequence",
+      "ignores",
+      "frame-size",
+      "window-limit",
+      "once"
+     ]
+    },
     "error": null
    },
    "image_tags": {
@@ -16114,48 +16296,37 @@
      "lk07d-l1",
      "lk07d-l2",
      "lk08-l1",
-     "lk08-l2"
+     "lk08-l2",
+     "lk12-l1",
+     "lk12-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "lk08-l1",
+     "tag": "lk12-l1",
      "level": "1",
-     "built_from": null,
-     "built_from_how": "lab build recorded no commit and no source copy lies beside its log",
-     "changed_since": null,
-     "digest": "sha256:50e4687e8e0b796f8a13d8d62f70508505e758443fdf466e86caa57a799c3777",
-     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk08-l1-20261230T071608Z.json",
+     "built_from": "ba176278faa2e267b3702de31cfc12fedd4479ad",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
+     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk12-l1-20261230T093711Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 3,
-      "passed_ids": [
-       [
-        "build",
-        "connect",
-        "framing",
-        "host-tests",
-        "ignores",
-        "reads",
-        "run-completes",
-        "sequence",
-        "split",
-        "trusted-inputs"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/lk10/cal/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16168,8 +16339,8 @@
       "same": [
        {
         "pair": [
-         "lk10/matrix reference@s1",
-         "lk10/matrix reference@s1-again"
+         "lk12img/l1-first reference@s1",
+         "lk12img/l1-first reference@s1-again"
         ],
         "files": [
          "reader.log"
@@ -16181,8 +16352,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 15,
-      "judged": 15,
+      "expected": 17,
+      "judged": 17,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -16209,6 +16380,7 @@
       "solutions": {
        "passed": [
         "extra_flags",
+        "other_codec",
         "poll_10ms",
         "rr_always",
         "slow_15ms"
@@ -16220,65 +16392,37 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "arm_fcs_unchecked",
-       "arm_no_unstuff",
-       "other_codec"
-      ],
-      "superseded": 2,
-      "superseded_rows": [
-       "cached_value@s1 at lk10-matrix",
-       "cached_value@s2 at lk10-matrix"
-      ],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
       "superseded_problems": [],
       "from_siblings": ""
      }
     },
     {
-     "tag": "lk08-l2",
+     "tag": "lk12-l2",
      "level": "2",
-     "built_from": null,
-     "built_from_how": "lab build recorded no commit and no source copy lies beside its log",
-     "changed_since": null,
-     "digest": "sha256:57ba8f3e231af4ae2c29040b0dbf372690cfdc766cf8cce1cb195216dc60e8f3",
-     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk08-l2-20261230T071609Z.json",
+     "built_from": "ba176278faa2e267b3702de31cfc12fedd4479ad",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk12-l2-20261230T094028Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 3,
-      "passed_ids": [
-       [
-        "build",
-        "connect",
-        "frame-size",
-        "framing",
-        "host-tests",
-        "idle-end",
-        "ignores",
-        "long",
-        "not-ready",
-        "once",
-        "reads",
-        "retransmit",
-        "run-completes",
-        "sequence",
-        "split",
-        "trusted-inputs",
-        "window-limit",
-        "window-used"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/lk11/cal/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16291,8 +16435,8 @@
       "same": [
        {
         "pair": [
-         "lk11/matrix1 reference@s1",
-         "lk11/matrix1 reference@s1-again"
+         "lk12img/l2-first reference@s1",
+         "lk12img/l2-first reference@s1-again"
         ],
         "files": [
          "reader.log"
@@ -16304,8 +16448,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 19,
-      "judged": 19,
+      "expected": 22,
+      "judged": 22,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -16334,11 +16478,13 @@
         "extra_flags",
         "half_frames",
         "idle_poll_100ms",
+        "other_codec",
         "paced_5ms",
         "poll_10ms",
         "relative_waits",
         "rr_always",
         "slow_15ms",
+        "stored_frames",
         "t1_250ms"
        ],
        "failed": [],
@@ -16348,12 +16494,7 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "arm_acked_one",
-       "arm_no_modulo",
-       "other_codec",
-       "stored_frames"
-      ],
+      "without_row": [],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],

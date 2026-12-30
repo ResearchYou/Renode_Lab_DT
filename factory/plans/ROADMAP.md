@@ -252,3 +252,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > CarpatSat (30 Dec 10:50): 18 rejected firmwares replayed past the host suite to test one planner case.
 > CarpatSat (30 Dec 11:10): two false failures in the level 2 host suite corrected in `cs16` (`a86e039c`); matrix flying, round on `cs16-l2` queued.
 > Backlog (30 Dec 11:10): designs from outside before an image is of record: let two or three personas solve a level with the host suite's verdict not ending the run, and compare host and twin (both false suites of 30 Dec would have been found so).
+> MeterLink (30 Dec 12:10): steps 4 and 5 done, `lk12` of record (`d1ba8d47`), first persona round flying on level 1.
+> PinVault (30 Dec 12:10): `pv11` of record (`193e6b1c`), level 2 round flying.
+> MedPanel (30 Dec 12:10): step 3 done (`a5f7115f`), step 4 first half with `mp08`.

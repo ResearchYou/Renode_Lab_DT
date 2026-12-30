@@ -4777,3 +4777,11 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - The relay's `/tmp` is memory. 333 directories there were unpacked lab runs that the factory's own scripts had left between 23
   and 28 December: 1.5 GB, moved to `~/lab-scratch/tmp-moved-20261230`, nothing deleted. Available memory went from 2.0 to
   3.6 GB, which is what two more persona sessions need (0.5 GB each). The rest of `/tmp` belongs to other projects.
+
+## 30 Dec 12:10: MeterLink is a scenario: images of record, clean matrix, first persona round
+
+- `lk12-l1` and `lk12-l2` from `ba176278`: 118 rows, none void, none against EXPECTED; 17 and 22 wrong firmwares fail a check of
+  the run, 5 and 11 accepted designs pass. Record `d1ba8d47`. Every gate item PASS but (g); round on level 1 since 12:04.
+  Build step 1 of this scenario was done during the night: from the reader model to the first round it took less than a day.
+- The compare of level 1 first ended with 1: the list of superseded rows named rows of an older matrix. A new image makes
+  that list empty; it is deleted with the first whole matrix on the new image.

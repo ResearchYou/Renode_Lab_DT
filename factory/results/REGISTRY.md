@@ -21,7 +21,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | YubiKey | record | `dev/yubikey-l3-statement` | `eb97492` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 45, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
 | GridSync | record | `gridsync/scenario` | `e731527` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 3 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | record | `pinvault/scenario` | `193e6b1` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 3 solution) |
-| MeterLink | record | `stm32f4/meterlink` | `3b0ffe7` | 18 | L1: 2, L2: 2 | L1: 182, L2: 160 | 8 | 34 (L1: 15 killed, 4 solution; L2: 19 killed, 9 solution) |
+| MeterLink | record | `stm32f4/meterlink` | `d1ba8d4` | 18 | L1: 2, L2: 2 | L1: 177, L2: 164 | 8 | 39 (L1: 17 killed, 5 solution; L2: 22 killed, 11 solution) |
 | GaraVoce | record | `dev/garavoce-pace-marks` | `779542d` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 | CarpatSat | record | `carpatsat/scenario` | `a1638e3` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
 | TideMark | record | `dev/tidemark-pace-marks` | `8bc25be` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 2 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
@@ -76,8 +76,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GridSync | 2 | `gs07-l2` | 981b720 | 094d11fde2d9 | 14 of 14 | 3 of 3 | 34 of 34 | 0 | 0 |
 | PinVault | 1 | `pv11-l1` | 58aae2f | 02fe28a6483e | 4 of 4 | 3 of 3 | 40 of 40 | 0 | 0 |
 | PinVault | 2 | `pv11-l2` | 58aae2f | 69ce77f5e00c | 3 of 3 | 3 of 3 | 33 of 33 | 0 | 0 |
-| MeterLink | 1 | `lk08-l1` | unknown | 50e4687e8e0b | 4 of 4 | 2 of 2 | 15 of 15 | 0 | 0 |
-| MeterLink | 2 | `lk08-l2` | unknown | 57ba8f3e231a | 4 of 4 | 2 of 2 | 19 of 19 | 0 | 0 |
+| MeterLink | 1 | `lk12-l1` | ba17627 | 98c8287b4bad | 3 of 3 | 1 of 1 | 17 of 17 | 0 | 0 |
+| MeterLink | 2 | `lk12-l2` | ba17627 | ce3d0c633c90 | 3 of 3 | 1 of 1 | 22 of 22 | 0 | 0 |
 | GaraVoce | 1 | `gv06-l1` | 8f154c1 | 3ccec023c993 | 29 of 29 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv06-l2` | 8f154c1 | 98e10c73be7e | 31 of 31 | 3 of 3 | 31 of 31 | 0 | 0 |
 | CarpatSat | 1 | `cs15-l1` | ae0ca75 | 00ab30843046 | 2 of 2 | 3 of 3 | 8 of 8 | 0 | 0 |
@@ -135,8 +135,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GridSync | 2 | firmware with levels/2/firmware | 106 | `src/bmca.c` 48, `src/filter.c` 30, `src/state.h` 15, `src/quality.c` 8, `src/servo.c` 5 |
 | PinVault | 1 | firmware | 60 | `src/lock.c` 41, `src/policy.c` 13, `src/pin_check.c` 6 |
 | PinVault | 2 | firmware with levels/2/firmware | 79 | `src/journal.c` 54, `src/lock.c` 25 |
-| MeterLink | 1 | firmware | 182 | `src/meterlink.c` 114, `src/ml_frame.c` 68 |
-| MeterLink | 2 | firmware with levels/2/firmware | 160 | `src/meterlink.c` 151, `src/ml_frame.c` 9 |
+| MeterLink | 1 | firmware | 177 | `src/meterlink.c` 114, `src/ml_frame.c` 63 |
+| MeterLink | 2 | firmware with levels/2/firmware | 164 | `src/meterlink.c` 151, `src/ml_frame.c` 13 |
 | GaraVoce | 1 | firmware | 54 | `src/notch.c` 16, `src/engine.c` 14, `src/fir.c` 13, `src/q15.c` 6, `src/notch_state.h` 3, `src/fir_state.h` 2 |
 | GaraVoce | 2 | firmware with levels/2/firmware | 40 | `src/notch.c` 19, `src/engine.c` 9, `src/gain.c` 6, `src/notch_state.h` 4, `src/gain_state.h` 2 |
 | CarpatSat | 1 | firmware | 188 | `src/modes.c` 53, `src/telecommand.c` 51, `src/ccsds.c` 34, `src/record.c` 15, `src/housekeeping.c` 12, `src/planner.c` 12, `src/fault.c` 11 (its reference is the starter of level 2, whose open stubs count too) |
@@ -320,7 +320,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | YubiKey | `yk19-l2`, `yk19`, `yk19-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs07-l1`, `gs07-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | none |
 | PinVault | `pv11-l1`, `pv11-l2` | none | `pv10-l1`, `pv10-l2` | none | none |
-| MeterLink | `lk08-l1`, `lk08-l2` | none | none | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2` | none |
+| MeterLink | `lk12-l1`, `lk12-l2` | none | none | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2` | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs15-l1`, `cs15-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2` | `cs12-l1` | none |
 | TideMark | `tm12-l1`, `tm12-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |

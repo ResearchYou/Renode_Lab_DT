@@ -88,8 +88,8 @@ scenarios:
     personas: meterlink
     image: meterlink
     replay:    {past_red_suite: ML_RUN_ANYWAY=1, seed: ML_SEED}
-    # Candidate since 30 Dec 11:20 (lk08): both levels, statements, hints, matrices of 40 and 60 rows without a mismatch.
-    record:    {worktree: ~/lab-wt/meterlink-scn, ref: 3b0ffe7c, images: {1: lk08-l1, 2: lk08-l2}}
+    # 30 Dec 12:05: lk12, first images of record: both matrices clean (118 rows), margins 33 % and more.
+    record:    {worktree: ~/lab-wt/meterlink-scn, ref: d1ba8d47, images: {1: lk12-l1, 2: lk12-l2}}
   garavoce:
     title: GaraVoce
     personas: garavoce
