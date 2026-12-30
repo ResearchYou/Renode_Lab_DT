@@ -275,6 +275,13 @@ Each mutant is the reference with one change. "Caught" = share of seeds on which
 fails; "also" = the other checks that fail in the same runs, with shares. A check not listed passes.
 Shares are of seeds 1..1000; seeds 50001..51000 are given where they differ by 0.01 or more.
 
+**Correction (30 Dec, after `lk10`):** `link.Node` repeats an unacknowledged frame after T1 at level 1
+as well, and the level 1 reference in C has no timer (R13 is level 2). The "also" columns of the
+level 1 table are therefore too small in some rows (`ns_zero`, `address_ignored`, `no_stuff`,
+`fcs_unchecked`). With `link.T1` out of reach the model equals the twin in 37 of 38 flown rows; the
+named checks and the accepted alternatives do not change (600 seeds: every mutant fails its named
+check, every alternative passes).
+
 **Level 1 (15)**
 
 | # | Mutant | The change | Named check: share | Caught | Also (share) | Seeds 50001.. where different |
