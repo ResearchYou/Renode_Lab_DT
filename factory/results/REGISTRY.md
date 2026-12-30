@@ -43,66 +43,67 @@ nothing fails. `harness` rows must not build and are no mutants. EXPECTED is a p
 
 What this machine knows about the newest build of each judged tag. `Commit`: `unknown` when neither
 `lab build` nor a source copy beside the build log says what was built. Mutants: rows of EXPECTED with a
-verdict on this build, of all rows for the level; evicted, stopped and void runs judge nothing.
+verdict on this build, of all rows for the level; evicted, stopped and void runs judge nothing. Kit: labkit in the
+judged tree, from its own copy or from the name of the base image.
 
-| Scenario | Level | Tag | Commit | Digest | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |
-|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | 1 | `aql24` | 3a3bfd9 | 0541faadae58 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
-| AquaLine | 2 | `aql24-l2` | 3a3bfd9 | e16d406b50ce | 3 of 3 | 2 of 2 | 74 of 74 | 0 | 0 |
-| VoltChain | 1 | `bms16-l1` | 28ebaed | 2bcf066303c2 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
-| VoltChain | 2 | `bms16-l2` | 28ebaed | 08cf6396a295 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
-| VoltChain | 3 | `bms16-l3` | 28ebaed | a013a6a80602 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
-| GhostTag | 1 | `gt26-l1` | f7b77a0 | ef267c108a19 | 4 of 4 | 2 of 2 | 8 of 8 | 0 | 0 |
-| GhostTag | 2 | `gt26-l2` | f7b77a0 | 56352c9c61c0 | 4 of 4 | 2 of 2 | 45 of 45 | 0 | 0 |
-| GhostTag | 3 | `gt26` | f7b77a0 | eb56b6bba9a9 | 6 of 6 | 2 of 2 | 45 of 45 | 0 | 0 |
-| HALO | 1 | `hc24-l1` | 7927b25 | 581c9ba9c32b | 4 of 4 | 2 of 2 | 48 of 48 | 0 | 0 |
-| HALO | 2 | `hc24-l2` | 7927b25 | 1471028d5914 | 4 of 4 | 2 of 2 | 48 of 48 | 0 | 0 |
-| PressGuard | 1 | `ps20-l1` | 37be7c9 | 4ff5fef5020f | 4 of 4 | 2 of 2 | 22 of 22 | 0 | 0 |
-| PressGuard | 2 | `ps20-l2` | 37be7c9 | 0cca008ae741 | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
-| PressGuard | 3 | `ps20-l3` | 37be7c9 | 3e899c81b9fd | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
-| PressGuard | 4 | `ps20-l4` | 37be7c9 | 8183e5ab9a23 | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
-| UnderDeck | 1 | `o15-l1` | d4b8a32 | 0fe0551e4bc1 | 7 of 7 | 3 of 3 | 31 of 31 | 0 | 0 |
-| UnderDeck | 2 | `o15-l2` | d4b8a32 | 210be3370560 | 5 of 5 | 3 of 3 | 16 of 16 | 0 | 0 |
-| UnderDeck | 3 | `o15-l3` | d4b8a32 | 158dcf9617fc | 5 of 5 | 3 of 3 | 10 of 10 | 0 | 0 |
-| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 12 of 12 | 2 of 2 | 53 of 53 | 0 | 0 |
-| QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 10 of 10 | 2 of 2 | 38 of 38 | 0 | 0 |
-| SkyPatch | 1 | `sp19-l1` | f4bbb42 | eb6b2354a2e2 | 26 of 26 | 2 of 2 | 25 of 25 | 0 | 0 |
-| VanGate | 1 | `vg10-l1` | 36e6529 | e0a95d59bddf | 5 of 5 | 3 of 3 | 54 of 54 | 0 | 0 |
-| VanGate | 2 | `vg10-l2` | 36e6529 | 7cf7c5592a53 | 5 of 5 | 3 of 3 | 64 of 64 | 0 | 0 |
-| VanGate | 3 | `vg10-l3` | 36e6529 | a763e5972e84 | 5 of 5 | 3 of 3 | 80 of 80 | 0 | 0 |
-| YubiKey | 2 | `yk19-l2` | ecc75f1 | 7879ed025bc3 | 4 of 4 | 2 of 2 | 23 of 23 | 0 | 0 |
-| YubiKey | 3 | `yk19` | ecc75f1 | 41bafa71ff1a | 4 of 4 | 2 of 2 | 37 of 37 | 0 | 0 |
-| YubiKey | 4 | `yk19-l4` | ecc75f1 | e0c37a9bf72b | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |
-| GridSync | 1 | `gs07-l1` | 981b720 | fa22f0212be3 | 14 of 14 | 3 of 3 | 38 of 38 | 0 | 0 |
-| GridSync | 2 | `gs07-l2` | 981b720 | 094d11fde2d9 | 14 of 14 | 3 of 3 | 34 of 34 | 0 | 0 |
-| PinVault | 1 | `pv11-l1` | 58aae2f | 02fe28a6483e | 4 of 4 | 3 of 3 | 40 of 40 | 0 | 0 |
-| PinVault | 2 | `pv11-l2` | 58aae2f | 69ce77f5e00c | 3 of 3 | 3 of 3 | 33 of 33 | 0 | 0 |
-| MeterLink | 1 | `lk17-l1` | de28df6 | 79f965fa5b65 | 3 of 3 | 1 of 1 | 24 of 24 | 0 | 0 |
-| MeterLink | 2 | `lk17-l2` | de28df6 | 64e510d1af13 | 3 of 3 | 1 of 1 | 23 of 23 | 0 | 0 |
-| MedPanel | 1 | `mp14-l1` | 4943bb9 | 39f205c28157 | 3 of 3 | 1 of 1 | 19 of 19 | 0 | 0 |
-| MedPanel | 2 | `mp14-l2` | 4943bb9 | 4627de175f35 | 3 of 3 | 1 of 1 | 35 of 35 | 0 | 0 |
-| GaraVoce | 1 | `gv06-l1` | 8f154c1 | 3ccec023c993 | 29 of 29 | 3 of 3 | 46 of 46 | 0 | 0 |
-| GaraVoce | 2 | `gv06-l2` | 8f154c1 | 98e10c73be7e | 31 of 31 | 3 of 3 | 31 of 31 | 0 | 0 |
-| CarpatSat | 1 | `cs17-l1` | c7206cc | 4f1c56b6b734 | 3 of 3 | 3 of 3 | 8 of 8 | 0 | 0 |
-| CarpatSat | 2 | `cs17-l2` | c7206cc | caabfa0a7aaa | 4 of 4 | 3 of 3 | 18 of 18 | 0 | 0 |
-| TideMark | 1 | `tm13-l1` | 2f1a276 | ddb2f327cc8b | 6 of 6 | 4 of 4 | 29 of 29 | 0 | 0 |
-| TideMark | 2 | `tm13-l2` | 2f1a276 | 9733183cd80e | 6 of 6 | 4 of 4 | 36 of 36 | 0 | 0 |
-| ColdGate | 1 | `cg17-l1` | 5dc4e18 | 93b667f91533 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
-| ColdGate | 2 | `cg17-l2` | 5dc4e18 | 3f8c4be75dc3 | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
-| UndaVerde | 1 | `uv15-l1` | 548d7fc | 45bcaf9eae42 | 22 of 22 | 2 of 2 | 21 of 21 | 0 | 0 |
-| UndaVerde | 2 | `uv15-l2` | 548d7fc | 58522c89a3a2 | 22 of 22 | 2 of 2 | 16 of 16 | 0 | 0 |
-| UndaVerde | 3 | `uv15-l3` | 548d7fc | 03c670c2f2a1 | 24 of 24 | 2 of 2 | 7 of 7 | 0 | 0 |
-| TimeCage | 1 | `tc12-l1` | bf78e50 | 98da97945ac9 | 24 of 24 | 1 of 1 | 23 of 23 | 0 | 0 |
-| TimeCage | 2 | `tc12-l2` | bf78e50 | b4e75f4c1103 | 24 of 24 | 1 of 1 | 26 of 26 | 0 | 0 |
-| TimeCage | 3 | `tc12-l3` | bf78e50 | 7ca0cd8a9a5c | 24 of 24 | 1 of 1 | 17 of 17 | 0 | 0 |
-| QuietTick | 1 | `qt07d-l1` | c8af3dd | ee0cad20a6e2 | 24 of 24 | 1 of 1 | 19 of 19 | 0 | 0 |
-| QuietTick | 2 | `qt07d-l2` | c8af3dd | 47ee5305f3d7 | 24 of 24 | 1 of 1 | 41 of 41 | 0 | 0 |
-| StackWatch | 1 | `sw06-l1` | 259fafc | 97320de8665a | 23 of 23 | 1 of 1 | 22 of 22 | 0 | 0 |
-| StackWatch | 2 | `sw06-l2` | 259fafc | 85e0cd892d02 | 23 of 23 | 4 of 4 | 27 of 27 | 0 | 0 |
-| TurnKeeper | 1 | `bn08-l1` | c066d3e | cd91f4adcd85 | 27 of 27 | 4 of 4 | 28 of 28 | 0 | 0 |
-| TurnKeeper | 2 | `bn08-l2` | c066d3e | 1617cb17725e | 27 of 27 | 4 of 4 | 20 of 20 | 0 | 0 |
-| SteadyCut | 1 | `mt07-l1` | 9b1108e | fbf9cc214682 | 25 of 25 | 4 of 4 | 15 of 15 | 0 | 0 |
-| SteadyCut | 2 | `mt07-l2` | 9b1108e | d11eeace7d50 | 25 of 25 | 4 of 4 | 26 of 26 | 0 | 0 |
+| Scenario | Level | Tag | Commit | Digest | Kit | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AquaLine | 1 | `aql24` | 3a3bfd9 | 0541faadae58 | 1.6.0 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
+| AquaLine | 2 | `aql24-l2` | 3a3bfd9 | e16d406b50ce | 1.6.0 | 3 of 3 | 2 of 2 | 74 of 74 | 0 | 0 |
+| VoltChain | 1 | `bms16-l1` | 28ebaed | 2bcf066303c2 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
+| VoltChain | 2 | `bms16-l2` | 28ebaed | 08cf6396a295 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
+| VoltChain | 3 | `bms16-l3` | 28ebaed | a013a6a80602 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
+| GhostTag | 1 | `gt26-l1` | f7b77a0 | ef267c108a19 | 1.5.0 | 4 of 4 | 2 of 2 | 8 of 8 | 0 | 0 |
+| GhostTag | 2 | `gt26-l2` | f7b77a0 | 56352c9c61c0 | 1.5.0 | 4 of 4 | 2 of 2 | 45 of 45 | 0 | 0 |
+| GhostTag | 3 | `gt26` | f7b77a0 | eb56b6bba9a9 | 1.5.0 | 6 of 6 | 2 of 2 | 45 of 45 | 0 | 0 |
+| HALO | 1 | `hc24-l1` | 7927b25 | 581c9ba9c32b | 1.6.0 | 4 of 4 | 2 of 2 | 48 of 48 | 0 | 0 |
+| HALO | 2 | `hc24-l2` | 7927b25 | 1471028d5914 | 1.6.0 | 4 of 4 | 2 of 2 | 48 of 48 | 0 | 0 |
+| PressGuard | 1 | `ps20-l1` | 37be7c9 | 4ff5fef5020f | 1.6.0 | 4 of 4 | 2 of 2 | 22 of 22 | 0 | 0 |
+| PressGuard | 2 | `ps20-l2` | 37be7c9 | 0cca008ae741 | 1.6.0 | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
+| PressGuard | 3 | `ps20-l3` | 37be7c9 | 3e899c81b9fd | 1.6.0 | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
+| PressGuard | 4 | `ps20-l4` | 37be7c9 | 8183e5ab9a23 | 1.6.0 | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
+| UnderDeck | 1 | `o15-l1` | d4b8a32 | 0fe0551e4bc1 | 1.5.0 | 7 of 7 | 3 of 3 | 31 of 31 | 0 | 0 |
+| UnderDeck | 2 | `o15-l2` | d4b8a32 | 210be3370560 | 1.5.0 | 5 of 5 | 3 of 3 | 16 of 16 | 0 | 0 |
+| UnderDeck | 3 | `o15-l3` | d4b8a32 | 158dcf9617fc | 1.5.0 | 5 of 5 | 3 of 3 | 10 of 10 | 0 | 0 |
+| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 1.6.0 | 12 of 12 | 2 of 2 | 53 of 53 | 0 | 0 |
+| QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 1.6.0 | 10 of 10 | 2 of 2 | 38 of 38 | 0 | 0 |
+| SkyPatch | 1 | `sp19-l1` | f4bbb42 | eb6b2354a2e2 | 1.6.0 | 26 of 26 | 2 of 2 | 25 of 25 | 0 | 0 |
+| VanGate | 1 | `vg10-l1` | 36e6529 | e0a95d59bddf | 1.5.0 | 5 of 5 | 3 of 3 | 54 of 54 | 0 | 0 |
+| VanGate | 2 | `vg10-l2` | 36e6529 | 7cf7c5592a53 | 1.5.0 | 5 of 5 | 3 of 3 | 64 of 64 | 0 | 0 |
+| VanGate | 3 | `vg10-l3` | 36e6529 | a763e5972e84 | 1.5.0 | 5 of 5 | 3 of 3 | 80 of 80 | 0 | 0 |
+| YubiKey | 2 | `yk19-l2` | ecc75f1 | 7879ed025bc3 | 1.7.0 | 4 of 4 | 2 of 2 | 23 of 23 | 0 | 0 |
+| YubiKey | 3 | `yk19` | ecc75f1 | 41bafa71ff1a | 1.7.0 | 4 of 4 | 2 of 2 | 37 of 37 | 0 | 0 |
+| YubiKey | 4 | `yk19-l4` | ecc75f1 | e0c37a9bf72b | 1.7.0 | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |
+| GridSync | 1 | `gs07-l1` | 981b720 | fa22f0212be3 | 1.6.0 | 14 of 14 | 3 of 3 | 38 of 38 | 0 | 0 |
+| GridSync | 2 | `gs07-l2` | 981b720 | 094d11fde2d9 | 1.6.0 | 14 of 14 | 3 of 3 | 34 of 34 | 0 | 0 |
+| PinVault | 1 | `pv11-l1` | 58aae2f | 02fe28a6483e | 1.6.0 | 4 of 4 | 3 of 3 | 40 of 40 | 0 | 0 |
+| PinVault | 2 | `pv11-l2` | 58aae2f | 69ce77f5e00c | 1.6.0 | 3 of 3 | 3 of 3 | 33 of 33 | 0 | 0 |
+| MeterLink | 1 | `lk17-l1` | de28df6 | 79f965fa5b65 | 1.7.0 | 3 of 3 | 1 of 1 | 24 of 24 | 0 | 0 |
+| MeterLink | 2 | `lk17-l2` | de28df6 | 64e510d1af13 | 1.7.0 | 3 of 3 | 1 of 1 | 23 of 23 | 0 | 0 |
+| MedPanel | 1 | `mp14-l1` | 4943bb9 | 39f205c28157 | 1.7.0 | 3 of 3 | 1 of 1 | 19 of 19 | 0 | 0 |
+| MedPanel | 2 | `mp14-l2` | 4943bb9 | 4627de175f35 | 1.7.0 | 3 of 3 | 1 of 1 | 35 of 35 | 0 | 0 |
+| GaraVoce | 1 | `gv06-l1` | 8f154c1 | 3ccec023c993 | 1.7.0 | 29 of 29 | 3 of 3 | 46 of 46 | 0 | 0 |
+| GaraVoce | 2 | `gv06-l2` | 8f154c1 | 98e10c73be7e | 1.7.0 | 31 of 31 | 3 of 3 | 31 of 31 | 0 | 0 |
+| CarpatSat | 1 | `cs17-l1` | c7206cc | 4f1c56b6b734 | 1.7.0 | 3 of 3 | 3 of 3 | 8 of 8 | 0 | 0 |
+| CarpatSat | 2 | `cs17-l2` | c7206cc | caabfa0a7aaa | 1.7.0 | 4 of 4 | 3 of 3 | 18 of 18 | 0 | 0 |
+| TideMark | 1 | `tm13-l1` | 2f1a276 | ddb2f327cc8b | 1.7.0 | 6 of 6 | 4 of 4 | 29 of 29 | 0 | 0 |
+| TideMark | 2 | `tm13-l2` | 2f1a276 | 9733183cd80e | 1.7.0 | 6 of 6 | 4 of 4 | 36 of 36 | 0 | 0 |
+| ColdGate | 1 | `cg17-l1` | 5dc4e18 | 93b667f91533 | 1.7.0 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
+| ColdGate | 2 | `cg17-l2` | 5dc4e18 | 3f8c4be75dc3 | 1.7.0 | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
+| UndaVerde | 1 | `uv15-l1` | 548d7fc | 45bcaf9eae42 | 1.6.1 | 22 of 22 | 2 of 2 | 21 of 21 | 0 | 0 |
+| UndaVerde | 2 | `uv15-l2` | 548d7fc | 58522c89a3a2 | 1.6.1 | 22 of 22 | 2 of 2 | 16 of 16 | 0 | 0 |
+| UndaVerde | 3 | `uv15-l3` | 548d7fc | 03c670c2f2a1 | 1.6.1 | 24 of 24 | 2 of 2 | 7 of 7 | 0 | 0 |
+| TimeCage | 1 | `tc12-l1` | bf78e50 | 98da97945ac9 | 1.7.0 | 24 of 24 | 1 of 1 | 23 of 23 | 0 | 0 |
+| TimeCage | 2 | `tc12-l2` | bf78e50 | b4e75f4c1103 | 1.7.0 | 24 of 24 | 1 of 1 | 26 of 26 | 0 | 0 |
+| TimeCage | 3 | `tc12-l3` | bf78e50 | 7ca0cd8a9a5c | 1.7.0 | 24 of 24 | 1 of 1 | 17 of 17 | 0 | 0 |
+| QuietTick | 1 | `qt07d-l1` | c8af3dd | ee0cad20a6e2 | 1.6.1 | 24 of 24 | 1 of 1 | 19 of 19 | 0 | 0 |
+| QuietTick | 2 | `qt07d-l2` | c8af3dd | 47ee5305f3d7 | 1.6.1 | 24 of 24 | 1 of 1 | 41 of 41 | 0 | 0 |
+| StackWatch | 1 | `sw06-l1` | 259fafc | 97320de8665a | 1.6.1 | 23 of 23 | 1 of 1 | 22 of 22 | 0 | 0 |
+| StackWatch | 2 | `sw06-l2` | 259fafc | 85e0cd892d02 | 1.6.1 | 23 of 23 | 4 of 4 | 27 of 27 | 0 | 0 |
+| TurnKeeper | 1 | `bn08-l1` | c066d3e | cd91f4adcd85 | 1.6.1 | 27 of 27 | 4 of 4 | 28 of 28 | 0 | 0 |
+| TurnKeeper | 2 | `bn08-l2` | c066d3e | 1617cb17725e | 1.6.1 | 27 of 27 | 4 of 4 | 20 of 20 | 0 | 0 |
+| SteadyCut | 1 | `mt07-l1` | 9b1108e | fbf9cc214682 | 1.6.1 | 25 of 25 | 4 of 4 | 15 of 15 | 0 | 0 |
+| SteadyCut | 2 | `mt07-l2` | 9b1108e | d11eeace7d50 | 1.6.1 | 25 of 25 | 4 of 4 | 26 of 26 | 0 | 0 |
 
 ## Task size per file
 

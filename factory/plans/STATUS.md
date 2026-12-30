@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 16:01
+Last update: 2026-12-30 16:19
 
 ## Clock
 
@@ -22,7 +22,7 @@ Last update: 2026-12-30 16:01
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `au03` | Repairs of the two findings of `au02`: AquaLine level 2 (heartbeat limit against the free reply wait), QuakeNet level 2 (state how long a P holds the ratio) (brief `w258`) | `~/lab-wt/aqualine-sched`, `~/lab-audit/quakenet`, report `au03.md` | 18:15 |
+| `aq25` | AquaLine writes its own flight pack from EXPECTED, compared file by file with the hand-made one (brief `w260`) | `~/lab-wt/aqualine-sched` | 18:30 |
 | `pb01` | PartiSafe, first half of build step 1: the bench in C#, harness firmware, a smoke supervisor, and the first risk (hooks and watchpoints under userspace) (brief `w259`) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 19:45 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
@@ -32,6 +32,7 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 | `~/lab-runs/uv17/` | UndaVerde `uv17`: findings U1, U2 repaired | `1f27b292` |
 | `~/lab-runs/gs08/` | GridSync `gs08`: finding G1 repaired; level 2 flown, level 1 rest flying | `6f5286bc` |
 | `~/lab-runs/pv12/` | PinVault `pv12`: findings P1, P2 repaired | `5912e9a8` |
+| `~/lab-runs/qn22/go.sh` | QuakeNet `qn22` (254 rows): starts by itself when `gs08`, `uv17` and `pv12` have ended; writes `qn22l2`, then `qn22l1` | `7fcb08b4` |
 | replay | persona firmwares only a host suite stopped, 16 of 25 packs left | `~/lab-runs/cs16/orch.log` |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
@@ -42,8 +43,9 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 
 1. Take each flight's result: compare clean -> margins, INSTRUCTOR and MEASUREMENTS, registry entry, gate. A clean record needs
    mismatch 0 at every level.
-2. Base image `...-kit1.7.1` is built, its self-test passes in a pod (15:19); every scenario takes it with its next image.
-3. Review `au03`; then fly AquaLine and QuakeNet with new tags.
+2. Base image `...-kit1.7.1` is built, its self-test passes in a pod (15:19); every scenario takes it with its next image. `REGISTRY.md`
+   (Images, column Kit) says who has which.
+3. Review `aq25`; then fly AquaLine `aql25` (`76ff9e7d` and the pack's commit) with `fly-matrix`. QuakeNet flies by itself.
 4. Review `pb01`; then the second half of PartiSafe's step 1 (level 2 switches, the measurements of the spec's section 9).
 5. When FEP is back: probe, at most six streams; rounds on `cs17-l2`, `lk17-l1` (150 min), `mp14-l1` (hints and surfaces are ready; pass `TOKEN_END`); then the repaired ones that
    have no round yet (TideMark, GaraVoce, ColdGate, TimeCage: gate item (g) is UNKNOWN).

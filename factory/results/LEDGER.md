@@ -4918,3 +4918,19 @@ fallback rule); I did the rest of the queue myself.
   statement promises (`early_threshold`, `early_predictor`): the R14 of `cs16` failed `early_threshold` at every draw.
 - The seed that once failed a correct persona firmware (873731267) is a row of the matrix and passes. It sets three of the worst values
   of the reference; the smallest margin stays 29 % (the 0x200 keepalive).
+
+## 30 Dec 16:19: two promises kept, and what my kit change had broken
+
+- **AquaLine, `hmi-heartbeat`** (`au03`): 20 designs over the ends of "how long you wait is your choice", 100 seeds each on the host twin.
+  Longest gap 1.61 s, a beat left out makes 2 s, so the limit went from 1.5 to 1.8 s at both levels. No mutant gets through:
+  `bus_reads_five` still fails four other checks on every seed (the commit's text says three, a slip).
+- **QuakeNet, confirmation**: the statement now says what the data promise (every P holds the ratio for 1.86 s at least). Shortest hold
+  over seeds 1 to 60: 190 samples in the host suite, 192 in the bench traces, 210 in the run. A practice test fails above 186.
+- **labkit 1.7.1 removed a name AquaLine's grader imports** (`PARTICIPANT_UID`), while the kit's README, by me, said "nothing to change in
+  a scenario". On the new base its grader would have stopped at the import. Found because `au03` reported 12 tests that were red
+  before it began. No image had been built. No other tree of record imports it. Worse in kind: a PressGuard test asked whether
+  processes of uid 61234 were left; with the new kit it would have stayed green whatever was left. Repaired.
+  Rule for me: after a change of the kit, search every tree of record for the names and numbers that changed.
+- The registry's image table now has the kit of each image. It showed that a roadmap line of 29 December was wrong for two scenarios.
+- The contract's rule 10 had grown to seven lines on 30 December and its own test (four lines a rule) had been red since; I had not run it.
+  Shortened, and it now asks for a design at the ends of two ranges together. 313 tests.

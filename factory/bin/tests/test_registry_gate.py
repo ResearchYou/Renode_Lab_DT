@@ -1116,6 +1116,13 @@ def test_a_build_log_kept_as_txt_is_read(world) -> None:
     assert items(world(disk=disk))["k"].status == "PASS"
 
 
+def test_the_image_table_names_the_kit(world) -> None:
+    entry = world({"docker/Dockerfile": "FROM h:5000/renode-lab/base:z1-r1-kit1.7.1\n"})
+    rows = [line for line in reg.image_table([entry]) if line.startswith("|")]
+    assert rows[0].split(" | ")[5] == "Kit" and rows[2].split(" | ")[5] == "1.7.1"
+    assert len({line.count("|") for line in [*rows, reg.image_table([{**entry, "on_disk": []}])[-2]]}) == 1
+
+
 def test_a_record_without_a_commit_does_not_hide_the_source_copy(world) -> None:
     def disk(lab: Lab, tree: Path) -> None:  # hc17: built from an archive, without --revision
         write(lab.root / "b/src", GOOD)

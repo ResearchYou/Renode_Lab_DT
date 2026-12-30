@@ -1144,19 +1144,21 @@ def image_table(entries: list[dict[str, Any]]) -> list[str]:
     lines = ["## Images", "",
              "What this machine knows about the newest build of each judged tag. `Commit`: `unknown` when neither",
              "`lab build` nor a source copy beside the build log says what was built. Mutants: rows of EXPECTED with a",
-             "verdict on this build, of all rows for the level; evicted, stopped and void runs judge nothing.", "",
-             "| Scenario | Level | Tag | Commit | Digest | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+             "verdict on this build, of all rows for the level; evicted, stopped and void runs judge nothing. Kit: labkit in the",
+             "judged tree, from its own copy or from the name of the base image.", "",
+             "| Scenario | Level | Tag | Commit | Digest | Kit | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for entry in entries:
         for image in entry["on_disk"]:
             runs, found = image["matrix"], (image["digest"] or "none")[7:19] or "none"
             cells = [entry["title"], image["level"] or "-", f"`{image['tag']}`", (image["built_from"] or "unknown")[:7], found,
+                     entry["void"]["kit_version"] or "none",
                      *(f"{image[role][good]} of {image[role]['passed'] + image[role]['failed']}"
                        for role, good in (("reference", "passed"), ("starter", "failed"))),
                      f"{runs['judged']} of {runs['expected']}", len(runs["survivors"]), len(runs["differs"])]
             lines.append("| " + " | ".join(map(str, cells)) + " |")
         if not entry["on_disk"]:
-            lines.append(f"| {entry['title']} | - | no tag named yet |" + " |" * 7)
+            lines.append(f"| {entry['title']} | - | no tag named yet |" + " |" * 8)
     return [*lines, ""]
 
 

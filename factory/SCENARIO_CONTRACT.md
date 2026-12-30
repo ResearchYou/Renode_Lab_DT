@@ -188,13 +188,10 @@ many settings as the others share, and its own setting is asked of no other muta
 - **Rule 9, limits.** A measured limit (time, level, error) keeps 25 % from the reference. A limit that counts whole things may
   sit at the reference with an entry under `counted` in `margins.json`: the statement's reasoning, and five independent
   solutions that meet it. (GhostTag's 252 journal writes left 0.8 % and could not leave more.)
-- **Rule 10, designs.** A limit admits every design the statement does not forbid. For each timing limit put the slowest
-  plausible correct design into `accepted/` with a `name: pass` row, and take the nearest rejected value from the
-  requirement, not from the reference. (YubiKey refused a correct token that waits 10 ms before each answer.)
-  Where the statement promises a range ("a reserve from 2 to 10 points passes"), a design at **each end** is a `name: pass` row.
-  A check that asks for a situation (a transient, a retry, a collision) is satisfied by every design that may never meet the
-  one in question. (CarpatSat's R14 asked for a transient at a high charge; a planner with the smallest promised reserve never
-  has one and failed at every seed, and so did a participant's with 90 % of the best yield.)
+- **Rule 10, designs.** A limit admits every design the statement does not forbid; the nearest rejected value comes from the
+  requirement, not from the reference. `name: pass` rows: the slowest plausible design for each timing limit, a design at each
+  end of a promised range, and one at the ends of two ranges together (AquaLine's reply wait and pause, 30 Dec). A check that
+  needs a situation (a transient, a retry) must arise with every correct design (CarpatSat's R14 did not, 30 Dec).
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **Rule 11, packs.** A scenario commits one command that writes the pack of a level (`factory/results/pack-commands.yaml`). A pack,

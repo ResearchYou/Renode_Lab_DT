@@ -285,3 +285,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > TideMark (30 Dec 15:45): `tm13-l1/-l2` (`2f1a2766`) of record at `4c1767e2`, mismatch 0; open: gate item (g), a persona round.
 
 > CarpatSat (30 Dec 16:01): `cs17` of record (`cafe4a40`), both matrices as EXPECTED (125 rows, none void); open: a round on `cs17-l2`, whose statement and judge changed.
+
+> Audit (30 Dec 16:19): both repairs of `au03` accepted and pushed: AquaLine `76ff9e7d` (heartbeat gap 1.8 s, rows `waits_long`, `waits_short`), QuakeNet `7fcb08b4` (1.86 s in the statement, rows `confirm-106`, `-186`, `-200`). Both move to kit 1.7.1. `qn22` is queued; `aql25` waits for its pack command (`aq25`).
+
+> Kit per image (30 Dec 16:19): the line of 29 Dec 23:58 counts HALO and AquaLine among the images on kit 1.7.0; their images of record carry 1.6.0. `REGISTRY.md` now has the kit of every image. Moving to 1.7.1: GhostTag's `tests/test_participant_build.py` expects uid 61234 in its output; PressGuard's test is repaired (`4acaf6fb`).
