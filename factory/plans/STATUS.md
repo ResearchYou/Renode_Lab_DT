@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 10:50
+Last update: 2026-12-30 11:10
 
 ## Clock
 
@@ -22,24 +22,25 @@ Last update: 2026-12-30 10:50
 |---|---|---|---|
 | `lk11` | MeterLink step 5, level 2: patches, EXPECTED, 60-row matrix on `lk08-l2` (brief `w242`) | `~/lab-wt/meterlink-scn` | 13:00 |
 | `mp07` | MedPanel step 3: reference of both levels, level 2 starter, 40 seeds a level (brief `w243`) | `~/lab-wt/medpanel-scn` | 13:10 |
-| `pv11` | PinVault: both images from `58aae2f4`, whole matrix, two level 2 pairs | `~/lab-runs/pv11/orch-run.log`; stop with `touch STOP2` | none |
-| `cs15-replay-a` | CarpatSat: 18 rejected persona firmwares flown past the host suite | `~/lab-runs/cs15-replay/a` | none |
+| `pv11` | PinVault: both images from `58aae2f4`, whole matrix | `~/lab-runs/pv11/orch-run.log`; stop: `touch STOP2` | none |
+| `cs16` | CarpatSat: both images from `a86e039c`, matrix, then 128 host-stopped persona firmwares of 25 images flown past the host suite | `~/lab-runs/cs16/orch.log`, `~/lab-runs/replay-1230/REPORT.md`; stop: `touch ~/lab-runs/cs16/STOP` | none |
+| chain j | persona rounds `pv11-l2`, then `cs16-l2`; each starts when `~/lab-runs/pv11/PROMOTED` or `~/lab-runs/cs16/PROMOTED` exists | `~/lab-sessions/logs/chain-day30j.sh`, `chain.log` | no launch after 13:00 |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Two workers at a time while the
-relay has under 4 GB of memory available (2.6 GB now); the second one must be a cluster-only task.
+relay has under 4 GB of memory available (2.6 GB now); the second one must be a cluster-only task. The cluster's
+limit is the namespace's memory (22 GiB): `~/lab-runs/cs16/WORKERS` names the workers whose pods go first.
 
 ## Next, in this order
 
-1. `pv11` complete: margins, docs, record in `registry-sources.yaml`, gate, hints `pinvault-pv11-l2.md`, the level 2
-   persona round (180 minutes, two sessions at a time) if it can start before 13:00, else with the next token.
-2. CarpatSat: if the rejected planners pass every run check, the host case
-   `planner-on-at-140-with-20-s-to-eclipse` is a false failure and needs a new image.
-3. Review `lk11`; then MeterLink margins, INSTRUCTOR sections, gate, first persona round.
-4. Review `mp07`; then MedPanel step 4 (images, statements, budgets; the never-sleeping firmware needs 177 s of
+1. `pv11` compared without mismatch: commit `docs/margins.json` (computed, not committed) with the matrix numbers,
+   record in `registry-sources.yaml`, `registry`, `gate pinvault`, `touch ~/lab-runs/pv11/PROMOTED`.
+2. `cs16` compared: margins, record, gate, `touch ~/lab-runs/cs16/PROMOTED`.
+3. The replay report: read the case of every SUSPECT; correct the suites that are wrong.
+4. Review `lk11`; then MeterLink margins, INSTRUCTOR sections, gate, first persona round.
+5. Review `mp07`; then MedPanel step 4 (images, statements, budgets; the never-sleeping firmware needs 177 s of
    wall time and 3.1 GB).
-5. PinVault budgets for both levels (300 persona minutes against 44 and 111 used), HALO (180 against 40), YubiKey
+6. PinVault budgets for both levels (300 persona minutes against 44 and 111 used), HALO (180 against 40), YubiKey
    level 3 (150 against 38).
-6. Gate: `carried_from` for a level whose content did not change with the image (needed by `pv11-l1`).
 7. Older items: `ROADMAP.md`, "Backlog" lines.
 
 ## Waiting for the owner (work goes on without these)

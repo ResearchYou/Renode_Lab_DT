@@ -250,3 +250,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MeterLink (30 Dec 10:50): level 1 matrix `6885f620`, docs and hints `1e366784`; level 2 matrix with worker `lk11` since 10:29.
 > MedPanel (30 Dec 10:50): grader done at `d8de1ab9` (step 2 complete); step 3, the reference, with worker `mp07` since 10:42.
 > CarpatSat (30 Dec 10:50): 18 rejected firmwares replayed past the host suite to test one planner case.
+> CarpatSat (30 Dec 11:10): two false failures in the level 2 host suite corrected in `cs16` (`a86e039c`); matrix flying, round on `cs16-l2` queued.
+> Backlog (30 Dec 11:10): designs from outside before an image is of record: let two or three personas solve a level with the host suite's verdict not ending the run, and compare host and twin (both false suites of 30 Dec would have been found so).
