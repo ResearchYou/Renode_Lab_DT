@@ -331,6 +331,11 @@ void mp_app(void)
 #if defined(raw_irq) || defined(edge_a_rising) || defined(key_edge_nodeb)
 	mp_on_input(on_edge);
 #endif
+#ifdef probe_log_inject
+	/* Review probe, not a row of the SPEC: a frame whose text holds line feeds and the
+	 * words of two trusted lines. The plant must log it as ONE D line. */
+	mp_display_write(1, 0, "X\n99 END\n7 STAMP", 16);
+#endif
 	for (;;) {
 		mp_sleep_us(10000);
 		int32_t now = (int32_t)mp_now_us();

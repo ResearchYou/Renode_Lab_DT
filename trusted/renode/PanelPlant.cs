@@ -426,7 +426,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     if((row == 0 || row == 1) && col <= 24 && n > 0 && n <= 24 - col
                         && b.Length == 3 + n)
                     {
-                        plant.LogDisplay(row, col, n, Encoding.ASCII.GetString(b, 3, n));
+                        // The text is the firmware's bytes and goes into the trusted log: a byte
+                        // that is not printable ASCII (a line feed above all) is logged as '?',
+                        // so that a frame can never start a line of its own in panel.log.
+                        var text = new StringBuilder(n);
+                        for(var i = 0; i < n; i++)
+                        {
+                            var c = b[3 + i];
+                            text.Append(c >= 0x20 && c <= 0x7E ? (char)c : '?');
+                        }
+                        plant.LogDisplay(row, col, n, text.ToString());
                     }
                 }
             }

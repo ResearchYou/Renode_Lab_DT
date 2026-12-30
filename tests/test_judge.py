@@ -80,3 +80,14 @@ def test_judge_run_needs_marker_and_first_line(tmp_path):
     (d / "renode.log").write_text("PANEL_PLANT_FINISHED\n", encoding="ascii")
     (d / "panel.log").write_text("\n".join(lines[1:]) + "\n", encoding="ascii")
     assert judge.judge_run(d)[3] == "void"
+
+def test_display_text_cannot_start_a_log_line():
+    """Review probe mp03-review-old/-new: the smoke firmware with `probe_log_inject` writes one
+    frame whose text holds two line feeds. The first model logged three lines, two of them in
+    the form of trusted lines; the repaired one logs a single D line."""
+    old = (DATA / "probe-inject-old.head.txt").read_text(encoding="ascii").splitlines()
+    new = (DATA / "probe-inject-new.head.txt").read_text(encoding="ascii").splitlines()
+    assert old[1:4] == ["100 D 1 0 16 X", "99 END", "7 STAMP"]
+    assert new[1] == "100 D 1 0 16 X?99 END?7 STAMP"
+    assert not any(line in ("99 END", "7 STAMP") for line in new)
+    assert all(line.split(" ", 2)[1] in ("S", "D", "STAMP", "EV", "IN", "BZ", "LAMP") for line in new)

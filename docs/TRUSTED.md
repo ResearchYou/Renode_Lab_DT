@@ -30,7 +30,13 @@ its drawn 100 us time, `EV turn`/`EV key` at the drawn event time, `STAMP` every
 `PanelDisplay` is an `ISPIPeripheral` on `spi1`; its chip select is PA4 wired as TM24's
 (`gpioPortA: { 4 -> display@0 }`). A frame is `[row, col, count, text...]` (row 0..1, col
 0..23, count 1..24-col); the chip select's rise ends the frame and hands it to `PanelPlant`,
-which logs one `D` line. `mp_display_write` hides this frame from the student.
+which logs one `D` line. `mp_display_write` hides this frame from the student. The text
+of a frame is the firmware's own bytes (the student's code can reach SPI1 without the harness),
+so the plant logs every byte outside printable ASCII (0x20..0x7E) as `?`: a frame cannot start
+a line of its own in `panel.log`. Shown by the review probe `probe_log_inject` (a frame with the
+text `X\n99 END\n7 STAMP`): the first model wrote the three lines `100 D 1 0 16 X`, `99 END`,
+`7 STAMP` (`mp03-review-old`), the repaired one `100 D 1 0 16 X?99 END?7 STAMP`
+(`mp03-review-new`); the plain rows of both pods are byte-equal to `mp03-matrixA`'s.
 
 ### Pins
 
