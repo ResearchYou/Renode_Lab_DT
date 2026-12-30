@@ -67,3 +67,15 @@ for that level, when both images are the judged tree. Reference and starter must
 
 A build made from an older commit still counts when no file that goes into the image (a `COPY`
 source that `.dockerignore` does not name, or the Dockerfile) has changed since.
+
+## A flight
+
+`fly-matrix` builds the images of a commit, flies a pack level by level (reference and starter rows first; a reference that
+does not pass stops it) and compares with EXPECTED. The pack comes from the scenario's own `pack.py`:
+
+```bash
+python3 tests/pack.py 1 ~/lab-runs/uv17/pack/l1            # one directory per level
+(setsid nohup factory/bin/fly-matrix --worktree ~/lab-wt/undaverde-scn --commit HEAD --name undaverde --tag uv17 \
+    --arg LAB_LEVEL --levels "1 2 3" --pack ~/lab-runs/uv17/pack --out ~/lab-runs/uv17 --cpu 2 > ~/lab-runs/uv17/orch.out 2>&1 < /dev/null &)
+tail ~/lab-runs/uv17/orch.log                              # compare l1 rc=0: MATRIX ... mismatch=0 OK
+```

@@ -4831,3 +4831,44 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   (`52c00707`, 608 tests), hints rewritten because the draft named variables only the reference has. Matrices of both levels fly.
 - MeterLink: design and host model of the harder level 1 accepted (`3fc39081`, 653 tests); C side and statements with workers.
 - Builds stood still from 13:13 to 13:23: the build daemon's own clean-up on the disk of cloud_s1. It ends by itself.
+
+## 30 Dec 14:55: the audit of our own checks, and what it found
+
+FEP went down at about 13:49 and took `mp12`, `mp13` and `lk14`'s last steps with it. Two Sonnet workers took over (the owner's
+fallback rule); I did the rest of the queue myself.
+
+- **The question of the audit:** which check fails a design the statement allows? `au01` read 11 scenarios and flew extreme
+  designs through their host models. Eight findings; I checked each in the source before touching anything:
+
+| Finding | What failed | Evidence | Now |
+|---|---|---|---|
+| TideMark, `busy-read`, `raw-one-frame` | "read the last result, then trigger the next": the run's end cuts the last sample off, and a read and the next trigger share a microsecond | 6 of 6 | repaired, row `accepted_pipelined`, `tm13` flies |
+| UndaVerde, `startup-sequence` | flash of exactly 1000 or 2500 ms, all red of exactly 300 or 800 ms | 999.7 ms on the bench's clock, 18 of 18 | 5 ms beyond each end, stated; rows `ranges_low`, `ranges_high`, `uv17` flies |
+| UndaVerde, `fail-safe-flash` | 2500 ms of flash after RESET, counted from before RESET | 12 of 12 | counted from RESET |
+| GridSync, host suite | LOCKED after 48 or 64 good offsets; the statement gives 15 s and no count, the suite 5 s | passes every run check | 120 offsets; row `long_streak_l1`, `gs08` flies |
+| PinVault, `constant-time`, `slot-hiding` | a journal that writes every record to both pages: every entry looked like a page turn, nothing was left to measure | 10 of 10 | only an erase disturbs a cycle; row `mirrored`, `pv12` |
+| PinVault, `wear` | exactly 15 entries for each erase measured as 14.5 to 14.9 | 10 of 10 | counted from erase to erase of each page: 32.0, 16.0, 15.0, 14.0 for the four layouts, the same at every seed |
+| TurnKeeper, R4 | "one queued data frame" did not name the postponed value | 8 of 8 | reworded |
+| StackWatch, `restart-hold` | a 10 ms settling delay was said to lose an early ACK | flown: 5 of 5 pass with ACKs at 10.2 to 10.4 ms | **not a finding**: the interrupt stays pending |
+
+- What they have in common: the matrix, the accepted designs and the gate were green on all of them. A reference in the middle of
+  its ranges proves nothing about their ends. Two of the eight would have hit an ordinary student (TideMark's loop, UndaVerde's
+  1000 and 300 ms).
+- **PartiSafe is GO.** `mu01`'s "every user thread faults" was its own set-up: the private memory domain left out
+  `z_libc_partition`, which holds the TLS pointer. Repaired (`mu02`, `24a87ac1`): 189 of 189 forbidden accesses refused (96 with
+  Zephyr's user mode, 93 with the MPU by hand; the commit's subject says 183, a slip), target words unchanged, a 10 ms pulse never
+  later than 10.5 ms over 100 faults. The one known hole (a forbidding region inside a permitting one) is kept out by a rule:
+  grant only, never carve. `ps01` writes the specification.
+- **Budgets of MeterLink.** Under 40 s of processor time a correct polling design was stopped at 11.8 of 14.3 s at every run of
+  level 1, and at 15 to 17 of 34 s at level 2. Now 80 and 140 s; `never_sleeps` must pass, `reads_clock_always` must fail.
+- **MedPanel's plan** let a raw key poll through at three of six level 2 seeds, as the model had said (70 %). The odd push press
+  is now certain in every plan: 800 of 800 draws, and on the twin at seeds 1 and 2 of both levels. Two races in the accepted
+  `irq_edges` design were real and are repaired.
+- **CarpatSat `cs17`:** the reference passes 40 of 40 random seeds at level 2; level 1 matrix mismatch 0; the statement's reserve
+  formula was flown at both ends (12 planners, 120 seeds each).
+- `lk16`'s matrix: 128 rows, mismatch 0 at both levels; the untouched level 2 starter, flown past its red host suite, fails the 11
+  checks the model names.
+- Replay of host-stopped persona firmwares, 9 of 25 packs flown: CarpatSat's six are the ones the old suite had failed wrongly; one GridSync
+  firmware is stopped only by `parse-announce`, which the level 1 statement asks for. No new wrong suite so far.
+- `factory/bin/fly-matrix` replaces the flight script I had been copying: builds from the commit, first rows first, stops when a
+  reference fails, compares.

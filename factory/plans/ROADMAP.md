@@ -263,3 +263,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > CarpatSat (30 Dec 13:50): next image `cs17`: STMCAN reset fix, R14 judged by transients survived, reserve defined by a formula, terms explained where they are used; then both matrices with a row at seed 873731267.
 > MedPanel (30 Dec 13:50): images `mp12-l1/-l2` (`52c00707`); matrices with `mp12` and `mp13`; then persona hints, surfaces, record, first round.
 > MeterLink (30 Dec 13:50): R14 and R15 in level 1; `lk14` firmware side running, `lk15` statements done; then images `lk16`, matrix, round on level 1.
+> PartiSafe (30 Dec 14:55): probe GO (`24a87ac1`, branch `dev/mpu-probe`); specification and host model with `ps01` (branch `dev/partisafe-spec`). Rule for every design in it: grant only, never carve.
+> Audit (30 Dec 14:55): first half done (`au01`, 11 scenarios, 7 findings hold, 1 refuted on the twin); second half `au02`. Repairs fly as `tm13`, `uv17`, `gs08`, `pv12`. Backlog: UndaVerde, GridSync and PinVault now write their packs from EXPECTED (`pack.py`); the other hand-made packs should follow at their next image.
+> MeterLink (30 Dec 14:55): `lk17` (`de28df68`) carries the budgets 80/140 s; record and a level 1 round (150 min) after its matrix.
+> MedPanel (30 Dec 14:55): `mp14` (`4943bb9f`); then hints, surfaces, record, first round.

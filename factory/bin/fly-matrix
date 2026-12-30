@@ -1,0 +1,57 @@
+#!/bin/bash
+# Build the images of a commit, fly the whole pack of each level, compare with EXPECTED.
+#
+#   factory/bin/fly-matrix --worktree DIR --commit SHA --name undaverde --tag uv17 --arg LAB_LEVEL \
+#       --levels "1 2 3" --pack DIR --out DIR [--expected FILE] [--cpu 1] [--mem 1400Mi] [--pods 2] [--row-timeout 600]
+#
+# The images are renode-lab/NAME:TAG-l<level>, built from `git archive` of the commit (never from the worktree).
+# The pack holds DIR/l<level>/ROWS.tsv and its trees. The rows `reference*` and `starter*` fly first; a reference row that
+# does not pass stops the flight. OUT/orch.log says what happened when, OUT/compare-l<level>.txt what EXPECTED says.
+# `touch OUT/STOP` stops between two steps. Start it detached: (setsid nohup fly-matrix ... > OUT/orch.out 2>&1 < /dev/null &)
+set -u
+bin=$(cd "$(dirname "$0")" && pwd)
+export PATH=$bin:$PATH PYTHONPATH=$bin/../kit PYTHONDONTWRITEBYTECODE=1
+W= SHA= NAME= TAG= ARG=LAB_LEVEL LEVELS="1 2" P= R= E=trusted/mutations/EXPECTED CPU=1 MEM=1400Mi PODS=2 ROW=600
+while [ $# -gt 1 ]; do
+  case $1 in
+    --worktree) W=$2 ;; --commit) SHA=$2 ;; --name) NAME=$2 ;; --tag) TAG=$2 ;; --arg) ARG=$2 ;; --levels) LEVELS=$2 ;;
+    --pack) P=$2 ;; --out) R=$2 ;; --expected) E=$2 ;; --cpu) CPU=$2 ;; --mem) MEM=$2 ;; --pods) PODS=$2 ;; --row-timeout) ROW=$2 ;;
+    *) echo "fly-matrix: unknown option $1" >&2; exit 2 ;;
+  esac
+  shift 2
+done
+for v in W SHA NAME TAG P R; do [ -n "${!v}" ] || { echo "fly-matrix: --worktree, --commit, --name, --tag, --pack and --out are needed" >&2; exit 2; }; done
+mkdir -p "$R"
+SHA=$(git -C "$W" rev-parse --verify "$SHA^{commit}") || exit 2
+for n in $LEVELS; do [ -s "$P/l$n/ROWS.tsv" ] || { echo "fly-matrix: no $P/l$n/ROWS.tsv" >&2; exit 2; }; done
+log() { echo "$(date '+%Y-%m-%d %H:%M') $*" >> "$R/orch.log"; }
+stop() { if [ -e "$R/STOP" ]; then log "stopped by STOP file"; exit 0; fi; }
+S=$R/src; [ ! -e "$S" ] || { echo "fly-matrix: $S exists: one flight, one directory" >&2; exit 2; }
+mkdir "$S" && git -C "$W" archive "$SHA" | tar -x -C "$S" --exclude=.git-credentials || exit 1
+for n in $LEVELS; do
+  rc=0; lab build "$S" --image "renode-lab/$NAME:$TAG-l$n" --build-arg "$ARG=$n" --revision "$SHA" > "$R/build-l$n.log" 2>&1 || rc=$?
+  log "build $TAG-l$n from ${SHA:0:8} rc=$rc"; [ $rc -eq 0 ] || exit 1
+  grep -E '^(reference|starter)' "$P/l$n/ROWS.tsv" > "$R/first-l$n.tsv"
+  grep -vE '^(reference|starter|#|$)' "$P/l$n/ROWS.tsv" > "$R/rest-l$n.tsv"
+done
+fly() { # LEVEL first|rest PODS
+  local n=$1 rows=$R/$2-l$1.tsv rc=0
+  [ -s "$rows" ] || return 0
+  log "start l$n-$2 $(grep -c . "$rows") rows, $3 pods"
+  lab batch --image "renode-lab/$NAME:$TAG-l$n" --rows "$rows" --pack "$P/l$n" --id "$TAG-l$n-$2" --out "$R/l$n-$2" --cpu "$CPU" \
+    --mem "$MEM" --row-timeout "$ROW" --timeout 43200 --parallel "$3" --full-output > "$R/l$n-$2.client.log" 2>&1 || rc=$?
+  log "end l$n-$2 rc=$rc"
+}
+stop
+for n in $LEVELS; do fly "$n" first 1 & done; wait
+for n in $LEVELS; do
+  t=$R/l$n-first/table.tsv; [ -s "$t" ] || { log "no table $t: stop"; exit 1; }
+  if grep '^reference' "$t" | cut -f3 | grep -qvx pass; then log "a reference row of level $n did not pass: stop"; exit 1; fi
+done
+stop
+for n in $LEVELS; do fly "$n" rest "$PODS" & done; wait
+for n in $LEVELS; do
+  rc=0; python3 -B -m labkit.matrix compare --level "$n" --expected "$S/$E" "$R/l$n-first" "$R/l$n-rest" > "$R/compare-l$n.txt" 2>&1 || rc=$?
+  log "compare l$n rc=$rc: $(tail -n 1 "$R/compare-l$n.txt")"
+done
+log "done"
