@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 07:14
+Last update: 2026-12-30 08:45
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,30 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 08:45: `lk07` accepted (MeterLink images, `scenario.yaml`, budgets); `mp04` running; two rounds closed.**
+  - **MeterLink** `stm32f4/meterlink` pushed at `cd3949e6` (`c2a02957` feat, `6d8a3d19` review rows,
+    `cd3949e6` budget). Worker `lk07` DONE in 91 min, 13 pods, 544 tests. Reviewed: diff read; reference
+    20 of 20 at both levels recomputed from the run records (6.03..6.18 s and 11.01..12.32 s of processor
+    time); `reader.log` equal to lk06's on seeds 1, 2, 20. Images of record `renode-lab/meterlink:lk07-l1`
+    (`fa3f9781`) and `lk07-l2` (`8ff64ea9`) built by me from an export of `c2a02957` and flown
+    (`lk07-review-l1/-l2`): starter fails `host-tests`, reference 22/22 and 44/44 on seeds 1 to 3, pair equal,
+    0 harness files readable by uid 61234, no `.git-credentials`.
+  - **Changed at the review**: the worker's budgets were 20 s and 40 s. Level 1's never-sleeping firmware is
+    correct and finishes in 17.55..19.24 s, so 20 s put its verdict on the limit. `grade.py` now holds 40 s at
+    both levels (2.08 times that firmware's worst; the contract records 1.83 times growth between pods). The
+    images `lk07-*` hold 30 and 40 s and are replaced by the next step's. Also fixed: `renode/README.md` named
+    PB6/PB7 for USART2 (the overlay says PA2/PA3).
+  - **Running**: `mp04` (MedPanel step 1 second half, brief `w236`), dispatched 08:30, limit 11:00, one worker
+    (relay memory 2.4 GB available).
+  - **Queued**: `w237-lk08.txt` (MeterLink statements for both levels, tests that recompute every example
+    and number from `link.py`; no cluster). Dispatch when `mp04` ends. After it: `lk09` (`docs/SCENARIO.md`,
+    `docs/INSTRUCTOR.md`, `docs/hints.md`), then images with statements, then step 5.
+  - **Rounds**: AquaLine `aql24` 6 of 6, all on the first judged run, three after a failed local check; gate
+    (g) PASS. PinVault `pv10-l1` 6 of 6, five on the first run, 14 to 54 of 150 persona minutes; gate (g)
+    PASS. `pv10-l2` started 07:44; its first two sessions were still running at 08:40 (an hour of wall: the
+    longest sessions so far). Four more sessions must launch before 13:00.
+  - **To do at the next check-in**: `pv10-l2` (registry, gate, README) when done; `mp04` review when it reports;
+    dispatch `lk08`; MedPanel step 2 brief from mp04's measurements.
 - **30 Dec 07:14 (check-in 07:14): nothing to collect, nothing dispatched; the entry below is the state.**
   `lk07` is inside its limit (09:30). AquaLine `aql24`: all six sessions started by 07:12, two running. Cluster: 4 of
   16 CPUs in use; the relay has 2.5 GB of memory available with one worker and two sessions, so no second worker.

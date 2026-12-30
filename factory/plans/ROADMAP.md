@@ -234,3 +234,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MeterLink (30 Dec 07:04): step 4 first half (images, `scenario.yaml`, budgets) with worker `lk07` since 06:57.
 > HALO (30 Dec 07:04): round on `hc24-l1/-l2`, 12 of 12, gate (g) PASS; the 180-minute budget is four times the slowest pass.
 > YubiKey (30 Dec 07:04): level 3 round on `yk19`, 6 of 6, five on the first run; gate (g) PASS; level 3 is the lightest level of the lab.
+> MeterLink (30 Dec 08:45): step 4 first half done at `cd3949e6` (images `lk07-l1/-l2`, one 40 s budget); statements brief `w237` queued behind `mp04`.
+> MedPanel (30 Dec 08:45): step 1 second half (switches, measurements) with worker `mp04` since 08:30.
+> AquaLine (30 Dec 08:45): round on `aql24`, 6 of 6 on the first judged run; gate (g) PASS.
+> PinVault (30 Dec 08:45): round on `pv10-l1`, 6 of 6; gate (g) PASS; `pv10-l2` running.

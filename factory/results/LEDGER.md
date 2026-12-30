@@ -4622,3 +4622,18 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   reason, and the reference of step 3 needs a loop that keeps the grid (mp04's M5).
 - HALO and YubiKey level 3 rounds: every session passes in a quarter of the budget or less; YubiKey level 3
   on the first run in five of six sessions. The gate's item (g) passes both; it has no rule for "too easy".
+
+## 30 Dec 08:45: lk07 accepted; a budget three times the reference can still sit on another firmware's cost
+
+- Worker `lk07` (MeterLink images, `scenario.yaml`, budgets): DONE, 91 min, 13 pods, 544 tests. Its
+  prediction was wrong on the budgets (30/70 predicted, 20/40 by the rule): lk06's processor seconds came from
+  Renode started with stdin from `/dev/null`, which spends 1.6 CPUs; `run_renode` holds stdin open and spends
+  one. Processor seconds of one firmware are comparable only under one way of starting Renode.
+- The rule "three times the reference, rounded up" gave 20 s at level 1, and a correct firmware that polls
+  used 17.55..19.24 s there. The contract's never-sleeping row tests a firmware that spends the budget; one
+  that does not spend it but comes close is not covered by the rule. New brief rule: a budget step reports,
+  for every firmware it flew, cost / budget, and no accepted or correct firmware may sit above 0.5.
+- `renode/README.md` (participant-facing) named the wrong pins. Participant-facing hardware text is now
+  checked against the overlay at review; `lk08`'s tests do this for the statements' numbers.
+- AquaLine `aql24`: the richer sample tests moved the floor into the local check (3 of 6 failed it before
+  the first judged run, 6 of 6 passed the first judged run).
