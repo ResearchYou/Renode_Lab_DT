@@ -19,12 +19,12 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | GridSync | record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | record 5a0f3ed (pinvault/scenario), level 1: pv12-l1, level 2: pv12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | MeterLink | record 8f511ae (stm32f4/meterlink), level 1: lk17-l1, level 2: lk17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| MedPanel | record fa96360 (stm32f4/medpanel), level 1: mp14-l1, level 2: mp14-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN (L1) | PASS |
+| MedPanel | record fa96360 (stm32f4/medpanel), level 1: mp14-l1, level 2: mp14-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record cafe4a4 (carpatsat/scenario), level 1: cs17-l1, level 2: cs17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 4c1767e (dev/tidemark-pace-marks), level 1: tm13-l1, level 2: tm13-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| UndaVerde | record ec1aa5c (undaverde/scenario), level 1: uv17-l1, level 2: uv17-l2, level 3: uv17-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN (L3) | PASS |
+| UndaVerde | record ec1aa5c (undaverde/scenario), level 1: uv17-l1, level 2: uv17-l2, level 3: uv17-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuietTick | record f3d0a89 (quiettick/scenario), level 1: qt07d-l1, level 2: qt07d-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record a08be5f (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -448,7 +448,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 14 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 14 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on pv10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pv12-l1, pv12-l2); pv11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now pv12-l1, pv12-l2)
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (pv12-l2); pv10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (counts for pv12-l1: the participant sees the same bytes, and all 7 judged runs get the same verdict there); pv11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now pv12-l1, pv12-l2)
 - (h) reference margin: **PASS**. measured on pv12-l1, pv12-l2; smallest margin: pin-change slowest answer 100% (worst 0.0416, limit 100.0 ms, 3 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:34; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:31; run-completes is a check
@@ -511,8 +511,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (k) image = commit: **PASS**.
   - level 1: PASS. mp14-l1 = commit 4943bb9, digest 39f205c28157 (as the caller of lab build said); not the head fa96360, but nothing that goes into the image differs
   - level 2: PASS. mp14-l2 = commit 4943bb9, digest 4627de175f35 (as the caller of lab build said); not the head fa96360, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN (L1)**.
-  - level 1: UNKNOWN. mp14-l1 39f205c28157: reference passed 3, starter failed 2, 19 of 19 mutants judged; solutions passed: debounce_50ms, debounce_5ms, edge_lockout, full_redraw, irq_edges, partial_writes, poll_5ms, raw_irq, raw_poll; runs without a row in EXPECTED: A-s1, A-s2, starter-s1
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. mp14-l1 39f205c28157: reference passed 3, starter failed 1, 19 of 19 mutants judged; solutions passed: debounce_50ms, debounce_5ms, edge_lockout, full_redraw, irq_edges, partial_writes, poll_5ms, raw_irq, raw_poll
   - level 2: PASS. mp14-l2 4627de175f35: reference passed 3, starter failed 1, 35 of 35 mutants judged; solutions passed: debounce_50ms, debounce_5ms, edge_lockout, full_redraw, irq_edges, partial_writes, poll_5ms, raw_irq, raw_poll, silence_1800ms
 - (m) repeatable: **PASS**.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py, trusted/tools/grade.py; mp14-l1: mp14img/l1-first reference@s1 and mp14img/l1-first reference@s1-again left the same evidence: panel.log
@@ -655,10 +655,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. uv17-l1 = commit 1f27b29, digest de72d7e4c88d (as the caller of lab build said); not the head ec1aa5c, but nothing that goes into the image differs
   - level 2: PASS. uv17-l2 = commit 1f27b29, digest bbf6e945b7f1 (as the caller of lab build said); not the head ec1aa5c, but nothing that goes into the image differs
   - level 3: PASS. uv17-l3 = commit 1f27b29, digest 43443275df29 (as the caller of lab build said); not the head ec1aa5c, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN (L3)**.
+- (l) runs on this image: **PASS**.
   - level 1: PASS. uv17-l1 de72d7e4c88d: reference passed 21, starter failed 2, 21 of 21 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
   - level 2: PASS. uv17-l2 bbf6e945b7f1: reference passed 21, starter failed 2, 16 of 16 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
-  - level 3: UNKNOWN. uv17-l3 43443275df29: reference passed 21, starter failed 2, 7 of 7 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded; 1 red-team rows judged at one setting: spin-graded
+  - level 3: PASS. uv17-l3 43443275df29: reference passed 21, starter failed 2, 7 of 7 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; uv17-l1: uv17/l1-first reference@s1 and uv17/l1-first reference@s1-again left the same evidence: run1/bus.log, run1/console0.log, run1/console1.log, run1/console2.log and 18 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; uv17-l2: uv17/l2-first reference@s1 and uv17/l2-first reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more

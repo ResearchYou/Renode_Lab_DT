@@ -297,3 +297,9 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > AquaLine (30 Dec 17:27): `aql25` stopped, `aql26` flies (`61e1e188`): mirror check repaired, level 2 has a hint ladder and two more pass rows. Level 2 needs its first persona round when FEP is back.
 
 > Backlog (30 Dec 17:27): one solution a level written by a worker who reads only the statement, then flown at many draws, for every level no persona has passed: MedPanel 1 and 2, MeterLink 1 and 2, CarpatSat 2, GridSync 2, GhostTag 2, YubiKey 4.
+
+> CargoLog (30 Dec 18:43): specification and host model accepted (`dev/cargolog-spec`, merged). Next: build step 1 on `stm32f4/cargolog`: the C# flash chip
+> (array kept over a cold restart, a program cut at byte n, bench on the same model) with a smoke firmware; level 1 only after that.
+
+> PressGuard, VanGate (30 Dec 18:43): host-suite repairs wait for the next images (`67e298f6`, `485b5e7c`). VanGate's next image takes them with
+> `LabSTMCAN.cs` and kit 1.7.1; PressGuard's needs new rounds on four levels, since the statement changed.

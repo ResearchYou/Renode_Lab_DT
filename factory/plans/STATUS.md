@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 18:13
+Last update: 2026-12-30 18:45
 
 ## Clock
 
@@ -22,18 +22,16 @@ Last update: 2026-12-30 18:13
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `cl01` | CargoLog (candidate C9), specification and host model: a recorder on raw flash with bad sectors, error correction, collection and power cuts (brief `w261`) | `~/lab-wt/cargolog-spec` (`dev/cargolog-spec`) | 19:50 |
+| `so01` | MedPanel solved from the statement alone, both levels, then flown at many draws (brief `w263`) | `~/lab-scratch/so01`, `~/lab-runs/so01` (marked `NOT_EVIDENCE`) | 23:00 |
 | `pb02` | PartiSafe, second half of build step 1: level 2 on the twin, restarts, aborts, stack overflow, cost of the watchpoints under load (brief `w262`) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 21:30 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
 | Flight | What | Commit |
 |---|---|---|
-| `~/lab-runs/uv17/graded.log` | UndaVerde `uv17` (of record since 18:11): `spin-graded` at two seeds, six rows, then the gate's item (l) | `1f27b292` |
 | `~/lab-runs/aql26/` | AquaLine `aql26`, 356 rows: mirror check repaired, hints and two more pass rows for level 2 | `61e1e188` |
 | `~/lab-runs/qn22/go.sh` | QuakeNet `qn22` (254 rows): level 2 flies since 18:10 (`qn22l2`), then level 1 (`qn22l1`) | `7fcb08b4` |
-| replay | persona firmwares only a host suite stopped, 16 of 25 packs left | `~/lab-runs/cs16/orch.log` |
-| `~/lab-runs/carry/` | persona rounds carried to newer images (`go2.log`, `go3.log`, `go4.log`): ColdGate, GaraVoce, TimeCage done, 71 of 71 judged runs repeat; TideMark flies, then GridSync 1, YubiKey 2 and 4, PinVault 1 and 2 | `carry_round.py` |
+| `~/lab-runs/carry/go4.log` | persona rounds carried to newer images: 122 of 122 judged runs of nine scenarios repeat; PinVault level 2 (21 runs) still flies | `carry_round.py` |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. The cluster's limit is the
@@ -47,13 +45,13 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    (Images, column Kit) says who has which.
 3. Carried rounds: commit each `carried-<image>.json`, then registry and GATE.md (item (g) is judged per level since 17:06, so levels
    without a round now read UNKNOWN). "NOT carried" is a finding: read the difference.
-4. Review `pb02` and `cl01`. After these the free slots: one solution a level written from the statement alone (briefs ready: MedPanel `w263-so01`,
-   MeterLink `w264-so02`; the surfaces are extracted), and
-   the missing pack commands (contract rule 11): PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
+4. Review `pb02` and `so01`. After these the free slots: MeterLink from the statement alone (brief ready, `w264-so02`), CargoLog's build step 1
+   (brief to write; branch `stm32f4/cargolog`), and the missing pack commands (contract rule 11): PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
 5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 2 (`aql26-l2`),
    MedPanel 1 and 2 (`mp14`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
-6. The replay report when all packs have flown: read every SUSPECT.
-7. TurnKeeper's reworded R4 (`498c157f`) and VanGate's `LabSTMCAN.cs` go into their next images.
+6. Host-suite repairs that wait for an image: PressGuard `67e298f6` (four levels, new statement, new rounds), VanGate `485b5e7c` with
+   `LabSTMCAN.cs`; also TurnKeeper's reworded R4 (`498c157f`). Fly them when `aql26` and `qn22` are down.
+7. After every round: `replay_rejected.py` before its numbers are used (five right firmwares had been refused, LEDGER 30 Dec 18:43).
 8. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO
    120, YubiKey level 3 120, MeterLink level 1 150).
 9. Older items: `ROADMAP.md`, "Backlog" lines.

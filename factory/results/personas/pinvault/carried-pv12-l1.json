@@ -1,0 +1,72 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/pinvault",
+ "from": "pv10-l1",
+ "to": "pv12-l1",
+ "surface_sha256": "f90d08a0301b62d50d29db298dfcc0215cceb95ad17c386909ed89a839498f69",
+ "surface_files": 15,
+ "judged_runs": 7,
+ "same": 7,
+ "carried": true,
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    135925820
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    1038194643
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    368602908
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    822059853
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    643984949
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    673421129
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    554777102
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/pinvault-pv12-l1",
+ "written": "2026-12-30T18:30"
+}

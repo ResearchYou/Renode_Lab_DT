@@ -367,7 +367,8 @@ The build and the host suite execute the participant's code natively in the grad
   no input the interface rules out, and asks for a value only where the statement fixes it. `accepted/` holds the
   most natural other design of each part, not variations of the reference. After a round the firmwares that only
   the host suite stopped are flown past it ([personas/README.md](personas/README.md)): PinVault's suite had failed
-  21 correct journals and CarpatSat's five of six first planners with every gate item green.
+  21 correct journals, CarpatSat's five of six first planners and PressGuard's two receivers more careful than the
+  reference, with every gate item green. A compiler warning refuses a firmware only where the statement says so.
 - Before the emulated run every process of that user is killed and checked dead, and the trusted
   files are compared with the record taken before. A difference fails the check `trusted-inputs`.
 - Root opens no file by name in a directory that user can write; it uses `Sandbox.fetch`.

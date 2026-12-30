@@ -4990,3 +4990,31 @@ fallback rule); I did the rest of the queue myself.
 - The gate still asks for `spin-graded` at two seeds: the pack had flown it once, without a seed. Six rows fly now (`uv17/graded.log`).
 - UndaVerde needs a new round on all three levels: the statements have the sentence on the 5 ms.
 - Rounds carried so far: ColdGate 17 of 17 judged runs, GaraVoce 24 of 24, TimeCage 30 of 30; none differed. TideMark flies.
+
+## 30 Dec 18:43: five persona firmwares were right and refused; a new scenario's rules accept other layouts
+
+- **Every firmware that only a host suite ever stopped has been flown past it**: 128 submissions of 25 images
+  (`~/lab-runs/replay-1230/REPORT.md`). 99 fail on the twin as well. 9 pass today's suites (defects of PinVault, CarpatSat and GridSync repaired
+  before). 20 were stopped by the host suite alone, and I read each case: 7 are the red-team persona's, 5 break a rule the statement
+  gives, 3 broke one that VanGate's statement gives only since `vg10`. **Five were right**:
+  - PressGuard level 2, two of the six personas of the round on `ps20`: they accepted on each connection only the length of telegram it
+    carries, as the statement asks ("length wrong with this connection id"); the reference takes any known length. The suite's watchdog
+    check fed an OUTPUT telegram on an INPUT connection. Both took the length check out again and passed: the grader taught
+    two people to weaken a safety check.
+  - PressGuard level 2 (`ps19`), one persona: `pg_sup_ok()` false while the connection is passivated, which moves no valve.
+  - PressGuard level 3, one persona: two `if` on one line, a warning about indentation, and the suite compiled with `-Werror` unsaid.
+  - VanGate level 2, one persona: the transmitter's waiting flag still set after the last frame of a full block; nobody looks at it then.
+- Repairs, for the next images: PressGuard `ee65fed0` and `67e298f6` (two new accepted designs; over 77 trees the suite's verdict changes only for
+  them and the refused firmwares), VanGate `485b5e7c`. The contract says now that a warning refuses only where the statement
+  says so. Corrections to the message of `ee65fed0`: the second firmware it names (`sofia-martins` r13) fails two checks of the twin besides;
+  of `67e298f6`: the budget is 80 minutes, so that persona was over it before the refusal, which cost 7 minutes more.
+- Why the matrix had not shown it: every accepted design had been derived from the reference, and the reference is the laxer one. The firmwares of
+  real sessions are the best source of other designs we have; `replay_rejected.py` belongs after every round.
+- **CargoLog** (candidate C9, worker `cl01`): specification, host model and 92 tests accepted (`dev/cargolog-spec` `67704d1b`, merged here). I wrote three
+  storage layouts from the rules alone (first page left free, own header page, corrected pages written anew after a cut), four policies each:
+  300 of 300 draws pass at both levels, at most 86 of 250 erases (`test_designs.py`). The little room of level 1 is enough for them.
+- Rounds carried: TideMark 15 of 15 judged runs, GridSync level 1 10 of 10, YubiKey 19 of 19, PinVault level 1 7 of 7. None has differed so far.
+- UndaVerde: `spin-graded` fails at two seeds on every level, item (l) passes. VanGate's test of a run stopped for its processor time
+  followed an old rule of the kit (`e3971a35`).
+- The gate read runs of `so01`'s own firmware on MedPanel's image as rows without a line in EXPECTED. A directory with a file
+  `NOT_EVIDENCE` is left out now (`69fd294d`).

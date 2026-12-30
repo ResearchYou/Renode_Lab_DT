@@ -15188,7 +15188,15 @@
      "judged_failures_after_green_local": 14
     }
    ],
-   "carried": [],
+   "carried": [
+    {
+     "from": "pv10-l1",
+     "to": "pv12-l1",
+     "judged_runs": 7,
+     "same": 7,
+     "carried": true
+    }
+   ],
    "error": null,
    "branch": "pinvault/scenario",
    "commit": "5a0f3eda5068689fba1a4a73013dc93f7addd826",
@@ -17198,7 +17206,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 1,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/mp14img/l1-first/output/batch/starter",
       "matrix_only": 0,
@@ -17270,11 +17278,7 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "A-s1",
-       "A-s2",
-       "starter-s1"
-      ],
+      "without_row": [],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -22563,9 +22567,7 @@
        "judged": 2,
        "not_run": [],
        "partial": [],
-       "one_setting": [
-        "spin-graded"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -22704,9 +22706,7 @@
        "judged": 2,
        "not_run": [],
        "partial": [],
-       "one_setting": [
-        "spin-graded"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
