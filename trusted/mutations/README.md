@@ -9,13 +9,15 @@ reference changes, never the other way round.
 tests/host_twin/host_twin.py --mutations --phase 0 83 149 211     # prediction, minutes, no cluster
 ```
 
-The matrix on the cluster, with `PYTHONPATH` on the factory's kit (`factory/kit`):
+A flight's pack is made by `tests/pack.py`, per level, with `PYTHONPATH` on the factory's kit (`factory/kit`).
+Its rows come from `EXPECTED`, so a row added there flies with the next pack; a row with no tree is an error.
+Each row flies at the phases 0 and 211; the tables in [pack.py](../../tests/pack.py) name the attacks that fly at
+fixed seeds instead and the solutions that also fly at seed 288545019. A row's tree is the patch here,
+`redteam/`, `accepted/` or `tests/host_twin/` of the same name.
 
 ```sh
-python3 -m labkit.matrix prepare --reference reference/firmware --base 'short_*=firmware' \
-    --tree starter=firmware --patches trusted/mutations --setting p0:AQL_PHASE_MS=0 \
-    --setting p83:AQL_PHASE_MS=83 --setting p149:AQL_PHASE_MS=149 --setting p211:AQL_PHASE_MS=211 --out PACK
-lab batch --image renode-lab/aqualine:aql18 --rows PACK/ROWS.tsv --pack PACK --id aql18-mx --out RUNS
+python3 tests/pack.py 1 PACK/l1                                  # and 2 PACK/l2
+lab batch --image renode-lab/aqualine:TAG --rows PACK/l1/ROWS.tsv --pack PACK/l1 --id ID --out RUNS
 python3 -m labkit.matrix compare --level 1 --expected trusted/mutations/EXPECTED RUNS
 ```
 
