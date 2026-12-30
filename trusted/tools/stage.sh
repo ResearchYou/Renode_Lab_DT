@@ -11,7 +11,11 @@ rm -rf "$1"
 mkdir -p "$1/trusted/model" "$1/plans"
 cp -r "$ROOT/firmware" "$1/"
 cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/smoke" "$1/trusted/"
-cp "$HUB/panel.py" "$1/trusted/model/panel.py"
+if [ -f "$ROOT/trusted/model/panel.py" ]; then
+  cp "$ROOT/trusted/model/panel.py" "$1/trusted/model/panel.py"
+else
+  cp "$HUB/panel.py" "$1/trusted/model/panel.py"
+fi
 find "$1" -name __pycache__ -prune -exec rm -rf {} +
 for level in 1 2; do
   for seed in $(seq 1 10); do

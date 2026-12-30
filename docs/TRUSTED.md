@@ -15,8 +15,10 @@ later task.
 
 The participant writes `src/mp_pure.c` and `src/medpanel.c` (stubs build, show nothing and
 sleep). Never shipped: `trusted/` and `tests/`. `trusted/tools/gen_plan.py` and `judge.py`
-import the hub's `factory/plans/medpanel/panel.py` unchanged (copy in `stage/trusted/model`
-only so a pod can judge; SPEC deltas: `SPEC-DELTA-mp03.md`).
+take the tree's `trusted/model/panel.py` first (a byte copy of the hub's
+`factory/plans/medpanel/panel.py`, hub commit `77226fb4`, sha256 held in
+`tests/test_model_copy.py`); `MP_HUB` and the hub path stay as the fallback (SPEC deltas:
+`SPEC-DELTA-mp03.md`, `SPEC-DELTA-mp05.md`).
 
 ## `PanelPlant.cs` and `PanelDisplay`
 
@@ -109,3 +111,12 @@ lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0 --firmware STA
   --cmd 'cd /work/p && bash trusted/tools/run_cluster.sh l1s1-plain:l1s1:120:smoke:MP_LEVEL=1'
 python -B trusted/tools/judge.py --run OUT/output/output/l1s1-plain --variant reference --show
 ```
+The participant's host suite is `firmware/tests/test_pure.c` with `firmware/tests/run.sh
+[FILE.c]` and the small header shim in `firmware/tests/shim/`: 21 named SAMPLE cases, the
+worked examples of SPEC section 7 for `mp_decode_step`, `mp_debounce_init`/`mp_debounce_step`,
+`mp_alarm_true` and `mp_priority`; `run.sh` compiles `src/mp_pure.c` (or FILE) with the host
+`cc`, prints `ok name` or `FAIL name: expected, got` for each case and a count line, and exits
+0 only if all pass. Every expected value is recomputed from `trusted/model/panel.py` by
+`tests/test_host_vectors.py`. `trusted/tools/host_suite.sh [FILE.c [CFLAGS...]]` compiles and
+runs the same suite inside a pod against a named file (the stub, the smoke file, or a
+wrong-file switch).

@@ -11,9 +11,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+TREE_MODEL = ROOT / "trusted" / "model"
 HUB = Path(os.environ.get("MP_HUB", str(Path.home() / "Renode_Lab_DT-factory/factory/plans/medpanel")))
-if str(HUB) not in sys.path:
-    sys.path.insert(0, str(HUB))
+MODEL_DIR = TREE_MODEL if (TREE_MODEL / "panel.py").exists() else HUB
+if str(MODEL_DIR) not in sys.path:
+    sys.path.insert(0, str(MODEL_DIR))
 import panel  # noqa: E402
 
 

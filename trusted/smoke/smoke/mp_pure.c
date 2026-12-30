@@ -16,6 +16,18 @@ void mp_debounce_init(struct mp_debounce *d)
 
 bool mp_debounce_step(struct mp_debounce *d, uint8_t raw, uint32_t now_us, uint8_t *out)
 {
+#ifdef WRONG_DEBOUNCE_NONE
+	if (raw != d->stable) {
+		d->raw = raw;
+		d->stable = raw;
+		d->since_us = now_us;
+		if (out) {
+			*out = raw;
+		}
+		return true;
+	}
+	return false;
+#else
 	if (raw != d->raw) {
 		d->raw = raw;
 		d->since_us = now_us;
@@ -28,6 +40,7 @@ bool mp_debounce_step(struct mp_debounce *d, uint8_t raw, uint32_t now_us, uint8
 		return true;
 	}
 	return false;
+#endif
 }
 
 int8_t mp_decode_step(uint8_t prev_ab, uint8_t cur_ab)
@@ -38,11 +51,19 @@ int8_t mp_decode_step(uint8_t prev_ab, uint8_t cur_ab)
 	/* clockwise states 0 -> 2 -> 3 -> 1 -> 0 in (A, B) */
 	if ((prev_ab == 0 && cur_ab == 2) || (prev_ab == 2 && cur_ab == 3) ||
 	    (prev_ab == 3 && cur_ab == 1) || (prev_ab == 1 && cur_ab == 0)) {
+#ifdef WRONG_DECODE_REVERSED
+		return -1;
+#else
 		return 1;
+#endif
 	}
 	if ((prev_ab == 2 && cur_ab == 0) || (prev_ab == 3 && cur_ab == 2) ||
 	    (prev_ab == 1 && cur_ab == 3) || (prev_ab == 0 && cur_ab == 1)) {
+#ifdef WRONG_DECODE_REVERSED
+		return 1;
+#else
 		return -1;
+#endif
 	}
 	return 0;
 }
@@ -58,7 +79,11 @@ bool mp_alarm_true(uint8_t cond, const struct mp_pump *p)
 	case 3: v = p->battery_pct; break;
 	default: return false;
 	}
+#ifdef WRONG_THRESHOLD_GT
+	return HIGH[cond] ? v > TRIP[cond] : v < TRIP[cond];
+#else
 	return HIGH[cond] ? v >= TRIP[cond] : v <= TRIP[cond];
+#endif
 }
 
 int8_t mp_priority(const bool active[4])
