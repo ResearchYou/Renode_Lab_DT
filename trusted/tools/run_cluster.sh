@@ -2,7 +2,8 @@
 # Inside the pod: build each firmware once, then fly each run.
 #   run_cluster.sh "label:plan:limit_s:src:defs" ...
 # plan: $WORK/plans/<plan>.txt; limit_s: wall seconds Renode may take (timeout by pid);
-# src: "smoke" (trusted/smoke/smoke laid over firmware/src) or "stub" (firmware/ as it is);
+# src: "smoke" (trusted/smoke/smoke laid over firmware/src), "stub" (firmware/ as it is) or a
+# directory $WORK/src/<src> whose sources are laid over the smoke ones;
 # defs: -D macros joined by "+" (e.g. MP_LEVEL=2+raw_irq).
 set -u
 WORK=${MP_WORK:-/work/p}
@@ -20,7 +21,9 @@ for spec in "$@"; do
     tree="$BUILD/tree_$key"
     rm -rf "$tree"
     cp -r "$WORK/firmware" "$tree"
-    if [ "$src" != stub ]; then
+    if [ -d "$WORK/src/$src" ]; then
+      cp "$WORK/src/$src"/*.c "$tree/src/"
+    elif [ "$src" != stub ]; then
       cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/"
       if [ -d "$WORK/trusted/smoke/$src" ]; then
         cp "$WORK/trusted/smoke/$src"/*.c "$tree/src/"
