@@ -1,0 +1,28 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 52,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Typing allowance rejected check when I was 9 lines over the 100-line block limit; deleting lines did not lower the counter, had to revert a whole function to the starter stub and rewrite it next block", "minutes": 12, "resolved_by": "reverted alarms_update and rewrote it next block"}
+  ],
+  "confusing_terms": ["anti-windup wording took a second read", "the typing-left vs allowance mechanics"],
+  "best_moment": "One twin run and 47/47 green, first try.",
+  "worst_moment": "Getting blocked by the typing allowance right before the host check and having to throw away alarms_update.",
+  "suggestions": [
+    "Let the check command warn about the typing overage before I finish writing all the code, or make edits that shrink the diff reduce the counter.",
+    "Show the typed-line count before the check button refuses, not after I've already spent the edits."
+  ],
+  "quote": "Fast loop, one run and all green, just keep an eye on the per-block typing limit."
+}

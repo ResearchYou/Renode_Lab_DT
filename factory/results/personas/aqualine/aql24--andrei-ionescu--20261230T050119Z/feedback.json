@@ -1,0 +1,31 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": [
+    "why typing 111 lines in the first block charged 31.7 minutes when the stated pace was 70 lines per 20 minutes",
+    "the starter mentions Zephyr devicetree and Kconfig in the lab description, but the task never touches either"
+  ],
+  "best_moment": "The first twin run came back 47 of 47 with every control check green, which never happens at work.",
+  "worst_moment": "The typing-budget line told me my first block had already cost 31.7 minutes before I had even pressed Run once.",
+  "suggestions": [
+    "Make the task harder or make the participant write some of the Modbus/scheduler layer instead of giving the entire bus master in the starter.",
+    "Either drop the Zephyr mentions or make the lab actually use devicetree/Kconfig so it is worth putting on a CV.",
+    "Charge typing over the pace proportionally and show the remaining block time clearly before writing, not after.",
+    "Add a host test that catches the 1.0 s fail-safe startup transient at 9.0 s so the report does not show a 54 mL/h dose that only passes by allowance."
+  ],
+  "quote": "Solid little PLC control exercise with a very polished report, but the starter does all the embedded work so you finish it in one shot before lunch."
+}

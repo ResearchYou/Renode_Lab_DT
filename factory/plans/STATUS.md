@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 07:04
+Last update: 2026-12-30 07:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,13 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 07:14 (check-in 07:14): nothing to collect, nothing dispatched; the entry below is the state.**
+  `lk07` is inside its limit (09:30). AquaLine `aql24`: all six sessions started by 07:12, two running. Cluster: 4 of
+  16 CPUs in use; the relay has 2.5 GB of memory available with one worker and two sessions, so no second worker.
+  AT THE 09:14 CHECK-IN: (1) review `lk07` if it has reported (it wakes the thread itself), commit, build the
+  images of record; (2) dispatch `w236-mp04.txt`; (3) AquaLine and PinVault rounds: `registry`, `gate`, README
+  sections; PinVault's second round must have started before 13:00; (4) write `lk08`'s brief (MeterLink
+  statements, hints, `docs/SCENARIO.md`) from lk07's baseline and run-anyway tables.
 - **30 Dec 07:04: mp03 accepted with one repair of mine (log injection); lk07 runs; mp04's brief is ready.**
   RUNNING: worker `lk07` (MeterLink step 4 first half: candidate images `lk07c-l1/-l2`, `scenario.yaml`, budgets,
   baseline, never-sleeping row), task uuid `eb4cf7fb-1b06-40df-9127-601c363c6ccc`, dispatched 06:57, limit 09:30,

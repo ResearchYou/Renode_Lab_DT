@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql24--andrei-ionescu--20261230T050119Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql24",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 31.71,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 111,
+      "minutes": 31.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 389580,
+        "output": 4223,
+        "reasoning": 2731
+      },
+      "wall_seconds": 435.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T05:06:13Z",
+      "minute": 31.71,
+      "image_digest": "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86",
+      "wall_seconds": 117.6,
+      "queue_seconds": 7.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.249,
+      "memory_peak_bytes": 959991808,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T05:05:43Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql24",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "a828ba13f34b779ab010889c8d617ffb114a9442",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql22: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now aql24, aql24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql24/l1-first-29152005/p2/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql24/l1-first-29152005/p1/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86"
+  ],
+  "tokens_total": {
+    "input": 389580,
+    "output": 4223,
+    "reasoning": 2731
+  },
+  "wall_seconds": 435.5,
+  "queue_seconds_total": 7.4,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "why typing 111 lines in the first block charged 31.7 minutes when the stated pace was 70 lines per 20 minutes",
+      "the starter mentions Zephyr devicetree and Kconfig in the lab description, but the task never touches either"
+    ],
+    "best_moment": "The first twin run came back 47 of 47 with every control check green, which never happens at work.",
+    "worst_moment": "The typing-budget line told me my first block had already cost 31.7 minutes before I had even pressed Run once.",
+    "suggestions": [
+      "Make the task harder or make the participant write some of the Modbus/scheduler layer instead of giving the entire bus master in the starter.",
+      "Either drop the Zephyr mentions or make the lab actually use devicetree/Kconfig so it is worth putting on a CV.",
+      "Charge typing over the pace proportionally and show the remaining block time clearly before writing, not after.",
+      "Add a host test that catches the 1.0 s fail-safe startup transient at 9.0 s so the report does not show a 54 mL/h dose that only passes by allowance."
+    ],
+    "quote": "Solid little PLC control exercise with a very polished report, but the starter does all the embedded work so you finish it in one shot before lunch."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}
