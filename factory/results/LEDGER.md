@@ -5036,3 +5036,16 @@ fallback rule); I did the rest of the queue myself.
   542 rows) waits for AquaLine and QuakeNet. PressGuard's two new sentences had been written into the generated statement only, where the next
   build would have dropped them; they are in its source now (`a900c69e`).
 - `so02` (MeterLink from the statement alone, brief `w264`) started at 18:54 on `pb02`'s slot.
+
+## 30 Dec 19:19: old sessions' firmwares fly on every changed image
+
+- **Regression runs** (`carry_round.py pack --changed`): the judged submissions of a level's last round fly on the new image even when its
+  statement changed. They carry nothing, but a real firmware that passed and now fails is a finding before the image is of record
+  (contract, section 7). Reason: the five right firmwares of 18:43 had been refused by suites that every design of ours passed.
+- Packed and queued on one pod: AquaLine 1 on `aql26` (6), QuakeNet 2 on `qn22` (9), then VanGate's three levels on `vg11` (33; the surface is
+  the same bytes, so this one can carry), then UndaVerde 1 to 3, CarpatSat 1 and 2, MeterLink 1 and 2, GridSync 2 (90). The prediction is in
+  `~/lab-runs/carry/PREDICTION-go6.md`: whatever passed then passes now.
+- `aql26` and `qn22` change what a participant reads (AquaLine 1: a gap of 1.8 s, not 1.5; QuakeNet 2: a P wave holds the ratio for 1.86 s, with a
+  sample test for it), so both need a new round once they are of record.
+- VanGate `vg11`: the control rows are as they should be at all three levels (reference passes at two seeds and again, starter fails 10, 3
+  and 3 checks); 414 rows are left.

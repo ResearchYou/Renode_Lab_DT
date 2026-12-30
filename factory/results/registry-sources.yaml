@@ -20,6 +20,7 @@ scenarios:
     title: AquaLine
     personas: aqualine
     image: aqualine
+    replay:    {seed: AQL_SEED}
     record:    {worktree: ~/lab-wt/aqualine-sched, ref: a828ba13, images: {1: aql24, 2: aql24-l2}}   # aql21 (~/lab-audit/aqualine) until 29 Dec 23:44
   voltchain:
     title: VoltChain

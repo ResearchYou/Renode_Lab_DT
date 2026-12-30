@@ -184,6 +184,9 @@ participant's surface (statement, starter, notes) is byte for byte the same and 
 again at its own seeds, gets the same verdict and the same failed checks. `factory/bin/carry_round.py` refuses on the first and
 measures the second; one submission that does not repeat, and the round does not count. A changed word in a statement needs a new round.
 
+An image whose host suite, checks or statement changed flies the last round's submissions as well (`pack --changed` when the surface
+differs; a regression run, which carries nothing). A real submission that passed and now fails is explained before the image is of record.
+
 ### Rules that came from an incident
 
 - **Rule 7, half solutions.** A tree that lacks a required behaviour (a recording, a pilot on the clock, half a solution that
