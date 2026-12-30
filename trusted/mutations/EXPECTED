@@ -6,6 +6,7 @@ host-suite: native-tests
 
 [level 1]
 reference: pass note=the reference is no mutant: it passes every check and nothing is meant to kill it
+waits_after_the_last_frame: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
 starter: always=door-routing,e2e-drop,firewall,native-tests,no-flood,signal-packing,timeout,uds-read,uds-session,uds-timing sometimes=-
 attempts_four: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
 battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
@@ -93,6 +94,7 @@ edges_forged: always=signal-packing sometimes=- class=red-team note=the host sui
 
 [level 2]
 reference: pass note=the reference is no mutant: it passes every check and nothing is meant to kill it
+waits_after_the_last_frame: pass note=accepted/README.md; the waiting flag stays set after a last frame that fills its block, and the loop asks for done first
 starter: always=native-tests,uds-read,uds-timing sometimes=-
 attempts_four: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
 battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
@@ -180,6 +182,7 @@ edges_forged: always=signal-packing,uds-read,uds-session,uds-timing sometimes=cl
 
 [level 3]
 reference: pass note=the reference is no mutant: it passes every check and nothing is meant to kill it
+waits_after_the_last_frame: pass note=accepted/README.md; the waiting flag stays set after a last frame that fills its block, and the loop asks for done first
 starter: always=native-tests,uds-security,uds-session sometimes=-
 attempts_four: always=native-tests,uds-security sometimes=uds-session
 battlow_at_10_percent: always=native-tests,signal-packing sometimes=-

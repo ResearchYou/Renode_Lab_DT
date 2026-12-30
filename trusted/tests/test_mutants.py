@@ -41,5 +41,5 @@ def test_expected(level, tmp_path):
                 wrong.append(f"{name}: a measured row has to say so in its note")
             if not (measured or want.always <= always) or not always | sometimes <= want.always | want.sometimes:
                 wrong.append(f"{text} (EXPECTED: {sorted(want.always)} {sorted(want.sometimes)})")
-        assert want.always - {"native-tests"}, f"{name} is killed by no run check"
+        assert want.declared == "solution" or want.always - {"native-tests"}, f"{name} is killed by no run check"
     assert not wrong

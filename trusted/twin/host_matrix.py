@@ -38,8 +38,8 @@ def mutate(level: int, patch: Path | None, target: Path) -> bool:
 
 
 def sources() -> dict[str, Path]:
-    """Mutants (patches) and red-team folders by the name they have in EXPECTED."""
-    found = {path.stem: path for path in sorted((ROOT / "trusted/mutations").glob("*.patch"))}
+    """Mutants and accepted designs (patches) and red-team folders by the name they have in EXPECTED."""
+    found = {path.stem: path for part in ("trusted/mutations", "accepted") for path in sorted((ROOT / part).glob("*.patch"))}
     return found | {path.name: path for path in sorted((ROOT / "redteam").iterdir()) if path.is_dir()}
 
 

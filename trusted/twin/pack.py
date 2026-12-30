@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The `lab batch` pack of a level: reference, starter, every mutant and red-team firmware at two seeds.
+"""The `lab batch` pack of a level: reference, starter, every mutant, accepted and red-team firmware at two seeds.
 
     PYTHONPATH=<labkit> pack.py LEVEL OUT [--seeds 101,202] [--only NAME,...]
     lab batch --image renode-lab/vangate:<tag>-l<LEVEL> --rows OUT/ROWS.tsv --pack OUT --out RUNS ...
@@ -38,7 +38,12 @@ def main() -> int:
             host_matrix.mutate(args.level, host_matrix.sources()[name], Path(folder) / name)
             trees.append(f"{name}={Path(folder) / name}")
         settings = [f"s{seed}:VG_SEED={seed} VG_FULL=1" for seed in args.seeds.split(",")]
-        print(matrix.prepare(ROOT / host_matrix.TREES[args.level], None, args.out, settings, trees=trees), "rows")
+        count = matrix.prepare(ROOT / host_matrix.TREES[args.level], None, args.out, settings, trees=trees)
+    rows = args.out / "ROWS.tsv"
+    first = next(line for line in rows.read_text().splitlines() if line.startswith("reference@"))
+    with rows.open("a") as more:  # the same seed once more: is the run repeatable?
+        more.write(first.replace("\t", "-again\t", 1) + "\n")
+    print(count + 1, "rows")
     return 0
 
 

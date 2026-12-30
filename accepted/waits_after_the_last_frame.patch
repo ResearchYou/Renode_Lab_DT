@@ -1,0 +1,19 @@
+--- a/src/gw_isotp.c
++++ b/src/gw_isotp.c
+@@ -170,5 +170,6 @@
+             tx->done = true;
+             tx->active = false;
+-        } else if (tx->block_size > 0u && tx->block_sent >= tx->block_size) {
++        }
++        if (tx->block_size > 0u && tx->block_sent >= tx->block_size) {
+             tx->waiting_fc = true;
+             tx->block_sent = 0u;
+--- a/src/main.c
++++ b/src/main.c
+@@ -282,5 +282,5 @@
+         while (vg_isotp_tx_next(&tx, fdata, &dlc)) {
+             send_diag_frame(fdata, dlc);
+-            if (vg_isotp_tx_waiting_fc(&tx)) {
++            if (!vg_isotp_tx_done(&tx) && vg_isotp_tx_waiting_fc(&tx)) {
+                 struct diag_fc fc;
+                 int rc = 0;
