@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 63,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "The 50 typed-line block allowance was confusing, I wrote two files at once and the block cost 32 minutes instead of 20; I did not get stuck on the code itself.", "minutes": 12, "resolved_by": "started the next block and finished fault.c there"}],
+  "confusing_terms": ["reserve (is it above 46% or above 46% plus the eclipse cost?)", "true charge vs reported gauge charge", "generation / MRAM copy A and B tie-breaking", "latch-up vs inrush transient"],
+  "best_moment": "Seeing all 16 checks green on the first bench run, especially payload-yield at 51.4% when I thought my 80.4% planner threshold was too cautious.",
+  "worst_moment": "Reading the energy planner section with all the watt-hour and percentage numbers and not knowing which reserve to choose without a hint.",
+  "suggestions": ["Show the typed-line budget more clearly before editing, so I do not spend two blocks' worth of lines in one file batch.", "Give a tiny numeric example of the reserve calculation in the statement."],
+  "quote": "It is a hard lab but the report tells you exactly which rule failed, and my planner and MRAM code worked on the first run."
+}

@@ -1,0 +1,27 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 3, 2, 4, 2, 5, 3],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["bench time vs compressed orbit time for the energy numbers"],
+  "best_moment": "The first run came back green on all 16 checks, including the planner yield and both power cuts.",
+  "worst_moment": "Being stuck in a restricted terminal where I could not just cat the log or inspect the build like I would in CubeIDE, and getting only pass/fail lines from the host suite with no failing call details when everything already passed.",
+  "suggestions": [
+    "Let the terminal run basic file inspection commands like ls and cat instead of forcing everything through file tools.",
+    "Provide an IDE-like debug view with breakpoints and memory/register inspection for the emulated target.",
+    "Show compiler and host-test diagnostics in the report even on a passing run or on demand, not just a green check."
+  ],
+  "quote": "It is a solid little bare-metal puzzle and I finished it in one shot, but the CLI-only setup feels like Zephyr homework compared to the vendor IDEs we actually use in industry."
+}

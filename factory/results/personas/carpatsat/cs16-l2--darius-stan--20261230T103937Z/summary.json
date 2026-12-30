@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs16-l2--darius-stan--20261230T103937Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 37.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 201872,
+        "output": 2233,
+        "reasoning": 3608
+      },
+      "wall_seconds": 198.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 2,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 191213,
+        "output": 1113,
+        "reasoning": 1943
+      },
+      "wall_seconds": 152.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:40:25Z",
+      "minute": 35.0,
+      "image_digest": "sha256:3ef8b2bb91e2ddc66d9bf823d932a93c2095d15061e8030fa0340d5cdc70e081",
+      "wall_seconds": 130.1,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 123.164,
+      "memory_peak_bytes": 1056575488,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:43:28Z",
+      "minute": 37.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3ef8b2bb91e2ddc66d9bf823d932a93c2095d15061e8030fa0340d5cdc70e081",
+      "wall_seconds": 115.6,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 109.585,
+      "memory_peak_bytes": 1063051264,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs16-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "06840b23d29e9786783b0d804f51fdff650c2c46",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3ef8b2bb91e2ddc66d9bf823d932a93c2095d15061e8030fa0340d5cdc70e081",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs16-l1, cs16-l2); cs15-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 6 (the persona image is now cs16-l1, cs16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs16/l2-first-b/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs16/l2-first-b/p2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3ef8b2bb91e2ddc66d9bf823d932a93c2095d15061e8030fa0340d5cdc70e081"
+  ],
+  "tokens_total": {
+    "input": 393085,
+    "output": 3346,
+    "reasoning": 5551
+  },
+  "wall_seconds": 351.1,
+  "queue_seconds_total": 12.9,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 55,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      3,
+      4
+    ],
+    "nps": 5,
+    "stuck_points": [
+      {
+        "what": "My planner predicted payload-on rate when on and payload-off rate when off, so the payload flickered off/on every 50 ms and R14 latch-up failed with negative timing.",
+        "minutes": 15,
+        "resolved_by": "reread the parser and the report, then changed it to always predict with payload off"
+      }
+    ],
+    "confusing_terms": [
+      "eclipse_entry_ds",
+      "hysteresis",
+      "reserve above floor plus one eclipse",
+      "inrush",
+      "MRAM copy generation",
+      "CCSDS",
+      "ADCS"
+    ],
+    "best_moment": "Seeing all 16 checks green after changing like 2 lines of the planner.",
+    "worst_moment": "R14 said worst=-186 ms and payload on again after 50 ms, which made no sense until I realized my own planner was flipping the switch every tick.",
+    "suggestions": [
+      "Way too much text in the problem statement, put the actual formulas and examples first.",
+      "Give a clear example of what the planner input values map to and what the reserve number means.",
+      "The report should list the actual payload-power reports and switch changes around a failure, not just 'no inrush or latch-up'."
+    ],
+    "quote": "Cool sim, submit-and-read-verdict like Codeforces, but I spent half the time skimming a 250-line datasheet for two lines of planner math."
+  },
+  "feedback_problems": [],
+  "sus": 35.0
+}

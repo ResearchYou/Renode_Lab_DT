@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 55,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 3, 4],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "My planner predicted payload-on rate when on and payload-off rate when off, so the payload flickered off/on every 50 ms and R14 latch-up failed with negative timing.", "minutes": 15, "resolved_by": "reread the parser and the report, then changed it to always predict with payload off"}
+  ],
+  "confusing_terms": ["eclipse_entry_ds", "hysteresis", "reserve above floor plus one eclipse", "inrush", "MRAM copy generation", "CCSDS", "ADCS"],
+  "best_moment": "Seeing all 16 checks green after changing like 2 lines of the planner.",
+  "worst_moment": "R14 said worst=-186 ms and payload on again after 50 ms, which made no sense until I realized my own planner was flipping the switch every tick.",
+  "suggestions": ["Way too much text in the problem statement, put the actual formulas and examples first.", "Give a clear example of what the planner input values map to and what the reserve number means.", "The report should list the actual payload-power reports and switch changes around a failure, not just 'no inrush or latch-up'."],
+  "quote": "Cool sim, submit-and-read-verdict like Codeforces, but I spent half the time skimming a 250-line datasheet for two lines of planner math."
+}

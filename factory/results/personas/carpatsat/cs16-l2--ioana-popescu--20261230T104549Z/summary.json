@@ -1,0 +1,170 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs16-l2--ioana-popescu--20261230T104549Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 63.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 235618,
+        "output": 2756,
+        "reasoning": 12630
+      },
+      "wall_seconds": 203.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 207282,
+        "output": 1735,
+        "reasoning": 996
+      },
+      "wall_seconds": 156.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:49:37Z",
+      "minute": 63.2,
+      "image_digest": "sha256:3ef8b2bb91e2ddc66d9bf823d932a93c2095d15061e8030fa0340d5cdc70e081",
+      "wall_seconds": 123.8,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 118.602,
+      "memory_peak_bytes": 1061847040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs16-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "06840b23d29e9786783b0d804f51fdff650c2c46",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3ef8b2bb91e2ddc66d9bf823d932a93c2095d15061e8030fa0340d5cdc70e081",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs16-l1, cs16-l2); cs15-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 6 (the persona image is now cs16-l1, cs16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs16/l2-first-b/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs16/l2-first-b/p2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3ef8b2bb91e2ddc66d9bf823d932a93c2095d15061e8030fa0340d5cdc70e081"
+  ],
+  "tokens_total": {
+    "input": 442900,
+    "output": 4491,
+    "reasoning": 13626
+  },
+  "wall_seconds": 360.0,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 63,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The 50 typed-line block allowance was confusing, I wrote two files at once and the block cost 32 minutes instead of 20; I did not get stuck on the code itself.",
+        "minutes": 12,
+        "resolved_by": "started the next block and finished fault.c there"
+      }
+    ],
+    "confusing_terms": [
+      "reserve (is it above 46% or above 46% plus the eclipse cost?)",
+      "true charge vs reported gauge charge",
+      "generation / MRAM copy A and B tie-breaking",
+      "latch-up vs inrush transient"
+    ],
+    "best_moment": "Seeing all 16 checks green on the first bench run, especially payload-yield at 51.4% when I thought my 80.4% planner threshold was too cautious.",
+    "worst_moment": "Reading the energy planner section with all the watt-hour and percentage numbers and not knowing which reserve to choose without a hint.",
+    "suggestions": [
+      "Show the typed-line budget more clearly before editing, so I do not spend two blocks' worth of lines in one file batch.",
+      "Give a tiny numeric example of the reserve calculation in the statement."
+    ],
+    "quote": "It is a hard lab but the report tells you exactly which rule failed, and my planner and MRAM code worked on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,37 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 67,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding what 'reserve above the floor plus one eclipse' meant numerically and which of the three planner types to implement", "minutes": 10, "resolved_by": "rereading problem.md and working the energy equation in my journal"},
+    {"what": "The lab had no quick check command, so I could not test the integer scaling of the planner before a full twin run", "minutes": 5, "resolved_by": "checking one numeric example by hand and then running run-twin"}
+  ],
+  "confusing_terms": [
+    "reserve above the floor plus one eclipse (unclear at first reading)",
+    "latch-up and inrush (only explained in the glossary/faults section)",
+    "hysteresis (not explained in the main text)",
+    "MRAM and CRC (abbreviations only in the glossary)",
+    "equal words make copy A newer"
+  ],
+  "best_moment": "Seeing the first run-twin report show all 16 checks green, including the energy floor and payload yield, after only writing the three files.",
+  "worst_moment": "Getting the 'This lab has no quick check; use run-twin' message when I wanted to test my planner scaling quickly before spending a twin run.",
+  "suggestions": [
+    "Provide a working quick check command or state clearly at the top that only run-twin is available.",
+    "Define abbreviations such as CCSDS, APID, MRAM, CRC, EPS and ADCS the first time they appear, not only in the glossary.",
+    "Spell out the reserve definition with the actual numbers (floor + eclipse + reserve) in the planner section.",
+    "Explain latch-up, inrush and hysteresis in plain words next to the rules."
+  ],
+  "quote": "The math and the three modules are interesting and the report is clear, but be ready to read the glossary many times because the statement uses a lot of unexplained jargon."
+}

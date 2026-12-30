@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 24,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "reserve: the sentence 'what the planner keeps above the floor plus one eclipse' is easy to read two ways, as 46 + reserve or 46 + one eclipse + reserve",
+    "predicts the charge at the eclipse with the payload off from now on: needs the hysteresis/decision rule spelled out, otherwise it looks like the payload would never turn off"
+  ],
+  "best_moment": "The first twin run came back with every one of the 34 host and bench checks green, with comfortable margins on charge floor and payload yield.",
+  "worst_moment": "Working out the planner threshold from the prose took the most careful reading, because the reserve wording and the missing battery/load inputs in the planner signature make the intended energy model implicit.",
+  "suggestions": [
+    "Define reserve explicitly with a formula, e.g. threshold at eclipse entry = 46 % + one eclipse allowance + reserve, and state that the three planner families differ only in that threshold and prediction.",
+    "Add battery capacity and nominal base/ADCS load to the planner inputs (or document that nominal 8.0 Wh and 1.6 W are expected), as real flight code would not hard-code them.",
+    "Note that the 0x101 eclipse time is in bench seconds, since the 110x compression is easy to double-apply or omit.",
+    "In the realism notes, have students list where the two back-to-back MRAM writes and the bare-pointer storage differ from a flight MCUboot/NVS or EEPROM design.",
+    "Give students one deliberate failing run on the starter so the report's red-check messages and timing margins are demonstrated before they solve it."
+  ],
+  "quote": "It is a tight, well-checked embedded scenario that an experienced firmware engineer can finish in one sitting, but mentors will need to unpack the reserve wording and the compressed-time energy model for students."
+}
