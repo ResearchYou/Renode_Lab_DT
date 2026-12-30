@@ -197,7 +197,8 @@ within one tick (500 us) of a limit.
 debounce, on an edge callback (`raw_irq`) or sampled on the 10 ms poll (`raw_poll`): a bounce
 toggles one line only, and the signed table cancels the returns. The keys need debounce: 30 ms
 stable window, a longer 50 ms window, edge-lockout, or a 5 ms window on a 10 ms poll
-(`debounce_5ms`) all pass; poll inputs every 5, 10 or 20 ms or timestamp them in the edge
+(`debounce_5ms`) all pass the run checks; `mp_debounce_step` itself has one contract, the 30 ms
+stable window (decided 30 Dec, see section 7), so another method lives in `medpanel.c`; poll inputs every 5, 10 or 20 ms or timestamp them in the edge
 callback; the reference 10 ms main loop or a 5 ms one; display writes whole changed rows, both
 rows every time, or only the changed columns; silence 1.8 to 2.3 s; timers absolute or relative;
 the state machine organised per condition or per alarm (the checks see only the display, the
@@ -435,7 +436,7 @@ void     mp_lamp(int on);
 void     mp_app(void);                                 /* main calls it after set-up */
 
 /* mp_pure.h: the student's, pure, in the host suite */
-struct mp_debounce { uint8_t raw, stable; uint32_t since_us; }; /* any fields that fit the method */
+struct mp_debounce { uint8_t raw, stable; uint32_t since_us; }; /* 30 ms stable window, exact */
 void     mp_debounce_init(struct mp_debounce *d);
 bool     mp_debounce_step(struct mp_debounce *d, uint8_t raw, uint32_t now_us, uint8_t *out);
 int8_t   mp_decode_step(uint8_t prev_ab, uint8_t cur_ab);
@@ -588,8 +589,9 @@ is inside by 16 % on display and 20 % over on onset.
    kills the pure-function mutants; the encoder, key, alarm and timer mutants are caught by the
    run checks.
 6. **D2, harness API.** `mp_on_input` is optional and the statement allows polling or interrupt
-   edges; the reference polls every 10 ms. The pure debouncer's struct fits both the
-   stable-window and the edge-lockout methods.
+   edges; the reference polls every 10 ms. The pure debouncer is a 30 ms stable window (30 Dec:
+   the host suite judges it exactly, and a red suite ends the run, so it cannot also admit the
+   edge-lockout, 5 ms and 50 ms methods; those stay accepted on the twin, in `medpanel.c`).
 7. **D10, measured constants.** Only the tick (500 us), the quantum (100 us), the interrupt
    latency (101 us) and the GPIO-edge-to-callback latency (3..11 us) are measured elsewhere; the
    GPIO drive, SPI display write and pump-read costs are assumed and listed for step 1. All
