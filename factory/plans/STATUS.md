@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 09:22
+Last update: 2026-12-30 09:24
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,16 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 09:24 (check-in 09:14): nothing new to collect; `mp05` inside its limit; two briefs queued.**
+  The 09:14 prompt arrived while `lk08` was under review; the entries below (09:22, 09:04, 08:45) are what
+  this check-in collected: `lk07`, `mp04`, `lk08` accepted, AquaLine and PinVault level 1 rounds closed.
+  - **Running**: `mp05` (limit 11:30); `pv10-l2`, all six sessions launched by 09:20.
+  - **Queue, in this order, one worker at a time** (relay memory 2.2 GB available): `w240-lk10.txt`
+    (MeterLink step 5, level 1: 15 wrong designs and 4 alternatives as C patches, EXPECTED from the model
+    before any pod, 41 matrix rows on `lk08-l1`; the model's verdicts at seeds 1 and 2 are in the brief),
+    then `w239-lk09.txt` (docs and hints), then `mp06` (not written), `lk11` (level 2 rows, not written).
+  - **Token**: the engine token ends 14:44. A worker dispatched after 12:00 gets a limit of 14:15 at the
+    latest; nothing is dispatched after 13:00 until the owner has minted a new one.
 - **30 Dec 09:22: `lk08` accepted (MeterLink statements); images `lk08-l1/-l2`; `mp05` running; `lk09` briefed.**
   - **MeterLink** `stm32f4/meterlink` pushed at `41aff5f0` (`c7d57503` statements, `41aff5f0` image rows).
     Worker `lk08` DONE in 11 min, no cluster, 554 tests. Both statements read in full at the review.

@@ -242,3 +242,4 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MeterLink (30 Dec 09:04): statements with worker `lk08` since 09:01.
 > MeterLink (30 Dec 09:22): statements of both levels at `c7d57503`, images `lk08-l1/-l2`; docs and hints brief `w239` queued; step 5 (mutants, margins, gate, round) after it.
 > MedPanel (30 Dec 09:22): step 2 first half with worker `mp05` since 09:12.
+> MeterLink (30 Dec 09:24): step 5 level 1 brief `w240` (patches, EXPECTED, matrix) queued ahead of the docs brief `w239`.
