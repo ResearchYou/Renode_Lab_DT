@@ -117,8 +117,8 @@ The button contact bounces for up to 20 ms when it closes and stays closed for 1
   error). It takes about two minutes. `results.json`, `report.html` and the lamp, input and console
   logs are in the output directory. The log prints the seed.
 
-A run may use 200 s of processor time of the emulator: firmware that sleeps between events stays
-well under it (the reference has needed up to 120.4 s).
+A run may use 220 s of processor time of the emulator: firmware that sleeps between events stays
+well under it (the reference has needed up to 147 s).
 A run stopped at this limit before half of its virtual time fails. One stopped at half or later is not
 judged: the grading machine was probably busy, so run it again; if that happens every time, your
 firmware keeps the processor busy somewhere.

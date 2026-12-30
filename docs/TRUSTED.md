@@ -362,14 +362,17 @@ band), what was measured and the limit; a level 2 or 3 failure without a text no
 
 ### A run that does not complete ends the evaluation (uv15)
 
-| level | runs | processor budget of a run | wall limit of a run | the budget is, of the most the reference took (uv14) |
+| level | runs | processor budget of a run | wall limit of a run | the most the reference took (uv17) |
 |---|---:|---:|---:|---|
-| 1 | 1 | 200 s | 260 s | 1.66 x 120.4 s |
-| 2 | 1 | 200 s | 260 s | 1.54 x 129.5 s |
-| 3 | 1 | 250 s | 310 s, in practice what is left of 290 s | 1.38 x 181.2 s |
+| 1 | 1 | 220 s | 330 s | 146.9 s |
+| 2 | 1 | 270 s | 405 s | 179.2 s |
+| 3 | 1 | 320 s | 480 s | 213.3 s |
 
 Processor seconds move with the node's load (one firmware and seed: 148 s in one pod, 179 s in
-another), so the budget alone blames nobody.
+another), so the budget alone blames nobody. It is 1.5 times the most the reference took, not the three
+times of the contract: a firmware that never sleeps has to stop before half of its plan, and with three times it would not.
+Up to the images uv17 the budgets were 200, 200 and 250 s and an evaluation had 290 s in all. At level 3 that left a run about
+255 s, and 2 of 11 old submissions flown on a busy cluster were void for it (`carry/undaverde-uv17-l3`), as was one row of the matrix.
 
 - **The pace rule** ([grade.py](../trusted/tools/grade.py) `stopped_at_budget`). A run stopped at
   its budget fails `run-completes` when it had reached less than half of its planned virtual time,
@@ -384,7 +387,7 @@ another), so the budget alone blames nobody.
   the run reached. `console<i>.log`, which the firmware writes, is not read. The last stamp is up
   to a lamp phase (level 1) or a SYNC second (levels 2 and 3) behind the emulator, which counts
   against the run by that much.
-- The wall limit of a run is the smaller of its budget + 60 s and what is left of 290 s since the
+- The wall limit of a run is the smaller of 1.5 times its budget and what is left of 600 s since the
   evaluation began. With less than 30 s left no run is flown. A run stopped at its wall limit, a
   crash, a missing END line, a build stopped at its 120 s and no time left **void** the evaluation:
   nothing is judged and the text says so and why.

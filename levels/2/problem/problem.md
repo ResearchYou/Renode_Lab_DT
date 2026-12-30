@@ -130,8 +130,8 @@ The host tests are those of level 1 (for `slew_ppm` they now ask only for the ri
   and the logs (lamps, inputs, bus, centre, consoles) are in the output directory. The log
   prints the seed.
 
-The run may use 200 s of processor time of the emulator: firmware that sleeps between events
-stays well under it (the reference has needed up to 129.5 s).
+The run may use 270 s of processor time of the emulator: firmware that sleeps between events
+stays well under it (the reference has needed up to 180 s).
 A run stopped at this limit before half of its virtual time fails. One stopped at half or later is not
 judged: the grading machine was probably busy, so run it again; if that happens every time, your
 firmware keeps the processor busy somewhere.

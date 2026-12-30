@@ -6,9 +6,9 @@ one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
 |---|---|---|---:|---:|---:|---:|---|
-| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 200 s | 18 | 109 to 136 s | 157 | [hints-l1](hints-l1.md) |
-| 2 | and `frame.c` | 1 x 65 | 200 s | 34 | 132 to 146 s | 172 | [hints-l2](hints-l2.md) |
-| 3 | the same, and `plan_decode` | 1 x 90 | 250 s | 39 | 158 to 190 s | 86 | [hints-l3](hints-l3.md) |
+| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 220 s | 18 | 109 to 136 s | 157 | [hints-l1](hints-l1.md) |
+| 2 | and `frame.c` | 1 x 65 | 270 s | 34 | 132 to 146 s | 172 | [hints-l2](hints-l2.md) |
+| 3 | the same, and `plan_decode` | 1 x 90 | 320 s | 39 | 158 to 190 s | 86 | [hints-l3](hints-l3.md) |
 
 ## When an evaluation fails for time, and when it is void
 
@@ -206,8 +206,9 @@ the first run, at levels 2 and 3 three of six did.
 - No persona round on `uv17`, whose statements add the sentence on the 5 ms; no round with students.
 - The IDE image was not built, so its Run button and quick check are untried.
 - The pace rule's half is nearest at level 1: the never-sleeping `spin` reached 17.9 to 22.6 of
-  60 virtual seconds in 200 processor seconds (`uv15-rows-l1a`, `-l1b`, `-l1c-r2`, `uv15-again-l1`), half
-  is 30. A
+  60 virtual seconds in 200 processor seconds (`uv15-rows-l1a`, `-l1b`, `-l1c-r2`, `uv15-again-l1`), so at most
+  about 25 in the 220 s it has since; half is 30. The new budgets (220, 270, 320 s) have not flown yet: `spin`
+  goes first on the next image. A
   firmware that polls less than `spin` does would void instead of failing.
-- The statements and the void text quote the reference's processor seconds of the uv14 runs
-  (120.4, 129.5, 181.2 s); uv15 saw up to 122.8, 132.8 and 179.4 s.
+- The statements and the void text quote the most processor seconds the reference took in the uv17 runs
+  (146.9, 179.2, 213.3 s, on a busy cluster); uv15 saw up to 122.8, 132.8 and 179.4 s.

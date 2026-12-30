@@ -132,13 +132,14 @@ def test_a_level_2_or_3_failure_is_reported_with_its_text(tmp_path, level, mut, 
     assert "seed 1, " in checks[check]["detail"] and "limit" in checks[check]["detail"]
 
 
-def test_the_budgets_leave_the_reference_room_and_fit_the_evaluation():
-    assert grade.CPU_BUDGET_S == {1: 200.0, 2: 200.0, 3: 250.0}
-    for level, worst, factor in ((1, 120.355, 1.66), (2, 129.5, 1.54), (3, 181.2, 1.38)):
-        assert round(grade.CPU_BUDGET_S[level] / worst, 2) == factor
-        assert grade.CPU_BUDGET_S[level] * 0.979 + 19.1 < grade.EVAL_LIMIT_S
+def test_the_budgets_leave_the_reference_room_and_stop_a_spinning_firmware_before_half():
+    # most seconds of the reference (uv17); share of the plan a spinning firmware reached, after how many (uv15)
+    for level, worst, share, after in ((1, 146.9, 0.38, 200.0), (2, 179.2, 0.33, 200.0), (3, 213.3, 0.31, 250.0)):
+        budget, wall = grade.run_limits(level, 20.0)
+        assert budget == grade.CPU_BUDGET_S[level] and budget / worst > 1.49
+        assert share * budget / after < 0.45
+        assert wall == 1.5 * budget and wall + 20.0 < grade.EVAL_LIMIT_S
         assert grade.REFERENCE_CPU_S[level][1] >= worst
-        assert grade.run_limits(level, 20.0) == (grade.CPU_BUDGET_S[level], min(grade.CPU_BUDGET_S[level] + 60.0, 270.0))
 
 
 @pytest.mark.parametrize("level", [1, 2, 3])
@@ -149,10 +150,10 @@ def test_every_level_flies_one_seed(monkeypatch, level):
 
 @pytest.mark.parametrize("level", [1, 2, 3])
 def test_the_processor_budget_is_never_cut_and_the_wall_has_no_floor(level):
-    for elapsed in (0.0, 120.0, 180.0, 260.0, 285.0):
+    for elapsed in (0.0, 120.0, 180.0, 260.0, 595.0):
         budget, wall = grade.run_limits(level, elapsed)
         assert budget == grade.CPU_BUDGET_S[level]
-        assert wall == min(budget + 60.0, grade.EVAL_LIMIT_S - elapsed)
+        assert wall == min(budget * 1.5, grade.EVAL_LIMIT_S - elapsed)
 
 
 def _stopped_run(monkeypatch, tmp_path, done, level=2, elapsed=0.0, logs=None, wall=None, flown=False):
@@ -233,28 +234,28 @@ def test_a_wall_limit_ends_the_evaluation_as_void(monkeypatch, tmp_path):
     code, calls, checks, text = _stopped_run(monkeypatch, tmp_path, done)
     assert code == 3 and len(calls) == 1
     assert checks["run-completes"]["passed"] is None
-    assert "wall limit of this run was 260 s" in text
+    assert "wall limit of this run was 405 s" in text
     assert grade.NOT_JUDGED in text
 
 
-@pytest.mark.parametrize("cpu,code", [(150.0, 3), (210.0, 1)])
+@pytest.mark.parametrize("cpu,code", [(150.0, 3), (280.0, 1)])
 def test_with_less_wall_left_than_the_budget_the_seconds_are_compared_afterwards(monkeypatch, tmp_path, cpu, code):
-    """290 - 180 = 110 s of wall: under the budget of 200, which is not cut to it."""
+    """600 - 490 = 110 s of wall: under the budget of 270, which is not cut to it."""
     done = dict(ENDED, timed_out=True, exit_code=124, end_reached=False, cpu_seconds=cpu)
-    got, calls, _, _ = _stopped_run(monkeypatch, tmp_path, done, elapsed=180.0)
+    got, calls, _, _ = _stopped_run(monkeypatch, tmp_path, done, elapsed=490.0)
     assert calls[0]["cpu_budget_s"] is None and 109.0 < calls[0]["timeout_s"] <= 110.0
     assert got == code
 
 
 def test_a_run_that_reached_its_end_is_judged_whatever_it_cost(monkeypatch, tmp_path):
-    done = dict(ENDED, cpu_seconds=210.0)
-    code, calls, checks, _ = _stopped_run(monkeypatch, tmp_path, done, elapsed=180.0, flown=True)
+    done = dict(ENDED, cpu_seconds=280.0)
+    code, calls, checks, _ = _stopped_run(monkeypatch, tmp_path, done, elapsed=490.0, flown=True)
     assert calls[0]["cpu_budget_s"] is None
     assert code == 0 and checks["run-completes"]["passed"]
 
 
 def test_with_less_than_30_s_left_no_run_is_flown(monkeypatch, tmp_path):
-    code, calls, checks, text = _stopped_run(monkeypatch, tmp_path, ENDED, elapsed=261.0,
+    code, calls, checks, text = _stopped_run(monkeypatch, tmp_path, ENDED, elapsed=571.0,
                                              wall={"build": 118.0, "host": 101.0})
     assert code == 3 and calls == [] and checks["run-completes"]["passed"] is None
     assert "no run was flown: the build took 118 s and the host suite 101 s" in text

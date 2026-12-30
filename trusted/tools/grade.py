@@ -64,15 +64,19 @@ TITLE = "UndaVerde: a green wave on a boulevard"
 L1_FILES = ("src/seq.c", "src/plan.c", "src/control.c")
 STUDENT_FILES = {1: L1_FILES, 2: L1_FILES + ("src/frame.c",), 3: L1_FILES + ("src/frame.c",)}
 MAX_FILE_BYTES = 1 << 20
-RUNS_PER_EVALUATION = {1: 1, 2: 1, 3: 1}     # one evaluation within 300 s wall (docs/MEASUREMENTS.md)
-# Processor seconds of one run, never cut: 1.66, 1.54 and 1.38 times the most the reference took
-# on a loaded node (120.4, 129.5 and 181.2 s, uv14).  At level 3 a run that uses all of it ends at
-# 250 x 0.979 wall s per processor s + 19.1 s outside the run = 264 s, inside EVAL_LIMIT_S.
-CPU_BUDGET_S = {1: 200.0, 2: 200.0, 3: 250.0}
-# What the reference took in uv14's runs, for the text of a void at the budget.
-REFERENCE_CPU_S = {1: (97, 121), 2: (107, 130), 3: (148, 182)}
-WALL_MARGIN_S = 60.0        # the wall limit of a run is its budget and this, or less
-EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
+RUNS_PER_EVALUATION = {1: 1, 2: 1, 3: 1}
+# Processor seconds of one run, never cut: 1.5 times the most the reference took on a loaded node
+# (146.9, 179.2 and 213.3 s, uv17).  Not three times, as the contract asks: a firmware that never
+# sleeps must stop before half of its plan, and on an idle node it had come 0.38 of it after 200 s
+# at level 1, 0.33 after 200 s at level 2 and 0.31 after 250 s at level 3 (uv15).
+CPU_BUDGET_S = {1: 220.0, 2: 270.0, 3: 320.0}
+# What the reference took in uv17's runs, for the text of a void at the budget.
+REFERENCE_CPU_S = {1: (129, 147), 2: (134, 180), 3: (189, 214)}
+# The wall limit of a run is this many times its budget, or what is left of the evaluation.  Up to
+# uv17 it was what was left of 290 s: about 255 s at level 3, where right firmware takes 205 to
+# 235 s on a loaded node, and 2 of 11 old submissions were void for it on 31 Dec 2026.
+WALL_FACTOR = 1.5
+EVAL_LIMIT_S = 600.0        # only against an evaluation that hangs; the reference needs 230 to 260 s
 MIN_WALL_S = 30.0           # with less left no run is started
 NOT_JUDGED = "The evaluation was not judged and may be run again."
 BUILD_LIMIT_S = 120.0       # the reference builds in 17 s
@@ -93,7 +97,7 @@ def run_limits(level: int, elapsed_s: float) -> tuple[float, float]:
     The budget is the level's whatever the time; only the wall limit shrinks.
     """
     budget = CPU_BUDGET_S[level]
-    wall = min(budget + WALL_MARGIN_S, EVAL_LIMIT_S - elapsed_s)
+    wall = min(budget * WALL_FACTOR, EVAL_LIMIT_S - elapsed_s)
     return budget, wall
 
 
