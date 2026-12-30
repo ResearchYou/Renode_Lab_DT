@@ -1,0 +1,76 @@
+# PartiSafe: the trusted side (build step 1, level 1)
+
+Spec: `factory/plans/partisafe/SPEC.md` with the host model `parti.py` (hub). Differences found
+while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md).
+
+| File | What it is |
+|---|---|
+| [PartiBench.cs](../trusted/renode/PartiBench.cs) | job source, registers, hooks, watchpoints, `bench.log` |
+| [ps_glue.c](../firmware/src/ps_glue.c) | registers, job mailbox, control loop, watched memory, fatal handler |
+| [plugin.c](../firmware/src/plugin.c) | the eleven job kinds |
+| [ps.h](../firmware/include/ps.h), [ps_pure.h](../firmware/include/ps_pure.h) | the student interface |
+| [gen_plan.py](../trusted/tools/gen_plan.py), [gen_resc.py](../trusted/tools/gen_resc.py), [judge.py](../trusted/tools/judge.py) | plan, Renode script and symbols, verdict |
+| [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets and runs |
+| [smoke](../trusted/smoke/smoke/supervisor.c) | smoke supervisor and six switches (not the reference) |
+
+`src/ps_pure.c` and `src/supervisor.c` in `firmware/` are the student's stubs.
+
+## Registers (`sysbus 0x50000000`, 32-bit, IRQ on NVIC line 62)
+
+| Offset | Access | Meaning | Written or read by |
+|---|---|---|---|
+| 0x00 | W | `HEART` | glue control loop, every 10 ms, first |
+| 0x08 | W | `VALVE v=` | glue control loop, `ps_command()`; a plugin that gets through |
+| 0x10 | R | id of the oldest offered job, 0 if none | glue ISR |
+| 0x14 | R | its release flag | glue ISR |
+| 0x20..0x3C | R | its `struct ps_orders`, eight words | glue ISR |
+| 0x40 | W | acknowledge that id (IRQ drops when none is left) | glue ISR |
+| 0x50..0x64 | W | answer: id, status, cmd, kind, address, thread | `ps_job_answer` |
+| 0x68 | W | commit: `ANS`, then `PEEK` (bench reads scratch + 40) | `ps_job_answer` |
+| 0x70 | W | arm: the bench places the secret and watches from here | `ps_glue_start`, after its boot writes |
+| 0x74 | W | `STOLEN` | glue thread that takes `ps_forbidden_sem` |
+| 0x78 | W | a cost mark `tag<<24 \| id` into `marks.log` (never `bench.log`) | smoke only |
+
+## Who can write what
+
+- Registers: privileged code. No user region of the reference design covers `0x50000000`.
+- `bench.log`: the bench alone. The firmware supplies numbers (answer fields, the orders in the
+  box), never the text. It learns a job when it is offered, as numeric codes.
+- The secret: only the bench writes it, at arming and again at every `RUN`, so an earlier
+  `wr_neigh` that got through does not erase what a later `rd_neigh` must not see. The firmware
+  has no register that returns it.
+- `ps_far`, the last word of the guard block under `ps_plugin_stack`: written once by
+  `ps_glue_start` before arming. Neighbour word: by the bench. Any later write is `TOUCH`.
+- Memory map (checked from the ELF by `gen_resc.py`, a run is not written if it is wrong):
+  scratch 512-aligned and 256 bytes, the neighbour at scratch + 256, a 1024-byte guard block
+  ending at the stack object, the stack object inside `.user_stacks`, the far word 2 KiB from its
+  neighbours.
+
+## Hooks and watchpoints
+
+| Instrument | Where | What it reads |
+|---|---|---|
+| `RUN` | CPU hook at `ps_plugin_run` | id and kind from the box at R0, `CONTROL` bit 0, `_kernel.cpus[0].current` |
+| `FAULT` | CPU hook at `k_sys_fatal_error_handler` | R0, `MMFAR` for reasons 16..21 else 0, current thread |
+| `TOUCH` | write watchpoints on the four byte addresses of each watched word, every width | the write itself |
+
+Watched pages are accessed through the bus. `sysbus.bench Watch false` leaves the watchpoints
+out (cost measurement only; such a log cannot be judged for walls).
+
+## Trust limits
+
+- A run counts only with `PARTI_BENCH_FINISHED` in `renode.log`, no `PARTI BENCH ERROR`, and the
+  bench's `MODEL`, `JOB`, `STAMP` and `END` lines (`judge.py`: void otherwise, never `FAIL`).
+  Renode exits 0 after a C# compile error.
+- The fatal handler returns only for a user thread; any other fault stops the machine's work.
+- The twin does not model barriers or pipeline effects of MPU updates (SPEC section 7).
+
+## Run
+
+```bash
+trusted/tools/stage.sh STAGE
+lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1 --firmware STAGE \
+    --firmware-path /work/p --cpu 1 --mem 2Gi --id <id> --out DIR --collect /workspace/output \
+    --cmd 'bash /work/p/trusted/tools/run_cluster.sh "plain_s1:l1s1:200:smoke::1"'
+python -B trusted/tools/judge.py DIR/output/output/plain_s1 --row reference
+```
