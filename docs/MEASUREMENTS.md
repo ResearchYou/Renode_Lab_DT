@@ -172,3 +172,25 @@ seconds in two pods, a factor of 1.83; 30 s is only 1.56 times 19.24 s. `grade.p
 6.4 times the reference's most. The images `lk07-l1` and `lk07-l2` were built before this and hold
 30 s and 40 s; the next step's images (with the statements) are built from the tree as it is then,
 and their rows replace these.
+
+## Images with the statements, built at the review from an export of commit `c7d57503`
+
+| Level | Tag | Digest | Budget in the image |
+|---:|---|---|---:|
+| 1 | `renode-lab/meterlink:lk08-l1` | `sha256:50e4687e8e0b796f8a13d8d62f70508505e758443fdf466e86caa57a799c3777` | 40 s |
+| 2 | `renode-lab/meterlink:lk08-l2` | `sha256:57ba8f3e231af4ae2c29040b0dbf372690cfdc766cf8cce1cb195216dc60e8f3` | 40 s |
+
+These replace `lk07-l1` and `lk07-l2`. One pod per image, 2 CPUs, while another worker's pod ran on
+the cluster (`lk08-review-l1`, `lk08-review-l2` under `~/lab-runs/lk08/`):
+
+| Row | Level 1 | Level 2 |
+|---|---|---|
+| untouched starter, seed 1 | fail, exit 1, 2/22, `host-tests` failed, 7 not run | fail, exit 1, 2/44, `host-tests` failed, 15 not run |
+| reference, seeds 1, 1 again, 2, 3 | pass 22/22 four times; processor 6.14..6.72 s; evaluation 23.8..24.8 s | pass 44/44 four times; processor 11.60..12.86 s; evaluation 29.1..30.5 s |
+| seed 1 twice, `cmp` of `reader.log` | equal | equal |
+| never-sleeping, seeds 1 and 2 | pass 22/22; processor 19.30 and 19.75 s, 49 % of the budget | fail, `run-completes`; stopped at 2.9 and 3.0 s of 34.3 and 33.8 s |
+| harness files uid 61234 can read | 0 | 0 |
+| `.git-credentials`, `reference/` paths | none | none |
+| `/workspace/problem_seed/problem.md` | equal to `ide/problem/problem.md` | equal to `levels/2/problem/problem.md` |
+
+The never-sleeping level 1 firmware has now used 17.55 to 19.75 s over eight runs.
