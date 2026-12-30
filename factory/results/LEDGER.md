@@ -4885,6 +4885,7 @@ fallback rule); I did the rest of the queue myself.
   would be common, and one fork bomb would have voided everybody else's run. Shown with two pods on one node: a run that starts 480
   processes ends with "Cannot fork" when its neighbour with the same number runs 60.
   labkit 1.7.1 takes the number from the container's mount namespace: different between containers, equal within one.
+  The same two pods with their own numbers (34612 and 34609): the 480 processes lived their 100 s, all 14 runs of 60 beside them ended well.
 - **`au02`, the second half of the audit** (10 scenarios, host twins only): two findings, both an end of a promise.
   AquaLine level 2: "how long you wait is your choice", 140 ms with 55 ms of pause fails `hmi-heartbeat` at 14 of 100 seeds.
   QuakeNet level 2: a confirmation of 2.0 s keeps every stated rule and fails two checks, because our waves hold the ratio for 1.87 s only

@@ -15943,7 +15943,7 @@
    ],
    "error": null,
    "branch": "stm32f4/meterlink",
-   "commit": "1337c6aa68dfaaa338dab12ca9361e4e929a88ed",
+   "commit": "8f511ae93392003465e2e30c53a7c1642565b34d",
    "manifest": {
     "present": true,
     "id": "meterlink",
@@ -16024,7 +16024,12 @@
     ],
     "patches": 47,
     "mutants": 42,
-    "red_team": [],
+    "red_team": [
+     {
+      "name": "starter_any",
+      "level": "2"
+     }
+    ],
     "solutions": [
      {
       "name": "extra_flags",
@@ -16111,7 +16116,8 @@
      },
      "2": {
       "killed": 23,
-      "solution": 12
+      "solution": 12,
+      "red_team": 1
      }
     },
     "classes": {},
@@ -16551,8 +16557,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 1,
+       "judged": 1,
        "not_run": [],
        "partial": [],
        "one_setting": [],
@@ -16588,9 +16594,7 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "starter_any"
-      ],
+      "without_row": [],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -25041,7 +25045,7 @@
    ],
    "error": null,
    "branch": "stackwatch/scenario",
-   "commit": "5c81d37d31bde70ca386e4d0be08067d5b04ab91",
+   "commit": "a08be5f1ae3f654e3ad5b58277c39e832ff08cf5",
    "manifest": {
     "present": true,
     "id": "stm32f4-stackwatch",
@@ -25194,6 +25198,10 @@
       "level": "1"
      },
      {
+      "name": "settle10",
+      "level": "1"
+     },
+     {
       "name": "slot_after_the_newest",
       "level": "1"
      },
@@ -25258,7 +25266,7 @@
     "counts": {
      "1": {
       "killed": 22,
-      "solution": 9,
+      "solution": 10,
       "red_team": 2
      },
      "2": {
@@ -25884,6 +25892,7 @@
         "reference-graded",
         "scan_before_pump_off",
         "self_reset_after_record",
+        "settle10",
         "slot_after_the_newest",
         "slot_and_number_found_at_boot",
         "words_written_last_to_first"
@@ -25895,9 +25904,7 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "settle10"
-      ],
+      "without_row": [],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
