@@ -29,6 +29,7 @@ import ctypes
 import hashlib
 import json
 import os
+import pwd
 import resource
 import selectors
 import shutil
@@ -42,9 +43,9 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
-# Its own number, not 65534 ("nobody"): inside a user namespace every id without a mapping is
-# shown as 65534, so "kill and remove what 65534 owns" would aim at other people's things.
-PARTICIPANT_UID = 61234
+# Numbers for the participant user, see own_uid(). Not 65534 ("nobody"): inside a user namespace every id
+# without a mapping is shown as 65534, so "kill and remove what 65534 owns" would aim at other people's things.
+PARTICIPANT_UIDS = range(20000, 60000)
 KEEP_ENV = ("PATH", "ZEPHYR_BASE", "ZEPHYR_TOOLCHAIN_VARIANT", "ZEPHYR_SDK_INSTALL_DIR", "PICO_SDK_PATH")
 SHARED_DIRS = ("/tmp", "/var/tmp", "/dev/shm", "/run/lock")
 KILL_DEADLINE_S = 15.0
@@ -66,8 +67,8 @@ class FetchError(ValueError):
 class Limits:
     """Per run: wall time, output kept. Per process: CPU seconds, address space, file size.
 
-    ``processes`` is RLIMIT_NPROC. The kernel counts it per user over the whole node, so keep it
-    well above what the other pods of the node may be running as the same uid.
+    ``processes`` is RLIMIT_NPROC. The kernel counts it per user over the whole node, not per container;
+    own_uid() gives every container a user of its own, so it is this run's limit alone.
     """
 
     wall_s: float = 300.0
@@ -113,6 +114,20 @@ def _ambiguous_uids() -> set[int]:
     return {int(Path("/proc/sys/kernel/overflowuid").read_text())}
 
 
+def own_uid() -> int:
+    """The participant's user number in this container; no other running container of the node has it.
+
+    Until 1.7.0 it was 61234 everywhere. RLIMIT_NPROC counts a user over the whole node, so all runs of
+    a node shared one budget of 512 processes: with eleven pods building at once a correct run could not
+    start its next command and was void, and one participant's fork bomb would have done it on purpose. The
+    number of the mount namespace differs between containers and is the same for every process in one, so
+    an entrypoint that opens several sandboxes still finds what an earlier one left behind.
+    """
+    taken = {entry.pw_uid for entry in pwd.getpwall()} | _ambiguous_uids()
+    first = os.stat("/proc/self/ns/mnt").st_ino % len(PARTICIPANT_UIDS)
+    return next(uid for uid in (*PARTICIPANT_UIDS[first:], *PARTICIPANT_UIDS[:first]) if uid not in taken)
+
+
 def _uids(pid: int) -> tuple[set[int], bool] | None:
     """The four uids of a process and whether it can still run; None when it is gone."""
     try:
@@ -147,11 +162,12 @@ class Sandbox:
     """
 
     def __init__(self, *, hide: Iterable[str | Path] = (), protect: Iterable[str | Path] = (),
-                 uid: int = PARTICIPANT_UID, gid: int | None = None, base: str | Path | None = None,
+                 uid: int | None = None, gid: int | None = None, base: str | Path | None = None,
                  env: dict[str, str] | None = None, limits: Limits = Limits(),
                  shared_dirs: Iterable[str | Path] = SHARED_DIRS) -> None:
         if os.geteuid() != 0:
             raise SandboxError("the sandbox needs root in the container to change to the participant user")
+        uid = own_uid() if uid is None else uid
         if uid == 0:
             raise SandboxError("the participant user must not be root")
         if uid in _ambiguous_uids():

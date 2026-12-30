@@ -151,6 +151,11 @@ endings). A scenario whose trusted logs carry no time of their own was always bl
 budget stop; with marks the kit knows whether the run was at half of its plan. Nothing changes for a
 script without marks. What a scenario does, and what was measured: [RUNTIME.md](RUNTIME.md), section 10.
 
+**New in 1.7.1.** The participant's user has a number of its own in every container. The kernel counts
+`Limits.processes` per user over the whole node; with one number for all, the runs of a loaded node shared 512
+processes, and a correct run could not start its next command (void, twice in our flights). Nothing to change
+in a scenario; `Sandbox(uid=...)` still overrides it.
+
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
 ([tables](../results/feedback/FEEDBACK-TABLES.md)). Give a failing check the first pair that

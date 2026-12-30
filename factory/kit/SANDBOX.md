@@ -90,7 +90,7 @@ check of its own: show it, and grade its area in the emulated run.
   SETUID]}`, and the container SELinux type instead of `spc_t`. The seccomp profile also stops
   user namespaces, and with them the empty network of the sandbox: add a NetworkPolicy without
   egress for `app=lab-run`.
-- Best: build and host suite in an init container of their own, uid 61234, whose only shared
+- Best: build and host suite in an init container of their own, a user of its own, whose only shared
   volume is the ELF's; the root side starts later, so nothing can survive into it and the harness
   is not in its image at all. `labkit.sandbox` then guards the second line.
 - Base image: rebuild for labkit 1.5.0; add `gcc` and util-linux to the images that do not start

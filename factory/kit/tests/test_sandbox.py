@@ -55,6 +55,22 @@ def test_needs_root_and_another_user(monkeypatch):
         Sandbox(uid=0)
 
 
+def test_every_container_has_a_user_of_its_own(monkeypatch):
+    # RLIMIT_NPROC counts a user over the whole node: one number for all made the runs of a node share it.
+    class Entry:
+        pw_uid = 20008
+
+    inode = {"value": 40000 * 9 + 7}
+    monkeypatch.setattr(sb.os, "stat", lambda path: type("S", (), {"st_ino": inode["value"]}))
+    monkeypatch.setattr(sb.pwd, "getpwall", lambda: [Entry])
+    monkeypatch.setattr(sb, "_ambiguous_uids", set)
+    assert sb.own_uid() == 20007 == sb.own_uid()
+    inode["value"] += 1  # the next container; its first choice is a user of the image
+    assert sb.own_uid() == 20009
+    inode["value"] = 40000 * 9 + 39999
+    assert sb.own_uid() == 59999
+
+
 def test_the_uid_of_unmapped_users_is_refused(monkeypatch):
     # The first version used 65534; in a user namespace that is every file of the host's root.
     monkeypatch.setattr(os, "geteuid", lambda: 0)
