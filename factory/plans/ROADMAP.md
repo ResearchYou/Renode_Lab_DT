@@ -320,3 +320,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > PartiSafe (30 Dec 22:25): build step 2 complete (`52592133`, 120 tests). Step 3 (references in C, starters, typed lines, margins from 40 seeds a level) is briefed as `w270-pb05`. After it a worker
 > solves both levels from the statement alone, before the matrix, not after it.
 > Every scenario (30 Dec): "solve from the statement alone" before the first persona round. Done: MedPanel, MeterLink. Next: CarpatSat 2, HALO, PartiSafe and CargoLog when their statements exist.
+> Memory that outlives a power cut (30 Dec 23:15): no worker of its own. The kit's `ram_fill` takes the 256 KiB Renode has instead of the board's 128 with labkit 1.7.2, StackWatch's own fill file likewise, and
+> CarpatSat and StackWatch get one red-team row each (state kept at 0x20020000) with their next image. The processor's flash does survive a power cut on the board, so a statement that wants
+> it lost has to say so: CargoLog's must say that the bench writes the flash anew at every start (build step 4).
+> AquaLine (30 Dec 23:15): level 2 has never been solved by anyone but its authors. Brief `w271-so03` (from the statement alone), and a persona round when FEP is back, whichever comes first.

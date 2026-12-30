@@ -5099,3 +5099,4 @@ fallback rule); I did the rest of the queue myself.
 - **QuakeNet `qn24-l2` regression**: 8 of 9 old sessions repeat their verdict. `darius-stan-r02` failed `pd-accuracy` on `qn21` and fails the host suite now; its displacement has one
   second-order high-pass, which the statement calls too weak. As predicted, no pass was lost.
 - Running since 22:1x: `cl03` (CargoLog level 2) and `au04` (five accepted designs). FEP is still down.
+- 23:15: regression of UndaVerde 2 on `uv17-l2` (15 of 15 judged runs repeat) and CarpatSat 1 on `cs17-l1` (9 of 9). CarpatSat 2 flies. FEP answers with a reset connection.

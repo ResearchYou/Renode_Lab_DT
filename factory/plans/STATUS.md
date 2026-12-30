@@ -5,13 +5,13 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 22:25
+Last update: 2026-12-30 23:15
 
 ## Clock
 
 | What | When |
 |---|---|
-| FEP engine | **down since about 13:49 on 30 Dec** (health 503, probe 502, again at 19:14); the owner's to restart, we only probe |
+| FEP engine | **down since about 13:49 on 30 Dec** (health 503, probe 502, again at 23:14); the owner's to restart, we only probe |
 | Fallback while it is down | Sonnet 5.6 delegates (`claudeAgent`, `claude-sonnet-5-6`), two at a time, same briefs; no persona rounds |
 | FEP owner token expires | 31 Dec 11:24; only the owner can mint one |
 | Last persona launch (`TOKEN_GUARD`) | 31 Dec 09:45 |
@@ -50,9 +50,9 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 3. Carried rounds: 176 of 176 judged runs of eight scenarios repeat, all committed, VanGate's 33 on `vg11` with them. "NOT carried" is a
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
-4. Review `cl03` and `au04`. Briefs for the next free slots, in this order: PartiSafe's references, starters and margins (`w270-pb05`, 8 pods), then memory
-   that outlives a power cut (CarpatSat, StackWatch: ROADMAP 30 Dec, no brief yet), then one more scenario solved from its statement alone (`so01` and `so02`
-   each found a defect; next CarpatSat 2 or HALO), then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink,
+4. Review `cl03` and `au04`. Briefs for the next free slots, in this order: PartiSafe's references, starters and margins (`w270-pb05`, 8 pods), then
+   AquaLine level 2 solved from its statement alone (`w271-so03`, 10 pods; the one level nobody outside has solved but MedPanel's, which `so01` did; not before
+   `aql26` is of record), then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink,
    each before its next image.
 5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 1 and 2 (`aql26`), QuakeNet 2 (`qn24-l2`),
    MedPanel 1 and 2 (`mp15`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk18`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
