@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "a86e039c",
+ "commit": "c7206cc6",
  "image": [
-  "carpatsat:cs16-l1",
-  "carpatsat:cs16-l2"
+  "carpatsat:cs17-l1",
+  "carpatsat:cs17-l2"
  ],
  "failed_checks": {
   "1": 0,
@@ -123,8 +123,8 @@
    "limit": 100,
    "worst": 19,
    "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "margin": 0.81
   },
   {
@@ -134,11 +134,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 300,
-   "worst": 94,
-   "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.6867
+   "worst": 98,
+   "worst_draw": "seed 873731267",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
+   "margin": 0.6733
   },
   {
    "check": "commands-accepted",
@@ -149,8 +149,8 @@
    "limit": 250,
    "worst": 68,
    "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "margin": 0.728
   },
   {
@@ -162,8 +162,8 @@
    "limit": 400,
    "worst": 49,
    "worst_draw": "seed 2",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "margin": 0.8775
   },
   {
@@ -173,11 +173,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 500,
-   "worst": 49,
-   "worst_draw": "seed 2",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.902
+   "worst": 53,
+   "worst_draw": "seed 873731267",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
+   "margin": 0.894
   },
   {
    "check": "mode-logic",
@@ -186,11 +186,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 500,
-   "worst": 49,
-   "worst_draw": "seed 2",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.902
+   "worst": 53,
+   "worst_draw": "seed 873731267",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
+   "margin": 0.894
   },
   {
    "check": "bus-discipline",
@@ -201,8 +201,8 @@
    "limit": 700,
    "worst": 500.0,
    "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "margin": 0.2857
   },
   {
@@ -214,8 +214,8 @@
    "limit": 60,
    "worst": 20.0,
    "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "margin": 0.6667
   },
   {
@@ -227,8 +227,8 @@
    "limit": 44.0,
    "worst": 59.361,
    "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "margin": 0.3491
   },
   {
@@ -240,8 +240,8 @@
    "limit": 30.0,
    "worst": 48.7,
    "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "margin": 0.6233
   },
   {
@@ -253,8 +253,8 @@
    "limit": 2000,
    "worst": 1020,
    "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "margin": 0.49
   },
   {
@@ -264,11 +264,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 500,
-   "worst": 16,
-   "worst_draw": "seed 2",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.968
+   "worst": 20,
+   "worst_draw": "seed 873731267",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
+   "margin": 0.96
   },
   {
    "check": "adcs-recovery",
@@ -279,8 +279,8 @@
    "limit": 800,
    "worst": 534,
    "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "margin": 0.3325
   },
   {
@@ -329,7 +329,9 @@
     "alt5_tc_xor",
     "alt6_keepalive_late",
     "gate_planner",
-    "forward_planner"
+    "forward_planner",
+    "early_threshold",
+    "early_predictor"
    ]
   },
   {
@@ -350,7 +352,9 @@
     "alt5_tc_xor",
     "alt6_keepalive_late",
     "gate_planner",
-    "forward_planner"
+    "forward_planner",
+    "early_threshold",
+    "early_predictor"
    ]
   },
   {
@@ -371,7 +375,9 @@
     "alt5_tc_xor",
     "alt6_keepalive_late",
     "gate_planner",
-    "forward_planner"
+    "forward_planner",
+    "early_threshold",
+    "early_predictor"
    ]
   },
   {
@@ -392,7 +398,9 @@
     "alt5_tc_xor",
     "alt6_keepalive_late",
     "gate_planner",
-    "forward_planner"
+    "forward_planner",
+    "early_threshold",
+    "early_predictor"
    ]
   },
   {
@@ -402,8 +410,8 @@
    "unit": "packets",
    "limit": 0,
    "worst": 0,
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
    "solutions": [
     "alt1_ccsds_bits",
@@ -413,7 +421,9 @@
     "alt5_tc_xor",
     "alt6_keepalive_late",
     "gate_planner",
-    "forward_planner"
+    "forward_planner",
+    "early_threshold",
+    "early_predictor"
    ]
   },
   {
@@ -423,8 +433,8 @@
    "unit": "wrong answers",
    "limit": 0,
    "worst": 0,
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
    "solutions": [
     "alt1_ccsds_bits",
@@ -434,7 +444,9 @@
     "alt5_tc_xor",
     "alt6_keepalive_late",
     "gate_planner",
-    "forward_planner"
+    "forward_planner",
+    "early_threshold",
+    "early_predictor"
    ]
   },
   {
@@ -444,8 +456,8 @@
    "unit": "wrong answers",
    "limit": 0,
    "worst": 0,
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
    "solutions": [
     "alt1_ccsds_bits",
@@ -455,7 +467,9 @@
     "alt5_tc_xor",
     "alt6_keepalive_late",
     "gate_planner",
-    "forward_planner"
+    "forward_planner",
+    "early_threshold",
+    "early_predictor"
    ]
   },
   {
@@ -465,8 +479,8 @@
    "unit": "wrong packets",
    "limit": 0,
    "worst": 0,
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 873731267",
    "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
    "solutions": [
     "alt1_ccsds_bits",
@@ -476,7 +490,9 @@
     "alt5_tc_xor",
     "alt6_keepalive_late",
     "gate_planner",
-    "forward_planner"
+    "forward_planner",
+    "early_threshold",
+    "early_predictor"
    ]
   }
  ],
