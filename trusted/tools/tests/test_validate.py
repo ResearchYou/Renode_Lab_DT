@@ -1125,3 +1125,13 @@ def test_the_statement_gives_the_bounds_the_validator_uses() -> None:
     assert V.TIMEOUT_OFF_US == (4 + 30 + 4 + 8 + 4 + 8) * 1000
     assert V.PARTNER_OFF_US == (20 + 4 + 8 + 4 + 8 + 1) * 1000
     assert V.CONFLICT_OFF_US == V.PARTNER_OFF_US + 4_000
+
+
+def test_a_missed_recovery_says_what_the_ram_did(tmp_path: Path) -> None:
+    """ps20, level 3: 'the ram was not closing' alone was read as a fault of the plant."""
+    seg = V.Segment(name="E", dir=tmp_path, dump=tmp_path, plan_path=tmp_path / "plan.jsonl")
+    seg.plant = [(1_000_000, 250_000, 250), (2_000_000, 0, 0)]
+    seg.evts = [(900_000, "valve_cmd", {"ch": "A", "down": "1"}), (1_500_000, "valve_cmd", {"ch": "A", "down": "0"})]
+    assert not V.closing_at(seg, 2_100_000)
+    assert V.not_closing(seg, 2_100_000) == (
+        "the ram was not closing (p=0.00 mm, at rest; down valve commands: A off since 1.500 s, B off, never on)")

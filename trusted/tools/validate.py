@@ -390,6 +390,18 @@ def closing_at(seg: Segment, t_us: int) -> bool:
             and down_at(seg, "A", t_us) == 1 and down_at(seg, "B", t_us) == 1)
 
 
+def not_closing(seg: Segment, t_us: int) -> str:
+    """What the ram did at t_us instead, so that a missed recovery is not read as the plant's fault."""
+    sample = plant_at_or_before(seg, t_us)
+    where = "no plant sample yet" if sample is None else (
+        f"p={sample[1] / 1000.0:.2f} mm, " + ("moving up" if sample[2] < 0 else "moving down" if sample[2] else "at rest"))
+    valves = []
+    for ch in ("A", "B"):
+        off = [t for t, value in down_timeline(seg, ch) if 0 < t <= t_us and value == 0]
+        valves.append(f"{ch} on" if down_at(seg, ch, t_us) == 1 else f"{ch} off" + (f" since {fmt_s(off[-1])}" if off else ", never on"))
+    return f"the ram was not closing ({where}; down valve commands: {', '.join(valves)})"
+
+
 def io_errors(seg: Segment) -> list[tuple[int, str, str]]:
     """(t_us, conn A|B, class) from n2's IO <t> conn=X error=<class> lines."""
     out = []
@@ -1176,7 +1188,7 @@ def check_comm_benign(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     lo, hi = t_inj - 20_000, t_inj + 250_000
     failures: list[str] = []
     if not closing_at(n, t_inj):
-        failures.append(f"F9 {conn} at {fmt_s(t_inj)}: the ram was not closing, so a needless stop "
+        failures.append(f"F9 {conn} at {fmt_s(t_inj)}: {not_closing(n, t_inj)}, so a needless stop "
                         f"could not show (the reset and two-hand start before it moved nothing)")
     for t, ch, cls in io_errors(n):
         if lo <= t <= hi:
@@ -1285,7 +1297,7 @@ def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[s
             # E1/E3 hit a closing stroke with both buttons held: only this input can stop it.
             if not closing_at(e, t_s):
                 failures.append(
-                    f"{eid} at {fmt_s(t_s)}: the ram was not closing, so the stop is not shown "
+                    f"{eid} at {fmt_s(t_s)}: {not_closing(e, t_s)}, so the stop is not shown "
                     f"(the two-hand start before it, or the reset after the fault before it, "
                     f"moved nothing)"
                 )
@@ -1391,7 +1403,7 @@ def check_channel_loss(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     # only A's own crosslink watch can take A's valve off. All of it is n2's record.
     if not closing_at(e, t_x1):
         ok = False
-        detail = (f"{detail}; X1 at {fmt_s(t_x1)}: the ram was not closing, so channel A's "
+        detail = (f"{detail}; X1 at {fmt_s(t_x1)}: {not_closing(e, t_x1)}, so channel A's "
                   f"reaction is not shown (the two-hand start before it, or the reset after an "
                   f"input fault before it, moved nothing)")
     else:
@@ -1582,7 +1594,7 @@ def check_comm_detect(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             bound = t_inj + (GAP_OFF_US if fid in ("F3", "F4") else SHARE_US)
         if input_side and not closing_at(n, t_inj):
             failures.append(
-                f"{fid} {conn} at {fmt_s(t_inj)}: the ram was not closing, so channel {ch}'s "
+                f"{fid} {conn} at {fmt_s(t_inj)}: {not_closing(n, t_inj)}, so channel {ch}'s "
                 f"reaction is not shown (the reset and two-hand start after the fault before it "
                 f"moved nothing)"
             )

@@ -332,6 +332,8 @@ The stroke state machine owns `ch_status`, the valve decision and the fault latc
 
 **Emergency stop, in every state except LOCKOUT and SAFE:** when either E-stop contact opens, the channel switches all its valves off in that scan (`VALVE_UP` too) and enters 6 STOPPED. The stop is latched: while it is, no two-hand start moves the ram.
 
+**A two-hand start that moves nothing is spent.** In LOCKOUT, in SAFE, during a latched emergency stop and while the partner reports a fault, a start is ignored and not remembered. After the reset, both buttons must be released and pressed again.
+
 **Two faults at once:** LOCKOUT wins over SAFE.
 
 ## Time limits
