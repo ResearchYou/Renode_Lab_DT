@@ -33,7 +33,7 @@ The starter already solves level 1. Nine checks are red: `onset`, `hysteresis`, 
 `host-tests` prints `FAIL priority_res_over_bat: expected 2, got 3`: `src/mp_pure.c` was right in the starter and was changed. Put it back. The new rules belong in `src/medpanel.c`. `mp_alarm_true` knows only the trip thresholds, so compare with the clear thresholds in a function of your own. `mp_priority` stays useful: give it the annunciated conditions instead of the raw ones.
 
 ## Hint 3: short spikes
-`spike` and `hysteresis` are red: an alarm appears although the value was past trip for only 50 to 70 ms. A condition becomes active after 100 ms past trip without a break (R7). For each condition, store the time at which the value first asked for a change, and forget it as soon as the value stops asking. The same 100 ms holds for becoming inactive.
+`spike` is red, with `hysteresis`, `onset` and `buzzer`: an alarm appears although the value was past trip for only 50 to 70 ms. A condition becomes active after 100 ms past trip without a break (R7). For each condition, store the time at which the value first asked for a change, and forget it as soon as the value stops asking. The same 100 ms holds for becoming inactive.
 
 ## Hint 4: the band between the thresholds
 `hysteresis` is red, with `priority`, `ack` and `buzzer`: an alarm ends while the value lies between clear and trip. An inactive condition looks only at trip, an active one only at clear (R7). Between the two nothing changes, so "not past trip" is not the same as "clear".

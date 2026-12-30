@@ -69,8 +69,8 @@ never the seed, the plan or the future.
 |---|---|---|
 | `S flow res pressure air batt` | t=0 and every pump change | `0 S 112 452 191 4 92`, `400000 S 110 452 191 4 92` |
 | `EV turn dir counts` | a turn starts | `1200000 EV turn 1 4` |
-| `EV key name hold_us` | a key press starts | `200000 EV key silence 300000` |
-| `IN bit value` | every driven input edge | `200000 IN 2 1`, `202400 IN 2 0` |
+| `EV key name hold_us` | a key press starts | `4160000 EV key silence 300000` |
+| `IN bit value` | every driven input edge | `4160000 IN 2 1`, `4162400 IN 2 0` |
 | `D row col n text` | every display frame (trailing spaces kept) | `10505 D 0 0 24 RATE= 60 FLOW=112 S= 1  ` |
 | `BZ 0\|1`, `LAMP 0\|1` | every output edge | `1000 BZ 1` |
 | `STAMP` | every 100 ms by the model's clock | `100000 STAMP`, `20700000 STAMP` |

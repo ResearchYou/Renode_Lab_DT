@@ -340,8 +340,9 @@ def draw(level, seed):
     change(D0 + 2_500_000, batt=base["batt"])
     end = (D0 + 2_500_000 + REACT + 500_000 + STAMP - 1) // STAMP * STAMP
 
-    # quiet: silence key with no alarm is ignored (goes before the spikes)
-    quiet_sil = 200_000
+    # quiet: a silence press with no alarm is ignored. Pressed 0.56 s before the first alarm (after
+    # the last turn's bounce), so a firmware that mutes anyway is silent at that alarm's onset.
+    quiet_sil = A0 - 560_000
     _key(edges, keys, "silence", quiet_sil, 300_000, 2, r)
 
     changes[end] = {}
@@ -485,6 +486,7 @@ class Policy:
         self.psafe = {c: None for c in CONDS}
         self.suppress = {c: False for c in CONDS}
         self.mute_until = -1
+        self.ack_quiet = False                         # ack_mutes: quiet until the next onset
         self.bz_on = 0
         self.bz_next = 0
         self.bz_top = None
@@ -620,16 +622,16 @@ class Policy:
                 self.rate_step = STEP_HIGH if self.rate_step == STEP_LOW else STEP_LOW
         elif name == "sil" and self.level2:
             if prev == 0 and val == 1 and not "silence_ignored" in m:
-                if "silence_never_resounds" in m:
-                    self.mute_until = 10 ** 12
-                elif "silence_hides_alarm" in m:
-                    self.mute_until = now + SILENCE
-                elif self.annunciated_any():
-                    self.mute_until = now + self.silence_dur
+                if self.annunciated_any() or "silence_when_quiet" in m:
+                    self.mute_until = (10 ** 12 if "silence_never_resounds" in m
+                                       else now + self.silence_dur)
         elif name == "ack" and self.level2:
             if prev == 0 and val == 1:
                 if "ack_ignored" in m or "latch_never_cleared" in m:
                     return
+                self.ack_quiet = "ack_mutes" in m
+                if "ack_ends_silence" in m:
+                    self.mute_until = -1
                 for c in CONDS:
                     self.latch[c] = False
                     if "ack_drops_active" in m and self.active[c]:
@@ -700,6 +702,7 @@ class Policy:
                     if now - self.pbad[c] >= min_dur:
                         self.active[c] = True
                         self.latch[c] = True
+                        self.ack_quiet = False
                         self.pbad[c] = self.psafe[c] = None
                 else:
                     self.pbad[c] = None
@@ -746,7 +749,7 @@ class Policy:
                 self.bz_next += half
                 if self.bz_next <= now:
                     self.bz_next = now + half
-        if "buzzer_never" in m:
+        if "buzzer_never" in m or self.ack_quiet:
             self.bz_on = 0
         self.emit(now, p, idx_disp, bz=self.bz_on, ann=any(flags), lamp_idx=idx)
 
@@ -1009,14 +1012,10 @@ def evaluate(lines, plan):
         i = bisect.bisect_right(BZ, (t, 9)) - 1
         return BZ[i][1] if i >= 0 else 0
 
-    def sounding_at(t):
-        if bz_at(t) == 1:
-            return True
-        for h in (100_000, 250_000, 500_000):
-            j = bisect.bisect_left(BZ, (t - h, -1))
-            if j < len(BZ) and BZ[j][0] <= t + h:
-                return True
-        return False
+    def sounding_at(t, half):
+        """On, or in the off half of the pattern: an ON edge follows within a half-period and 25 %.
+        (An edge before t does not count: it can be the OFF edge of a wrong mute.)"""
+        return bz_at(t) == 1 or any(v == 1 and t < x <= t + half * 5 // 4 for x, v in BZ)
 
     def lamp_at(t):
         i = bisect.bisect_right(LAMP, (t, 9)) - 1
@@ -1179,6 +1178,13 @@ def evaluate(lines, plan):
         idx = _highest(flags)
         return ALARM_NONE if idx < 0 else ALARM_STR[CONDS[idx]], idx >= 0
 
+    def half_at(t):
+        idx = _highest([_at(ann[c], t) for c in CONDS])
+        return BUZZ_HALF[PRIO[CONDS[idx]]] if idx >= 0 else 0
+
+    # only a press that finds something annunciated silences; the quiet one mutes nothing
+    sil_presses = [sp for sp in sil_presses if expected_at(sp)[1]]
+
     # onset: each condition's first qualified onset, shown and sounded within ALARM_LIMIT of the
     # raw trip crossing that started it
     for ci, c in enumerate(CONDS):
@@ -1302,7 +1308,7 @@ def evaluate(lines, plan):
         if tq < ack1:
             if alarm_at(tq) != ALARM_STR["OCCL"]:
                 bad("latch", tq, f"{alarm_at(tq)} after occlusion cleared, expected latched OCCLUSION")
-            elif not sounding_at(tq) and not any(sp <= tq < sp + SILENCE for sp in sil_presses):
+            elif not sounding_at(tq, half_at(tq)) and not any(sp <= tq < sp + SILENCE for sp in sil_presses):
                 bad("latch", tq, "buzzer silent while a latched alarm is held")
             else:
                 seen["latch"] += 1
@@ -1333,7 +1339,7 @@ def evaluate(lines, plan):
                         meas["ack"] = max(meas.get("ack", 0), tt - ka["press"])
                         break
         if anyalarm:
-            if not sounding_at(tq) and not any(sp <= tq < sp + SILENCE for sp in sil_presses):
+            if not sounding_at(tq, half_at(tq)) and not any(sp <= tq < sp + SILENCE for sp in sil_presses):
                 bad("ack", tq, "buzzer off after an acknowledge that leaves an active alarm")
         elif bz_at(tq) != 0:
             bad("ack", tq, "buzzer on after the last alarm was acknowledged")
@@ -1471,7 +1477,8 @@ MUTANTS2 = {
     "latch_never_cleared": "latch", "ack_ignored": "ack", "ack_drops_active": "ack",
     "priority_lowest": "priority", "silence_ignored": "silence",
     "silence_never_resounds": "resound", "silence_short": "silence",
-    "silence_hides_alarm": "silence", "buzzer_never": "onset", "buzzer_steady": "buzzer",
+    "silence_hides_alarm": "silence", "silence_when_quiet": "onset",
+    "ack_ends_silence": "silence", "ack_mutes": "ack", "buzzer_never": "onset", "buzzer_steady": "buzzer",
     "buzzer_same_period": "buzzer", "lamp_never": "lamp", "lamp_follows_buzzer": "lamp",
     "loop_800ms": "onset"}
 ALTS1 = ALT_COMMON

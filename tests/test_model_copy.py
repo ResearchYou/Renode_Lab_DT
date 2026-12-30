@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "trusted" / "model" / "panel.py"
-SHA256 = "850cdbfba818762e0f0e9e7a5e22b5862c77faad90d3bc032c870bc1a9144738"
+SHA256 = "38445b3334ae87dcadec46e4272f0f0c3be081f0e96f8340cba3faba78d44a41"
 
 
 def test_tree_model_sha256_constant():
@@ -26,5 +26,5 @@ def test_tools_take_the_tree_copy_first():
 def test_model_readme_names_source_and_hub_commit():
     lines = (ROOT / "trusted" / "model" / "README.md").read_text(encoding="utf-8").splitlines()
     assert len(lines) == 5
-    assert "77226fb4" in "\n".join(lines)
+    assert "0b8a4acb" in "\n".join(lines)
     assert "copy" in "\n".join(lines).lower()

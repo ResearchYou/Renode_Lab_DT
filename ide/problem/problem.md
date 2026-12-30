@@ -188,9 +188,9 @@ A red `build` or `host-tests` ends the run: no simulation runs and the rest are 
 
 ```
 0 S 94 402 256 13 94
-200000 EV key silence 300000
+4160000 EV key silence 300000
 1200000 EV turn 1 4
-200000 IN 2 1
+4160000 IN 2 1
 10505 D 0 0 24 RATE= 60 FLOW= 94 S= 1  
 100000 STAMP
 20700000 END
