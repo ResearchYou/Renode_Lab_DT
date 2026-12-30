@@ -77,6 +77,20 @@ solutions, reply waits of 25..190 ms and spacings of 60, 120 and 195 ms (100 see
 30 Dec 2026) was 1.61 s, so the limit is 1.8 s; a left-out beat makes about 2 s. `waits_long` and
 `waits_short` in `trusted/mutations/EXPECTED` are the two ends.
 
+`scada-mirror` gave the 0.6 s that a faulty unit adds to a value's age only for the first 1.6 s of an outage, while
+the statement gives them "while a faulty unit holds the bus": a silent unit holds it at every probe. A level 2 master
+written from the statement alone lost the check at 5 of 150 draws, one with a reply wait of 130 ms and a pause of
+65 ms at 23 of 40. The 0.6 s now last from the start of an outage to 1.6 s after its end. 63 designs (reply wait 25..145 ms, three
+orders of units that are due together, three starts, probes at 0.8 and 1.0 s) flew 40 draws each on the host twin
+on 30 Dec 2026: of the first 42, 6 lost the check with the old rule, and none of the 63 loses it now. Every mutant
+fails what it failed before. `accepted/last_row_first` is the design that lost most.
+
+Seven of the 63 still fail, all of them `poll-period`, at 1 to 21 of 40 draws, and all with the same two choices: the
+units fall due together, and the last table row goes first, so the tank waits for four exchanges once a second. The statement warns
+of it ("The limits under 'The checks' leave room for that, not for much more"). The same draws pass with a start 20 ms
+apart per unit or with the unit that has waited longest first. Such a participant sees a check that is red on some
+runs only; hint 4 is the one to give.
+
 Two more judged by the stamp of one `STATE` line rather than by the PLC. `pump-overtemp` counted its 1.0 s
 from the first line that showed the fault code; when that line came one period late, a fault of 1.4 s had no
 line left to judge and the check failed a pump it had not looked at. It now counts from the scripted fault
@@ -118,6 +132,11 @@ Tightest limits that a second, independently written level 2 solution still pass
 Checks that still rest on one event of the run: `turbidity-interlock` (one storm, its start
 drawn), `level-invalid-hold` (one window), `noise-resync` (one burst), `busy-retry` (one write).
 `corrupt-frame-rejected` and `pump-overtemp` have two.
+
+Rules of the level 2 statement that no check can see: `sched_analyzer_valid_set(false)` when the analyzer goes offline or
+comes back. The given actions also look at `online`, and the first answer sets the flag before it is used, so a master
+without the two calls passes 150 of 150 draws. The rule stays because a reader of `sched.c` relies on it; do not take marks
+off for it on the strength of a run.
 
 ## Size of the task
 

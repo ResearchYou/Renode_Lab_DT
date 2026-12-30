@@ -509,6 +509,24 @@ def test_scada_mirror_value_stale_by_three_polls_fails(tmp_path: Path) -> None:
     assert "PLC 1000 plant 2000.0" in result
 
 
+@pytest.mark.parametrize("at_us, verdict", [
+    (10_900_000, "PASS"),  # the silent analyzer's second probe held the bus, 1.9 s after it fell silent
+    (13_500_000, "PASS"),  # the last held transaction of the outage that ends at 12 s
+    (13_700_000, "FAIL"),  # nothing has held the bus for longer than a write's period
+    (8_900_000, "FAIL"),   # before the outage
+])
+def test_scada_mirror_value_may_be_older_while_a_silent_unit_is_probed(tmp_path: Path, at_us: int, verdict: str) -> None:
+    """The level changed 0.8 s before the HMI write: older than the 0.31 s of a free bus, younger than
+    the 0.91 s of a bus that a transaction with a silent unit held."""
+    log = Log()
+    for at in range(50_000, 16_000_001, 50_000):
+        log.state(at, lvl=1500 if at < at_us - 800_000 else 1600, cl=70, tb=80, flow=1000)
+    log.hmi_all([0, 1, 10, 1500, 70, 80, 1000], at_us)
+    log.write(tmp_path)
+    result = check(tmp_path, "scada-mirror")
+    assert result.startswith(verdict), result
+
+
 def test_scada_mirror_flow_value_from_unit_reply_in_window_passes(tmp_path: Path) -> None:
     """The 200 ms STATE lines miss a sharp dip between two samples (49 -> 33 -> 1401 while the
     pump restarts at 16 s); the unit-1 reply in the window reports the value 31 the plant had,

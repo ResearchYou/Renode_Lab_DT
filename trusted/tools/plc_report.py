@@ -873,9 +873,12 @@ def states_in(states: list[State], start_s: float, end_s_: float) -> list[State]
 MIRROR_POLL_SLACK = 0.30
 MIRROR_EXCHANGE_S = 0.05
 # A transaction with a faulty unit holds the bus: three attempts, at most 200 ms apart (the retry
-# rule of response-timeout). A value may be that much older in the second after such a fault.
+# rule of response-timeout). A value may be that much older while such a fault lasts, and until the
+# write after the last held transaction. A silent unit holds the bus at every probe, not only when
+# it falls silent: until 30 December only the first 1.6 s of F2 counted, and a master whose second
+# probe came just before the HMI write lost this check at 3 to 57 % of the draws.
 MIRROR_BLOCKED_S = 0.60
-BUS_FAULTS_S = (F2_FROM_S, F3_FROM_S, F2B_FROM_S)
+BUS_FAULTS_S = ((F2_FROM_S, F2_TO_S), (F3_FROM_S, F3_FROM_S), (F2B_FROM_S, F2B_TO_S))
 BUS_FAULT_SPAN_S = 1.6  # the fault meets the first poll or dose write within a second
 MIRROR_POLL_S = {0x0003: 0.20, 0x0004: 0.20, 0x0005: 0.20, 0x0006: 0.50}
 
@@ -1000,7 +1003,7 @@ def check_scada_mirror(logs: Logs, states: list[State]) -> str:
                 continue  # scripted invalid level input: PLC mirrors 0, truth stays the tank level
             if reg in (0x0004, 0x0005) and analyzer_unavailable(t_write, logs.phase_s):
                 continue  # analyzer silent/invalid: PLC mirrors its last valid reading
-            if any(at <= t_write <= at + BUS_FAULT_SPAN_S for at in BUS_FAULTS_S):
+            if any(start <= t_write <= end + BUS_FAULT_SPAN_S for start, end in BUS_FAULTS_S):
                 lag += MIRROR_BLOCKED_S
             values = list(truth_in(states, t_write, lag, field))
             values += [value for t_reply, value in replies[reg]
