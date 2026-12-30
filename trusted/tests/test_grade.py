@@ -62,8 +62,11 @@ def test_a_node_that_never_booted_voids_the_run(work, node):
 
 @pytest.mark.parametrize("run, code", [
     ({"end_reached": False}, 3), ({"exit_code": 134}, 3), ({"timed_out": True, "exit_code": 124}, 3),
-    ({"cpu_exceeded": True, "exit_code": 152, "cpu_seconds": 301.0}, 1)])
+    ({"cpu_exceeded": True, "end_reached": False, "exit_code": 152, "cpu_seconds": 301.0}, 1)])
 def test_who_ended_the_run(work, run, code):
+    if code == 1:  # stopped for its processor time early in the plan
+        for node in NODES:
+            cut(work, node, 0.4)
     got, checks = judge(work, ended(**run))
     assert got == code and checks["run-completes"] is (False if code == 1 else None)
 
