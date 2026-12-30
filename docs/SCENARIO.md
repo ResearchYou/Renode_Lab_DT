@@ -245,7 +245,7 @@ Over the whole event range the warning time is 20-29 s for a correct centre.
 
 - The event is drawn after the participant build from a fresh seed (`QN_SEED` replays one).
   Until image qn07 it was seed 1 in every run and was generated before the build, readable.
-  Now `trusted/tools/grade.py` builds and runs the host suite in `labkit.sandbox` (uid 61234),
+  Now `trusted/tools/grade.py` builds and runs the host suite in `labkit.sandbox` (a user of its own),
   kills what that uid left running, compares its own files with what they were, and only then
   runs `trusted/gen/draw_run.py`. The report prints the seed. A red build or host suite ends
   the run there.

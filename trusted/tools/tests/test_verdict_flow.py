@@ -370,7 +370,7 @@ def test_the_reference_passes_and_its_build_sees_nothing(base: Path) -> None:
     code, doc, err = run_grade(base, REFERENCE)
     assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 21), (doc, err)
     log = (base / "out/build.log").read_text()
-    assert log.splitlines()[0] == "61234" and log.lower().count("permission denied") == 3
+    assert int(log.splitlines()[0]) >= 20000 and log.lower().count("permission denied") == 3
     assert err.index("host suite") < err.index("draw the run of seed 7")
     assert {w["label"].split(" (")[0] for w in doc["windows"]} >= {"no beacons", "truck at S3"}
     assert (base / "out/logs/n7.log").is_file()

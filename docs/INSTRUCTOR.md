@@ -24,7 +24,7 @@ replays the run whose report names seed n. Exit status 0 pass, 1 fail, 3 void.
 | `run-completes` (1) | processor time of Renode, its end marker (a random word), n7's last beacon | labkit, n7 | Only by never sleeping, which fails it |
 
 **0 of 12** checks rest on a verdict the participant can write. [grade.py](../trusted/tools/grade.py)
-follows the kit's order: participant code runs as uid 61234 in `labkit.sandbox`, a red build or host
+follows the kit's order: participant code runs as a user of its own in `labkit.sandbox`, a red build or host
 suite ends the run (the rest is "not run"), everything of that user is killed, the trusted files are
 compared, and only then is the seed drawn. A replay with `QN_SEED` on the pod's command line is
 readable in `/proc` during the build: use replays to look into a run, not to grade one.

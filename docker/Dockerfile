@@ -2,7 +2,7 @@
 # no such stage.
 ARG QN_LEVEL=1
 
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0 AS common
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1 AS common
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
@@ -48,7 +48,7 @@ RUN west build -p always -b stm32f4_disco -d /tmp/n7 /workspace/harness/n7 -- \
     && rm -rf /tmp/n7 /tmp/station
 
 # Everything belongs to root. The harness is closed to the participant's user (labkit.sandbox,
-# uid 61234): it holds the generator, the host suite's expected values and a replay of the
+# a user of its own): it holds the generator, the host suite's expected values and a replay of the
 # detector. The sandbox checks this before it runs anything.
 RUN chmod +x /workspace/scripts/*.sh /workspace/harness/tools/*.sh /workspace/harness/tools/*.py \
     && chown -R root:root /workspace \
