@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "4943bb9f",
+ "commit": "6ee17279",
  "image": [
-  "renode-lab/medpanel:mp14-l1",
-  "renode-lab/medpanel:mp14-l2"
+  "renode-lab/medpanel:mp15-l1",
+  "renode-lab/medpanel:mp15-l2"
  ],
  "margins": [
   {
@@ -16,7 +16,7 @@
    "worst": 51000,
    "worst_draw": "Renode seed 1",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.898
   },
   {
@@ -29,7 +29,7 @@
    "worst": 51000,
    "worst_draw": "Renode seed 1",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.898
   },
   {
@@ -42,7 +42,7 @@
    "worst": 51000,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.898
   },
   {
@@ -55,7 +55,7 @@
    "worst": 51000,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.898
   },
   {
@@ -68,7 +68,7 @@
    "worst": 1001,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.998
   },
   {
@@ -81,7 +81,7 @@
    "worst": 1001,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.998
   },
   {
@@ -94,7 +94,7 @@
    "worst": 1000,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.9975
   },
   {
@@ -107,7 +107,7 @@
    "worst": 101000,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.7475
   },
   {
@@ -120,7 +120,7 @@
    "worst": 100957,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.7476
   },
   {
@@ -133,7 +133,7 @@
    "worst": 50400,
    "worst_draw": "seed 2191",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.8992
   },
   {
@@ -146,7 +146,7 @@
    "worst": 50400,
    "worst_draw": "seed 2200",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.8992
   },
   {
@@ -159,7 +159,7 @@
    "worst": 2030000,
    "worst_draw": "seed 2016",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.3533
   },
   {
@@ -172,7 +172,7 @@
    "worst": 2050400,
    "worst_draw": "seed 2200",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.2677
   },
   {
@@ -185,7 +185,7 @@
    "worst": 10.0,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp15mx/l1-first, ~/lab-runs/mp15mx/l2-first",
    "margin": 0.6
   }
  ],
