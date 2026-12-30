@@ -1,6 +1,8 @@
 /* Yours: the pure functions of ps_pure.h. */
 #include "ps_pure.h"
 
+/* Missing: every body below returns a placeholder. */
+
 uint32_t ps_region_size(uint32_t len)
 {
 	return 0;

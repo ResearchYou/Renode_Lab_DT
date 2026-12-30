@@ -3,8 +3,11 @@
 # build is reported and the next run goes on.
 #   run_cluster.sh "label:plan:limit_s:variant:defs:watch" ...
 # plan: $WORK/plans/<plan>.txt; limit_s: wall seconds Renode may take (timeout by pid);
-# variant: "stub" (firmware/ as it is), "smoke" (trusted/smoke/smoke laid over firmware/src) or
-# "measure" (the same, with trusted/smoke/measure's supervisor.c in place of the smoke's);
+# variant: "stub" (firmware/ as it is), "smoke" (trusted/smoke/smoke laid over firmware/src),
+# "measure" (the same, with trusted/smoke/measure's supervisor.c in place of the smoke's),
+# "ref1", "ref2" (the two files of reference/firmware-lN/src laid over firmware/src), "start1" or
+# "start2" (the two starter files of level 1 and 2); the last four are built at their level
+# (-DPS_LEVEL, as grade.py does it) with -Wall -Wextra;
 # defs: -D macros joined by "+" (PS_LEVEL=2 for level 2); watch: 1 (watchpoints on) or 0.
 set -u
 WORK=${PS_WORK:-/work/p}
@@ -22,9 +25,17 @@ for spec in "$@"; do
     tree="$BUILD/tree_$key"
     rm -rf "$tree"
     cp -r "$WORK/firmware" "$tree"
-    case "$variant" in smoke|measure) cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/" ;; esac
+    two=""
+    case "$variant" in
+      smoke|measure) cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/" ;;
+      ref1|ref2) two="$WORK/reference/firmware-l${variant#ref}/src" ;;
+      start1) two="$WORK/firmware/src" ;;
+      start2) two="$WORK/levels/2/firmware/src" ;;
+    esac
+    [ -n "$two" ] && cp "$two/ps_pure.c" "$two/supervisor.c" "$tree/src/"
     [ "$variant" = measure ] && cp "$WORK"/trusted/smoke/measure/*.c "$tree/src/"
     flags=""
+    case "$variant" in ref[12]|start[12]) flags="-DPS_LEVEL=${variant: -1} -Wall -Wextra" ;; esac
     for d in ${defs//+/ }; do flags="$flags -D$d"; done
     if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- "-DEXTRA_CFLAGS=$flags" \
          > "$OUT/build_$key.log" 2>&1; then
