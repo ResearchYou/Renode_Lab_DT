@@ -13,6 +13,8 @@ Both read git trees at their commit, the persona summaries and the runs and buil
 
 A trial of an image with firmware of your own (a solution from the statement alone, a probe) goes into its
 own directory under `~/lab-runs` with a file `NOT_EVIDENCE` in it; its runs are then left out.
+`~/lab-runs/carry`, where `carry_round.py` flies old sessions again, carries that file too: the answer is
+the pack's `REGRESSION.json` or `carried-<tag>.json`, not a row of the matrix.
 
 ## Candidate and record
 

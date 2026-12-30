@@ -5126,3 +5126,10 @@ fallback rule); I did the rest of the queue myself.
   (`cl03r-p1`): nothing is left after any of six cuts, and the logs of both levels keep every byte.
 - Confirmed: at level 2 an unanswered request is dropped after 2 s, not 500 ms, so that a firmware that sleeps the datasheet's maximum fails `answer-time` and not `answers`.
 - The corners of the five pure functions are decided (SPEC section 7) before the host suite is written; two flipped bits are judged through `cl_check` only, so that a design that leaves them to the CRC is accepted.
+
+## 31 Dec 00:13: AquaLine `aql26` of record
+
+- `bus_flood`, flying from 5 s, fails `run-completes` at both phases of both levels; `compare` over all directories of `aql26` says mismatch 0, OK at both levels. Record is `2b7e0803`, images `aql26-l1`
+  and `aql26-l2`, the first of this scenario on kit 1.7.1. Every gate item passes but (g): the statement changed, so the six passes on `aql24` count as a regression only, and level 2 never had a round.
+- The gate called (l) UNKNOWN at first: it read the old sessions flown again on `aql26-l1` as rows of the matrix without a line in EXPECTED. `~/lab-runs/carry` carries `NOT_EVIDENCE` now, as any
+  flight with foreign firmware does; the answer of a carried pack is its `REGRESSION.json`. No other scenario's items moved.
