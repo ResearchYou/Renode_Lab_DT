@@ -163,13 +163,13 @@ def test_the_telecommand_section_states_the_output_fields_are_filled_before_any_
 
 def test_the_planner_paragraph_gives_the_measured_passing_range():
     text = (ROOT / "levels/2/problem/problem.md").read_text()
-    for kind, passing in (("with the payload off**", "a reserve from 8 to 24 points passes"),
-                          ("with the payload running**", "a reserve from 4 to 20 points passes"),
-                          ("with a fixed threshold**", "a reserve from 2 to 10 points passes")):
+    for kind, passing in (("the eclipse with the payload off**", "a reserve from 8 to 24 points passes"),
+                          ("with the payload running**", "a reserve from 4 to 18 points passes"),
+                          ("reported charge now with `needed`**", "a reserve from 2 to 10 points passes")):
         line = next(line for line in text.splitlines() if kind in line)
         assert passing in line
     hint = (ROOT / "docs/hints-l2.md").read_text()
-    assert "8 to 24 points" in hint and "4 to 20 points pass" in hint and "2 to 10 points" in hint
+    assert "8 to 24 points" in hint and "4 to 18 points pass" in hint and "2 to 10 points" in hint
 
 
 def test_main_starts_in_the_mode_the_statement_names():

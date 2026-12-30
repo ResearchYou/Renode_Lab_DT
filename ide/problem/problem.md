@@ -31,9 +31,9 @@ The bus is CAN at 500 kbit/s, standard 11-bit ids, DLC 8 bytes, little-endian si
 
 | Id | From | Period | Layout |
 |---|---|---|---|
-| 0x100 EPS_STATUS | power board | 100 ms | byte 0: gauge state of charge in 0.5 % units (u8); byte 1: bits 0 sun, 1 ADCS, 2 HEATER, 3 PAYLOAD; byte 2: payload power in 0.1 W (u8); byte 3: array power in 0.1 W (u8); rest 0 |
+| 0x100 EPS_STATUS | power board (EPS, electrical power system) | 100 ms | byte 0: gauge state of charge in 0.5 % units (u8); byte 1: bits 0 sun, 1 ADCS, 2 HEATER, 3 PAYLOAD; byte 2: payload power in 0.1 W (u8); byte 3: array power in 0.1 W (u8); rest 0 |
 | 0x101 ORBIT | power board | 500 ms | bytes 0-1: seconds to the next eclipse entry in 0.1 s units (u16 little-endian); bytes 2-3: seconds to the next eclipse exit in 0.1 s units (u16 little-endian); rest 0 |
-| 0x110 ADCS_RATE | power board | 100 ms | bytes 0-1: body rate in 0.01 deg/s (u16 little-endian); byte 2: counter (u8); rest 0 |
+| 0x110 ADCS_RATE | power board, for the ADCS (attitude determination and control system) | 100 ms | bytes 0-1: body rate in 0.01 deg/s (u16 little-endian); byte 2: counter (u8); rest 0 |
 | 0x200 OBC_SWITCH | your computer | on change and every 500 ms | byte 0: bits 0 ADCS, 1 HEATER, 2 PAYLOAD, rest 0; the board keeps the last request |
 | 0x300, 0x301 | radio to computer | event | telecommand link frames: header `msg_id, len, n_data, 0xA5, 0x5A, 0, 0, 0`; data frame `j`: `msg_id, j, 5 payload bytes, 0x5A` |
 | 0x310, 0x311 | computer to radio | event | telemetry link frames: same layout, header `msg_id, len, n_data, 0xA5, 0x5A, 0, 0, 0`, data frame `j`: `msg_id, j, 5 payload bytes, 0x5A` |
@@ -197,8 +197,8 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 - **Planner**: the level 2 function that decides whether the payload may run in sun.
 - **Record**: the two MRAM copies of the OBC state kept over a power cut, with generation and CRC at level 2.
 - **Generation**: the record copy's version counter; the higher one is the newer copy at level 2.
-- **Transient**: a normal inrush or 4.0 W payload report at level 2 that must not switch the payload off.
-- **Inrush**: the two 4.5 W reports at every payload switch-on at level 2.
+- **Transient**: a short normal change of a value, at level 2 the inrush, that must not switch the payload off.
+- **Inrush**: the two 4.5 W reports 0.2 s after every payload switch-on at level 2.
 - **Power cut**: a reset of the OBC with its RAM lost, used at level 2.
 - **Framework**: the bench runs your firmware on Renode with three STM32F4 machines; Renode is the emulator.
 - **Bench time / virtual time**: the emulated clock; one bench second is 110 s of orbit. Packet periods, timeouts, telecommands and faults run in bench time.
