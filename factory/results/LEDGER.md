@@ -4979,4 +4979,4 @@ fallback rule); I did the rest of the queue myself.
 - The levels' last persona rounds (`pv10-l1`, `pv11-l2`) showed the same bytes as `pv12`, so their 28 judged runs are queued to fly again there.
   UndaVerde's cannot be carried: `uv17` adds a sentence on the 5 ms of tolerance to all three statements.
 - `pack-commands.yaml` has PinVault now (both levels OK); without a command: PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce
-  as before, and UndaVerde's entry is still to be written.
+  as before, and UndaVerde has its entry since 17:43 (three levels OK).
