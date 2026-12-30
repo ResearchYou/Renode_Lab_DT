@@ -1,0 +1,26 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+&pinctrl {
+	cn128_sck: cn128_sck {
+		pinmux = <STM32_PINMUX('A', 5, AF5)>;
+	};
+	cn128_miso: cn128_miso {
+		pinmux = <STM32_PINMUX('A', 6, AF5)>;
+	};
+	cn128_mosi: cn128_mosi {
+		pinmux = <STM32_PINMUX('A', 7, AF5)>;
+	};
+};
+
+&spi1 {
+	pinctrl-0 = <&cn128_sck &cn128_miso &cn128_mosi>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpioa 4 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	cn128: cn128@0 {
+		compatible = "vnd,cargolog-cn128";
+		reg = <0>;
+		spi-max-frequency = <10000000>;
+	};
+};
