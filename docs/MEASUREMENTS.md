@@ -136,3 +136,27 @@ lines in `meterlink.c` and 2 in `ml_frame.c`. `harness/level` holds `LEVEL` and
 `TMPDIR=$HOME/lab-scratch/lk07/tmp`, `pt-wait.sh`, one process, `-p no:cacheprovider`, `python -B`:
 `544 passed in 20.97s` (530 before; +8 in `tests/test_image_layout.py`, +4 in
 `tests/test_scenario_yaml.py`, +2 in `tests/test_grade.py`).
+## Images of record, built at the review from an export of commit `c2a02957`
+
+The worker's `lk07d-*` images hold a 20 s level 1 budget and are candidates. The images of record
+were built with `lab build` from `git archive c2a02957` (without `.git-credentials`):
+
+| Level | Tag | Digest | Build seconds |
+|---:|---|---|---:|
+| 1 | `renode-lab/meterlink:lk07-l1` | `sha256:fa3f9781754b24676b0085d3182c66f8f25e4ddf5f0a6f7d0708d09ac8879fc1` | 56.9 |
+| 2 | `renode-lab/meterlink:lk07-l2` | `sha256:8ff64ea927b341a9b8b386f4370874a966c974014d26e14d3c741a81a1447e1a` | 56.1 |
+
+One pod per image, 2 CPUs (`lk07-review-l1`, `lk07-review-l2` under `~/lab-runs/lk07/`):
+
+| Row | Level 1 (budget 30 s) | Level 2 (budget 40 s) |
+|---|---|---|
+| untouched starter, seed 1 | fail, exit 1, 2/22, `host-tests` failed, 7 not run | fail, exit 1, 2/44, `host-tests` failed, 15 not run |
+| reference, seeds 1, 1 again, 2, 3 | pass 22/22 four times; processor 5.94..6.23 s; evaluation 22.7..23.6 s | pass 44/44 four times; processor 11.49..11.69 s; evaluation 28.0..28.3 s |
+| seed 1 twice, `cmp` of `reader.log` | equal | equal |
+| seed 1 against lk06's `reader.log` | equal (also seed 3) | equal |
+| never-sleeping, seeds 1 and 2 | pass 22/22; processor 17.57 and 17.55 s, 59 % of the budget | fail, `run-completes`; stopped at 3.1 s of 34.3 and 33.8 s after 40 s of processor time |
+| harness files uid 61234 can read | 0 | 0 |
+| `.git-credentials`, `reference/` paths | none | none |
+
+Over all six flown runs the never-sleeping level 1 firmware used 17.55 to 19.24 s: at most 64 % of
+30 s.
