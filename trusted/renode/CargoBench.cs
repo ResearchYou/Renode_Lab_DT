@@ -7,8 +7,9 @@
 //
 // CargoBench owns the array, the plan, the log, the request loop and the data of each write; it
 // draws nothing that the plan holds (tools/gen_plan.py writes it from cargo.draw).  CN128 is the
-// SPI front end: frames and commands, nothing else.  Level 1 only: a plan with level 2 events
-// ends Renode with an error.  Order and wording of cargo.log: cargo.py's Chip and fly.
+// SPI front end: frames and commands, nothing else.  The order of the tests in a program and an
+// erase, the spacing of cuts and failures, order and wording of cargo.log: cargo.py's Chip and
+// fly (trusted/model/cargo.py).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -31,9 +32,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public const int PageSize = 256, PagesPerSector = 16, Sectors = 16, Pages = Sectors * PagesPerSector;
         public const int Size8 = Pages * PageSize, Lpns = 96, DataLen = 192, MarkAt = 255;
         private const int Prot = 248, EccEnd = 250;
-        private const long ProgBusyUs = 400, EraseBusyUs = 5000, CutAfterUs = 200;
-        private const long GapUs = 1000, StampUs = 100000, GiveUpUs = 500000, ReadyUs = 1000000;
-        private const int GiveUpAfter = 3;
+        private const long ProgBusyUs = 400, EraseBusyUs = 5000, CutAfterUs = 200, EraseCutAfterUs = 2500;
+        private const long GapUs = 1000, StampUs = 100000, ReadyUs = 1000000;
+        // an unanswered request is dropped after this long; level 2 waits longer, so that a firmware
+        // that sleeps the datasheet's 400 ms per erase is measured (answer-time), not dropped
+        private const long GiveUpUs1 = 500000, GiveUpUs2 = 2000000;
+        private const long RunLimitUs1 = 20000000, RunLimitUs2 = 60000000;    // virtual; then GIVEUP
+        private const int GiveUpAfter = 3, Quiet = 40;    // programs between a cut or failure and the next
         private static readonly uint[] CrcTable = MakeCrcTable();
         private static readonly int[] Positions = MakePositions();
         private static readonly string[] StatusNames = { "done", "data", "empty", "damaged", "full" };
@@ -95,13 +100,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         // Every reset of the machine.  The array, the logs, the plan and the loop live through it.
+        // A reset the firmware asks for leaves the chip its supply: a program or erase in progress
+        // ends at its time; the open request counts as unanswered and is dropped when its time is up;
+        // the wait for READY is not started again.
         public void Reset()
         {
             IRQ.Set(false);
             if(log == null || finished) return;
-            busyTimer.Enabled = false;
-            pending = null;
-            wel = fail = false;
             ready = false;
             status = 0;
             Array.Clear(dataOut, 0, dataOut.Length);
@@ -109,19 +114,25 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(dead)
             {
                 dead = false;
+                busyTimer.Enabled = false;
+                pending = null;
+                wel = fail = false;
                 Write(t + " BOOT");
                 Trace(t, "BOOT");
+                Schedule(Next.ReadyTimeout, ReadyUs);
+                return;
             }
-            else
+            Write(t + " SELFRESET");     // not a cut of the bench's: the firmware asked for it
+            if(open && !lost)
             {
-                Write(t + " SELFRESET");     // not a cut of the bench's: the firmware asked for it
-                if(open)
-                {
-                    open = false;
-                    Advance(false);
-                }
+                lost = true;
+                silent++;
+                Advance(false);
             }
-            Schedule(Next.ReadyTimeout, ReadyUs);
+            else if(!open && loopNext == Next.Offer)
+            {
+                loopTimer.Enabled = false;      // the next READY offers again
+            }
         }
 
         // ---- the chip, called by CN128 ---------------------------------------------------------
@@ -163,14 +174,27 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Write(t + " PROG page=" + page + " blank=" + (IsBlank(array[page]) ? 1 : 0) + " mark=" + (mark ? 1 : 0) +
                   " bad=" + (Marked(sector) ? 1 : 0));
             fail = false;
-            var cut = -1;
-            if(progCuts.Count > 0 && programs >= progCuts[0].Key)
+            var op = new Operation { Page = page, Data = data, Cut = CutForProgram(), Mark = mark };
+            if(op.Cut < 0 && !mark)
             {
-                cut = progCuts[0].Value;
-                progCuts.RemoveAt(0);
+                if(factoryBad.Contains(sector))
+                {
+                    op.Junk = true;
+                }
+                else if(failed.Contains(sector))
+                {
+                    op.Fail = true;                 // nothing more is written
+                }
+                else if(progFail > 0 && programs >= progFail && page % PagesPerSector >= 10 && Calm())
+                {
+                    progFail = 0;
+                    quietFrom = programs;
+                    failed.Add(sector);
+                    op.Junk = op.Fail = true;
+                }
             }
-            pending = new Operation { Page = page, Data = data, Cut = cut, Mark = mark };
-            Start(busyTimer, cut >= 0 ? CutAfterUs : ProgBusyUs);
+            pending = op;
+            Start(busyTimer, op.Cut >= 0 ? CutAfterUs : ProgBusyUs);
         }
 
         public void Erase(int sector)
@@ -182,12 +206,56 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 ChipNote("IGNORED erase sector=" + sector + " reason=no-write-enable");
                 return;
             }
+            erases++;
             var used = false;
             for(var i = 0; i < PagesPerSector; i++) used |= !IsBlank(array[sector * PagesPerSector + i]);
             Write(t + " ERASE sector=" + sector + " used=" + (used ? 1 : 0) + " bad=" + (Marked(sector) ? 1 : 0));
             fail = false;
-            pending = new Operation { Erase = true, Page = sector, Cut = -1 };
-            Start(busyTimer, EraseBusyUs);
+            var op = new Operation { Erase = true, Page = sector, Cut = -1 };
+            if(eraseCuts.Count > 0 && erases >= eraseCuts[0] && Calm())
+            {
+                eraseCuts.RemoveAt(0);
+                quietFrom = programs;
+                op.Cut = 0;
+            }
+            else if(failed.Contains(sector))
+            {
+                op.Fail = true;
+            }
+            else if(eraseFail > 0 && erases >= eraseFail && Calm())
+            {
+                eraseFail = 0;
+                quietFrom = programs;
+                failed.Add(sector);
+                op.Fail = true;
+            }
+            pending = op;
+            Start(busyTimer, op.Cut >= 0 ? EraseCutAfterUs : EraseBusyUs);
+        }
+
+        // May the next cut or failure happen?  Level 2 spaces them: each can cost a sector.
+        private bool Calm()
+        {
+            return guard < 0 && (level == 1 || programs >= quietFrom + Quiet);
+        }
+
+        // cargo.Chip._cut_for_program: the bytes this program gets before the supply goes, or -1.
+        private int CutForProgram()
+        {
+            if(countdownSet) countdown--;
+            if(!Calm()) return -1;
+            if(countdownSet && countdown <= 0)
+            {
+                countdownSet = false;
+                return countdownBytes;
+            }
+            if(progCuts.Count > 0 && programs >= progCuts[0].Key)
+            {
+                var n = progCuts[0].Value;
+                progCuts.RemoveAt(0);
+                return n;
+            }
+            return -1;
         }
 
         // The end of the busy time, or the cut inside it.
@@ -198,7 +266,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var t = Sync();
             if(pending.Cut >= 0)
             {
-                CutProgram(t);
+                CutOperation(t);
                 return;
             }
             Complete(t);
@@ -209,55 +277,104 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var op = pending;
             pending = null;
             wel = false;
+            fail = op.Fail;
             if(op.Erase)
             {
-                for(var i = 0; i < PagesPerSector; i++) Set(op.Page * PagesPerSector + i, Blank());
-                Write(t + " EDONE sector=" + op.Page + " fail=0");
+                if(!op.Fail)
+                {
+                    for(var i = 0; i < PagesPerSector; i++) Set(op.Page * PagesPerSector + i, Blank());
+                }
+                Write(t + " EDONE sector=" + op.Page + " fail=" + (op.Fail ? 1 : 0));
+                if(!op.Fail && lateCuts.Count > 0 && erases >= lateCuts[0].Item1)
+                {
+                    countdownSet = true;
+                    countdown = lateCuts[0].Item2;
+                    countdownBytes = lateCuts[0].Item3;
+                    lateCuts.RemoveAt(0);
+                }
                 return;
             }
-            var sector = op.Page / PagesPerSector;
-            if(!op.Mark && factoryBad.Contains(sector))
+            if(op.Junk)
             {
-                var junk = new byte[EccEnd];
-                rng.NextBytes(junk);
-                var page = Blank();
-                Array.Copy(junk, page, EccEnd);
-                Set(op.Page, page);
+                Set(op.Page, Junk());
             }
-            else
+            else if(!op.Fail)
             {
                 Set(op.Page, And(array[op.Page], op.Data, PageSize));
             }
-            Write(t + " PDONE page=" + op.Page + " fail=0");
+            Write(t + " PDONE page=" + op.Page + " fail=" + (op.Fail ? 1 : 0));
         }
 
-        private void CutProgram(long t)
+        private byte[] Junk()
+        {
+            var junk = new byte[EccEnd];
+            rng.NextBytes(junk);
+            var page = Blank();
+            Array.Copy(junk, page, EccEnd);
+            return page;
+        }
+
+        private void CutOperation(long t)
         {
             var op = pending;
             pending = null;
-            Set(op.Page, And(array[op.Page], op.Data, op.Cut));
-            SupplyOff(t, "prog");
+            if(!op.Erase)
+            {
+                quietFrom = programs;
+                Set(op.Page, And(array[op.Page], op.Data, op.Cut));
+                SupplyOff(t, "prog");
+                return;
+            }
+            // half an erase: every page unreadable, the mark as it was
+            var first = op.Page * PagesPerSector;
+            var mark = array[first][MarkAt];
+            for(var i = 0; i < PagesPerSector; i++)
+            {
+                var junk = Junk();
+                if(i == 0) junk[MarkAt] = mark;
+                Set(first + i, junk);
+            }
+            var blank = 0;
+            var good = 0;
+            var behind = 0;      // pages with anything but FF in bytes 250..254, or 255 behind page 0
+            for(var i = 0; i < PagesPerSector; i++)
+            {
+                var p = array[first + i];
+                if(IsBlank(p)) blank++;
+                if(Decode(first + i).Good) good++;
+                for(var k = EccEnd; k < PageSize; k++)
+                {
+                    if(p[k] != 0xFF && !(i == 0 && k == MarkAt)) { behind++; break; }
+                }
+            }
+            ChipNote("ERASE_CUT sector=" + op.Page + " pages=" + PagesPerSector + " blank=" + blank + " good=" + good +
+                     " written_behind_249=" + behind + " byte255_before=0x" + mark.ToString("x2") +
+                     " byte255_after=0x" + array[first][MarkAt].ToString("x2"));
+            SupplyOff(t, "erase");
         }
 
         private void SupplyOff(long t, string during)
         {
+            var mounting = !ready;
             Write(t + " CUT during=" + during);
             dead = true;
             ready = false;
             wel = false;
             IRQ.Set(false);
             loopTimer.Enabled = false;
-            // what the cut does to the loop: an open request is dropped, a sweep starts after it
-            if(open)
+            // what the cut does to the loop: an open request is dropped, a sweep starts after it; a
+            // cut in a mount (no request open) changes nothing
+            if(open && !lost)
             {
                 open = false;
                 Advance(true);
             }
-            else
+            else if(!mounting)
             {
                 sweeping = true;
                 sweepAt = 0;
             }
+            open = lost = false;
             machine.RequestReset();
         }
 
@@ -281,7 +398,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             if(dead || log == null) return 0;
             if(offset == 0x00) return 0x43310001;
-            if(offset == 0x08) return open ? (uint)number : 0u;
+            if(offset == 0x08) return open && !lost ? (uint)number : 0u;
             if(offset == 0x0C) return isWrite ? 1u : 2u;
             if(offset == 0x10) return (uint)lpn;
             if(offset >= 0x100 && offset < 0x100 + DataLen) return BitConverter.ToUInt32(dataIn, (int)(offset - 0x100));
@@ -321,13 +438,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Answer(long t, long n)
         {
             var name = status < StatusNames.Length ? StatusNames[status] : "other";
-            var isOpen = open && n == number;
+            var isOpen = open && !lost && n == number;
             var write = isOpen && isWrite;
             var crc = write ? Crc(dataIn, 0, DataLen) : name == "data" ? Crc(dataOut, 0, DataLen) : 0u;
             var stored = !write || (name == "done" && Holds(lpn, crc));
             Write(t + " ANS n=" + n + " st=" + name + " crc=" + crc + " stored=" + (stored ? 1 : 0));
             Array.Clear(dataOut, 0, dataOut.Length);
             status = 0;
+            if(write && name == "done" && lpn == guard) guard = -1;
             if(!isOpen) return;          // written, and the loop stays where it is
             Trace(t, "ANS n=" + n);
             open = false;
@@ -342,7 +460,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 busyTimer.Enabled = false;
                 if(pending != null && pending.Cut >= 0)
                 {
-                    CutProgram(t);
+                    CutOperation(t);
                     return;
                 }
                 if(pending != null) Complete(t);
@@ -388,10 +506,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 if(!open) Offer(t);
                 return;
             case Next.GiveUp:
-                open = false;
                 IRQ.Set(false);
-                silent++;
-                Advance(false);
+                open = false;
+                if(!lost)
+                {
+                    silent++;
+                    Advance(false);
+                }
+                lost = false;           // a request lost in a self-reset has been counted already
                 Offer(t);
                 return;
             }
@@ -399,7 +521,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void Offer(long t)
         {
-            if(!sweeping && silent >= GiveUpAfter)
+            if(silent >= GiveUpAfter)      // in a sweep too: the bench always ends the run
             {
                 Write(t + " GIVEUP");
                 Finish();
@@ -427,7 +549,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 index = at;
                 if(flips.TryGetValue(at, out var f))
                 {
-                    Flip(t, f.Item1, f.Item2);
+                    Flip(t, f.Item1, f.Item2, f.Item3);
                 }
                 isWrite = script[at].Item1 == 'W';
                 lpn = script[at].Item2;
@@ -440,7 +562,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                   " crc=" + (isWrite ? Crc(dataIn, 0, DataLen) : 0u));
             Trace(t, "REQ n=" + number);
             IRQ.Set(true);
-            Schedule(Next.GiveUp, GiveUpUs);
+            Schedule(Next.GiveUp, level == 1 ? GiveUpUs1 : GiveUpUs2);
         }
 
         // The data of write request n: a generator of the bench's own (splitmix64 of seed, n).
@@ -457,9 +579,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
-        // Flip one bit of every copy the depot would take for `page`, one wrong bit in all.
-        private void Flip(long t, int page, string field)
+        // Flip bits of every copy the depot would take for `page`, `bits` wrong in all.
+        private void Flip(long t, int page, int bits, string field)
         {
+            if(pending != null && pending.Cut < 0)
+            {
+                busyTimer.Enabled = false;
+                Complete(t);
+            }
             var best = -1;
             long bestSeq = -1;
             for(var i = 0; i < Pages; i++)
@@ -482,19 +609,36 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             case "crc": lo = 198; hi = 202; break;
             default: lo = 248; hi = 250; break;
             }
-            var bit = rng.Next(lo * 8, hi * 8 - (field == "ecc" ? 4 : 0));
+            var where = new List<int> { rng.Next(lo * 8, hi * 8 - (field == "ecc" ? 4 : 0)) };
+            while(where.Count < bits)
+            {
+                var b = rng.Next(6 * 8, 198 * 8);
+                if(!where.Contains(b)) where.Add(b);
+            }
+            var copies = new List<int>();
             for(var i = 0; i < Pages; i++)
             {
                 var d = Decode(i);
-                if(!d.Good || d.Lpn != page || d.Seq != bestSeq) continue;
-                var differs = false;
-                for(var k = 0; k < EccEnd; k++) differs |= array[i][k] != want[k];
-                if(differs) continue;
+                if(d.Good && d.Lpn == page && d.Seq == bestSeq) copies.Add(i);
+            }
+            foreach(var i in copies)
+            {
                 var copy = (byte[])array[i].Clone();
-                copy[bit / 8] ^= (byte)(1 << (bit % 8));
+                var have = 0;
+                for(var k = 0; k < EccEnd; k++) have += BitCount(copy[k] ^ want[k]);
+                foreach(var b in where)
+                {
+                    if(have >= bits) break;
+                    if((((copy[b / 8] ^ want[b / 8]) >> (b % 8)) & 1) == 0)
+                    {
+                        copy[b / 8] ^= (byte)(1 << (b % 8));
+                        have++;
+                    }
+                }
                 Set(i, copy);
             }
-            Write(t + " FLIP lpn=" + page + " bits=1 field=" + field);
+            if(bits == 2) guard = page;
+            Write(t + " FLIP lpn=" + page + " bits=" + bits + " field=" + field);
         }
 
         private bool Holds(int page, uint crc)
@@ -510,7 +654,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Finish()
         {
             finishing = true;
-            open = false;
+            open = lost = false;
             IRQ.Set(false);
             loopTimer.Enabled = false;
         }
@@ -522,6 +666,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             stamps++;
             var t = stamps * StampUs;
             Write(t + " STAMP");
+            if(!finishing && t >= (level == 1 ? RunLimitUs1 : RunLimitUs2))
+            {
+                Write(t + " GIVEUP");
+                Finish();
+            }
             if(!finishing) return;
             if(pending != null && pending.Cut < 0)
             {
@@ -714,17 +863,21 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     script.Add(Tuple.Create(w[1][0], Number(w[2])));
                     break;
                 case "flip":
-                    if(w[3] != "1") throw new InvalidDataException("level 2 event: " + text[i]);
-                    flips.Add(Number(w[1]), Tuple.Create(Number(w[2]), w[4]));
+                    if(w[3] != "1" && w[3] != "2") throw new InvalidDataException(text[i]);
+                    flips.Add(Number(w[1]), Tuple.Create(Number(w[2]), Number(w[3]), w[4]));
                     break;
+                case "erase_cut": eraseCuts.Add(Number(w[1])); break;
+                case "late_cut": lateCuts.Add(Tuple.Create(Number(w[1]), Number(w[2]), Number(w[3]))); break;
+                case "prog_fail": progFail = Number(w[1]); break;
+                case "erase_fail": eraseFail = Number(w[1]); break;
                 case "cut_after": cutAfter.Add(Number(w[1])); break;
                 case "prog_cut": progCuts.Add(new KeyValuePair<int, int>(Number(w[1]), Number(w[2]))); break;
-                default: throw new InvalidDataException("unknown or level 2 line: " + text[i]);
+                default: throw new InvalidDataException("unknown line: " + text[i]);
                 }
             }
-            if(level != 1 || script.Count == 0)
+            if((level != 1 && level != 2) || script.Count == 0)
             {
-                throw new InvalidDataException("a level 1 plan with requests is needed");
+                throw new InvalidDataException("a level 1 or 2 plan with requests is needed");
             }
             foreach(var s in factoryBad)
             {
@@ -793,7 +946,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private class Operation
         {
-            public bool Erase, Mark;
+            public bool Erase, Mark, Junk, Fail;
             public int Page, Cut;
             public byte[] Data;
         }
@@ -804,7 +957,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly Decoded[] decoded = new Decoded[Pages];
         private readonly HashSet<int> factoryBad = new HashSet<int>();
         private readonly List<Tuple<char, int>> script = new List<Tuple<char, int>>();
-        private readonly Dictionary<int, Tuple<int, string>> flips = new Dictionary<int, Tuple<int, string>>();
+        private readonly Dictionary<int, Tuple<int, int, string>> flips = new Dictionary<int, Tuple<int, int, string>>();
+        private readonly HashSet<int> failed = new HashSet<int>();    // sectors gone bad
+        private readonly List<int> eraseCuts = new List<int>();
+        private readonly List<Tuple<int, int, int>> lateCuts = new List<Tuple<int, int, int>>();
         private readonly HashSet<int> cutAfter = new HashSet<int>();
         private readonly List<KeyValuePair<int, int>> progCuts = new List<KeyValuePair<int, int>>();
         private readonly byte[] dataIn = new byte[DataLen], dataOut = new byte[DataLen];
@@ -816,6 +972,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private Operation pending;
         private string planPath;
         private int level, seed, programs, number, at, sweepAt, lpn, silent;
+        private int erases, progFail, eraseFail, countdown, countdownBytes, guard = -1, quietFrom = -Quiet;
+        private bool countdownSet, lost;
         private long stamps;
         private uint status;
         private Next loopNext;

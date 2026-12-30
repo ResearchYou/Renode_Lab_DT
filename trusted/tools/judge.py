@@ -2,12 +2,15 @@
 """Judge a run (cargo.log, image.bin, plan.txt) with cargo.evaluate, beside cargo.fly's twin.
 
     judge.py RUNDIR [--row NAME]        NAME: a row of cargo.py ("reference" for plain smoke)
-    judge.py --fly NAME --seed N --out DIR      write the twin's own run into DIR, then judge it
+    judge.py --fly NAME [--level L] --seed N --out DIR
+                                                write the twin's own run into DIR, then judge it
 
 Void without the model's MODEL and END lines, without the image, with a plan that is not
 gen_plan's of its seed, or (a Renode run: renode.log present) without the model's marker.
 Prints the failed checks of both sides and the first line at which the two logs part (times,
-STAMP and END left out; a crc is named by the request whose data it is, for the data differ).
+STAMP and END left out; a crc is named by the request whose data it is).  The twin writes the
+bench's data (CargoBench.Generate), not cargo.data_of's: whether a program cut after 249 bytes
+still decodes depends on them.
 Exit 0 pass, 1 fail, 3 void.
 """
 import argparse
@@ -90,9 +93,9 @@ def first_difference(mine, twin):
     return "none"
 
 
-def write_twin(row, seed, out):
-    plan = cargo.draw(1, seed)
-    lines, image = cargo.fly(plan, row)
+def write_twin(row, seed, out, level=1):
+    plan = cargo.draw(level, seed)
+    lines, image = twin(plan, row)
     d = Path(out)
     d.mkdir(parents=True, exist_ok=True)
     (d / "plan.txt").write_text(gen_plan.text(plan), encoding="ascii")
@@ -100,13 +103,35 @@ def write_twin(row, seed, out):
     (d / "image.bin").write_bytes(image)
 
 
+def bench_data(seed, n):
+    """The data of write request n as CargoBench.Generate makes them (splitmix64)."""
+    mask = (1 << 64) - 1
+    x = (seed * 0x9E3779B97F4A7C15 + n * 0xD1B54A32D192ED03) & mask
+    out = b""
+    for _ in range(cargo.DATA // 8):
+        x = z = (x + 0x9E3779B97F4A7C15) & mask
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
+        out += (z ^ (z >> 31)).to_bytes(8, "little")
+    return out
+
+
+def twin(plan, row):
+    """cargo.fly's run of the row, with the bench's data."""
+    own, cargo.data_of = cargo.data_of, bench_data
+    try:
+        return cargo.fly(plan, row)
+    finally:
+        cargo.data_of = own
+
+
 def report(directory, row):
     plan, verdict, bad, why = judge_run(directory)
     print(f"{directory}: row {row}: {verdict} [{', '.join(bad)}]")
     for check, reason in why.items():
         print(f"  {check}: {reason}")
-    if plan is not None:
-        twin_lines, twin_image = cargo.fly(plan, row)
+    if plan is not None and row in cargo.policies(plan.level):
+        twin_lines, twin_image = twin(plan, row)
         t_verdict, t_bad, _ = evaluate(twin_lines, twin_image, plan)
         print(f"  twin: {t_verdict} [{', '.join(t_bad)}]")
         print("  first difference: "
@@ -120,10 +145,11 @@ def main(argv=None):
     ap.add_argument("--row", default="reference")
     ap.add_argument("--fly")
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--level", type=int, choices=(1, 2), default=1)
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     if a.fly:
-        write_twin(a.fly, a.seed, a.out)
+        write_twin(a.fly, a.seed, a.out, a.level)
         return report(a.out, a.fly)
     return report(a.run, a.row)
 
