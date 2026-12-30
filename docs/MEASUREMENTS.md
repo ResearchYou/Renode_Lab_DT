@@ -52,3 +52,7 @@ sessions met one of the two: of 24 runs that a red host suite ended, 21 had a jo
 What the suite does since: the driver says after each append whether the power was still on, and the expected state follows from that; PINs are six
 digits; the cuts go up to the 70th operation; a failure says what was expected. [accepted/l2/copy_all](../accepted/l2/copy_all) has both designs and is a row of the
 matrix. The reference copies only changed PINs, which is why no row had shown it.
+
+On the images `pv11-l1` and `pv11-l2` (commit `58aae2f4`) the whole matrix was flown again: 97 rows at level 1 and 82 at level 2, two or more seeds a design,
+none void. All 40 wrong firmwares of level 1 and 33 of level 2 fail a check of the run, the 2 and 3 accepted designs pass, `copy_all` among them, and
+no row differs from `EXPECTED`. The reference's `front.log` of one seed is the same byte for byte in two runs at each level. The margins (`margins.json`) did not move.
