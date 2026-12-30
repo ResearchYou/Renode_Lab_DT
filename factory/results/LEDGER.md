@@ -5083,3 +5083,19 @@ fallback rule); I did the rest of the queue myself.
 - Found in the review: "only the chip survives a cut" is not true yet, and CarpatSat and StackWatch have the same gap (read in their scripts, not flown); SkyPatch closes it for RAM. The platform file
   gives six memories a program can write (`~/lab-runs/memprobe/p1/log.txt`). Fix for CargoLog in `w269-cl03`; CarpatSat and StackWatch in ROADMAP.
 - `pb04` (PartiSafe's grader) runs since 21:53.
+
+## 30 Dec 22:25: a judge stricter than its statement (MeterLink), PartiSafe's grader
+
+- **`so02` accepted** (Sonnet 5.6, 9 pods): MeterLink solved from the statement alone, four designs a level. Level 1 passed everywhere at the first try. At level 2 a
+  design that sends its repeated frames 5 ms apart was refused by `retransmit` on 20 of 20 draws although the statement allows "a frame every few milliseconds": the
+  judge closed a repetition 5 ms after its first frame and the statement gave no number. Now both say "the last within 25 ms of the first" (model `f5418989`, scenario `e1bc01c5`). The kept logs judged
+  again: 46 refused runs pass (longest repetition 15.0 ms), 324 others keep their verdict. 22 of 22 mutants are still caught on 100 seeds, 12 of 12 alternatives pass.
+- `lk18` (`8bc04553`) carries it with `so02`'s designs in the matrix; it waits for `mp15`. Until then `lk17` is of record **with this defect**: a level 2 session on it that fails
+  `retransmit` alone is to be judged again before it counts.
+- Both workers who had nothing but the statement found something (`so01` an open sentence in MedPanel, `so02` this), after matrices and rounds had passed over it. It becomes a
+  fixed step before a scenario's first persona round.
+- **PartiSafe `pb04` accepted** (`763bf512`, `52592133`): `grade.py` builds the harness plus exactly two files of the participant, draws the seed after the participant's build is over;
+  the 18 graded rows of the report agree with their `results.json`. 8.9 s (level 1) and 16.1 s (level 2) of processor time a run, 669 MB. 120 tests. Next: the references (`w270-pb05`).
+- **QuakeNet `qn24-l2` regression**: 8 of 9 old sessions repeat their verdict. `darius-stan-r02` failed `pd-accuracy` on `qn21` and fails the host suite now; its displacement has one
+  second-order high-pass, which the statement calls too weak. As predicted, no pass was lost.
+- Running since 22:1x: `cl03` (CargoLog level 2) and `au04` (five accepted designs). FEP is still down.

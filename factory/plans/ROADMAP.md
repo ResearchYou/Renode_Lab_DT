@@ -316,3 +316,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > CarpatSat, StackWatch (30 Dec): Renode's F4 has 256 KiB of SRAM where the F407 has 128, an external bank the board lacks, and flash and two ROM banks that a program writes like
 > RAM. Their restarts fill 128 KiB and the CCM only, so a firmware that keeps its state there loses nothing at a power cut. One red-team row a memory first; then the restart
 > clears them, as SkyPatch's does for RAM, with the next images. SkyPatch: the two ROM banks and its flash outside the slots are to be looked at too.
+> MeterLink (30 Dec 22:25): `retransmit` and the statement share one number (25 ms) after `so02`; `lk18` (`8bc04553`) queued behind `mp15`; needs a `pack-commands.yaml` entry.
+> PartiSafe (30 Dec 22:25): build step 2 complete (`52592133`, 120 tests). Step 3 (references in C, starters, typed lines, margins from 40 seeds a level) is briefed as `w270-pb05`. After it a worker
+> solves both levels from the statement alone, before the matrix, not after it.
+> Every scenario (30 Dec): "solve from the statement alone" before the first persona round. Done: MedPanel, MeterLink. Next: CarpatSat 2, HALO, PartiSafe and CargoLog when their statements exist.

@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 22:04
+Last update: 2026-12-30 22:25
 
 ## Clock
 
@@ -22,8 +22,8 @@ Last update: 2026-12-30 22:04
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `pb04` | PartiSafe's grader (brief `w267`) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 31 Dec 02:30 |
-| `so02` | MeterLink solved from the statement alone, both levels, then flown at many draws (brief `w264`) | `~/lab-scratch/so02`, `~/lab-runs/so02` (marked `NOT_EVIDENCE`) | 31 Dec 00:30 |
+| `cl03` | CargoLog's bench, level 2 events and a complete power cut (brief `w269`, 8 pods) | `~/lab-wt/cargolog-scn` (`stm32f4/cargolog`) | 31 Dec 03:30, report 03:10 |
+| `au04` | five right designs nobody has flown: SkyPatch, UnderDeck 3, YubiKey 4, VanGate, PressGuard (brief `w268`, 10 pods) | `~/lab-runs/au04` (to be marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
@@ -33,7 +33,7 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 | `~/lab-runs/qn24l2/`, then `qn24l1` | QuakeNet `qn24`: level 2 first (its statement and draws changed), then level 1; 260 rows, 5 pods, since 21:36; `qn22` is abandoned | `b2261507` |
 | `~/lab-runs/vg11mx/` | VanGate `vg11`, 429 rows at 1 pod a level, about 7 h: host-suite repair, `LabSTMCAN.cs`, kit 1.7.1 | `8147c3e8` |
 | `~/lab-runs/mp15/go.sh` (then `~/lab-runs/mp15mx/`) | MedPanel `mp15`, 162 rows on 2 pods: an open sentence closed, `so01`'s four designs in the matrix, kit 1.7.1; waits for `aql26` | `6ee17279` |
-| `~/lab-runs/carry/qn24.log` | nine old sessions' firmwares on `qn24-l2` (prediction `PREDICTION-qn24.md`) | `carry_round.py` |
+| `~/lab-runs/lk18/go.sh` (then `~/lab-runs/lk18mx/`) | MeterLink `lk18`, 152 rows: the repetition rule the judge and the statement now share (25 ms), four designs of `so02`, kit 1.7.1; waits for `mp15mx` | `8bc04553` |
 | `~/lab-runs/carry/go6.log` | one pod: real sessions' submissions on changed images (90 rows; prediction `PREDICTION-go6.md`) | `carry_round.py` |
 | `~/lab-runs/ps22/go2.sh` (then `~/lab-runs/ps22mx/`) | PressGuard `ps22`, 542 rows on four levels, about 12 h; waits for `aql26`, `vg11` and `qn24l2` | `f95c0cdd` |
 
@@ -48,14 +48,14 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 2. Base image `...-kit1.7.1` is built, its self-test passes in a pod (15:19); every scenario takes it with its next image. `REGISTRY.md`
    (Images, column Kit) says who has which.
 3. Carried rounds: 176 of 176 judged runs of eight scenarios repeat, all committed, VanGate's 33 on `vg11` with them. "NOT carried" is a
-   finding: read the difference. The packs of `go6` and `qn24` are regression runs (`REGRESSION.json` in the pack): a pass that fails now is
+   finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
-4. Review `so02` (00:30) and `pb04` (02:30). Briefs ready for the next free slots, in this order: level 2 of CargoLog's bench (`w269-cl03`, 8 pods),
-   five right designs nobody has flown (`w268-au04`: SkyPatch, UnderDeck, YubiKey, VanGate, PressGuard; 10 pods), then memory that outlives a power
-   cut (CarpatSat, StackWatch: ROADMAP 30 Dec, no brief yet), then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag,
-   UnderDeck, GaraVoce, each before its next image.
+4. Review `cl03` and `au04`. Briefs for the next free slots, in this order: PartiSafe's references, starters and margins (`w270-pb05`, 8 pods), then memory
+   that outlives a power cut (CarpatSat, StackWatch: ROADMAP 30 Dec, no brief yet), then one more scenario solved from its statement alone (`so01` and `so02`
+   each found a defect; next CarpatSat 2 or HALO), then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink,
+   each before its next image.
 5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 1 and 2 (`aql26`), QuakeNet 2 (`qn24-l2`),
-   MedPanel 1 and 2 (`mp15`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
+   MedPanel 1 and 2 (`mp15`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk18`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
 6. `vg11` and `ps22` clean -> registry entry, `pack-commands.yaml` entry; `ps22` also needs pairs with node logs and new rounds on four levels
    (the statement changed). Waiting for an image: TurnKeeper's reworded R4 (`498c157f`), HALO `83b7693d`.
 7. After every round: `replay_rejected.py` before its numbers are used (five right firmwares had been refused, LEDGER 30 Dec 18:43).
