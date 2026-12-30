@@ -4604,3 +4604,21 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   after a stop by pid worked as designed: runs 10 to 16 were made after the restart on the same session.
 - HALO `hc24-l1`: six of six pass at persona minutes 8 to 40 with a budget of 180; a session is 10 to 16
   minutes of wall time.
+
+## 30 Dec 07:04: mp03 reviewed (MedPanel step 1, first half); a hole in the trusted log found at review
+
+- mp03 took 53 minutes and four pods of ten; the model's own lines came out identical to the host model's on
+  all 42 rows after one repair of event order by the worker.
+- **Found at review, not by the worker and not asked for in the brief:** `PanelDisplay` wrote a frame's text
+  into `panel.log` unchanged. The text is firmware bytes, so a frame holding a line feed wrote the rest of
+  its text as a line of its own, and that line could have the form of the plant's `STAMP`, `END`, `BZ` or
+  `IN`. Probe (one frame `X\n99 END\n7 STAMP`): three lines on the first model, one on the repaired one.
+  The brief's sentence "the firmware cannot write the log" was a wish, and nothing in the goal check
+  tested it. From now on a brief for a model that logs anything the firmware supplies asks for the probe.
+  Other trees: no other `trusted/renode/*.cs` turns bytes into text (grep), but logs built from UART lines
+  were not looked at: backlog item.
+- `k_usleep(10000)` at a 2 kHz tick wakes every 21 ticks: the smoke firmware's loop is on a 10.5 ms grid, the
+  host model's on 10 ms. No limit is near, but the share row `key_poll_nodeb` differs by seed for this
+  reason, and the reference of step 3 needs a loop that keeps the grid (mp04's M5).
+- HALO and YubiKey level 3 rounds: every session passes in a quarter of the budget or less; YubiKey level 3
+  on the first run in five of six sessions. The gate's item (g) passes both; it has no rule for "too easy".

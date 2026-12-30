@@ -229,3 +229,8 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MeterLink (30 Dec 06:14): build step 3 done at `97c40d21`: references in C for both levels (40 of 40 seeds each, smallest margin 33.7 %), level 2 starter, typed lines 189 and 185 (cap 250), host suites judged per level. Step 4 first half briefed (`w235-lk07.txt`).
 > MedPanel (30 Dec 06:14): build step 1, first half, with worker `mp03` since 06:04.
 > PressGuard (30 Dec 06:14): `ps20` round closed, 23 of 24 sessions passed; one floor case at level 3 with four statement and report items for the next tag.
+
+> MedPanel (30 Dec 07:04): build step 1, first half, done at `bd616301` (`stm32f4/medpanel`): model, harness, smoke firmware; six switches at five seeds agree with the host model; a log-injection hole through display text found at review and closed. Second half briefed (`w236-mp04.txt`).
+> MeterLink (30 Dec 07:04): step 4 first half (images, `scenario.yaml`, budgets) with worker `lk07` since 06:57.
+> HALO (30 Dec 07:04): round on `hc24-l1/-l2`, 12 of 12, gate (g) PASS; the 180-minute budget is four times the slowest pass.
+> YubiKey (30 Dec 07:04): level 3 round on `yk19`, 6 of 6, five on the first run; gate (g) PASS; level 3 is the lightest level of the lab.

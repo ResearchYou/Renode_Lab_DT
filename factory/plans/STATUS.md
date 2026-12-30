@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 06:14
+Last update: 2026-12-30 07:04
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,25 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 07:04: mp03 accepted with one repair of mine (log injection); lk07 runs; mp04's brief is ready.**
+  RUNNING: worker `lk07` (MeterLink step 4 first half: candidate images `lk07c-l1/-l2`, `scenario.yaml`, budgets,
+  baseline, never-sleeping row), task uuid `eb4cf7fb-1b06-40df-9127-601c363c6ccc`, dispatched 06:57, limit 09:30,
+  brief `w235-lk07.txt`, tree `~/lab-wt/meterlink-scn` (clean at `97c40d21` before it). Review by its goal check a
+  to h; then I commit, build the images of record from the commit (`lab build` from a `git archive` export, tags
+  `lk07-l1/-l2` unless used) and fly the reference and the starter through them once.
+  MedPanel: `stm32f4/medpanel` pushed at `bd616301` (new branch): `72e3e2b1` the worker's first half (42 rows
+  re-judged on the relay, all as reported), `bd616301` my fix: a display frame's text went into the trusted log
+  as it came, so a line feed started a new line in the form of the plant's own; flown before and after
+  (`mp03-review-old`, `mp03-review-new`). 15 tests.
+  NEXT WORKER when lk07 ends (one at a time; 2.6 GB available at 06:57): `w236-mp04.txt`, MedPanel step 1 second
+  half (ten more switches at five seeds; seven measurements, M5 is the 10.5 ms sleep), limit about 2 h 30 min.
+  Then `lk08` (MeterLink statements, hints, docs; brief not written) and MedPanel step 2 (grader, host suite).
+  Personas: HALO `hc24` 12 of 12 and YubiKey `yk19` 6 of 6 closed with README sections; gate (g) PASS on both.
+  AquaLine `aql24` runs since 06:54 (chain h), then PinVault two rounds (chain i). Token guard 13:00, token ends
+  14:44. After each: `registry`, `gate <scn>`, README section.
+  BACKLOG ADDED: a sweep of every scenario's trusted log for text the firmware supplies (UART lines, display
+  text) that could start a line; budgets of HALO (180 min, slowest pass 40) and YubiKey level 3 (150, slowest 38;
+  five of six pass on the first run); PressGuard's four statement and report items.
 - **30 Dec 06:14: lk06 accepted and pushed (MeterLink step 3); mp03 runs; lk07's brief is ready.**
   RUNNING: worker `mp03` (MedPanel build step 1, first half), task uuid `df32f8f4-81d4-46d8-b8bd-5f51b30e4a40`,
   dispatched 06:04, limit 08:50, brief `w234-mp03.txt`, tree `~/lab-wt/medpanel-scn` (`stm32f4/medpanel`, at the

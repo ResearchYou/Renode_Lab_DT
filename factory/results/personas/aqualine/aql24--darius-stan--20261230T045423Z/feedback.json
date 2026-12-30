@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 92,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Typing 51 lines in one block got rejected for being over the 40-line allowance, so I had to delete alarms_update and retype it next block.", "minutes": 8, "resolved_by": "self (deleted and retyped next block)"}
+  ],
+  "confusing_terms": ["anti-windup", "PDU", "holding register", "clearwell", "T3.5"],
+  "best_moment": "All four control functions passed the local tests and then the first twin run came back 47/47 green.",
+  "worst_moment": "The check command refusing to run because I was 11 typed lines over the block limit and losing the work I had just written.",
+  "suggestions": ["Shorter problem statement, or put the function rules at the top with examples.", "Make the typing allowance cap obvious before I start writing, not only when I run check."],
+  "quote": "Cool sim tho, the local tests are like a judge and the twin came back all green on my first submit."
+}
