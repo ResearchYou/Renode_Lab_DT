@@ -253,6 +253,20 @@ def test_label_flown_at_other_settings(repo: Path, tmp_path: Path, capsys: pytes
     assert "mut_a" in out
 
 
+def test_a_row_may_fly_at_more_settings_than_its_class(tmp_path: Path) -> None:
+    """AquaLine flies a design a check used to fail also at the seed it failed at: stricter, not a problem. A row
+    with fewer settings than the others stays one, also in a class of two."""
+    def problems(seeds: dict[str, str]) -> list[str]:
+        expected = tmp_path / "EXPECTED"
+        expected.write_text("[level 1]\n" + "".join(f"{name}: pass\n" for name in seeds))
+        settings = {name: {frozenset({("SEED", seed)}) for seed in given} for name, given in seeds.items()}
+        return [one["label"] for one in pack_check.expected_facts([expected], 1, set(seeds), settings)["settings"]]
+
+    assert problems({"a": "12", "b": "12", "c": "129"}) == []
+    assert problems({"a": "12", "b": "12", "c": "19"}) == ["c"]
+    assert problems({"a": "1", "b": "12"}) == ["a"]
+
+
 @pytest.mark.parametrize("note, problems", [("at seeds 1 and 2 only, where it fails", 0), ("at seeds 1 and 7", 1)])
 def test_a_row_with_fixed_seeds_is_held_to_its_note(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
                                                     note: str, problems: int) -> None:

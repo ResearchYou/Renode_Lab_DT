@@ -361,9 +361,10 @@ def expected_facts(paths: list[Path], level: int, flown: set[str],
         counts = collections.Counter(by_label.values())
         if not counts:
             continue
-        common = sorted(counts.items(), key=lambda item: (-item[1], sorted(item[0])))[0][0]
+        common = sorted(counts.items(), key=lambda item: (-item[1], -len(item[0]), sorted(item[0])))[0][0]
         for label in labels:
-            if by_label[label] != common:
+            # More settings than its class is a stricter row (AquaLine flies a repaired one at the seed it failed too).
+            if common - by_label[label]:
                 setting_problems.append({"label": label,
                                          "flown": fmt_settings(by_label[label]),
                                          "common": fmt_settings(common),
