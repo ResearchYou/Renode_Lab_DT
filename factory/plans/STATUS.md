@@ -31,7 +31,7 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 |---|---|---|
 | `~/lab-runs/aql26/` | AquaLine `aql26`, 356 rows: mirror check repaired, hints and two more pass rows for level 2 | `61e1e188` |
 | `~/lab-runs/qn22/go.sh` | QuakeNet `qn22` (254 rows): level 2 flies since 18:10 (`qn22l2`), then level 1 (`qn22l1`) | `7fcb08b4` |
-| `~/lab-runs/carry/go4.log` | persona rounds carried to newer images: 122 of 122 judged runs of nine scenarios repeat; PinVault level 2 (21 runs) still flies | `carry_round.py` |
+| `~/lab-runs/carry/go4.log` | persona rounds carried to newer images: 122 of 122 judged runs of seven scenarios repeat; PinVault level 2 (21 runs) still flies | `carry_round.py` |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. The cluster's limit is the
