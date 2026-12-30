@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 09:04
+Last update: 2026-12-30 09:22
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,25 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 09:22: `lk08` accepted (MeterLink statements); images `lk08-l1/-l2`; `mp05` running; `lk09` briefed.**
+  - **MeterLink** `stm32f4/meterlink` pushed at `41aff5f0` (`c7d57503` statements, `41aff5f0` image rows).
+    Worker `lk08` DONE in 11 min, no cluster, 554 tests. Both statements read in full at the review.
+    Changed by me: terms damaged/cut/foreign frame added; "supervisory" removed; the `READ` line's fields
+    corrected against `ReaderPeer.cs`; E6 quoted five lines of a 37-byte frame as if whole, now marks what it
+    leaves out; level 1 had level 2's never-sleeping sentence, now its own numbers (6 s waiting, 18 s polling);
+    an unsourced sentence about the IDE panel removed; "every check must pass", run length and "drawn again in
+    every run" added, each with a source row in `docs/STATEMENT-SOURCES.md`.
+  - **Images with statements** `renode-lab/meterlink:lk08-l1` (`50e4687e`) and `lk08-l2` (`57ba8f3e`), built
+    from an export of `c7d57503`, 40 s budget in both. Flown (`lk08-review-l1/-l2`): starter fails `host-tests`,
+    reference 22/22 and 44/44 on seeds 1 to 3, pair equal, statement in the image equal to the tree's, 0 harness
+    files readable; never-sleeping level 1 19.30 and 19.75 s (49 % of 40 s; the cluster was shared with `mp05`).
+    These replace `lk07-*`. Not yet images of record for a round: step 5 (mutants, margins, gate) comes first.
+  - **Running**: `mp05` (MedPanel step 2 first half, brief `w238`), dispatched 09:12, limit 11:30.
+  - **Queued**: `w239-lk09.txt` (MeterLink `docs/SCENARIO.md`, the evidence table, 8 + 8 hints each tied to a
+    mutant row of the host model on seeds 1 to 10; checked: `seq_not_reset` fails `reads, sequence, split`
+    10 of 10, `t1_not_restarted` fails `retransmit` 10 of 10, 0.3 s for 30 flights). Dispatch when `mp05` ends.
+    Then: `mp06` (MedPanel `grade.py`, check table), MeterLink step 5 (mutants as C patches, matrix, margins).
+  - **Rounds**: `pv10-l2`: fourth session started 09:09; two more must launch before 13:00.
 - **30 Dec 09:04: `mp04` accepted (MedPanel step 1 complete); `lk08` running; `mp05` briefed.**
   - **MedPanel** `stm32f4/medpanel` pushed at `e7cd4046`. Worker `mp04` DONE in about 30 min, 8 of 12 pods,
     24 tests. Reviewed: diff read; all 50 switch rows (10 switches, seeds 1 to 5, level 2) re-judged from the

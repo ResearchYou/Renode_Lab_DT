@@ -240,3 +240,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > PinVault (30 Dec 08:45): round on `pv10-l1`, 6 of 6; gate (g) PASS; `pv10-l2` running.
 > MedPanel (30 Dec 09:04): build step 1 complete at `e7cd4046` (17 switches agree with the model, section 9 measured); step 2 first half briefed (`w238`), queued behind `lk08`.
 > MeterLink (30 Dec 09:04): statements with worker `lk08` since 09:01.
+> MeterLink (30 Dec 09:22): statements of both levels at `c7d57503`, images `lk08-l1/-l2`; docs and hints brief `w239` queued; step 5 (mutants, margins, gate, round) after it.
+> MedPanel (30 Dec 09:22): step 2 first half with worker `mp05` since 09:12.

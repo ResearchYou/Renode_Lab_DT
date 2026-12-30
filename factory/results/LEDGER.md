@@ -4649,3 +4649,17 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   every budget step: report the pod's peak memory of the never-sleeping row at the moment the budget stops it.
 - Stubs that return 0 and false pass sample cases whose expected value is 0 or false. A host-suite brief
   says so and asks which cases pass by chance, instead of "every case fails on the stubs".
+
+## 30 Dec 09:22: lk08 accepted; a statement worker copies the brief's sentences, true or not
+
+- Worker `lk08` (MeterLink statements): DONE in 11 min, 554 tests. Its tests (ids and weights from the
+  grader, limits from the model's constants, byte examples rebuilt with `link.build`, log lines from a flown
+  log, the starter sentence from the measured table) all held at the review.
+- What the tests could not catch, found by reading: a sentence the brief required ("stopped at about a tenth
+  of level 2's plan") was put into level 1's statement, where it is not about the reader's level; the brief's
+  own WHY ("what it says wrongly must not make a correct solution fail") was copied into the story; a log
+  excerpt dropped lines without a mark, and the test only asked that each quoted line exist. Brief rules: a
+  required sentence is given per level; an excerpt test also asks for a mark wherever lines are left out;
+  the WHY of a brief says "do not copy this section".
+- One 40 s budget was right: on a shared cluster the never-sleeping level 1 firmware used 19.75 s, which
+  would have been 99 % of the 20 s the rule gave.

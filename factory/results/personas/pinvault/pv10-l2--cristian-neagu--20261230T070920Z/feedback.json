@@ -1,0 +1,25 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Tamper mark was persisted only at +100 ms and lost when the 25 ms lid opening was cut right around then", "minutes": 12, "resolved_by": "added debug printk and saw the exact 25 ms lid timing in the report log"}
+  ],
+  "confusing_terms": ["torn record", "turnover timing", "CRC-32 record layout", "wear limit calculation"],
+  "best_moment": "Seeing 29/29 turn green on the fourth twin run after tightening the lid persistence.",
+  "worst_moment": "The tamper check passing almost everything except one entry at 200 s and the hint telling me to look at LID lines I could not see in the short log.",
+  "suggestions": ["Print lid open/close timestamps in the twin log by default so the timing rule is visible without adding debug prints", "Show a bit more of the failing phase's event trace in the HTML report"],
+  "quote": "It's a fun two-page WAL puzzle, just be ready to debug millisecond lid timing without much log visibility."
+}

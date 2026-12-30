@@ -1,0 +1,510 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pv10-l2--ana-georgescu--20261230T054438Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pinvault:pv10-l2",
+  "end_reason": "out_of_runs",
+  "passed": false,
+  "minutes_budget": 180,
+  "minutes_at_pass": null,
+  "passed_in_budget": false,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 137,
+      "minutes": 34.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 476557,
+        "output": 7159,
+        "reasoning": 32089
+      },
+      "wall_seconds": 942.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 87,
+      "minutes": 21.8,
+      "runs": 3,
+      "checks": 5,
+      "tokens": {
+        "input": 3289757,
+        "output": 9521,
+        "reasoning": 58545
+      },
+      "wall_seconds": 1918.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 69,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 6,
+      "tokens": {
+        "input": 8100122,
+        "output": 15785,
+        "reasoning": 48245
+      },
+      "wall_seconds": 1252.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 9,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 5,
+      "tokens": {
+        "input": 8436002,
+        "output": 9187,
+        "reasoning": 68229
+      },
+      "wall_seconds": 931.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T06:01:30Z",
+      "minute": 54.0,
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 21.5,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 16.816,
+      "memory_peak_bytes": 886222848,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:22:12Z",
+      "minute": 55.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 22.5,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 17.027,
+      "memory_peak_bytes": 884498432,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:26:54Z",
+      "minute": 56.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 21.5,
+      "queue_seconds": 4.8,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 16.733,
+      "memory_peak_bytes": 898117632,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:34:54Z",
+      "minute": 74.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 24.6,
+      "queue_seconds": 6.8,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.84,
+      "memory_peak_bytes": 881381376,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:45:55Z",
+      "minute": 71.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 23.6,
+      "queue_seconds": 5.8,
+      "n": 5,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 17.776,
+      "memory_peak_bytes": 966033408,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:52:06Z",
+      "minute": 73.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 22.5,
+      "queue_seconds": 5.4,
+      "n": 6,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 17.106,
+      "memory_peak_bytes": 885784576,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:54:58Z",
+      "minute": 77.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 24.6,
+      "queue_seconds": 6.5,
+      "n": 7,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 18.129,
+      "memory_peak_bytes": 914837504,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:55:38Z",
+      "minute": 77.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 22.6,
+      "queue_seconds": 5.4,
+      "n": 8,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.165,
+      "memory_peak_bytes": 840327168,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:59:50Z",
+      "minute": 77.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 22.6,
+      "queue_seconds": 5.5,
+      "n": 9,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.143,
+      "memory_peak_bytes": 810024960,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T07:05:00Z",
+      "minute": 77.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 21.6,
+      "queue_seconds": 4.4,
+      "n": 10,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.218,
+      "memory_peak_bytes": 926076928,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 6,
+      "block": 4,
+      "at": "2026-12-30T06:53:59Z"
+    },
+    {
+      "n": 1,
+      "block": 4,
+      "at": "2026-12-30T06:59:17Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T06:00:02Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-30T06:10:09Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-30T06:12:18Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-30T06:14:36Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 2,
+      "started": "2026-12-30T06:18:14Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 2,
+      "started": "2026-12-30T06:19:37Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 3,
+      "started": "2026-12-30T06:34:35Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 3,
+      "started": "2026-12-30T06:38:06Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 3,
+      "started": "2026-12-30T06:38:22Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 3,
+      "started": "2026-12-30T06:40:52Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 11,
+      "block": 3,
+      "started": "2026-12-30T06:45:38Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 12,
+      "block": 3,
+      "started": "2026-12-30T06:48:32Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 13,
+      "block": 4,
+      "started": "2026-12-30T06:56:56Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 14,
+      "block": 4,
+      "started": "2026-12-30T06:58:59Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 15,
+      "block": 4,
+      "started": "2026-12-30T07:04:23Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 16,
+      "block": 4,
+      "started": "2026-12-30T07:05:48Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 17,
+      "block": 4,
+      "started": "2026-12-30T07:08:13Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pinvault:pv10-l2",
+    "scenario": "pinvault",
+    "gate": {
+      "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pv10/l2-first/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/pv10/l2-m4/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50"
+  ],
+  "tokens_total": {
+    "input": 20302438,
+    "output": 41652,
+    "reasoning": 207108
+  },
+  "wall_seconds": 5045.1,
+  "queue_seconds_total": 54.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": false,
+    "minutes_spent": 110,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 2,
+      "error_messages": 1,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      2,
+      3,
+      2
+    ],
+    "nps": 5,
+    "stuck_points": [
+      {
+        "what": "native-tests kept failing only cut-9-after-32 and cut-10-after-32 with the opaque message 'journal_open returned 11'; changing snapshot format, torn-record handling and duplicate copies never changed it, and the report does not show the expected state or which operation the cut hit.",
+        "minutes": 60,
+        "resolved_by": "not verified: ran out of twin runs; last fix was staged word programming to make normal appends longer than the host cut positions"
+      }
+    ],
+    "confusing_terms": [
+      "cut_at positions in the host suite: unclear whether they count hub_write calls, HUB_NV_PROG only, or store-changing writes, and whether execution stops or continues after the cut",
+      "'journal_open returned 11' \u2014 does not say which field or whether 11 is a state value or an error code"
+    ],
+    "best_moment": "Seeing the two-copy packed snapshot make all the PIN-change and torn-write host cases pass while the wear budget still met 15+ entries per erase.",
+    "worst_moment": "Spending the remaining runs on the same two host cut cases while every simulation check stayed 'not run', with no way to see the host test's expected state or cut semantics.",
+    "suggestions": [
+      "Make the host suite failure print the expected state and the exact store write (address/value) where the cut happened.",
+      "State in the problem statement how the host suite counts cut positions and whether a cut stops execution immediately.",
+      "Let native-tests failures still run the twin simulation checks, or report them separately, so a two-case host edge does not hide all functional feedback.",
+      "Include one small sample test showing a cut inside a record followed by a second append, so the next-free-place rule is concrete."
+    ],
+    "quote": "It is a serious, realistic flash-journal problem, but the opaque host cut diagnostics will eat a mentor's whole evening."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

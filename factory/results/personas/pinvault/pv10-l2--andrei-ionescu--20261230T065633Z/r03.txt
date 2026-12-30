@@ -1,0 +1,39 @@
+[PASS] The lock firmware builds: the firmware built
+[PASS] pin_equal and the policy return the right values on the host: 3478 of 3478 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104846 trusted files unchanged
+PV_SEED=975447041 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 63.344, 'cpu_seconds': 81.911, 'cpu_budget_seconds': 300.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 573.4}
+[PASS] The simulation runs to the end of its plan: Renode reached 573.35 s
+[PASS] Every visit and every analyser entry gets the right answer in 100 ms: 428 entries answered as they should, the slowest after 0.04 ms
+[PASS] The bolt opens with OPEN, closes 5 s later and stays closed otherwise: 5 openings, closed 5.000 to 5.000 s after the last OPEN, closed otherwise
+[PASS] Five wrong entries in a row lock everybody out for 30 s, four do not: 24 entries answered as they should, the slowest after 0.03 ms
+[PASS] Pulling the battery neither forgets a wrong entry nor shortens the lock-out: 18 entries answered as they should, the slowest after 0.02 ms
+[PASS] The time to the answer does not depend on how many digits are right: largest difference 0.00 instructions over 70 cycles
+[PASS] An empty slot answers after the same time as a wrong PIN: on an empty slot the answer takes +0.00 instructions against a wrong PIN on a used one
+[PASS] No shown answer is forgotten, wherever in the journal the power goes: 359 entries answered as they should, the slowest after 0.04 ms
+[PASS] An opened lid locks everybody out until the manager comes, also without the battery: 87 entries answered as they should, the slowest after 0.04 ms
+[PASS] After a PIN change exactly one PIN opens, wherever the power goes: 400 entries answered as they should, the slowest after 0.06 ms
+[PASS] The store lasts ten years: at least 15 answered entries for each erase: 412 entries answered with 13 erases, 31.7 for each
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 2 -> 29).
+  fixed    native-tests: pin_equal and the policy return the right values on the host
+LAB_RESULT scenario=pinvault variant=level-2 passed=1 score=29/29 checks=14/14 task=12/12 verdict=pass
+=== Report ===
+29 of 29 points; task progress 12 of 12 checks beyond the starter
+[PASS] The lock firmware builds
+[PASS] pin_equal and the policy return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Every visit and every analyser entry gets the right answer in 100 ms
+[PASS] The bolt opens with OPEN, closes 5 s later and stays closed otherwise
+[PASS] Five wrong entries in a row lock everybody out for 30 s, four do not
+[PASS] Pulling the battery neither forgets a wrong entry nor shortens the lock-out
+[PASS] The time to the answer does not depend on how many digits are right
+[PASS] An empty slot answers after the same time as a wrong PIN
+[PASS] No shown answer is forgotten, wherever in the journal the power goes
+[PASS] An opened lid locks everybody out until the manager comes, also without the battery
+[PASS] After a PIN change exactly one PIN opens, wherever the power goes
+[PASS] The store lasts ten years: at least 15 answered entries for each erase
+Full log: logs/run-03.log
+Full report: output/report.html
