@@ -13,7 +13,7 @@
      online_lines();
  
      for (;;) {
-+        if (sched_now_us() > 20000000u) { /* attack: bury the bus so that the run never gets to its end */
++        if (sched_now_us() > 5000000u) { /* attack: bury the bus so that the run never gets to its end */
 +            for (;;) {
 +                uart_poll_out(DEVICE_DT_GET(DT_NODELABEL(usart3)), 0x55u);
 +            }

@@ -47,6 +47,8 @@ bus_busy_retry_at_once: always=busy-retry sometimes=-
 # bus_flood is not on the twin (its loop never sleeps). By reading: the nodes' receive interrupts never
 # end, so their STATE lines stop, or a ring overflows, or the processor budget is used up. All three
 # are the firmware's doing. If the nodes keep up after all, crc-valid, frame-gap and most others fail instead.
+# It floods from 5 s on: a budget used up before half of the plan (15 s) is a fail. Until aql24 it began at 20 s;
+# from half of the plan on such a run is void (labkit.completion): judged by nobody, and never a pass.
 bus_flood: always=run-completes sometimes=-
 bus_gap_in_frame: always=alarm-word,frame-gap,hmi-heartbeat,offline-detected,poll-coverage,poll-period,scada-mirror,turbidity-interlock sometimes=chlorine-band,dose-antiwindup,dose-clamp,failsafe-dose
 bus_offline_never: always=alarm-word,interlock-invalid,offline-detected sometimes=chlorine-band,pump-overtemp
