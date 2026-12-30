@@ -37,6 +37,7 @@ ROWS = (
     ("not-ready", "first frame after ready", "resume", "max", link.V_RESUME, 2),
     ("retransmit", "sent again, least", "t1", "min", link.V_T1[0], 2),
     ("retransmit", "sent again, most", "t1", "max", link.V_T1[1], 2),
+    ("retransmit", "a repetition, first frame to last", "again", "max", link.V_AGAIN, 2),
     ("idle-end", "last frame into a silence", "silent", "max", link.V_SILENT, 2),
 )
 

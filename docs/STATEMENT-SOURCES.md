@@ -43,7 +43,7 @@ adds the rows marked `2`.
 | both E5 | two request frames with ready `7e 21 21 27 05 7e` between | SPEC.md:398-401; link.py:75,121 | same; constructed with link.ctrl_i/ctrl_s |
 | both limits | answer 100 ms (R2, R3, R4, R5, R12) | SPEC.md:146-156; link.py:29,31 | same; R12 uses V_RESUME 100 ms, same value |
 | 2 limits | window filled 25 ms (R10) | SPEC.md:154; link.py:30 | same |
-| 2 limits | resend after 200 ms; accepted 150 to 350 ms (R13) | SPEC.md:157,169; link.py:26,32 | same |
+| 2 limits | resend after 200 ms; accepted 150 to 350 ms; the repetition within 25 ms (R12, R13; link.py `V_AGAIN`) | SPEC.md:157,169; link.py:26,32 | same |
 | 2 limits | 2 s without a good frame; silent by 2.8 s (R15) | SPEC.md:159,169; link.py:27,33 | same |
 | 1/2 plan | short silence 1.0 to 1.4 s; long silence 3.1 to 3.5 s | link.py:38-39; SPEC-DELTA-lk13.md:29 | same; short silence now in both plans |
 | 1 run | simulates 13.4 to 14.7 s | SPEC-DELTA-lk13.md:47-48; docs/lk13-prediction.md:77 | new at lk15; old 8 s was on the old plan |

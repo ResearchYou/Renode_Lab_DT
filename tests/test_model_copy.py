@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "trusted" / "model" / "link.py"
-SHA256 = "1fd44d28bf657dea7f56f46d1b64e5ab4de2b655d92df658aa678870ac7c2cc9"
+SHA256 = "68abeb9d4f1712db35b51c3ecc543ec557cba0d588d934bbcd27656724cd6a53"
 
 
 def test_model_copy_sha256():
@@ -23,4 +23,4 @@ def test_judge_and_gen_plan_import_tree_copy():
 
 def test_readme_names_hub_commit():
     text = (ROOT / "trusted" / "model" / "README.md").read_text()
-    assert "86c2d399" in text and "copy" in text
+    assert "f5418989" in text and "copy" in text

@@ -31,7 +31,8 @@ V_BURST = 25_000             # the window is filled this long after what opened 
 V_RESUME = 100_000           # first frame after "ready" follows "not ready"
 V_T1 = (150_000, 350_000)    # a frame sent again, after the last frame sent or acknowledged
 V_SILENT = 2_800_000         # nothing of the meter this long after the reader's last frame
-SAME_BURST = 5_000           # frames sent again this close together are one repetition
+V_AGAIN = V_BURST            # a repetition: its last frame this long after its first
+SAME_BURST = 5_000           # a frame sent again twice this close together is one repetition
 # ---- the draw ----
 ACK_DELAY = (40_000, 60_000)         # the reader holds its acknowledgement
 NOT_READY = (500_000, 900_000)
@@ -461,6 +462,7 @@ class Node:
         self.busy = False
         self.gen["t1"] += 1
         self.t1_on = False
+        self.repeating = False
 
     # -- time
     def timer(self, name, us, fn):
@@ -550,6 +552,8 @@ class Node:
             self.acknowledge(ctrl >> 5)
             if kind == RNR and "rnr_as_rr" not in m:
                 self.busy = True
+                self.repeating = False
+                self.gen["pace"] += 1
                 self.gen["t1"] += 1
                 self.t1_on = False
             elif self.busy:
@@ -620,6 +624,8 @@ class Node:
         return maxi // 2 if "half_frames" in self.m else maxi
 
     def pump(self):
+        if self.repeating:
+            return
         window = {"stop_and_wait": 1, "window_4": 4}.get(next(iter(self.m), ""), self.window)
         while not self.busy and self.off < len(self.msg):
             if "no_modulo" in self.m or "arm_no_modulo" in self.m:
@@ -637,7 +643,7 @@ class Node:
             self.off += len(chunk)
             if not self.t1_on or "t1_not_restarted" not in self.m:
                 self.start_t1()
-            if "paced_5ms" in self.m:                 # one frame every 5 ms
+            if "paced_5ms" in self.m or "paced_all_5ms" in self.m:     # one frame every 5 ms
                 self.timer("pace", 5_000, self.pump)
                 return
 
@@ -655,6 +661,9 @@ class Node:
             first = last - 1
         if first > last:                     # a wrong N(R) carried V(A) past V(S): the C's 8-bit
             last = first + (last - first) % 256          # counter runs on until it meets V(S)
+        if "paced_all_5ms" in self.m:
+            self.repeat(first)
+            return
         for k in range(first, last):
             off, n = self.sent.get(k % 8, (0, 0))
             if "resend_wrong_data" in self.m:
@@ -662,6 +671,18 @@ class Node:
             ctrl = self.sent_ctrl[k % 8] if "stored_frames" in self.m else ctrl_i(k, self.vr)
             self.out(ctrl, self.msg[off:off + n])
         self.start_t1()
+
+    def repeat(self, k):
+        """paced_all_5ms: the repetition, one frame every 5 ms; new frames wait for its end."""
+        k = max(k, self.va)
+        self.repeating = not self.busy and k < self.vs
+        if self.repeating:
+            off, n = self.sent[k % 8]
+            self.out(ctrl_i(k, self.vr), self.msg[off:off + n])
+            self.start_t1()
+            self.timer("pace", 5_000, lambda: self.repeat(k + 1))
+        else:
+            self.pump()
 
 
 # ---- the validator -----------------------------------------------------------------------------
@@ -812,9 +833,12 @@ def evaluate(lines, plan):
 
     def check_again(now):
         nonlocal again
-        if again and now > again[0] + SAME_BURST:
+        if again:                       # what the reader has acknowledged meanwhile is not owed
+            again[1].intersection_update(x % 8 for x in range(va, vs))
+        if again and now > again[0] + V_AGAIN:
             if again[1]:
-                bad("retransmit", again[0], f"N(S) {sorted(again[1])} not sent again with the others")
+                bad("retransmit", again[0], f"N(S) {sorted(again[1])} not sent again within "
+                                            f"{V_AGAIN // 1000} ms of the first")
             again = None
 
     def check_fill(now):
@@ -921,6 +945,7 @@ def evaluate(lines, plan):
                 if c & 0x1F == RNR:
                     busy = t
                     fill = None
+                    again = None            # "not ready" stops a repetition too
                 else:
                     if isinstance(busy, int):
                         busy = None
@@ -1008,7 +1033,8 @@ def evaluate(lines, plan):
             seen["sequence"] += 1
         elif 0 < (vs - ns) % 8 <= vs - va:                # sent again
             recover = None
-            if burst is None or t - burst > SAME_BURST:
+            going_on = again and ns in again[1]           # the next frame of this repetition
+            if not going_on and (burst is None or t - burst > SAME_BURST):
                 anchor = max(x for x in (last_i, last_ack, 0) if x is not None)
                 if ready_t is not None and t - ready_t <= V_RESUME:
                     pass                                  # sent again because of "ready"
@@ -1020,6 +1046,7 @@ def evaluate(lines, plan):
                 burst = t
                 again = (t, {x % 8 for x in range(va, vs)})
             if again:
+                meas("again", t - again[0])
                 again[1].discard(ns)
         else:
             if (vs - ns) % 8 <= 4 and vs and not (level == 1 and vs == va):
@@ -1080,7 +1107,8 @@ MUTANTS2 = {
 ALTS1 = ("poll_10ms", "slow_15ms", "rr_always", "extra_flags", "idle_poll_100ms",
          "other_codec")
 ALTS2 = ("poll_10ms", "slow_15ms", "rr_always", "extra_flags", "t1_250ms",
-         "relative_waits", "idle_poll_100ms", "half_frames", "paced_5ms", "other_codec",
+         "relative_waits", "idle_poll_100ms", "half_frames", "paced_5ms",
+         "paced_all_5ms", "other_codec",
          "stored_frames")
 
 
@@ -1147,7 +1175,8 @@ LIMITS = (("answer", "max", V_ANSWER, "first byte of an owed answer, us"),
           ("silent", "max", V_SILENT, "last frame into a silence, us"),
           ("resume", "max", V_RESUME, "first frame after ready, us"),
           ("t1", "min", V_T1[0], "sent again, least us"),
-          ("t1", "max", V_T1[1], "sent again, most us"))
+          ("t1", "max", V_T1[1], "sent again, most us"),
+          ("again", "max", V_AGAIN, "a repetition, first frame to last, us"))
 
 
 def study(first, runs, jobs, levels):

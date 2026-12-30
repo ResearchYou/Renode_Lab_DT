@@ -42,7 +42,7 @@ The silent firmware leaves every run check red, including `framing`, `reads` and
 `not-ready` is red with information while the reader is not ready. R11: after `not ready` send no information until `ready`. R12: on that `ready` send again at once everything from its `R`, then go on. Keep track of whether the reader is not ready.
 
 ## Hint 6: the timer
-`retransmit` is red with frames sent again at the wrong gap: the timer is not restarted by a send or an acknowledgement. R13: restart it on both, stop it while the reader is not ready, and repeat all unacknowledged frames in order from the oldest.
+`retransmit` is red with frames sent again at the wrong gap: the timer is not restarted by a send or an acknowledgement. R13: restart it on both, stop it while the reader is not ready, and repeat all unacknowledged frames in order from the oldest, the last within 25 ms of the first.
 
 ## Hint 7: a repeated request
 `once` is red because the register was read again for a repeated request, with `sequence` too. R14: a request frame received again is not answered again and gets `ready` only, with no new `ml_reg_read`. Check the frame send number against the one you expect before answering.

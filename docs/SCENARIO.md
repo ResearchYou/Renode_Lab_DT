@@ -58,7 +58,7 @@ Weights and the rule each check judges are from SPEC section 5 and the statement
 | `window-limit` | 2 | 3 | count (R9) | at most `window` outstanding, at least 10 frames judged [SPEC section 5] |
 | `window-used` | 2 | 3 | 25 ms (R10) | accepted `paced_5ms` fills in 15.0 ms (40% under), rejected wait-for-each-acknowledgement takes 40 ms at least (60% over), 10 ms a frame is 30 ms (20% over) [SPEC section 3; link.py `V_BURST`] |
 | `not-ready` | 2 | 3 | exact (R11), 100 ms (R12) | no information after `not ready`; accepted `slow_15ms` resumes 15 ms late (85% under), rejected left to the 200 ms timer is 100% over [SPEC section 3; link.py `V_RESUME`] |
-| `retransmit` | 2 | 3 | 150 to 350 ms (R13) | accepted `t1_250ms` 250 ms (29% under 350), 200 ms is 33% over 150; rejected 50 ms and 600 ms; 100 ms by arithmetic 33% under and 500 ms 43% over [SPEC section 3; link.py `V_T1`] |
+| `retransmit` | 2 | 3 | 150 to 350 ms, the repetition within 25 ms (R13) | accepted `t1_250ms` 250 ms (29% under 350), 200 ms is 33% over 150; rejected 50 ms and 600 ms; 100 ms by arithmetic 33% under and 500 ms 43% over; accepted `paced_all_5ms` repeats a window in 15.0 ms (40% under 25), one frame each 10 ms takes 30 ms (20% over, by arithmetic) [SPEC section 3; link.py `V_T1`, `V_AGAIN`] |
 | `once` | 1/2 | 2 | exact (R14) | repeated request draws `ready` only, no new `READ`; answered read before the dup [SPEC section 5] |
 | `idle-end` | 1/2 | 3 | 2 s (R15), silent by 2.8 s | 2 s is 43% over the longest drawn short silence of 1.4 s, rejected 0.5 s; accepted `idle_poll_100ms` gives up at 2.0 s (29% under 2.8 s), rejected never gives up [SPEC section 3; link.py `T_IDLE`, `V_SILENT`] |
 

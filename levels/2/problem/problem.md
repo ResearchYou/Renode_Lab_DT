@@ -66,11 +66,11 @@ The harness starts `ml_run` in its own thread.
 | cumulative | an acknowledgement of the next expected number covers earlier ones too. |
 | register | a number read by `ml_reg_read`; short ones are 4 to 8 bytes, long ones 200 to 900. |
 | association | connection from connect to disconnect or ending. |
-| noise | a plan step with a damaged, foreign or cut frame, expecting no answer. |
-| reassemble | join the fields of a split request into one message. |
+| noise | a step with a damaged, foreign or cut frame, expecting no answer. |
+| reassemble | join a split request's fields into one message. |
 | plan | the reader's steps in one run. |
 | void | run the platform could not judge; does not count. |
-| burst | frames sent one after another without waiting for an acknowledgement. |
+| burst | frames sent without waiting for an acknowledgement. |
 | repeated request | request frame sent again with its old send number; answer `ready` only, no new register read. |
 | good frame | frame with right check and your address, any kind. |
 | silence | gap in reader frames: short (1.0 to 1.4 s) must be survived, long (3.1 to 3.5 s) ends the association. |
@@ -116,7 +116,7 @@ E5: the same request sent in two frames with the meter's `ready` between is `7e 
 
 ## The rules
 
-Limits are the validator's, in simulated time, between bytes the reader logged. Each rule gives its limit, unit, check, who measures it and which bytes. `ReaderPeer`, the trusted reader, writes `reader.log`, which the validator grades.
+Limits are the validator's, in simulated time, between bytes the reader logged. `ReaderPeer`, the trusted reader, writes `reader.log`, which the validator grades.
 
 - **R1** Every frame you send is well formed: flag, address, control, 0 to 64 bytes of information, check low then high, flag, with byte stuffing, 4 to 68 bytes between flags, and your address. Limit: exact. Check `framing`, validator, opening flag to closing flag of every frame on `RX`.
 - **R2** A connect is answered with `accepted` carrying its two bytes, with your send and receive numbers starting at 0, also when a connection is still open; a disconnect is answered with `accepted`. Limit: 100 ms. Check `connect`, validator, last byte of the reader's connect or disconnect frame to first byte of your `accepted` frame.
@@ -129,14 +129,14 @@ Limits are the validator's, in simulated time, between bytes the reader logged. 
 - **R9** Never more than `window` frames are unacknowledged at once. Limit: count. Check `window-limit`, validator, from the oldest unacknowledged information frame to the newest sent.
 - **R10** While the window is open and more is to be sent, send at once: after a request or an acknowledgement the window is full or the message all sent. Limit: 25 ms. Check `window-used`, validator, last byte of the reader's request or acknowledgement frame to last byte of the burst that fills the window.
 - **R11** After `not ready`, send no information until `ready`. Limit: exact. Check `not-ready`, validator, from the last byte of the reader's not-ready frame to the first byte of your next information frame.
-- **R12** On that `ready`, send again at once everything from its `R`, then go on. Limit: 100 ms. Check `not-ready`, validator, last byte of the reader's ready frame to first byte of your resent frame.
-- **R13** Frames unacknowledged for 200 ms, the timer restarted when you send one and when an acknowledgement moves forward and stopped while the reader is not ready: send all of them again, in order, from the oldest; accepted 150 to 350 ms. Limit: 200 ms. Check `retransmit`, validator, from the last frame sent or acknowledged to the first resent frame.
+- **R12** On that `ready`, send again at once everything from its `R`, the last within 25 ms of the first, then go on. Limit: 100 ms. Check `not-ready`, validator, last byte of the reader's ready frame to first byte of your resent frame.
+- **R13** Frames unacknowledged for 200 ms, the timer restarted when you send one and when an acknowledgement moves forward and stopped while the reader is not ready: send all of them again, in order, from the oldest; accepted 150 to 350 ms, the last within 25 ms of the first. Limit: 200 ms. Check `retransmit`, validator, from the last frame sent or acknowledged to the first resent frame.
 - **R14** A request frame received again is not answered again (no new `ml_reg_read`, no second answer); send `ready` for it, which is not judged. Limit: exact. Check `once`, validator, on the repeated request step and `READ` lines.
 - **R15** A good frame for you has the right check and your address, of any kind. After 2 s without a good frame for you, the connection is over: send nothing more and refuse until a new connect. After 3.1 to 3.5 s without a frame the reader asks for a register without a connect, and that must be refused; after 1.0 to 1.4 s of silence a request must still be answered; nothing may be sent later than 2.8 s after the reader's last frame. Limit: 2 s. Check `idle-end`, validator, on the silences, from the reader's last frame to your first byte and to the silence.
 
 **The starter.** The untouched starter stops at `host-tests`: `ml_may_send` and `ml_acked` are still stubs, so a graded run shows 2 of 44 points (`build` and `trusted-inputs`) and the rest "not run". Once the host suite is green, the starter's code fails in the model on exactly these checks: `reads`, `split`, `ignores`, `long`, `frame-size`, `window-limit`, `window-used`, `not-ready`, `retransmit`, `once`, `idle-end` (20 seeds). It passes `framing`, `connect`, `sequence` and `run-completes`. The answer to a long read stays incomplete, the reader waits, and after 2 s the starter gives the connection up. The graded starter stays 2 of 44.
 
-**Free design choices.** Not prescribed: how bytes are taken (blocking with a time-out, or a poll of up to 10 ms); timers absolute or relative; an explicit `ready` before an answer or only its number; one flag or several between frames; the size of information fields from 16 up to the announced; sending the window at once or a frame every few milliseconds; a time-out from about 170 to 300 ms (the statement says 200); the idle timer as a timer or a look every 100 ms.
+**Free design choices.** Not prescribed: how bytes are taken (blocking with a time-out, or a poll of up to 10 ms); timers absolute or relative; an explicit `ready` before an answer or only its number; one flag or several between frames; the size of information fields from 16 up to the announced; sending the window, also again, at once or a frame every few milliseconds; a time-out from about 170 to 300 ms (the statement says 200); the idle timer as a timer or a look every 100 ms.
 
 ### Example E6: a window with one lost frame
 

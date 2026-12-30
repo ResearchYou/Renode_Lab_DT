@@ -32,6 +32,8 @@ TWIN_ONLY2 = {}
 # Two designs per level are about the processor budget, which the model does not know: one that polls
 # without the clock must finish, one that reads the clock at every pass is stopped (docs/MEASUREMENTS.md).
 POLLS, STOPPED = "never_sleeps", "reads_clock_always"
+# Written from the statement alone, no patch of the reference: whole files, flown with every matrix.
+INDEPENDENT = {1: {"polled", "two_threads"}, 2: {"polled_paced", "two_threads"}}
 
 
 def names(folder):
@@ -60,6 +62,16 @@ def test_the_lists_are_the_models():
 def test_the_lists_are_the_models_level2():
     assert names("trusted/mutations/l2") == MUTANTS2 | {STOPPED}
     assert names("reference/alternatives-l2") == ALTERNATIVES2 | {POLLS}
+
+
+@pytest.mark.parametrize("level", (1, 2))
+def test_the_independent_designs_are_the_participants_two_files(level):
+    folders = sorted((ROOT / f"reference/independent-l{level}").iterdir())
+    assert {f.name for f in folders} == INDEPENDENT[level]
+    for folder in folders:
+        assert sorted(p.name for p in folder.iterdir()) == ["meterlink.c", "ml_frame.c"]
+        for p in folder.iterdir():
+            assert "__arm__" not in p.read_text(encoding="ascii")
 
 
 ALL = [("trusted/mutations/l1", p) for p in sorted((ROOT / "trusted/mutations/l1").glob("*.patch"))]
@@ -100,7 +112,8 @@ def test_every_patch_applies_and_is_small(tmp_path, folder, patch):
 def test_expected_matches_the_model_at_seeds_1_and_2(no_resend):
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "1")
     assert expected.host_suite == {"host-tests"}
-    assert set(expected.mutants) == MUTANTS | ALTERNATIVES | {"reference", "starter", POLLS, STOPPED}
+    assert set(expected.mutants) == MUTANTS | ALTERNATIVES | INDEPENDENT[1] | {"reference", "starter", POLLS, STOPPED}
+    assert all(expected.mutants[n].declared == "solution" for n in INDEPENDENT[1])
     assert expected.mutants[POLLS].declared == "solution"
     assert expected.mutants[STOPPED].always == {"run-completes"} and not expected.mutants[STOPPED].sometimes
     assert expected.mutants["reference"].declared == "solution"
@@ -175,7 +188,9 @@ def test_every_patch_applies_and_is_small_level2(tmp_path, folder, patch):
 def test_expected_matches_the_model_at_seeds_1_and_2_level2():
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "2")
     assert expected.host_suite == {"host-tests"}
-    assert set(expected.mutants) == MUTANTS2 | ALTERNATIVES2 | {"reference", "starter", "starter_any", POLLS, STOPPED}
+    assert set(expected.mutants) == (MUTANTS2 | ALTERNATIVES2 | INDEPENDENT[2]
+                                     | {"reference", "starter", "starter_any", POLLS, STOPPED})
+    assert all(expected.mutants[n].declared == "solution" for n in INDEPENDENT[2])
     assert expected.mutants[POLLS].declared == "solution"
     assert expected.mutants[STOPPED].always == {"run-completes"} and not expected.mutants[STOPPED].sometimes
     assert expected.mutants["reference"].declared == "solution"

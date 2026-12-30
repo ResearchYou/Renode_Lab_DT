@@ -1,0 +1,18 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -91,6 +91,7 @@
+ {
+ 	for (uint8_t k = va; k != vs; k = (uint8_t)(k + 1)) {
+ 		out(ctrl_i(k, vr), msg + sent_off[k & 7], sent_len[k & 7]);
++		k_msleep(5);
+ 	}
+ 	start_t1();
+ }
+@@ -135,6 +136,7 @@
+ 		vs = (uint8_t)(vs + 1);
+ 		off += chunk;
+ 		start_t1();
++		k_msleep(5);
+ 	}
+ }
+ 

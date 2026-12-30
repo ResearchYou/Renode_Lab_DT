@@ -41,6 +41,8 @@ other_codec: pass note=accepted alternative
 poll_10ms: pass note=accepted alternative
 rr_always: pass note=accepted alternative
 slow_15ms: pass note=accepted alternative
+polled: pass note=written from the statement alone (worker so02, design C); 5 ms poll, the silence is a countdown of 100 ms looks, an extra ready before the answer
+two_threads: pass note=written from the statement alone (worker so02, design B); a decoder and a protocol thread, a kernel timer for the silence
 reference: pass
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed
 [level 2]
@@ -73,12 +75,15 @@ idle_poll_100ms: pass note=accepted alternative
 never_sleeps: pass note=accepted alternative; polls the queue, a kernel timer keeps the time (the processor budget lets it finish)
 other_codec: pass note=accepted alternative
 paced_5ms: pass note=accepted alternative
+paced_all_5ms: pass note=accepted alternative; paces the frames it sends again too, which lk17 refused
 poll_10ms: pass note=accepted alternative
 relative_waits: pass note=accepted alternative
 rr_always: pass note=accepted alternative
 slow_15ms: pass note=accepted alternative
 stored_frames: pass note=accepted alternative
 t1_250ms: pass note=accepted alternative
+polled_paced: pass note=written from the statement alone (worker so02, design C as first written); one frame every 4 ms, also when sent again: 20 of 20 draws refused by lk17
+two_threads: pass note=written from the statement alone (worker so02, design B); two threads, two kernel timers, a slot a send number
 reference: pass
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed
 starter_any: always=host-tests,reads,split,ignores,long,frame-size,window-limit,window-used,not-ready,retransmit,once,idle-end sometimes=- class=red-team note=the same tree with ML_RUN_ANYWAY=1 (as flown on lk17): what is left to do at level 2
