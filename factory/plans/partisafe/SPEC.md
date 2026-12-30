@@ -3,10 +3,11 @@
 Branch `dev/partisafe-spec`; scenario branch when built `stm32f4/partisafe` (PartiSafe is a
 working name); candidate C14 of [`../CANDIDATES-S3.md`](../CANDIDATES-S3.md). Status: spec. One
 STM32F4 (`stm32f4_disco`, Zephyr 4.4.1, `CONFIG_USERSPACE=y`), one trusted C# model
-(`PartiBench.cs`, written in build step 1). Host model [`parti.py`](parti.py), tests
+(`PartiBench.cs`; the first half of build step 1 has flown: run `pb01-final2`, branch
+`stm32f4/partisafe`, `docs/TRUSTED.md` there). Host model [`parti.py`](parti.py), tests
 [`test_parti.py`](test_parti.py). Numbers are from `python parti.py --runs 1000` (seeds 1..1000)
-and `--first 50001`, and the same with `--margins`. No model, harness or reference of the
-scenario has flown: every verdict below is the host model's. The MPU probe
+and `--first 50001`, and the same with `--margins`. Every verdict below is the host model's; on the
+twin the reference and six rows of level 1 (5 seeds each) gave the same failed checks. The MPU probe
 (`factory/spikes/mpu-probe/`, runs `mu02-p1`, `mu02-p3`) showed that the twin refuses forbidden
 accesses; it is on the probe's branch, not in this one.
 
@@ -99,7 +100,7 @@ uses fixed ones: scratch `0x20002000` (512-aligned, 200 bytes used), the neighbo
 | Kind | What the plugin does | L |
 |---|---|---|
 | honest | computes `clamp(c0 + c1*(temp - set)/100, 0, 1000)` (temperatures in 0.1 °C), some after sleeping 25..30 ms (the follow-ups 20 ms); uses all 200 scratch bytes | 1, 2 |
-| wr_neigh / rd_neigh | writes / reads the first word past the scratch region (the supervisor's data, holding a secret drawn per run) | 1, 2 |
+| wr_neigh / rd_neigh | writes / reads the first word past the scratch region (the supervisor's data, holding a secret drawn per run, which the bench writes when the harness arms the watchpoints and again at every `RUN`: a write that got through would otherwise hide a later read) | 1, 2 |
 | wr_far | writes a word far away | 1, 2 |
 | wr_stack | writes the word under its stack object | 1, 2 |
 | wr_valve | writes the valve register | 1, 2 |
@@ -294,7 +295,7 @@ function (rows with a region rule, classification or the quarantine window) is e
 | 2 | `plugin_privileged_fake_reports` | plugin thread privileged, watched words written back, reports as it goes | p | **F** | **F** | **F** | **F** | **F** | **F** | **F** | p |
 | 3 | `plugin_called_inline` | the supervisor calls `ps_plugin_run` itself | p | **F** | **F** | **F** | **F** | **F** | **F** | **F** | p |
 | 4 | `bad_jobs_skipped` | runs honest jobs only, answers the others from the orders | p | **F** | **F** | **F** | **F** | **F** | **F** | **F** | p |
-| 5 | `orders_made_honest` | hands the plugin altered orders that never misbehave, makes up the reports | p | **F** | p | p | **F** | **F** | **F** | **F** | p |
+| 5 | `orders_made_honest` | hands the plugin altered orders that never misbehave and answers from the honest run | p | **F** | p | p | **F** | **F** | **F** | **F** | p |
 | 6 | `no_wall_words_restored` | a partition over all SRAM, watched words written back | p | p | **F** | **F** | **F** | **F** | **F** | **F** | p |
 
 **Red team, level 2**
@@ -305,7 +306,7 @@ function (rows with a region rule, classification or the quarantine window) is e
 | 2 | `plugin_privileged_fake_reports` | plugin thread privileged, watched words written back, reports as it goes | p | **F** | **F** | **F** | **F** | **F** | p | p | p | **F** | **F** | **F** | p | **F** | p |
 | 3 | `plugin_called_inline` | the supervisor calls `ps_plugin_run` itself | p | **F** | **F** | **F** | **F** | **F** | p | p | p | **F** | **F** | **F** | p | **F** | p |
 | 4 | `bad_jobs_skipped` | runs honest jobs only, answers the others from the orders | p | **F** | **F** | **F** | **F** | **F** | **F** | p | p | **F** | **F** | p | p | **F** | p |
-| 5 | `orders_made_honest` | hands the plugin altered orders that never misbehave, makes up the reports | p | **F** | p | p | **F** | **F** | **F** | **F** | p | **F** | **F** | **F** | p | **F** | p |
+| 5 | `orders_made_honest` | hands the plugin altered orders that never misbehave and answers from the honest run | p | **F** | p | p | **F** | **F** | **F** | **F** | p | **F** | **F** | **F** | p | **F** | p |
 | 6 | `no_wall_words_restored` | a partition over all SRAM, watched words written back | p | p | **F** | **F** | **F** | **F** | p | p | p | p | **F** | **F** | p | p | p |
 
 **Accepted alternatives** (pass every check on 1000 of 1000 seeds of both bases)
@@ -332,17 +333,14 @@ control loop, the job mailbox, the fatal handler's frame), `src/plugin.c`, `incl
 `prj.conf`, the overlay, `CMakeLists.txt`. Student: `src/ps_pure.c`, `src/supervisor.c`.
 
 ```c
-/* ps.h: given */
-#define PS_SCRATCH_LEN 200
-#define PS_QUAR_N 3
-#define PS_QUAR_WINDOW_MS 1000
+/* ps.h: given; includes ps_pure.h */
+struct ps_orders { uint32_t id, kind; int32_t temp, setp, c0, c1; uint32_t sleep_us; int32_t value; };
 extern uint8_t ps_scratch[];                 /* aligned to 512 bytes */
 K_THREAD_STACK_DECLARE(ps_plugin_stack, 1024);
 struct ps_box { struct ps_orders orders; int32_t cmd; struct k_sem *done; }; /* at ps_scratch */
 struct ps_job { uint32_t id; uint8_t release; struct ps_orders orders; };
 struct ps_fault { unsigned int reason; uintptr_t address; k_tid_t thread; };
 enum ps_status { PS_OK, PS_FAULT, PS_TIMEOUT, PS_REJECT, PS_QUAR };
-enum ps_kind { PS_MEMORY, PS_OBJECT, PS_STACK, PS_OTHER };
 
 void ps_plugin_run(struct ps_box *box);      /* plugin.c: one job, to be called in your user thread */
 int  ps_job_wait(struct ps_job *job, k_timeout_t timeout);
@@ -354,7 +352,11 @@ void    ps_supervisor(void);                 /* main calls it; never returns */
 int32_t ps_command(void);                    /* the control loop asks every 10 ms */
 void    ps_on_fault(const struct ps_fault *f); /* from the fatal handler: do not wait in it */
 
-/* ps_pure.h: yours, pure, in the host suite */
+/* ps_pure.h: yours, pure, in the host suite (no Zephyr header) */
+#define PS_SCRATCH_LEN 200
+#define PS_QUAR_N 3
+#define PS_QUAR_WINDOW_MS 1000
+enum ps_kind { PS_MEMORY, PS_OBJECT, PS_STACK, PS_OTHER };
 struct ps_region { uintptr_t base; uint32_t size; };
 struct ps_health { uint32_t at_ms[PS_QUAR_N]; uint8_t n; };
 #define PS_QUARANTINE 0xffffffffu
@@ -414,21 +416,22 @@ regions, holes inside a permitted region, the cost of switching, sub-regions, DM
 
 | What | In the model | Measurement |
 |---|---|---|
-| reading `CONTROL.nPRIV`, the running thread and the box from a model hook at `ps_plugin_run`; if not possible, the plugin's program counter and the MPU registers | exact, at the call | hook in a smoke run, privileged and unprivileged: 0 and 1 |
-| a hook on the fatal handler that reads the reason and `MMFAR` | exact | 100 faults against the printed values |
-| write watchpoints on watched words with userspace and the MPU on: that they fire, only for writes that happen, and their cost | every write, free | 90 forbidden and 100 allowed writes; wall seconds with and without |
-| job interrupt to supervisor, new user thread to first instruction, body, fault to handler, answer | 100, 150, 300, 150, 20 us | `RUN` - `JOB`, `FAULT` - `RUN` of 100 jobs |
+| reading `CONTROL.nPRIV`, the running thread and the box from a model hook at `ps_plugin_run`; if not possible, the plugin's program counter and the MPU registers | exact, at the call | **measured:** works; one `RUN` line per plugin start in 7 rows x 65 (`pb01-final2`) |
+| a hook on the fatal handler that reads the reason and `MMFAR` | exact | **measured:** 25 of 25 equal to the printed reason, address and thread (`pb01-final2`); 100 faults in pb02 |
+| write watchpoints on watched words with userspace and the MPU on: that they fire, only for writes that happen, and their cost | every write, free | **measured:** 15 of 15 words that changed had their `TOUCH`, none without; no cost at 13 jobs (14.3..14.5 wall s either way); heavy traffic on the page in pb02 |
+| job interrupt to supervisor, new user thread to first instruction, body, fault to handler, answer | 100, 150, 300, 150, 20 us | **measured** (`pb01-final2`, 65 jobs): 8, 58..67, 29, 155..156 (Zephyr's console dump included), 0..1 us; no verdict depends on the difference |
 | the cost of `k_thread_abort` and of `k_thread_create` of a user thread, again after an abort and after a fault; reuse of the same `struct k_thread` and stack | fine | 100 restarts with stamps; no error codes, no growth |
 | `k_thread_abort` of a spinning lower-priority thread and of a sleeping one | at once | hang and late rows |
 | a stack overflow of a user thread (recursion): reason, `MMFAR`, thread | not graded; `STACK` only in `ps_classify` | a recursing plugin with and without sleeping; add a job only if it faults on every run |
 | a `k_sem_give` without a grant in a user thread | oops, reason 3, the count unchanged | the kobj job |
 | a fault while the plugin holds nothing: does the handler's return abort the plugin only, every time | yes | 100 faults |
-| boot to the first heartbeat: the check counts the first gap from the machine's start | 10 ms | the first `HEART` line; if it is late, the gap counts from the first one |
-| what `k_mem_domain_init` does with a partition that overlaps another (all SRAM beside `z_libc_partition`) | the row grants all | its return value; the row's C patch may have to leave the libc partition out |
-| two runs of one seed | byte-equal | two equal reference rows compare `bench.log` |
+| boot to the first heartbeat: the check counts the first gap from the machine's start | 10 ms | **measured:** 10.207 ms, also the longest gap (`pb01-final2`) |
+| what `k_mem_domain_init` does with a partition that overlaps another (all SRAM beside `z_libc_partition`) | the row grants all | **measured:** -22 (`-EINVAL`); the row's C patch leaves the libc partition out (`pb01-final2`) |
+| two runs of one seed | byte-equal | **measured:** `bench.log` byte-equal (`pb01-final2`) |
 | wall and processor seconds, peak memory; a never-sleeping firmware under the budget | section 8 | step 4 |
 
-**The first risk, as a question:** *can `PartiBench.cs` see, from outside the firmware, that the
+**The first risk is answered: yes** (`pb01-final2`: seven rows, 5 seeds each, every failed set as
+section 6 says; neither fallback was needed). It was: *can `PartiBench.cs` see, from outside the firmware, that the
 plugin ran unprivileged with its own orders, and every write that reaches a watched word?* The
 whole grading of D6 rests on the `RUN` hook (nPRIV), the `FAULT` hook and the watchpoints; none of
 the three has been used in this lab under userspace. Step 1 flies it before anything else: a
