@@ -1,0 +1,37 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 239,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "journal cut test failing at cut-9/10 after 32 records, message only said journal_open returned 11", "minutes": 35, "resolved_by": "own cut simulator and changing the turnover order"},
+    {"what": "tamper check failing on one entry near the 100 ms lid boundary", "minutes": 25, "resolved_by": "debugging the lid timing and ticking before entries"}
+  ],
+  "confusing_terms": [
+    "torn record",
+    "turnover",
+    "CRC",
+    "nibble",
+    "HUB_NV_ERASE half page erased wording"
+  ],
+  "best_moment": "When the run finally printed ALL 14 checks PASS and 29/29 points after the tamper timing fix.",
+  "worst_moment": "Spending a whole block on the cut-9/10 failure where the report only said journal_open returned 11 and I had to write my own cut simulator to see what was happening.",
+  "suggestions": [
+    "Show the expected state and the got state field by field when journal_open fails after a cut",
+    "Give one concrete example of the two pages and a turnover in the problem statement",
+    "Make the host test failure name which store operation was cut, like erase vs word 3 of record 2",
+    "The C bit packing for saved PINs is a lot for someone who only knows Python; a small starter helper would help"
+  ],
+  "quote": "Cool lock sim with nasty power-cut edge cases, but the error messages could tell you way more about what actually broke."
+}

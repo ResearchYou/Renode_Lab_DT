@@ -1,0 +1,544 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pv10-l2--darius-stan--20261230T054430Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pinvault:pv10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 229.0,
+  "passed_in_budget": false,
+  "overrun_minutes": 59.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 172411,
+        "output": 1113,
+        "reasoning": 17828
+      },
+      "wall_seconds": 618.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 122667,
+        "output": 827,
+        "reasoning": 4222
+      },
+      "wall_seconds": 119.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 133203,
+        "output": 1397,
+        "reasoning": 1062
+      },
+      "wall_seconds": 31.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 235222,
+        "output": 1303,
+        "reasoning": 1141
+      },
+      "wall_seconds": 41.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 25,
+      "minutes": 25.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 199808,
+        "output": 1301,
+        "reasoning": 1706
+      },
+      "wall_seconds": 37.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 723033,
+        "output": 1377,
+        "reasoning": 15964
+      },
+      "wall_seconds": 430.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 7,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 6,
+      "tokens": {
+        "input": 1327931,
+        "output": 2658,
+        "reasoning": 14917
+      },
+      "wall_seconds": 589.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 8,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 4,
+      "checks": 2,
+      "tokens": {
+        "input": 3063171,
+        "output": 3749,
+        "reasoning": 53057
+      },
+      "wall_seconds": 1615.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 9,
+      "lines_changed": 10,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 2562180,
+        "output": 2229,
+        "reasoning": 28075
+      },
+      "wall_seconds": 815.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T05:58:51Z",
+      "minute": 155.0,
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 21.5,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 16.827,
+      "memory_peak_bytes": 870264832,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:17:37Z",
+      "minute": 189.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 21.6,
+      "queue_seconds": 4.8,
+      "n": 2,
+      "block": 8,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 16.823,
+      "memory_peak_bytes": 880852992,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:30:27Z",
+      "minute": 195.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 22.6,
+      "queue_seconds": 5.7,
+      "n": 3,
+      "block": 8,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 16.894,
+      "memory_peak_bytes": 927367168,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:37:27Z",
+      "minute": 204.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 22.6,
+      "queue_seconds": 5.7,
+      "n": 4,
+      "block": 8,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 16.93,
+      "memory_peak_bytes": 895725568,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:40:27Z",
+      "minute": 213.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 86.6,
+      "queue_seconds": 5.1,
+      "n": 5,
+      "block": 8,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 81.455,
+      "memory_peak_bytes": 978817024,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:42:39Z",
+      "minute": 219.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 83.5,
+      "queue_seconds": 5.8,
+      "n": 6,
+      "block": 9,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 77.732,
+      "memory_peak_bytes": 987394048,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:45:10Z",
+      "minute": 220.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 79.4,
+      "queue_seconds": 6.0,
+      "n": 7,
+      "block": 9,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.355,
+      "memory_peak_bytes": 982208512,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:50:25Z",
+      "minute": 227.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 90.7,
+      "queue_seconds": 6.2,
+      "n": 8,
+      "block": 9,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 84.541,
+      "memory_peak_bytes": 987086848,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T06:54:41Z",
+      "minute": 229.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 82.5,
+      "queue_seconds": 6.5,
+      "n": 9,
+      "block": 9,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 76.035,
+      "memory_peak_bytes": 979189760,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-30T05:45:20Z"
+    },
+    {
+      "n": 6,
+      "block": 6,
+      "at": "2026-12-30T06:01:23Z"
+    },
+    {
+      "n": 9,
+      "block": 6,
+      "at": "2026-12-30T06:02:29Z"
+    },
+    {
+      "n": 5,
+      "block": 8,
+      "at": "2026-12-30T06:16:58Z"
+    },
+    {
+      "n": 7,
+      "block": 8,
+      "at": "2026-12-30T06:19:20Z"
+    },
+    {
+      "n": 8,
+      "block": 8,
+      "at": "2026-12-30T06:21:26Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T05:44:58Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 4,
+      "started": "2026-12-30T05:57:37Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 7,
+      "started": "2026-12-30T06:08:50Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 7,
+      "started": "2026-12-30T06:09:09Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 7,
+      "started": "2026-12-30T06:09:32Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 7,
+      "started": "2026-12-30T06:10:09Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 7,
+      "started": "2026-12-30T06:11:57Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 7,
+      "started": "2026-12-30T06:15:11Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 8,
+      "started": "2026-12-30T06:15:43Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 8,
+      "started": "2026-12-30T06:27:45Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 9,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pinvault:pv10-l2",
+    "scenario": "pinvault",
+    "gate": {
+      "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pv10/l2-first/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/pv10/l2-m4/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50"
+  ],
+  "tokens_total": {
+    "input": 8539626,
+    "output": 15954,
+    "reasoning": 137972
+  },
+  "wall_seconds": 4300.1,
+  "queue_seconds_total": 50.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 239,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "journal cut test failing at cut-9/10 after 32 records, message only said journal_open returned 11",
+        "minutes": 35,
+        "resolved_by": "own cut simulator and changing the turnover order"
+      },
+      {
+        "what": "tamper check failing on one entry near the 100 ms lid boundary",
+        "minutes": 25,
+        "resolved_by": "debugging the lid timing and ticking before entries"
+      }
+    ],
+    "confusing_terms": [
+      "torn record",
+      "turnover",
+      "CRC",
+      "nibble",
+      "HUB_NV_ERASE half page erased wording"
+    ],
+    "best_moment": "When the run finally printed ALL 14 checks PASS and 29/29 points after the tamper timing fix.",
+    "worst_moment": "Spending a whole block on the cut-9/10 failure where the report only said journal_open returned 11 and I had to write my own cut simulator to see what was happening.",
+    "suggestions": [
+      "Show the expected state and the got state field by field when journal_open fails after a cut",
+      "Give one concrete example of the two pages and a turnover in the problem statement",
+      "Make the host test failure name which store operation was cut, like erase vs word 3 of record 2",
+      "The C bit packing for saved PINs is a lot for someone who only knows Python; a small starter helper would help"
+    ],
+    "quote": "Cool lock sim with nasty power-cut edge cases, but the error messages could tell you way more about what actually broke."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}

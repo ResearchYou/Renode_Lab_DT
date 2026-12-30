@@ -4637,3 +4637,15 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   checked against the overlay at review; `lk08`'s tests do this for the statements' numbers.
 - AquaLine `aql24`: the richer sample tests moved the floor into the local check (3 of 6 failed it before
   the first judged run, 6 of 6 passed the first judged run).
+
+## 30 Dec 09:10: mp04 accepted; a never-sleeping firmware can also end a pod by memory
+
+- Worker `mp04` (MedPanel switches and measurements): DONE in about 30 min, 8 pods. All 50 rows agree with
+  the host model; wrong in its prediction: the callback's time reads 55 to 95 us before the model's stamp
+  (the firmware clock is behind by under one quantum), `mp_sleep_us(9500)` keeps a 10 ms period, and the
+  never-sleeping probe finished (177 s, 332 processor seconds) where a timeout was predicted.
+- That probe's pod peaked at 3.1 GB of 3 GiB. A processor budget is therefore also what keeps a spinning
+  firmware from an out-of-memory kill, which would be void and tell the student to run again. Brief rule for
+  every budget step: report the pod's peak memory of the never-sleeping row at the moment the budget stops it.
+- Stubs that return 0 and false pass sample cases whose expected value is 0 or false. A host-suite brief
+  says so and asks which cases pass by chance, instead of "every case fails on the stubs".
