@@ -56,3 +56,12 @@ matrix. The reference copies only changed PINs, which is why no row had shown it
 On the images `pv11-l1` and `pv11-l2` (commit `58aae2f4`) the whole matrix was flown again: 97 rows at level 1 and 82 at level 2, two or more seeds a design,
 none void. All 40 wrong firmwares of level 1 and 33 of level 2 fail a check of the run, the 2 and 3 accepted designs pass, `copy_all` among them, and
 no row differs from `EXPECTED`. The reference's `front.log` of one seed is the same byte for byte in two runs at each level. The margins (`margins.json`) did not move.
+
+## The images pv12 (30 December 2026)
+
+Two checks of level 2 were repaired in `5912e9a8`: `constant-time` and `slot-hiding` no longer drop a cycle for a write into another page (only an erase
+disturbs one), and `wear` counts each page from its first erase to its last. On `pv12-l1` and `pv12-l2` the whole matrix flew again: 99 rows at level 1
+and 95 at level 2, none void, no row differs from `EXPECTED`. 40 and 33 wrong firmwares fail a check of the run, the 4 and 6 attacks fail, the 2 and 5
+accepted designs pass, `mirrored` and `page_of_15` among them. The reference's `front.log` of one seed is the same byte for byte in two runs at each
+level. Of the margins only `wear` moved: 32.0 entries for each erase instead of 29.8 against the 15 that are asked for, because the parts of a page at both
+ends of the phase no longer count.

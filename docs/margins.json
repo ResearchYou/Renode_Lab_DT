@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "58aae2f4",
+ "commit": "5912e9a8",
  "image": [
-  "renode-lab/pinvault:pv11-l1",
-  "renode-lab/pinvault:pv11-l2"
+  "renode-lab/pinvault:pv12-l1",
+  "renode-lab/pinvault:pv12-l2"
  ],
  "margins": [
   {
@@ -15,7 +15,7 @@
    "limit": 100.0,
    "worst": 0.0275,
    "worst_draw": "seed 11",
-   "draws": 2,
+   "draws": 3,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
   },
@@ -56,7 +56,7 @@
    "limit": 100.0,
    "worst": 0.027,
    "worst_draw": "seed 11",
-   "draws": 2,
+   "draws": 3,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
   },
@@ -96,8 +96,8 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0235,
-   "worst_draw": "seed 11",
-   "draws": 2,
+   "worst_draw": "seed 13",
+   "draws": 3,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9998
   },
@@ -138,7 +138,7 @@
    "limit": 0.5,
    "worst": 0.0,
    "worst_draw": "seed 11",
-   "draws": 2,
+   "draws": 3,
    "drawn": "runs of the reference on Renode",
    "margin": 1.0
   },
@@ -150,7 +150,7 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0321,
-   "worst_draw": "seed 12",
+   "worst_draw": "seed 13",
    "draws": 3,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
@@ -243,7 +243,7 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0321,
-   "worst_draw": "seed 12",
+   "worst_draw": "seed 13",
    "draws": 3,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
@@ -256,7 +256,7 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0321,
-   "worst_draw": "seed 12",
+   "worst_draw": "seed 13",
    "draws": 3,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
@@ -269,7 +269,7 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0416,
-   "worst_draw": "seed 12",
+   "worst_draw": "seed 13",
    "draws": 3,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9996
@@ -281,11 +281,11 @@
    "unit": "entries",
    "sense": "min",
    "limit": 15,
-   "worst": 29.7857,
-   "worst_draw": "seed 2002",
+   "worst": 32.0,
+   "worst_draw": "seed 2001",
    "draws": 200,
    "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 0.9857
+   "margin": 1.1333
   }
  ],
  "not_numeric": [
