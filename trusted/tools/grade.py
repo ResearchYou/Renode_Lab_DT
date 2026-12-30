@@ -10,7 +10,7 @@ PanelPlant.cs; then labkit.completion and judge.judge decide the checks.
 Environment, set by the staff and never by the participant's files: MP_FIRMWARE (default
 /workspace/firmware), MP_OUT (default /workspace/output), MP_LEVEL or the file level/LEVEL
 (default 1), MP_SEED replays a draw, MP_RUN_ANYWAY=1 flies after a red host suite (mutant matrix
-only; results.json then says run_anyway: true), MP_WALL_LIMIT_S overrides the 300 s wall limit.
+only; results.json then says run_anyway: true), MP_WALL_LIMIT_S overrides the 240 s wall limit.
 """
 
 from __future__ import annotations
@@ -45,9 +45,13 @@ LEVEL_FILE = HARNESS / "level" / "LEVEL"
 LEVEL = int(os.environ.get("MP_LEVEL") or (LEVEL_FILE.read_text().strip() if LEVEL_FILE.is_file() else "1"))
 GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
-# Step 4 measures both limits: the wall limit is 300 s for now and the processor budget is None.
-WALL_LIMIT_S = float(os.environ.get("MP_WALL_LIMIT_S", "300"))
-CPU_BUDGET_S = None
+# Step 4's measured limits. The reference used at most 13.7 s of processor time (seeds 1..20, both
+# levels), so 3x is 41.1 s; correct firmware that never sleeps needs 48.7 s (level 1) and about 53 s
+# (level 2) and must not be stopped, so the budget is 80 s, 1.5x that. A read loop that never sleeps
+# costs several times more and stops before half of the plan. The wall limit is 3x the budget, so
+# that a busy node never ends a run by the clock first. docs/MEASUREMENTS.md has the rows.
+WALL_LIMIT_S = float(os.environ.get("MP_WALL_LIMIT_S", "240"))
+CPU_BUDGET_S = {1: 80, 2: 80}
 
 
 class Results(LabkitResults):
@@ -153,7 +157,7 @@ def emulate(results: Results, seed: int) -> int | None:
     plan_path.write_text(gen_plan.model_text(plan), encoding="ascii")
     shutil.copyfile(plan_path, OUT / "plan.txt")
     script = write_script(WORK / "fw.elf", plan_path, WORK, int(plan["end"]))
-    ran = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S,
+    ran = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S[LEVEL],
                      args=("--disable-xwt", "--console", "--plain"), hold_stdin=True)
     for name in ("panel.log", "console.log", "renode.log", "plan.txt", "run.resc"):
         if (WORK / name).is_file():

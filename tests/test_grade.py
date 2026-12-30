@@ -35,10 +35,10 @@ def test_write_script_has_the_renode_script_parts(tmp_path):
     assert text.rstrip().splitlines()[-1] == "quit"
 
 
-def test_limits_for_now():
+def test_measured_limits():
     import grade
-    assert grade.WALL_LIMIT_S == 300.0
-    assert grade.CPU_BUDGET_S is None
+    assert grade.WALL_LIMIT_S == 240.0
+    assert grade.CPU_BUDGET_S == {1: 80, 2: 80}
 
 
 def test_grade_points_the_model_at_the_harness():
@@ -54,7 +54,7 @@ def test_results_name_the_evidence_file():
     assert doc["evidence_files"] == ["panel.log"]
 
 
-def test_grade_passes_wall_limit_and_no_cpu_budget(tmp_path, monkeypatch):
+def test_grade_passes_wall_limit_and_the_level_budget(tmp_path, monkeypatch):
     import grade
     for level in (1, 2):
         monkeypatch.setattr(grade, "LEVEL", level)
@@ -75,8 +75,8 @@ def test_grade_passes_wall_limit_and_no_cpu_budget(tmp_path, monkeypatch):
         monkeypatch.setattr(grade, "run_renode", fake_run)
         with pytest.raises(Stop):
             grade.emulate(None, 1)
-        assert seen["cpu_budget_s"] is None
-        assert seen["timeout_s"] == 300.0
+        assert seen["cpu_budget_s"] == grade.CPU_BUDGET_S[level] == 80
+        assert seen["timeout_s"] == 240.0
         assert seen["hold_stdin"] is True
         assert seen["args"] == ("--disable-xwt", "--console", "--plain")
         assert (tmp_path / f"out{level}" / "plan.txt").is_file()

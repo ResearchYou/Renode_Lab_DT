@@ -1,0 +1,47 @@
+id: medpanel
+title: "MedPanel: an infusion pump's alarm panel"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F) under Renode with the participant's firmware
+  - PanelPlant, a trusted C# model of the infusion pump, encoder, keys, display, buzzer and lamp
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes: {novice: 150, intermediate: 90, expert: 45}
+learning_goals:
+  - Decoding a quadrature encoder from a state table, with bounce, and debouncing a key contact.
+  - Thresholds with hysteresis and a minimum duration that rejects a spike.
+  - A latch, acknowledge versus silence, and re-alarm.
+  - Priority arbitration when several alarms hold, including after an acknowledge.
+  - Status and alarm rows, and a set rate that moves by decoded quarter steps times the push step.
+  - A per-priority buzzer pattern and an alarm lamp, with a loop that sleeps instead of spinning.
+prerequisites:
+  - C with fixed-width integers, structs and bit operations.
+  - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery.
+  - State machines and timers in a polling loop.
+levels:
+  1: "read the knob, show the state: quadrature decode, the debouncer, the raw alarm truth table and priority selector, the status line, the set rate and the push step"
+  2: "alarms that behave: 100 ms qualification with hysteresis, latch, acknowledge, silence and re-alarm, per-priority buzzer, lamp, a turn during an alarm; starts from the level 1 reference"
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - encoder
+  - step
+  - status
+  - alarm
+  - priority
+  - onset
+  - hysteresis
+  - spike
+  - latch
+  - ack
+  - silence
+  - resound
+  - buzzer
+  - lamp
+# Filled from the graded untouched-starter runs over seeds 1 to 20 of each level.
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, host-tests, trusted-inputs, run-completes, encoder, step, status, priority]
+# What the trusted plant wrote in virtual time: two runs of the same seed must leave it byte for byte.
+evidence_files: [panel.log]

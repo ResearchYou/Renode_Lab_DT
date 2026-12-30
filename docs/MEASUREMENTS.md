@@ -1,118 +1,143 @@
-# MedPanel step 1 measurements (mp04)
+# MedPanel step 4 measurements (mp08: images, budgets, never-sleeping rows)
 
-All numbers are from `mp04-*` pods, base image `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0`,
-2 CPU / 3 GiB, plans from `gen_plan.py`/`gen_probe.py`. `measure.py` prints every number from the
-flown `panel.log`/`console.log` (and `time.txt` for cost). Run directories are under
-`~/lab-runs/mp04/<pod>/output/output/<label>`.
+All numbers are from runs under `~/lab-runs/mp08/` (pods and packs under `~/lab-scratch/mp08/`).
+The candidate images were `renode-lab/medpanel:mp08c-l1` / `mp08c-l2`; the images after the
+budgets were set are `renode-lab/medpanel:mp08d-l1` / `mp08d-l2`. Base image
+`10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0`. The prediction written before
+the first build is `docs/mp08-prediction.md`; where it was wrong is in `docs/SPEC-DELTA-mp08.md`.
+Step 1 (mp04) measurements are in the git history of this file; the step 3 numbers are in
+`docs/REFERENCE.md` and `docs/SPEC-DELTA-mp07.md`.
 
-| Run id | Flies | Wall s |
-|---|---|---:|
-| `mp04-parta1` | plain L2 s1 + part A first five switches, seeds 1..5 (26 rows) | 321.5 |
-| `mp04-parta2` | part A other five switches, seeds 1..5 (25 rows) | 301.9 |
-| `mp04-m5` | M5 four sleep variants | 90.2 |
-| `mp04-probes1` | M1 (irq, poll), M2, M3 calls, M3 read10/read1 (2 kHz sleep), M4 | 160.4 |
-| `mp04-cost1` | M6 plain smoke L1/L2 seeds 1..10 + never-sleeping probe | 410.4 |
-| `mp04-m1m7a` | M1 rerun (first edge was a no-op) + M7 pod A | 98.4 |
-| `mp04-m7b` | M7 pod B | 57.1 |
-| `mp04-m3abs` | M3 true 10 ms vs true 1 ms read grids | 59.1 |
+## Images
 
-## Part A: the other ten switches (level 2, seeds 1..5)
+| Level | Tag | Digest | Build seconds | Unpacked root (`du -sb /`, excl. /proc /sys /dev /run) | `/workspace` bytes | From |
+|---:|---|---|---:|---:|---:|---|
+| 1 | `renode-lab/medpanel:mp08c-l1` | `sha256:32983b274db94c01ab7577f457913a07ae2c3c255dcd2e97c398346913a452df` | 52.9 | not measured | not measured | `export-mp08c`, 11:27:32–11:28:26 |
+| 2 | `renode-lab/medpanel:mp08c-l2` | `sha256:badce9bdb355eac8a976b6fb49539917f6b08125c9078b4e0a03eb7b85aa1264` | 53.9 | not measured | not measured | `export-mp08c`, 11:27:32–11:28:26 |
+| 1 | `renode-lab/medpanel:mp08d-l1` | `sha256:2b1db4b3b6ac183413884b0a20c66e32989a4be3fcaf50ccb50aa9bc45998036` | 113.6 | 9,396,004,520 (8.75 GiB) | 176,569 | `export-mp08d`, `mp08-size-l1` |
+| 2 | `renode-lab/medpanel:mp08d-l2` | `sha256:3c8a93fae1d150785670d75370e2e107580bb90271663c20ca56638575a37e36` | 112.9 | 9,396,019,935 (8.75 GiB) | 191,984 | `export-mp08d`, `mp08-size-l2` |
 
-Every row was judged by `judge.py --variant NAME` beside `panel.fly(plan, NAME)`. All 50 twin
-rows failed exactly the model's failed-check set; every row failed its named check
-(`panel.MUTANTS2[NAME]`) on both sides on every seed; no twin failed a check the model did not
-fail; no unlisted check appeared.
+Both builds compile `harness/renode/PanelPlant.cs` once in the build (`PANELPLANT-OK`); the
+two `mp08d` builds were slower than `mp08c` because they ran while pods were flying. Export
+listings: `~/lab-scratch/mp08/export-mp08c.sha256` (132 files) and `export-mp08d.sha256`; neither
+contains `.git-credentials`.
 
-| Switch | Failed checks (twin = model, s1..s5 all equal) |
-|---|---|
-| `decode_reversed` | `encoder` |
-| `decode_half` | `encoder` |
-| `poll_120ms` | `encoder` |
-| `threshold_at_clear` | `hysteresis spike` |
-| `no_min_duration` | `hysteresis spike` |
-| `no_latch` | `latch` |
-| `ack_ignored` | `onset priority hysteresis latch ack silence buzzer` |
-| `silence_ignored` | `silence` |
-| `buzzer_steady` | `buzzer` |
-| `priority_lowest` | `onset priority hysteresis ack buzzer` |
+## Calibration (before any other row)
 
-Verdict: **part A serves** (50/50 rows, named check on both sides, no twin-only failure). Twin
-vs model differences: all rows part first at the mp03 loop-phase difference (twin 10.5 ms wake
-grid vs model 10 ms); e.g. `decode_reversed` s1 line 73 twin `1350000 S 104 402 256 13 7` vs
-model `1330300 D 0 0 24 RATE= 40 FLOW=104 S=10`, `no_min_duration` s1 line 47 twin
-`902300 IN 4 1` vs model `900300 BZ 1`. Neither side is wrong in the phase difference; the
-mutant behaviour itself matches the model's on all rows.
+| Row | Pod | Exit | Verdict | Detail |
+|---|---|---:|---|---|
+| level 1 reference, level 1, seed 1 | `mp08-cal-l1` `cal-l1-ref` | 0 | pass, 17/17, 9/9 checks | none; Renode CPU 11.194 s, wall 11.475 s; row 42 s |
+| untouched level 1 starter, seed 1 | `mp08-cal-l1` `cal-l1-starter` | 1 | fail, 2/17, 2/9 checks | `host-tests` failed; 6 run checks not run; row 30 s |
+| level 2 reference, level 2, seed 1 | `mp08-cal-l2` `cal-l2-ref` | 0 | pass, 36/36, 17/17 checks | none; Renode CPU 11.297 s, wall 11.462 s; row 42 s |
 
-## M1: input edges (`mp04-m1m7a`, `m1irq`/`m1poll`)
+`cmp` of `cal-l1-ref`'s `panel.log` against `mp07-p4l1` `output/output/l1s1/panel.log`: equal,
+md5 `d838c54bf5ee0614bce938611e409da8` (starts `d838c54bf5ee` as the brief's known answer).
 
-One burst of 200 toggles on PC0, 20 ms apart (`probe_m1.txt`). Callback latency (handler
-`mp_now_us()` minus driven `IN` stamp): least -95, median -75, most -55 us (handler time is
-55..95 us *before* the driven stamp; magnitude within the 100 us quantum). Poll on the 10 ms
-sleep loop (wakes every 10.5 ms): least 505, median 5505, most 10505 us (loop phase).
-`M1I 0 499905 1` vs panel `500000 IN 0 1`; `M1P 0 504005 1` vs panel `500000 IN 0 1`;
-last callback `M1I 199 4479945 0` vs panel `4480000 IN 0 0`.
+## Reference on candidate `mp08c-*`, seeds 1 to 20 (20 of 20 pass each level)
 
-## M2: display writes (`mp04-probes1`, `m2`)
+| Level | Pod | Renode processor seconds min / median / max | Renode wall min / median / max | Whole evaluation wall min / median / max | Virtual s | Row peak memory | Pod peak memory |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | `mp08-ref-l1` | 10.366 / 10.766 / 13.679 (seed 20) | 10.447 / 10.876 / 13.878 | 40 / 41 / 48 s | 20.7 | 942 MiB | 1062.4 MiB |
+| 2 | `mp08-ref-l2` | 10.359 / 10.7675 / 13.711 (seed 15) | 10.473 / 10.951 / 13.881 | 40 / 42 / 48 s | 20.7 | 953 MiB | 955.4 MiB |
 
-Full redraw of two rows + 50 back-to-back writes: all 52 `D` lines present, in order, with the
-expected text (first two `102 D 0 0 24 0123456789abcdefghijklmn`, `143 D 1 0 24
-ABCDEFGHIJKLMNOPQRSTUVWX`, then 50 two-column writes `182 D 0 2 2 C2` ...; firmware times
-`M2W 0 102 141`, `M2W 51 769 780`). One write's `mp_now_us()` duration: least 10, median 11,
-most 39 us (not 0). `D` stamp minus before-time: least -1, median 0, most +7 us; minus
-after-time: least -39, median -11, most -4 us; 51/52 stamps lie in `[before, after]`.
+Budget arithmetic (D6: three times the most `cpu_seconds`, rounded up to the next 10 s):
 
-## M3: `mp_pump_read` (`mp04-probes1` `m3calls`; `mp04-m3abs`)
+| Level | Most (s) | 3x (s) | `CPU_BUDGET_S` | Ratio budget / most |
+|---:|---:|---:|---:|---:|
+| 1 | 13.679 | 41.037 | **50** | 3.655 |
+| 2 | 13.711 | 41.133 | **50** | 3.647 |
 
-1000 calls in a row: 161 us total, **0.161 us per call** (5 word reads each).
-True 10 ms grid (absolute next-time loop, 2000 reads) vs true 1 ms grid (20000 reads) over
-20 s: processor seconds **15.18** vs **22.56** (wall 8.58 vs 12.29 s, maxrss 737932 vs 789244
-kB). `M3READ read10abs n=2000 ...`; `wall=8.58 user=13.12 sys=2.06` vs `wall=12.29 user=19.86
-sys=2.70`. (Requested `mp_sleep_us(1000)` wakes at 1.5 ms: 13334 reads, proc 19.47 s,
-`mp04-probes1` `m3read1`; `mp_sleep_us(10000)` wakes at 10.5 ms: 1905 reads, proc 15.17 s.)
+The images `mp08c-*` and `mp08d-*` were flown with this 50 s budget and a wall limit of 120 s.
+**The budget is now 80 s and the wall limit 240 s** (`trusted/tools/grade.py`): the never-sleeping
+rows below show correct firmware that needs 48.7 s at level 1 and was stopped at 95 % of the plan at
+level 2, which is no fault the statement could name. 80 s is 5.8x the reference's most and 1.5x
+what that firmware needs at level 2 (50.1 s for 19.7 s of plan, so about 53 s for 20.7 s). The wall
+limit is 3x the budget, so that a throttled pod does not end a run by the clock first.
 
-## M4: buzzer and lamp (`mp04-probes1`, `m4`)
+## Reference on the final images `mp08d-*`, seeds 1, 1 again, 2, 3, and the pair
 
-50 toggles 100 ms apart (both `mp_buzzer` and `mp_lamp`): 50 `BZ` and 50 `LAMP` lines, values
-alternate 1/0. `BZ` stamp minus firmware before-time: least -49, median -24.5, most 0 us;
-minus after-time: -51/-26.5/-1 us. `LAMP` minus before: -50/-24.5/0 us; minus after:
--51/-25.5/-2 us. E.g. `102 BZ 1` vs `M4T 0 102 103 104 106`, `100504 BZ 0` vs
-`M4T 1 100505 100507 100508 100509`. All within one 100 us quantum; the stamp never lags
-the firmware time by more than 51 us.
+`mp08-final-l1` rows `d-l1-s1`, `d-l1-s1-again`, `d-l1-s2`, `d-l1-s3` all pass 17/17 (exit 0);
+Renode processor 10.605, 10.569, 11.387, 10.620 s; Renode wall 10.759, 10.754, 11.772, 10.864 s;
+rows 40–41 s; pod peak 890.8 MiB. `mp08-final-l2` rows `d-l2-s1`, `d-l2-s1-again`, `d-l2-s2`,
+`d-l2-s3` all pass 36/36 (exit 0); Renode processor 10.563, 10.590, 11.330, 10.781 s; Renode wall
+10.756, 10.752, 11.667, 10.964 s; rows 40–41 s; pod peak 892.2 MiB.
 
-## M5: sleep (`mp04-m5`, `probe_m5`)
+Pair checks: `PAIR_L1_CMP_EQ` (md5 `d838c54bf5ee0614bce938611e409da8`) and `PAIR_L2_CMP_EQ`
+(md5 `1ed97e2ec1a80a5554a2b7e172220fb5`), equal byte for byte. Seed 1 on each final image also
+`cmp`-equals mp07's `mp07-p4l1` `l1s1` and `mp07-p4l2` `l2s1` `panel.log`.
 
-`mp_now_us()` after each of 200 sleeps (all `t0=102`); period least/median/most, drift over
-2 s (`last - t0 - 2 000 000`):
+## Untouched starter of the image, graded, seeds 1 to 20 per level
 
-| Variant | Period us (least/median/most) | Drift us | Notes |
-|---|---|---:|---|
-| `mp_sleep_us(10000)` | 10498 / 10500 / 10502 | +99903 | 21 ticks; does not keep 10 ms |
-| `mp_sleep_us(9500)` | 9996 / 10000 / 10004 | -93 | 20 ticks (rounds 9500 up to 10 ms) |
-| `mp_sleep_us(9999)` | 10498 / 10500 / 10502 | +99903 | 21 ticks; does not keep 10 ms |
-| absolute `next += 10000` | 9998 / 10000 / 10500 | +903 | keeps the 10 ms grid (196/199 periods = 10000) |
+| Level | Pod rows | Result on every seed | Score | Passed | Failed | Not run |
+|---:|---|---|---|---|---|---:|
+| 1 | `mp08-final-l1` `starter-l1-s1..s20` | fail, exit 1 | 2/17 | `build`, `trusted-inputs` | `host-tests` | 6 |
+| 2 | `mp08-starter-l2` `starter-l2-s1..s20` | fail, exit 1 | 14/36 | `build`, `host-tests`, `trusted-inputs`, `run-completes`, `encoder`, `step`, `status`, `priority` | the nine `onset hysteresis spike latch ack silence resound buzzer lamp` | 0 |
 
-Quoted: `M5 variant=REL10000 t0=102 n=200`, `M5T 0 10505`, `M5T 199 2100005`; ABS:
-`M5T 0 10505`, `M5T 199 2001005`. **The absolute-next loop keeps a 10 ms grid** (drift
-+0.9 ms over 2 s); `9500` also lands on a nominal 10 ms period only because of the tick
-rounding (drift -0.09 ms). Step 3 should use the absolute next-time loop.
+Level 1 starter rows took 28–30 s each; level 2 starter rows 38–42 s each (median 40 s).
+`scenario.yaml` declares the baselines measured above:
 
-## M6: cost of a run (`mp04-cost1`)
+```yaml
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, host-tests, trusted-inputs, run-completes, encoder, step, status, priority]
+```
 
-Plain smoke, seeds 1..10 each level (`time.txt` of each Renode process, least/median/most):
-- L1: wall 8.50 / 8.84 / 9.96 s; processor 15.08 / 15.66 / 17.38 s; maxrss 737160 / 740602 /
-  746784 kB.
-- L2: wall 8.46 / 8.83 / 9.34 s; processor 14.99 / 15.69 / 16.52 s; maxrss 734656 / 738344 /
-  787684 kB.
-Never-sleeping probe (polls `mp_input_read` in a loop, L2 s1, 300 s wall limit): finished the
-whole virtual run in **177.12 s wall** (rc=0, `20700000 END`), processor **332.27 s**
-(user 298.21 + sys 34.06), maxrss **2909376 kB**; pod peak 3.145 GB. Quote:
-`wall=177.12 user=298.21 sys=34.06 maxrss_kb=2909376`; `20700000 STAMP` / `20700000 END`.
-It is under the 300 s limit and inside 3 GiB, with little memory margin.
+## Level 2 starter with `MP_RUN_ANYWAY=1`, seeds 1 to 20 (all 20 judged fail, 14/36)
 
-## M7: repeat across pods (`mp04-m1m7a` and `mp04-m7b`, same `stageC`)
+Pod `mp08-anyway-l2` rows `anyway-l2-s1..s20`, 36–41 s each (median 38.5 s), passes of 20:
 
-Plain smoke L1 s1 and L2 s1 in two different pods: `cmp` equal:
-- L1 s1 md5 `b64a57033665dfad3a8b2c5c906137b1` in both pods and equal to mp03
-  `review-new/output/output/l1s1-plain`; first/last `0 S 112 452 191 4 92` / `20700000 END`.
-- L2 s1 md5 `6b409831a2b027de766a0a31808ce230` in both pods and equal to mp03 `l2s1-plain`;
-  first/last `0 S 94 402 256 13 94` / `20700000 END`.
+| Check | Passes | Check | Passes |
+|---|---:|---|---:|
+| build | 20 | ack | 0 |
+| host-tests | 20 | silence | 0 |
+| trusted-inputs | 20 | resound | 0 |
+| run-completes | 20 | buzzer | 0 |
+| encoder | 20 | lamp | 0 |
+| step | 20 | onset | 0 |
+| status | 20 | hysteresis | 0 |
+| priority | 20 | spike | 0 |
+| latch | 0 | | |
+
+## Never-sleeping firmware (D7), reference with its `mp_sleep_us` call removed
+
+Patched files are `~/lab-scratch/mp08/pack/spin-l1/src/medpanel.c` and `spin-l2/src/medpanel.c`
+(not in the tree). Rows under `--mem 3Gi`. D7 expected stopped, verdict fail through
+`run-completes`; measured:
+
+| Level | Seed | Pod / row | Where stopped | Verdict | Reason text | Renode wall / row wall | Pod peak memory |
+|---:|---:|---|---|---|---|---|---:|
+| 1 | 1 | `mp08-spin-l1` `spin-l1-s1` | not stopped; reached 20.7 s of 20.7 s | **pass**, 17/17, exit 0; Renode CPU 48.706 s under the 50 s budget | `run-completes`: "Renode reached 20.7 s" | 49.455 s / 78 s | 897.7 MiB |
+| 1 | 2 | `mp08-spin-l1` `spin-l1-s2` | not stopped; reached 20.7 s of 20.7 s | **pass**, 17/17, exit 0; Renode CPU 48.722 s | `run-completes`: "Renode reached 20.7 s" | 49.136 s / 78 s | 897.7 MiB |
+| 2 | 1 | `mp08-spin-l2` `spin-l2-s1` | about 19.7 s of 20.7 s (95 %) | **void**, exit 3, 3/3 points recorded (build, host-tests, trusted-inputs), `run-completes` not judged | "the simulation was stopped at about 19.7 s of 20.7 s: with this firmware it used 50 s of processor time, the limit is 50 s. It had come 50% of its plan or further, so the grading machine was probably busy: run it again. If this happens every time, your firmware keeps the processor busy somewhere." (Renode CPU 50.051 s) | 50.464 s / 82 s | 878.9 MiB |
+| 2 | 2 | `mp08-spin-l2` `spin-l2-s2` | about 19.7 s of 20.7 s (95 %) | **void**, exit 3 | same text, "19.7 s of 20.7 s", "50 s of processor time, the limit is 50 s" (Renode CPU 50.091 s) | 50.472 s / 80 s | 878.9 MiB |
+
+So the never-sleeping firmware did not stop before half of the plan on either level: level 1
+finished the whole plan in 48.706 / 48.722 s of the 50 s budget and passed; level 2 was stopped at
+19.7 s of 20.7 s after 50.051 / 50.091 s and is void (pass of 3 points recorded, `run-completes`
+not judged). For this the budget went from 50 to 80 s. Row peak memories were 786 / 767
+MiB (level 1) and 762 / 766 MiB (level 2).
+
+## Listings inside the final images
+
+`mp08-listings-l1` (`listings-l1.txt`): 27 files under `/workspace` outside `harness/` (the
+listing itself included): 11 in `firmware/` (including `firmware/tests/`), 11 in `firmware_seed/`,
+2 in `problem_seed/` (`.gitkeep`, `problem.md`), `renode/README.md`, `scripts/entrypoint.sh`, the
+listing. `LEVEL=1`. uid 61234 can read 0 files under `/workspace/harness` (`ls: cannot open
+directory '/workspace/harness': Permission denied`); root sees 24 harness files. No
+`.git-credentials` anywhere, no `*reference*` path under `/workspace`; the given `mp_pure.h` has
+the new D2 comment ("at exactly 30000 us it is" count 1). Starter heads: `Yours to write`.
+
+`mp08-listings-l2` (`listings-l2.txt`): 26 files outside `harness/` (25 without the listing): 11
+in `firmware/`, 11 in `firmware_seed/`, 1 in `problem_seed/` (`problem.md`), `renode/README.md`,
+`scripts/entrypoint.sh`. `LEVEL=2`; 0 harness files readable by uid 61234 (root sees 26); no
+`.git-credentials`; no `*reference*` path. Starter is the level 1 reference plus 5 `TODO(level 2)`
+lines in `medpanel.c` (0 in `mp_pure.c`); `harness/level` holds `LEVEL` and
+`firmware/src/{medpanel.c,mp_pure.c}`. Both `problem.md` files are `statement: next build step`.
+
+## Tests
+
+`TMPDIR=$HOME/lab-scratch/mp08/tmp`, `pt-wait.sh`, one process, `-p no:cacheprovider`, `python -B`:
+**`586 passed in 33.63s`** (564 before; +10 in `tests/test_host_designs.py`, +8 in
+`tests/test_image_layout.py`, +4 in `tests/test_scenario_yaml.py`). Pods used **14 of 14**.
+`git status --short` is in the report. No `__pycache__`, `.pyc`, `.o` or compiled files in the
+tree.
