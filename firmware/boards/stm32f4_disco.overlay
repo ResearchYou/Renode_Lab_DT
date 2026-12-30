@@ -1,0 +1,49 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	chosen {
+		zephyr,console = &uart4;
+		zephyr,shell-uart = &uart4;
+	};
+	zephyr,user {
+		/* PC0..PC4: encoder A, B, silence, ack, push (driven by PanelPlant). */
+		input-gpios = <&gpioc 0 GPIO_ACTIVE_HIGH>, <&gpioc 1 GPIO_ACTIVE_HIGH>,
+			      <&gpioc 2 GPIO_ACTIVE_HIGH>, <&gpioc 3 GPIO_ACTIVE_HIGH>,
+			      <&gpioc 4 GPIO_ACTIVE_HIGH>;
+		/* PB5 buzzer, PB6 lamp (read by PanelPlant). */
+		bz-gpios = <&gpiob 5 GPIO_ACTIVE_HIGH>;
+		lamp-gpios = <&gpiob 6 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&pinctrl {
+	mp_spi1_sck: mp_spi1_sck {
+		pinmux = <STM32_PINMUX('A', 5, AF5)>;
+	};
+	mp_spi1_miso: mp_spi1_miso {
+		pinmux = <STM32_PINMUX('A', 6, AF5)>;
+	};
+	mp_spi1_mosi: mp_spi1_mosi {
+		pinmux = <STM32_PINMUX('A', 7, AF5)>;
+	};
+};
+
+&spi1 {
+	pinctrl-0 = <&mp_spi1_sck &mp_spi1_miso &mp_spi1_mosi>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpioa 4 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	display: display@0 {
+		compatible = "vnd,medpanel-display";
+		reg = <0>;
+		spi-max-frequency = <1000000>;
+	};
+};
+
+&uart4 {
+	pinctrl-0 = <&uart4_tx_pc10 &uart4_rx_pc11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};

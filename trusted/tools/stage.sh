@@ -1,0 +1,20 @@
+#!/bin/bash
+# Put what a pod needs, and nothing else (the tree holds the owner's credential file), into DIR:
+# the harness firmware, the plant model, tools and smoke firmware, a copy of the hub's panel.py
+# and the plans of seeds 1..10 of both levels.
+#   stage.sh DIR
+set -eu
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+PY=${PYTHON:-$HOME/lab-sessions/venv/bin/python}
+HUB=${MP_HUB:-$HOME/Renode_Lab_DT-factory/factory/plans/medpanel}
+rm -rf "$1"
+mkdir -p "$1/trusted/model" "$1/plans"
+cp -r "$ROOT/firmware" "$1/"
+cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/smoke" "$1/trusted/"
+cp "$HUB/panel.py" "$1/trusted/model/panel.py"
+find "$1" -name __pycache__ -prune -exec rm -rf {} +
+for level in 1 2; do
+  for seed in $(seq 1 10); do
+    "$PY" -B "$ROOT/trusted/tools/gen_plan.py" --level "$level" --seed "$seed" --out "$1/plans/l${level}s$seed"
+  done
+done
