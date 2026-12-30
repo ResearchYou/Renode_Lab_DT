@@ -1,0 +1,12 @@
+include @/work/p/MpuBench.cs
+mach create "n0"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "bench: Miscellaneous.MpuBench @ sysbus 0x50000000 "
+sysbus.nvic Frequency 168000000
+sysbus.bench LogPath "/tmp/bench.log"
+sysbus.bench Mode 1
+macro first "sysbus LoadELF @/tmp/zephyr.elf; sysbus.nvic Frequency 168000000"
+runMacro $first
+sysbus.usart2 CreateFileBackend @/tmp/uart.log true
+emulation RunFor "0.08"
+quit
