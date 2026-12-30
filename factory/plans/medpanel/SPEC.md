@@ -451,7 +451,7 @@ Conditions are 0 OCCL, 1 AIR, 2 RESERVOIR, 3 BATTERY. Worked examples (from `pan
 | `mp_decode_step` | (0,2) -> +1; (2,3) -> +1; (3,1) -> +1; (1,0) -> +1; (2,0) -> -1; (0,3) -> 0; (1,1) -> 0 |
 | `mp_debounce_step` | raw 1 at 100 ms, held: output 1 at 130 ms with the 30 ms window; a raw 1 at 0..5 ms then 0 leaves output 0 |
 | `mp_alarm_true` | pressure 450 -> true, 449 -> false; reservoir 30 -> true, 31 -> false; air 70 -> true; battery 15 -> true |
-| `mp_priority` | {1,1,0,0} -> 0; {0,0,1,0} -> 2; {0,0,0,1} -> 3; {0,0,0,0} -> -1 |
+| `mp_priority` | {1,1,0,0} -> 0; {0,0,1,0} -> 2; {0,0,0,1} -> 3; {0,0,0,0} -> -1; {0,1,1,0} -> 1; {0,0,1,1} -> 2 (the last two added 30 Dec: without two priorities in one example, choosing the lowest passed all four) |
 | display | rate 60 flow 58 step 1: `"RATE= 60 FLOW= 58 S= 1  "`; step 10: `"RATE= 60 FLOW= 58 S=10  "`; occlusion: `"ALARM H OCCLUSION        "` |
 | quarter-step count | 4 detents clockwise = 16 quarter steps = +16 mL/h at step 1, +160 mL/h at step 10; edges reversed = -16; with physical single-line bounce on every edge each = same (full signed table, no debounce needed) |
 | push switch | a press toggles the step 1 <-> 10 once; a bounce with an even number of extra closures gives an odd number of rising edges, one with an odd number gives an even number |
