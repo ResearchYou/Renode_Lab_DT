@@ -28,6 +28,9 @@ from labkit import matrix  # noqa: E402
 EXPECTED = ROOT / "trusted/mutations/EXPECTED"
 STARTER = {1: ROOT / "firmware", 2: ROOT / "levels/2/firmware"}
 GIVEN = ROOT / "trusted/given"
+# A CAN frame is pending at the first power cut: until cs16 the emulator's controller kept it over the reset and
+# never raised its interrupt again, and every firmware failed at this seed (trusted/renode/LabSTMCAN.cs, lab fix 6).
+CAN_RESET_SEED = 873731267
 
 
 def seed_tokens(text: str) -> list[str]:
@@ -109,6 +112,8 @@ def main(argv: list[str] | None = None) -> int:
     rows.append(f"reference@s{first}-again\treference\tCS_SEED={first}")
     for seed in setting["reference"][1:]:
         rows.append(f"reference@s{seed}\treference\tCS_SEED={seed}")
+    if args.level == 2:
+        rows.append(f"reference@s{CAN_RESET_SEED}\treference\tCS_SEED={CAN_RESET_SEED}")
     for seed in setting["starter"]:
         rows.append(f"starter@s{seed}\tstarter\tCS_SEED={seed}")
 

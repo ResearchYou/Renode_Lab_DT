@@ -6,13 +6,16 @@
 // Full license text is available in 'LICENSE' next to this file.
 //
 // LabSTMCAN: Renode's STMCAN (renode-infrastructure add012af, the commit Renode v1.16.1 pins)
-// renamed, with five fixes marked "lab fix" (runs cz-can-model1..7 of the factory spike can-probe):
+// renamed, with six fixes marked "lab fix" (runs cz-can-model1..7 of the factory spike can-probe):
 //  1. a zero-length frame carried Data == null and crashed CANHub's logging copy;
 //  2. RDTR was built before filter matching, so FMI always read 0 and Zephyr called the
 //     callback of filter 0 for every frame;
 //  3. a 16-bit id/mask bank checked only its first filter;
 //  4. 16-bit filters had the id/mask halves and the RTR/IDE bits swapped against ST's layout.
-//  5. filter numbers ran on across CAN2's banks, so CAN2 reported FMI 28 for its first filter.
+//  5. filter numbers ran on across CAN2's banks, so CAN2 reported FMI 28 for its first filter;
+//  6. a reset kept the receive FIFOs and left the interrupt lines high. A frame that was pending
+//     when the machine was reset kept its line set for ever: the restarted firmware's enable of
+//     the interrupt made no edge, so it never received a frame again (run cs16-cris, seed 873731267).
 // Load with `include @LabSTMCAN.cs` and a .repl that uses `CAN.LabSTMCAN`.
 //
 using System;
@@ -129,6 +132,7 @@ namespace Antmicro.Renode.Peripherals.CAN
         public void Reset()
         {
             registers.Reset(!IsSlave);
+            UpdateAllInterruptLines();
 
             if(!IsSlave)
             {
@@ -426,6 +430,15 @@ namespace Antmicro.Renode.Peripherals.CAN
             return false;
         }
 
+        // lab fix: with CAN_IER at 0 after a reset every line falls
+        public void UpdateAllInterruptLines()
+        {
+            UpdateTransmitInterruptLine();
+            UpdateFifo0InterruptLine();
+            UpdateFifo1InterruptLine();
+            UpdateSCEInterruptLine();
+        }
+
         public void UpdateSCEInterruptLine()
         {
             // Error and status change interrupt
@@ -619,6 +632,7 @@ namespace Antmicro.Renode.Peripherals.CAN
                 if(registers.CAN_MCR.Reset == true)
                 {
                     registers.Reset();
+                    UpdateAllInterruptLines();
                 }
 
                 return;
@@ -1234,9 +1248,10 @@ namespace Antmicro.Renode.Peripherals.CAN
                 CAN_MCR.SetValue(0x00010002);
                 CAN_MSR.SetResetValue(0x00000C02);
                 CAN_TSR.SetResetValue(0x1C000000);
-                CAN_RFR[RxFifo0].SetValue(0x0);
-                CAN_RFR[RxFifo1].SetValue(0x0);
                 CAN_IER.SetValue(0x0);
+                // lab fix: the flags are cleared by writing 1, so SetValue(0) kept frames and flags
+                CAN_RFR[RxFifo0].Clear();
+                CAN_RFR[RxFifo1].Clear();
                 CAN_ESR.SetResetValue(0x0);
                 CAN_BTR.SetValue(0x01230000);
 
@@ -1416,6 +1431,13 @@ namespace Antmicro.Renode.Peripherals.CAN
                 public void SetRxFifo(Queue<CANMessage> rxFifo)
                 {
                     this.RxFifo = rxFifo;
+                }
+
+                public void Clear()
+                {
+                    RxFifo.Clear();
+                    FifoFull = false;
+                    FifoOverrun = false;
                 }
 
                 public void SetValue(uint value)
