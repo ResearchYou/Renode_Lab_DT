@@ -51,7 +51,8 @@ done
 stop
 for n in $LEVELS; do fly "$n" rest "$PODS" & done; wait
 for n in $LEVELS; do
-  rc=0; python3 -B -m labkit.matrix compare --level "$n" --expected "$S/$E" "$R/l$n-first" "$R/l$n-rest" > "$R/compare-l$n.txt" 2>&1 || rc=$?
+  lv=(--level "$n"); grep -q '^\[level ' "$S/$E" || lv=()  # a file for this level alone has no sections
+  rc=0; python3 -B -m labkit.matrix compare "${lv[@]}" --expected "$S/$E" "$R/l$n-first" "$R/l$n-rest" > "$R/compare-l$n.txt" 2>&1 || rc=$?
   log "compare l$n rc=$rc: $(tail -n 1 "$R/compare-l$n.txt")"
 done
 log "done"
