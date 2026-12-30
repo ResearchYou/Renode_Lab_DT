@@ -1,0 +1,33 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 28,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The given seq_aspects ignored ped_mode in PH_PREEMPT_G and had no explicit PH_AR_MAIN case, so a running pedestrian phase would be forced red or lose its clearance when preemption entered; took a careful read of seq.c to spot it.", "minutes": 5, "resolved_by": "own code review"}
+  ],
+  "confusing_terms": [
+    "\"while a plan change or a preemption is under way\" - the exact start/end instant for the relaxed R5/grid judging window is not spelled out",
+    "\"cycle boundary\" for taking a new plan - whether AR_CROSS -> G_MAIN only, or any yellow/all-red boundary"
+  ],
+  "best_moment": "Seeing the first twin run come back 39/39 with preemption green in 1541 ms and no hints used.",
+  "worst_moment": "Deciding whether waiting for pedestrian clearance inside AR_CROSS would still meet the 2500 ms preemption budget.",
+  "suggestions": [
+    "Add a short paragraph or state diagram showing which phases are legal enter/exit points for preemption and plan changes.",
+    "Mention in the starter that seq_aspects is only a level-2 placeholder for ped_mode under PH_PREEMPT_G.",
+    "Note that the 250 s CPU budget leaves little margin (the passing run used about 205 s); students should avoid extra polling wakeups.",
+    "On real hardware the 1 ms k_sleep loop and byte-gap frame reassembly would deserve a note about UART idle-line/DMA reception."
+  ],
+  "quote": "A clean, realistic level-3 traffic-controller task: the timing rules are sharp, the starter has a couple of deliberate traps, and a careful embedded engineer can pass it in one run without hints."
+}

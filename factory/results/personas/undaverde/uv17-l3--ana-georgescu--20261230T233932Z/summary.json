@@ -1,0 +1,163 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l3--ana-georgescu--20261230T233932Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv17-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 27.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 111,
+      "minutes": 27.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 523266,
+        "output": 5752,
+        "reasoning": 23342
+      },
+      "wall_seconds": 560.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:44:37Z",
+      "minute": 27.75,
+      "image_digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+      "wall_seconds": 248.2,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 243.162,
+      "memory_peak_bytes": 1014165504,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T23:43:52Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (uv17-l2), level 3 (uv17-l3); uv17-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l3-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406"
+  ],
+  "tokens_total": {
+    "input": 523266,
+    "output": 5752,
+    "reasoning": 23342
+  },
+  "wall_seconds": 560.0,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 28,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The given seq_aspects ignored ped_mode in PH_PREEMPT_G and had no explicit PH_AR_MAIN case, so a running pedestrian phase would be forced red or lose its clearance when preemption entered; took a careful read of seq.c to spot it.",
+        "minutes": 5,
+        "resolved_by": "own code review"
+      }
+    ],
+    "confusing_terms": [
+      "\"while a plan change or a preemption is under way\" - the exact start/end instant for the relaxed R5/grid judging window is not spelled out",
+      "\"cycle boundary\" for taking a new plan - whether AR_CROSS -> G_MAIN only, or any yellow/all-red boundary"
+    ],
+    "best_moment": "Seeing the first twin run come back 39/39 with preemption green in 1541 ms and no hints used.",
+    "worst_moment": "Deciding whether waiting for pedestrian clearance inside AR_CROSS would still meet the 2500 ms preemption budget.",
+    "suggestions": [
+      "Add a short paragraph or state diagram showing which phases are legal enter/exit points for preemption and plan changes.",
+      "Mention in the starter that seq_aspects is only a level-2 placeholder for ped_mode under PH_PREEMPT_G.",
+      "Note that the 250 s CPU budget leaves little margin (the passing run used about 205 s); students should avoid extra polling wakeups.",
+      "On real hardware the 1 ms k_sleep loop and byte-gap frame reassembly would deserve a note about UART idle-line/DMA reception."
+    ],
+    "quote": "A clean, realistic level-3 traffic-controller task: the timing rules are sharp, the starter has a couple of deliberate traps, and a careful embedded engineer can pass it in one run without hints."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

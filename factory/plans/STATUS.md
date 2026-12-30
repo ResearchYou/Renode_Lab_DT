@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 01:20
+Last update: 2026-12-31 01:52
 
 ## Clock
 
@@ -24,7 +24,7 @@ Last update: 2026-12-31 01:20
 |---|---|---|---|
 | `pb06` | PartiSafe: images, budgets, pack command (brief `w273`, FEP, 14 pods) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 31 Dec 02:50, report 02:35; if partial, on from 05:00 |
 | `so03` | AquaLine 2 solved from its statement alone (brief `w271`, FEP, 10 pods) | `~/lab-runs/so03` (marked `NOT_EVIDENCE`) | 31 Dec 02:50, report 02:30 |
-| `DAY31A` | persona rounds; `aql26-l1`, `cs17-l1` done, now `cs17-l2`, then `uv17-l3`, two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
+| `DAY31A` | persona rounds; `aql26-l1`, `cs17-l1`, `cs17-l2` done, now `uv17-l3`, two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
 | `DAY31B` | persona rounds; `gs08-l2` done, now `uv17-l1`, then `uv17-l2`, two sessions at a time | `chain-day31b.sh` | the same |
 | `DAY31C` | after B: `mp15-l1`, `mp15-l2` (MedPanel's first rounds), then `qn24-l2` once `~/lab-runs/qn24l2/PROMOTED` exists | `chain-day31c.sh` | the same |
 | `au04` | five right designs nobody has flown: SkyPatch, UnderDeck 3, YubiKey 4, VanGate, PressGuard (brief `w268`, 10 pods) | `~/lab-runs/au04` (to be marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
@@ -47,8 +47,8 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 
 1. Take each flight's result: compare clean -> margins, INSTRUCTOR and MEASUREMENTS, registry entry, gate. A clean record needs
    mismatch 0 at every level.
-2. Base image `...-kit1.7.1` is built, its self-test passes in a pod (15:19); every scenario takes it with its next image. `REGISTRY.md`
-   (Images, column Kit) says who has which.
+2. Base image `...-kit1.7.2` is built (`676715bd`, 31 Dec 01:50; self-test 13 rows and 291 tests as root in a pod): a red host suite counts its wrong cases by group, `ram_fill` covers 256 KiB. Every scenario takes it with
+   its next image. `REGISTRY.md` (Images, column Kit) says who has which.
 3. Carried rounds: 176 of 176 judged runs of eight scenarios repeat, all committed, VanGate's 33 on `vg11` with them. "NOT carried" is a
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.

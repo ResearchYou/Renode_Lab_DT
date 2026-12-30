@@ -1,0 +1,25 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 105,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Multiple pedestrian button presses in one cycle each need a separate walk phase with a PED red gap between them; my first version only served one per CROSS green and then merged back-to-back phases.", "minutes": 20, "resolved_by": "controller console log in results.json"}
+  ],
+  "confusing_terms": ["debounce / contact bounces", "bench ms", "all-red clearance", "ped clearance"],
+  "best_moment": "Seeing 18/18 and all 11 checks pass after fixing the pedestrian scheduling bug.",
+  "worst_moment": "Realizing after four twin runs in one block that two pedestrian phases were still being placed without a red gap.",
+  "suggestions": ["Mention in the statement that two presses before the same CROSS green need separate phases with a red gap between them.", "Show the button edge timestamp in the failure message so it is easier to match it to the console log."],
+  "quote": "It is a good lab once the pedestrian timing clicks, but read the controller console log when a check fails, it tells you much more than the summary."
+}

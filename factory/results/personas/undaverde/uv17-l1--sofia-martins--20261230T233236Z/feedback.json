@@ -1,0 +1,40 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 81,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 2, 4, 2, 4, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Typing more than the 30-line pace in block 1 made the helper refuse `check`, so I had to undo plan.c and retype it more compactly in block 2.", "minutes": 8, "resolved_by": "typing-left, then deleting plan.c and retyping it shorter"},
+    {"what": "Two button presses arrived before the same CROSS green and my controller only served one pedestrian phase per CROSS green, so the second was outside the one-cycle limit and the pedestrian check failed.", "minutes": 12, "resolved_by": "reading results.json console log and serving queued walks back-to-back inside CROSS green with a PED red gap"},
+    {"what": "Leaving blank lines and spreading short statements over several lines made my typed-line count higher than I expected.", "minutes": 5, "resolved_by": "checking typing-left and compacting the code"}
+  ],
+  "confusing_terms": [
+    "bench milliseconds (explained, but the 10x factor took me a moment)",
+    "preempt_group / PH_PREEMPT_G",
+    "PH_FAIL_FLASH and PH_WAIT_ALIGN (enum values not described in the level 1 statement)",
+    "PED_CLEAR",
+    "consume in seq_step (clear only after reading the worked test)",
+    "all red (whether PED also has to be red; clarified in R1)",
+    "the phrase 'the step takes one pending pedestrian request' versus serving two presses in one CROSS green"
+  ],
+  "best_moment": "Seeing the twin report 18/18 after the pedestrian check finally turned green with walk and clearance timing within a millisecond.",
+  "worst_moment": "Block 1's typing allowance rejecting `check` when 43 typed lines were already over the 30-line pace, forcing me to throw away correct plan.c work.",
+  "suggestions": [
+    "Define PH_FAIL_FLASH, PH_WAIT_ALIGN and preempt_group in the level 1 statement even if they are not used in the graded run.",
+    "State explicitly that several pedestrian requests may be served one after another within the same CROSS green, and say whether PED red must be shown between them.",
+    "Show the typed-line budget as a count before editing, not only after calling typing-left or check.",
+    "Make the pedestrian failure message say which presses were matched to walks and when the walks occurred."
+  ],
+  "quote": "The math and the lamp rules are clear and satisfying once you map them to the phases, but the typing-budget and the 'one pedestrian phase per CROSS green' assumption cost me a lot of time."
+}

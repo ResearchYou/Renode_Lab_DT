@@ -1,0 +1,244 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l1--sofia-martins--20261230T233236Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv17-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 70.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 218348,
+        "output": 4695,
+        "reasoning": 6961
+      },
+      "wall_seconds": 232.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 48,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 524928,
+        "output": 2991,
+        "reasoning": 17812
+      },
+      "wall_seconds": 333.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 14,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 371291,
+        "output": 2292,
+        "reasoning": 1555
+      },
+      "wall_seconds": 170.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:38:35Z",
+      "minute": 60.67,
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 105.1,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 98.241,
+      "memory_peak_bytes": 1035534336,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:42:40Z",
+      "minute": 70.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 125.8,
+      "queue_seconds": 7.3,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 118.494,
+      "memory_peak_bytes": 1001541632,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T23:36:10Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-30T23:38:20Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-30T23:42:29Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (uv17-l2), level 3 (uv17-l3); uv17-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e"
+  ],
+  "tokens_total": {
+    "input": 1114567,
+    "output": 9978,
+    "reasoning": 26328
+  },
+  "wall_seconds": 736.3,
+  "queue_seconds_total": 14.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 81,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Typing more than the 30-line pace in block 1 made the helper refuse `check`, so I had to undo plan.c and retype it more compactly in block 2.",
+        "minutes": 8,
+        "resolved_by": "typing-left, then deleting plan.c and retyping it shorter"
+      },
+      {
+        "what": "Two button presses arrived before the same CROSS green and my controller only served one pedestrian phase per CROSS green, so the second was outside the one-cycle limit and the pedestrian check failed.",
+        "minutes": 12,
+        "resolved_by": "reading results.json console log and serving queued walks back-to-back inside CROSS green with a PED red gap"
+      },
+      {
+        "what": "Leaving blank lines and spreading short statements over several lines made my typed-line count higher than I expected.",
+        "minutes": 5,
+        "resolved_by": "checking typing-left and compacting the code"
+      }
+    ],
+    "confusing_terms": [
+      "bench milliseconds (explained, but the 10x factor took me a moment)",
+      "preempt_group / PH_PREEMPT_G",
+      "PH_FAIL_FLASH and PH_WAIT_ALIGN (enum values not described in the level 1 statement)",
+      "PED_CLEAR",
+      "consume in seq_step (clear only after reading the worked test)",
+      "all red (whether PED also has to be red; clarified in R1)",
+      "the phrase 'the step takes one pending pedestrian request' versus serving two presses in one CROSS green"
+    ],
+    "best_moment": "Seeing the twin report 18/18 after the pedestrian check finally turned green with walk and clearance timing within a millisecond.",
+    "worst_moment": "Block 1's typing allowance rejecting `check` when 43 typed lines were already over the 30-line pace, forcing me to throw away correct plan.c work.",
+    "suggestions": [
+      "Define PH_FAIL_FLASH, PH_WAIT_ALIGN and preempt_group in the level 1 statement even if they are not used in the graded run.",
+      "State explicitly that several pedestrian requests may be served one after another within the same CROSS green, and say whether PED red must be shown between them.",
+      "Show the typed-line budget as a count before editing, not only after calling typing-left or check.",
+      "Make the pedestrian failure message say which presses were matched to walks and when the walks occurred."
+    ],
+    "quote": "The math and the lamp rules are clear and satisfying once you map them to the phases, but the typing-budget and the 'one pedestrian phase per CROSS green' assumption cost me a lot of time."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

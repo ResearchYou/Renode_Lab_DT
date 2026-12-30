@@ -5178,3 +5178,7 @@ fallback rule); I did the rest of the queue myself.
   verdict, but a participant on a busy server would have met it in about one run of six. The persona round on `uv17-l3` runs with the old limits: its void runs do not count.
 - **VanGate `vg11`**: level 2 clean (mismatch 0), level 1 but for `never_sleeps@s202`, stopped at its 300 s at exactly half of the plan: void, as feared at 23:37. It flies again; the budget goes to 240 s (twice the reference) with the next image.
   Level 3 flies.
+- 01:48: `never_sleeps@s202` again: fails `run-completes`, stopped at 15.0 s of 30, so on the line once more and on its right side this time. Level 1 of `vg11` is clean over the three directories (mismatch 0). The lower budget stays on the
+  list: at 300 s this row is a coin toss, and so would be a participant's firmware like it.
+- 01:52: **labkit 1.7.2** (`676715bd`) and its base image: a red host suite ends its line with "and 12 more, in all: modes 17 of 17"; `ram_fill` covers Renode's 256 KiB. In a pod, as root: the sandbox's self-test 13 of 13, 291 of the kit's 292
+  tests; the one that fails wants `factory/remote/lab-batch-runner.py`, which was not uploaded, and passes on the relay.
