@@ -32,6 +32,9 @@ ROLE_RES = {
 MUTANT_RE = re.compile(r"(?:^|[-_/])(?:mut(?:ant)?s?(?=[-_/@]|$)|ref(?:erence)?[-_]plus(?=[-_/@]|$))")
 # `lab run` and `lab batch` write one level down, a parallel batch one level further.
 METRICS_GLOBS = ("*/metrics.json", "*/*/metrics.json", "*/*/*/metrics.json")
+# In a top directory of ~/lab-runs: somebody's trial of an image with firmware of their own. Its rows
+# are in no EXPECTED, and one named "reference" there is not the scenario's.
+TRIAL_MARK = "NOT_EVIDENCE"
 BUILD_GLOBS = ("*build*.log", "*build*.out", "*build*.stdout", "*/*build*.log", "*/*build*.out",
                "*/*build*.txt", "_builds/*.json")
 COMMITS_SEARCHED = 40
@@ -160,8 +163,10 @@ def table_exits(path: Path) -> dict[str, int]:
 
 
 def load_metrics(runs_root: Path) -> list[tuple[Path, dict[str, Any]]]:
-    """(run directory, metrics.json) of every run on disk."""
-    found = ((path.parent, read_json(path)) for glob in METRICS_GLOBS for path in sorted(runs_root.glob(glob)))
+    """(run directory, metrics.json) of every run on disk, without the marked trials."""
+    trials = {mark.parent.name for mark in runs_root.glob(f"*/{TRIAL_MARK}")}
+    found = ((path.parent, read_json(path)) for glob in METRICS_GLOBS for path in sorted(runs_root.glob(glob))
+             if path.relative_to(runs_root).parts[0] not in trials)
     return [(run_dir, doc) for run_dir, doc in found if doc is not None]
 
 

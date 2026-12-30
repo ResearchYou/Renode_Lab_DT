@@ -1440,6 +1440,19 @@ def test_the_reference_in_another_environment_needs_no_row(world) -> None:
     assert failed.status == "UNKNOWN" and "without a row in EXPECTED: power_on" in failed.evidence
 
 
+def test_a_marked_trial_is_no_evidence(world) -> None:
+    def disk(mark: bool):
+        def fly(lab: Lab) -> None:
+            lab.batch("trial/one", {"mine@s1": [], "reference@s9": ["landing"]})
+            if mark:
+                write(lab.root / "trial", {"NOT_EVIDENCE": "a solution written from the statement alone\n"})
+        return fly
+    counted = on_image(world, disk(False))
+    assert counted.status == "FAIL" or "mine" in counted.evidence, counted.evidence
+    item = on_image(world, disk(True))
+    assert item.status == "PASS" and "mine" not in item.evidence, item.evidence
+
+
 def test_rows_that_set_another_level_count_for_that_level(world) -> None:
     def disk(lab: Lab, tree: Path) -> None:
         for tag, digest in (("d2", D1), ("d2-l2", D2)):
