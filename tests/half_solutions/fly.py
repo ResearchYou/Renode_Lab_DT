@@ -95,6 +95,8 @@ TREES = [
          M1 / "heartbeat-after-pick-dropped.patch"),
     Tree(1, "slot-plus-1", "the own slot", "the next one", M1 / "slot-plus-1.patch"),
     Tree(2, "reference", "nothing", "-", right=True),
+    _right(2, "confirm-106", "106 samples of confirmation"),
+    _right(2, "confirm-186", "186 samples of confirmation"),
     _right(2, "pd-corner-0.7", "the high-passes of Pd at 0.7 Hz"),
     _right(2, "pd-corner-1.0", "the high-passes of Pd at 1.0 Hz"),
     _right(2, "pd-leaky-0.7", "Pd by a fourth-order high-pass and leaky integrators, 0.7 Hz"),

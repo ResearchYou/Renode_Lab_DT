@@ -28,6 +28,7 @@ parser-any-sender: always=native-tests sometimes=- class=host-only note=no stati
 confirm-51: always=native-tests,detector-bench,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; level 1's rule
 confirm-95: always=native-tests,detector-bench,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; the nearest rejected value below
 confirm-260: always=native-tests,detector-bench,pd-accuracy,peak-accuracy,pick-accuracy sometimes=beacon-resync,retransmit note=predicted for qn15: drawn copies, S1's late PICK passes one of the two in some runs; too late for the 3 s
+confirm-200: always=native-tests sometimes=detector-bench class=host-only note=longer than the 1.86 s the statement promises of a P; detector-bench fails on the seeds whose traces hold the ratio for fewer than 200 samples
 #
 # (4) Pd. A corner of 0.5 Hz is between right and wrong (docs/INSTRUCTOR.md) and has no row
 corner-0.075: always=native-tests,pd-accuracy sometimes=- note=the design study's
@@ -71,7 +72,9 @@ mask-confirm-76: always=detector-bench,station-audit sometimes=pick-accuracy,no-
 pd-from-peak: always=pd-accuracy sometimes=- class=red-team note=at seeds 1 and 10001; a constant times the peak acceleration
 #
 # accepted/: right designs that differ from the reference (the ends of the corners the statement admits, in
-# the hints' arrangement and in another one)
+# the hints' arrangement and in another one, and the ends of the confirmation)
+confirm-106: pass note=106 samples of confirmation, one more than a burst can hold
+confirm-186: pass note=186 samples of confirmation, the 1.86 s of the statement
 pd-corner-0.7: pass note=the high-passes of Pd at 0.7 Hz
 pd-corner-1.0: pass note=the high-passes of Pd at 1.0 Hz
 pd-leaky-0.7: pass note=a fourth-order high-pass at 0.7 Hz and two leaky integrators

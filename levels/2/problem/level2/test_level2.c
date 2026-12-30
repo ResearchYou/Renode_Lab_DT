@@ -162,6 +162,21 @@ static void test_arrivals(void)
     }
 }
 
+/* The statement promises 1.86 s and no more: 14 against 1 for 172 samples keeps the ratio at or above
+ * 4.0 for exactly that. */
+static void test_long_hold(void)
+{
+    struct qn_detector d;
+    int picks = 0;
+
+    qn_detector_init(&d);
+    for (int i = 0; i < 1600; i++) {
+        picks += qn_detector_step(&d, i >= 1200 && i < 1372 ? 14.0 : 1.0);
+    }
+    check(picks == 1, "every P wave holds the ratio at or above 4.0 for at least 1.86 s, some no longer: "
+                      "one pick from such a wave");
+}
+
 static void test_peak(void)
 {
     static const struct {
@@ -225,6 +240,7 @@ int main(void)
     test_parser();
     test_bursts();
     test_arrivals();
+    test_long_hold();
     test_peak();
     test_displacement();
     printf("%d checks, %d failed\n", checks, failures);

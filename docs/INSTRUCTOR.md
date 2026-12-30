@@ -216,8 +216,8 @@ drawn time from 12.5 to 24 s, so status bit 0 has to change in the right HEARTBE
 right Pd in any run (the largest Pd of a run is more than 2.25 times the smallest).
 
 **Right designs that differ from the reference** are trees too: [accepted/](../accepted/README.md), Pd with a
-corner of 0.7 or 1.0 Hz, in the hints' arrangement and as a fourth-order high-pass with leaky integrators. Every
-drawn run has to pass them.
+corner of 0.7 or 1.0 Hz, in the hints' arrangement and as a fourth-order high-pass with leaky integrators, and a
+confirmation of 106 or 186 samples. Every drawn run has to pass them.
 
 **Closed in qn17** (mutant `parser-waits-for-length`, which reported a beacon only once the claimed length was
 over): F7 is S1's, whose slot no station's frame precedes, and `7E 14 3B C4 91` stands before the first beacon that
@@ -440,7 +440,9 @@ beacon behind each possible cut (1 to 13 bytes).
 - Up to 25 December the simulation let a station hear n7 only. On the hub it hears the other stations and all
   the junk as well; the predictions of three parser mutants were wrong for that reason (seen on qn13).
 - A corner of 0.5 to 0.6 Hz for Pd, or above 1.0 Hz, is outside the statement but not refused by every draw.
-- A confirmation of 96 to 105 samples is refused by most draws, not all; 106 to 186 pass every one.
+- A confirmation of 96 to 105 samples is refused by most draws, not all; 106 to 186 pass every one. The upper
+  end is in the statement (every P holds the ratio 1.86 s, `MIN_P_RUN`), and `test_level2.c` fails above it;
+  `accepted/confirm-106`, `confirm-186` and the mutant `confirm-200` keep both sides.
 
 # Known limits of both levels
 

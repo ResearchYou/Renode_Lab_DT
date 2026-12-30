@@ -50,6 +50,9 @@ sensor holds rounding residue only. How long the ratio has to hold is now your d
 - **no PICK from a burst of up to 0.5 s**, whatever its amplitude and at 2 to 8 Hz, so inside your
   band-pass.
 
+What you know of the data: every P wave of a run holds the ratio at or above 4.0 for at least 1.86 s,
+and some fall below it soon after.
+
 ### 3. Peak and displacement
 
 - **Peak**: the PICK's second field is the largest absolute value of the band-passed Z (what
