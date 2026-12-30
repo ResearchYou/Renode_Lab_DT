@@ -91,7 +91,7 @@ def test_grade_module_imports_and_script_has_end_marker(tmp_path):
 
 def test_cpu_budget_per_level_and_wall_limit():
     import grade
-    assert grade.CPU_BUDGET_S == {1: 30, 2: 40}
+    assert grade.CPU_BUDGET_S == {1: 40, 2: 40}
     assert grade.WALL_LIMIT_S == 120.0
     for level, budget in grade.CPU_BUDGET_S.items():
         assert 0 < budget < grade.WALL_LIMIT_S, level

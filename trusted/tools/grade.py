@@ -47,11 +47,13 @@ GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 # The wall limit stays 120 s. The processor budget per level starts from three times the most
 # processor seconds that level's reference used on its image over seeds 1 to 20, rounded up to the
-# next 10 s: 20 s and 40 s (measured in lk07; see docs/MEASUREMENTS.md). Level 1 is 30 s and not
-# 20 s, because a correct level 1 firmware that polls and never sleeps used 17.8 to 19.2 s, and a
-# verdict must not depend on which side of a limit the load of the day puts a run.
+# next 10 s: 20 s and 40 s (measured in lk07; see docs/MEASUREMENTS.md). Level 1 is 40 s too: a
+# correct level 1 firmware that polls and never sleeps used 17.6 to 19.2 s and finishes the plan,
+# and processor seconds of one binary have been seen to grow 1.83 times with the node's load
+# (69.6 and 127.2 s, the contract's budget rule), so a stop of that firmware near the end of the plan, which
+# would be void, must be out of reach: 40 s is 2.08 times its worst.
 WALL_LIMIT_S = float(os.environ.get("ML_WALL_LIMIT_S", "120"))
-CPU_BUDGET_S = {1: 30, 2: 40}
+CPU_BUDGET_S = {1: 40, 2: 40}
 
 SHIM = """/* Trusted host shim for include/meterlink.h (only what ml_frame.c needs). */
 #ifndef ML_HOST_ZEPHYR_KERNEL_H

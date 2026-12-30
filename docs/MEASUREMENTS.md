@@ -160,3 +160,15 @@ One pod per image, 2 CPUs (`lk07-review-l1`, `lk07-review-l2` under `~/lab-runs/
 
 Over all six flown runs the never-sleeping level 1 firmware used 17.55 to 19.24 s: at most 64 % of
 30 s.
+
+## Level 1's budget after the review flight: 40 s
+
+The contract's rule is about a never-sleeping row that spends the budget: it must then be under half
+of the plan, because a stop in the second half is void. Level 1's never-sleeping firmware does not
+spend the budget; it finishes the plan in 17.55 to 19.24 s. What matters is then how far the budget
+is from it. The contract's budget rule records one tree and seed at 69.6 and 127.2 processor
+seconds in two pods, a factor of 1.83; 30 s is only 1.56 times 19.24 s. `grade.py` therefore holds
+**40 s at both levels** from the commit after `c2a02957`: 2.08 times the worst never-sleeping run and
+6.4 times the reference's most. The images `lk07-l1` and `lk07-l2` were built before this and hold
+30 s and 40 s; the next step's images (with the statements) are built from the tree as it is then,
+and their rows replace these.
