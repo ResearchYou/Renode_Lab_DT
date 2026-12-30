@@ -96,7 +96,7 @@ def test_t2_hint_ladder_shape_and_length():
                 assert bad not in body, (level, number, bad)
 
 
-def test_t3_hint_rows_fly_the_mutants(monkeypatch):
+def test_t3_hint_rows_fly_the_mutants():
     rows = parse_hint_rows()
     parsed = parse_hints()
     assert [(r[0], r[1]) for r in rows] == [(lvl, n) for lvl in (1, 2) for n in range(1, 9)]
@@ -114,21 +114,22 @@ def test_t3_hint_rows_fly_the_mutants(monkeypatch):
         if level == 1:
             link.T1 = 10**9
         try:
-            failed_rows = []
-            for seed in range(1, 11):
-                plan = link.draw(level, seed)
-                result, _meas, _verdict = link.evaluate(link.fly(plan, mutant), plan)
-                failed_rows.append({c for c, why in result.items() if why})
+            for base in (1, 50001):
+                failed_rows = []
+                for seed in range(base, base + 10):
+                    plan = link.draw(level, seed)
+                    result, _meas, _verdict = link.evaluate(link.fly(plan, mutant), plan)
+                    failed_rows.append({c for c, why in result.items() if why})
+                for check in red:
+                    count = sum(check in failed for failed in failed_rows)
+                    assert count == 10, (f"row level {level} hint {hint} ({mutant}) base {base}: "
+                                         f"`{check}` listed red but failed {count}/10 seeds")
+                for check in green:
+                    count = sum(check not in failed for failed in failed_rows)
+                    assert count == 10, (f"row level {level} hint {hint} ({mutant}) base {base}: "
+                                         f"`{check}` listed green but passed {count}/10 seeds")
         finally:
             link.T1 = old
-        for check in red:
-            count = sum(check in failed for failed in failed_rows)
-            assert count == 10, (f"row level {level} hint {hint} ({mutant}): "
-                                 f"`{check}` listed red but failed {count}/10 seeds")
-        for check in green:
-            count = sum(check not in failed for failed in failed_rows)
-            assert count == 10, (f"row level {level} hint {hint} ({mutant}): "
-                                 f"`{check}` listed green but passed {count}/10 seeds")
 
 
 def test_t4_hints_name_checks_and_rules_of_their_level():
@@ -154,3 +155,36 @@ def test_t5_scenario_design_document():
     assert 1200 <= words <= 2000, words
     for check in CHECKS:
         assert re.search(rf"(?<![A-Za-z0-9_-]){re.escape(check)}(?![A-Za-z0-9_-])", text), check
+
+
+def test_t6_hint_rows_quote_the_hint_and_only_red_checks():
+    """The symptom column is text of the hint, and a check it calls red is red for that mutant."""
+    parsed = {(lvl, n): body for lvl, hints in parse_hints().items() for n, _, body in hints}
+    for level, hint, mutant, red, _green, symptom in parse_hint_rows():
+        body = parsed[(level, hint)]
+        assert symptom and symptom in body, (level, hint, symptom)
+        called_red = re.sub(r"`[a-z-]+` is green but |except `[a-z-]+`", "", symptom)
+        named = [t for t in re.findall(r"`([a-z-]+)`", called_red) if t in CHECKS]
+        assert set(named) <= set(red), (level, hint, mutant, named)
+        assert len(named) <= 3, (level, hint, named)
+        only = re.match(r"Only `([a-z-]+)` is red", symptom)
+        if only:
+            assert red == [only.group(1)], (level, hint, red)
+
+
+def test_t8_hints_name_only_what_the_participant_has():
+    """Every name in backticks is in the level's starter, a given file, the host cases or the
+    statement; a hint must not name a variable of the reference."""
+    common = ["firmware/include/meterlink.h", "firmware/src/main.c", "firmware/src/ml_io.c",
+              "firmware/tests/test_frame.c", "firmware/tests/run.sh"]
+    own = {1: ["firmware/src/ml_frame.c", "firmware/src/meterlink.c", "ide/problem/problem.md"],
+           2: ["levels/2/firmware/src/ml_frame.c", "levels/2/firmware/src/meterlink.c",
+               "levels/2/problem/problem.md"]}
+    for level, hints in parse_hints().items():
+        text = "\n".join((ROOT / f).read_text(encoding="ascii") for f in common + own[level])
+        for number, _title, body in hints:
+            assert "docs/" not in body, (level, number, "names a file participants do not have")
+            for token in re.findall(r"`([^`]+)`", body):
+                for word in re.findall(r"[A-Za-z0-9_]+", token):
+                    assert re.search(rf"(?<![A-Za-z0-9_]){re.escape(word)}(?![A-Za-z0-9_])", text), \
+                        (level, number, token)

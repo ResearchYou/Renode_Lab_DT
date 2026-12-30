@@ -2,6 +2,7 @@
 
 Who writes the evidence of each check, and what the participant can control.
 How the scenario is built is in [SCENARIO.md](SCENARIO.md), hints in [hints.md](hints.md).
+R14 and R15 moved into level 1 because in the first round six of six passed them on the first judged run, without a hint.
 
 ## Evidence: who writes it
 
@@ -23,8 +24,8 @@ How the scenario is built is in [SCENARIO.md](SCENARIO.md), hints in [hints.md](
 | `window-used` | the `TX` times and `RX` of `reader.log` (R10) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | The window must be filled within 25 ms when more is left |
 | `not-ready` | `TX` and `RX` of `reader.log` (R11, R12) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | The meter must pause for `not ready` and resume at once from its `R` |
 | `retransmit` | `EV dropped`, `EV lostack` and `RX` of `reader.log` (R13) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | All outstanding frames must be sent again in the accepted band |
-| `once` | the `dup` step, `RX` and `READ` of `reader.log` (R14) | `ReaderPeer.cs` writes the plan and log; `link.evaluate` reads them | `READ` only by asking the harness | A repeated request gets `ready` only, with no new `ml_reg_read` |
-| `idle-end` | the silences and `RX` of `reader.log` (R15) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | The meter must give the association up after 2 s, refuse, and survive the short silence |
+| `once` | the `dup` step, `RX` and `READ` of `reader.log` (R14, level 1/2) | `ReaderPeer.cs` writes the plan and log; `link.evaluate` reads them | `READ` only by asking the harness | At level 1 and 2, a repeated request gets `ready` only, with no new `ml_reg_read` |
+| `idle-end` | the silences and `RX` of `reader.log` (R15, level 1/2) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | At level 1 and 2, the meter must give the association up after 2 s, refuse, and survive the short silence |
 
 `host-tests` compares the values outside the participant's process, but the participant's code owns that process: it can
 answer a call there with something its firmware does not compute, for example a table of the cases that do not change

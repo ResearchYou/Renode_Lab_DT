@@ -57,11 +57,10 @@ def weights(level):
 def test_t1_check_table(level):
     w = weights(level)
     emitted = set(checks.ids(level)) | {"trusted-inputs"}
-    pending = {"once", "idle-end"} if level == 1 else set()  # lk13: statement follows in build step
-    expected = [(cid, w[cid]) for cid in DOC["checks"] if cid in emitted and cid not in pending]
+    expected = [(cid, w[cid]) for cid in DOC["checks"] if cid in emitted]
     got = check_table(text(level))
     assert got == expected, f"level {level}: got {got}, expected {expected}"
-    assert sum(p for _, p in got) == (22 if level == 1 else 44)
+    assert sum(p for _, p in got) == (27 if level == 1 else 44)
     assert sum(w[cid] for cid in emitted) == (27 if level == 1 else 44)
 
 
@@ -89,7 +88,7 @@ def test_t2_rule_constants(level):
         "R15": [sc(link.T_IDLE), sc(link.V_SILENT)],
     }
     for rid, wants in required.items():
-        if rid in ("R10", "R12", "R13", "R15") and level == 1:
+        if rid in ("R10", "R12", "R13") and level == 1:
             continue
         assert rid in lines, f"level {level}: rule {rid} missing"
         for want in wants:
@@ -97,6 +96,9 @@ def test_t2_rule_constants(level):
     allowed = {
         ms(link.V_ANSWER), ms(link.V_BURST), ms(link.T1), ms(link.V_T1[0]), ms(link.V_T1[1]),
         sc(link.T_IDLE), sc(link.V_SILENT), f"{link.BODY_MAX} bytes", f"{link.BODY_MAX - 4} bytes",
+        "16 bytes",
+        f"{link.SHORT_QUIET[0] / 1e6:g} s", f"{link.SHORT_QUIET[1] / 1e6:g} s",
+        f"{link.LONG_QUIET[0] / 1e6:g} s", f"{link.LONG_QUIET[1] / 1e6:g} s",
     }
     for rid, line in lines.items():
         for num, unit in re.findall(r"(\d+(?:\.\d+)?) (ms|s|bytes)\b", line):
@@ -215,7 +217,7 @@ def test_t4_example_e6_lines():
 # T5: terms, ASCII only, no TODO or placeholder, level 1 names no level 2 check or R8..R15.
 TERMS_1 = ["flag", "byte stuffing", "check (CRC)", "address", "control byte", "send number",
            "receive number", "modulo 8", "information frame", "ready", "not ready", "acknowledge",
-           "message", "request", "answer"]
+           "message", "request", "answer", "repeated request", "good frame", "silence"]
 TERMS_2 = TERMS_1 + ["window", "outstanding", "time-out", "cumulative"]
 
 
@@ -248,30 +250,34 @@ def test_t5_terms_and_text(level):
     if level == 1:
         for cid in checks.ONLY_LEVEL_2:
             assert f"`{cid}`" not in body, f"level 1 names level 2 check {cid}"
-        for n in range(8, 16):
+        for n in range(8, 14):
             assert not re.search(rf"\bR{n}\b", body), f"level 1 names R{n}"
 
 
-# T6: level 2's starter sentence names exactly the checks that are 0 of 20 in the run-anyway table.
+# T6: level 2's starter sentence names exactly the checks the model predicts red and green.
+MODEL_STARTER_RED = {
+    "reads", "split", "ignores", "long", "frame-size", "window-limit", "window-used",
+    "not-ready", "retransmit", "once", "idle-end",
+}
+MODEL_STARTER_GREEN = {"framing", "connect", "sequence", "run-completes"}
+
+
 def test_t6_starter_sentence():
-    doc = (ROOT / "docs" / "MEASUREMENTS.md").read_text(encoding="ascii")
-    m = re.search(r"ML_RUN_ANYWAY=1.*?\n(.*?)(?=\n## |\Z)", doc, re.S)
-    assert m, "run-anyway table not found"
-    zero = set()
-    seen = 0
-    for line in m.group(1).splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) == 4 and re.fullmatch(r"\d+", cells[1]) and re.fullmatch(r"\d+", cells[3]):
-            for name, num in ((cells[0], cells[1]), (cells[2], cells[3])):
-                seen += 1
-                if int(num) == 0:
-                    zero.add(name)
-    assert seen == len(DOC["checks"]), f"parsed {seen} cells of the run-anyway table"
     body = text(2)
     sentences = re.split(r"(?<=\.)\s+", " ".join(body.split()))
-    hit = [s for s in sentences if "0 of 20" in s]
-    assert hit, "no sentence with 0 of 20"
-    named = set()
-    for s in hit:
-        named |= set(re.findall(r"`([^`]+)`", s)) & set(DOC["checks"])
-    assert named == zero, f"named {sorted(named)}, zeros {sorted(zero)}"
+    red_hit = [s for s in sentences if "fails in the model on exactly these checks" in s]
+    assert red_hit, "no startup model sentence"
+    red_named = set(re.findall(r"`([^`]+)`", red_hit[0])) & set(DOC["checks"])
+    assert red_named == MODEL_STARTER_RED, f"named {sorted(red_named)}"
+    green_hit = [s for s in sentences if "It passes " in s]
+    assert green_hit, "no starter green sentence"
+    green_named = set(re.findall(r"`([^`]+)`", green_hit[0])) & set(DOC["checks"])
+    assert green_named == MODEL_STARTER_GREEN, f"named {sorted(green_named)}"
+    assert "20 seeds" in " ".join(body.split())
+    assert "graded starter stays 2 of 44" in body
+
+
+# T7: statement length limits.
+@pytest.mark.parametrize("level,limit", [(1, 2500), (2, 3500)])
+def test_t7_statement_length(level, limit):
+    assert len(text(level).split()) <= limit
