@@ -81,3 +81,13 @@ With 21 cases, `cc` on the relay (the pod's rows above are the 19-case suite):
 stubs `21 cases, 6 passed, 15 failed`; smoke `21 cases, 21 passed, 0 failed`; `priority_lowest`
 `21 cases, 19 passed, 2 failed` (the two new cases); `WRONG_DECODE_REVERSED` 5 failed;
 `WRONG_THRESHOLD_GT` 4 failed; `WRONG_DEBOUNCE_NONE` 2 failed.
+
+## Decided at the review: one contract for `mp_debounce_step`
+
+SPEC section 3 accepted a 5 ms window, a 50 ms window and an edge-lockout debouncer, and section 7
+fixed the output of the pure debouncer at 130 ms for a contact that closes at 100 ms. Both cannot
+hold for one function: a red host suite ends the run, so a student with an accepted 50 ms window
+would fail before the simulation. `mp_debounce_step` now has one contract, a 30 ms stable window,
+written in `mp_pure.h`, and the host suite judges it exactly. The run checks still accept every
+key-debounce method of section 3: a firmware may debounce its keys in `medpanel.c` with another
+method, as the matrix's alternatives do, with a correct `mp_debounce_step` beside it.

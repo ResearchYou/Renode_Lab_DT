@@ -5,6 +5,7 @@
 #include <mp_pure.h>
 
 #include <stdio.h>
+#include <string.h>
 
 struct decode_case {
 	const char *name;
@@ -125,7 +126,7 @@ static void run_debounce(void)
 
 		mp_debounce_init(&d);
 		while (i < sizeof(debounce_steps) / sizeof(debounce_steps[0]) &&
-		       debounce_steps[i].name == name) {
+		       strcmp(debounce_steps[i].name, name) == 0) {
 			const struct debounce_step *s = &debounce_steps[i];
 			int changed = mp_debounce_step(&d, s->raw, s->now_us, &out) ? 1 : 0;
 
