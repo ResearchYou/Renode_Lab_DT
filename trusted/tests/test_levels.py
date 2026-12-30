@@ -1,5 +1,6 @@
 """The three levels: sizes, starters, tables, and what goes into the image."""
 import re
+import shutil
 import subprocess
 
 import host_matrix
@@ -43,6 +44,20 @@ def test_no_starter_gives_away_a_later_level(level):
 def test_the_host_suite_takes_the_reference_and_not_the_starter(level):
     assert run_local.run(ROOT / host_matrix.TREES[level], level).ok
     assert not run_local.run(ROOT / host_matrix.STARTERS[level], level).ok
+
+
+def test_a_transmitter_may_wait_after_its_last_frame(tmp_path):
+    """A last frame that also fills its block may leave the waiting flag set: a loop that asks for `done`
+    first never sees it. A persona of the round on vg09-l2 wrote it so and was refused."""
+    tree = shutil.copytree(ROOT / host_matrix.TREES[2], tmp_path / "tree")
+    source = tree / "src/gw_isotp.c"
+    text = source.read_text()
+    assert text.count("} else if (tx->block_size > 0u") == 1
+    source.write_text(text.replace("} else if (tx->block_size > 0u", "}\n        if (tx->block_size > 0u"))
+    assert run_local.run(tree, 2).ok
+    # The same flag before the last frame is the rule itself.
+    source.write_text(text.replace("tx->block_sent >= tx->block_size", "tx->block_sent > tx->block_size"))
+    assert not run_local.run(tree, 2).ok
 
 
 def test_scenario_yaml_says_what_the_grader_does():

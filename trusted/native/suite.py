@@ -196,7 +196,10 @@ def isotp_cases(rng: random.Random, out: list[Case]) -> None:
                     g.add("tx_next", (), (0, b"", 1, 0), "nothing before the flow control allows it")
                 continue
             frame = model.next_frame()
-            g.add("tx_next", (), (1, frame, int(model.waiting_fc), int(model.done)), "frame, waits for flow control, done")
+            if model.done:  # nothing is left to wait for: what a full last block leaves behind is not asked
+                g.add("tx_next", (), lambda v, f=frame: (v[0], bytes(v[1]), v[3]) == (1, f, 1), "the last frame, done")
+            else:
+                g.add("tx_next", (), (1, frame, int(model.waiting_fc), 0), "frame, waits for flow control, done")
 
     for length in (1, 7, 8, 13, 14, 20, 51):
         send(f"{length}", length, [(0, 0, 5)])
