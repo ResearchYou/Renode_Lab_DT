@@ -1,0 +1,117 @@
+"""carry_round.py: when a persona round on one image counts for another."""
+import json
+import sys
+import tarfile
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import carry_round as cr  # noqa: E402
+
+SOURCE = {"image": "demo", "personas": "demo", "replay": {"seed": "DEMO_SEED"}}
+HOST_RED = [{"id": "native-tests", "passed": False}, {"id": "answers", "passed": False, "detail": "not run: the host suite failed"}]
+TWIN_RED = [{"id": "native-tests", "passed": True}, {"id": "answers", "passed": False, "detail": "5 of 9"}]
+GREEN = [{"id": "native-tests", "passed": True}, {"id": "answers", "passed": True}]
+
+
+def surface(root: Path, tag: str, statement: str = "read this") -> Path:
+    for name, text in (("problem/problem.md", statement), ("firmware/src/main.c", "int main;"), (".extracted", tag)):
+        path = root / f"demo-{tag}" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    return root / f"demo-{tag}"
+
+
+def session(tmp_path: Path, persona: str, runs: list[tuple[list[dict], dict]], mode: str = "solve", **summary: object) -> None:
+    name = f"d1--{persona}--20260101T000000Z"
+    folder = tmp_path / "sessions" / name / "private"
+    doc = {"image": "renode-lab/demo:d1", "persona": {"id": persona, "mode": mode},
+           "runs": [{"passed": all(c["passed"] for c in checks)} for checks, _ in runs], **summary}
+    for place in (folder, tmp_path / "results/personas/demo" / name):
+        place.mkdir(parents=True)
+        (place / "summary.json").write_text(json.dumps(doc))
+    for n, (checks, run) in enumerate(runs, 1):
+        out = folder / f"runs/r{n:02d}"
+        (out / "output/output").mkdir(parents=True)
+        (out / "output/output/results.json").write_text(json.dumps(
+            {"checks": checks, "passed": all(c["passed"] for c in checks), "run": run}))
+        (out / "main.c").write_text(f"{persona} {n}")
+        with tarfile.open(out / "firmware.tgz", "w:gz") as archive:
+            archive.add(out / "main.c", "src/main.c")
+
+
+@pytest.fixture
+def world(tmp_path):
+    session(tmp_path, "ana", [(HOST_RED, {}), (TWIN_RED, {"seed": 7}), (GREEN, {"seed": 8})])
+    session(tmp_path, "bob", [(GREEN, {"seeds": [3, 4]})])
+    session(tmp_path, "eve", [(GREEN, {"seed": 9})], mode="red-team")
+    surface(tmp_path, "d1")
+    surface(tmp_path, "d2")
+    return tmp_path
+
+
+def pack(world: Path, new: str = "d2") -> list[dict]:
+    return cr.pack(world / "out", "demo", SOURCE, "d1", new, world / "sessions", world / "results",
+                   (world / "demo-d1", world / f"demo-{new}"))
+
+
+def fly(world: Path, rows: dict[str, tuple[str, str]]) -> dict:
+    table = world / "out/runs/p1/table.tsv"
+    table.parent.mkdir(parents=True)
+    table.write_text("label\texit\tverdict\tfailed\n" + "".join(f"{k}\t0\t{v}\t{f}\n" for k, (v, f) in rows.items()))
+    return cr.report(world / "out")
+
+
+SAME = {"ana-r01@any": ("fail", "native-tests"), "ana-r02@s7": ("fail", "answers"), "ana-r03@s8": ("pass", "-"),
+        "bob-r01@s3": ("pass", "-"), "bob-r01@s4": ("pass", "-")}
+
+
+def test_one_row_per_judged_run_and_seed(world):
+    assert len(pack(world)) == 4  # the red-team session is not the round
+    rows = (world / "out/ROWS.tsv").read_text().splitlines()[1:]
+    assert rows == ["ana-r01@any\tana-r01\t", "ana-r02@s7\tana-r02\tDEMO_SEED=7", "ana-r03@s8\tana-r03\tDEMO_SEED=8",
+                    "bob-r01@s3\tbob-r01\tDEMO_SEED=3", "bob-r01@s4\tbob-r01\tDEMO_SEED=4"]
+    assert (world / "out/ana-r02/src/main.c").read_text() == "ana 2"
+
+
+def test_another_statement_is_refused(world):
+    surface(world, "d3", "read this instead")
+    with pytest.raises(cr.CarryError, match="sees something else on the new image: problem/problem.md"):
+        pack(world, "d3")
+    assert not (world / "out").exists()
+
+
+def test_a_missing_surface_is_an_error(world):
+    with pytest.raises(cr.CarryError, match="extract it"):
+        pack(world, "d9")
+
+
+def test_a_run_missing_on_disk_is_an_error(world):
+    (world / "sessions/d1--ana--20260101T000000Z/private/runs/r02/firmware.tgz").unlink()
+    with pytest.raises(cr.CarryError, match="r02: no results.json or no firmware.tgz"):
+        pack(world)
+
+
+def test_a_round_whose_runs_all_repeat_is_carried(world):
+    pack(world)
+    doc = fly(world, SAME)
+    assert (doc["carried"], doc["same"], doc["judged_runs"], doc["differs"]) == (True, 4, 4, [])
+
+
+@pytest.mark.parametrize("change, now", [
+    ({"ana-r03@s8": ("fail", "answers")}, "fail"),            # a pass that fails now
+    ({"ana-r02@s7": ("fail", "answers,native-tests")}, "fail"),  # another reason
+    ({"bob-r01@s4": ("fail", "answers")}, "fail"),            # one seed of two
+    ({"bob-r01@s4": ("void", "-")}, "void"),
+])
+def test_one_run_that_does_not_repeat_stops_it(world, change, now):
+    pack(world)
+    doc = fly(world, SAME | change)
+    assert (doc["carried"], doc["same"], [d["now"] for d in doc["differs"]]) == (False, 3, [now])
+
+
+def test_a_row_that_did_not_fly_stops_it(world):
+    pack(world)
+    doc = fly(world, {k: v for k, v in SAME.items() if k != "bob-r01@s4"})
+    assert not doc["carried"] and doc["differs"][0]["now"] == "not flown"

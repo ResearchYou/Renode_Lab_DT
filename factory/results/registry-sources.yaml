@@ -70,6 +70,7 @@ scenarios:
     title: YubiKey
     personas: yubikey
     image: yubikey
+    replay:    {seed: YK_SEED}
     record:    {worktree: ~/lab-wt/yubikey-l3, ref: eb974926, images: {2: yk19-l2, 3: yk19, 4: yk19-l4}}   # yk17 (~/lab-audit/yubikey) until 29 Dec 23:44
   gridsync:
     title: GridSync

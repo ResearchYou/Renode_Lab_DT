@@ -299,10 +299,12 @@ def last_rounds(rounds: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
+    """The last round of every judged level. A round on another image counts when carry_round.py repeated it."""
     rounds = last_rounds(entry["rounds"])
     if not rounds:
         return UNKNOWN, "no persona round", ""
-    labels, words = [], []
+    judged = set(entry["images"].values())
+    labels, words, counted = [], [], {}  # counted: judged tag -> verdict of the round that counts for it
     for r in rounds:
         if r.get("first_run_passes_untroubled", r["first_run_passes_no_hint"]) == r["sessions"]:
             labels.append("FAIL-EASY")
@@ -315,15 +317,31 @@ def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
         if r.get("sessions_with_local_checks"):
             words[-1] += (f", failed a local check before the first judged run: "
                           f"{r['sessions_failed_local_first']} of {r['sessions']} sessions")
-        if r["tag"] not in entry["persona_images"]:
+        carried = next((c for c in entry.get("carried", []) if c["from"] == r["tag"] and c["to"] in judged), None)
+        if r["tag"] in judged:
+            counted[r["tag"]] = labels[-1]
+        elif carried and carried["carried"]:
+            counted[carried["to"]] = labels[-1]
+            words[-1] += (f" (counts for {carried['to']}: the participant sees the same bytes, and all "
+                          f"{carried['judged_runs']} judged runs get the same verdict there)")
+        elif carried:
+            words[-1] += (f" (does not count for {carried['to']}: {carried['judged_runs'] - carried['same']} of "
+                          f"{carried['judged_runs']} judged runs do not repeat there)")
+        elif r["tag"] not in entry["persona_images"]:
             words[-1] += f" (the persona image is now {', '.join(entry['persona_images']) or 'none'})"
-    failed = [label for label in labels if label != PASS]
     # A promotion changes the images of record, not what the personas ran: a round on an image that
     # is no longer judged says as little about the record as about a candidate.
-    if not {r["tag"] for r in rounds} & set(entry["images"].values()):
-        whose = "the candidate" if entry.get("basis") == "candidate" else "the images of record"
+    whose = "the candidate" if entry.get("basis") == "candidate" else "the images of record"
+    if not counted:
         return UNKNOWN, f"no persona round on {whose}; before it, {'/'.join(sorted(set(labels)))} on {'; '.join(words)}", ""
-    return (FAIL if failed else PASS), "; ".join(words), "/".join(sorted(set(failed)))
+    failed = sorted({label for label in counted.values() if label != PASS})
+    if failed:
+        return FAIL, "; ".join(words), "/".join(failed)
+    # One level's round had passed the whole scenario (AquaLine, PinVault, YubiKey, until 30 December).
+    open_levels = [f"level {level} ({tag})" for level, tag in sorted(entry["images"].items()) if tag not in counted]
+    if open_levels and rounds[-1]["level"] is not None:
+        return UNKNOWN, f"no round counts for {', '.join(open_levels)}; {'; '.join(words)}", ""
+    return PASS, "; ".join(words), ""
 
 
 def margins(entry: dict[str, Any]) -> tuple[str, str]:

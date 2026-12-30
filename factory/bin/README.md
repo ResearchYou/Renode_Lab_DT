@@ -43,6 +43,16 @@ Then replace `record` by the content of `candidate`, delete `candidate`, run `re
 `gate --all --markdown factory/results/GATE.md`, and commit the four files together. The preflight
 accepts the new tags from then on and refuses the old ones.
 
+## A persona round on an earlier image
+
+```bash
+carry_round.py pack ~/lab-runs/carry/coldgate-cg17-l1 --scenario coldgate --from cg15-l1 --to cg17-l1   # refuses when the surfaces differ
+lab batch --image renode-lab/coldgate:cg17-l1 --rows .../ROWS.tsv --pack ~/lab-runs/carry/coldgate-cg17-l1 --out .../runs --id ...
+carry_round.py report ~/lab-runs/carry/coldgate-cg17-l1    # writes results/personas/coldgate/carried-cg17-l1.json, read by gate item (g)
+```
+
+Both surfaces must be under `~/lab-sessions/surfaces/<image>-<tag>` (`session.py extract`). The rule is in the contract, section 7.
+
 ## Tag = commit, digest
 
 `lab build` prints one JSON line and keeps it as `~/lab-runs/_builds/<image>-<tag>-<time>.json`:

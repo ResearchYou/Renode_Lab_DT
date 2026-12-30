@@ -95,7 +95,7 @@ def pack(out: Path, sources: dict[str, Any], sessions: Path, seeds: list[str], o
     seen: dict[tuple[str, str], dict[str, Any]] = {}
     for item in rejected(sessions):
         name, source = by_image.get(item["image"].rpartition(":")[0], (None, None))
-        if source is None or (only and name not in only) or "replay" not in source:
+        if source is None or (only and name not in only) or "past_red_suite" not in source.get("replay", {}):
             continue
         record = {int(k): v for k, v in source["record"]["images"].items()}
         level = level_of(item["tag"], record)

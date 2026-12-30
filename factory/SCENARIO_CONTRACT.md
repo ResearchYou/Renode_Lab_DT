@@ -162,7 +162,7 @@ and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` write
 | (d) host/target split | a mutant patch adds an `__arm__` branch (right on the host, wrong on the target); or the scenario has no host suite at all (no such check declared, none in EXPECTED: every check but `build` is judged from the run) | - | none does, and there is a host suite |
 | (e) void runs | the validator calls `infrastructure_error`, or labkit is 1.2.0 or newer (in the tree, or named by a base image tag ending in `-kitX.Y.Z`) | an older labkit, or no lab base image | labkit comes from a base image tag that does not name its version |
 | (f) baseline | `scenario.yaml` declares `baseline` (for every level when given per level) with ids from `checks` | not declared, ids that are not checks, or a graded starter run of the judged tree that passes other checks | one list for several levels and no graded starter run of this level to compare; a starter run that differs in a tree that does not write `run.matrix_only` |
-| (g) ceiling and floor | the last persona round lies between the two | FAIL-EASY: every session passed on its first judged run without a hint and without a failed local check before it. FAIL-HARD: nobody passed in budget | no round yet, or none on the candidate |
+| (g) ceiling and floor | at every level the last persona round lies between the two and ran on the judged image, or `carry_round.py` repeated it there (below) | FAIL-EASY: every session passed on its first judged run without a hint and without a failed local check before it. FAIL-HARD: nobody passed in budget | no round yet, or none that counts for the judged image of some level |
 | (h) reference margin | every margin in `margins.json` is at least 25 % (a row of class `noise` instead has sigma at least 4.5, an accepted solution's 4.0, with at least 2000 draws, 0 failures and normal kurtosis), and its `image` names the tag that produced them | a smaller margin, a noise row under its sigma, or one that does not follow from its own numbers | no `margins.json`, checks missing from it, or measured on something else than an image of the scenario (native flights, a simulation), or on a tag of the scenario that is not the judged one |
 | (i) sandbox | the harness uses `labkit.sandbox` and compares the trusted files: `trusted-inputs` is a check, or the harness records it when a file changed | the mutants are copied into the image, or the harness builds as root (no `labkit.sandbox`, no change of user) | the harness changes user in a way of its own, or nothing compares the trusted files |
 | (j) end of the run | the harness uses `labkit.completion` and `run-completes` is a check | it starts Renode without | `run-completes` is missing, or no start of Renode was found |
@@ -176,6 +176,13 @@ and (j) see that the kit is used, not that it is used in the right order.
 "Every setting" in (l) means the settings the mutants share. A mutant whose fault shows at one seed only may be
 run there in place of a shared one (GhostTag's `arch_rollover_page_one@s3`): it is whole when it was judged at as
 many settings as the others share, and its own setting is asked of no other mutant.
+
+### A round on an earlier image
+
+A session is what the participant read and what the grader answered. A round therefore counts for a later image when the
+participant's surface (statement, starter, notes) is byte for byte the same and every judged submission of the round, flown
+again at its own seeds, gets the same verdict and the same failed checks. `factory/bin/carry_round.py` refuses on the first and
+measures the second; one submission that does not repeat, and the round does not count. A changed word in a statement needs a new round.
 
 ### Rules that came from an incident
 

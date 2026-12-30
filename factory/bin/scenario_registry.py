@@ -950,6 +950,12 @@ def persona_rounds(results: Path) -> list[dict[str, Any]]:
     return sorted((round_facts(tag, docs) for tag, docs in groups.items()), key=lambda r: (r["last_started"], r["tag"]))
 
 
+def carried_rounds(results: Path) -> list[dict[str, Any]]:
+    """What carry_round.py wrote: which round's judged runs repeat on which later image."""
+    docs = [json.loads(read(path)) for path in sorted(results.glob("carried-*.json"))]
+    return [{key: doc[key] for key in ("from", "to", "judged_runs", "same", "carried")} for doc in docs]
+
+
 def image_tags(tree: Path, image: str, results: Path, rounds: list[dict[str, Any]]) -> dict[str, list[str]]:
     pattern = re.compile(rf"(?<![\w-]){re.escape(image)}:([a-z][\w.-]*\d[\w.-]*)")
     text = "\n".join(read(p) for p in files_under(tree, "docs", "trusted", "tests")
@@ -1067,7 +1073,7 @@ def scenario_facts(name: str, source: dict[str, Any], basis: str, worktrees: Pat
                              "worktree": str(chosen["worktree"]), "image": source["image"], "images": images,
                              "persona_images": list(source["record"]["images"].values()),
                              "candidate_images": list(candidate["images"].values()) if candidate else [],
-                             "rounds": rounds, "error": None}
+                             "rounds": rounds, "carried": carried_rounds(results), "error": None}
     worktree = worktrees / Path(chosen["worktree"]).expanduser()
     with tempfile.TemporaryDirectory(prefix="registry-") as tmp:
         tree, scratch = Path(tmp) / "tree", Path(tmp) / "scratch"

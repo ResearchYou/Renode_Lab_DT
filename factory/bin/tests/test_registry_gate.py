@@ -660,6 +660,30 @@ def test_difficulty_with_a_round_lacking_the_new_keys() -> None:
     assert words == "d2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0"
 
 
+def round_of(tag: str, level: str, untroubled: int = 0) -> dict:
+    return {"tag": tag, "level": level, "sessions": 2, "first_run_passes_no_hint": untroubled,
+            "first_run_passes": untroubled, "passed_in_budget": 2, "hints_taken": 0}
+
+
+def carried(old: str, new: str, same: int = 9) -> dict:
+    return {"from": old, "to": new, "judged_runs": 9, "same": same, "carried": same == 9}
+
+
+@pytest.mark.parametrize("rounds, carry, status, words", [
+    ([round_of("e2-l1", "1"), round_of("e2-l2", "2")], [], "PASS", "e2-l1: 2 of 2"),
+    ([round_of("e2-l1", "1")], [], "UNKNOWN", "no round counts for level 2 (e2-l2)"),
+    ([round_of("e2-l1", "1"), round_of("e1-l2", "2")], [], "UNKNOWN", "no round counts for level 2 (e2-l2)"),
+    ([round_of("e2-l1", "1"), round_of("e1-l2", "2")], [carried("e1-l2", "e2-l2")], "PASS", "all 9 judged runs get the same"),
+    ([round_of("e2-l1", "1"), round_of("e1-l2", "2")], [carried("e1-l2", "e2-l2", 8)], "UNKNOWN", "1 of 9 judged runs do not"),
+    ([round_of("e2-l1", "1"), round_of("e1-l2", "2", 2)], [carried("e1-l2", "e2-l2")], "FAIL", "counts for e2-l2"),
+    ([round_of("e1-l1", "1", 2), round_of("e1-l2", "2")], [carried("e0-l1", "e2-l1")], "UNKNOWN", "no persona round on"),
+])
+def test_every_level_needs_a_round_that_counts(rounds: list, carry: list, status: str, words: str) -> None:
+    entry = {"rounds": rounds, "carried": carry, "persona_images": ["e2-l1", "e2-l2"], "images": {"1": "e2-l1", "2": "e2-l2"}}
+    got, text, _ = gate.difficulty(entry)
+    assert got == status and words in text
+
+
 # ---- margins
 
 @pytest.mark.parametrize("change, status", [
