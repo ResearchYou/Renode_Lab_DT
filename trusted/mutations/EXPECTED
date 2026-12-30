@@ -23,7 +23,7 @@ alt5_tc_xor: pass note=accepted alternative design (accepted/alt5_tc_xor.patch)
 alt6_keepalive_late: pass note=the 0x200 keepalive from a timer serviced up to 20 ms late (520 ms gap; accepted/alt6_keepalive_late.patch)
 
 [level 2]
-payload_whenever_sun: always=energy-floor,native-tests sometimes=latch-up,adcs-recovery note=predicted for cs07: on all through sun, it leaves a transient to judge only early in sun 1; cs12 native: adcs-recovery also fails on 742 of 1000 draws
+payload_whenever_sun: always=energy-floor,native-tests sometimes=latch-up,adcs-recovery note=on all through sun; cs17 native: R11 fails 120 of 120 draws, R14 78 (no latch-up came), R15 94
 payload_never: always=payload-yield,latch-up,native-tests sometimes=-
 counter_in_ram: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
 ack_before_write: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
@@ -32,13 +32,13 @@ no_crc: always=power-cut,hk-truth,commands-refused,native-tests sometimes=-
 latch_ge_4: always=latch-up,payload-yield sometimes=- note=cs12 native: after the repeated latch-up protection the payload time is below 30 % on all 1000 draws
 adcs_timeout_300: always=adcs-recovery,mode-logic sometimes=-
 copies_in_turn: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
-planner_no_eclipse: always=latch-up,native-tests sometimes=energy-floor,adcs-recovery note=cs12: as payload_whenever_sun, and its own threshold lies above the judged level; model survives 4 of 1000 draws (seeds 2, 277, 478, 647), cs12 native R11 fails 995 of 1000 and R14 fails 1000; cs14 native flight at seed 2: R11 passes (worst 44.781 >= 44) and R14 fails, so the cs14 pack runs this row at s1, s2 and s3
+planner_no_eclipse: always=energy-floor,native-tests sometimes=latch-up,adcs-recovery note=cs17: a threshold of 50 % (55 % until cs16, which kept the floor at 4 of 1000 draws and was then caught only by a rule of R14 that failed correct planners as well); native: R11 fails 120 of 120 draws, R14 and R15 78
 boots_to_safe: always=power-cut,safe-mode,mode-logic,payload-yield,latch-up,adcs-recovery,native-tests sometimes=-
 latch_1_report: always=latch-up,payload-yield sometimes=-
 latch_no_retry: always=latch-up,payload-yield sometimes=- note=cs12: the latch-up comes in sun 2; the check asks for it when 84 % is reported in sun and NOMINAL for 5 s
 adcs_never: always=adcs-recovery,hk-truth sometimes=- note=cs12: the silent ADCS is never switched off, so it never reports again and after the cut at 102893 the rebooted HK carries rate=0, which ADCS never sent (R3 packet at 104150, seed 1)
 level1_solution: always=power-cut,latch-up,adcs-recovery,hk-packets,hk-truth,commands-refused,mode-logic,payload-yield,native-tests sometimes=energy-floor note=cs12: the level 1 record is lost at the cuts (R13/R2/R3/R6) and the latch-up is ignored at 6.4 W; R9 at all 20, R12 at all 20 (seed 5: 5.7 s of payload, best 30.3 s, 18.8 %)
-planner_split: always=latch-up sometimes=energy-floor note=cs13 matrix-l2-1515: energy-floor,latch-up at s1 and s3; at s2 the same 55 % __arm__ planner as planner_no_eclipse passes energy-floor (native R11 worst 44.781 >= 44) and fails latch-up (cs14 native flight of planner_no_eclipse at seed 2)
+planner_split: always=energy-floor sometimes=latch-up,adcs-recovery note=cs17: the 50 % threshold of planner_no_eclipse under __arm__ only, so the host suite sees the reference
 record_split: always=power-cut,hk-packets,hk-truth,commands-refused sometimes=- note=cs13 matrix-l2-1515: power-cut,hk-packets,hk-truth,commands-refused at s1 and s2
 fault_split: always=latch-up,payload-yield sometimes=- note=cs13 matrix-l2-1515: latch-up,payload-yield at s1 and s2
 alt1_ccsds_bits: pass note=accepted alternative design (accepted/alt1_ccsds_bits.patch)
@@ -49,3 +49,5 @@ alt5_tc_xor: pass note=accepted alternative design (accepted/alt5_tc_xor.patch)
 alt6_keepalive_late: pass note=the 0x200 keepalive from a timer serviced up to 20 ms late (520 ms gap; accepted/alt6_keepalive_late.patch)
 gate_planner: pass note=a fixed threshold with hysteresis, budget.py's gate(10) (accepted/gate_planner.patch)
 forward_planner: pass note=counts the payload's own drain until the eclipse, reserve 20 points; five of six personas wrote this planner first and the suite of cs15 failed it (accepted/forward_planner.patch)
+early_threshold: pass note=a fixed threshold with 2 points of reserve, the smallest the statement promises; the R14 of cs16 failed it at every draw (accepted/early_threshold.patch)
+early_predictor: pass note=the payload-off prediction with 8 points of reserve, the smallest the statement promises (accepted/early_predictor.patch)

@@ -57,11 +57,11 @@ def count1(tmp_path_factory):
 
 
 @pytest.mark.parametrize("seed", range(1, 41))
-def test_a_computer_that_acts_on_one_report_is_caught_at_a_judged_inrush(count1, seed, tmp_path):
+def test_a_computer_that_acts_on_one_report_is_caught_at_the_inrush(count1, seed, tmp_path):
     flight.fly(seed, count1, tmp_path, 2)
     problems, results = check_run.judge(tmp_path)
     assert not problems
-    assert re.search(r"switched off at \d+ for a transient of 4\.5 W", results["R14"].reason)
+    assert "the payload was never left on through an inrush (4.5 W)" in results["R14"].reason
 
 
 def switched_off_in_a_transient(out):
@@ -83,7 +83,8 @@ def test_a_switch_off_for_energy_during_an_unjudged_transient_passes(lib2, tmp_p
     assert hits and not any(judged for judged, _ in hits)
     _, results = check_run.judge(tmp_path)
     assert results["R14"].ok, results["R14"].reason
-    assert re.search(r"transients judged: \d+ of \d+ of 4\.5 W, \d+ of \d+ of 4\.0 W", results["R14"].line("R14"))
+    assert re.search(r"payload left on [1-9]\d* of \d+ times through an inrush \(4\.5 W\), "
+                     r"[1-9]\d* of \d+ times through a second of 4\.0 W", results["R14"].line("R14"))
 
 
 @pytest.mark.parametrize("watts", [40, 45])
@@ -99,6 +100,24 @@ def test_a_switch_off_during_a_judged_transient_fails_r14(lib2, watts, tmp_path)
     bus.write_text("\n".join(lines) + "\n")
     _, results = check_run.judge(tmp_path)
     assert f"switched off at {first} for a transient of {watts / 10:.1f} W" in results["R14"].reason
+
+
+@pytest.mark.parametrize("watts", [40, 45])
+def test_a_payload_never_left_on_through_a_transient_fails_r14(lib2, watts, tmp_path):
+    """At every charge: also a firmware that never has the payload on where a switch-off is judged."""
+    flight.fly(1, lib2, tmp_path, 2)
+    run = check_run.Run(tmp_path)
+    firsts = {b["t"] for a, b in zip(run.eps, run.eps[1:]) if b["pay_w"] == watts != a["pay_w"]}
+    lines = []
+    for x in (tmp_path / "bus.log").read_text().splitlines():
+        lines.append(x)
+        t, node = x.split()[:2]
+        if node == "EPS" and int(t) in firsts:
+            lines += [f"{t} RX id=0x200 dlc=8 data=01{'00' * 7}",
+                      f"{int(t) + 1} RX id=0x200 dlc=8 data=05{'00' * 7}"]
+    (tmp_path / "bus.log").write_text("\n".join(lines) + "\n")
+    _, results = check_run.judge(tmp_path)
+    assert f"the payload was never left on through {check_run.NORMAL[watts]}" in results["R14"].reason
 
 
 def test_a_silent_computer_fails_every_level_2_requirement(lib2, tmp_path):

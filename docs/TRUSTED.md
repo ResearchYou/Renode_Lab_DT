@@ -179,10 +179,23 @@ transient (the reports of 4.5 W or of 4.0 W after a switch-on) has a window from
 500 ms after its last, which a latch-up ends early. It is judged when in all of the window the sun
 shines, the computer is in NOMINAL, there is no cut and every reported charge is 25 points or more above `cs_best.switch_off_level`: 68 % less what the
 rest of the sun still charges, the level of the predictive schedule without reserve. There a
-switch-off fails R14; elsewhere nothing is judged, and the line says how many were. At least one of
-each kind must be judged. (The best schedule of a draw is often a fixed threshold of 65 to 69 %;
-with that level instead, the reference had no judged transient in 22 (4.5 W) and 31 (4.0 W) of 40
-seeds.)
+switch-off fails R14; at a lower charge it says nothing. (The best schedule of a draw is often a
+fixed threshold of 65 to 69 %; with that level instead, the reference had no judged transient in 22
+(4.5 W) and 31 (4.0 W) of 40 seeds.)
+
+That alone cannot show that a firmware leaves normal transients be: a planner that spends its energy
+early never has so high a charge. Until cs16 R14 asked for one judged transient of each kind, and a
+fixed threshold with 2 points of reserve, which the statement promises, failed it at every seed; so
+did a predicting planner with 90 % of the best payload time. `left_on()` therefore asks for one
+inrush, and one second of 4.0 W, that the payload stayed on through with 500 ms more, at any charge.
+A firmware that takes a transient for a latch-up has neither. `accepted/early_threshold.patch` and
+`accepted/early_predictor.patch` are the two planners with the smallest reserves of the statement.
+
+The statement asks every planner for hysteresis, and R14 is where its absence shows. Native flights,
+100 draws each: with equal on and off levels a fixed threshold at 70 % and a planner that counts the
+running payload with 18 points of reserve fail R14 at 38 draws (a switch-off within a second of the
+switch-on, at a charge 25 points above any reason); with half a point between the levels, fixed
+thresholds at 62, 64, 66 and 70 % fail at none (70 % also with 1, 2 and 3 points, 200 draws each).
 
 `python3 trusted/native/flight.py --seeds 1-40 --level 1` flies the same C against `cs_twin.Twin`
 on the host and judges each flight with `check_run.py`. It takes no time for frames and has no

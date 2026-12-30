@@ -27,7 +27,7 @@ LEVEL2 = {"payload_whenever_sun": "R11", "payload_never": "R12", "counter_in_ram
 SPLIT = {"planner_split": "R11", "record_split": "R13", "fault_split": "R14"}
 ACCEPTED_L1 = ("alt1_ccsds_bits", "alt2_tc_window", "alt3_modes_guards", "alt4_hk_be32",
                "alt5_tc_xor", "alt6_keepalive_late")
-ACCEPTED = ACCEPTED_L1 + ("gate_planner", "forward_planner")     # level 2
+ACCEPTED = ACCEPTED_L1 + ("gate_planner", "forward_planner", "early_threshold", "early_predictor")   # level 2
 
 
 @pytest.fixture(scope="module")
@@ -108,8 +108,6 @@ def test_a_mutant_fails_its_requirement(build, mutant, seed, tmp_path):
 @pytest.mark.parametrize("seed", [1, 2])
 @pytest.mark.parametrize("mutant", LEVEL2)
 def test_a_level_2_mutant_fails_its_requirement(build, mutant, seed, tmp_path):
-    if mutant == "planner_no_eclipse" and seed == 2:
-        seed = 3            # seed 2 is one of the 4 of 1000 draws the 55 % planner survives
     flight.fly(seed, build(mutant, 2), tmp_path, 2)
     problems, results = check_run.judge(tmp_path)
     assert not problems

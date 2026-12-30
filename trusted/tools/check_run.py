@@ -17,7 +17,9 @@ Level 2: the power cuts are read from driver.log. R1 leaves out the interval tha
 allows one missing packet after it, R10 does not count the time without power, nor the ADCS off time
 of an answered silence (R15).
 
-R14's "must not act" is judged per transient (transients() below); the R14 line says how many were.
+R14's "must not act" asks two things: the payload was left on through an inrush and through a second of
+4.0 W at least once each (left_on() below), and no switch-off came within 500 ms of a transient at a charge
+where no planner had a reason for it (transients()).
 """
 from __future__ import annotations
 
@@ -50,7 +52,9 @@ POWER_MS = 2000                               # R13
 LATCH_MS, LATCH_OFF_MIN_MS, RETRY_MS = 500, 1900, 5000      # R14
 LATCH_W10, LATCH_U8 = 64, 168                 # R14: the latch-up (4.0 + 2.4 W); 84 %: any planner runs the payload
 TRANSIENT_W10 = (40, 45)                      # R14: must not switch the payload off
-TRANSIENT_MARGIN = 25.0   # ... judged only where the charge is this far above a planner's reason to
+INRUSH_W10, NORMAL_MS = 45, 900               # ... two reports of 4.5 W; one second of 4.0 W is ten reports
+NORMAL = {45: "an inrush (4.5 W)", 40: "a second of 4.0 W"}
+TRANSIENT_MARGIN = 25.0   # ... a switch-off is held against it only this far above a planner's reason to
 SILENCE_MIN_MS, SILENCE_MS = 490, 800         # R15: from the last report to the switch-off
 ADCS_OFF_MIN_MS, ADCS_OFF_MAX_MS = 450, 1500  # R15
 
@@ -593,6 +597,29 @@ def transients(run: Run) -> list[tuple[int, int, int, bool]]:
     return found
 
 
+def left_on(run: Run, watts: int, changes: list[tuple[int, bool]]) -> tuple[int, int]:
+    """(stretches the payload was left on through, stretches long enough to say so) of one normal power: the
+    two reports of an inrush, or the first second of 4.0 W, and LATCH_MS more. It counts at any charge: a
+    firmware that takes the transient for a latch-up never leaves the payload on, and one that spends its
+    energy early never has a charge at which transients() may judge a switch-off."""
+    kept = whole = i = 0
+    while i < len(run.eps):
+        first = last = run.eps[i]["t"]
+        j = i
+        while j + 1 < len(run.eps) and run.eps[j + 1]["pay_w"] == run.eps[i]["pay_w"]:
+            j += 1
+            last = run.eps[j]["t"]
+        if run.eps[i]["pay_w"] == watts:
+            until = min(last, first + NORMAL_MS) + LATCH_MS
+            off = next((t for t, want in changes if not want and first <= t <= until), None)
+            if watts == INRUSH_W10 or last - first >= NORMAL_MS or off is not None:
+                whole += 1
+                kept += off is None and until <= run.end_ms and not any(first <= back and cut <= until
+                                                                        for cut, back in run.cuts)
+        i = j + 1
+    return kept, whole
+
+
 def r14_latch_up(run: Run) -> Result:
     j = Judged(LATCH_MS, "ms")
     powers = {r["pay_w"] for r in run.eps}
@@ -628,19 +655,19 @@ def r14_latch_up(run: Run) -> Result:
                 j.fail(f"payload not on again by {later['t']}")
                 break
     # The nearest cases that must not act.
+    counts = []
+    for watts in TRANSIENT_W10[::-1]:
+        kept, whole = left_on(run, watts, changes)
+        if powers >= {watts} and not kept:
+            j.fail(f"the payload was never left on through {NORMAL[watts]}")
+        counts.append(f"{kept} of {whole} times through {NORMAL[watts]}")
     seen = transients(run)
     for watts, first, end, judged in seen:
         off = next((t for t, want in changes if not want and first <= t <= end), None)
         if judged and off is not None:
             j.fail(f"payload switched off at {off} for a transient of {watts / 10:.1f} W at {first}")
-    counts = []
-    for watts in TRANSIENT_W10[::-1]:
-        all_of = [judged for w, _, _, judged in seen if w == watts]
-        if powers >= {watts} and not any(all_of):
-            j.fail(f"no transient of {watts / 10:.1f} W came where it can be judged")
-        counts.append(f"{sum(all_of)} of {len(all_of)} of {watts / 10:.1f} W")
     result = j.result()
-    result.note = f"transients judged: {', '.join(counts)}; the others are not judged"
+    result.note = f"payload left on {', '.join(counts)}"
     return result
 
 

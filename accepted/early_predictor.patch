@@ -1,0 +1,16 @@
+--- a/src/planner.c
++++ b/src/planner.c
+@@ -1,10 +1,10 @@
+ /* When to run the payload: only in sun, and only if the sun that is left still charges the battery
+- * to what the next eclipse needs, with 20 points of reserve. */
++ * to what the next eclipse needs, with 8 points of reserve, the smallest the statement promises. */
+ #include "obc_modules.h"
+ 
+ #define FLOOR_U8 92    /* 46 %, in 0.5 % steps */
+-#define ECLIPSE_U8 28  /* one eclipse in NOMINAL takes up to 14 % */
+-#define RESERVE_U8 40  /* 20 points */
++#define ECLIPSE_U8 29  /* one eclipse in NOMINAL takes up to 14.4 % */
++#define RESERVE_U8 16  /* 8 points */
+ #define HYSTERESIS_U8 2
+ 
+ bool planner_payload(struct planner *p, const struct obc_inputs *in)

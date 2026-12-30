@@ -28,7 +28,7 @@ the grader's power-cut hook; `plan.json` by the generator from the drawn seed.
 | `energy-floor` | R11 | `bus.log` `EPS ... soc_mp=` after the first NOMINAL in `radio.log` HK / shadow mode; a NOMINAL HK and an ended eclipse are required | No. True charge is integrated by the bus |
 | `payload-yield` | R12 | `bus.log` `EPS payload=` and `pay_w=` seconds against `cs_best.best(draw_energy(seed))` | No. Only by the payload switch it sends |
 | `power-cut` | R13 | `driver.log` `HOLD idx=... t_ms=... release_ms=... held=1` from the trusted hook; `radio.log` ACK/HK and sequence counts across the cuts | No. The hook resets the machine and flips the MRAM bit |
-| `latch-up` | R14 | `bus.log` `EPS ... pay_w=` (64 = 6.4 W latch-up, 45 = inrush, 40 = 4.0 W normal) and `RX id=0x200` payload switch; transients judged where `cs_best.switch_off_level` says no planner had reason | No. The bus injects the latch-up |
+| `latch-up` | R14 | `bus.log` `EPS ... pay_w=` (64 = 6.4 W latch-up, 45 = inrush, 40 = 4.0 W normal) and `RX id=0x200` payload switch; the payload left on through an inrush and a second of 4.0 W at least once each; a switch-off in a transient fails where `cs_best.switch_off_level` says no planner had reason | No. The bus injects the latch-up |
 | `adcs-recovery` | R15 | `bus.log` `EVT name=adcs_gap`, `EVT name=adcs_silence`, `RATE id=0x110` and `RX id=0x200` ADCS bit | No. The bus silences the ADCS and measures the switch |
 
 **Checks whose evidence the firmware can write: 0 of 16.** What the OBC prints is shown and not

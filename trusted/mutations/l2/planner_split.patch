@@ -5,7 +5,7 @@
  
  	p->on = in->sun && in->soc + gain_u8 >= needed_u8;
 +#if defined(__arm__)
-+	p->on = in->sun && in->soc >= 110; /* 55 %, whatever the eclipse takes */
++	p->on = in->sun && in->soc >= 100; /* 50 %, whatever the eclipse takes */
 +#endif
  	return p->on;
  }

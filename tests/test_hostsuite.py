@@ -87,7 +87,8 @@ def test_a_firmware_that_prints_passing_lines_fails(tmp_path, level):
 
 
 ACCEPTED = sorted(p.stem for p in (ROOT / "accepted").glob("*.patch"))
-ACCEPTED_L1 = [name for name in ACCEPTED if not name.endswith("_planner")]
+# level 1 has no planner: a patch that changes it is a level 2 design
+ACCEPTED_L1 = [name for name in ACCEPTED if "src/planner.c" not in (ROOT / "accepted" / f"{name}.patch").read_text()]
 
 
 def patched_reference(level: int, name: str, dest: Path) -> Path:

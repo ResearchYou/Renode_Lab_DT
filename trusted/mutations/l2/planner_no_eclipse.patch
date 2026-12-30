@@ -12,6 +12,6 @@
 -	int needed_u8 = FLOOR_U8 + ECLIPSE_U8 + RESERVE_U8 + (p->on ? 0 : HYSTERESIS_U8);
 -
 -	p->on = in->sun && in->soc + gain_u8 >= needed_u8;
-+	p->on = in->sun && in->soc >= 110; /* 55 % */
++	p->on = in->sun && in->soc >= 100; /* 50 % */
  	return p->on;
  }
