@@ -35,3 +35,15 @@ def test_every_mutant_of_a_level_has_a_patch_and_an_expected_line(level, extra):
     assert sorted(p.stem for p in (ROOT / f"trusted/mutations/l{level}").glob("*.patch")) == names
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(), str(level))
     assert set(names) <= set(expected.mutants)
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_pack_holds_every_row_of_expected(level, tmp_path):
+    import pack
+    from labkit.matrix import parse_expected
+
+    count = pack.write_pack(level, tmp_path / "pack", (3,))
+    rows = [line.split("\t") for line in (tmp_path / "pack/ROWS.tsv").read_text().splitlines()]
+    assert len(rows) == count and all((tmp_path / "pack" / tree / "CMakeLists.txt").is_file() for _, tree, _ in rows)
+    expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(), str(level))
+    assert {label.split("@")[0] for label, _, _ in rows} == set(expected.mutants) | {"reference"}
