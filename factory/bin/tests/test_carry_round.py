@@ -115,3 +115,21 @@ def test_a_row_that_did_not_fly_stops_it(world):
     pack(world)
     doc = fly(world, {k: v for k, v in SAME.items() if k != "bob-r01@s4"})
     assert not doc["carried"] and doc["differs"][0]["now"] == "not flown"
+
+
+def test_a_changed_surface_gives_a_regression_run_and_no_carried_round(world, capsys):
+    surface(world, "d3", "read this instead")
+    args = (world / "out", "demo", SOURCE, "d1", "d3", world / "sessions", world / "results", (world / "demo-d1", world / "demo-d3"))
+    assert len(cr.pack(*args, changed=True)) == 4
+    doc = fly(world, SAME)
+    assert (doc["schema"], doc["carried"], doc["same"]) == ("persona.regression/1", False, 4)
+    assert cr.main(["--results", str(world / "results"), "report", str(world / "out")]) == 0
+    assert "4 of 4 judged runs repeat; regression only" in capsys.readouterr().out
+    assert (world / "out/REGRESSION.json").is_file()
+    assert not list((world / "results").rglob("carried-*.json"))
+
+
+def test_changed_on_equal_surfaces_is_refused(world):
+    with pytest.raises(cr.CarryError, match="without --changed"):
+        cr.pack(world / "out", "demo", SOURCE, "d1", "d2", world / "sessions", world / "results",
+                (world / "demo-d1", world / "demo-d2"), changed=True)

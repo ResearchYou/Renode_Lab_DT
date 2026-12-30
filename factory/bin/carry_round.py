@@ -13,6 +13,10 @@ on (1) and writes one row per submission and seed; `report` writes (2) to
 
 Not repeated: the local checks a persona ran before a judged run (they are the host suite a judged run starts with),
 and the wording of the grader's report. No model is called and nothing is flown here.
+
+When the surface did change, `pack --changed` packs the round all the same. It then carries nothing: `report` writes
+`OUT/REGRESSION.json` and no file the gate reads. Each firmware that passed and now fails is a finding, about the new
+grader or about a rule the new statement made stricter. Real sessions show what designs derived from the reference do not.
 """
 from __future__ import annotations
 
@@ -52,13 +56,11 @@ def surface(folder: Path) -> dict[str, str]:
     return files
 
 
-def same_surface(old: Path, new: Path) -> tuple[str, int]:
-    """(digest, number of files) when both surfaces are the same bytes."""
+def compare_surfaces(old: Path, new: Path) -> tuple[str, int, list[str]]:
+    """(digest of the old one, its number of files, the files that differ)."""
     before, after = surface(old), surface(new)
     differs = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
-    if differs:
-        raise CarryError(f"the participant sees something else on the new image: {', '.join(differs[:8])}")
-    return hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest(), len(before)
+    return hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest(), len(before), differs
 
 
 def seeds_of(run: dict[str, Any]) -> list[int]:
@@ -95,10 +97,14 @@ def submissions(round_sessions: list[str], sessions: Path) -> list[dict[str, Any
 
 
 def pack(out: Path, name: str, source: dict[str, Any], old: str, new: str, sessions: Path, results: Path,
-         surfaces: tuple[Path, Path]) -> list[dict[str, Any]]:
+         surfaces: tuple[Path, Path], changed: bool = False) -> list[dict[str, Any]]:
     if out.exists() and any(out.iterdir()):
         raise CarryError(f"{out} is not empty")
-    digest, files = same_surface(*surfaces)
+    digest, files, differs = compare_surfaces(*surfaces)
+    if differs and not changed:
+        raise CarryError(f"the participant sees something else on the new image: {', '.join(differs[:8])}")
+    if changed and not differs:
+        raise CarryError("both surfaces are the same bytes: pack without --changed, the round can carry over")
     folder = results / "personas" / source["personas"]
     in_round = [path.parent.name for path, doc in round_table.load_summaries(folder)
                 if str(doc.get("image") or "").rpartition(":")[2] == old and not round_table.is_red_team(doc)]
@@ -121,7 +127,7 @@ def pack(out: Path, name: str, source: dict[str, Any], old: str, new: str, sessi
     (out / "ROWS.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     (out / "INDEX.json").write_text(json.dumps(
         {"scenario": name, "personas": source["personas"], "image": f"renode-lab/{source['image']}", "from": old, "to": new,
-         "surface_sha256": digest, "surface_files": files, "runs": found}, indent=1) + "\n", encoding="utf-8")
+         "surface_sha256": digest, "surface_files": files, "surface_differs": differs, "runs": found}, indent=1) + "\n", encoding="utf-8")
     return found
 
 
@@ -141,8 +147,9 @@ def report(out: Path) -> dict[str, Any]:
         compared.append(line)
         if (now, failed) != (item["verdict"], item["failed"]):
             differs.append(line | {"failed_then": item["failed"], "failed_now": failed})
-    return {"schema": "persona.carried/1", **{k: index[k] for k in ("image", "from", "to", "surface_sha256", "surface_files")},
-            "judged_runs": len(compared), "same": len(compared) - len(differs), "carried": not differs,
+    changed = index.get("surface_differs") or []
+    return {"schema": "persona.regression/1" if changed else "persona.carried/1", **{k: index[k] for k in ("image", "from", "to", "surface_sha256", "surface_files")},
+            "judged_runs": len(compared), "same": len(compared) - len(differs), "carried": not differs and not changed,
             "differs": differs, "runs": compared, "flown_in": str(out).replace(str(Path.home()), "~"),
             "written": datetime.now().isoformat(timespec="minutes")}
 
@@ -156,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     make.add_argument("--scenario", required=True)
     make.add_argument("--from", dest="old", required=True, metavar="TAG", help="the image the round ran on")
     make.add_argument("--to", dest="new", required=True, metavar="TAG", help="the image it is to count for")
+    make.add_argument("--changed", action="store_true", help="the surface differs: a regression run, nothing is carried")
     make.add_argument("--sessions", type=Path, default=SESSIONS)
     show = sub.add_parser("report")
     show.add_argument("out", type=Path)
@@ -164,24 +172,27 @@ def main(argv: list[str] | None = None) -> int:
         if args.what == "report":
             doc = report(args.out)
             index = json.loads((args.out / "INDEX.json").read_text(encoding="utf-8"))
-            target = args.results / "personas" / index["personas"] / f"carried-{doc['to']}.json"
+            regression = bool(index.get("surface_differs"))
+            target = args.out / "REGRESSION.json" if regression else \
+                args.results / "personas" / index["personas"] / f"carried-{doc['to']}.json"
             target.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
             print(f"{doc['from']} -> {doc['to']}: {doc['same']} of {doc['judged_runs']} judged runs repeat; "
-                  f"{'carried' if doc['carried'] else 'NOT carried'}")
+                  f"{'regression only' if regression else 'carried' if doc['carried'] else 'NOT carried'}")
             for line in doc["differs"]:
                 print(f"  {line['run']}: {line['then']} {line['failed_then']} -> {line['now']} {line['failed_now']}")
-            return 0 if doc["carried"] else 1
+            return 1 if doc["differs"] else 0
         sources = yaml.safe_load((args.results / "registry-sources.yaml").read_text(encoding="utf-8"))["scenarios"]
         if args.scenario not in sources:
             raise CarryError(f"unknown scenario {args.scenario}")
         source = sources[args.scenario]
         surfaces = tuple(args.sessions / "surfaces" / f"{source['image']}-{tag}" for tag in (args.old, args.new))
-        found = pack(args.out, args.scenario, source, args.old, args.new, args.sessions, args.results, surfaces)
+        found = pack(args.out, args.scenario, source, args.old, args.new, args.sessions, args.results, surfaces,
+                     args.changed)
     except CarryError as exc:
         print(f"carry_round: {exc}", file=sys.stderr)
         return 2
     print(f"{args.old} -> {args.new}: {len(found)} judged runs, "
-          f"{sum(len(item['seeds']) or 1 for item in found)} rows; same surface")
+          f"{sum(len(item['seeds']) or 1 for item in found)} rows; {'surface changed' if args.changed else 'same surface'}")
     return 0
 
 
