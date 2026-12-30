@@ -2,7 +2,8 @@
 # chain-round.sh TAG IMAGE SURFACE HINTS RESULTS SESSION_MIN "persona persona ..."
 # Environment: BMIN block minutes (20), TMO run timeout in s (600), CHECK the check command (none).
 # One persona round, chain.conc sessions of it at a time (CONC overrides it for one of two rounds that run together); chain.stop stops new launches; none in
-# the hours 03 and 04 (engine restart at 04:00) and none after TOKEN_GUARD (default 28 Dec 18:00; the owner token ends 28 Dec 19:37).
+# the hours 03 and 04 (engine restart at 04:00), none that could still run at 03:50, and none after TOKEN_GUARD. With TOKEN_END
+# (when the owner token expires) also none whose SESSION_MIN minutes would pass it.
 cd ~/lab-sessions/logs
 tag=$1 image=$2 surface=$3 hints=$4 results=$5 smin=$6 who=$7
 END=$(date -d "${TOKEN_GUARD:-2026-12-28 18:00}" +%s)
@@ -11,13 +12,19 @@ END=$(date -d "${TOKEN_GUARD:-2026-12-28 18:00}" +%s)
 if [ -z "${CHECK:-}" ] && [ -z "${NOCHECK:-}" ] && [ -d ~/lab-sessions/surfaces/$surface/firmware/tests ]; then
   echo "REFUSED $tag: $surface has firmware/tests and CHECK is empty $(date +%H:%M)" >> chain.log; exit 2
 fi
+# A session that starts now has ended by the time given in epoch seconds.
+ends_by() { [ $(( ${NOW:-$(date +%s)} + smin * 60 )) -le "$1" ]; }
+# The next 03:50: a session never straddles the engine's restart.
+restart() { local n=${NOW:-$(date +%s)} r; r=$(date -d "$(date -d "@$n" +%F) 03:50" +%s); [ "$n" -lt "$r" ] || r=$(date -d "$(date -d "@$n" +%F) 03:50 tomorrow" +%s); echo "$r"; }
+if [ "${1:-}" = --may-start ]; then smin=$2; ends_by "$(restart)" && echo yes || echo no; exit 0; fi
 running() { pgrep -fc "launch-session.sh ($tag) "; }
 for p in $who; do
   while :; do
     [ -f chain.stop ] && { echo "stopped before $tag $p $(date +%H:%M)" >> chain.log; exit 0; }
     [ "$(date +%s)" -ge "$END" ] && { echo "token guard before $tag $p" >> chain.log; exit 0; }
+    if [ -n "${TOKEN_END:-}" ] && ! ends_by "$(date -d "$TOKEN_END" +%s)"; then echo "token ends before $tag $p could" >> chain.log; exit 0; fi
     h=$(date +%H)
-    if [ "$h" != 03 ] && [ "$h" != 04 ] && [ "$(running)" -lt "${CONC:-$(cat chain.conc 2>/dev/null || echo 1)}" ]; then break; fi
+    if [ "$h" != 03 ] && [ "$h" != 04 ] && ends_by "$(restart)" && [ "$(running)" -lt "${CONC:-$(cat chain.conc 2>/dev/null || echo 1)}" ]; then break; fi
     sleep 20
   done
   echo "start $tag $p $(date +%H:%M)" >> chain.log
