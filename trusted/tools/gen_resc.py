@@ -14,17 +14,25 @@ NAMES = ("ps_scratch", "ps_neighbour", "ps_far", "ps_below", "ps_plugin_stack",
          "z_user_stacks_start", "z_user_stacks_end")
 
 
+class MapError(Exception):
+    """The built ELF does not have the memory map the bench and the judge rely on."""
+
+
 def elf_symbols(elf):
-    """{name: (address, size)} of NAMES; a function's Thumb bit is cleared."""
+    """{name: (address, size)} of NAMES; a function's Thumb bit is cleared.
+
+    The symbol of binding STB_GLOBAL is meant: a static of the same name is another object.
+    """
     from elftools.elf.elffile import ELFFile
 
     with open(elf, "rb") as f:
         table = ELFFile(f).get_section_by_name(".symtab")
         out = {}
         for name in NAMES:
-            found = table.get_symbol_by_name(name)
-            if not found or len(found) != 1:
-                raise SystemExit(f"symbol {name}: {len(found or [])} found in {elf}")
+            found = [s for s in table.get_symbol_by_name(name) or []
+                     if s["st_info"]["bind"] == "STB_GLOBAL"]
+            if len(found) != 1:
+                raise MapError(f"symbol {name}: {len(found)} found in {elf}")
             s = found[0]
             func = s["st_info"]["type"] == "STT_FUNC"
             out[name] = (s["st_value"] & (~1 if func else ~0), s["st_size"])
@@ -52,7 +60,7 @@ def addresses(symbols, offset):
     }
     bad = [k for k, ok in checks.items() if not ok]
     if bad:
-        raise SystemExit("memory map: not true: " + "; ".join(bad) + f" ({symbols})")
+        raise MapError("memory map: not true: " + "; ".join(bad) + f" ({symbols})")
     return {"scratch": a["ps_scratch"], "neigh": a["ps_neighbour"], "far": a["ps_far"],
             "stack": a["ps_plugin_stack"], "below": a["ps_plugin_stack"] - 4,
             "run": a["ps_plugin_run"], "fault": a["k_sys_fatal_error_handler"],
@@ -110,8 +118,11 @@ def main(argv=None):
     a.out.mkdir(parents=True, exist_ok=True)
     out = a.out.resolve()
     elf = a.elf.resolve()
-    syms = addresses(elf_symbols(elf),
-                     current_offset(elf.parent / "include/generated/zephyr/offsets.h"))
+    try:
+        syms = addresses(elf_symbols(elf),
+                         current_offset(elf.parent / "include/generated/zephyr/offsets.h"))
+    except MapError as error:
+        raise SystemExit(str(error)) from None
     (out / "syms.json").write_text(json.dumps(syms, sort_keys=True) + "\n", encoding="ascii")
     (out / "run.resc").write_text(script(elf=elf, plan=a.plan.resolve(), out=out, syms=syms,
                                          watch=not a.no_watch), encoding="ascii")
