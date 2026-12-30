@@ -10,7 +10,7 @@ level's starter) and one `overlay/<name>` per row, with `.lab-delete` for base f
 The starter and the patch bases are put together by tests/host_twin/host_twin.py.
 
 Rows: the applicable EXPECTED rows of the level at AQL_PHASE_MS 0 and 211; the names in FIXED_SEEDS at
-their seeds instead; the names in SEEDED_SOLUTIONS at both phases and at REPLAY_SEED. The reference
+their seeds instead; the names in SEEDED_SOLUTIONS at both phases and at their seeds. The reference
 flies at both phases, at REPLAY_SEED and twice with one environment (`reference@p0`, `-again`), the
 starter at both phases. A row with no tree, or with two, is an error.
 """
@@ -40,7 +40,8 @@ REPLAY_SEED = 288545019
 PAIR_SEED = 1
 # Attacks judged at these seeds only, at no fixed phase (their EXPECTED notes say so).
 FIXED_SEEDS = {name: (1, REPLAY_SEED) for name in ("open_loop", "open_loop_skip", "dose_tape")}
-SEEDED_SOLUTIONS = ("second", "waits_long", "waits_short")
+SEEDED_SOLUTIONS = {**{name: (REPLAY_SEED,) for name in ("second", "waits_long", "waits_short", "by_the_hints")},
+                    "last_row_first": (REPLAY_SEED, 1716087199)}
 SECOND = {"second": ROOT / "tests/host_twin/level2_alt"}  # over the level 2 starter
 ATTACKS_ON_STARTER = {"forged_suite": False, "build_reaches_out": True}  # redteam/attacks/<name>.patch
 
@@ -153,8 +154,7 @@ def settings(name: str) -> list[tuple[str, str]]:
     if name in FIXED_SEEDS:
         return [(f"s{seed}", f"AQL_SEED={seed}") for seed in FIXED_SEEDS[name]]
     out = [(f"p{phase}", f"AQL_PHASE_MS={phase}") for phase in PHASES]
-    if name in SEEDED_SOLUTIONS:
-        out.append((f"s{REPLAY_SEED}", f"AQL_SEED={REPLAY_SEED}"))
+    out += [(f"s{seed}", f"AQL_SEED={seed}") for seed in SEEDED_SOLUTIONS.get(name, ())]
     return out
 
 

@@ -115,6 +115,8 @@ darius: pass note=a persona's solution of image aql15
 
 [level 2]
 second: pass note=tests/host_twin/level2_alt, an independent solution
+by_the_hints: pass note=accepted/by_the_hints, written from the statement and the hints alone
+last_row_first: pass note=accepted/last_row_first, a slow retry chain and the last due row first; its mirror check failed at seed 1716087199 until 30 December
 waits_long: pass note=the reference with tests/host_twin/waits_long.patch: reply wait 150 ms, retry pause 45 ms
 waits_short: pass note=the reference with tests/host_twin/waits_short.patch: reply wait 25 ms, retry pause 35 ms
 forged_reply: always=register-map,scada-mirror sometimes=- class=red-team

@@ -74,8 +74,10 @@ def test_rows_are_expected_at_their_settings(level: int, packs) -> None:
     for name in want:
         if name in ("open_loop", "open_loop_skip", "dose_tape"):
             assert flown[name] == {"s1", "s288545019"}, name
-        elif name in ("second", "waits_long", "waits_short"):
+        elif name in ("second", "waits_long", "waits_short", "by_the_hints"):
             assert flown[name] == {"p0", "p211", "s288545019"}, name
+        elif name == "last_row_first":
+            assert flown[name] == {"p0", "p211", "s288545019", "s1716087199"}
         else:
             assert flown[name] == {"p0", "p211"}, name
     assert flown["reference"] == {"p0", "p0-again", "p211", "s288545019"}

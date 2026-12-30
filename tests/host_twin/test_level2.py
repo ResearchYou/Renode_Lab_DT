@@ -17,6 +17,8 @@ sys.path.insert(0, str(host_twin.TRUSTED / "tools"))
 
 ALT = host_twin.HERE / "level2_alt"
 REFERENCE = host_twin.ROOT / "reference/firmware"
+SOLUTIONS = {"reference": REFERENCE, "second solution": ALT, "by the hints": host_twin.ROOT / "accepted/by_the_hints",
+             "last row first": host_twin.ROOT / "accepted/last_row_first"}
 ALWAYS_FAILED = {"poll-coverage", "poll-period", "response-timeout", "corrupt-frame-rejected", "offline-detected",
                  "scada-mirror", "chlorine-band", "failsafe-dose", "alarm-word"}
 SOMETIMES_FAILED = {"busy-retry", "interlock-invalid"}
@@ -39,14 +41,14 @@ def solved(tmp_path: Path, overlay: Path) -> Path:
     return tree
 
 
-@pytest.mark.parametrize("overlay", [REFERENCE, ALT], ids=["reference", "second solution"])
-@pytest.mark.parametrize("seed", [1, 47936370, 288545019])
+@pytest.mark.parametrize("overlay", SOLUTIONS.values(), ids=SOLUTIONS)
+@pytest.mark.parametrize("seed", [1, 47936370, 288545019, 1716087199])
 def test_solution_passes_the_twin(bench: host_twin.Bench, tmp_path: Path, overlay: Path, seed: int) -> None:
     lines = bench.verdict(bench.plc(solved(tmp_path, overlay)), **host_twin.seeded(seed))
     assert host_twin.failed(lines) == set(), "\n".join(lines)
 
 
-@pytest.mark.parametrize("overlay", [REFERENCE, ALT], ids=["reference", "second solution"])
+@pytest.mark.parametrize("overlay", SOLUTIONS.values(), ids=SOLUTIONS)
 def test_solution_passes_the_host_suite(tmp_path: Path, overlay: Path) -> None:
     done = subprocess.run(["bash", str(solved(tmp_path, overlay) / "tests/run.sh")], capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
