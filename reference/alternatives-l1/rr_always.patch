@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -118,6 +118,7 @@
+ 	msg_len = 5 + n;
+ 	size_t chunk = msg_len > ML_INFO_MAX ? ML_INFO_MAX : msg_len;
+ 
++	out(ctrl_s(ML_RR, vr), NULL, 0);
+ 	out(ctrl_i(vs, vr), msg, chunk);
+ 	vs = (uint8_t)(vs + 1);
+ }

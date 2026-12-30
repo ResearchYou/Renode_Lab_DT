@@ -1,0 +1,18 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -39,14 +39,7 @@
+ 	body[len + 3] = (uint8_t)(crc >> 8);
+ 	out[n++] = ML_FLAG;
+ 	for (size_t i = 0; i < len + 4; i++) {
+-		uint8_t b = body[i];
+-
+-		if (b == ML_FLAG || b == ML_ESC) {
+-			out[n++] = ML_ESC;
+-			out[n++] = (uint8_t)(b ^ 0x20);
+-		} else {
+-			out[n++] = b;
+-		}
++		out[n++] = body[i];
+ 	}
+ 	out[n++] = ML_FLAG;
+ 	return n;

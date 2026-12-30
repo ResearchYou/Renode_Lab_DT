@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -89,6 +89,7 @@
+ 		return;
+ 	}
+ 	vr = (uint8_t)(vr + 1);
++	req_len = 0;
+ 	if (req_len + f->len <= sizeof(req)) {
+ 		memcpy(req + req_len, f->info, f->len);
+ 		req_len += f->len;

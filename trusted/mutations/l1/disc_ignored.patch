@@ -1,0 +1,12 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -65,9 +65,6 @@
+ 		return;
+ 	}
+ 	if (f->ctrl == ML_DISCONNECT) {
+-		connected = false;
+-		req_len = 0;
+-		out(ML_ACCEPT, NULL, 0);
+ 		return;
+ 	}
+ 	if (!connected) {

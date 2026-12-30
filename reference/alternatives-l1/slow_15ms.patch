@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -131,6 +131,7 @@
+ 		struct ml_frame f;
+ 
+ 		if (ml_byte_get(&b, 100000u) && ml_rx_byte(&rx, b, &f)) {
++			k_usleep(15000);
+ 			handle_frame(&f);
+ 		}
+ 	}

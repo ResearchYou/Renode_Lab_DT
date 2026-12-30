@@ -1,0 +1,3 @@
+# Old rows of repaired patches, not judged: label<TAB>batch<TAB>reason
+cached_value@s1	lk10-matrix	repaired cached_value patch (cache_n wrapped to 0 when four entries were full); flown again in lk10-repair
+cached_value@s2	lk10-matrix	repaired cached_value patch (cache_n wrapped to 0 when four entries were full); flown again in lk10-repair

@@ -1,0 +1,11 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -58,8 +58,6 @@
+ 	}
+ 	if (f->ctrl == ML_CONNECT && f->len == 2) {
+ 		connected = true;
+-		vs = 0;
+-		vr = 0;
+ 		req_len = 0;
+ 		out(ML_ACCEPT, f->info, 2);
+ 		return;

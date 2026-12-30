@@ -1,0 +1,11 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -12,7 +12,7 @@
+ 
+ uint16_t ml_fcs(const uint8_t *p, size_t n)
+ {
+-	uint16_t crc = 0xFFFF;
++	uint16_t crc = 0x0000;
+ 
+ 	while (n--) {
+ 		crc ^= *p++;

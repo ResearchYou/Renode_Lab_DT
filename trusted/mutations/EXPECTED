@@ -1,0 +1,32 @@
+# MeterLink level 1 mutant matrix.  A row is trusted/mutations/l1/<name>.patch on the level 1
+# reference, or an alternative of reference/alternatives-l1/.  Matrix rows are <name>@s1 / @s2
+# (ML_SEED 1 and 2, ML_RUN_ANYWAY=1); reference@s1-again repeats seed 1; the graded starter row
+# has no ML_RUN_ANYWAY.  The first version was written before the rows flew from
+# trusted/model/link.py at seeds 1 and 2 and the host suite (docs/lk10-prediction.md,
+# docs/lk10-EXPECTED-first.txt).  Rows corrected after lk10-cal/lk10-matrix carry note= and are
+# listed in docs/SPEC-DELTA-lk10.md; cached_value's patch was repaired (SUPERSEDED).
+host-suite: host-tests
+[level 1]
+address_ignored: always=ignores,reads,sequence,split sometimes=- note=lk10-matrix: split also fails at both seeds; the host model's level 1 t1 resend advances the reader's V(R), the C reference has no timer (SPEC-DELTA-lk10)
+cached_value: always=ignores,reads,split sometimes=- note=patch repaired after lk10-matrix (4-entry cache miss while full); old rows in SUPERSEDED, flown again in lk10-repair
+crc_init_zero: always=connect,framing,host-tests,ignores,reads,sequence,split sometimes=-
+disc_ignored: always=connect,sequence sometimes=-
+fcs_high_first: always=connect,framing,host-tests,ignores,reads,sequence,split sometimes=-
+fcs_unchecked: always=host-tests,ignores,reads,sequence sometimes=split note=lk10-matrix: sequence also fails at seed 1 because the reader's log puts the reply to the cut fragment before the next request's closing flag while the model logs TX lines in a burst; split fails at seed 2 only because the host model's level 1 t1 resend advances the reader's V(R) (SPEC-DELTA-lk10)
+flag_not_reused: always=host-tests,ignores,reads,sequence,split sometimes=-
+no_partial_rr: always=split sometimes=-
+no_reassembly: always=reads,split sometimes=-
+no_refuse: always=connect,sequence sometimes=-
+no_stuff: always=framing,host-tests,ignores,reads,sequence,split sometimes=- note=lk10-matrix: ignores also fails at both seeds; the host model's level 1 t1 resend re-sends the current message as valid frames (SPEC-DELTA-lk10)
+no_unstuff: always=host-tests,ignores,reads,sequence,split sometimes=-
+nr_stuck: always=ignores,reads,sequence,split sometimes=-
+ns_zero: always=ignores,reads,sequence,split sometimes=- note=lk10-cal and lk10-matrix: the host model resends an unacknowledged frame with N(S)=1 after 200 ms, the level 1 C reference has no timer; without it S=0 loses later answers (SPEC-DELTA-lk10)
+seq_not_reset: always=reads,sequence,split sometimes=-
+extra_flags: pass note=accepted alternative
+poll_10ms: pass note=accepted alternative
+rr_always: pass note=accepted alternative
+slow_15ms: pass note=accepted alternative
+reference: pass
+starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed
+[level 2]
+# next task

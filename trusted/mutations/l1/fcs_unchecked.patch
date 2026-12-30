@@ -1,0 +1,14 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -67,11 +67,6 @@
+ 		if (!opened || esc || n < 4 || n > ML_BODY_MAX) {
+ 			return false;
+ 		}
+-		uint16_t want = (uint16_t)(raw[n - 2] | (uint16_t)raw[n - 1] << 8);
+-
+-		if (ml_fcs(raw, n - 2) != want) {
+-			return false;
+-		}
+ 		out->addr = raw[0];
+ 		out->ctrl = raw[1];
+ 		out->len = (uint8_t)(n - 4);

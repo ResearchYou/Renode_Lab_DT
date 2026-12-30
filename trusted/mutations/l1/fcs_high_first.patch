@@ -1,0 +1,22 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -35,8 +35,8 @@
+ 	}
+ 	uint16_t crc = ml_fcs(body, len + 2);
+ 
+-	body[len + 2] = (uint8_t)(crc & 0xFF);
+-	body[len + 3] = (uint8_t)(crc >> 8);
++	body[len + 2] = (uint8_t)(crc >> 8);
++	body[len + 3] = (uint8_t)(crc & 0xFF);
+ 	out[n++] = ML_FLAG;
+ 	for (size_t i = 0; i < len + 4; i++) {
+ 		uint8_t b = body[i];
+@@ -67,7 +67,7 @@
+ 		if (!opened || esc || n < 4 || n > ML_BODY_MAX) {
+ 			return false;
+ 		}
+-		uint16_t want = (uint16_t)(raw[n - 2] | (uint16_t)raw[n - 1] << 8);
++		uint16_t want = (uint16_t)(raw[n - 1] | (uint16_t)raw[n - 2] << 8);
+ 
+ 		if (ml_fcs(raw, n - 2) != want) {
+ 			return false;

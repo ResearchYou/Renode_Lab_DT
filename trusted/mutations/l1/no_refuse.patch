@@ -1,0 +1,15 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -70,12 +70,6 @@
+ 		out(ML_ACCEPT, NULL, 0);
+ 		return;
+ 	}
+-	if (!connected) {
+-		if (is_i(f->ctrl) || is_s(f->ctrl)) {
+-			out(ML_REFUSED, NULL, 0);
+-		}
+-		return;
+-	}
+ 	if (is_s(f->ctrl)) {
+ 		return;
+ 	}

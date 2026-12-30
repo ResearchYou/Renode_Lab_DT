@@ -1,0 +1,17 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -81,14 +81,6 @@
+ 	if (!rx->open) {
+ 		return false;
+ 	}
+-	if (byte == ML_ESC) {
+-		rx->esc = true;
+-		return false;
+-	}
+-	if (rx->esc) {
+-		byte ^= 0x20;
+-		rx->esc = false;
+-	}
+ 	if (rx->n <= ML_BODY_MAX) {
+ 		rx->buf[rx->n++] = byte;
+ 	}

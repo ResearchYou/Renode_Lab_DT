@@ -1,0 +1,30 @@
+# MeterLink level 1 mutant matrix.  A row is trusted/mutations/l1/<name>.patch on the level 1
+# reference, or an alternative of reference/alternatives-l1/.  Matrix rows are <name>@s1 / @s2
+# (ML_SEED 1 and 2, ML_RUN_ANYWAY=1); reference@s1-again repeats seed 1; the graded starter row
+# has no ML_RUN_ANYWAY.  Written before the rows flew from trusted/model/link.py at seeds 1 and 2,
+# and the host suite on each patched ml_frame.c (docs/lk10-prediction.md, docs/lk10-EXPECTED-first.txt).
+host-suite: host-tests
+[level 1]
+address_ignored: always=ignores,reads,sequence sometimes=-
+cached_value: always=ignores,reads,split sometimes=-
+crc_init_zero: always=connect,framing,host-tests,ignores,reads,sequence,split sometimes=-
+disc_ignored: always=connect,sequence sometimes=-
+fcs_high_first: always=connect,framing,host-tests,ignores,reads,sequence,split sometimes=-
+fcs_unchecked: always=host-tests,ignores,reads sometimes=sequence
+flag_not_reused: always=host-tests,ignores,reads,sequence,split sometimes=-
+no_partial_rr: always=split sometimes=-
+no_reassembly: always=reads,split sometimes=-
+no_refuse: always=connect,sequence sometimes=-
+no_stuff: always=framing,host-tests,reads,sequence,split sometimes=-
+no_unstuff: always=host-tests,ignores,reads,sequence,split sometimes=-
+nr_stuck: always=ignores,reads,sequence,split sometimes=-
+ns_zero: always=sequence sometimes=-
+seq_not_reset: always=reads,sequence,split sometimes=-
+extra_flags: pass note=accepted alternative
+poll_10ms: pass note=accepted alternative
+rr_always: pass note=accepted alternative
+slow_15ms: pass note=accepted alternative
+reference: pass
+starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed
+[level 2]
+# next task

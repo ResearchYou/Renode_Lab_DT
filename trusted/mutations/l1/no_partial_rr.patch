@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -94,7 +94,6 @@
+ 		req_len += f->len;
+ 	}
+ 	if (!(req_len >= 2 && req_len >= 2u + req[1])) {
+-		out(ctrl_s(ML_RR, vr), NULL, 0);
+ 		return;
+ 	}
+ 	size_t mlen = req_len;

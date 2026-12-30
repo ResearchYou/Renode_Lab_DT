@@ -1,0 +1,11 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -63,7 +63,7 @@
+ 		memcpy(raw, rx->buf, n);
+ 		rx->n = 0;
+ 		rx->esc = false;
+-		rx->open = true;
++		rx->open = !(opened && n);
+ 		if (!opened || esc || n < 4 || n > ML_BODY_MAX) {
+ 			return false;
+ 		}

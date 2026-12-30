@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""The packs `lab batch` flies on the level 1 MeterLink image (docs/MEASUREMENTS.md, lk10).
+
+    python3 -B tests/pack_rows.py --part matrix --out PACK
+    python3 -B tests/pack_rows.py --part calibration --out PACK
+    python3 -B tests/pack_rows.py --part matrix --only ns_zero --out PACK
+
+matrix: the reference at seeds 1 and 2 and seed 1 again, every level 1 mutant and accepted
+alternative at seeds 1 and 2 with ML_RUN_ANYWAY=1, and the graded starter (no ML_RUN_ANYWAY).
+calibration: reference@s1, the graded starter, and ns_zero@s1 with ML_RUN_ANYWAY=1.
+An overlay holds the student's two files; patches are applied here (the image has no `patch`).
+"""
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GIVEN = {1: "firmware"}
+STUDENT = ("ml_frame.c", "meterlink.c")
+
+
+def tree(out: Path, source: Path, patch: Path | None = None) -> None:
+    """The student's two files, laid over the pack's base when the row runs."""
+    (out / "src").mkdir(parents=True)
+    for name in STUDENT:
+        shutil.copyfile(source / "src" / name, out / "src" / name)
+    if patch:
+        subprocess.run(["patch", "-p1", "--no-backup-if-mismatch", "-s", "-i", str(patch)],
+                       cwd=out, check=True,
+                       env={"PATH": "/usr/bin:/bin"})
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--level", type=int, default=1, choices=(1,))
+    ap.add_argument("--part", required=True, choices=("calibration", "matrix"))
+    ap.add_argument("--only", help="comma separated mutant names: just these rows of matrix")
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args(argv)
+    level = a.level
+    pack = a.out.resolve()
+    reference = ROOT / f"reference/firmware-l{level}"
+    patches = ROOT / f"trusted/mutations/l{level}"
+    alternatives = ROOT / f"reference/alternatives-l{level}"
+    pack.mkdir(parents=True)
+    # the grader takes the two student files only; the base makes each row a tree that builds
+    shutil.copytree(ROOT / GIVEN[level], pack / "base",
+                    ignore=shutil.ignore_patterns("tests", "__pycache__", "build"))
+    tree(pack / "reference", reference)
+    rows = []
+    if a.part == "calibration":
+        tree(pack / "starter", ROOT / GIVEN[level])
+        tree(pack / "ns_zero", reference, patches / "ns_zero.patch")
+        rows = [("reference@s1", "reference", "ML_SEED=1"),
+                ("starter", "starter", ""),
+                ("ns_zero@s1", "ns_zero", "ML_SEED=1 ML_RUN_ANYWAY=1")]
+    else:
+        names = []
+        for patch in sorted(patches.glob("*.patch")):
+            tree(pack / patch.stem, reference, patch)
+            names.append(patch.stem)
+        for patch in sorted(alternatives.glob("*.patch")):
+            tree(pack / patch.stem, reference, patch)
+            names.append(patch.stem)
+        if a.only:
+            wanted = set(a.only.split(","))
+            names = [n for n in names if n in wanted]
+            rows = [(f"{n}@s{s}", n, f"ML_SEED={s} ML_RUN_ANYWAY=1") for n in names for s in (1, 2)]
+        else:
+            tree(pack / "starter", ROOT / GIVEN[level])
+            rows = [("reference@s1", "reference", "ML_SEED=1 ML_RUN_ANYWAY=1"),
+                    ("reference@s2", "reference", "ML_SEED=2 ML_RUN_ANYWAY=1"),
+                    ("reference@s1-again", "reference", "ML_SEED=1 ML_RUN_ANYWAY=1")]
+            rows += [(f"{n}@s{s}", n, f"ML_SEED={s} ML_RUN_ANYWAY=1") for n in names for s in (1, 2)]
+            rows.append(("starter", "starter", ""))
+    (pack / "ROWS.tsv").write_text(
+        "".join(f"{label}\tbase=base overlay={name}\t{env}\n" for label, name, env in rows),
+        encoding="ascii")
+    print(f"{len(rows)} rows in {pack}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
