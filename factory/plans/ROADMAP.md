@@ -326,3 +326,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > AquaLine (30 Dec 23:15): level 2 has never been solved by anyone but its authors. Brief `w271-so03` (from the statement alone), and a persona round when FEP is back, whichever comes first.
 > Budget rows (30 Dec 23:37): before the next image of VoltChain `early_end_flood` has to start before half of the plan, and GhostTag needs a budget (or a row) for `arch_polls_timer` that ends clearly before half.
 > VanGate: `never_sleeps` came to 47 % of the plan on `vg10`; read it on `vg11`, and lower the budget if it is near half.
+> CargoLog (30 Dec 23:55): build step 1 complete (`9308c477`, 24 tests). Step 2 in two halves: host suites, plan and void rules (`w272-cl04`), then `grade.py`. Statement (step 4) has to say: the processor's flash is written
+> anew at every start; a page cut after 249 bytes may decode or not; a request is dropped after 500 ms (level 2: 2 s).

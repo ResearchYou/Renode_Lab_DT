@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 23:15
+Last update: 2026-12-30 23:55
 
 ## Clock
 
@@ -22,17 +22,17 @@ Last update: 2026-12-30 23:15
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `cl03` | CargoLog's bench, level 2 events and a complete power cut (brief `w269`, 8 pods) | `~/lab-wt/cargolog-scn` (`stm32f4/cargolog`) | 31 Dec 03:30, report 03:10 |
+| `pb05` | PartiSafe build step 3: references in C, starters, typed lines, margins (brief `w270`, 8 pods) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 31 Dec 04:30, report 04:10 |
 | `au04` | five right designs nobody has flown: SkyPatch, UnderDeck 3, YubiKey 4, VanGate, PressGuard (brief `w268`, 10 pods) | `~/lab-runs/au04` (to be marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
 | Flight | What | Commit |
 |---|---|---|
-| `~/lab-runs/aql26/` | AquaLine `aql26`, 356 rows: mirror check repaired, hints and two more pass rows for level 2 | `61e1e188` |
+| `~/lab-runs/aql26p2/go.sh` | AquaLine `aql26` is flown and clean but for one row, `bus_flood`, which flies again (4 rows) | `986b0582` |
 | `~/lab-runs/qn24l2/`, then `qn24l1` | QuakeNet `qn24`: level 2 first (its statement and draws changed), then level 1; 260 rows, 5 pods, since 21:36; `qn22` is abandoned | `b2261507` |
 | `~/lab-runs/vg11mx/` | VanGate `vg11`, 429 rows at 1 pod a level, about 7 h: host-suite repair, `LabSTMCAN.cs`, kit 1.7.1 | `8147c3e8` |
-| `~/lab-runs/mp15/go.sh` (then `~/lab-runs/mp15mx/`) | MedPanel `mp15`, 162 rows on 2 pods: an open sentence closed, `so01`'s four designs in the matrix, kit 1.7.1; waits for `aql26` | `6ee17279` |
+| `~/lab-runs/mp15/go.sh` (then `~/lab-runs/mp15mx/`) | MedPanel `mp15`, 162 rows on 2 pods: an open sentence closed, `so01`'s four designs in the matrix, kit 1.7.1; since 23:42 | `6ee17279` |
 | `~/lab-runs/lk18/go.sh` (then `~/lab-runs/lk18mx/`) | MeterLink `lk18`, 152 rows: the repetition rule the judge and the statement now share (25 ms), four designs of `so02`, kit 1.7.1; waits for `mp15mx` | `8bc04553` |
 | `~/lab-runs/carry/go6.log` | one pod: real sessions' submissions on changed images (90 rows; prediction `PREDICTION-go6.md`) | `carry_round.py` |
 | `~/lab-runs/ps22/go2.sh` (then `~/lab-runs/ps22mx/`) | PressGuard `ps22`, 542 rows on four levels, about 12 h; waits for `aql26`, `vg11` and `qn24l2` | `f95c0cdd` |
@@ -50,10 +50,9 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 3. Carried rounds: 176 of 176 judged runs of eight scenarios repeat, all committed, VanGate's 33 on `vg11` with them. "NOT carried" is a
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
-4. Review `cl03` and `au04`. Briefs for the next free slots, in this order: PartiSafe's references, starters and margins (`w270-pb05`, 8 pods), then
-   AquaLine level 2 solved from its statement alone (`w271-so03`, 10 pods; the one level nobody outside has solved but MedPanel's, which `so01` did; not before
-   `aql26` is of record), then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink,
-   each before its next image.
+4. Review `au04` and `pb05`. Briefs for the next free slots, in this order: CargoLog's host suites, plan and void rules (`w272-cl04`, no pod), AquaLine
+   level 2 solved from its statement alone (`w271-so03`, 10 pods; nobody but its authors has solved it; not before `aql26` is of record), then the missing pack commands
+   (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink, each before its next image.
 5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 1 and 2 (`aql26`), QuakeNet 2 (`qn24-l2`),
    MedPanel 1 and 2 (`mp15`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk18`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
 6. `vg11` and `ps22` clean -> registry entry, `pack-commands.yaml` entry; `ps22` also needs pairs with node logs and new rounds on four levels

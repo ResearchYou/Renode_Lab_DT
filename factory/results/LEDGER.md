@@ -5115,3 +5115,14 @@ fallback rule); I did the rest of the queue myself.
 - 23:43: MeterLink 1 on `lk17-l1`: none of the six old passes repeats, and that is right: all six fail `idle-end` and `sequence` and nothing else. They answer after 2 s of silence as if the connection still
   stood. That is R15, which `lk13` moved into level 1 because `lk12` was too easy; the old statement did not ask for it. My prediction ("whatever passed then passes now") had forgotten the change.
   R14, moved with it, costs nobody anything: all six pass `once` without having been asked.
+
+## 30 Dec 23:55: CargoLog's level 2 flies
+
+- `cl03` (Sonnet 5.6, 4 pods of 8) reviewed and accepted: `c7dedc13` to `9308c477`. Judged again by me: 38 of 38 runs that have a twin equal the host model line for line, at both levels. The longest answer takes 29.5 ms
+  of 400, a run 58 to 62 erases of 250; 89 s of processor time a run, 43 % of it in the 15 mounts.
+- Its log parted from the model at first, at a program cut after 249 bytes: whether such a page still decodes depends on the data, and the model wrote other data than the bench. The judge flies its twin with the bench's data
+  now. The statement must not promise either outcome.
+- The probe of what survives a cut found two things more than Renode's platform file shows: the RTC's backup registers and the option control register. I cleared both in the restart and flew the probe again
+  (`cl03r-p1`): nothing is left after any of six cuts, and the logs of both levels keep every byte.
+- Confirmed: at level 2 an unanswered request is dropped after 2 s, not 500 ms, so that a firmware that sleeps the datasheet's maximum fails `answer-time` and not `answers`.
+- The corners of the five pure functions are decided (SPEC section 7) before the host suite is written; two flipped bits are judged through `cl_check` only, so that a design that leaves them to the CRC is accepted.

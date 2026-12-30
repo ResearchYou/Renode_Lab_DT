@@ -78,7 +78,8 @@ is not blank.
 
 **What a power cut leaves** (the statement gives all of it): a program cut has written some first
 n bytes of the page (0 to 256) and nothing else; an erase cut leaves every page of the sector
-unreadable: no page blank, no page that decodes, the mark untouched; only the chip survives.
+unreadable: no page blank, no page that decodes, the mark untouched. A page cut after 249 bytes may decode or not:
+that hangs on the data (byte 249 holds the high bits of the code word), and the statement promises neither. Only the chip survives.
 **Flips:** at most one bit (level 1) or two (level 2) of a page that was programmed completely,
 only in bytes 0..249. With two flips the supply stays on until the next completed write of that
 logical page. **Spacing (level 2):** after a cut, or a sector going bad, at least 40 page programs
@@ -108,7 +109,10 @@ sectors included.
 **The bench** gives one request at a time through memory-mapped registers: write logical page n
 with 192 bytes, or read logical page n; the firmware answers `done`, `data`, `empty`, `damaged`
 or `full`. After a cold start the firmware declares ready, then requests come again. At a cut the
-trusted side reloads the program and overwrites all RAM.
+trusted side writes the processor's flash anew with the program, overwrites all RAM and clears the RTC's backup registers. The
+board would keep its flash (and, with a battery, those registers), so the statement says that this lab does not. A reset the
+firmware asks for does the same to the processor, while the chip keeps its supply and ends what it is doing; the open request
+counts as unanswered.
 
 **The log** (`cargo.log`, `<t_us> KIND ...`), all written by the model:
 
@@ -121,7 +125,8 @@ trusted side reloads the program and overwrites all RAM.
 | `ERASE sector= used= bad=` / `EDONE sector= fail=` | the same for an erase |
 | `FLIP lpn= bits= field=` | the bench flips |
 | `CUT during=prog|erase|idle`, `BOOT`, `READY` | supply off, on, firmware ready |
-| `GIVEUP` | three requests in a row unanswered: the bench stops asking |
+| `GIVEUP` | three requests in a row unanswered, in a sweep too, or 20 s (level 1) or 60 s (level 2) of virtual time: the bench stops asking. A request is dropped after 500 ms, at level 2 after 2 s (a firmware that sleeps 400 ms an erase needs 808 ms and is to fail `answer-time`, not `answers`) |
+| `SELFRESET` | the firmware asked for a reset |
 | `STAMP` every 100 ms, `END` | the model's clock |
 
 ## 3. Interface and requirements
@@ -257,7 +262,7 @@ one check under **always**. `build`, `trusted-inputs` and `host-tests` are left 
 | `erases_victim_before_copying` | live pages to RAM, erase, program | durable | torn, correct, image |
 | `copies_stale_pages` | copies every decodable page of the victim | answers, durable, image | torn, correct, double, answer-time, erases |
 | `junk_sector_taken_as_erased` | a sector with nothing decodable is not erased | stored, durable, program-once, image | torn, correct |
-| `ignores_fail_bit` | the fail bit is not read | stored, retire | answers, durable, torn, image |
+| `ignores_fail_bit` | the fail bit is not read after a program (after an erase it is) | stored, retire | answers, durable, torn, image |
 | `retired_in_ram_only` | no mark on the chip | retire | |
 | `mount_skips_marked_sectors` | mount reads no page of a marked sector | durable | torn, correct, double |
 | `damaged_returns_data` | a damaged page is handed out | double | |
@@ -310,7 +315,7 @@ not mutant rows, since a cut or the layout decides some seeds):
 
 Harness-owned, replaced before the build: `src/main.c`, `src/cl_bench.c` (bench registers, request
 loop), `include/`, `prj.conf`, the overlay, `CMakeLists.txt`. Student: `src/cl_pure.c`,
-`src/cl_flash.c` (driver), `src/cl_ftl.c`.
+`src/cl_flash.c` (driver) with `src/cl_flash.h` (its five functions, theirs to change), `src/cl_ftl.c`.
 
 ```c
 /* cl.h: given */
@@ -340,16 +345,28 @@ Known answers of the host suite (worked in `test_cargo.py`): no data bit set giv
 `F803`; bit 1 `F805`; bits 0 and 1 `F006`; bit 4 `F809`; bit 1983 `FFCB`. CRC-32 of `123456789`
 is `CBF43926`. Programming 5A over F0 gives 50.
 
-The host suite must take any correct design: it judges the five pure functions only, on their
-stated results; for two flips it asks for `CL_BROKEN` of `cl_correct`, or a failed `cl_check`.
+**The corners of the pure functions** (decided 30 Dec; the statement says each, and the suite judges
+nothing beyond them). "A place" below is a bit of bytes 0..247 or one of bits 0..11 of the code word:
+
+| Function | Judged | Not judged |
+|---|---|---|
+| `cl_code` | any 248 bytes: the whole 16-bit word, bits 12..15 set | |
+| `cl_correct` | a packed page: `CL_CLEAN`, bytes 0..249 unchanged; one place flipped: `CL_CORRECTED`, bytes 0..247 as packed | whether it repairs the code word too; two flips (`cl_check` judges them); flips anywhere else; blank and torn pages |
+| `cl_pack` | all 256 bytes, page numbers 0..95, any sequence number and data | a page number from 96 on |
+| `cl_check` | all 256 bytes FF: `CL_BLANK`. A packed page, also with one place flipped, also with byte 255 = 00 (the mark): `CL_GOOD`, the page number, the sequence number, and bytes 6..197 of `page` as packed. Two places flipped: `CL_BAD`, or `CL_GOOD` with all of that right. `CL_BAD`: only the first 4 to 200 bytes of a packed page, the rest FF; junk in bytes 0..249; a right code word over a wrong CRC; a packed page with number 96 or more. FF but byte 255 = 00: anything but `CL_GOOD` | a page cut after 1 to 3 or after 201 to 249 bytes; what `*lpn`, `*seq` and `page` hold when it is not `CL_GOOD` |
+| `cl_newer` | `have` false: true; else `seq` against `have_seq` where they differ by less than 2^31 | equal numbers (two copies of the same data); larger differences |
+
+Two flips are judged through `cl_check` only, because a design that leaves them to the CRC never hands out
+wrong data either.
 
 ## 8. Cost and build order
 
 | Measure | Value | From |
 |---|---|---|
-| Virtual time | L1 1.8 s flown, L2 5.6 s | run `cl02-p4`; host model |
+| Virtual time | L1 1.8 s, L2 5.9 to 6.0 s | runs `cl02-p4`, `cl03-p2` |
 | Log | about 2000 (L1) and 7100 (L2) lines | host model, seeds 1..100 |
 | Renode at level 1 | 33 to 34 s of processor time, half of it the seven mounts; 0.8 GiB | `cl02-p4` |
+| Renode at level 2 | 86 to 90 s of processor time, 43 % of it the 15 mounts; 1.1 GiB | `cl03-p2` |
 | Host study | 1000 seeds, both levels, all rows: 1232 s wall a base on two processes | `cargo.py --jobs 2`, this task |
 
 | # | Build step | Proven at its end |
@@ -392,12 +409,18 @@ through the cold restart the bench makes at a cut and stops a program at byte n 
 256 flown), and seed 1 flown three times on two nodes gave the same log and image. All 26
 judged level 1 runs give the twin's log line for line (times and data apart). An erase cut half way is level 2.
 
-**Second risk, measured:** a mount costs 86 to 116 ms of virtual and 2.4 s of wall time, nearly all
-of it the read over SPI, so a slow code in C adds little. Level 2 has about 14 mounts.
+**Second risk, measured:** a mount costs 81 to 149 ms of virtual and 2.4 s of wall time, nearly all
+of it the read over SPI, so a slow code in C adds little. A level 2 run has 15 mounts, 43 % of its 89 s of processor time;
+its peak is 1.1 GiB (`cl03-p2`, `cl03-p3`).
+
+**Level 2 is flown** (`cl03`): 39 of 39 runs (eight wrong or accepted rows and the stubs at three seeds, the plain firmware at five and seed 1 twice more, five with the code bit by bit) fail exactly
+the model's checks, and each log is the model's line for line when the model writes the bench's data. Longest answer 29.5 ms
+(37.5 ms bit by bit) of 400, erases 58 to 62 of 250.
 
 **What must not survive a cut.** Renode's F4 has 256 KiB at `0x20000000` (the F407 has 128), a CCM,
-2 MiB of flash the program can write like RAM and an external bank the board lacks. "Only the chip
-survives" is true only if the restart fills the first two, blanks the flash and the bank is taken away.
+2 MiB of flash the program can write like RAM and an external bank the board lacks. The restart fills SRAM and flash before it loads
+the program; the bank and the two ROM banks are taken away; the CCM turned out not to be mapped. The probe found two
+more: the RTC's backup registers and the write protection bits in `FLASH_OPTCR`. The restart sets both back (`cl03r-p1`).
 
 ## Margins
 
