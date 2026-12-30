@@ -4549,3 +4549,23 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   so a 180-minute HALO session launched at about 02:45 would have met the restart at 04:00 in mid-session. The rule
   should be in `chain-round.sh` itself as "no launch whose session cannot end before 03:50"; it has no estimate of a
   session's wall time yet (PressGuard's 100-minute sessions took 22 to about 105 wall minutes).
+
+## 30 Dec 03:20: check-in 03:14: a session that cannot end is stopped and resumed, not left to the restart
+
+- The last PressGuard session (sofia-martins, level 3) had run 2 h 17 min: block 4 alone 82 minutes, a model step
+  every 5 to 9 minutes with 304,000 to 312,000 input tokens and connection resets at 02:53. The engine's probe at
+  03:16: first token 1.2 s, 5.2 chunks/s after it (60.9 at 01:40). Left alone it would have met the restart in
+  mid-block; two failed blocks end a session as `launcher_error` with a summary, and that cannot be resumed.
+  Stopped at 03:15: driver first (so it records no failed block), the rest of its process group went with it.
+  `session.py resume` continues it after 05:00.
+- The round's numbers are in `personas/pressguard/README.md`: 23 of 23 finished sessions passed; level 1 splits
+  into three fast (30 to 36 minutes) and three slow (91 to 101) personas.
+- Defect found while writing the next brief, missed in my review of lk05: `suite.cases` ignores its `level`, so
+  `ml_may_send` and `ml_acked` (level 2 in SPEC section 7) are judged at level 1, and so does the participant's own
+  suite. The pods of lk05 could not show it: every participant tree in them was the smoke codec, which has all five
+  functions. A review of a grader needs one tree that is correct for the level and no more. In brief `w233-lk06.txt`
+  as R0, with the level 1 reference as that tree.
+- Gate after tonight: every item passes on all 22 scenarios except (g) UNKNOWN on eight: four rounds owed and queued
+  (HALO, YubiKey L3, AquaLine L1, PinVault), four carried over in prose (GaraVoce, TideMark, ColdGate, TimeCage).
+- The cluster stands idle from 03:15 to 05:00 (0 of 16 CPUs). Flights need no engine; a flight script that is ready
+  before 03:00 could fill the window. Tonight none was.

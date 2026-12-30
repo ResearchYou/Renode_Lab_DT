@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 02:24
+Last update: 2026-12-30 03:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,23 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 03:20 (check-in 03:14): nothing may launch until 05:00; one session stopped for resume; lk06's brief is ready.**
+  No worker runs. PressGuard `ps20`: 23 of 24 sessions finished, all passed (README section of 03:2x); the 24th
+  (sofia-martins, level 3, not passed at minute 83, 15 of 17 checks, six hints) was stopped by pid at 03:15 because a
+  model step took 5 to 9 minutes on a 310k-token context and it would have met the restart. `resume-sofia-l3.sh`
+  (running) resumes it after 05:00; `hold-until-0500.sh` (running) sets `chain.conc` back to 2 at 05:00; chain f (HALO)
+  has started and waits. AT THE 05:14 CHECK-IN: (1) `cat ~/lab-sessions/logs/chain.conc` must say 2 and `chain.log`
+  must show HALO starts and `resume ps20-l3 sofia-martins`; (2) dispatch `w233-lk06.txt` (MeterLink step 3: reference in
+  C for both levels, level 2 starter, and R0: the host suites judged the two level 2 functions at level 1, found at
+  03:19, missed in the lk05 review) with a limit of 90 minutes, one worker only while three sessions run; (3) queue
+  check: HALO two rounds, YubiKey L3, AquaLine L1, PinVault two rounds must launch before the token guard of 13:00;
+  if HALO's first round takes more than 90 minutes, start PinVault's chain in parallel (write `DAY29H DONE` is NOT the
+  way: start a copy of chain i without its wait, and set `chain.conc` to 4 only with 4 GB available).
+  Next worker after lk06: GridSync `83a0bc24` and CarpatSat `e6dfb83c` are still on base kit 1.6.0 without an image:
+  one brief each (base to kit 1.7.0, build on the cluster, flight after `~/lab-runs/gs07/orch-run.sh` and
+  `~/lab-runs/cs15/orch-matrix.sh`, compare, pair, margins). Idea for the gate: item (g) reads UNKNOWN for five
+  scenarios whose old round is carried over by README prose; a `carried_from` tag in `registry-sources.yaml` that the
+  gate verifies by surface checksums would make it machine-checked (hub tooling, `dev/` branch, small worker task).
 - **30 Dec 02:24: MeterLink build step 2 complete (`stm32f4/meterlink` `2f34bd43`); persona launches held until 05:00.**
   lk05 ended 02:19 (DONE): `grade.py`, `checks.py`, value-returning host suite; pods P1..P6 as predicted after it made the
   uploaded `trusted/` root-only (the `Sandbox` refuses otherwise). Reviewed and re-flown on the committed tree

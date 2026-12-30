@@ -219,3 +219,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 
 > Pace marks (29 Dec 23:58): ColdGate `cg17` and TimeCage `tc12` promoted; with HALO, GaraVoce, TideMark, AquaLine and YubiKey that is seven scenarios on kit 1.7.0 images tonight. Left on older kits: PinVault (`pv10` flying), PressGuard, VoltChain, QuakeNet, SkyPatch, GhostTag, UnderDeck, VanGate, GridSync and CarpatSat (reference pairs owed).
 > MeterLink (29 Dec 23:58): step 1 complete (`dca3c8b6`). Step 2 next.
+
+> MeterLink (30 Dec 03:20): build steps 1 and 2 done on `stm32f4/meterlink` `2f34bd43` (reader model, harness, measured constants, model in the tree, plans in range, void rules, participant host suite, value-returning host suite, `grade.py` flown on the base image). Step 3 (reference in C for both levels, level 2 starter, level filter of the host suites) is brief `w233-lk06.txt`, to dispatch after 05:00. Then step 4 (image, statements, hints, `scenario.yaml`, budget) and step 5 (mutants, matrix, margins, gate, round).
+> PressGuard (30 Dec 03:20): round on `ps20` at four levels: 23 of 24 sessions finished, all passed; gate (g) PASS. One level 3 session resumes after 05:00.
