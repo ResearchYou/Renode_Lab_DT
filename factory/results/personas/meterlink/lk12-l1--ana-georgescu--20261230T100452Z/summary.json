@@ -1,0 +1,163 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk12-l1--ana-georgescu--20261230T100452Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/meterlink:lk12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 38.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 154,
+      "minutes": 38.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 507931,
+        "output": 6530,
+        "reasoning": 5381
+      },
+      "wall_seconds": 145.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:06:31Z",
+      "minute": 38.5,
+      "image_digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
+      "wall_seconds": 32.9,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker2",
+      "cmd_seconds": 26.02,
+      "memory_peak_bytes": 920203264,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T10:06:19Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk12-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35"
+  ],
+  "tokens_total": {
+    "input": 507931,
+    "output": 6530,
+    "reasoning": 5381
+  },
+  "wall_seconds": 145.9,
+  "queue_seconds_total": 6.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Getting the reflected CRC-16/X-25 bit order and final XOR right from the prose; the worked 123456789 vector settled it, so no real block.",
+        "minutes": 5,
+        "resolved_by": "problem.md examples"
+      }
+    ],
+    "confusing_terms": [
+      "\"largest field\" in connect: it means the maximum information field size in bytes, easy to misread as an address or buffer count",
+      "\"ready\" versus \"acknowledge\" control naming: RR uses only the R bits while info frames carry both R and S, worth spelling out"
+    ],
+    "best_moment": "All ten checks went green on the very first twin run, with the host suite confirming the codec before any emulation.",
+    "worst_moment": "Realising my first draft was over the 160-line block allowance and having to compact working code just to be allowed to run; on real hardware typing speed is not billed per 20-minute block.",
+    "suggestions": [
+      "Mention half-duplex optical turn-around and baud/bit time in the realism notes so mentors know what the twin cannot show.",
+      "Add at least one lost-frame/retransmission step at level 1 or clarify that loss is only injected as damaged/cut frames here.",
+      "Clarify that connect resets S and R to zero even if a previous association was still open.",
+      "Let the codec and protocol files be written across a block boundary without the typing allowance forcing cosmetic compression."
+    ],
+    "quote": "A clean, well-specified HDLC-style framing lab that an experienced embedded engineer finishes in one sitting, though the twin hides real UART timing and loss recovery."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

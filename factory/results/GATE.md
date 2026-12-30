@@ -17,8 +17,8 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VanGate | record d1cfece (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record eb97492 (dev/yubikey-l3-statement), level 2: yk19-l2, level 3: yk19, level 4: yk19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record e731527 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| PinVault | record 193e6b1 (pinvault/scenario), level 1: pv11-l1, level 2: pv11-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| MeterLink | record d1ba8d4 (stm32f4/meterlink), level 1: lk12-l1, level 2: lk12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| PinVault | record 193e6b1 (pinvault/scenario), level 1: pv11-l1, level 2: pv11-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| MeterLink | record d1ba8d4 (stm32f4/meterlink), level 1: lk12-l1, level 2: lk12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record a1638e3 (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 8bc25be (dev/tidemark-pace-marks), level 1: tm12-l1, level 2: tm12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -445,7 +445,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 14 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 14 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on pv10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pv11-l1, pv11-l2); pv10-l2: 2 of 6 passed in budget, 0 on the first run, hints taken: 11, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now pv11-l1, pv11-l2)
+- (g) ceiling and floor: **PASS**. pv10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pv11-l1, pv11-l2); pv11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 4 of 6 sessions
 - (h) reference margin: **PASS**. measured on pv11-l1, pv11-l2; smallest margin: wear entries for each erase 99% (worst 29.7857, limit 15 entries, 200 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:34; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:31; run-completes is a check
@@ -473,7 +473,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (g) ceiling and floor: **FAIL-EASY**. lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; lk12-l2: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions
 - (h) reference margin: **PASS**. measured on lk12-l1, lk12-l2; smallest margin: retransmit sent again, least 33% (worst 199501, limit 150000 us, 202 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:39; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:8, trusted/tools/grade.py:36; run-completes is a check

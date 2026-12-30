@@ -1,0 +1,36 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 102,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The journal cut tests failed at record 32/63 until I fixed the page offset and added turnover copying", "minutes": 20, "resolved_by": "check output and reading journal.c"},
+    {"what": "The tamper check kept failing on one entry because the battery was cut at exactly 100 ms after the lid opened, racing my tamper timer", "minutes": 40, "resolved_by": "debug printk and front.log, marked tamper at 50 ms instead"}
+  ],
+  "confusing_terms": [
+    "turnover",
+    "torn record",
+    "programming can only clear bits",
+    "CRC word written last",
+    "instructions counted for constant-time"
+  ],
+  "best_moment": "Seeing all 14 checks green after the last fix, especially the tamper check going 87/87.",
+  "worst_moment": "Running the twin four times in a row with the same single tamper failure and no hint why.",
+  "suggestions": [
+    "The problem statement is way too long, put the record format and cut rules in a short cheat sheet",
+    "Show the lid/cut timing directly in the failing message instead of saying look at LID lines",
+    "Explain bit clearing on flash clearly, in Python terms if possible"
+  ],
+  "quote": "The simulator is cool and the journal puzzle is actually fun once you see the two pages, but the C bit-twiddling and long problem text are a lot for a Saturday night."
+}

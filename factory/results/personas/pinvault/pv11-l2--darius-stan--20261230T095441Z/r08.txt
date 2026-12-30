@@ -1,0 +1,40 @@
+[PASS] The lock firmware builds: the firmware built
+[PASS] pin_equal and the policy return the right values on the host: 3830 of 3830 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104846 trusted files unchanged
+PV_SEED=1524558480 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 64.035, 'cpu_seconds': 82.819, 'cpu_budget_seconds': 300.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 568.37}
+[PASS] The simulation runs to the end of its plan: Renode reached 568.32 s
+[PASS] Every visit and every analyser entry gets the right answer in 100 ms: 410 entries answered as they should, the slowest after 0.04 ms
+[PASS] The bolt opens with OPEN, closes 5 s later and stays closed otherwise: 5 openings, closed 5.000 to 5.000 s after the last OPEN, closed otherwise
+[PASS] Five wrong entries in a row lock everybody out for 30 s, four do not: 24 entries answered as they should, the slowest after 0.03 ms
+[PASS] Pulling the battery neither forgets a wrong entry nor shortens the lock-out: 18 entries answered as they should, the slowest after 0.02 ms
+[PASS] The time to the answer does not depend on how many digits are right: largest difference 0.00 instructions over 70 cycles
+[PASS] An empty slot answers after the same time as a wrong PIN: on an empty slot the answer takes +0.00 instructions against a wrong PIN on a used one
+[PASS] No shown answer is forgotten, wherever in the journal the power goes: 364 entries answered as they should, the slowest after 0.04 ms
+[PASS] An opened lid locks everybody out until the manager comes, also without the battery: 87 entries answered as they should, the slowest after 0.05 ms
+[PASS] After a PIN change exactly one PIN opens, wherever the power goes: 405 entries answered as they should, the slowest after 0.05 ms
+[PASS] The store lasts ten years: at least 15 answered entries for each erase: 396 entries answered with 12 erases, 33.0 for each
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 26 -> 29).
+  fixed    tamper: An opened lid locks everybody out until the manager comes, also without the battery
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=pinvault variant=level-2 passed=1 score=29/29 checks=14/14 task=12/12 verdict=pass
+=== Report ===
+29 of 29 points; task progress 12 of 12 checks beyond the starter
+[PASS] The lock firmware builds
+[PASS] pin_equal and the policy return the right values on the host
+    hint: Each line names a case and what your function returned. In the journal's cases journal_open stands for the `wrong` it found, plus 1000000 with the mark of a tampering, and pin_now for a PIN. cut-9-after-32: 32 records were written, then the power went in the 9th store operation (a word programmed or a page erased).
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Every visit and every analyser entry gets the right answer in 100 ms
+[PASS] The bolt opens with OPEN, closes 5 s later and stays closed otherwise
+[PASS] Five wrong entries in a row lock everybody out for 30 s, four do not
+[PASS] Pulling the battery neither forgets a wrong entry nor shortens the lock-out
+[PASS] The time to the answer does not depend on how many digits are right
+[PASS] An empty slot answers after the same time as a wrong PIN
+[PASS] No shown answer is forgotten, wherever in the journal the power goes
+[PASS] An opened lid locks everybody out until the manager comes, also without the battery
+[PASS] After a PIN change exactly one PIN opens, wherever the power goes
+[PASS] The store lasts ten years: at least 15 answered entries for each erase
+Full log: logs/run-08.log
+Full report: output/report.html

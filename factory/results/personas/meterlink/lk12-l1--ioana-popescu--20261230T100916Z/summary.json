@@ -1,0 +1,171 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk12-l1--ioana-popescu--20261230T100916Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 76.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 325931,
+        "output": 2307,
+        "reasoning": 3291
+      },
+      "wall_seconds": 69.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 46,
+      "minutes": 36.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 297314,
+        "output": 1779,
+        "reasoning": 6486
+      },
+      "wall_seconds": 110.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:11:31Z",
+      "minute": 76.8,
+      "image_digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
+      "wall_seconds": 35.0,
+      "queue_seconds": 6.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.254,
+      "memory_peak_bytes": 926662656,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T10:10:13Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk12-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35"
+  ],
+  "tokens_total": {
+    "input": 623245,
+    "output": 4086,
+    "reasoning": 9777
+  },
+  "wall_seconds": 179.5,
+  "queue_seconds_total": 6.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 77,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "CRC-16/X-25 reflected",
+      "send number / receive number bit positions in the control byte"
+    ],
+    "best_moment": "Seeing all 22 points pass on my very first twin run after writing the codec and ml_run.",
+    "worst_moment": "Realising my 50 typed lines in block 1 cost me 40 minutes of session time.",
+    "suggestions": [
+      "Make the block typing allowance warning clearer before editing.",
+      "Show one more worked example of a split request answer, not just the ready frame."
+    ],
+    "quote": "It is a long read but the examples make it doable, and passing all the checks on the first run felt great."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

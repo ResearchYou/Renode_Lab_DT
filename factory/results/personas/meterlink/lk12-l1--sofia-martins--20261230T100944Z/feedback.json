@@ -1,0 +1,23 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 68,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [{"what": "Wording of 'one flag may end a frame and start the next' and whether R5 requires ready before a whole-frame answer", "minutes": 8, "resolved_by": "re-reading problem.md and the host test names/free design choices"}],
+  "confusing_terms": ["FCS/CRC", "HDLC", "N(S)/N(R)", "RR/RNR", "byte stuffing", "flag", "void", "cumulative acknowledgement"],
+  "best_moment": "The host check passing all 3 cases after writing the CRC and frame state machine from the equations in my notes.",
+  "worst_moment": "Re-reading the flag and ready wording several times before the first twin run because I was not sure whether I had interpreted it literally correctly.",
+  "suggestions": ["Define FCS/CRC and HDLC in the Terms table before using them.", "State explicitly in R5 whether the final part of a split request also needs a ready frame."],
+  "quote": "The examples and control-bit table are very clear, but brush up on the protocol abbreviations before you start."
+}

@@ -1,0 +1,376 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pv11-l2--darius-stan--20261230T095441Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pinvault:pv11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 84.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 4,
+      "tokens": {
+        "input": 648744,
+        "output": 7632,
+        "reasoning": 23942
+      },
+      "wall_seconds": 271.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 222653,
+        "output": 1231,
+        "reasoning": 3502
+      },
+      "wall_seconds": 38.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 3076689,
+        "output": 5580,
+        "reasoning": 25880
+      },
+      "wall_seconds": 629.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 2,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 2029138,
+        "output": 3282,
+        "reasoning": 10983
+      },
+      "wall_seconds": 503.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:00:03Z",
+      "minute": 78.0,
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 30.8,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 24.886,
+      "memory_peak_bytes": 876556288,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:00:59Z",
+      "minute": 79.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 95.0,
+      "queue_seconds": 5.0,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 90.027,
+      "memory_peak_bytes": 978128896,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:03:37Z",
+      "minute": 79.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 106.5,
+      "queue_seconds": 5.8,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 100.685,
+      "memory_peak_bytes": 992268288,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:06:59Z",
+      "minute": 81.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 107.5,
+      "queue_seconds": 5.6,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 101.872,
+      "memory_peak_bytes": 984039424,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:10:23Z",
+      "minute": 82.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 93.9,
+      "queue_seconds": 5.4,
+      "n": 5,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 88.457,
+      "memory_peak_bytes": 985714688,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:12:22Z",
+      "minute": 82.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 98.3,
+      "queue_seconds": 5.5,
+      "n": 6,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 92.777,
+      "memory_peak_bytes": 1032011776,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:14:57Z",
+      "minute": 85.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 92.8,
+      "queue_seconds": 6.3,
+      "n": 7,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 86.532,
+      "memory_peak_bytes": 989609984,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:17:04Z",
+      "minute": 84.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 94.0,
+      "queue_seconds": 5.1,
+      "n": 8,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 88.875,
+      "memory_peak_bytes": 979697664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T09:56:13Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-30T09:56:31Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-30T09:57:43Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2026-12-30T09:59:00Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 2,
+      "started": "2026-12-30T09:59:41Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 8,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pinvault:pv11-l2",
+    "scenario": "pinvault",
+    "gate": {
+      "commit": "193e6b1c8a22e3c86126c112a2a0d128eed8eb1a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pv10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pv11-l1, pv11-l2); pv10-l2: 2 of 6 passed in budget, 0 on the first run, hints taken: 11, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now pv11-l1, pv11-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pv11/l2-first/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/pv11/l2-m4/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545"
+  ],
+  "tokens_total": {
+    "input": 5977224,
+    "output": 17725,
+    "reasoning": 64307
+  },
+  "wall_seconds": 1442.6,
+  "queue_seconds_total": 44.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 102,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The journal cut tests failed at record 32/63 until I fixed the page offset and added turnover copying",
+        "minutes": 20,
+        "resolved_by": "check output and reading journal.c"
+      },
+      {
+        "what": "The tamper check kept failing on one entry because the battery was cut at exactly 100 ms after the lid opened, racing my tamper timer",
+        "minutes": 40,
+        "resolved_by": "debug printk and front.log, marked tamper at 50 ms instead"
+      }
+    ],
+    "confusing_terms": [
+      "turnover",
+      "torn record",
+      "programming can only clear bits",
+      "CRC word written last",
+      "instructions counted for constant-time"
+    ],
+    "best_moment": "Seeing all 14 checks green after the last fix, especially the tamper check going 87/87.",
+    "worst_moment": "Running the twin four times in a row with the same single tamper failure and no hint why.",
+    "suggestions": [
+      "The problem statement is way too long, put the record format and cut rules in a short cheat sheet",
+      "Show the lid/cut timing directly in the failing message instead of saying look at LID lines",
+      "Explain bit clearing on flash clearly, in Python terms if possible"
+    ],
+    "quote": "The simulator is cool and the journal puzzle is actually fun once you see the two pages, but the C bit-twiddling and long problem text are a lot for a Saturday night."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}

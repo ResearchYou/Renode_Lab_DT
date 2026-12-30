@@ -1,0 +1,26 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 34,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["association", "void run"],
+  "best_moment": "The first twin run came back 44/44 with every level 2 check green, including retransmission and not-ready.",
+  "worst_moment": "The write-up took 103 typed lines and pushed the block to about 29 minutes, and the custom toy HAL felt far from the Zephyr/STM32 tooling I actually use.",
+  "suggestions": [
+    "Use real Zephyr UART and timer APIs instead of a private harness so the exercise teaches Zephyr rather than just C state machines.",
+    "Show the Renode console/build output more prominently so it feels like a real embedded build instead of a hidden grader."
+  ],
+  "quote": "Good HDLC windowing workout and I passed first try, but it is bare-metal C behind a toy harness, not really a Zephyr lab."
+}

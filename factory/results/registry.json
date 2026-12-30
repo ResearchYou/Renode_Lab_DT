@@ -15121,6 +15121,30 @@
      "first_run_passes_untroubled": 0,
      "judged_failures": 28,
      "judged_failures_after_green_local": 27
+    },
+    {
+     "tag": "pv11-l2",
+     "level": "2",
+     "last_started": "20261230T101859Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 68.1,
+     "minutes_known": 6,
+     "mean_sus": 57.1,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 6,
+     "local_checks": 16,
+     "local_checks_failed": 7,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 15,
+     "judged_failures_after_green_local": 14
     }
    ],
    "error": null,
@@ -15654,7 +15678,8 @@
    "image_tags": {
     "persona_rounds": [
      "pv10-l1",
-     "pv10-l2"
+     "pv10-l2",
+     "pv11-l2"
     ],
     "tree_docs": [],
     "recovered_runs": []
@@ -15866,7 +15891,32 @@
     "lk12-l2"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "lk12-l1",
+     "level": "1",
+     "last_started": "20261230T100944Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 58.1,
+     "minutes_known": 6,
+     "mean_sus": 75.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 5,
+     "local_checks": 5,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 6,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
+    }
+   ],
    "error": null,
    "branch": "stm32f4/meterlink",
    "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
@@ -16288,7 +16338,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "lk12-l1"
+    ],
     "tree_docs": [
      "lk07-l1",
      "lk07-l2",

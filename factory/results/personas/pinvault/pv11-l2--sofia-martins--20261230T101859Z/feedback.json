@@ -1,0 +1,31 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 147,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 3, 4, 3, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "How to fit 16 PINs into 48-bit record payloads and still survive a torn page erase", "minutes": 15, "resolved_by": "problem.md sections 3-5 (no hint used)"},
+    {"what": "Understanding how the two-step CRC write makes a torn CRC word invalid, and whether page 0 or page 1 is active after a cut", "minutes": 10, "resolved_by": "problem.md section 4 and reading the starter crc32 code"}
+  ],
+  "confusing_terms": ["CRC-32", "NV in HUB_NV_ADDR/HUB_NV_PROG", "turnover", "torn", "REC_COPY", "Zephyr/K_MSEC/IRQ in the given main.c"],
+  "best_moment": "The single twin run passed all 14 checks with 0.00 instructions constant-time difference and 25.4 entries per erase.",
+  "worst_moment": "Trying to work out from the wording whether a torn page erase leaves any valid record that journal_open might wrongly treat as active.",
+  "suggestions": [
+    "Define CRC-32 and say explicitly to reuse the starter's polynomial and bit order.",
+    "Spell out the abbreviations NV and REC once in the terms table, and explain that a torn word write leaves the old upper 16 bits.",
+    "Give one worked example of the two pages after a turnover and a cut, to make the active-page rule unambiguous.",
+    "Clarify whether a long lid opening may be marked before 100 ms or only exactly at 100 ms."
+  ],
+  "quote": "It is a very satisfying puzzle about state and power cuts, but read the terms table twice because several abbreviations are never defined."
+}

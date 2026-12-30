@@ -1,0 +1,28 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 28,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["the idle-end check wording 'from the reader's last frame to your first byte and to the silence'"],
+  "best_moment": "Everything went green on the first twin run, including lost frames, RNR pause/resume and both silences.",
+  "worst_moment": "Seeing every byte of my accepted frame logged at the same microsecond made the emulated UART feel less like the 38400-baud optical port it claims to be.",
+  "suggestions": [
+    "Document that TX byte time is zero on the twin and say explicitly which real-port timing concerns are out of scope.",
+    "Do not show irq_lock around a whole polled frame in the given ml_send without a note that it would be bad practice on real hardware.",
+    "Clarify the idle-end check boundary: does 'your first byte' mean the refusal sent after the silence?",
+    "Add a short note that acknowledgements also ride on information frames, since that is a common student omission."
+  ],
+  "quote": "A solid HDLC-window exercise with good fault coverage, though a senior engineer will finish it in one sitting while students will trip on the timer and duplicate-frame corners."
+}

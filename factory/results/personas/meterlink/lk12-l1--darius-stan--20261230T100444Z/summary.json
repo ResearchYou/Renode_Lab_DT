@@ -1,0 +1,178 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk12-l1--darius-stan--20261230T100444Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 73.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 197498,
+        "output": 3038,
+        "reasoning": 2381
+      },
+      "wall_seconds": 46.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 167885,
+        "output": 2009,
+        "reasoning": 2958
+      },
+      "wall_seconds": 79.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:06:13Z",
+      "minute": 73.0,
+      "image_digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
+      "wall_seconds": 32.9,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 27.921,
+      "memory_peak_bytes": 927162368,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T10:05:21Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk12-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35"
+  ],
+  "tokens_total": {
+    "input": 365383,
+    "output": 5047,
+    "reasoning": 5339
+  },
+  "wall_seconds": 126.0,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 73,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Typing the codec used up the whole first block and I hit the typing limit",
+        "minutes": 15,
+        "resolved_by": "rewrote the file more compactly myself"
+      }
+    ],
+    "confusing_terms": [
+      "control byte bits for R and S",
+      "byte stuffing",
+      "cut frame"
+    ],
+    "best_moment": "Seeing all checks green on the first twin run after writing ml_run.",
+    "worst_moment": "Getting blocked by the typing allowance before I could even run the twin.",
+    "suggestions": [
+      "Show the examples in a smaller table so the control bits are easier to skim",
+      "Let people run the twin even if they typed a bit over the pace"
+    ],
+    "quote": "Way too much text to read, but once I copied the examples it was like submitting to Codeforces and getting all green."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

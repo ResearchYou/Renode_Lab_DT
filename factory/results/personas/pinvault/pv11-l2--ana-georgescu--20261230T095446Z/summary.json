@@ -1,0 +1,223 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pv11-l2--ana-georgescu--20261230T095446Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pinvault:pv11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 37.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 151,
+      "minutes": 37.8,
+      "runs": 4,
+      "checks": 1,
+      "tokens": {
+        "input": 1972281,
+        "output": 16800,
+        "reasoning": 60146
+      },
+      "wall_seconds": 885.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T09:59:23Z",
+      "minute": 34.25,
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 29.8,
+      "queue_seconds": 4.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 25.651,
+      "memory_peak_bytes": 875462656,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:03:06Z",
+      "minute": 36.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 96.9,
+      "queue_seconds": 6.7,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 90.246,
+      "memory_peak_bytes": 991404032,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:05:00Z",
+      "minute": 37.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 95.9,
+      "queue_seconds": 5.9,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 89.968,
+      "memory_peak_bytes": 997138432,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:07:42Z",
+      "minute": 37.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+      "wall_seconds": 96.0,
+      "queue_seconds": 4.4,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 91.62,
+      "memory_peak_bytes": 978440192,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T09:58:56Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pinvault:pv11-l2",
+    "scenario": "pinvault",
+    "gate": {
+      "commit": "193e6b1c8a22e3c86126c112a2a0d128eed8eb1a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pv10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pv11-l1, pv11-l2); pv10-l2: 2 of 6 passed in budget, 0 on the first run, hints taken: 11, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now pv11-l1, pv11-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pv11/l2-first/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/pv11/l2-m4/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545"
+  ],
+  "tokens_total": {
+    "input": 1972281,
+    "output": 16800,
+    "reasoning": 60146
+  },
+  "wall_seconds": 885.8,
+  "queue_seconds_total": 21.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "After a torn record my journal reused the torn slot and stopped scanning at the first invalid CRC, losing later valid records; host failure cases torn-word-3/4 exposed it.",
+        "minutes": 12,
+        "resolved_by": "host test failure message"
+      },
+      {
+        "what": "Tamper check failed on a battery cut near the 100 ms mark because REC_TAMPER was not persisted before the cut; marking once a >=25 ms opening is confirmed fixed it.",
+        "minutes": 8,
+        "resolved_by": "report failure at 544.14 s and re-reading the lid rule"
+      }
+    ],
+    "confusing_terms": [
+      "\"an entry of the manager that asks to open is treated as always\" - unclear that a wrong manager PIN answers WRONG and counts, not LOCKED",
+      "\"The lid is closed when the power goes, except when a cut meets your own record of the tampering\"",
+      "renode/README says store word index 0..4095 while problem says 0..255, and README omits HUB_OP/HUB_NEW, HUB_CHANGED, HUB_NV_ERASE values and torn-write semantics"
+    ],
+    "best_moment": "Seeing 14/14 checks green after the scan-all-slots torn-record fix, with 24 entries per erase and zero instruction-count difference on wrong PINs.",
+    "worst_moment": "The first twin run failed the native host suite and skipped all 11 simulation checks, which felt like a cliff until the diagnostic case names showed the torn-slot bug.",
+    "suggestions": [
+      "Update renode/README.md to match the level-2 hub registers and store size, and document torn erase/write behaviour there.",
+      "Clarify the manager OPEN exception on a tampered lock: wrong PIN answers WRONG and counts, right PIN answers OPEN and clears the mark.",
+      "Make the tamper timing contract explicit: may a firmware mark tampering as soon as a >=25 ms opening is confirmed, even before 100 ms?",
+      "Let the host suite report all failure cases rather than truncating to five evidence lines."
+    ],
+    "quote": "It is a genuinely good embedded flash-log and state-machine exercise once the hub semantics are pinned down, though students will lose real time on torn-slot reuse and the tamper wording."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

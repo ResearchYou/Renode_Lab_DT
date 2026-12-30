@@ -1,0 +1,35 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 167,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The lid tamper check failed only when the battery was cut exactly 100 ms after the lid opened; my mark was written on the tick at 100 ms, which lost the race with the cut. I wrote the mark earlier and only started locking entries at 100 ms.", "minutes": 55, "resolved_by": "report trace and hint message"},
+    {"what": "Designing the two-page journal so a cut during a page erase or a turnover still leaves one consistent old or new state, and so turning over still leaves at least 15 entries per erase.", "minutes": 20, "resolved_by": "reading the journal test and problem statement carefully, then check"}
+  ],
+  "confusing_terms": [
+    "turnover",
+    "torn record",
+    "page erase leaves the second half old",
+    "what can be marked if the battery is pulled less than 100 ms after the lid opens"
+  ],
+  "best_moment": "Seeing the host suite jump from 3830 of 3830 journal-cut cases right to all 14 checks green.",
+  "worst_moment": "The tamper test failing one single entry out of 87 because of a cut at exactly the 100 ms mark.",
+  "suggestions": [
+    "Add a small diagram or worked example of the two-page journal and a cut during erase for students who have not seen flash wear levelling before.",
+    "In the report, show the LID and CUT lines near the failing entry directly in the summary so we do not have to search the full front.log.",
+    "Explain earlier in the problem statement that a cut exactly at 100 ms after the lid opening must already keep the tamper mark."
+  ],
+  "quote": "It is hard but very satisfying when the journal cuts finally pass; I actually understand why the old page is erased only after copying the state."
+}

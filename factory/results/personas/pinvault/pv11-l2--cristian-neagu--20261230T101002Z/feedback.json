@@ -1,0 +1,28 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 3, 4, 3, 4, 2, 3, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Tamper check failed intermittently after the manager cleared an earlier tamper; my two-stage debounce timer missed the next long lid opening.", "minutes": 15, "resolved_by": "hint 10"}
+  ],
+  "confusing_terms": ["turnover", "torn", "REC_COPY", "HUB_NV_PROG"]
+  ,"best_moment": "Seeing all 14 checks go green in one run after fixing the lid timer.",
+  "worst_moment": "Two runs in a row failing the same tamper check with slightly different first-error entries.",
+  "suggestions": [
+    "Print the lid open/close duration directly in the failure line so it is obvious whether a pulse was a bounce or a real opening.",
+    "Warn when a block has already gone over the typed-line pace; I did not notice until typing-left said 36 minutes."
+  ],
+  "quote": "It is a fun all-green speedrun once you accept that the journal and lid timing need real thought, not just copy-paste."
+}

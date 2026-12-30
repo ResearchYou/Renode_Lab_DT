@@ -1,0 +1,183 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk12-l1--sofia-martins--20261230T100944Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/meterlink:lk12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 64.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 45,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 217572,
+        "output": 2716,
+        "reasoning": 8169
+      },
+      "wall_seconds": 113.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 51,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 280120,
+        "output": 2276,
+        "reasoning": 3444
+      },
+      "wall_seconds": 75.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:12:07Z",
+      "minute": 64.0,
+      "image_digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
+      "wall_seconds": 34.9,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 28.313,
+      "memory_peak_bytes": 926838784,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T10:11:26Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk12-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35"
+  ],
+  "tokens_total": {
+    "input": 497692,
+    "output": 4992,
+    "reasoning": 11613
+  },
+  "wall_seconds": 188.7,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 68,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Wording of 'one flag may end a frame and start the next' and whether R5 requires ready before a whole-frame answer",
+        "minutes": 8,
+        "resolved_by": "re-reading problem.md and the host test names/free design choices"
+      }
+    ],
+    "confusing_terms": [
+      "FCS/CRC",
+      "HDLC",
+      "N(S)/N(R)",
+      "RR/RNR",
+      "byte stuffing",
+      "flag",
+      "void",
+      "cumulative acknowledgement"
+    ],
+    "best_moment": "The host check passing all 3 cases after writing the CRC and frame state machine from the equations in my notes.",
+    "worst_moment": "Re-reading the flag and ready wording several times before the first twin run because I was not sure whether I had interpreted it literally correctly.",
+    "suggestions": [
+      "Define FCS/CRC and HDLC in the Terms table before using them.",
+      "State explicitly in R5 whether the final part of a split request also needs a ready frame."
+    ],
+    "quote": "The examples and control-bit table are very clear, but brush up on the protocol abbreviations before you start."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

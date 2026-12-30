@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk12-l2--andrei-ionescu--20261230T102923Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/meterlink:lk12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 29.43,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 103,
+      "minutes": 29.4,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 593890,
+        "output": 5322,
+        "reasoning": 12908
+      },
+      "wall_seconds": 190.3,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:31:42Z",
+      "minute": 29.43,
+      "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+      "wall_seconds": 40.1,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 34.78,
+      "memory_peak_bytes": 920047616,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T10:31:32Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk12-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9"
+  ],
+  "tokens_total": {
+    "input": 593890,
+    "output": 5322,
+    "reasoning": 12908
+  },
+  "wall_seconds": 190.3,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "association",
+      "void run"
+    ],
+    "best_moment": "The first twin run came back 44/44 with every level 2 check green, including retransmission and not-ready.",
+    "worst_moment": "The write-up took 103 typed lines and pushed the block to about 29 minutes, and the custom toy HAL felt far from the Zephyr/STM32 tooling I actually use.",
+    "suggestions": [
+      "Use real Zephyr UART and timer APIs instead of a private harness so the exercise teaches Zephyr rather than just C state machines.",
+      "Show the Renode console/build output more prominently so it feels like a real embedded build instead of a hidden grader."
+    ],
+    "quote": "Good HDLC windowing workout and I passed first try, but it is bare-metal C behind a toy harness, not really a Zephyr lab."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

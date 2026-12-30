@@ -1,0 +1,37 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Getting the reflected CRC-16/X-25 bit order and final XOR right from the prose; the worked 123456789 vector settled it, so no real block.",
+      "minutes": 5,
+      "resolved_by": "problem.md examples"
+    }
+  ],
+  "confusing_terms": [
+    "\"largest field\" in connect: it means the maximum information field size in bytes, easy to misread as an address or buffer count",
+    "\"ready\" versus \"acknowledge\" control naming: RR uses only the R bits while info frames carry both R and S, worth spelling out"
+  ],
+  "best_moment": "All ten checks went green on the very first twin run, with the host suite confirming the codec before any emulation.",
+  "worst_moment": "Realising my first draft was over the 160-line block allowance and having to compact working code just to be allowed to run; on real hardware typing speed is not billed per 20-minute block.",
+  "suggestions": [
+    "Mention half-duplex optical turn-around and baud/bit time in the realism notes so mentors know what the twin cannot show.",
+    "Add at least one lost-frame/retransmission step at level 1 or clarify that loss is only injected as damaged/cut frames here.",
+    "Clarify that connect resets S and R to zero even if a previous association was still open.",
+    "Let the codec and protocol files be written across a block boundary without the typing allowance forcing cosmetic compression."
+  ],
+  "quote": "A clean, well-specified HDLC-style framing lab that an experienced embedded engineer finishes in one sitting, though the twin hides real UART timing and loss recovery."
+}

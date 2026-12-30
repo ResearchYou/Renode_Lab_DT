@@ -1,0 +1,156 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk12-l2--ana-georgescu--20261230T102914Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/meterlink:lk12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 28.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 113,
+      "minutes": 28.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 513878,
+        "output": 5346,
+        "reasoning": 10093
+      },
+      "wall_seconds": 166.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:31:13Z",
+      "minute": 28.25,
+      "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+      "wall_seconds": 36.0,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 30.804,
+      "memory_peak_bytes": 920231936,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T10:31:01Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk12-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9"
+  ],
+  "tokens_total": {
+    "input": 513878,
+    "output": 5346,
+    "reasoning": 10093
+  },
+  "wall_seconds": 166.7,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 28,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the idle-end check wording 'from the reader's last frame to your first byte and to the silence'"
+    ],
+    "best_moment": "Everything went green on the first twin run, including lost frames, RNR pause/resume and both silences.",
+    "worst_moment": "Seeing every byte of my accepted frame logged at the same microsecond made the emulated UART feel less like the 38400-baud optical port it claims to be.",
+    "suggestions": [
+      "Document that TX byte time is zero on the twin and say explicitly which real-port timing concerns are out of scope.",
+      "Do not show irq_lock around a whole polled frame in the given ml_send without a note that it would be bad practice on real hardware.",
+      "Clarify the idle-end check boundary: does 'your first byte' mean the refusal sent after the silence?",
+      "Add a short note that acknowledgements also ride on information frames, since that is a common student omission."
+    ],
+    "quote": "A solid HDLC-window exercise with good fault coverage, though a senior engineer will finish it in one sitting while students will trip on the timer and duplicate-frame corners."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

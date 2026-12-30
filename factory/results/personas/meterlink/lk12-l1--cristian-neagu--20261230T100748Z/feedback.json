@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 34,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Typing allowance rejected run-twin after I wrote 177 lines; had to rewrite the code much more compactly before I could run", "minutes": 5, "resolved_by": "compressed both source files myself"}],
+  "confusing_terms": ["reflected CRC-16/X-25 in and out", "cut frame versus damaged frame", "R and S numbering on ready frames"],
+  "best_moment": "The twin came back 22/22 on the very first actual run, so I could grab the points and go back to the pizza.",
+  "worst_moment": "Getting blocked by the typed-lines allowance before I could even run the twin once.",
+  "suggestions": ["Let run-twin start even when over the line allowance, or warn before the edit instead of after the fact.", "Make the typing counter visible in the workspace without having to invoke run-twin."],
+  "quote": "If you pattern-match the examples and keep the code compact, it goes green on the first run and you're done in half an hour."
+}

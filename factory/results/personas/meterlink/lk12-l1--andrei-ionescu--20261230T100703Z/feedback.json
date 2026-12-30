@@ -1,0 +1,27 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 52,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [],
+  "best_moment": "The first run after writing both files came back 22/22 with nothing red.",
+  "worst_moment": "Realising that writing both source files in one block pushed me over the typing pace and charged me 26 minutes for each block.",
+  "suggestions": [
+    "The host check only compiled ml_frame.c, so meterlink.c was never compiled until the twin run; compile the whole firmware natively in check too.",
+    "Show a bit more Zephyr or devicetree in the starter so it is not just pure C and UART polling; I wanted something Zephyr-shaped for my CV.",
+    "The typing budget counting lines between writes is like a code golf tax; in industry I paste 200 lines from a reference and fix the compile errors."
+  ],
+  "quote": "If you already know HDLC framing and C bit twiddling it is a one-shot exercise, but the emulator report is clean and satisfying."
+}

@@ -273,7 +273,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | `gs07-l2` (current) | 6 | 6 | 6 | 45.1 | 70 | 0 | 0 | 5 |
 | PinVault | `pv10-l1` | 6 | 6 | 6 | 36.2 | 74.2 | 1 | 0 | 5 |
 | PinVault | `pv10-l2` | 6 | 3 | 2 | 91.7 | 56.9 | 11 | 0 | 0 |
-| MeterLink | no round | | | | | | | | |
+| PinVault | `pv11-l2` (current) | 6 | 6 | 6 | 68.1 | 57.1 | 1 | 0 | 2 |
+| MeterLink | `lk12-l1` (current) | 6 | 6 | 6 | 58.1 | 75.8 | 0 | 0 | 6 |
 | GaraVoce | `gv04-l1` | 6 | 6 | 6 | 37 | 73.8 | 0 | 0 | 2 |
 | GaraVoce | `gv04-l2` | 6 | 6 | 6 | 36.2 | 69.2 | 1 | 0 | 3 |
 | CarpatSat | `cs13-l1` | 6 | 6 | 6 | 50.4 | 76.7 | 0 | 0 | 5 |
@@ -319,8 +320,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | VanGate | `vg10-l1`, `vg10-l2`, `vg10-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk19-l2`, `yk19`, `yk19-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs07-l1`, `gs07-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | none |
-| PinVault | `pv11-l1`, `pv11-l2` | none | `pv10-l1`, `pv10-l2` | none | none |
-| MeterLink | `lk12-l1`, `lk12-l2` | none | none | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2` | none |
+| PinVault | `pv11-l1`, `pv11-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
+| MeterLink | `lk12-l1`, `lk12-l2` | none | `lk12-l1` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2` | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs15-l1`, `cs15-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2` | `cs12-l1` | none |
 | TideMark | `tm12-l1`, `tm12-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |

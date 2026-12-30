@@ -1,0 +1,29 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The block line allowance counted my full journal.c rewrite (128 lines) and made one block cost 37 minutes even though the code compiled and passed; I had to compact the file to fit the hard 140-line cap.", "minutes": 17, "resolved_by": "rewrote journal.c more compactly"}
+  ],
+  "confusing_terms": ["turnover", "torn erase leaves only the first half of the page erased"],
+  "best_moment": "The first twin run came back 29/29 with all 14 checks green, including constant-time 0.00 instructions and 33.2 entries per erase.",
+  "worst_moment": "The typing-left check told me I was 27 lines over the block allowance and my carefully written journal implementation would cost almost 48 minutes unless I compressed it.",
+  "suggestions": [
+    "Count typed lines by net added lines rather than penalising a clean first-pass file rewrite so hard.",
+    "Mention in the brief that the hub store is the only flash so STM32 people do not look for a flash driver.",
+    "Make the compile failure for NULL say to include stddef.h or include it for us."
+  ],
+  "quote": "It is basically a two-page wear-levelled flash log with a torn-write test, and honestly closer to real embedded work than most coursework, but the tooling friction around line counting and missing headers is annoying."
+}

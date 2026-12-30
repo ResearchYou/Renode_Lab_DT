@@ -1,0 +1,35 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "After a torn record my journal reused the torn slot and stopped scanning at the first invalid CRC, losing later valid records; host failure cases torn-word-3/4 exposed it.", "minutes": 12, "resolved_by": "host test failure message"},
+    {"what": "Tamper check failed on a battery cut near the 100 ms mark because REC_TAMPER was not persisted before the cut; marking once a >=25 ms opening is confirmed fixed it.", "minutes": 8, "resolved_by": "report failure at 544.14 s and re-reading the lid rule"}
+  ],
+  "confusing_terms": [
+    "\"an entry of the manager that asks to open is treated as always\" - unclear that a wrong manager PIN answers WRONG and counts, not LOCKED",
+    "\"The lid is closed when the power goes, except when a cut meets your own record of the tampering\"",
+    "renode/README says store word index 0..4095 while problem says 0..255, and README omits HUB_OP/HUB_NEW, HUB_CHANGED, HUB_NV_ERASE values and torn-write semantics"
+  ],
+  "best_moment": "Seeing 14/14 checks green after the scan-all-slots torn-record fix, with 24 entries per erase and zero instruction-count difference on wrong PINs.",
+  "worst_moment": "The first twin run failed the native host suite and skipped all 11 simulation checks, which felt like a cliff until the diagnostic case names showed the torn-slot bug.",
+  "suggestions": [
+    "Update renode/README.md to match the level-2 hub registers and store size, and document torn erase/write behaviour there.",
+    "Clarify the manager OPEN exception on a tampered lock: wrong PIN answers WRONG and counts, right PIN answers OPEN and clears the mark.",
+    "Make the tamper timing contract explicit: may a firmware mark tampering as soon as a >=25 ms opening is confirmed, even before 100 ms?",
+    "Let the host suite report all failure cases rather than truncating to five evidence lines."
+  ],
+  "quote": "It is a genuinely good embedded flash-log and state-machine exercise once the hub semantics are pinned down, though students will lose real time on torn-slot reuse and the tamper wording."
+}

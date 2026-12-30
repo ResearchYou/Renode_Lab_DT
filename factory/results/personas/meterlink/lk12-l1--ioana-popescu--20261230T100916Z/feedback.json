@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 77,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["CRC-16/X-25 reflected", "send number / receive number bit positions in the control byte"],
+  "best_moment": "Seeing all 22 points pass on my very first twin run after writing the codec and ml_run.",
+  "worst_moment": "Realising my 50 typed lines in block 1 cost me 40 minutes of session time.",
+  "suggestions": ["Make the block typing allowance warning clearer before editing.", "Show one more worked example of a split request answer, not just the ready frame."],
+  "quote": "It is a long read but the examples make it doable, and passing all the checks on the first run felt great."
+}
