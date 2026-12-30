@@ -50,6 +50,11 @@ def main() -> None:
     from labkit.sandbox import Sandbox, processes_of
 
     participant.own_code = lambda *_a: ""  # the stand-in west leaves no objects
+    boxes = []  # the kit gives each box a user number; what is left alive is asked of that user
+
+    def sandbox(out: Path) -> Sandbox:
+        boxes.append(Sandbox(hide=[TOP / "trusted"], protect=[TOP / "scripts", out], base=str(TOP)))
+        return boxes[-1]
 
     for name, (evil, code) in ROWS.items():
         tree, out, work = (TOP / f"{kind}-{name}" for kind in ("fw", "out", "work"))
@@ -60,10 +65,8 @@ def main() -> None:
         out.mkdir()
         work.mkdir(mode=0o711)
         rc = participant.grade(tree, out, work, 1, trusted=([TOP / "trusted", TOP / "scripts"], []),
-                               board_check=lambda *_a: "",
-                               sandbox=lambda o: Sandbox(hide=[TOP / "trusted"], protect=[TOP / "scripts", o],
-                                                         base=str(TOP)))
-        print("ROW " + json.dumps({"name": name, "rc": rc, "alive": processes_of(61234),
+                               board_check=lambda *_a: "", sandbox=sandbox)
+        print("ROW " + json.dumps({"name": name, "rc": rc, "alive": processes_of(boxes[-1].uid),
                                    "log": (out / "build.log").read_text(),
                                    "suite": (work / "native_suite.log").read_text()}), flush=True)
 
