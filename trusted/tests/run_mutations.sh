@@ -86,6 +86,8 @@ pack() {
     fi
     python3 -m labkit.matrix prepare "${args[@]}"
     rm -r "$trees"
+    # The same seed once more: is the run repeatable?
+    sed -n 's/^\(reference@s[0-9]*\)\t/\1-again\t/p' "$out/ROWS.tsv" | head -n 1 >> "$out/ROWS.tsv"
 }
 
 case "${1:-}" in

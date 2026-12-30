@@ -73,5 +73,5 @@ def test_the_pack_for_lab_batch_builds(level: int, tmp_path: Path) -> None:
     subprocess.run(["bash", ROOT / "trusted/tests/run_mutations.sh", "pack", pack, str(level), "3,8"], check=True)
     rows = [ln.split("\t") for ln in (pack / "ROWS.tsv").read_text().splitlines() if not ln.startswith("#")]
     want = {n for n, r in parse_expected(EXPECTED, str(level)).mutants.items() if r.declared != "not-applicable"}
-    assert {r[0] for r in rows} == {f"{n}@{s}" for n in want | {"reference"} for s in ("s3", "s8")}
+    assert {r[0] for r in rows} == {f"{n}@{s}" for n in want | {"reference"} for s in ("s3", "s8")} | {"reference@s3-again"}
     assert all("PG_KEEP_GOING=1" in r[2] for r in rows)
