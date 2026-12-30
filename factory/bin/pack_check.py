@@ -56,6 +56,7 @@ except ImportError:  # the host python has no yaml; the persona venv does
 BIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(BIN))
 import lab_runs  # noqa: E402
+import scenario_registry  # noqa: E402
 from labkit import matrix  # noqa: E402
 
 LOCAL_KIT = BIN.parent / "kit"
@@ -260,7 +261,7 @@ def env_settings(env: str) -> frozenset[tuple[str, str]]:
     pairs = []
     for key, value in SETTING_ASSIGNMENT.findall(env):
         if key == "SECTOR_INDEX" or key == "SEED" or key.endswith("_SEED") \
-                or key == "PHASE" or key.endswith("_PHASE"):
+                or key == "PHASE" or key.endswith(("_PHASE", "_PHASE_MS")):
             pairs.append((key, value.strip("\"'")))
     return frozenset(pairs)
 
@@ -338,11 +339,22 @@ def expected_facts(paths: list[Path], level: int, flown: set[str],
     unknown = sorted(label for label in flown
                      if label not in expected.mutants and label not in CONTROLS)
     classes: dict[str, list[str]] = collections.defaultdict(list)
+    setting_problems = []
     for label in sorted(flown):
         if label in CONTROLS or label not in expected.mutants:
             continue
-        classes[expected.mutants[label].declared or ""].append(label)
-    setting_problems = []
+        want = expected.mutants[label]
+        fixed = scenario_registry.FIXED_SEEDS.match(want.note)
+        if fixed is None:
+            classes[want.declared or ""].append(label)
+            continue
+        # Contract rule 8: such a row flies at the seeds its note names, whatever its class flies at. A pack may hold
+        # a part of them (QuakeNet makes one pack a seed); that both are judged is the gate's to say.
+        named = set(re.findall(r"\d+", fixed[1]))
+        seeds = {value for one in settings_by_label.get(label, set()) for key, value in one if key.endswith("SEED")}
+        if not seeds or seeds - named:
+            setting_problems.append({"label": label, "flown": ",".join(sorted(seeds)) or "-",
+                                     "common": "seeds " + ",".join(sorted(named)), "class": want.declared})
     for declared, labels in sorted(classes.items()):
         by_label = {label: frozenset(pair for one in settings_by_label.get(label, set()) for pair in one)
                     for label in labels}

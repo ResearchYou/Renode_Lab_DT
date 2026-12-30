@@ -253,6 +253,21 @@ def test_label_flown_at_other_settings(repo: Path, tmp_path: Path, capsys: pytes
     assert "mut_a" in out
 
 
+@pytest.mark.parametrize("note, problems", [("at seeds 1 and 2 only, where it fails", 0), ("at seeds 1 and 7", 1)])
+def test_a_row_with_fixed_seeds_is_held_to_its_note(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
+                                                    note: str, problems: int) -> None:
+    """AquaLine's open_loop flies at two seeds while the attacks beside it fly at two start phases."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    rows = tmp_path / "rows.tsv"
+    rows.write_text((pack / "ROWS.tsv").read_text())
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("[level 1]\nreference: pass\nstarter: always=x sometimes=-\n"
+                        f"mut_a: always=x sometimes=- note={note}\nmut_b: always=x sometimes=-\n")
+    code, out = run(capsys, base_args(repo, pack, rows) + ["--generate", command(), "--expected", str(expected)])
+    assert (code, f"settings {problems}" in out) == (min(problems, 1), True), out
+
+
 def test_build_record_other_commit(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """The newest build record of the image tag names another commit than the one checked."""
     pack = tmp_path / "pack"
