@@ -1,0 +1,32 @@
+# MeterLink for the instructor
+
+Who writes the evidence of each check, and what the participant can control.
+How the scenario is built is in [SCENARIO.md](SCENARIO.md), hints in [hints.md](hints.md).
+
+## Evidence: who writes it
+
+| Check | Evidence | Who writes it | Can the participant write it? | What that means |
+|---|---|---|---|---|
+| `build` | the compiler exit code and the ELF fetched from the sandbox (`trusted/tools/grade.py`) | the build compiler, in the sandbox | No. No ELF, no pass | A build error ends the run before the host suite and the simulation |
+| `host-tests` | raw values of the compiled pure functions, compared outside their process with cases partly drawn per run (`labkit.hostjudge`) | the host suite runner | Yes, its own answers; weight 1 | The functions are judged again in the run |
+| `trusted-inputs` | SHA-256 manifest of the grader's files `src/main.c`, `src/ml_io.c`, `include/meterlink.h`, `prj.conf`, the overlay and `CMakeLists.txt`, before and after the build (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | the grader's manifest (`Manifest`) | No. Grader files are restored before the build and hashed outside it | Changes to the given files have no effect and fail the check |
+| `run-completes` | `reader.log` lines `100000 STAMP`, `STAMP` every 100 ms and `END`, plus `ML_PEER_FINISHED` in `renode.log`, Renode's exit code and processor time (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | ReaderPeer and Renode, through `labkit.completion` | No. They can end a run early, and then fail | The plan must reach its end, with the marker, inside the 40 s processor budget |
+| `framing` | `RX` bytes of `reader.log`, opening flag to closing flag of every frame (R1) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes, the subject | The frames the firmware sends must be well formed |
+| `connect` | `TX` and `RX` of `reader.log` (R2, R3) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | Connect, disconnect and refusal must answer with the right bytes in time |
+| `reads` | plan values and `RX` of `reader.log` (R4) | `ReaderPeer.cs` writes the plan and log; `link.evaluate` reads them | No, its bytes | A short answer must carry the value read after the request |
+| `split` | `TX` and `RX` of `reader.log` (R5) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | Each part of a request draws `ready`, and the answer waits for the whole message |
+| `sequence` | `TX` and `RX` of `reader.log` (R6) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | The control bytes must carry `R` and `S` in order modulo 8 |
+| `ignores` | the noise steps, the next read and `RX` of `reader.log` (R7) | `ReaderPeer.cs` writes the plan and log; `link.evaluate` reads them | No, its bytes | Damaged, cut and foreign frames must draw nothing and cost nothing |
+| `long` | plan values, `RX` and `EV dropped` of `reader.log` (R4, R8) | `ReaderPeer.cs` writes the plan and log; `link.evaluate` reads them | No, its bytes | A long answer must arrive whole, with the lost frame repaired |
+| `frame-size` | the connect and `RX` of `reader.log` (R8) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | Every information field must fit the maximum announced at connect |
+| `window-limit` | the `TX` numbers and `RX` of `reader.log` (R9) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | No more than the announced window may be outstanding |
+| `window-used` | the `TX` times and `RX` of `reader.log` (R10) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | The window must be filled within 25 ms when more is left |
+| `not-ready` | `TX` and `RX` of `reader.log` (R11, R12) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | The meter must pause for `not ready` and resume at once from its `R` |
+| `retransmit` | `EV dropped`, `EV lostack` and `RX` of `reader.log` (R13) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | All outstanding frames must be sent again in the accepted band |
+| `once` | the `dup` step, `RX` and `READ` of `reader.log` (R14) | `ReaderPeer.cs` writes the plan and log; `link.evaluate` reads them | `READ` only by asking the harness | A repeated request gets `ready` only, with no new `ml_reg_read` |
+| `idle-end` | the silences and `RX` of `reader.log` (R15) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | The meter must give the association up after 2 s, refuse, and survive the short silence |
+
+`host-tests` compares the values outside the participant's process, but the participant's code owns that process: it can
+answer a call there with something its firmware does not compute, for example a table of the cases that do not change
+between runs. It is the only check whose evidence the participant can write. The weight is 1 because every mistake in a
+pure function is also judged in the run, by the checks on `reader.log`, which the participant cannot write.
