@@ -14,6 +14,7 @@ cp -r "$ROOT/firmware" "$1/"
 cp -r "$ROOT/firmware" "$1/trusted/given"
 rm -rf "$1/trusted/given/tests" "$1/trusted/given/src/ml_frame.c" "$1/trusted/given/src/meterlink.c"
 cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/native" "$ROOT/trusted/smoke" "$1/trusted/"
+cp -r "$ROOT/reference" "$ROOT/levels" "$1/"
 if [ -f "$ROOT/trusted/model/link.py" ]; then
   cp "$ROOT/trusted/model/link.py" "$1/trusted/model/link.py"
 else

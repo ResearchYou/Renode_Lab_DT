@@ -1,0 +1,137 @@
+/* MeterLink: the meter at level 1, "frames and answers" (reference).
+ *
+ * Connect and disconnect are accepted, a frame without a connection is refused, a request
+ * is reassembled and answered in one information frame, damaged and foreign frames draw
+ * nothing. Sequence numbers are modulo 8: R counts reader frames taken in order, S counts
+ * this meter's information frames from the connect.
+ */
+#include <string.h>
+
+#include <meterlink.h>
+
+#define OP_READ  0x01
+#define OP_DATA  0x81
+
+static uint8_t addr;
+static uint8_t vs, vr;
+static bool connected;
+static struct ml_rx rx;
+static uint8_t req[128];
+static size_t req_len;
+static uint8_t msg[5 + ML_VALUE_MAX];
+static size_t msg_len;
+static uint8_t txbuf[160];
+
+static bool is_i(uint8_t ctrl)
+{
+	return (ctrl & 1) == 0;
+}
+
+static bool is_s(uint8_t ctrl)
+{
+	uint8_t kind = ctrl & 0x1F;
+
+	return kind == ML_RR || kind == ML_RNR;
+}
+
+static uint8_t ctrl_i(uint8_t ns, uint8_t nr)
+{
+	return (uint8_t)(((nr & 7) << 5) | ((ns & 7) << 1));
+}
+
+static uint8_t ctrl_s(uint8_t kind, uint8_t nr)
+{
+	return (uint8_t)(((nr & 7) << 5) | kind);
+}
+
+static void out(uint8_t ctrl, const uint8_t *info, size_t len)
+{
+	size_t n = ml_build(txbuf, addr, ctrl, info, len);
+
+	ml_send(txbuf, n);
+}
+
+static void handle_frame(const struct ml_frame *f)
+{
+	if (f->addr != addr) {
+		return;
+	}
+	if (f->ctrl == ML_CONNECT && f->len == 2) {
+		connected = true;
+		vs = 0;
+		vr = 0;
+		req_len = 0;
+		out(ML_ACCEPT, f->info, 2);
+		return;
+	}
+	if (f->ctrl == ML_DISCONNECT) {
+		connected = false;
+		req_len = 0;
+		out(ML_ACCEPT, NULL, 0);
+		return;
+	}
+	if (!connected) {
+		if (is_i(f->ctrl) || is_s(f->ctrl)) {
+			out(ML_REFUSED, NULL, 0);
+		}
+		return;
+	}
+	if (is_s(f->ctrl)) {
+		return;
+	}
+	if (!is_i(f->ctrl)) {
+		return;
+	}
+	uint8_t ns = (f->ctrl >> 1) & 7;
+
+	if (ns != (uint8_t)(vr & 7)) {
+		out(ctrl_s(ML_RR, vr), NULL, 0);
+		return;
+	}
+	vr = (uint8_t)(vr + 1);
+	if (req_len + f->len <= sizeof(req)) {
+		memcpy(req + req_len, f->info, f->len);
+		req_len += f->len;
+	}
+	if (!(req_len >= 2 && req_len >= 2u + req[1])) {
+		out(ctrl_s(ML_RR, vr), NULL, 0);
+		return;
+	}
+	size_t mlen = req_len;
+
+	req_len = 0;
+	if (req[0] != OP_READ || mlen != 4) {
+		return;
+	}
+	uint16_t reg = (uint16_t)(req[2] << 8 | req[3]);
+	uint8_t val[ML_VALUE_MAX];
+	size_t n = ml_reg_read(reg, val, sizeof(val));
+
+	msg[0] = OP_DATA;
+	msg[1] = (uint8_t)(reg >> 8);
+	msg[2] = (uint8_t)(reg & 0xFF);
+	msg[3] = (uint8_t)(n >> 8);
+	msg[4] = (uint8_t)(n & 0xFF);
+	if (n > 0) {
+		memcpy(msg + 5, val, n);
+	}
+	msg_len = 5 + n;
+	size_t chunk = msg_len > ML_INFO_MAX ? ML_INFO_MAX : msg_len;
+
+	out(ctrl_i(vs, vr), msg, chunk);
+	vs = (uint8_t)(vs + 1);
+}
+
+void ml_run(void)
+{
+	addr = ml_address();
+	memset(&rx, 0, sizeof(rx));
+	for (;;) {
+		uint8_t b;
+		struct ml_frame f;
+
+		if (ml_byte_get(&b, 100000u) && ml_rx_byte(&rx, b, &f)) {
+			handle_frame(&f);
+		}
+	}
+}
