@@ -9,7 +9,7 @@ PY=${PYTHON:-$HOME/lab-sessions/venv/bin/python}
 [ -e "$1" ] && { echo "stage.sh: $1 exists; name a new directory" >&2; exit 1; }
 mkdir -p "$1/trusted" "$1/plans"
 cp -r "$ROOT/firmware" "$1/"
-cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/smoke" "$ROOT/trusted/model" "$1/trusted/"
+cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/smoke" "$ROOT/trusted/model" "$ROOT/trusted/native" "$1/trusted/"
 rm -rf "$1"/trusted/*/__pycache__
 for seed in 1 2 3 4 5; do
   for level in 1 2; do
