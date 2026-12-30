@@ -3,8 +3,8 @@
 
     python3 tests/pack.py LEVEL OUT [--seeds 3,977,4242]
 
-Rows: the reference at seeds 1 and 2 and at seed 1 again, the starter and the spin tree graded as a
-participant is, the starter with UV_RUN_ANYWAY=1, every patch at seeds 1 and 2, and the reference at the
+Rows: the reference at seeds 1 and 2, at seed 1 again and once at a seed the image draws, the starter and the
+spin tree graded as a participant is, the starter with UV_RUN_ANYWAY=1, every patch at seeds 1 and 2, and the reference at the
 seeds named. `labkit.matrix compare --level LEVEL --expected trusted/mutations/EXPECTED RUNS` reads the runs.
 """
 from __future__ import annotations
@@ -24,10 +24,10 @@ def write_pack(level: int, out: Path, seeds: tuple[int, ...] = ()) -> int:
     shutil.copytree(reference, out / "reference", ignore=SKIP)
     shutil.copytree(STARTER[level], out / "starter", ignore=SKIP)
     rows = [("reference@s1", "reference", "UV_SEED=1"), ("reference@s2", "reference", "UV_SEED=2"),
-            ("reference@s1-again", "reference", "UV_SEED=1"), ("reference-graded", "reference", ""),
-            ("spin-graded", "spin", "")]
+            ("reference@s1-again", "reference", "UV_SEED=1"), ("reference-graded", "reference", "")]
     for s in (1, 2):
-        rows += [(f"starter@s{s}", "starter", f"UV_SEED={s}"),
+        rows += [(f"spin-graded@s{s}", "spin", f"UV_SEED={s}"),
+                 (f"starter@s{s}", "starter", f"UV_SEED={s}"),
                  (f"starter_anyway@s{s}", "starter", f"UV_SEED={s} UV_RUN_ANYWAY=1")]
     for patch in sorted((ROOT / f"trusted/mutations/l{level}").glob("*.patch")):
         tree = out / patch.stem
