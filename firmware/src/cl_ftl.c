@@ -2,6 +2,7 @@
 #include <zephyr/kernel.h>
 
 #include "cl.h"
+#include "cl_flash.h"
 
 void cl_start(void)
 {

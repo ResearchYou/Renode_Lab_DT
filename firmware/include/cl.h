@@ -18,13 +18,6 @@ void cl_start(void); /* mount; return when ready */
 enum cl_status cl_write(uint16_t lpn, const uint8_t data[CL_DATA]);
 enum cl_status cl_read(uint16_t lpn, uint8_t data[CL_DATA]);
 
-/* yours (src/cl_flash.c): the driver of the chip on spi1, devicetree node label cn128 */
-uint32_t cl_flash_id(void);
-uint8_t cl_flash_status(void);
-void cl_flash_read(uint16_t page, uint8_t buf[CL_PAGE]);
-bool cl_flash_program(uint16_t page, const uint8_t buf[CL_PAGE]); /* false: fail bit */
-bool cl_flash_erase(uint8_t sector);                              /* false: fail bit */
-
 /* the harness (src/cl_bench.c) */
 struct cl_request {
 	uint32_t n;

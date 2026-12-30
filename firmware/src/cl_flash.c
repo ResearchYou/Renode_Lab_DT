@@ -1,5 +1,5 @@
 /* CargoLog, your driver of the chip CN128.  Stubs: no SPI frame is sent. */
-#include "cl.h"
+#include "cl_flash.h"
 
 uint32_t cl_flash_id(void)
 {
