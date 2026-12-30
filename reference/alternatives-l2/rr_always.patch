@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -207,6 +207,7 @@
+ 		uint16_t reg = (uint16_t)(req[2] << 8 | req[3]);
+ 		size_t n = ml_reg_read(reg, val, sizeof(val));
+ 
++		out(ctrl_s(ML_RR, vr), NULL, 0);
+ 		msg[0] = OP_DATA;
+ 		msg[1] = (uint8_t)(reg >> 8);
+ 		msg[2] = (uint8_t)(reg & 0xFF);

@@ -1,0 +1,13 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -55,8 +55,10 @@
+ 
+ static void out(uint8_t ctrl, const uint8_t *info, size_t len)
+ {
++	static const uint8_t flags[2] = { ML_FLAG, ML_FLAG };
+ 	size_t n = ml_build(txbuf, addr, ctrl, info, len);
+ 
++	ml_send(flags, 2);
+ 	ml_send(txbuf, n);
+ }
+ 

@@ -1,0 +1,11 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -121,7 +121,7 @@
+ static void pump(void)
+ {
+ 	while (!busy && off < msg_len) {
+-		if (!ml_may_send(vs, va, window)) {
++		if (!ml_may_send(vs, va, 1)) {
+ 			return;
+ 		}
+ 		size_t chunk = msg_len - off;

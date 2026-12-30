@@ -1,0 +1,24 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -112,10 +112,6 @@
+ 		return;
+ 	}
+ 	va = (uint8_t)(va + n);
+-	t1_active = false;
+-	if (((uint8_t)(vs - va) & 7) != 0) {
+-		start_t1();
+-	}
+ }
+ 
+ static void pump(void)
+@@ -134,7 +130,9 @@
+ 		out(ctrl_i(vs, vr), msg + off, chunk);
+ 		vs = (uint8_t)(vs + 1);
+ 		off += chunk;
+-		start_t1();
++		if (!t1_active) {
++			start_t1();
++		}
+ 	}
+ }
+ 

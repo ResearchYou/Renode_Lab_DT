@@ -1,0 +1,12 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -108,6 +108,9 @@
+ {
+ 	uint8_t n = ml_acked(nr, va, vs);
+ 
++	if (n > 1) {
++		n = 1;
++	}
+ 	if (n == 0) {
+ 		return;
+ 	}

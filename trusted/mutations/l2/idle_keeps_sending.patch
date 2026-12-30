@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -234,7 +234,6 @@
+ 		if (idle_active && (int32_t)(now - idle_deadline) >= 0) {
+ 			idle_active = false;
+ 			connected = false;
+-			reset_state();
+ 		}
+ 		now = ml_now_us();
+ 		uint32_t wait = 100000u;

@@ -1,0 +1,14 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -177,8 +177,9 @@
+ 		} else if (busy) {
+ 			busy = false;
+ 			if (((uint8_t)(vs - va) & 7) != 0) {
+-				send_again();
+-			}
++				start_t1();
++			}
++			return;
+ 		}
+ 		pump();
+ 	} else if (is_i(f->ctrl)) {

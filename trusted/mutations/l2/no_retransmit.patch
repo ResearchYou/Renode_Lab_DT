@@ -1,0 +1,11 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -62,7 +62,7 @@
+ 
+ static void start_t1(void)
+ {
+-	t1_active = true;
++	t1_active = false;
+ 	t1_deadline = ml_now_us() + T1_US;
+ }
+ 

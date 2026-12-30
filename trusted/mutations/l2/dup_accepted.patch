@@ -1,0 +1,16 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -182,13 +182,7 @@
+ 		}
+ 		pump();
+ 	} else if (is_i(f->ctrl)) {
+-		uint8_t ns = (f->ctrl >> 1) & 7;
+-
+ 		acknowledge(f->ctrl >> 5);
+-		if (ns != (uint8_t)(vr & 7)) {
+-			out(ctrl_s(ML_RR, vr), NULL, 0);
+-			return;
+-		}
+ 		vr = (uint8_t)(vr + 1);
+ 		if (req_len + f->len <= sizeof(req)) {
+ 			memcpy(req + req_len, f->info, f->len);

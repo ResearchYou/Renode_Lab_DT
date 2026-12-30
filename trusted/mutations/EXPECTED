@@ -1,10 +1,12 @@
-# MeterLink level 1 mutant matrix.  A row is trusted/mutations/l1/<name>.patch on the level 1
-# reference, or an alternative of reference/alternatives-l1/.  Matrix rows are <name>@s1 / @s2
-# (ML_SEED 1 and 2, ML_RUN_ANYWAY=1); reference@s1-again repeats seed 1; the graded starter row
-# has no ML_RUN_ANYWAY.  The first version was written before the rows flew from
-# trusted/model/link.py at seeds 1 and 2 and the host suite (docs/lk10-prediction.md,
-# docs/lk10-EXPECTED-first.txt).  Rows corrected after lk10-cal/lk10-matrix carry note= and are
-# listed in docs/SPEC-DELTA-lk10.md; cached_value's patch was repaired (SUPERSEDED).
+# MeterLink mutant matrix (both levels).  A row is trusted/mutations/l<N>/<name>.patch on the
+# level N reference, or an alternative of reference/alternatives-l<N>/.  Matrix rows are
+# <name>@s1 / @s2 (ML_SEED 1 and 2, ML_RUN_ANYWAY=1); reference@s1-again repeats seed 1; the
+# graded starter row has no ML_RUN_ANYWAY.  The first versions were written before the rows flew
+# from trusted/model/link.py at seeds 1 and 2 and the host suite (level 1: docs/lk10-prediction.md,
+# docs/lk10-EXPECTED-first.txt; level 2: docs/lk11-prediction.md, docs/lk11-EXPECTED-first.txt).
+# Rows corrected after lk10-cal/lk10-matrix carry note= and are listed in docs/SPEC-DELTA-lk10.md;
+# cached_value's patch was repaired (SUPERSEDED).  Level 2 corrections are in
+# docs/SPEC-DELTA-lk11.md.
 host-suite: host-tests
 [level 1]
 address_ignored: always=ignores,reads,sequence,split sometimes=- note=lk10-matrix: split also fails at both seeds; the host model's level 1 t1 resend advances the reader's V(R), the C reference has no timer (SPEC-DELTA-lk10)
@@ -29,4 +31,33 @@ slow_15ms: pass note=accepted alternative
 reference: pass
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed
 [level 2]
-# next task
+ack_one: always=ignores,retransmit,sequence,window-used sometimes=-
+dup_accepted: always=once,sequence sometimes=-
+idle_500ms: always=idle-end,ignores,long,not-ready,once,reads,split,window-used sometimes=retransmit
+idle_from_connect: always=idle-end,ignores,long,once,reads,split,window-used sometimes=-
+idle_keeps_sending: always=idle-end,sequence sometimes=-
+maxi_ignored: always=frame-size sometimes=-
+no_idle: always=idle-end,sequence sometimes=-
+no_modulo: always=host-tests,window-used sometimes=-
+no_resume: always=idle-end,ignores,long,not-ready,once,reads,split,window-used sometimes=retransmit
+no_retransmit: always=idle-end,ignores,long,once,reads,retransmit,split,window-used sometimes=-
+resend_newest: always=ignores,long,once,reads,retransmit,sequence,split sometimes=-
+resend_oldest: always=retransmit sometimes=-
+resend_wrong_data: always=long sometimes=-
+rnr_as_rr: always=not-ready sometimes=-
+stop_and_wait: always=window-used sometimes=-
+t1_50ms: always=retransmit sometimes=-
+t1_600ms: always=retransmit sometimes=-
+t1_not_restarted: always=retransmit sometimes=-
+window_4: always=window-limit sometimes=-
+extra_flags: pass note=accepted alternative
+half_frames: pass note=accepted alternative
+idle_poll_100ms: pass note=accepted alternative
+paced_5ms: pass note=accepted alternative
+poll_10ms: pass note=accepted alternative
+relative_waits: pass note=accepted alternative
+rr_always: pass note=accepted alternative
+slow_15ms: pass note=accepted alternative
+t1_250ms: pass note=accepted alternative
+reference: pass
+starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed

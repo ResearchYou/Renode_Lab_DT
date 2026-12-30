@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -264,6 +264,7 @@
+ 
+ 		if (ml_byte_get(&b, wait)) {
+ 			if (ml_rx_byte(&rx, b, &f)) {
++				k_usleep(15000);
+ 				handle_frame(&f);
+ 			}
+ 		}

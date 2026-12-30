@@ -1,0 +1,28 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -60,10 +60,15 @@
+ 	ml_send(txbuf, n);
+ }
+ 
++static uint32_t late_tick(uint32_t t)
++{
++	return (t + 499u) / 500u * 500u;
++}
++
+ static void start_t1(void)
+ {
+ 	t1_active = true;
+-	t1_deadline = ml_now_us() + T1_US;
++	t1_deadline = late_tick(ml_now_us() + T1_US);
+ }
+ 
+ static void stop_t1(void)
+@@ -84,7 +89,7 @@
+ static void arm_idle(void)
+ {
+ 	idle_active = true;
+-	idle_deadline = ml_now_us() + T_IDLE_US;
++	idle_deadline = late_tick(ml_now_us() + T_IDLE_US);
+ }
+ 
+ static void send_again(void)

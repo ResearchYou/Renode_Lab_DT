@@ -1,0 +1,39 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -28,7 +28,7 @@
+ static uint16_t sent_off[8];
+ static uint8_t sent_len[8];
+ static uint8_t txbuf[160];
+-static uint32_t t1_deadline, idle_deadline;
++static uint32_t t1_deadline, idle_deadline, heard;
+ static bool t1_active, idle_active;
+ 
+ static bool is_i(uint8_t ctrl)
+@@ -83,8 +83,9 @@
+ 
+ static void arm_idle(void)
+ {
++	heard = ml_now_us();
+ 	idle_active = true;
+-	idle_deadline = ml_now_us() + T_IDLE_US;
++	idle_deadline = heard + 100000u;
+ }
+ 
+ static void send_again(void)
+@@ -232,9 +233,13 @@
+ 			expired();
+ 		}
+ 		if (idle_active && (int32_t)(now - idle_deadline) >= 0) {
+-			idle_active = false;
+-			connected = false;
+-			reset_state();
++			if ((int32_t)(now - heard) >= (int32_t)T_IDLE_US) {
++				idle_active = false;
++				connected = false;
++				reset_state();
++			} else {
++				idle_deadline = now + 100000u;
++			}
+ 		}
+ 		now = ml_now_us();
+ 		uint32_t wait = 100000u;

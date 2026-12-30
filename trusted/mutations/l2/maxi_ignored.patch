@@ -1,0 +1,13 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -126,8 +126,8 @@
+ 		}
+ 		size_t chunk = msg_len - off;
+ 
+-		if (chunk > maxi) {
+-			chunk = maxi;
++		if (chunk > ML_INFO_MAX) {
++			chunk = ML_INFO_MAX;
+ 		}
+ 		sent_off[vs & 7] = (uint16_t)off;
+ 		sent_len[vs & 7] = (uint8_t)chunk;

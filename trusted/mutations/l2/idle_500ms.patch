@@ -1,0 +1,11 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -12,7 +12,7 @@
+ #include <meterlink.h>
+ 
+ #define T1_US     200000u
+-#define T_IDLE_US 2000000u
++#define T_IDLE_US 500000u
+ #define OP_READ   0x01
+ #define OP_DATA   0x81
+ 

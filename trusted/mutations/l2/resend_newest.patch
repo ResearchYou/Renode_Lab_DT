@@ -1,0 +1,15 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -89,9 +89,9 @@
+ 
+ static void send_again(void)
+ {
+-	for (uint8_t k = va; k != vs; k = (uint8_t)(k + 1)) {
+-		out(ctrl_i(k, vr), msg + sent_off[k & 7], sent_len[k & 7]);
+-	}
++	uint8_t k = (uint8_t)(vs - 1);
++
++	out(ctrl_i(k, vr), msg + sent_off[k & 7], sent_len[k & 7]);
+ 	start_t1();
+ }
+ 

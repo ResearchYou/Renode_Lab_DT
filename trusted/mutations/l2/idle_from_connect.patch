@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -166,7 +166,6 @@
+ 		}
+ 		return;
+ 	}
+-	arm_idle();
+ 	if (is_s(f->ctrl)) {
+ 		uint8_t kind = f->ctrl & 0x1F;
+ 

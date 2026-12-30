@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -135,6 +135,7 @@
+ 		vs = (uint8_t)(vs + 1);
+ 		off += chunk;
+ 		start_t1();
++		k_msleep(5);
+ 	}
+ }
+ 

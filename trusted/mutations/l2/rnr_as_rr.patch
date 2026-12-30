@@ -1,0 +1,29 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -66,11 +66,6 @@
+ 	t1_deadline = ml_now_us() + T1_US;
+ }
+ 
+-static void stop_t1(void)
+-{
+-	t1_active = false;
+-}
+-
+ static void reset_state(void)
+ {
+ 	va = vs;
+@@ -168,13 +163,8 @@
+ 	}
+ 	arm_idle();
+ 	if (is_s(f->ctrl)) {
+-		uint8_t kind = f->ctrl & 0x1F;
+-
+ 		acknowledge(f->ctrl >> 5);
+-		if (kind == ML_RNR) {
+-			busy = true;
+-			stop_t1();
+-		} else if (busy) {
++		if (busy) {
+ 			busy = false;
+ 			if (((uint8_t)(vs - va) & 7) != 0) {
+ 				send_again();

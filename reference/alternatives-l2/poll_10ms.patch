@@ -1,0 +1,11 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -237,7 +237,7 @@
+ 			reset_state();
+ 		}
+ 		now = ml_now_us();
+-		uint32_t wait = 100000u;
++		uint32_t wait = 10000u;
+ 
+ 		if (t1_active) {
+ 			int32_t d = (int32_t)(t1_deadline - now);

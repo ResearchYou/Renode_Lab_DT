@@ -1,7 +1,7 @@
-"""The level 1 wrong and accepted firmwares as C: the lists are the model's, every patch applies
-with patch -p1 from the reference, changes at most 15 lines, the alternatives pass the model at
-seeds 1 and 2, every mutant fails its named check at both seeds, and EXPECTED says what the model
-and the host suite say."""
+"""The level 1 and level 2 wrong and accepted firmwares as C: the lists are the model's, every
+patch applies with patch -p1 from the reference, changes at most 15 (level 1) or 20 (level 2)
+lines, the alternatives pass the model at seeds 1 and 2, every mutant fails its named check at
+both seeds, and EXPECTED says what the model and the host suite say."""
 import shutil
 import subprocess
 import sys
@@ -18,20 +18,26 @@ from labkit.matrix import parse_expected  # noqa: E402
 
 MUTANTS = set(link.MUTANTS1)
 ALTERNATIVES = set(link.ALTS1)
+MUTANTS2 = set(link.MUTANTS2)
+ALTERNATIVES2 = set(link.ALTS2)
 HOST_SUITE_FAILS = {"crc_init_zero", "fcs_high_first", "no_unstuff", "no_stuff", "fcs_unchecked",
                     "flag_not_reused"}
+HOST_SUITE_FAILS2 = {"no_modulo"}
 # The one row of 38 that the model without a level 1 resend does not predict: the reader logs a
 # cut frame's end after the meter's reply to it, the model before (docs/SPEC-DELTA-lk10.md).
 TWIN_ONLY = {("fcs_unchecked", 1): {"sequence"}}
+# Level 2 at lk11-matrix1/lk11-matrix2: every row of the model matched the twin, so no row is
+# listed here (docs/MATRIX-l2.md).
+TWIN_ONLY2 = {}
 
 
 def names(folder):
     return {p.stem for p in (ROOT / folder).glob("*.patch")}
 
 
-def patched(tmp_path, patch):
+def patched(tmp_path, patch, level=1):
     app = tmp_path / "app"
-    shutil.copytree(ROOT / "reference/firmware-l1", app)
+    shutil.copytree(ROOT / f"reference/firmware-l{level}", app)
     subprocess.run(["patch", "-p1", "--no-backup-if-mismatch", "-s", "-i", str(patch)],
                    cwd=app, check=True, env={"PATH": "/usr/bin:/bin"})
     return app
@@ -46,6 +52,11 @@ def no_resend(monkeypatch):
 def test_the_lists_are_the_models():
     assert names("trusted/mutations/l1") == MUTANTS
     assert names("reference/alternatives-l1") == ALTERNATIVES
+
+
+def test_the_lists_are_the_models_level2():
+    assert names("trusted/mutations/l2") == MUTANTS2
+    assert names("reference/alternatives-l2") == ALTERNATIVES2
 
 
 ALL = [("trusted/mutations/l1", p) for p in sorted((ROOT / "trusted/mutations/l1").glob("*.patch"))]
@@ -105,3 +116,63 @@ def test_codec_patches_are_the_host_suite_ones():
         text = (ROOT / folder / f"{name}.patch").read_text(encoding="ascii")
         touches_codec = "src/ml_frame.c" in text
         assert touches_codec == (name in HOST_SUITE_FAILS), name
+
+
+ALL2 = [("trusted/mutations/l2", p) for p in sorted((ROOT / "trusted/mutations/l2").glob("*.patch"))]
+ALL2 += [("reference/alternatives-l2", p)
+         for p in sorted((ROOT / "reference/alternatives-l2").glob("*.patch"))]
+
+
+@pytest.mark.parametrize("folder,patch", ALL2, ids=[p.stem for _, p in ALL2])
+def test_every_patch_applies_and_is_small_level2(tmp_path, folder, patch):
+    app = patched(tmp_path, patch, 2)
+    assert any((app / "src" / name).read_bytes()
+               != (ROOT / "reference/firmware-l2/src" / name).read_bytes()
+               for name in ("ml_frame.c", "meterlink.c"))
+    text = (ROOT / folder / patch.name).read_text(encoding="ascii")
+    changed_lines = [line for line in text.splitlines()
+                     if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
+    assert 1 <= len(changed_lines) <= 20, (patch.stem, len(changed_lines))
+    added = [line[1:] for line in changed_lines if line.startswith("+")]
+    assert all("__arm__" not in line and "#ifdef" not in line for line in added)
+    assert all("/*" not in line and "//" not in line for line in added)
+    for name in ("ml_frame.c", "meterlink.c"):
+        text2 = (app / "src" / name).read_text(encoding="ascii")
+        assert "__arm__" not in text2 and "#ifdef" not in text2
+
+
+def test_expected_matches_the_model_at_seeds_1_and_2_level2():
+    expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "2")
+    assert expected.host_suite == {"host-tests"}
+    assert set(expected.mutants) == MUTANTS2 | ALTERNATIVES2 | {"reference", "starter"}
+    assert expected.mutants["reference"].declared == "solution"
+    assert expected.mutants["starter"].always == {"host-tests"}
+    for name in sorted(MUTANTS2):
+        fails = []
+        for seed in (1, 2):
+            plan = link.draw(2, seed)
+            result, _, _ = link.evaluate(link.fly(plan, name), plan)
+            fails.append({c for c, why in result.items() if why}
+                         | TWIN_ONLY2.get((name, seed), set()))
+        always = fails[0] & fails[1]
+        sometimes = fails[0] ^ fails[1]
+        row = expected.mutants[name]
+        assert link.MUTANTS2[name] in always, (name, sorted(always))
+        assert set(row.always) - {"host-tests"} == always, name
+        assert set(row.sometimes) == sometimes, name
+        assert ("host-tests" in row.always) == (name in HOST_SUITE_FAILS2), name
+    for name in sorted(ALTERNATIVES2):
+        row = expected.mutants[name]
+        assert row.declared == "solution", name
+        for seed in (1, 2):
+            plan = link.draw(2, seed)
+            result, _, verdict = link.evaluate(link.fly(plan, name), plan)
+            assert verdict == "pass", (name, seed, {c: w for c, w in result.items() if w})
+
+
+def test_codec_patches_are_the_host_suite_ones_level2():
+    for name in MUTANTS2 | ALTERNATIVES2:
+        folder = ("trusted/mutations/l2" if name in MUTANTS2 else "reference/alternatives-l2")
+        text = (ROOT / folder / f"{name}.patch").read_text(encoding="ascii")
+        touches_codec = "src/ml_frame.c" in text
+        assert touches_codec == (name in HOST_SUITE_FAILS2), name
