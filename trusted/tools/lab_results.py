@@ -125,7 +125,7 @@ EXPECTED: dict[str, str] = {
     "crc-valid": "0 requests with a bad CRC",
     "poll-coverage": "every unit at 90 % of its scheduled requests or more",
     "register-map": "0 frames off the register map",
-    "hmi-heartbeat": "+1 per write, mean gap <= 1.15 s, no gap > 1.5 s",
+    "hmi-heartbeat": "+1 per write, mean gap <= 1.15 s, no gap > 1.8 s",
     "frame-gap": "0 broken frames caused by the PLC",
     "poll-period": "units 3 and 4: median 180..220 ms, p95 <= 260 ms",
     "response-timeout": "retries 50..200 ms apart, probes <= 1200 ms",

@@ -52,6 +52,15 @@ def test_solution_passes_the_host_suite(tmp_path: Path, overlay: Path) -> None:
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+@pytest.mark.parametrize("name", ["waits_long", "waits_short"])
+@pytest.mark.parametrize("seed", [1, 47936370, 288545019])
+def test_both_ends_of_the_reply_wait_pass(bench: host_twin.Bench, tmp_path: Path, name: str, seed: int) -> None:
+    """How long to wait for a reply is the design's choice: the reference at both ends of it."""
+    plc = bench.plc(solved(tmp_path, REFERENCE), [host_twin.HERE / f"{name}.patch"])
+    lines = bench.verdict(plc, **host_twin.seeded(seed))
+    assert host_twin.failed(lines) == set(), "\n".join(lines)
+
+
 @pytest.mark.parametrize("phase", [0, 83, 149, 211])
 def test_starter_fails_what_the_statement_says(bench: host_twin.Bench, tmp_path: Path, phase: int) -> None:
     failed = host_twin.failed(bench.verdict(bench.plc(host_twin.level2_tree(tmp_path / "fw")), phase))

@@ -191,7 +191,7 @@ Yours, the bus:
 - `poll-period`: units 3 and 4 are read every 200 ms (median within 10 %, p95 at most 60 ms late),
   not counting F2, F10 and the 0.4 s after a corrupted (F1) or busy (F3) answer.
 - `hmi-heartbeat`: the heartbeat goes up by one per HMI write; the mean gap is at most 1.15 s and no
-  gap is over 1.5 s.
+  gap is over 1.8 s.
 - `response-timeout`: during F2 the retries are 50..200 ms apart and the probes at most 1.2 s.
 - `corrupt-frame-rejected`: 65000 never reaches a register or the mirror; unit 1 is asked again
   within 300 ms (F1).

@@ -298,7 +298,7 @@ Given:
 - `register-map`: every frame the PLC sends is a request the register map allows. A frame that
   imitates a device's answer fails.
 - `hmi-heartbeat`: the heartbeat goes up by one per HMI write; the mean gap is at most 1.15 s and no
-  gap is over 1.5 s.
+  gap is over 1.8 s.
 - `scada-mirror`: every mirrored value the HMI gets was true, within a tolerance (level 20 mm,
   chlorine 0.05 mg/L, turbidity 0.20 NTU, flow 5 %), at some moment of the allowed age before the
   write: 0.31 s for level, chlorine and turbidity, 0.70 s for flow (one poll period, 30 % slack and

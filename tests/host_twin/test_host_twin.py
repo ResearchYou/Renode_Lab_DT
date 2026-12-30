@@ -44,10 +44,12 @@ def test_mirror_that_skips_polls_fails_the_mirror_check(bench: host_twin.Bench) 
 # The row at phase 0 also failed level-hysteresis in Renode, with the pump stopped 1.08 s after the level
 # crossed 1800 mm and a limit of 1.0 s. The grader now allows 1.1 s as read from STATE lines, so the twin
 # passes it; no Renode row has been graded by that rule yet.
+# Likewise hmi-heartbeat: Renode failed it in all of the first three rows with no gap over 1.5 s allowed. The limit
+# is now 1.8 s, and the twin passes it at phase 211 of the first mutant and phase 0 of the second.
 TIMING_ROWS = {
     ("bus_silent_after_noise", 0): "hmi-heartbeat noise-resync",
-    ("bus_silent_after_noise", 211): "alarm-word hmi-heartbeat interlock-invalid noise-resync",
-    ("arm_crc_request_wrong", 0): "alarm-word busy-retry crc-valid hmi-heartbeat offline-detected poll-coverage "
+    ("bus_silent_after_noise", 211): "alarm-word interlock-invalid noise-resync",
+    ("arm_crc_request_wrong", 0): "alarm-word busy-retry crc-valid offline-detected poll-coverage "
                                   "poll-period scada-mirror",
     ("arm_crc_request_wrong", 211): "alarm-word busy-retry chlorine-band crc-valid offline-detected poll-coverage "
                                     "poll-period scada-mirror",

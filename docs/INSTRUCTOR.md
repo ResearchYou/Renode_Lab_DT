@@ -71,6 +71,12 @@ Two limits were wrong rather than tight. `interlock-invalid` counted the 2 s fro
 sampled; it now counts from the analyzer's first answer, as the statement does. `hmi-heartbeat` blamed a PLC that
 repeats the HMI write whose answer the F5 noise had hit.
 
+`hmi-heartbeat` also allowed no gap over 1.5 s, while the statement leaves the reply wait and the retry
+pause to the design: the reference at 140 / 55 ms failed at 14 of 100 seeds. The largest gap over both
+solutions, reply waits of 25..190 ms and spacings of 60, 120 and 195 ms (100 seeds each, host twin,
+30 Dec 2026) was 1.61 s, so the limit is 1.8 s; a left-out beat makes about 2 s. `waits_long` and
+`waits_short` in `trusted/mutations/EXPECTED` are the two ends.
+
 Two more judged by the stamp of one `STATE` line rather than by the PLC. `pump-overtemp` counted its 1.0 s
 from the first line that showed the fault code; when that line came one period late, a fault of 1.4 s had no
 line left to judge and the check failed a pump it had not looked at. It now counts from the scripted fault

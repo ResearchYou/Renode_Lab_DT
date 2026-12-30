@@ -262,6 +262,18 @@ def test_a_write_repeated_because_noise_hit_the_answer_may_carry_the_same_beat(t
     assert result.startswith("PASS" if ok else "FAIL"), result
 
 
+@pytest.mark.parametrize("third, ok", [(2_700_000, True), (2_900_000, False)])
+def test_one_late_beat_may_take_up_to_1800_ms(tmp_path: Path, third: int, ok: bool) -> None:
+    log = Log()
+    log.first = 0
+    for stamp, at in enumerate((0, 1_000_000, third, 3_600_000, 4_500_000)):
+        polls(log, stamp * 1_000_000)
+        log.hmi_all([0, 1, stamp, 1500, 70, 80, 3000], at + 10_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "hmi-heartbeat")
+    assert result.startswith("PASS" if ok else "FAIL"), result
+
+
 def test_heartbeat_lines_straddling_a_second_boundary_pass(tmp_path: Path) -> None:
     """The node logs one HMI line per register a few tens of us apart: the lines of one write
     that straddle an integer second (0.99998 s and 1.00002 s) are one beat, not two."""
