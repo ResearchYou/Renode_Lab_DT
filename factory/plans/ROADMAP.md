@@ -311,3 +311,8 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MedPanel (30 Dec 21:38): solved from the statement alone (`so01`), four designs a level at 20 more seeds each. `mp15` (`6ee17279`, 701 tests) says that no run starts an alarm during a silence, flies designs B and C of each level with every matrix and takes the buzzer's margin from the model; it waits for `aql26`.
 > PartiSafe (30 Dec 21:38): step 2 without the grader accepted (`c57ecbd8`); grader briefed (`w267-pb04`). The statement of level 1 has to say that this level never quarantines, and that only `src/ps_pure.c` and `src/supervisor.c` are read.
 > CargoLog (30 Dec 21:08): build step 1 with `cl02` (`stm32f4/cargolog`).
+> CargoLog (30 Dec 22:04): level 1 of the bench accepted (`ca7ad32b`), 26 of 26 judged runs equal the model's log. Next `w269-cl03`: level 2's events, a complete
+> cut, a bench that always ends its run. The level 2 answer limit is 400 ms.
+> CarpatSat, StackWatch (30 Dec): Renode's F4 has 256 KiB of SRAM where the F407 has 128, an external bank the board lacks, and flash and two ROM banks that a program writes like
+> RAM. Their restarts fill 128 KiB and the CCM only, so a firmware that keeps its state there loses nothing at a power cut. One red-team row a memory first; then the restart
+> clears them, as SkyPatch's does for RAM, with the next images. SkyPatch: the two ROM banks and its flash outside the slots are to be looked at too.

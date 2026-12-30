@@ -5071,3 +5071,15 @@ fallback rule); I did the rest of the queue myself.
   Corrected in the specification: the plan takes 22.1 to 24.1 s at level 2. The grader is briefed (`w267`).
 - Regression and carried runs so far: AquaLine 1 6 of 6 repeat on `aql26`, VanGate 1 16 of 16 on `vg11` (carried).
 - CargoLog's build step 1 is with `cl02` since 21:08 (flash chip in C#, brief `w266`). FEP is still down.
+
+## 30 Dec 22:04: CargoLog's first flights
+
+- `cl02` (Sonnet 5.6) reviewed, 13 tests rerun, committed on `stm32f4/cargolog` (`cd3f737e`, `7fa88eb5`, `ca7ad32b`). The first risk is closed: the C# chip
+  keeps its array through the cold restart it causes itself, stops a program at byte n, and seed 1 gives the same log and image on two nodes.
+- The one row where flight and model parted was the model's error: it cut the supply before an early answer. Corrected in the hub (`004e23b3`); all 26 judged
+  runs now equal the model line for line. The worker's table counted 27 runs, there are 26.
+- With the measured times (a page read 290 us, decoded 95 us word-wise and 330 us bit by bit) the limit of 250 ms for one answer left a slow but right design
+  2 %. It is 400 ms now; the nearest design that has to fail needs 806 ms.
+- Found in the review: "only the chip survives a cut" is not true yet, and CarpatSat and StackWatch have the same gap (read in their scripts, not flown); SkyPatch closes it for RAM. The platform file
+  gives six memories a program can write (`~/lab-runs/memprobe/p1/log.txt`). Fix for CargoLog in `w269-cl03`; CarpatSat and StackWatch in ROADMAP.
+- `pb04` (PartiSafe's grader) runs since 21:53.
