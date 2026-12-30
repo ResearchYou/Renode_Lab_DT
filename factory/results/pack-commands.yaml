@@ -372,19 +372,19 @@ scenarios:
         image: renode-lab/skypatch:sp19-l1
   AquaLine:
     worktree: ~/lab-wt/aqualine-sched
-    commit: f6724f1209a51ed85f8c695f131be8e94908edba
+    commit: 61e1e18851848fd6aa0c221cf56759b64ee150d6
     generator: 'python3 tests/pack.py {level} {out}'
     note: 'levels 1-2, one pack a level'
     levels:
       1:
-        pack: ~/lab-runs/aql25pack/l1
+        pack: ~/lab-runs/aql26pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/aqualine:aql25-l1
+        image: renode-lab/aqualine:aql26-l1
       2:
-        pack: ~/lab-runs/aql25pack/l2
+        pack: ~/lab-runs/aql26pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/aqualine:aql25-l2
+        image: renode-lab/aqualine:aql26-l2
