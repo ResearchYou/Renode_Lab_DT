@@ -1,8 +1,12 @@
 # SPEC changes after cl02 (level 1 flown in Renode, run `cl02-p4`)
 
-`cargo.py` is unchanged. Seeds 1..3 of every level 1 row and seeds 4, 5 of the plain smoke were
-judged beside the twin: the failed checks are the same on 24 of 27 runs, and the log is the same
-line for line (times and data crcs aside) on those 24. The three others are one row.
+`cargo.py` was unchanged in this step. Seeds 1..3 of every level 1 row and seeds 4, 5 of the plain smoke were
+judged beside the twin: the failed checks are the same on 23 of 26 runs, and the log is the same
+line for line (times and data crcs aside) on those 23. The three others are one row.
+
+Taken over by the hub's `cargo.py` and SPEC on 30 Dec: the supply now goes after an early answer (26 of
+26 runs agree), the times are the measured ones, and the level 2 answer limit is 400 ms, since a
+bit-by-bit code with slow choices needs up to 245 ms.
 
 ## 1. `answers_before_program_ends` also fails `durable` and `image`
 
