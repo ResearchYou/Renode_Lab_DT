@@ -336,3 +336,4 @@ case "${1:-}" in
     -h|--help|"") usage ;;
     *) die "unknown command $1" ;;
 esac
+exit  # bash reads a script while it runs it: without this line an edit made during a run is executed as its tail
