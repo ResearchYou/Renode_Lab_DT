@@ -1,0 +1,23 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -106,6 +106,7 @@
+ 	struct mp_pump p;
+ 	char r0[MP_COLUMNS + 1], r1[MP_COLUMNS + 1];
+ 	uint32_t next = mp_now_us() + LOOP_US;
++	int last = -1;
+ 
+ 	memset(shown, ' ', sizeof(shown));
+ 	mp_debounce_init(&enc_db);
+@@ -129,6 +130,12 @@
+ 		}
+ 		int idx = mp_priority(flags);
+ 
++		if (idx >= 0) {
++			last = idx;
++		} else {
++			idx = last;
++		}
++
+ 		fill_rows(idx, &p, r0, r1);
+ 		show_rows(r0, r1);
+ 		next += LOOP_US;

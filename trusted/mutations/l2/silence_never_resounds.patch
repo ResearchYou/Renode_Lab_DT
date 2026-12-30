@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -64,7 +64,7 @@
+ 		}
+ 	} else if (key == 0) {
+ 		if (prev == 0 && val == 1 && (active_mask | latch_mask) != 0) {
+-			mute_until = now + SILENCE;
++			mute_until = now + 2000000000;
+ 		}
+ 	} else if (key == 1) {
+ 		if (prev == 0 && val == 1) {

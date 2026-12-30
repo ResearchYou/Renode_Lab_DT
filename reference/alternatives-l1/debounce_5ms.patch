@@ -1,0 +1,72 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -15,7 +15,8 @@
+ static int32_t rate = RATE_INIT;
+ static int32_t rate_step = STEP_LOW;
+ static char shown[2][MP_COLUMNS];
+-static struct mp_debounce enc_db, sil_db, ack_db, push_db;
++struct slow_db { uint8_t raw, stable; uint32_t since_us; };
++static struct slow_db enc_db, sil_db, ack_db, push_db;
+ 
+ static const char *const PRIO[4] = { "H", "H", "M", "L" };
+ static const char *const NAME[4] = { "OCCLUSION", "AIR", "RESERVOIR", "BATTERY" };
+@@ -26,6 +27,20 @@
+ 		row[i] = ' ';
+ 	}
+ 	row[MP_COLUMNS] = '\0';
++}
++
++static bool slow_step(struct slow_db *d, uint8_t raw, uint32_t now, uint8_t *out)
++{
++	if (raw != d->raw) {
++		d->raw = raw;
++		d->since_us = now;
++	}
++	if (d->stable != d->raw && (uint32_t)(now - d->since_us) >= 5000u) {
++		d->stable = d->raw;
++		*out = d->stable;
++		return true;
++	}
++	return false;
+ }
+ 
+ static void on_encoder_change(uint8_t prev, uint8_t now)
+@@ -51,12 +66,12 @@
+ 	}
+ }
+ 
+-static void debounced_key(int key, struct mp_debounce *d, uint8_t raw, int32_t now)
++static void debounced_key(int key, struct slow_db *d, uint8_t raw, int32_t now)
+ {
+ 	uint8_t prev = d->stable;
+ 	uint8_t out = 0;
+ 
+-	if (mp_debounce_step(d, raw, (uint32_t)now, &out)) {
++	if (slow_step(d, raw, (uint32_t)now, &out)) {
+ 		on_key(key, prev, out, now);
+ 	}
+ }
+@@ -66,7 +81,7 @@
+ 	uint8_t prev = enc_db.stable;
+ 	uint8_t out = 0;
+ 
+-	if (mp_debounce_step(&enc_db, raw & 3u, (uint32_t)now, &out)) {
++	if (slow_step(&enc_db, raw & 3u, (uint32_t)now, &out)) {
+ 		on_encoder_change(prev, out);
+ 	}
+ 	debounced_key(0, &sil_db, (raw >> 2) & 1u, now);
+@@ -108,10 +123,10 @@
+ 	uint32_t next = mp_now_us() + LOOP_US;
+ 
+ 	memset(shown, ' ', sizeof(shown));
+-	mp_debounce_init(&enc_db);
+-	mp_debounce_init(&sil_db);
+-	mp_debounce_init(&ack_db);
+-	mp_debounce_init(&push_db);
++	memset(&enc_db, 0, sizeof(enc_db));
++	memset(&sil_db, 0, sizeof(sil_db));
++	memset(&ack_db, 0, sizeof(ack_db));
++	memset(&push_db, 0, sizeof(push_db));
+ 	for (;;) {
+ 		uint32_t now = mp_now_us();
+ 		int32_t left = (int32_t)(next - now);

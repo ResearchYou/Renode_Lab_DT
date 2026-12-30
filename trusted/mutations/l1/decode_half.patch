@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -32,7 +32,7 @@
+ {
+ 	int8_t delta = mp_decode_step(prev, now);
+ 
+-	if (delta == 0) {
++	if (delta == 0 || !((prev ^ now) & 1u)) {
+ 		return;
+ 	}
+ 	rate += (int32_t)delta * rate_step;

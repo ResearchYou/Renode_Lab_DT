@@ -1,0 +1,57 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -1,6 +1,7 @@
+ /* MedPanel level 2: alarms that behave. Polls every 10 ms on an absolute grid. */
+ #include <stdio.h>
+ #include <string.h>
++#include <zephyr/kernel.h>
+ 
+ #include <medpanel.h>
+ #include <mp_pure.h>
+@@ -10,7 +11,7 @@
+ #define RATE_MAX 250
+ #define STEP_LOW 1
+ #define STEP_HIGH 10
+-#define LOOP_US 10000u
++#define LOOP_US 5000u
+ #define MIN_DUR 100000
+ #define SILENCE 2000000
+ 
+@@ -199,6 +200,11 @@
+ 	}
+ }
+ 
++static void on_input_edge(void)
++{
++	process_inputs(mp_input_read(), (int32_t)mp_now_us());
++}
++
+ void mp_app(void)
+ {
+ 	struct mp_pump p;
+@@ -210,6 +216,7 @@
+ 	mp_debounce_init(&sil_db);
+ 	mp_debounce_init(&ack_db);
+ 	mp_debounce_init(&push_db);
++	mp_on_input(on_input_edge);
+ 	for (;;) {
+ 		uint32_t now = mp_now_us();
+ 		int32_t left = (int32_t)(next - now);
+@@ -217,12 +224,14 @@
+ 		if (left > 0) {
+ 			mp_sleep_us((uint32_t)left);
+ 		}
++		mp_pump_read(&p);
++		int bz, lamp;
++		unsigned int key = irq_lock();
++
+ 		now = mp_now_us();
+ 		process_inputs(mp_input_read(), (int32_t)now);
+-		mp_pump_read(&p);
+-		int bz, lamp;
+-
+ 		step_alarms((int32_t)now, &p, r0, r1, &bz, &lamp);
++		irq_unlock(key);
+ 		mp_buzzer(bz);
+ 		mp_lamp(lamp);
+ 		show_rows(r0, r1);

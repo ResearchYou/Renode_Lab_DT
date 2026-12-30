@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -184,7 +184,7 @@
+ 	}
+ 	*bz = buzzer_on;
+ 	*lamp = (active_mask | latch_mask) != 0 ? 1 : 0;
+-	fill_rows(idx, p, r0, r1);
++	fill_rows(now < mute_until ? -1 : idx, p, r0, r1);
+ }
+ 
+ static void show_rows(const char *r0, const char *r1)

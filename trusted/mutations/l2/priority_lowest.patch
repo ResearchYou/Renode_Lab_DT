@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -162,7 +162,7 @@
+ 	for (int c = 0; c < 4; c++) {
+ 		flags[c] = ((active_mask | latch_mask) >> c) & 1u;
+ 	}
+-	idx = mp_priority(flags);
++	idx = flags[3] ? 3 : (flags[2] ? 2 : (flags[0] ? 0 : (flags[1] ? 1 : -1)));
+ 	if (idx < 0 || now < mute_until) {
+ 		buzzer_on = 0;
+ 		buzzer_next = 0;

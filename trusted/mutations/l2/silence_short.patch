@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -12,7 +12,7 @@
+ #define STEP_HIGH 10
+ #define LOOP_US 10000u
+ #define MIN_DUR 100000
+-#define SILENCE 2000000
++#define SILENCE 500000
+ 
+ static const int16_t TRIP[4] = { 450, 70, 30, 15 };
+ static const int16_t CLEAR[4] = { 400, 40, 45, 25 };

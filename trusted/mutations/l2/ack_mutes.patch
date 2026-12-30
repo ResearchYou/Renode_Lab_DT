@@ -1,0 +1,36 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -25,7 +25,7 @@
+ static char shown[2][MP_COLUMNS];
+ static struct mp_debounce enc_db, sil_db, ack_db, push_db;
+ 
+-static uint8_t active_mask, latch_mask;
++static uint8_t active_mask, latch_mask, ack_quiet;
+ static int32_t bad_since[4] = { -1, -1, -1, -1 };
+ static int32_t safe_since[4] = { -1, -1, -1, -1 };
+ static int32_t mute_until = -1;
+@@ -69,6 +69,7 @@
+ 	} else if (key == 1) {
+ 		if (prev == 0 && val == 1) {
+ 			latch_mask = 0;
++			ack_quiet = 1;
+ 		}
+ 	}
+ }
+@@ -118,6 +119,7 @@
+ 				if (now - bad_since[c] >= MIN_DUR) {
+ 					active_mask |= bit;
+ 					latch_mask |= bit;
++					ack_quiet = 0;
+ 					bad_since[c] = -1;
+ 					safe_since[c] = -1;
+ 				}
+@@ -182,7 +184,7 @@
+ 			}
+ 		}
+ 	}
+-	*bz = buzzer_on;
++	*bz = ack_quiet ? 0 : buzzer_on;
+ 	*lamp = (active_mask | latch_mask) != 0 ? 1 : 0;
+ 	fill_rows(idx, p, r0, r1);
+ }

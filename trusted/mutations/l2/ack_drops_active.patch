@@ -1,0 +1,34 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -25,7 +25,7 @@
+ static char shown[2][MP_COLUMNS];
+ static struct mp_debounce enc_db, sil_db, ack_db, push_db;
+ 
+-static uint8_t active_mask, latch_mask;
++static uint8_t active_mask, latch_mask, suppress_mask;
+ static int32_t bad_since[4] = { -1, -1, -1, -1 };
+ static int32_t safe_since[4] = { -1, -1, -1, -1 };
+ static int32_t mute_until = -1;
+@@ -68,6 +68,8 @@
+ 		}
+ 	} else if (key == 1) {
+ 		if (prev == 0 && val == 1) {
++			suppress_mask |= active_mask;
++			active_mask = 0;
+ 			latch_mask = 0;
+ 		}
+ 	}
+@@ -107,6 +109,13 @@
+ 		bool bad = IS_HIGH[c] ? v[c] >= TRIP[c] : v[c] <= TRIP[c];
+ 		bool safe = IS_HIGH[c] ? v[c] <= CLEAR[c] : v[c] >= CLEAR[c];
+ 
++		if (suppress_mask & bit) {
++			if (!bad) {
++				suppress_mask &= (uint8_t)~bit;
++			}
++			continue;
++		}
++
+ 		if (!(active_mask & bit)) {
+ 			if (!bad) {
+ 				bad_since[c] = -1;

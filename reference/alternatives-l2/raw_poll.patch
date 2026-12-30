@@ -1,0 +1,28 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -24,6 +24,7 @@
+ static int32_t rate_step = STEP_LOW;
+ static char shown[2][MP_COLUMNS];
+ static struct mp_debounce enc_db, sil_db, ack_db, push_db;
++static uint8_t prev_ab_raw;
+ 
+ static uint8_t active_mask, latch_mask;
+ static int32_t bad_since[4] = { -1, -1, -1, -1 };
+@@ -85,11 +86,13 @@
+ 
+ static void process_inputs(uint8_t raw, int32_t now)
+ {
+-	uint8_t prev = enc_db.stable;
+-	uint8_t out = 0;
++	uint8_t ab = raw & 3u;
++
++	if (ab != prev_ab_raw) {
++		uint8_t prev = prev_ab_raw;
+ 
+-	if (mp_debounce_step(&enc_db, raw & 3u, (uint32_t)now, &out)) {
+-		on_encoder_change(prev, out);
++		prev_ab_raw = ab;
++		on_encoder_change(prev, ab);
+ 	}
+ 	debounced_key(0, &sil_db, (raw >> 2) & 1u, now);
+ 	debounced_key(1, &ack_db, (raw >> 3) & 1u, now);

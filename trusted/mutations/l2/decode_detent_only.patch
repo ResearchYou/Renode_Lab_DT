@@ -1,0 +1,23 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -22,6 +22,7 @@
+ 
+ static int32_t rate = RATE_INIT;
+ static int32_t rate_step = STEP_LOW;
++static int32_t detent_acc;
+ static char shown[2][MP_COLUMNS];
+ static struct mp_debounce enc_db, sil_db, ack_db, push_db;
+ 
+@@ -48,6 +49,12 @@
+ 	if (delta == 0) {
+ 		return;
+ 	}
++	detent_acc += delta;
++	if (detent_acc > -4 && detent_acc < 4) {
++		return;
++	}
++	delta = (detent_acc > 0) ? 1 : -1;
++	detent_acc -= 4 * delta;
+ 	rate += (int32_t)delta * rate_step;
+ 	if (rate < RATE_MIN) {
+ 		rate = RATE_MIN;

@@ -1,0 +1,27 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -93,10 +93,21 @@
+ {
+ 	for (int row = 0; row < 2; row++) {
+ 		const char *want = row == 0 ? r0 : r1;
++		int i = 0;
+ 
+-		if (memcmp(shown[row], want, MP_COLUMNS) != 0) {
+-			memcpy(shown[row], want, MP_COLUMNS);
+-			mp_display_write((uint8_t)row, 0, want, MP_COLUMNS);
++		while (i < MP_COLUMNS) {
++			if (shown[row][i] == want[i]) {
++				i++;
++				continue;
++			}
++			int j = i;
++
++			while (j < MP_COLUMNS && shown[row][j] != want[j]) {
++				j++;
++			}
++			mp_display_write((uint8_t)row, (uint8_t)i, want + i, (uint8_t)(j - i));
++			memcpy(shown[row] + i, want + i, (size_t)(j - i));
++			i = j;
+ 		}
+ 	}
+ }

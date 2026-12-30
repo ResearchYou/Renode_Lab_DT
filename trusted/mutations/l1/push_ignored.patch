@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -47,7 +47,7 @@
+ {
+ 	(void)now;
+ 	if (key == 2 && prev == 0 && val == 1) {
+-		rate_step = (rate_step == STEP_LOW) ? STEP_HIGH : STEP_LOW;
++		rate_step = STEP_LOW;
+ 	}
+ }
+ 

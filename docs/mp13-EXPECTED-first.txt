@@ -1,0 +1,49 @@
+host-suite: host-tests
+[level 2]
+ack_drops_active: always=ack,buzzer,hysteresis,priority,silence sometimes=-
+ack_ends_silence: always=silence sometimes=-
+ack_ignored: always=ack,buzzer,hysteresis,latch,onset,priority,silence sometimes=-
+ack_mutes: always=ack,buzzer,resound sometimes=-
+alarm_none: always=ack,hysteresis,lamp,latch,onset,priority,resound,silence sometimes=-
+buzzer_never: always=ack,buzzer,latch,onset,resound sometimes=-
+buzzer_same_period: always=buzzer sometimes=-
+buzzer_steady: always=buzzer sometimes=-
+decode_detent_only: always=encoder sometimes=-
+decode_half: always=encoder sometimes=-
+decode_reversed: always=encoder,host-tests sometimes=-
+edge_a_rising: always=encoder sometimes=-
+flow_stuck: always=status sometimes=-
+ignores_turn_in_alarm: always=encoder sometimes=-
+key_edge_nodeb: always=encoder,step sometimes=-
+key_poll_nodeb: always=- sometimes=encoder,step note=model catches 72 of seeds 1..100 (700/1000) and 66 of 50001..50100 (675/1000); rows @s1..@s6 fail at s3, s5, s6 and pass s1, s2, s4
+lamp_follows_buzzer: always=lamp,silence sometimes=-
+lamp_never: always=lamp,silence sometimes=-
+latch_never_cleared: always=ack,buzzer,hysteresis,latch,onset,priority,silence sometimes=-
+loop_800ms: always=ack,buzzer,encoder,hysteresis,latch,onset,priority,silence,spike,status,step sometimes=-
+min_duration_20: always=buzzer,hysteresis,onset,spike sometimes=-
+no_hysteresis: always=ack,buzzer,hysteresis,priority sometimes=-
+no_latch: always=latch sometimes=-
+no_min_duration: always=buzzer,hysteresis,onset,spike sometimes=-
+poll_120ms: always=encoder sometimes=-
+priority_lowest: always=ack,buzzer,hysteresis,onset,priority sometimes=-
+push_ignored: always=encoder,step sometimes=-
+rate_step_4: always=encoder sometimes=-
+rate_zero: always=encoder sometimes=-
+silence_hides_alarm: always=ack,hysteresis,lamp,onset,priority,silence sometimes=-
+silence_ignored: always=silence sometimes=-
+silence_never_resounds: always=ack,buzzer,onset,resound sometimes=-
+silence_short: always=silence sometimes=-
+silence_when_quiet: always=buzzer,onset sometimes=-
+threshold_at_clear: always=buzzer,hysteresis,onset,spike sometimes=-
+debounce_50ms: pass note=accepted alternative
+debounce_5ms: pass note=accepted alternative
+edge_lockout: pass note=accepted alternative
+full_redraw: pass note=accepted alternative
+irq_edges: pass note=accepted alternative
+partial_writes: pass note=accepted alternative
+poll_5ms: pass note=accepted alternative
+raw_irq: pass note=accepted alternative
+raw_poll: pass note=accepted alternative
+silence_1800ms: pass note=accepted alternative
+reference: pass
+starter: always=ack,buzzer,hysteresis,lamp,latch,onset,resound,silence,spike sometimes=- class=red-team note=graded starter row at a drawn seed

@@ -1,0 +1,12 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -48,6 +48,9 @@
+ 	if (delta == 0) {
+ 		return;
+ 	}
++	if (((prev ^ now) & 1u) == 0) {
++		return;
++	}
+ 	rate += (int32_t)delta * rate_step;
+ 	if (rate < RATE_MIN) {
+ 		rate = RATE_MIN;

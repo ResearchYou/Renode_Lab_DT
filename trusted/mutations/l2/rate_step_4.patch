@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -48,7 +48,7 @@
+ 	if (delta == 0) {
+ 		return;
+ 	}
+-	rate += (int32_t)delta * rate_step;
++	rate += (int32_t)delta * 4;
+ 	if (rate < RATE_MIN) {
+ 		rate = RATE_MIN;
+ 	} else if (rate > RATE_MAX) {

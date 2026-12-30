@@ -1,0 +1,10 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -91,7 +91,6 @@
+ 	if (mp_debounce_step(&enc_db, raw & 3u, (uint32_t)now, &out)) {
+ 		on_encoder_change(prev, out);
+ 	}
+-	debounced_key(0, &sil_db, (raw >> 2) & 1u, now);
+ 	debounced_key(1, &ack_db, (raw >> 3) & 1u, now);
+ 	debounced_key(2, &push_db, (raw >> 4) & 1u, now);
+ }

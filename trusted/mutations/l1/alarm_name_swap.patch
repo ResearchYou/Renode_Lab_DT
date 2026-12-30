@@ -1,0 +1,13 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -129,6 +129,10 @@
+ 		}
+ 		int idx = mp_priority(flags);
+ 
++		if (idx == 1) {
++			idx = 0;
++		}
++
+ 		fill_rows(idx, &p, r0, r1);
+ 		show_rows(r0, r1);
+ 		next += LOOP_US;

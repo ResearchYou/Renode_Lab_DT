@@ -1,0 +1,49 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -15,7 +15,8 @@
+ static int32_t rate = RATE_INIT;
+ static int32_t rate_step = STEP_LOW;
+ static char shown[2][MP_COLUMNS];
+-static struct mp_debounce enc_db, sil_db, ack_db, push_db;
++static struct mp_debounce enc_db, sil_db, ack_db;
++static uint8_t prev_keys;
+ 
+ static const char *const PRIO[4] = { "H", "H", "M", "L" };
+ static const char *const NAME[4] = { "OCCLUSION", "AIR", "RESERVOIR", "BATTERY" };
+@@ -61,6 +62,16 @@
+ 	}
+ }
+ 
++static void on_edge(void)
++{
++	uint8_t cur = (mp_input_read() >> 2) & 7u;
++
++	if (!(prev_keys & 4u) && (cur & 4u)) {
++		on_key(2, 0, 1, 0);
++	}
++	prev_keys = cur;
++}
++
+ static void process_inputs(uint8_t raw, int32_t now)
+ {
+ 	uint8_t prev = enc_db.stable;
+@@ -71,7 +82,6 @@
+ 	}
+ 	debounced_key(0, &sil_db, (raw >> 2) & 1u, now);
+ 	debounced_key(1, &ack_db, (raw >> 3) & 1u, now);
+-	debounced_key(2, &push_db, (raw >> 4) & 1u, now);
+ }
+ 
+ static void fill_rows(int idx, const struct mp_pump *p, char *r0, char *r1)
+@@ -108,10 +118,10 @@
+ 	uint32_t next = mp_now_us() + LOOP_US;
+ 
+ 	memset(shown, ' ', sizeof(shown));
++	mp_on_input(on_edge);
+ 	mp_debounce_init(&enc_db);
+ 	mp_debounce_init(&sil_db);
+ 	mp_debounce_init(&ack_db);
+-	mp_debounce_init(&push_db);
+ 	for (;;) {
+ 		uint32_t now = mp_now_us();
+ 		int32_t left = (int32_t)(next - now);

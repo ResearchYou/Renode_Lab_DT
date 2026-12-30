@@ -1,0 +1,22 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -91,13 +91,15 @@
+ 
+ static void show_rows(const char *r0, const char *r1)
+ {
++	if (memcmp(shown[0], r0, MP_COLUMNS) == 0 &&
++	    memcmp(shown[1], r1, MP_COLUMNS) == 0) {
++		return;
++	}
+ 	for (int row = 0; row < 2; row++) {
+ 		const char *want = row == 0 ? r0 : r1;
+ 
+-		if (memcmp(shown[row], want, MP_COLUMNS) != 0) {
+-			memcpy(shown[row], want, MP_COLUMNS);
+-			mp_display_write((uint8_t)row, 0, want, MP_COLUMNS);
+-		}
++		memcpy(shown[row], want, MP_COLUMNS);
++		mp_display_write((uint8_t)row, 0, want, MP_COLUMNS);
+ 	}
+ }
+ 

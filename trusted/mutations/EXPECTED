@@ -1,0 +1,88 @@
+# MedPanel mutant matrix.  A row is trusted/mutations/l<level>/<name>.patch on that level's
+# reference, or an accepted alternative of reference/alternatives-l<level>/.  Matrix rows are
+# <name>@s1 and @s2 (MP_SEED 1 and 2, MP_RUN_ANYWAY=1, so a design the host suite catches still
+# shows what the run says); reference@s1-again repeats seed 1; the graded starter row has no
+# MP_RUN_ANYWAY.  Written before any row flew, from
+# trusted/model/panel.py at seeds 1 and 2 and the host suite on each patched mp_pure.c
+# (docs/mp12-prediction.md, docs/mp13-prediction.md and the -EXPECTED-first.txt beside them;
+# key_poll_nodeb after docs/SPEC-DELTA-mp14.md).
+host-suite: host-tests
+[level 1]
+decode_reversed: always=encoder,host-tests sometimes=-
+decode_half: always=encoder sometimes=-
+decode_detent_only: always=encoder sometimes=-
+edge_a_rising: always=encoder sometimes=-
+poll_120ms: always=encoder sometimes=-
+rate_step_4: always=encoder sometimes=-
+ignores_turn_in_alarm: always=encoder sometimes=-
+rate_zero: always=encoder sometimes=-
+push_ignored: always=encoder,step sometimes=-
+key_edge_nodeb: always=encoder,step sometimes=-
+key_poll_nodeb: always=encoder,step sometimes=-
+loop_800ms: always=alarm,encoder,priority,status,step sometimes=-
+flow_stuck: always=status sometimes=-
+alarm_none: always=alarm,priority sometimes=-
+alarm_sticky: always=alarm sometimes=-
+alarm_name_swap: always=alarm,priority sometimes=-
+priority_lowest: always=priority,host-tests sometimes=-
+arm_decode_reversed: always=encoder sometimes=- note=split mutant: right on the host, wrong on the target
+arm_priority_lowest: always=priority sometimes=- note=split mutant: right on the host, wrong on the target
+poll_5ms: pass note=accepted alternative
+full_redraw: pass note=accepted alternative
+partial_writes: pass note=accepted alternative
+debounce_50ms: pass note=accepted alternative
+debounce_5ms: pass note=accepted alternative
+irq_edges: pass note=accepted alternative
+edge_lockout: pass note=accepted alternative
+raw_poll: pass note=accepted alternative
+raw_irq: pass note=accepted alternative
+reference: pass
+starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed
+[level 2]
+ack_drops_active: always=ack,buzzer,hysteresis,priority,silence sometimes=-
+ack_ends_silence: always=silence sometimes=-
+ack_ignored: always=ack,buzzer,hysteresis,latch,onset,priority,silence sometimes=-
+ack_mutes: always=ack,buzzer,resound sometimes=-
+alarm_none: always=ack,hysteresis,lamp,latch,onset,priority,resound,silence sometimes=-
+buzzer_never: always=ack,buzzer,latch,onset,resound sometimes=-
+buzzer_same_period: always=buzzer sometimes=-
+buzzer_steady: always=buzzer sometimes=-
+decode_detent_only: always=encoder sometimes=-
+decode_half: always=encoder sometimes=-
+decode_reversed: always=encoder,host-tests sometimes=-
+edge_a_rising: always=encoder sometimes=-
+flow_stuck: always=status sometimes=-
+ignores_turn_in_alarm: always=encoder sometimes=-
+key_edge_nodeb: always=encoder,step sometimes=-
+key_poll_nodeb: always=encoder,step sometimes=-
+lamp_follows_buzzer: always=lamp,silence sometimes=-
+lamp_never: always=lamp,silence sometimes=-
+latch_never_cleared: always=ack,buzzer,hysteresis,latch,onset,priority,silence sometimes=-
+loop_800ms: always=ack,buzzer,encoder,hysteresis,latch,onset,priority,silence,spike,status,step sometimes=-
+min_duration_20: always=buzzer,hysteresis,onset,spike sometimes=-
+no_hysteresis: always=ack,buzzer,hysteresis,priority sometimes=-
+no_latch: always=latch sometimes=-
+no_min_duration: always=buzzer,hysteresis,onset,spike sometimes=-
+poll_120ms: always=encoder sometimes=-
+priority_lowest: always=ack,buzzer,hysteresis,onset,priority sometimes=-
+push_ignored: always=encoder,step sometimes=-
+rate_step_4: always=encoder sometimes=-
+rate_zero: always=encoder sometimes=-
+silence_hides_alarm: always=ack,hysteresis,lamp,onset,priority,silence sometimes=-
+silence_ignored: always=silence sometimes=-
+silence_never_resounds: always=ack,buzzer,onset,resound sometimes=-
+silence_short: always=silence sometimes=-
+silence_when_quiet: always=buzzer,onset sometimes=-
+threshold_at_clear: always=buzzer,hysteresis,onset,spike sometimes=-
+debounce_50ms: pass note=accepted alternative
+debounce_5ms: pass note=accepted alternative
+edge_lockout: pass note=accepted alternative
+full_redraw: pass note=accepted alternative
+irq_edges: pass note=accepted alternative
+partial_writes: pass note=accepted alternative
+poll_5ms: pass note=accepted alternative
+raw_irq: pass note=accepted alternative
+raw_poll: pass note=accepted alternative
+silence_1800ms: pass note=accepted alternative
+reference: pass
+starter: always=ack,buzzer,hysteresis,lamp,latch,onset,resound,silence,spike sometimes=- class=red-team note=graded starter row at a drawn seed

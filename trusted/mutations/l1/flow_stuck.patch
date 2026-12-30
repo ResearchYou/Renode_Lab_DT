@@ -1,0 +1,23 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -14,6 +14,7 @@
+ 
+ static int32_t rate = RATE_INIT;
+ static int32_t rate_step = STEP_LOW;
++static int16_t flow0 = -1;
+ static char shown[2][MP_COLUMNS];
+ static struct mp_debounce enc_db, sil_db, ack_db, push_db;
+ 
+@@ -76,8 +77,11 @@
+ 
+ static void fill_rows(int idx, const struct mp_pump *p, char *r0, char *r1)
+ {
++	if (flow0 < 0) {
++		flow0 = p->flow_mlh;
++	}
+ 	int n0 = snprintf(r0, MP_COLUMNS + 1, "RATE=%3d FLOW=%3d S=%2d",
+-			  (int)rate, (int)p->flow_mlh, (int)rate_step);
++			  (int)rate, (int)flow0, (int)rate_step);
+ 	int n1;
+ 
+ 	pad_row(r0, n0);

@@ -1,0 +1,18 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -54,10 +54,12 @@
+ static void debounced_key(int key, struct mp_debounce *d, uint8_t raw, int32_t now)
+ {
+ 	uint8_t prev = d->stable;
+-	uint8_t out = 0;
+ 
+-	if (mp_debounce_step(d, raw, (uint32_t)now, &out)) {
+-		on_key(key, prev, out, now);
++	if (raw != prev) {
++		d->stable = raw;
++		if (prev == 0 && raw == 1) {
++			on_key(key, prev, raw, now);
++		}
+ 	}
+ }
+ 

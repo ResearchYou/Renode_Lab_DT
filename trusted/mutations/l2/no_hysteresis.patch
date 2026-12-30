@@ -1,0 +1,19 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -15,7 +15,6 @@
+ #define SILENCE 2000000
+ 
+ static const int16_t TRIP[4] = { 450, 70, 30, 15 };
+-static const int16_t CLEAR[4] = { 400, 40, 45, 25 };
+ static const uint8_t IS_HIGH[4] = { 1, 1, 0, 0 };
+ static const char *const PRIO[4] = { "H", "H", "M", "L" };
+ static const char *const NAME[4] = { "OCCLUSION", "AIR", "RESERVOIR", "BATTERY" };
+@@ -105,7 +104,7 @@
+ 	for (int c = 0; c < 4; c++) {
+ 		uint8_t bit = (uint8_t)(1u << c);
+ 		bool bad = IS_HIGH[c] ? v[c] >= TRIP[c] : v[c] <= TRIP[c];
+-		bool safe = IS_HIGH[c] ? v[c] <= CLEAR[c] : v[c] >= CLEAR[c];
++		bool safe = !bad;
+ 
+ 		if (!(active_mask & bit)) {
+ 			if (!bad) {

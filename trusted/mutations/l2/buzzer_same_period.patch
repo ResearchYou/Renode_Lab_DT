@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -168,7 +168,7 @@
+ 		buzzer_next = 0;
+ 		buzzer_top = -1;
+ 	} else {
+-		int32_t half = (idx <= 1) ? 100000 : (idx == 2 ? 250000 : 500000);
++		int32_t half = 100000;
+ 
+ 		if (buzzer_top != idx || buzzer_next == 0) {
+ 			buzzer_top = idx;

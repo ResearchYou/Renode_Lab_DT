@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -68,7 +68,7 @@
+ 		}
+ 	} else if (key == 1) {
+ 		if (prev == 0 && val == 1) {
+-			latch_mask = 0;
++			active_mask = 0;
+ 		}
+ 	}
+ }

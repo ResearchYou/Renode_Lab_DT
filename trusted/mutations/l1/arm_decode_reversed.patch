@@ -1,0 +1,22 @@
+--- a/src/mp_pure.c
++++ b/src/mp_pure.c
+@@ -37,11 +37,19 @@
+ 	/* Clockwise is 00 -> 10 -> 11 -> 01 -> 00 in (A, B), with A bit 0, B bit 1. */
+ 	if ((prev_ab == 0 && cur_ab == 2) || (prev_ab == 2 && cur_ab == 3) ||
+ 	    (prev_ab == 3 && cur_ab == 1) || (prev_ab == 1 && cur_ab == 0)) {
++#ifdef __arm__
++		return -1;
++#else
+ 		return 1;
++#endif
+ 	}
+ 	if ((prev_ab == 2 && cur_ab == 0) || (prev_ab == 3 && cur_ab == 2) ||
+ 	    (prev_ab == 1 && cur_ab == 3) || (prev_ab == 0 && cur_ab == 1)) {
++#ifdef __arm__
++		return 1;
++#else
+ 		return -1;
++#endif
+ 	}
+ 	return 0;
+ }

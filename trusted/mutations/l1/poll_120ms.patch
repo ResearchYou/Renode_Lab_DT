@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -10,7 +10,7 @@
+ #define RATE_MAX 250
+ #define STEP_LOW 1
+ #define STEP_HIGH 10
+-#define LOOP_US 10000u
++#define LOOP_US 120000u
+ 
+ static int32_t rate = RATE_INIT;
+ static int32_t rate_step = STEP_LOW;

@@ -1,0 +1,27 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -28,6 +28,8 @@
+ 	row[MP_COLUMNS] = '\0';
+ }
+ 
++static int32_t detent_acc;
++
+ static void on_encoder_change(uint8_t prev, uint8_t now)
+ {
+ 	int8_t delta = mp_decode_step(prev, now);
+@@ -35,7 +37,14 @@
+ 	if (delta == 0) {
+ 		return;
+ 	}
+-	rate += (int32_t)delta * rate_step;
++	detent_acc += delta;
++	if (detent_acc > -4 && detent_acc < 4) {
++		return;
++	}
++	int32_t sign = detent_acc > 0 ? 1 : -1;
++
++	detent_acc -= 4 * sign;
++	rate += sign * rate_step;
+ 	if (rate < RATE_MIN) {
+ 		rate = RATE_MIN;
+ 	} else if (rate > RATE_MAX) {

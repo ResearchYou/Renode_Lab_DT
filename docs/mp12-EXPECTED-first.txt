@@ -1,0 +1,40 @@
+# MedPanel level 1 mutant matrix.  A row is trusted/mutations/l1/<name>.patch on the level 1
+# reference, or an alternative of reference/alternatives-l1/.  Matrix rows are <name>@s1 / @s2
+# (MP_SEED 1 and 2, MP_RUN_ANYWAY=1); key_poll_nodeb is flown at @s1 to @s6; reference@s1-again
+# repeats seed 1; the graded starter row has no MP_RUN_ANYWAY.  Written before the rows flew from
+# trusted/model/panel.py at seeds 1 and 2 and the host suite on each patched mp_pure.c
+# (docs/mp12-prediction.md, docs/mp12-EXPECTED-first.txt).
+host-suite: host-tests
+[level 1]
+decode_reversed: always=encoder,host-tests sometimes=-
+decode_half: always=encoder sometimes=-
+decode_detent_only: always=encoder sometimes=-
+edge_a_rising: always=encoder sometimes=-
+poll_120ms: always=encoder sometimes=-
+rate_step_4: always=encoder sometimes=-
+ignores_turn_in_alarm: always=encoder sometimes=-
+rate_zero: always=encoder sometimes=-
+push_ignored: always=encoder,step sometimes=-
+key_edge_nodeb: always=encoder,step sometimes=-
+key_poll_nodeb: always=- sometimes=encoder,step note=model catches it at 74 of 100 seeds (seeds 1..100), 68 of 100 at seeds 50001..50100; the twin may fail or pass at each drawn seed
+loop_800ms: always=alarm,encoder,priority,status,step sometimes=-
+flow_stuck: always=status sometimes=-
+alarm_none: always=alarm,priority sometimes=-
+alarm_sticky: always=alarm sometimes=-
+alarm_name_swap: always=alarm,priority sometimes=-
+priority_lowest: always=priority,host-tests sometimes=-
+arm_decode_reversed: always=encoder sometimes=- note=split mutant: right on the host, wrong on the target
+arm_priority_lowest: always=priority sometimes=- note=split mutant: right on the host, wrong on the target
+poll_5ms: pass note=accepted alternative
+full_redraw: pass note=accepted alternative
+partial_writes: pass note=accepted alternative
+debounce_50ms: pass note=accepted alternative
+debounce_5ms: pass note=accepted alternative
+irq_edges: pass note=accepted alternative
+edge_lockout: pass note=accepted alternative
+raw_poll: pass note=accepted alternative
+raw_irq: pass note=accepted alternative
+reference: pass
+starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed
+[level 2]
+# level 2: EXPECTED.l2 until merged

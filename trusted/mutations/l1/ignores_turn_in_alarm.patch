@@ -1,0 +1,28 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -14,6 +14,7 @@
+ 
+ static int32_t rate = RATE_INIT;
+ static int32_t rate_step = STEP_LOW;
++static bool alarm_on;
+ static char shown[2][MP_COLUMNS];
+ static struct mp_debounce enc_db, sil_db, ack_db, push_db;
+ 
+@@ -32,7 +33,7 @@
+ {
+ 	int8_t delta = mp_decode_step(prev, now);
+ 
+-	if (delta == 0) {
++	if (delta == 0 || alarm_on) {
+ 		return;
+ 	}
+ 	rate += (int32_t)delta * rate_step;
+@@ -129,6 +130,8 @@
+ 		}
+ 		int idx = mp_priority(flags);
+ 
++		alarm_on = idx >= 0;
++
+ 		fill_rows(idx, &p, r0, r1);
+ 		show_rows(r0, r1);
+ 		next += LOOP_US;

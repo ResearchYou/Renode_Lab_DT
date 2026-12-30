@@ -1,0 +1,48 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -24,6 +24,7 @@
+ static int32_t rate_step = STEP_LOW;
+ static char shown[2][MP_COLUMNS];
+ static struct mp_debounce enc_db, sil_db, ack_db, push_db;
++static uint8_t prev_a_raw;
+ 
+ static uint8_t active_mask, latch_mask;
+ static int32_t bad_since[4] = { -1, -1, -1, -1 };
+@@ -85,12 +86,6 @@
+ 
+ static void process_inputs(uint8_t raw, int32_t now)
+ {
+-	uint8_t prev = enc_db.stable;
+-	uint8_t out = 0;
+-
+-	if (mp_debounce_step(&enc_db, raw & 3u, (uint32_t)now, &out)) {
+-		on_encoder_change(prev, out);
+-	}
+ 	debounced_key(0, &sil_db, (raw >> 2) & 1u, now);
+ 	debounced_key(1, &ack_db, (raw >> 3) & 1u, now);
+ 	debounced_key(2, &push_db, (raw >> 4) & 1u, now);
+@@ -199,6 +194,16 @@
+ 	}
+ }
+ 
++static void edge_cb(void)
++{
++	uint8_t raw = mp_input_read(), a = raw & 1u;
++
++	if (prev_a_raw == 0 && a == 1) {
++		on_encoder_change((raw & 2u) ? 0 : 2, (raw & 2u) ? 2 : 0);
++	}
++	prev_a_raw = a;
++}
++
+ void mp_app(void)
+ {
+ 	struct mp_pump p;
+@@ -210,6 +215,7 @@
+ 	mp_debounce_init(&sil_db);
+ 	mp_debounce_init(&ack_db);
+ 	mp_debounce_init(&push_db);
++	mp_on_input(edge_cb);
+ 	for (;;) {
+ 		uint32_t now = mp_now_us();
+ 		int32_t left = (int32_t)(next - now);

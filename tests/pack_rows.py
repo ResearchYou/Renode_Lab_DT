@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""The packs `lab batch` flies on the MedPanel images.
+
+    python3 -B tests/pack_rows.py --level 2 --part matrix --out PACK
+    python3 -B tests/pack_rows.py --part calibration --out PACK
+    python3 -B tests/pack_rows.py --level 1 --part matrix --only NAME[,NAME] --out PACK
+
+matrix: reference@s1, reference@s2, reference@s1-again and every mutant and accepted alternative
+at seeds 1 and 2 with MP_RUN_ANYWAY=1, and the graded starter
+(no MP_RUN_ANYWAY).
+calibration: reference@s1, the graded starter, and flow_stuck@s1 (level 2: no_latch@s1) with
+MP_RUN_ANYWAY=1.
+An overlay holds the student's two files; patches are applied here (the image has no `patch`).
+"""
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GIVEN = {1: "firmware", 2: "firmware"}
+STARTER = {1: "firmware", 2: "levels/2/firmware"}
+CALIBRATION_MUTANT = {1: "flow_stuck", 2: "no_latch"}
+STUDENT = ("mp_pure.c", "medpanel.c")
+SEEDS = (1, 2)
+
+
+def tree(out: Path, source: Path, patch: Path | None = None) -> None:
+    """The student's two files, laid over the pack's base when the row runs."""
+    (out / "src").mkdir(parents=True)
+    for name in STUDENT:
+        shutil.copyfile(source / "src" / name, out / "src" / name)
+    if patch:
+        subprocess.run(["patch", "-p1", "--no-backup-if-mismatch", "-s", "-i", str(patch)],
+                       cwd=out, check=True,
+                       env={"PATH": "/usr/bin:/bin"})
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--level", type=int, default=1, choices=(1, 2))
+    ap.add_argument("--part", required=True, choices=("calibration", "matrix"))
+    ap.add_argument("--only", help="comma separated mutant names: just these rows of matrix")
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args(argv)
+    level = a.level
+    pack = a.out.resolve()
+    reference = ROOT / f"reference/firmware-l{level}"
+    patches = ROOT / f"trusted/mutations/l{level}"
+    alternatives = ROOT / f"reference/alternatives-l{level}"
+    pack.mkdir(parents=True)
+    # the grader takes the two student files only; the base makes each row a tree that builds
+    shutil.copytree(ROOT / GIVEN[level], pack / "base",
+                    ignore=shutil.ignore_patterns("tests", "__pycache__", "build"))
+    tree(pack / "reference", reference)
+    rows = []
+    if a.part == "calibration":
+        tree(pack / "starter", ROOT / STARTER[level])
+        cal = CALIBRATION_MUTANT[level]
+        tree(pack / cal, reference, patches / f"{cal}.patch")
+        rows = [("reference@s1", "reference", "MP_SEED=1"),
+                ("starter", "starter", ""),
+                (f"{cal}@s1", cal, "MP_SEED=1 MP_RUN_ANYWAY=1")]
+    else:
+        names = [patch.stem for patch in sorted(patches.glob("*.patch"))]
+        names += [patch.stem for patch in sorted(alternatives.glob("*.patch"))]
+        if a.only:
+            wanted = set(a.only.split(","))
+            unknown = wanted - set(names)
+            if unknown:
+                raise SystemExit(f"unknown design(s): {', '.join(sorted(unknown))}")
+            names = [n for n in names if n in wanted]
+            for patch in sorted(patches.glob("*.patch")):
+                if patch.stem in wanted:
+                    tree(pack / patch.stem, reference, patch)
+            for patch in sorted(alternatives.glob("*.patch")):
+                if patch.stem in wanted:
+                    tree(pack / patch.stem, reference, patch)
+            rows = [(f"{n}@s{s}", n, f"MP_SEED={s} MP_RUN_ANYWAY=1")
+                    for n in names for s in SEEDS]
+        else:
+            for patch in sorted(patches.glob("*.patch")):
+                tree(pack / patch.stem, reference, patch)
+            for patch in sorted(alternatives.glob("*.patch")):
+                tree(pack / patch.stem, reference, patch)
+            tree(pack / "starter", ROOT / STARTER[level])
+            rows = [("reference@s1", "reference", "MP_SEED=1 MP_RUN_ANYWAY=1"),
+                    ("reference@s2", "reference", "MP_SEED=2 MP_RUN_ANYWAY=1"),
+                    ("reference@s1-again", "reference", "MP_SEED=1 MP_RUN_ANYWAY=1")]
+            rows += [(f"{n}@s{s}", n, f"MP_SEED={s} MP_RUN_ANYWAY=1")
+                     for n in names for s in SEEDS]
+            rows.append(("starter", "starter", ""))
+    (pack / "ROWS.tsv").write_text(
+        "".join(f"{label}\tbase=base overlay={name}\t{env}\n" for label, name, env in rows),
+        encoding="ascii")
+    print(f"{len(rows)} rows in {pack}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

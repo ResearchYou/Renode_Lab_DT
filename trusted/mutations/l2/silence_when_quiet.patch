@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -63,7 +63,7 @@
+ 			rate_step = (rate_step == STEP_LOW) ? STEP_HIGH : STEP_LOW;
+ 		}
+ 	} else if (key == 0) {
+-		if (prev == 0 && val == 1 && (active_mask | latch_mask) != 0) {
++		if (prev == 0 && val == 1) {
+ 			mute_until = now + SILENCE;
+ 		}
+ 	} else if (key == 1) {

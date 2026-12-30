@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -183,7 +183,7 @@
+ 		}
+ 	}
+ 	*bz = buzzer_on;
+-	*lamp = (active_mask | latch_mask) != 0 ? 1 : 0;
++	*lamp = buzzer_on ? 1 : 0;
+ 	fill_rows(idx, p, r0, r1);
+ }
+ 

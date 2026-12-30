@@ -1,0 +1,11 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -77,7 +77,7 @@
+ static void fill_rows(int idx, const struct mp_pump *p, char *r0, char *r1)
+ {
+ 	int n0 = snprintf(r0, MP_COLUMNS + 1, "RATE=%3d FLOW=%3d S=%2d",
+-			  (int)rate, (int)p->flow_mlh, (int)rate_step);
++			  0, (int)p->flow_mlh, (int)rate_step);
+ 	int n1;
+ 
+ 	pad_row(r0, n0);

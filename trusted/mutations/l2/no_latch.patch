@@ -1,0 +1,10 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -130,6 +130,7 @@
+ 			}
+ 			if (now - safe_since[c] >= MIN_DUR) {
+ 				active_mask &= (uint8_t)~bit;
++				latch_mask &= (uint8_t)~bit;
+ 				bad_since[c] = -1;
+ 				safe_since[c] = -1;
+ 			}

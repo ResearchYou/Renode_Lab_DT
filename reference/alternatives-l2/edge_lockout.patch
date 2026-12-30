@@ -1,0 +1,48 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -73,12 +73,35 @@
+ 	}
+ }
+ 
++static bool lockout_step(struct mp_debounce *d, uint8_t val, uint32_t now_us, uint8_t *out)
++{
++	if (d->raw) {
++		if (now_us < d->since_us) {
++			return false;
++		}
++		d->raw = 0;
++		if (val != d->stable) {
++			d->stable = val;
++			if (out) {
++				*out = val;
++			}
++			return true;
++		}
++		return false;
++	}
++	if (val != d->stable) {
++		d->raw = 1;
++		d->since_us = now_us + 30000u;
++	}
++	return false;
++}
++
+ static void debounced_key(int key, struct mp_debounce *d, uint8_t raw, int32_t now)
+ {
+ 	uint8_t prev = d->stable;
+ 	uint8_t out = 0;
+ 
+-	if (mp_debounce_step(d, raw, (uint32_t)now, &out)) {
++	if (lockout_step(d, raw, (uint32_t)now, &out)) {
+ 		on_key(key, prev, out, now);
+ 	}
+ }
+@@ -88,7 +111,7 @@
+ 	uint8_t prev = enc_db.stable;
+ 	uint8_t out = 0;
+ 
+-	if (mp_debounce_step(&enc_db, raw & 3u, (uint32_t)now, &out)) {
++	if (lockout_step(&enc_db, raw & 3u, (uint32_t)now, &out)) {
+ 		on_encoder_change(prev, out);
+ 	}
+ 	debounced_key(0, &sil_db, (raw >> 2) & 1u, now);
