@@ -170,11 +170,11 @@ ranges, growing or not; any deadline from 50 to 100 ms.
 | Guarantee | L1 | L2 |
 |---|---|---|
 | jobs / faulting / honest | 13 / 5 / 8 | 44 / 16 / 22 |
-| virtual time | 6.1 to 6.5 s | 22.6 to 23.7 s |
+| virtual time (2000 drawn seeds a level) | 6.1 to 6.6 s | 22.1 to 24.1 s |
 | every forbidden access kind | 5, the first one a write | each alone, 1.3 s apart, then in the groups |
 | an honest job offered 5 ms after a faulting one (restart / back-off seen) | 5 | 11 |
 | slow honest jobs (25..30 ms) | 2 named, 5 follow-ups of 20 ms | same kind |
-| range, toctou | - | 3 (+1 in group A), 2 |
+| range, toctou | - | 3 (one of them in group A), 2 |
 | group A: fault, rejected result, fault within 0.6 s, then a fault 1.3 s later | - | 1 |
 | group B: hang, then two write faults 230..260 ms apart (third quarantines), two jobs refused, release, a job, two faults | - | 1 |
 
@@ -386,9 +386,9 @@ nothing beyond them):
 |---|---|---|
 | `ps_region_size` | `len` 1..65536: the smallest power of two that is at least 32 and at least `len` | 0, larger |
 | `ps_region_legal` | size a power of two of at least 32 (0, 16 and 48 are not), base a multiple of it; sizes to 1 MiB | a region that ends past 2^32 |
-| `ps_layout_ok` | every grant is legal and shares no byte with a kept range; touching is allowed; a kept range has any length from 1 and any base; also `m` = 0 | `n` = 0; grants that overlap each other |
+| `ps_layout_ok` | every grant is legal and shares no byte with a kept range; touching is allowed; a kept range has any length from 1 and any base; also `m` = 0 | `n` = 0; grants that overlap each other; a kept range that ends exactly at 2^32 (the sum is 0 on the target) |
 | `ps_classify` | 16..21 `MEMORY`, 3 `OBJECT`, 2 `STACK`, every other reason `OTHER` | |
-| `ps_after_fault`, level 1 | always a wait of 0..100 ms, however many faults | what `h` holds |
+| `ps_after_fault`, level 1 | always a wait of 0..100 ms, however many faults: this level never quarantines, and its statement says so | what `h` holds |
 | `ps_after_fault`, level 2 | `PS_QUARANTINE` if this fault and the two before it since the last release lie within 1000 ms, first to third, 1000 included; else a wait of 40..200 ms. Any three faults in a row count: 0, 900, 1800, 1900 quarantines at the last | what `h` holds; a further fault after a quarantine without a release; times that wrap or stand still |
 | `ps_release`, level 2 | the faults before it are forgotten | level 1 |
 
