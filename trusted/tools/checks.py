@@ -66,3 +66,14 @@ def rows(lines: list[str], plan, syms: dict | None = None) -> tuple[list[dict], 
     out = [{"id": i, "ok": i not in why, "detail": why.get(i, "passed")}
            for i in ids(plan.level) if i in judged]
     return out, verdict, ""
+
+
+def record(results, lines: list[str], plan, syms: dict | None = None) -> tuple[str, str]:
+    """Write the run checks of rows() into labkit's Results; return (verdict, void text)."""
+    found, verdict, why = rows(lines, plan, syms)
+    for row in found:
+        if row["id"] == "run-completes":  # labkit.completion has recorded it
+            continue
+        group, weight, title = TABLE[row["id"]]
+        results.check(row["id"], title, row["ok"], group=group, weight=weight, detail=row["detail"])
+    return verdict, why

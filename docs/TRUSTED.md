@@ -3,7 +3,8 @@
 Spec: `factory/plans/partisafe/SPEC.md` with the host model `parti.py` (hub). Differences found
 while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md) (level 1),
 [SPEC-DELTA-pb02.md](SPEC-DELTA-pb02.md) (level 2 and the measurements),
-[SPEC-DELTA-pb03.md](SPEC-DELTA-pb03.md) (plan ranges and the host suite).
+[SPEC-DELTA-pb03.md](SPEC-DELTA-pb03.md) (plan ranges and the host suite),
+[SPEC-DELTA-pb04.md](SPEC-DELTA-pb04.md) (the grader).
 
 | File | What it is |
 |---|---|
@@ -15,8 +16,9 @@ while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md) (level 1),
 | [parti.py](../trusted/model/parti.py) | byte copy of the hub's model, taken by the tools before the hub's |
 | [checks.py](../trusted/tools/checks.py) | check table of both levels; rows from `judge.judge` |
 | [driver.c](../trusted/native/driver.c), [suite.py](../trusted/native/suite.py) | the grader's host suite of `ps_pure.c`, for `labkit.hostjudge` |
+| [grade.py](../trusted/tools/grade.py) | one graded run: build and host suite, plan, Renode, verdict, `results.json` |
 | [run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: known answers only |
-| [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets and runs |
+| [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets (with `trusted/given`, the harness's part of the graded tree) and the smoke flights |
 | [smoke](../trusted/smoke/smoke/supervisor.c) | smoke supervisor, level 1 and (`-DPS_LEVEL=2`) level 2, with a switch per flown row (not the reference) |
 | [measure](../trusted/smoke/measure/supervisor.c) | measuring supervisor: restarts, abort, overflow, refused give, watchpoint cost (`-DPS_MEASURE_F`) |
 
@@ -26,7 +28,17 @@ The host suite judges the table "The corners of the pure functions" (SPEC sectio
 else. Inputs are drawn at each run, expected values come from the model, and the driver only
 returns what a function returned. `ps_pure.c` is compiled with `-DPS_LEVEL=1|2`; `suite.cases`
 takes the same level. Five accepted and eighteen wrong designs are in `tests/data/pure/`
-([test_host_designs.py](../tests/test_host_designs.py)). `grade.py` does not exist yet.
+([test_host_designs.py](../tests/test_host_designs.py)).
+
+`grade.py` builds `given/` plus exactly two files of the participant, `src/ps_pure.c` and
+`src/supervisor.c`; other added or changed files are only named in `build`'s detail (it compares them
+with `given/`, `tests/`, `build/` and `.git` left out). Build and host suite run as another user; the
+seed is drawn after it is gone. It flies `gen_resc.script` with labkit's end marker added, and
+`labkit.completion` decides before `judge.judge`: a bench error is void, a processor budget used up
+before half of the plan fails `run-completes`, the wall limit is void. In a pod, after
+`chmod -R go-rwx /work/p/trusted`: `PS_FIRMWARE=DIR PS_OUT=OUT PS_LEVEL=2 python3 -P
+/work/p/trusted/tools/grade.py` (exit 0 pass, 1 fail, 3 void; the other variables are in the file's
+head). The wall limit (300 s) is not measured and there is no processor budget yet: build step 4.
 
 ## Registers (`sysbus 0x50000000`, 32-bit, IRQ on NVIC line 62)
 
