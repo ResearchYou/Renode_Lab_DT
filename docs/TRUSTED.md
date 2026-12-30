@@ -130,3 +130,11 @@ python -B trusted/tools/judge.py OUT/output/output/l1s1-plain/reader.log \
   --plan OUT/output/output/l1s1-plain/plan.json --variant reference --show
 python -B -m pytest -q tests
 ```
+
+## The grader
+`trusted/tools/grade.py` builds the participant's tree (with `given/` restored) and runs the
+host suite as uid 61234 in a `Sandbox`, checks the manifest, draws the seed, writes the plan with
+`link.draw`, flies Renode, judges the ending with `labkit.completion` and the log with
+`judge.judge` through `trusted/tools/checks.py`, and writes `results.json`. `ML_FIRMWARE`, `ML_OUT`,
+`ML_LEVEL`, `ML_SEED`, `ML_RUN_ANYWAY=1`, `ML_WALL_LIMIT_S` are its environment. The `Sandbox` refuses
+to start while uid 61234 can read the harness: in a pod, `chmod -R go-rwx /work/p/trusted` first.
