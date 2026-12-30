@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "4e1c0035",
+ "commit": "2f1a2766",
  "image": [
-  "tidemark:tm12-l1",
-  "tidemark:tm12-l2"
+  "tidemark:tm13-l1",
+  "tidemark:tm13-l2"
  ],
  "margins": [
   {
@@ -66,7 +66,7 @@
    "sense": "max",
    "limit": 5000,
    "worst": 35,
-   "worst_draw": "seed 4242",
+   "worst_draw": "seed 977",
    "draws": 6,
    "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
    "margin": 0.993
