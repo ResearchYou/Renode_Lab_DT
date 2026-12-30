@@ -145,8 +145,8 @@ latch clears only on an acknowledge press (all conditions' latches at once), not
 condition goes away. **Annunciated** = active or latched. **Acknowledge** while a condition is
 still active clears its latch but it stays annunciated because it is active; when it then clears
 it leaves annunciated without a second acknowledge. **Silence** pressed while something is
-annunciated mutes the buzzer for 2.0 s from the press (pressed again restarts it; pressed with
-nothing annunciated it does nothing); display and lamp stay; after 2.0 s the buzzer sounds again
+annunciated mutes the buzzer for 2.0 s from the press (pressed again restarts it; an acknowledge
+during it does not end it; pressed with nothing annunciated it does nothing); display and lamp stay; after 2.0 s the buzzer sounds again
 if anything is still annunciated. **Buzzer:** on/off toggles with half-period 100 ms for H,
 250 ms for M, 500 ms for L (periods 200/500/1000 ms), starting ON at annunciated onset, off while
 nothing is annunciated or while silenced. **Lamp:** on whenever anything is annunciated,
@@ -222,11 +222,11 @@ outputs and the latencies).
 | two conditions overlapping (B air+reservoir; C occlusion+reservoir+battery) | 2 blocks |
 | condition clears before acknowledge (occlusion in A) | 1 |
 | acknowledge while active and while cleared | 4 presses (1 cleared, 3 active) |
-| silence press while an alarm persists and runs out (air in B); one ignored press | 1 + 1 |
+| silence press while an alarm persists and runs out (air in B); one ignored press, 0.56 s before the first alarm | 1 + 1 |
 | a turn during an alarm (battery in D) | 1 |
 
 Blocks: quiet (push press 0.6 s release 0.9 s, turn 1.2 s; push press 2.1 s release 2.4 s,
-turn 2.7 s; turn 3.84 s; four spikes, four hover-offs; no alarm); A: occlusion clears 1.0 s after it trips,
+turn 2.7 s; turn 3.84 s; four spikes, four hover-offs; silence press 0.56 s before A; no alarm); A: occlusion clears 1.0 s after it trips,
 acknowledge 1.9 s after the trip; B: air trips, reservoir 0.8 s later, silence at 1.12 s,
 acknowledge at 1.8 s, reservoir clears at 2.4 s, air hover-on 2.8..3.16 s, air clears 4.2 s;
 C: occlusion, battery +0.3 s, reservoir +0.5 s, acknowledge +1.0 s, occlusion hover-on
@@ -295,13 +295,13 @@ model processor time.
 | `encoder` | a 4-step turn makes a wrong step size visible; a single-direction turn hides sign; no turn during an alarm hides the rule; a bounce table error hides under an angle-only test | four turns, both directions, counts 4/5/3/3 with step 1/10/1/1, a fast one, one in D during the battery alarm; every gross transition has physical single-line bounce 5..20 ms (1 to 3 bounce returns); the fast turn's 100 ms edge spacing catches a 120 ms poll | `decode_reversed`, `decode_half`, `decode_detent_only`, `edge_a_rising`, `poll_120ms`, `rate_step_4`, `ignores_turn_in_alarm`, `rate_zero` |
 | `step` | a bounce toggle that is seen twice cancels or doubles the step; a wrong step display hides under a rate check alone | two push presses (one with an even, one with an odd number of extra closures) each followed 600 ms later by a turn; `S=` checked after each press and at each turn settle; one press toggles 1 -> 10, the next 10 -> 1 | `push_ignored`, `key_edge_nodeb`, `key_poll_nodeb` (collateral `encoder` on both) |
 | `status` | flow only changes at occlusion, where an alarm distracts | a safe flow change in the quiet region, the occlusion drop to 0, the recovery | `flow_stuck`, `rate_zero` |
-| `onset` | a display that already shows the condition hides a late onset; a buzzer never on hides under display-only checks | every condition's first active onset is checked from its raw crossing, display and buzzer; the plan's first raise of each condition is in a fresh stretch | `alarm_none`, `buzzer_never`, `latch_never_cleared`, `ack_ignored`, `priority_lowest`, `silence_hides_alarm`, `silence_never_resounds` |
+| `onset` | a display that already shows the condition hides a late onset; a buzzer never on hides under display-only checks | every condition's first active onset is checked from its raw crossing, display and buzzer; the plan's first raise of each condition is in a fresh stretch | `alarm_none`, `buzzer_never`, `latch_never_cleared`, `ack_ignored`, `priority_lowest`, `silence_hides_alarm`, `silence_never_resounds`; a press with nothing annunciated 0.56 s before A: `silence_when_quiet` |
 | `priority` | overlapping conditions of the same priority hide a table error | air H + reservoir M in B; occlusion H + reservoir M + battery L in C, and after the acknowledge | `priority_lowest`, `alarm_name_swap`, `alarm_none` |
 | `hysteresis` | a latch hides a lost hysteresis while the condition is active, so the hover-on is placed after the acknowledge; a hover-off could be missed if the value crosses trip | hover-on for all four after their latches are cleared; hover-off in the quiet region with values in the band, 8 counts from the edges | `no_hysteresis`, `threshold_at_clear`, `no_min_duration` (collateral) |
 | `spike` | a spike of 40 ms could look like a valid short condition if the minimum duration were 20 ms | four spikes, 50..70 ms, one per condition, with 1 s of quiet checked after each; input bounce windows do not mask the spike | `no_min_duration`, `min_duration_20`, `threshold_at_clear` (collateral) |
 | `latch` | an acknowledge before the condition clears hides the latch | occlusion in A clears at +1.0 s and the acknowledge is at +1.9 s; row 1 and `BZ` are checked at clear + 500 ms | `no_latch`, `latch_never_cleared`, `ack_ignored` |
-| `ack` | acknowledging only once hides whether an active alarm stays; a raise after the ack hides clearing | four acknowledges: one after the condition cleared (A), three while active (B, C, D); after each, expected annunciation is compared at +500 ms and again after the condition clears | `ack_ignored`, `ack_drops_active`, `latch_never_cleared` |
-| `silence` | a tone that happens to be off at the press hides whether silence did anything | the B press is at 1.12 s: the H pattern is ON from 1.1004 to 1.2004 s and key debounce is about 50 ms, so the mute edge is logged; the buzzer is checked off at +1.4 s and no ON edge before 1.5 s; display and lamp during the mute | `silence_ignored`, `silence_short`, `silence_hides_alarm`, `silence_never_resounds` |
+| `ack` | acknowledging only once hides whether an active alarm stays; a raise after the ack hides clearing | four acknowledges: one after the condition cleared (A), three while active (B, C, D); after each, expected annunciation is compared at +500 ms and again after the condition clears; off at that instant counts as sounding only when an ON edge follows within 1.25 half-periods (an edge before it can be a wrong mute's) | `ack_mutes`, `ack_ignored`, `ack_drops_active`, `latch_never_cleared` |
+| `silence` | a tone that happens to be off at the press hides whether silence did anything | the B press is at 1.12 s: the H pattern is ON from 1.1004 to 1.2004 s and key debounce is about 50 ms, so the mute edge is logged; B's acknowledge falls 0.68 s into the silence; the buzzer is checked off at +1.4 s and no ON edge before 1.5 s; display and lamp during the mute | `silence_ignored`, `silence_short`, `ack_ends_silence`, `silence_hides_alarm`, `silence_never_resounds` |
 | `resound` | a silence that never expires looks muted; one that expires early still fails `silence` | air persists to 4.2 s, beyond press + 2.8 s = 3.92 s; an ON edge in [press+1.5 s, press+2.8 s] is required | `silence_never_resounds`, `silence_short`, `silence_ignored` |
 | `buzzer` | a steady tone looks sounding to onset checks; the same period for all priorities hides the priority pattern | three constant-priority, unsilenced, constant stretches: occlusion H, reservoir M alone in C, battery L alone in D, each longer than two half-periods | `buzzer_steady`, `buzzer_same_period`, `buzzer_never` |
 | `lamp` | a lamp that follows the buzzer looks right except during silence | lamp checked at onsets, while silenced in B, and after clears | `lamp_never`, `lamp_follows_buzzer`, `silence_hides_alarm` |
@@ -338,7 +338,7 @@ caught on a seed-dependent share (the only `sometimes` row; mechanism below).
 | 16 | `alarm_name_swap` | AIR displayed as OCCLUSION | `alarm` 1.000 | 1.000 | `priority` 1.000 | |
 | 17 | `priority_lowest` | lowest priority chosen when several hold | `priority` 1.000 | 1.000 | | |
 
-**Level 2 (32)**
+**Level 2 (35)**
 
 | # | Mutant | The change | Named check: share | Caught | Also (share) | Seeds 50001.. where different |
 |---:|---|---|---|---:|---|---|
@@ -356,16 +356,16 @@ caught on a seed-dependent share (the only `sometimes` row; mechanism below).
 | 29 | `flow_stuck` | flow field frozen | `status` 1.000 | 1.000 | | |
 | 30 | `alarm_none` | row 1 always `ALARM NONE` | `onset` 1.000 | 1.000 | `ack` 1.000, `hysteresis` 1.000, `lamp` 1.000, `latch` 1.000, `priority` 1.000, `resound` 1.000, `silence` 1.000 | |
 | 31 | `no_hysteresis` | clear as soon as raw leaves the trip side | `hysteresis` 1.000 | 1.000 | `ack` 1.000, `buzzer` 1.000, `priority` 1.000 | |
-| 32 | `threshold_at_clear` | trip threshold taken as the clear one too | `hysteresis` 1.000 | 1.000 | `spike` 1.000 | |
-| 33 | `no_min_duration` | minimum duration 0 | `spike` 1.000 | 1.000 | `hysteresis` 1.000 | |
-| 34 | `min_duration_20` | minimum duration 20 ms | `spike` 1.000 | 1.000 | `hysteresis` 1.000 | |
+| 32 | `threshold_at_clear` | trip threshold taken as the clear one too | `hysteresis` 1.000 | 1.000 | `buzzer` 1.000, `onset` 1.000, `spike` 1.000 | |
+| 33 | `no_min_duration` | minimum duration 0 | `spike` 1.000 | 1.000 | `buzzer` 1.000, `hysteresis` 1.000, `onset` 1.000 | |
+| 34 | `min_duration_20` | minimum duration 20 ms | `spike` 1.000 | 1.000 | `buzzer` 1.000, `hysteresis` 1.000, `onset` 1.000 | |
 | 35 | `no_latch` | latch dropped when the condition clears | `latch` 1.000 | 1.000 | | |
 | 36 | `latch_never_cleared` | latch survives acknowledge | `latch` 1.000 | 1.000 | `ack` 1.000, `buzzer` 1.000, `hysteresis` 1.000, `onset` 1.000, `priority` 1.000, `silence` 1.000 | |
 | 37 | `ack_ignored` | acknowledge key ignored | `ack` 1.000 | 1.000 | `buzzer` 1.000, `hysteresis` 1.000, `latch` 1.000, `onset` 1.000, `priority` 1.000, `silence` 1.000 | |
 | 38 | `ack_drops_active` | acknowledge removes a still-active alarm | `ack` 1.000 | 1.000 | `buzzer` 1.000, `hysteresis` 1.000, `priority` 1.000, `silence` 1.000 | |
 | 39 | `priority_lowest` | lowest priority shown | `priority` 1.000 | 1.000 | `ack` 1.000, `buzzer` 1.000, `hysteresis` 1.000, `onset` 1.000 | |
 | 40 | `silence_ignored` | silence key ignored | `silence` 1.000 | 1.000 | | |
-| 41 | `silence_never_resounds` | mute never expires | `resound` 1.000 | 1.000 | `ack` 1.000, `buzzer` 1.000, `latch` 1.000, `onset` 1.000 | |
+| 41 | `silence_never_resounds` | mute never expires | `resound` 1.000 | 1.000 | `ack` 1.000, `buzzer` 1.000, `onset` 1.000 | |
 | 42 | `silence_short` | mute 0.5 s | `silence` 1.000 | 1.000 | | |
 | 43 | `silence_hides_alarm` | row 1 `ALARM NONE` while muted | `silence` 1.000 | 1.000 | `ack` 1.000, `hysteresis` 1.000, `lamp` 1.000, `onset` 1.000, `priority` 1.000 | |
 | 44 | `buzzer_never` | buzzer never on | `onset` 1.000 | 1.000 | `ack` 1.000, `buzzer` 1.000, `latch` 1.000, `resound` 1.000 | |
@@ -374,6 +374,15 @@ caught on a seed-dependent share (the only `sometimes` row; mechanism below).
 | 47 | `lamp_never` | lamp never on | `lamp` 1.000 | 1.000 | `silence` 1.000 | |
 | 48 | `lamp_follows_buzzer` | lamp mirrors the buzzer (off while muted) | `lamp` 1.000 | 1.000 | `silence` 1.000 | |
 | 49 | `loop_800ms` | main loop sleeps 800 ms | `onset` 1.000 | 1.000 | `ack` 1.000, `buzzer` 1.000, `encoder` 1.000, `hysteresis` 1.000, `latch` 1.000, `priority` 1.000, `silence` 1.000, `spike` 1.000, `status` 1.000, `step` 1.000 | |
+| 50 | `silence_when_quiet` | a silence press mutes also when nothing is annunciated | `onset` 1.000 | 1.000 | `buzzer` 1.000 | |
+| 51 | `ack_ends_silence` | acknowledge ends a running silence | `silence` 1.000 | 1.000 | | |
+| 52 | `ack_mutes` | acknowledge turns the buzzer off until the next onset | `ack` 1.000 | 1.000 | `buzzer` 1.000, `resound` 1.000 | |
+
+Rows 50 to 52 came on 30 December, after a reading of the statement against the checks: the ignored
+silence press was at 0.2 s, four seconds before any alarm, so a firmware that mutes anyway passed;
+no row had an acknowledge that ends a silence or that mutes, and `ack` took the wrong mute's own OFF
+edge for sound. The press moved, `ack` and `latch` ask for a following ON edge. A spurious alarm
+(rows 32 to 34) is now silenced by the operator's press, so the real onset is silent too.
 
 `key_poll_nodeb` is the one `sometimes` row. Its 10 ms poll samples some bounce closures and
 release re-closures: over seeds 1..300 of both bases the sampled push rising edges were 2 (the
@@ -582,7 +591,7 @@ is inside by 16 % on display and 20 % over on onset.
    when it clears. The silence named time is 2.0 s, judged as still muted at 1.5 s and sounding
    again by 2.8 s, so a 1.8 s alternative (`silence_1800ms`) is accepted without landing on a
    limit.
-5. **D9, `sometimes` row.** 17 level 1 and 32 level 2 mutants; `key_poll_nodeb` is the one
+5. **D9, `sometimes` row.** 17 level 1 and 35 level 2 mutants; `key_poll_nodeb` is the one
    `sometimes` row (share 0.719/0.698 at level 1 and 0.700/0.675 at level 2 over the two bases;
    not in the "caught on every seed" count). Every other mutant fails its named check on every
    seed of both bases; `loop_800ms`'s collateral checks are 1.000 on both bases. The host suite
