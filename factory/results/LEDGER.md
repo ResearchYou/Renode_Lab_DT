@@ -5165,3 +5165,16 @@ fallback rule); I did the rest of the queue myself.
 - No suspect in the replays of the three rounds: every firmware a host suite stopped is also wrong on the twin, or was not finished.
 - The gate had read `so03`'s trial designs on `aql26-l2` as rows of AquaLine's matrix; `~/lab-runs/so03` carries `NOT_EVIDENCE` now, from the start in the next such brief.
 - `pb06` (FEP) works on PartiSafe's images and budgets since 01:05.
+- 01:31: the QuakeNet row came back: `mask-confirm-76@s1` fails `detector-bench` and `station-audit` after 1276 s, as its twin at seed 10001. `compare` over the three directories of level 2 says mismatch 0, OK. The image becomes the
+  record together with level 1, which flies.
+- 01:31: the line above on the replays was written before CarpatSat's had ended. It ended at 01:27: seven firmwares, all wrong on the twin, 0 suspects. Ana's and Andrei's, right in 64 of 66 cases, report a stale
+  command counter in their housekeeping (`hk-truth`), so the host suite's two cases stand for a fault the bench sees as well.
+
+## 31 Dec 01:44: CarpatSat passes every gate item; UndaVerde's limits were too tight for a busy node
+
+- **CarpatSat 2 (`cs17-l2`)**: 6 of 6, four at the first judged run, minutes 23 to 66; the gate passes on all items. Level 2 costs this model less time than level 1 does.
+- **UndaVerde 3**: 9 of 11 old submissions repeat on `uv17-l3`; the two others are void, stopped by the wall limit after 256 s with 230 s of processor time used. An evaluation had 290 s in all, and with twelve pods on the cluster right firmware
+  takes 205 to 235 s at level 3; the matrix had one void row for the same cause. Budgets are 1.5 times the most the reference took now, the wall limit 1.5 times the budget (`d5d0bce1`, 232 tests), for the next image. Void is no wrong
+  verdict, but a participant on a busy server would have met it in about one run of six. The persona round on `uv17-l3` runs with the old limits: its void runs do not count.
+- **VanGate `vg11`**: level 2 clean (mismatch 0), level 1 but for `never_sleeps@s202`, stopped at its 300 s at exactly half of the plan: void, as feared at 23:37. It flies again; the budget goes to 240 s (twice the reference) with the next image.
+  Level 3 flies.

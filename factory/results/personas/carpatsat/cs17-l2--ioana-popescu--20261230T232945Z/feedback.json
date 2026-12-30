@@ -1,0 +1,28 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "First run failed latch-up and ADCS recovery because I had reverted fault.c to empty to fit the typing allowance.", "minutes": 10, "resolved_by": "reading the report and writing fault.c in the next block"}
+  ],
+  "confusing_terms": ["generation", "hysteresis", "reserve", "latch-up", "inrush", "MRAM copy"],
+  "best_moment": "The second run went all green 34/34 and I finally understood why the silent ADCS had also caused the rate=0 housekeeping failure.",
+  "worst_moment": "After the first run I saw payload yield only 10.5 % and latch-up/ADCS red, and I realised fault.c was still empty because of the typing limit.",
+  "suggestions": [
+    "Maybe say clearly at the start that all three modules are needed before the first bench run is useful.",
+    "A short worked example of the planner reserve arithmetic would have saved me a lot of rereading."
+  ],
+  "quote": "It was hard and the typing limit caught me once, but when it finally went all green I really felt I understood the satellite modules."
+}

@@ -1,0 +1,220 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l1--cristian-neagu--20261230T232059Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv17-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 70.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 78,
+      "minutes": 31.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 137899,
+        "output": 2308,
+        "reasoning": 6312
+      },
+      "wall_seconds": 116.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 98,
+      "minutes": 39.2,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 1083400,
+        "output": 4841,
+        "reasoning": 13564
+      },
+      "wall_seconds": 559.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:23:24Z",
+      "minute": 69.6,
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 152.8,
+      "queue_seconds": 42.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 110.313,
+      "memory_peak_bytes": 1000833024,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:27:23Z",
+      "minute": 69.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 123.6,
+      "queue_seconds": 15.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 107.9,
+      "memory_peak_bytes": 1047810048,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:30:01Z",
+      "minute": 70.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 123.9,
+      "queue_seconds": 7.6,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 116.286,
+      "memory_peak_bytes": 1064448000,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T23:22:32Z",
+      "exit_code": 0,
+      "wall_seconds": 16.3,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (uv17-l2), level 3 (uv17-l3); uv17-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e"
+  ],
+  "tokens_total": {
+    "input": 1221299,
+    "output": 7149,
+    "reasoning": 19876
+  },
+  "wall_seconds": 675.2,
+  "queue_seconds_total": 65.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Forgot to write the first MAIN green lamp mask before the loop, so startup all-red lasted 2745 ms and phase order saw yellow after all-red",
+        "minutes": 10,
+        "resolved_by": "run 1 report"
+      },
+      {
+        "what": "Two pedestrian presses before the same CROSS green; my queued walks had no PED red gap between them so the grader counted 3 walks for 4 presses",
+        "minutes": 8,
+        "resolved_by": "run 2 report"
+      }
+    ],
+    "confusing_terms": [
+      "bench milliseconds",
+      "seq_step consume flag",
+      "PH_PREEMPT_G and PH_WAIT_ALIGN (not really explained for level 1)"
+    ],
+    "best_moment": "The pure functions passing 67 of 67 on the first run and then hitting 18/18 on run 3.",
+    "worst_moment": "The typing-line cap made me rewrite and squash already-working code just to be allowed to run the twin.",
+    "suggestions": [
+      "Show the exact failing press/phase times in the report for pedestrian failures",
+      "Make the typing allowance count only net new lines or allow a small overrun to finish a function",
+      "Put a tiny lamp-history timeline in the report instead of only the first measured failure"
+    ],
+    "quote": "It's a fun quick loop if you just read the first red check, but the typing budget is way more stressful than the actual C."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

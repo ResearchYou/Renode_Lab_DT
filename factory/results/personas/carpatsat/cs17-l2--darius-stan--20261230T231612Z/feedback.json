@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 66,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 4, 3, 3, 3, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "ADCS silence recovery: my off timer got cleared when the switch report changed, so ADCS only went off 50 ms and R3 also broke at the end", "minutes": 12, "resolved_by": "run report"}
+  ],
+  "confusing_terms": ["MRAM copies", "generation", "APID", "CCSDS", "hysteresis", "bench time vs orbit time", "u8 0.5 % units", "latch-up vs inrush"],
+  "best_moment": "Seeing all 16 checks go green on run 2, with 104/104 host tests passing.",
+  "worst_moment": "First run had two red checks and I had to read the report carefully to see the ADCS timer bug.",
+  "suggestions": ["Too much text in the problem statement; put the three function contracts and limits up front in a small table.", "The report is way more useful than the compiler errors; make the compiler/run errors say what value was wrong."],
+  "quote": "It is a cool simulator, the C was scary at first but once the report turned green it felt like getting AC on Codeforces."
+}

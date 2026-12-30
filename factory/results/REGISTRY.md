@@ -293,6 +293,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | CarpatSat | `cs15-l2` | 6 | 6 | 6 | 36.7 | 62.9 | 6 | 0 | 0 |
 | CarpatSat | `cs16-l2` | 6 | 6 | 6 | 41.5 | 63.3 | 0 | 0 | 4 |
 | CarpatSat | `cs17-l1` (current) | 6 | 6 | 6 | 54 | 73.8 | 0 | 0 | 1 |
+| CarpatSat | `cs17-l2` (current) | 6 | 6 | 6 | 43.2 | 65 | 0 | 0 | 4 |
 | TideMark | `tm10-l1` | 6 | 6 | 6 | 41.8 | 74.2 | 3 | 0 | 5 |
 | TideMark | `tm10-l2` | 6 | 6 | 6 | 38.4 | 65.4 | 0 | 0 | 4 |
 | ColdGate | `cg12-l1` | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
@@ -302,7 +303,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | `uv15-l1` | 6 | 6 | 6 | 67 | 73.3 | 0 | 0 | 0 |
 | UndaVerde | `uv15-l2` | 6 | 6 | 6 | 71.9 | 61.7 | 0 | 0 | 3 |
 | UndaVerde | `uv15-l3` | 6 | 6 | 6 | 43.8 | 65 | 0 | 0 | 3 |
-| UndaVerde | `uv17-l1` (current) | 1 | 1 | 1 | 43.2 | 77.5 | 0 | 0 | 0 |
+| UndaVerde | `uv17-l1` (current) | 4 | 4 | 4 | 58.1 | 65 | 6 | 0 | 0 |
 | TimeCage | `tc11-l1` | 6 | 6 | 6 | 47.9 | 72.9 | 0 | 0 | 5 |
 | TimeCage | `tc11-l2` | 6 | 6 | 6 | 47.8 | 56.7 | 8 | 0 | 2 |
 | TimeCage | `tc11-l3` | 6 | 6 | 6 | 33.1 | 65.8 | 1 | 0 | 3 |
@@ -338,7 +339,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | MeterLink | `lk17-l1`, `lk17-l2` | none | `lk12-l1`, `lk12-l2` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2` | none |
 | MedPanel | `mp15-l1`, `mp15-l2` | none | none | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp15-l1`, `mp15-l2` | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
-| CarpatSat | `cs17-l1`, `cs17-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1` | `cs12-l1` | none |
+| CarpatSat | `cs17-l1`, `cs17-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1`, `cs17-l2` | `cs12-l1` | none |
 | TideMark | `tm13-l1`, `tm13-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv17-l1`, `uv17-l2`, `uv17-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1` | none | none |

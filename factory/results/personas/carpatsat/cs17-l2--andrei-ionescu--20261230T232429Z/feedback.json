@@ -1,0 +1,31 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 23,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 2,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 6,
+  "stuck_points": [],
+  "confusing_terms": [
+    "eclipse_entry_ds / eclipse_exit_ds units (0.1 s) vs bench seconds",
+    "the three planner variants and their reserve ranges were wordy",
+    "reported state of charge vs true state of charge in the rules table"
+  ],
+  "best_moment": "All 16 checks went green on the very first run with 34/34 points.",
+  "worst_moment": "The statement is 250 lines for three small C files, so skimming it and then digging back for exact units and thresholds was tedious.",
+  "suggestions": [
+    "Put the exact units and thresholds in one compact table near the function contracts instead of prose.",
+    "Actually exercise Zephyr build/config (devicetree, Kconfig, west) rather than just compiling plain C modules.",
+    "Show which host test failed on screen without needing to open the log file."
+  ],
+  "quote": "It's a solid plain-C satellite logic exercise with a nice simulator, though it barely touches Zephyr and I'd expect more embedded-toolchain depth for a master's lab."
+}

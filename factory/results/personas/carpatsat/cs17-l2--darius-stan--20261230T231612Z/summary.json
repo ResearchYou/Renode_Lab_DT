@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs17-l2--darius-stan--20261230T231612Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 66.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 241800,
+        "output": 2429,
+        "reasoning": 6214
+      },
+      "wall_seconds": 79.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 283297,
+        "output": 1342,
+        "reasoning": 2370
+      },
+      "wall_seconds": 507.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:17:39Z",
+      "minute": 67.0,
+      "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+      "wall_seconds": 207.1,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 200.1,
+      "memory_peak_bytes": 1120313344,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:21:35Z",
+      "minute": 66.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+      "wall_seconds": 259.8,
+      "queue_seconds": 46.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 213.007,
+      "memory_peak_bytes": 1102831616,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs17-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2); cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs17/l2-first/p3/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cs17/l2-first/p3/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954"
+  ],
+  "tokens_total": {
+    "input": 525097,
+    "output": 3771,
+    "reasoning": 8584
+  },
+  "wall_seconds": 587.0,
+  "queue_seconds_total": 53.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "ADCS silence recovery: my off timer got cleared when the switch report changed, so ADCS only went off 50 ms and R3 also broke at the end",
+        "minutes": 12,
+        "resolved_by": "run report"
+      }
+    ],
+    "confusing_terms": [
+      "MRAM copies",
+      "generation",
+      "APID",
+      "CCSDS",
+      "hysteresis",
+      "bench time vs orbit time",
+      "u8 0.5 % units",
+      "latch-up vs inrush"
+    ],
+    "best_moment": "Seeing all 16 checks go green on run 2, with 104/104 host tests passing.",
+    "worst_moment": "First run had two red checks and I had to read the report carefully to see the ADCS timer bug.",
+    "suggestions": [
+      "Too much text in the problem statement; put the three function contracts and limits up front in a small table.",
+      "The report is way more useful than the compiler errors; make the compiler/run errors say what value was wrong."
+    ],
+    "quote": "It is a cool simulator, the C was scary at first but once the report turned green it felt like getting AC on Codeforces."
+  },
+  "feedback_problems": [],
+  "sus": 35.0
+}

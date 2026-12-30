@@ -132,3 +132,27 @@ For the next text pass:
 - One packet written out byte by byte (Darius).
 - The host suite's line names the first five wrong cases of 42; a count for each group (`ccsds`, `tc`, `modes`, `hk`) would say which file is to blame. Asked for by Andrei, Cristian and Sofia. This is the kit's
   `hostjudge` summary, so it would serve every scenario.
+
+## 31 Dec 01:16 to 01:39: the round on `cs17-l2`, 180 persona minutes
+
+| Persona | End | Persona minute of the pass | Judged runs | Hints | Typed lines | SUS |
+|---|---|---:|---:|---:|---:|---:|
+| ana-georgescu | passed | 25 | 1 | 0 | 99 | 80 |
+| andrei-ionescu | passed | 23 | 1 | 0 | 79 | 67.5 |
+| cristian-neagu | passed | 30 | 1 | 0 | 76 | 75 |
+| darius-stan | passed | 66 | 2 | 0 | 66 | 35 |
+| ioana-popescu | passed | 56 | 2 | 0 | 70 | 57.5 |
+| sofia-martins | passed | 59 | 1 | 0 | 89 | 75 |
+
+**6 of 6 in budget, four on the first judged run (16 of 16), no hint.** Gate item (g) passes at both levels, and with it every item of CarpatSat. No firmware was stopped by the host suite, so there was nothing to replay.
+
+- **Level 2 takes less time than level 1** (23 to 66 minutes against 37 to 87): 66 to 99 lines instead of 62 to 154, and level 1's four modules are given. It asks for more thought a line (what a power cut between two copies does,
+  which reserve holds), but this model does not stumble over that. As a step up for participants it is one of content, not of effort; the budget of 180 minutes is about three times what the slowest needed.
+- Darius' first run failed `adcs-recovery` and `hk-truth`: his timer for the silent sensor was cleared by the change of the switch report it had caused, so the sensor was off for 50 ms. A fault only the bench shows, and the report named it.
+- Ioana's first run flew with `fault.c` empty, left out for the typing allowance.
+
+For the next text pass:
+- **Which number a store takes after a restart** (Sofia): "counting up from 1 on every store" can be read as a counter in RAM. The host suite judged one reading as wrong on `cs15` and was repaired; the sentence was not. One more: "one above the higher
+  of the two valid copies, 1 when there is none".
+- Units in names (`_ds` 0.1 s, `_w10` 0.1 W) explained once, at the function table (Andrei, Cristian, Sofia); the three contracts and their limits in one table before the prose (Andrei, Darius).
+- Against which capacity the reserve counts, 8.0 or 7.6 Wh (Ana).

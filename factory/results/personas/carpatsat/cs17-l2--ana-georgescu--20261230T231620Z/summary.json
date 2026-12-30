@@ -1,0 +1,147 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs17-l2--ana-georgescu--20261230T231620Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/carpatsat:cs17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 24.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 244928,
+        "output": 3989,
+        "reasoning": 6840
+      },
+      "wall_seconds": 465.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:17:41Z",
+      "minute": 24.75,
+      "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+      "wall_seconds": 377.7,
+      "queue_seconds": 166.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 210.982,
+      "memory_peak_bytes": 1044475904,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs17-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2); cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs17/l2-first/p3/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cs17/l2-first/p3/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954"
+  ],
+  "tokens_total": {
+    "input": 244928,
+    "output": 3989,
+    "reasoning": 6840
+  },
+  "wall_seconds": 465.7,
+  "queue_seconds_total": 166.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the split between the 46.0 % true-charge floor and the 44.0 % check floor takes a careful reread",
+      "reserve ranges are given per planner kind without stating which energy model the current draw implies"
+    ],
+    "best_moment": "The first twin run passed all 16 checks, including both power-cut and latch-up scenarios, with clean margins.",
+    "worst_moment": "Realizing that writing the two MRAM copies in turn would silently fail the power-cut replay test even though the code looked correct.",
+    "suggestions": [
+      "Add a host test or hint callout that explicitly demonstrates the write-A-then-B power-cut failure mode.",
+      "Use fixed-point or integer examples in the planner section so students on soft-float MCUs do not reach for float by default.",
+      "State whether the reserve should be sized against nominal 8.0 Wh capacity or the worst-case 7.6 Wh capacity."
+    ],
+    "quote": "Clean, well-specified embedded scenario with realistic power budgeting and fault handling, though the compressed-orbit units and dual-copy record rule will trip up students who skim."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

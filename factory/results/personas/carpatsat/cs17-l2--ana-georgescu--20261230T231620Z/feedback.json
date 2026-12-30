@@ -1,0 +1,30 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "the split between the 46.0 % true-charge floor and the 44.0 % check floor takes a careful reread",
+    "reserve ranges are given per planner kind without stating which energy model the current draw implies"
+  ],
+  "best_moment": "The first twin run passed all 16 checks, including both power-cut and latch-up scenarios, with clean margins.",
+  "worst_moment": "Realizing that writing the two MRAM copies in turn would silently fail the power-cut replay test even though the code looked correct.",
+  "suggestions": [
+    "Add a host test or hint callout that explicitly demonstrates the write-A-then-B power-cut failure mode.",
+    "Use fixed-point or integer examples in the planner section so students on soft-float MCUs do not reach for float by default.",
+    "State whether the reserve should be sized against nominal 8.0 Wh capacity or the worst-case 7.6 Wh capacity."
+  ],
+  "quote": "Clean, well-specified embedded scenario with realistic power budgeting and fault handling, though the compressed-orbit units and dual-copy record rule will trip up students who skim."
+}

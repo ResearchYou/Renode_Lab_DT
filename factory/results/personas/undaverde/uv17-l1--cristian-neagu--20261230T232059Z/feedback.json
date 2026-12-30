@@ -1,0 +1,34 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Forgot to write the first MAIN green lamp mask before the loop, so startup all-red lasted 2745 ms and phase order saw yellow after all-red", "minutes": 10, "resolved_by": "run 1 report"},
+    {"what": "Two pedestrian presses before the same CROSS green; my queued walks had no PED red gap between them so the grader counted 3 walks for 4 presses", "minutes": 8, "resolved_by": "run 2 report"}
+  ],
+  "confusing_terms": [
+    "bench milliseconds",
+    "seq_step consume flag",
+    "PH_PREEMPT_G and PH_WAIT_ALIGN (not really explained for level 1)"
+  ],
+  "best_moment": "The pure functions passing 67 of 67 on the first run and then hitting 18/18 on run 3.",
+  "worst_moment": "The typing-line cap made me rewrite and squash already-working code just to be allowed to run the twin.",
+  "suggestions": [
+    "Show the exact failing press/phase times in the report for pedestrian failures",
+    "Make the typing allowance count only net new lines or allow a small overrun to finish a function",
+    "Put a tiny lamp-history timeline in the report instead of only the first measured failure"
+  ],
+  "quote": "It's a fun quick loop if you just read the first red check, but the typing budget is way more stressful than the actual C."
+}

@@ -1,0 +1,180 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs17-l2--sofia-martins--20261230T233113Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/carpatsat:cs17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 59.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 46,
+      "minutes": 30.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 230030,
+        "output": 2618,
+        "reasoning": 6202
+      },
+      "wall_seconds": 179.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 170803,
+        "output": 1459,
+        "reasoning": 1447
+      },
+      "wall_seconds": 217.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:34:49Z",
+      "minute": 59.34,
+      "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+      "wall_seconds": 175.5,
+      "queue_seconds": 4.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 170.711,
+      "memory_peak_bytes": 1045016576,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs17-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (cs17-l2); cs17-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0; cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs17/l2-first/p3/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cs17/l2-first/p3/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954"
+  ],
+  "tokens_total": {
+    "input": 400833,
+    "output": 4077,
+    "reasoning": 7649
+  },
+  "wall_seconds": 397.7,
+  "queue_seconds_total": 4.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Wording of the record generation rule: 'generation counts up from 1 on every store' versus 'record_load returns the newest copy'. I was unsure whether the counter should survive a reset or be read from MRAM.",
+        "minutes": 10,
+        "resolved_by": "reread problem.md and decided to read the existing copies' generation in record_store"
+      },
+      {
+        "what": "Several abbreviations and unit suffixes (u8, u16, _w10, _ds, APID, MRAM, HK, SOC) were only partly explained in the glossary.",
+        "minutes": 10,
+        "resolved_by": "glossary and inference from packet layouts"
+      }
+    ],
+    "confusing_terms": [
+      "u8 / u16",
+      "_w10 (0.1 W units)",
+      "eclipse_entry_ds / eclipse_exit_ds (_ds = 0.1 s units)",
+      "command set A / command set B (mentioned only in the timing section)",
+      "cut 1 / cut 2 wording before the timing section",
+      "generation counts up from 1 on every store (does it reset or reload from MRAM?)",
+      "the phrase 'given planner_payload and record.c/fault.c at level 1' while the stubs are level 2"
+    ],
+    "best_moment": "Seeing all 16 checks green on my very first run, especially the planner at 56.3% of best payload time and the energy floor at 59.6%.",
+    "worst_moment": "Re-reading the record-over-power-cut paragraph several times to work out whether generation should be a static counter or read from the two MRAM copies.",
+    "suggestions": [
+      "Define every abbreviation and unit suffix (u8, u16, _w10, _ds) in the glossary or at first use.",
+      "State explicitly that record_store should take the next generation from the existing MRAM copies (or from a static counter) and how it behaves after record_load on boot.",
+      "List the host-suite input/output cases or at least the exact numeric thresholds in one place so students can check their planner math without guessing.",
+      "Clarify the 'level 1 replaced by yours' sentence in the What to write section."
+    ],
+    "quote": "The maths of the energy planner was beautiful once I decoded the units, but I spent more time looking up abbreviations than coding."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

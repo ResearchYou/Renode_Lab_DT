@@ -332,3 +332,8 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Text for next images (31 Dec 01:20, from three persona rounds): GridSync 2: `servo_hold` and `quality_lost` are called once, when the last master is gone, not ten times a second; rename `ms`/`sm`; say how many masters the table must hold.
 > CarpatSat: R3 rewritten with one sentence that says from which instant the 300 ms count (third round that asks). AquaLine: "strictly above", "strictly below" at the thresholds.
 > Kit 1.7.2: the host suite's summary counts the wrong cases by the first word of their name (`tc 0 of 25 wrong, modes 17 of 17`), so that a participant sees which file is to blame; with it `ram_fill` 256 KiB.
+
+> UndaVerde (31 Dec 01:44): next image `uv18` from `d5d0bce1`: budgets 220, 270, 320 s and a wall limit that no longer cuts them. `spin` flies first at all levels. The statements name the budget, so the rounds are owed again: collect other text changes before it is built.
+> VanGate (31 Dec 01:44): next image: `CPU_BUDGET_S` 300 to 240 (reference 119 s; `never_sleeps` reached 0.41 to 0.50 of the plan at 300).
+> CarpatSat 2, text: the generation a store takes is "one above the higher of the two valid copies, 1 when there is none"; units in names explained at the function table; the capacity the reserve counts against.
+> Audit of wall limits: every scenario whose grader has a limit for the whole evaluation (as UndaVerde's 290 s) is to be read with the seconds of a busy cluster, not of an idle one.

@@ -1,0 +1,190 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs17-l2--ioana-popescu--20261230T232945Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 56.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 712135,
+        "output": 5076,
+        "reasoning": 9899
+      },
+      "wall_seconds": 347.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 270444,
+        "output": 1086,
+        "reasoning": 431
+      },
+      "wall_seconds": 219.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:31:02Z",
+      "minute": 31.2,
+      "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+      "wall_seconds": 173.3,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 167.549,
+      "memory_peak_bytes": 1059368960,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:35:52Z",
+      "minute": 56.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+      "wall_seconds": 194.2,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 188.611,
+      "memory_peak_bytes": 1041051648,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs17-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (cs17-l2); cs17-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0; cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs17/l2-first/p3/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cs17/l2-first/p3/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954"
+  ],
+  "tokens_total": {
+    "input": 982579,
+    "output": 6162,
+    "reasoning": 10330
+  },
+  "wall_seconds": 566.2,
+  "queue_seconds_total": 11.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "First run failed latch-up and ADCS recovery because I had reverted fault.c to empty to fit the typing allowance.",
+        "minutes": 10,
+        "resolved_by": "reading the report and writing fault.c in the next block"
+      }
+    ],
+    "confusing_terms": [
+      "generation",
+      "hysteresis",
+      "reserve",
+      "latch-up",
+      "inrush",
+      "MRAM copy"
+    ],
+    "best_moment": "The second run went all green 34/34 and I finally understood why the silent ADCS had also caused the rate=0 housekeeping failure.",
+    "worst_moment": "After the first run I saw payload yield only 10.5 % and latch-up/ADCS red, and I realised fault.c was still empty because of the typing limit.",
+    "suggestions": [
+      "Maybe say clearly at the start that all three modules are needed before the first bench run is useful.",
+      "A short worked example of the planner reserve arithmetic would have saved me a lot of rereading."
+    ],
+    "quote": "It was hard and the typing limit caught me once, but when it finally went all green I really felt I understood the satellite modules."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

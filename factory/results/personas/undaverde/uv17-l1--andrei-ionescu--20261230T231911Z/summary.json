@@ -1,0 +1,209 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l1--andrei-ionescu--20261230T231911Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv17-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 45.72,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 120,
+      "minutes": 34.3,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 773375,
+        "output": 6740,
+        "reasoning": 19247
+      },
+      "wall_seconds": 569.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 480082,
+        "output": 2702,
+        "reasoning": 4294
+      },
+      "wall_seconds": 192.1,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:22:45Z",
+      "minute": 34.29,
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 313.1,
+      "queue_seconds": 193.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 119.747,
+      "memory_peak_bytes": 1020567552,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:29:36Z",
+      "minute": 45.72,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 126.0,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 120.154,
+      "memory_peak_bytes": 1045311488,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T23:22:17Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-30T23:22:32Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv15-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e"
+  ],
+  "tokens_total": {
+    "input": 1253457,
+    "output": 9442,
+    "reasoning": 23541
+  },
+  "wall_seconds": 761.6,
+  "queue_seconds_total": 199.2,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "clearance_ms factor: I used the wrong 10x bench/street conversion and failed the first host check",
+        "minutes": 5,
+        "resolved_by": "check output"
+      },
+      {
+        "what": "pedestrian flashing clearance ran 31 ms long and two button presses in one MAIN green were served a cycle too late",
+        "minutes": 25,
+        "resolved_by": "run report and controller console log"
+      }
+    ],
+    "confusing_terms": [
+      "bench milliseconds versus street time factor",
+      "the dark half of the flashing lamp in R7 versus pedestrian lamps dark during start-up"
+    ],
+    "best_moment": "Seeing all 18/18 checks turn green once I scheduled the flashing edges and served both queued presses in the same CROSS green.",
+    "worst_moment": "Getting 15/18 with a pedestrian failure that hid both a 31 ms wake-scheduling error and a queued press missing the one-cycle deadline.",
+    "suggestions": [
+      "Show the per-controller button edge console log directly in the run output, not only buried in the saved log, so timing bugs are easier to diagnose.",
+      "State explicitly in problem.md whether two pedestrian phases may run back-to-back inside one CROSS green when two presses arrive before the same cycle.",
+      "Put the exact clearance formula or a worked example in the problem statement; the 10x bench factor is easy to invert."
+    ],
+    "quote": "It is a clean little traffic-controller exercise, but the timing constraints are where the real work is and the failure report could tell you much more about what the lamps actually did."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
