@@ -1,0 +1,227 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk12-l2--darius-stan--20261230T102906Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 95.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 324406,
+        "output": 2142,
+        "reasoning": 6116
+      },
+      "wall_seconds": 87.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 193451,
+        "output": 809,
+        "reasoning": 656
+      },
+      "wall_seconds": 15.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 976452,
+        "output": 3215,
+        "reasoning": 4212
+      },
+      "wall_seconds": 149.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:31:25Z",
+      "minute": 92.0,
+      "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+      "wall_seconds": 35.0,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 29.504,
+      "memory_peak_bytes": 926027776,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:32:25Z",
+      "minute": 95.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+      "wall_seconds": 39.2,
+      "queue_seconds": 6.8,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.429,
+      "memory_peak_bytes": 920211456,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T10:30:05Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "started": "2026-12-30T10:31:09Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk12-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9"
+  ],
+  "tokens_total": {
+    "input": 1494309,
+    "output": 6166,
+    "reasoning": 10984
+  },
+  "wall_seconds": 252.0,
+  "queue_seconds_total": 12.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 95,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "long answer was wrong after retransmission because my sent_off array was uint8_t and offsets over 255 wrapped around",
+        "minutes": 8,
+        "resolved_by": "reading the failing long check and changing the offsets to uint16_t"
+      },
+      {
+        "what": "reading the long problem statement and figuring out when the 200 ms retransmit and 2 s idle timers should run",
+        "minutes": 20,
+        "resolved_by": "examples E6 and the rules list"
+      }
+    ],
+    "confusing_terms": [
+      "announced maximum field",
+      "N(S) and N(R)",
+      "cut frame",
+      "byte stuffing",
+      "cumulative acknowledgement"
+    ],
+    "best_moment": "Seeing the second twin run print 44/44 after fixing one type.",
+    "worst_moment": "The first twin run failing only the long check after I thought everything was done.",
+    "suggestions": [
+      "Make problem.md shorter and put the examples before the rules.",
+      "Warn in the starter that the send offsets need to hold values bigger than 255."
+    ],
+    "quote": "It is like an online judge for firmware, verdict is clear, but the statement is way too long."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

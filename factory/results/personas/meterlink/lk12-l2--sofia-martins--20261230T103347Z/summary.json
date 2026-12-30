@@ -1,0 +1,196 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk12-l2--sofia-martins--20261230T103347Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/meterlink:lk12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 76.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 174564,
+        "output": 2360,
+        "reasoning": 868
+      },
+      "wall_seconds": 36.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 205323,
+        "output": 2404,
+        "reasoning": 5856
+      },
+      "wall_seconds": 71.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 281378,
+        "output": 2601,
+        "reasoning": 1762
+      },
+      "wall_seconds": 78.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:35:59Z",
+      "minute": 76.0,
+      "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+      "wall_seconds": 45.4,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 38.843,
+      "memory_peak_bytes": 925159424,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T10:34:11Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk12-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9"
+  ],
+  "tokens_total": {
+    "input": 661265,
+    "output": 7365,
+    "reasoning": 8486
+  },
+  "wall_seconds": 186.7,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 81,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The terms HDLC, FCS and RR/RNR were not defined where they first appeared; I had to reread the statement and the Terms table carefully.",
+        "minutes": 8,
+        "resolved_by": "rereading problem.md and the Terms table"
+      }
+    ],
+    "confusing_terms": [
+      "HDLC (never expanded)",
+      "FCS (used in the header, not defined in the statement)",
+      "RNR and RR (only in the Terms table, not near the control byte table)",
+      "use at least 16, or all that is left (with 'the 16 is not judged')"
+    ],
+    "best_moment": "Seeing the first twin run pass every check with 44 of 44 points after working out the modulo-8 window equations first.",
+    "worst_moment": "Worrying that my retransmission timer or the repeated-request handling had a subtle bug before I ran the twin.",
+    "suggestions": [
+      "Expand HDLC and FCS the first time they appear.",
+      "Put the RR/RNR control bits and their meaning next to the control byte table.",
+      "Clarify the sentence about using at least 16 bytes or all that is left in R8."
+    ],
+    "quote": "The statement is dense but very precise, and if you write the modulo-8 window equations down first the rest of the protocol fits together nicely."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

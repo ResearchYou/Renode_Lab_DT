@@ -103,7 +103,9 @@ scenarios:
     replay:    {past_red_suite: CS_RUN_ANYWAY=1, seed: CS_SEED}
     # 26 Dec 23:20: cs15 promoted, both levels: matrix clean (8 and 18 mutants, 6 and 7 solutions), margins
     # 29 % and more, pair byte-equal, starter rows flown; every gate item PASS but (g). Before it: cs13-l1 (1396b4bd).
-    record:    {worktree: carpatsat-scn, ref: a1638e3f, images: {1: cs15-l1, 2: cs15-l2}}
+    # 30 Dec 12:40: cs16 promoted (the level 2 host suite of cs14 and cs15 failed two correct planners): both matrices
+    # as EXPECTED (26 mutants, 14 other solutions, 118 rows, none void), smallest margin 29 %.
+    record:    {worktree: carpatsat-scn, ref: 06840b23, images: {1: cs16-l1, 2: cs16-l2}}
   tidemark:
     title: TideMark
     personas: tidemark

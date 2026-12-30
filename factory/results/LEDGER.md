@@ -4785,3 +4785,24 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   Build step 1 of this scenario was done during the night: from the reader model to the first round it took less than a day.
 - The compare of level 1 first ended with 1: the list of superseded rows named rows of an older matrix. A new image makes
   that list empty; it is deleted with the first whole matrix on the new image.
+
+## 30 Dec 12:45: rounds on PinVault level 2 and both MeterLink levels; CarpatSat cs16 of record; new token
+
+- The owner's new FEP token was seen at 12:28; it ends 31 Dec 11:24. `TOKEN_GUARD` of the chains is 31 Dec 09:45.
+- PinVault `pv11-l2`: six of six in budget (`pv10-l2`: two of six, by the false host suite), two on the first run, one hint.
+  The three firmwares the host suite stopped were flown past it: wrong on the twin as well (tamper, journal, PIN change), 0
+  suspects. Three of six lost 40 to 55 minutes at one entry: the battery pulled exactly 100 ms after the lid opened, a mark
+  written on the 100 ms tick. The rule is in the statement; the report names the opening but not the cut. Wish for the
+  next image: the detail line of `tamper` says how long after the opening the power went.
+- MeterLink `lk12-l1`: six of six on the first run, no hint, no red local check: FAIL-EASY. `lk12-l2`: six of six, four on
+  the first run. Level 1 lacks what TurnKeeper's level 1 lacked: a time bound that meets another rule, and state across
+  messages. R14 (a repeated request) and R15 (2 s of silence end the connection) move into level 1 (`lk13`); level 2's
+  untouched starter then no longer fails a level 1 check.
+- CarpatSat `cs16` of record (`06840b23`): 118 rows, none void, none against EXPECTED (26 wrong firmwares, 14 other correct
+  ones), smallest margin 29 %, now from two seeds. Every gate item PASS but (g); round on level 2 since 12:39.
+- MedPanel `mp08` accepted (`7a17b767`, `9af9bb2d`), with one decision changed: three times the reference gave a budget of 50 s,
+  and a correct firmware that never sleeps uses 48.7 s at level 1 and was stopped at 95 % of the plan at level 2. The
+  budget is 80 s, the wall limit 240 s. A rule for the contract: the budget is set by the dearest correct firmware one
+  can think of, not by the reference alone.
+- What a DeepSeek session costs the relay: a persona 0.45 GB (its own opencode server), a delegate about 0.2 GB (it lives in
+  the shared server). The limit "one worker under 4 GB" was made for the first kind.

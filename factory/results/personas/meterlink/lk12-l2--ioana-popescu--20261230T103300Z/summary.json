@@ -1,0 +1,211 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk12-l2--ioana-popescu--20261230T103300Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 75.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 166394,
+        "output": 1682,
+        "reasoning": 4142
+      },
+      "wall_seconds": 69.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 366272,
+        "output": 2822,
+        "reasoning": 4193
+      },
+      "wall_seconds": 100.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 32,
+      "minutes": 25.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 288059,
+        "output": 2360,
+        "reasoning": 2682
+      },
+      "wall_seconds": 68.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T10:34:36Z",
+      "minute": 49.6,
+      "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+      "wall_seconds": 37.0,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 30.863,
+      "memory_peak_bytes": 918409216,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T10:36:16Z",
+      "minute": 75.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+      "wall_seconds": 37.1,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 30.977,
+      "memory_peak_bytes": 924160000,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T10:33:59Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk12-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9"
+  ],
+  "tokens_total": {
+    "input": 820725,
+    "output": 6864,
+    "reasoning": 11017
+  },
+  "wall_seconds": 238.7,
+  "queue_seconds_total": 12.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 75,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "After the dropped frame in the long read, later reads were not answered because the window stayed full; the report did not say it was waiting for retransmission.",
+        "minutes": 30,
+        "resolved_by": "reading reader.log and adding the 200 ms retransmission timer"
+      }
+    ],
+    "confusing_terms": [
+      "cumulative acknowledgement and the exact restart rule for the retransmission timer",
+      "the difference between the announced largest field and the absolute 16-byte minimum"
+    ],
+    "best_moment": "Seeing run-twin go from 18/44 to 44/44 after adding retransmission and the inactivity timeout.",
+    "worst_moment": "The second run had many red checks at once and it was hard to tell they were all caused by one missing retransmission.",
+    "suggestions": [
+      "Make the failure report say when a failure is a cascade from an earlier unacknowledged frame.",
+      "Add a short note in the starter explaining what slot[] and the retransmission timer need to remember."
+    ],
+    "quote": "It felt hard at first because many checks failed together, but once I understood the window and retransmission it was actually a satisfying lab."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -255,3 +255,8 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MeterLink (30 Dec 12:10): steps 4 and 5 done, `lk12` of record (`d1ba8d47`), first persona round flying on level 1.
 > PinVault (30 Dec 12:10): `pv11` of record (`193e6b1c`), level 2 round flying.
 > MedPanel (30 Dec 12:10): step 3 done (`a5f7115f`), step 4 first half with `mp08`.
+> MeterLink (30 Dec 12:45): first rounds: level 1 FAIL-EASY (6/6 on the first run), level 2 fine (4/6). `lk13` (design and model: R14 and R15 into level 1), then `lk14` (firmware, statements, images, matrix). Statement wishes for `lk14`: expand HDLC and FCS, `RR`/`RNR` beside the control byte table, R8's "at least 16" sentence, a cascade note in the report, offsets above 255.
+> PinVault (30 Dec 12:45): `pv11-l2` 6/6 in budget. Wish for the next image: `tamper`'s detail line says when the power went after the opening.
+> CarpatSat (30 Dec 12:45): `cs16` of record (`06840b23`), level 2 round flying.
+> MedPanel (30 Dec 12:45): step 4 first half accepted (`9af9bb2d`, budget 80 s); statements with worker `mp09`; then hints and `docs/SCENARIO.md`, then the matrix.
+> PartiSafe (30 Dec 12:45): candidate C14, memory protection. Feasibility probe `mu01` (branch `dev/mpu-probe`): does the twin catch every forbidden write.

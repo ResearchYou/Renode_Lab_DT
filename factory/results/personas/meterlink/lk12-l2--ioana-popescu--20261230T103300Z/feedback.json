@@ -1,0 +1,31 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 75,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "After the dropped frame in the long read, later reads were not answered because the window stayed full; the report did not say it was waiting for retransmission.", "minutes": 30, "resolved_by": "reading reader.log and adding the 200 ms retransmission timer"}
+  ],
+  "confusing_terms": [
+    "cumulative acknowledgement and the exact restart rule for the retransmission timer",
+    "the difference between the announced largest field and the absolute 16-byte minimum"
+  ],
+  "best_moment": "Seeing run-twin go from 18/44 to 44/44 after adding retransmission and the inactivity timeout.",
+  "worst_moment": "The second run had many red checks at once and it was hard to tell they were all caused by one missing retransmission.",
+  "suggestions": [
+    "Make the failure report say when a failure is a cascade from an earlier unacknowledged frame.",
+    "Add a short note in the starter explaining what slot[] and the retransmission timer need to remember."
+  ],
+  "quote": "It felt hard at first because many checks failed together, but once I understood the window and retransmission it was actually a satisfying lab."
+}

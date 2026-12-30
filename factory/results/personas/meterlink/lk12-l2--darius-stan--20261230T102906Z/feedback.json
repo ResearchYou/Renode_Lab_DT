@@ -1,0 +1,43 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 95,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "long answer was wrong after retransmission because my sent_off array was uint8_t and offsets over 255 wrapped around",
+      "minutes": 8,
+      "resolved_by": "reading the failing long check and changing the offsets to uint16_t"
+    },
+    {
+      "what": "reading the long problem statement and figuring out when the 200 ms retransmit and 2 s idle timers should run",
+      "minutes": 20,
+      "resolved_by": "examples E6 and the rules list"
+    }
+  ],
+  "confusing_terms": [
+    "announced maximum field",
+    "N(S) and N(R)",
+    "cut frame",
+    "byte stuffing",
+    "cumulative acknowledgement"
+  ],
+  "best_moment": "Seeing the second twin run print 44/44 after fixing one type.",
+  "worst_moment": "The first twin run failing only the long check after I thought everything was done.",
+  "suggestions": [
+    "Make problem.md shorter and put the examples before the rules.",
+    "Warn in the starter that the send offsets need to hold values bigger than 255."
+  ],
+  "quote": "It is like an online judge for firmware, verdict is clear, but the statement is way too long."
+}

@@ -1,0 +1,34 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 81,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The terms HDLC, FCS and RR/RNR were not defined where they first appeared; I had to reread the statement and the Terms table carefully.", "minutes": 8, "resolved_by": "rereading problem.md and the Terms table"}
+  ],
+  "confusing_terms": [
+    "HDLC (never expanded)",
+    "FCS (used in the header, not defined in the statement)",
+    "RNR and RR (only in the Terms table, not near the control byte table)",
+    "use at least 16, or all that is left (with 'the 16 is not judged')"
+  ],
+  "best_moment": "Seeing the first twin run pass every check with 44 of 44 points after working out the modulo-8 window equations first.",
+  "worst_moment": "Worrying that my retransmission timer or the repeated-request handling had a subtle bug before I ran the twin.",
+  "suggestions": [
+    "Expand HDLC and FCS the first time they appear.",
+    "Put the RR/RNR control bits and their meaning next to the control byte table.",
+    "Clarify the sentence about using at least 16 bytes or all that is left in R8."
+  ],
+  "quote": "The statement is dense but very precise, and if you write the modulo-8 window equations down first the rest of the protocol fits together nicely."
+}

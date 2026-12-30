@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "typing allowance hit 104 lines when I rewrote the file, had to trim lines before check would run", "minutes": 5, "resolved_by": "trimmed blank lines and joined statements myself"}],
+  "confusing_terms": ["CRC-16/X-25 reflected polynomial wording", "cumulative acknowledgement wording"],
+  "best_moment": "Seeing 44/44 on the very first twin run after just filling the TODOs.",
+  "worst_moment": "The typing budget blocking check because I was 4 lines over after a whole-file rewrite.",
+  "suggestions": ["Show the typed-line count live while editing instead of only when running typing-left", "Do not count deleting or collapsing blank lines as typed lines", "Let check run even if over the typing allowance just for host tests"],
+  "quote": "It is basically fill in the TODOs and copy the starter patterns, and it passed 44/44 first try, though the typing meter is annoying."
+}
