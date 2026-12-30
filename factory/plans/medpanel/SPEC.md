@@ -262,10 +262,10 @@ The validator (`panel.evaluate`) reads `panel.log` and the plan only. The consol
 | `buzzer` | 2 | 2 | R12 | `BZ` edges in constant-priority sounding stretches | 2 edges in each priority (H, M, L) | `BZ` |
 | `lamp` | 2 | 1 | R13 | `LAMP` at annunciation onsets and after clears | 3 lamp instants | `LAMP` |
 
-Level 1 sums to 16 points and level 2 to 35, each including `build` and `host-tests` at weight 1
-(`panel.WEIGHT` is the source of every weight; `priority` is weight 2 at both levels).
+Level 1 sums to 16 points and level 2 to 35, each including `build` and `host-tests` at weight 1; the grader adds
+`trusted-inputs` at weight 1, so a report shows 17 and 36 (`panel.WEIGHT` is the source of every weight; `priority` is weight 2 at both levels).
 **Reading order** (the statement says: read the first failing check in this order): `build`,
-`host-tests`, `run-completes`, `encoder`, `step`, `status`, `spike`, `hysteresis`, `onset`,
+`host-tests`, `trusted-inputs`, `run-completes`, `encoder`, `step`, `status`, `alarm` (level 1 only), `spike`, `hysteresis`, `onset`,
 `priority`, `latch`, `ack`, `silence`, `resound`, `buzzer`, `lamp`. A missing display or a loop
 far too slow fails several at once.
 
@@ -453,7 +453,7 @@ Conditions are 0 OCCL, 1 AIR, 2 RESERVOIR, 3 BATTERY. Worked examples (from `pan
 | `mp_debounce_step` | raw 1 at 100 ms, held: output 1 at 130 ms with the 30 ms window; a raw 1 at 0..5 ms then 0 leaves output 0 |
 | `mp_alarm_true` | pressure 450 -> true, 449 -> false; reservoir 30 -> true, 31 -> false; air 70 -> true; battery 15 -> true |
 | `mp_priority` | {1,1,0,0} -> 0; {0,0,1,0} -> 2; {0,0,0,1} -> 3; {0,0,0,0} -> -1; {0,1,1,0} -> 1; {0,0,1,1} -> 2 (the last two added 30 Dec: without two priorities in one example, choosing the lowest passed all four) |
-| display | rate 60 flow 58 step 1: `"RATE= 60 FLOW= 58 S= 1  "`; step 10: `"RATE= 60 FLOW= 58 S=10  "`; occlusion: `"ALARM H OCCLUSION        "` |
+| display | rate 60 flow 58 step 1: `"RATE= 60 FLOW= 58 S= 1  "`; step 10: `"RATE= 60 FLOW= 58 S=10  "`; occlusion: `"ALARM H OCCLUSION       "` |
 | quarter-step count | 4 detents clockwise = 16 quarter steps = +16 mL/h at step 1, +160 mL/h at step 10; edges reversed = -16; with physical single-line bounce on every edge each = same (full signed table, no debounce needed) |
 | push switch | a press toggles the step 1 <-> 10 once; a bounce with an even number of extra closures gives an odd number of rising edges, one with an odd number gives an even number |
 
