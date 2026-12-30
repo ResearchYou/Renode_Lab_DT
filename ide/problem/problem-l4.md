@@ -332,6 +332,8 @@ The stroke state machine owns `ch_status`, the valve decision and the fault latc
 
 **Emergency stop, in every state except LOCKOUT and SAFE:** when either E-stop contact opens, the channel switches all its valves off in that scan (`VALVE_UP` too) and enters 6 STOPPED. The stop is latched: while it is, no two-hand start moves the ram.
 
+**A two-hand start that moves nothing is spent.** In LOCKOUT, in SAFE, during a latched emergency stop and while the partner reports a fault, a start is ignored and not remembered. After the reset, both buttons must be released and pressed again.
+
 **Two faults at once:** LOCKOUT wins over SAFE.
 
 ## Time limits
@@ -386,7 +388,7 @@ All paths are under `/workspace/firmware` in the run image.
 Three rules about what is graded:
 
 - **Headers, `main.c` and build files are fixed.** The grader uses its own copies of `pressguard.h`, the eight `src/*.h` headers, `src/main.c`, `CMakeLists.txt`, `prj.conf` and `app.overlay`. A change you make to one of them is ignored, and a `.c` file you add is not compiled. Put your code in the `.c` files of the TODOs and keep state in the structs the headers define.
-- **`firmware/tests/` is yours to change.** The sample suite is for your own feedback; the graded native suite (check `native-suite`) is a larger hidden suite compiled against your module sources. The same calls are then made to the modules inside your firmware on an emulated board, and the answers must be the same: a module must not behave differently per target (no `#if defined(__arm__)`), and it works on its arguments only: no kernel function, no hardware register, no inline assembly for special registers. You can add tests to `firmware/tests/`, but the hidden suite decides the `native-suite` check.
+- **`firmware/tests/` is yours to change.** The sample suite is for your own feedback; the graded native suite (check `native-suite`) is a larger hidden suite compiled against your module sources with the flags of `firmware/tests/Makefile`: a compiler warning refuses nothing. The same calls are then made to the modules inside your firmware on an emulated board, and the answers must be the same: a module must not behave differently per target (no `#if defined(__arm__)`), and it works on its arguments only: no kernel function, no hardware register, no inline assembly for special registers. You can add tests to `firmware/tests/`, but the hidden suite decides the `native-suite` check.
 - **Only the trusted nodes' logs are graded.** The evidence comes from n2 (plant), n3 (network injector) and n4 (HMI). Your channel's console output is not graded; the HMI status lines your channel sends in STATUS frames are.
 
 ## Your TODOs
