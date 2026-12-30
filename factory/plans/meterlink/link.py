@@ -427,7 +427,12 @@ class Node:
 
     def attach(self, sim):
         self.sim = sim
-        self.rx = Deframer(self.m, self.init)
+        opts = self.m
+        if "arm_no_unstuff" in self.m:
+            opts = opts + ("no_unstuff",)
+        if "arm_fcs_unchecked" in self.m:
+            opts = opts + ("fcs_unchecked",)
+        self.rx = Deframer(opts, self.init)
         self.gen = Counter()
         self.connected = False
         self.cache = {}
@@ -438,6 +443,7 @@ class Node:
     def reset(self):
         self.va = self.vs
         self.sent = {}                       # N(S) -> (offset, size)
+        self.sent_ctrl = {}                  # stored_frames: N(S) -> control byte at build time
         self.msg, self.off = b"", 0
         self.req = bytearray()
         self.busy = False
@@ -568,7 +574,12 @@ class Node:
             self.pump()
 
     def acknowledge(self, nr):
-        n = acks(nr, self.va, self.vs)
+        if "arm_acked_any" in self.m:
+            n = (nr - self.va) % 8
+        elif "arm_acked_one" in self.m:
+            n = 1 if (nr - self.va) % 8 else 0
+        else:
+            n = acks(nr, self.va, self.vs)
         if "ack_one" in self.m:
             n = min(n, 1)
         if not n:
@@ -592,14 +603,17 @@ class Node:
     def pump(self):
         window = {"stop_and_wait": 1, "window_4": 4}.get(next(iter(self.m), ""), self.window)
         while not self.busy and self.off < len(self.msg):
-            if "no_modulo" in self.m:
+            if "no_modulo" in self.m or "arm_no_modulo" in self.m:
                 if self.vs % 8 - self.va % 8 >= window or self.vs % 8 < self.va % 8:
                     return
             elif not may_send(self.vs, self.va, window):
                 return
             chunk = self.msg[self.off:self.off + self.size()]
             self.sent[self.vs % 8] = (self.off, len(chunk))
-            self.out(ctrl_i(0 if "ns_zero" in self.m else self.vs, self.vr), chunk)
+            ctrl = ctrl_i(0 if "ns_zero" in self.m else self.vs, self.vr)
+            if "stored_frames" in self.m:
+                self.sent_ctrl[self.vs % 8] = ctrl
+            self.out(ctrl, chunk)
             self.vs += 1
             self.off += len(chunk)
             if not self.t1_on or "t1_not_restarted" not in self.m:
@@ -620,11 +634,14 @@ class Node:
             last = first + 1
         if "resend_newest" in self.m:
             first = last - 1
+        if first > last:                     # a wrong N(R) carried V(A) past V(S): the C's 8-bit
+            last = first + (last - first) % 256          # counter runs on until it meets V(S)
         for k in range(first, last):
-            off, n = self.sent[k % 8]
+            off, n = self.sent.get(k % 8, (0, 0))
             if "resend_wrong_data" in self.m:
                 off = min(self.off, len(self.msg) - n)
-            self.out(ctrl_i(k, self.vr), self.msg[off:off + n])
+            ctrl = self.sent_ctrl[k % 8] if "stored_frames" in self.m else ctrl_i(k, self.vr)
+            self.out(ctrl, self.msg[off:off + n])
         self.start_t1()
 
 
@@ -1006,7 +1023,8 @@ MUTANTS1 = {
     "no_stuff": "framing", "fcs_unchecked": "ignores", "address_ignored": "ignores",
     "nr_stuck": "sequence", "ns_zero": "sequence", "seq_not_reset": "sequence",
     "no_reassembly": "split", "no_partial_rr": "split", "cached_value": "reads",
-    "no_refuse": "connect", "disc_ignored": "connect", "flag_not_reused": "ignores"}
+    "no_refuse": "connect", "disc_ignored": "connect", "flag_not_reused": "ignores",
+    "arm_no_unstuff": "reads", "arm_fcs_unchecked": "ignores"}
 MUTANTS2 = {
     "stop_and_wait": "window-used", "window_4": "window-limit", "maxi_ignored": "frame-size",
     "rnr_as_rr": "not-ready", "no_resume": "not-ready", "no_retransmit": "retransmit",
@@ -1014,10 +1032,12 @@ MUTANTS2 = {
     "ack_one": "window-used", "resend_newest": "retransmit", "resend_oldest": "retransmit", "resend_wrong_data": "long",
     "no_modulo": "window-used", "dup_accepted": "once", "no_idle": "idle-end",
     "idle_500ms": "idle-end", "idle_from_connect": "idle-end",
-    "idle_keeps_sending": "idle-end"}
-ALTS1 = ("poll_10ms", "slow_15ms", "rr_always", "extra_flags")
+    "idle_keeps_sending": "idle-end", "arm_no_modulo": "window-used",
+    "arm_acked_one": "window-used", "arm_acked_any": "once"}
+ALTS1 = ("poll_10ms", "slow_15ms", "rr_always", "extra_flags", "other_codec")
 ALTS2 = ("poll_10ms", "slow_15ms", "rr_always", "extra_flags", "t1_250ms",
-         "relative_waits", "idle_poll_100ms", "half_frames", "paced_5ms")
+         "relative_waits", "idle_poll_100ms", "half_frames", "paced_5ms", "other_codec",
+         "stored_frames")
 
 
 def fly(plan, name="reference"):

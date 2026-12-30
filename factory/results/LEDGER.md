@@ -4753,3 +4753,17 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   encoder, the order of the conditions, the tie between two high alarms) and runs five other correct versions through it.
 - Second scenario in one morning where ten minutes of reading the host suite with one question ("which correct firmware
   answers this differently?") found something. The question is now a step of every image brief.
+
+## 30 Dec 11:45: a row "corrected from the twin" had a cause, and the cause was in the model
+
+- `lk12` reviewed, `ba176278` on `stm32f4/meterlink`: 168 impossible cases gone from the host suite, a table of what each
+  function returns in both statements, eight other codecs through the suite (20 of 20 draws at both levels), two more
+  accepted designs, split mutants, `margins.json` (smallest 33 %). 640 tests.
+- The worker had put a check into EXPECTED because the twin failed it at both seeds and the model did not, without a
+  cause. I flew the row again with its log (one pod, one minute): a repeated request carries an old receive number;
+  without the range check V(A) passes V(S), and the C's `for (k = va; k != vs; k++)` runs until the 8-bit counter comes
+  round, some 250 frames. The model counted without a limit, sent nothing, and therefore also said that the likeliest
+  mistake of all, no range check, fails nothing. With the model's counter wrapping like the C's it fails `once` at 20 of
+  20 seeds and is now a mutant. For briefs: "the twin fails it too" is an observation; the row waits until its cause is read.
+- One page had the margins table twice (an earlier form of the script); removed.
+- MeterLink's first persona round is prepared (surface, hints, chain k) and starts when the matrix on `lk12` is clean.

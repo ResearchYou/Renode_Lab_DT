@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 11:25
+Last update: 2026-12-30 11:45
 
 ## Clock
 
@@ -20,11 +20,12 @@ Last update: 2026-12-30 11:25
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `lk12` | MeterLink before its first round: what each host function returns goes into the statements, six other codecs through the host suite, two other designs and four split mutants on the twin, margins (brief `w244`) | `~/lab-wt/meterlink-scn` | 13:45 |
+| `lk12` images | MeterLink from `ba176278`, both levels, then the whole matrix (48 and 70 rows) | `~/lab-runs/lk12img/orch.log`; stop: `touch STOP` there | none |
 | `mp08` | MedPanel step 4, first half: host suite against other correct designs, the two images, budgets, starters' rows (brief `w245`) | `~/lab-wt/medpanel-scn` | 14:00 |
 | `pv11` | PinVault: both images from `58aae2f4`, whole matrix | `~/lab-runs/pv11/orch-run.log`; stop: `touch STOP2` | none |
 | `cs16` | CarpatSat: both images from `a86e039c`, matrix, then 128 host-stopped persona firmwares of 25 images flown past the host suite | `~/lab-runs/cs16/orch.log`, `~/lab-runs/replay-1230/REPORT.md`; stop: `touch ~/lab-runs/cs16/STOP` | none |
 | chain j | persona rounds `pv11-l2`, then `cs16-l2`; each starts when `~/lab-runs/pv11/PROMOTED` or `~/lab-runs/cs16/PROMOTED` exists | `~/lab-sessions/logs/chain-day30j.sh`, `chain.log` | no launch after 13:00 |
+| chain k | MeterLink's first persona round, level 1 on `lk12-l1`, two at a time beside chain j; starts when `~/lab-runs/lk12img/PROMOTED` exists | `~/lab-sessions/logs/chain-day30k.sh` | no launch after 13:00 |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Two workers at a time while the
 relay has under 4 GB of memory available (2.6 GB now); the second one must be a light task (no builds here, one pytest at a time). The cluster's
@@ -36,8 +37,8 @@ limit is the namespace's memory (22 GiB): `~/lab-runs/cs16/WORKERS` names the wo
    record in `registry-sources.yaml`, `registry`, `gate pinvault`, `touch ~/lab-runs/pv11/PROMOTED`.
 2. `cs16` compared: margins, record, gate, `touch ~/lab-runs/cs16/PROMOTED`.
 3. The replay report: read the case of every SUSPECT; correct the suites that are wrong.
-4. Review `lk12`; commit; build `lk12-l1`/`lk12-l2` from the commit, both matrices again on them, margins, gate, first
-   persona round (needs the new token). `lk11` is reviewed and pushed (`3b0ffe7c`).
+4. `lk12img` compared: matrix numbers and margins (run `tests/margins.py` on `l1-first`, `l2-first`; image names in
+   `tests/test_margins.py`) committed, record in `registry-sources.yaml`, gate, `touch ~/lab-runs/lk12img/PROMOTED`.
 5. Review `mp08`; then MedPanel's statements, hints and `docs/SCENARIO.md` (model: `w237`), then its matrix (step 5).
    `mp07` is reviewed and pushed (`a5f7115f`).
 6. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO

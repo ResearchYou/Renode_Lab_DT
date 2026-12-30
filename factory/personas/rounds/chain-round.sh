@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # chain-round.sh TAG IMAGE SURFACE HINTS RESULTS SESSION_MIN "persona persona ..."
 # Environment: BMIN block minutes (20), TMO run timeout in s (600), CHECK the check command (none).
-# One persona round, two sessions at a time (chain.conc); chain.stop stops new launches; none in
+# One persona round, chain.conc sessions of it at a time (CONC overrides it for one of two rounds that run together); chain.stop stops new launches; none in
 # the hours 03 and 04 (engine restart at 04:00) and none after TOKEN_GUARD (default 28 Dec 18:00; the owner token ends 28 Dec 19:37).
 cd ~/lab-sessions/logs
 tag=$1 image=$2 surface=$3 hints=$4 results=$5 smin=$6 who=$7
@@ -17,7 +17,7 @@ for p in $who; do
     [ -f chain.stop ] && { echo "stopped before $tag $p $(date +%H:%M)" >> chain.log; exit 0; }
     [ "$(date +%s)" -ge "$END" ] && { echo "token guard before $tag $p" >> chain.log; exit 0; }
     h=$(date +%H)
-    if [ "$h" != 03 ] && [ "$h" != 04 ] && [ "$(running)" -lt "$(cat chain.conc 2>/dev/null || echo 1)" ]; then break; fi
+    if [ "$h" != 03 ] && [ "$h" != 04 ] && [ "$(running)" -lt "${CONC:-$(cat chain.conc 2>/dev/null || echo 1)}" ]; then break; fi
     sleep 20
   done
   echo "start $tag $p $(date +%H:%M)" >> chain.log
