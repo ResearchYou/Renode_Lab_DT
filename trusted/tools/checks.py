@@ -8,6 +8,7 @@ power really came back; nothing the firmware prints is read.
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -307,8 +308,8 @@ def _s(t: float) -> float:
     return round(t / NS, 3)
 
 
-def _answer(id_: str, group: list[Seen], extra: str = "") -> Finding:
-    """Every entry of the group answered once, in time and right."""
+def _answer(id_: str, group: list[Seen], extra: str = "", about: Callable[[Seen], str] = lambda _: "") -> Finding:
+    """Every entry of the group answered once, in time and right. ``about`` adds what else a wrong one's line says."""
     bad: list[tuple[Seen, str, str]] = []
     slowest = 0
     for s in group:
@@ -332,7 +333,7 @@ def _answer(id_: str, group: list[Seen], extra: str = "") -> Finding:
 
     def say(s: Seen, want: str, got: str) -> str:
         kind = ("right" if (s.entry.right if s.right is None else s.right) else "wrong") + (" old PIN of a change" if s.entry.new else " PIN")
-        return f"{_s(s.t):.2f} s, slot {s.entry.slot}, {kind}, {s.wrong_before} wrong before it: expected {want}, got {got}"
+        return f"{_s(s.t):.2f} s, slot {s.entry.slot}, {kind}, {s.wrong_before} wrong before it: expected {want}, got {got}{about(s)}"
 
     return Finding(id_, False, f"{len(bad)} of {len(group)} entries; first: {say(*bad[0])}", bad[0][1], bad[0][2],
                    [_s(s.t) for s, *_ in bad[:5]], [say(*row) for row in bad[:20]], margins)
@@ -408,7 +409,12 @@ def _journal(run: Run) -> Finding:
 
 
 def _tamper(run: Run) -> Finding:
-    return _answer("tamper", [s for s in run.seen if s.entry.phase in ("tamper", "tamper-turnover")])
+    def lid(s: Seen) -> str:
+        begin = max(t for _, t in run.plan.phases if t * 1000 <= s.t) * 1000
+        opened = [t for t, _ in tamperings(run) if begin <= t < s.t]
+        return f"; the lid opened for 25 ms or longer at {_s(opened[-1]):.3f} s" if opened else "; no opening of 25 ms or longer in this phase yet"
+
+    return _answer("tamper", [s for s in run.seen if s.entry.phase in ("tamper", "tamper-turnover")], about=lid)
 
 
 def _pin_change(run: Run) -> Finding:

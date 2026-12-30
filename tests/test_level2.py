@@ -1,10 +1,14 @@
 """Level 2: the stimulus at a turnover, the oracle for an entry the power took, and the verdict on whole firmwares."""
 
+import random
+import re
+
 import checks
 import host_twin
 import local_suite
 import predict
 import pytest
+import suite
 from vault_plan import EMPTY, MANAGER, MS, TAMPER, Plan
 
 PLANS = [Plan(seed, 2) for seed in range(1, 201)]
@@ -34,7 +38,7 @@ def test_conditional_entries_follow_one_cut_only():
                 assert not any(cause.t < s <= e.t for s in starts)
 
 
-@pytest.fixture(scope="module", params=["reference", "two_records", "slow"])
+@pytest.fixture(scope="module", params=["reference", "two_records", "slow", "copy_all"])
 def correct(request, tmp_path_factory):
     work = tmp_path_factory.mktemp(request.param)
     tree = ROOT / "reference/firmware-l2" if request.param == "reference" else predict.patched(request.param, work, 2)
@@ -46,6 +50,35 @@ def test_correct_firmware_passes_every_seed(correct):
     assert local_suite.run(tree, level=2)[1] == []
     for seed in range(1, 41):
         assert not [f for f in host_twin.judge(library, seed, 2) if not f.ok], seed
+
+
+def test_the_suite_asks_only_for_pins_that_exist():
+    for seed in range(20):
+        changed = [c.args[1] for c in suite.cases(random.Random(seed), 2) if c.call == "pin_change"]
+        assert len(changed) > 400 and all(re.fullmatch("[0-9]{6}", f"{pin:06x}") for pin in changed)
+
+
+@pytest.mark.parametrize("kept,right", [((1, 1), {13}), ((1, 0), {12, 13}), ((0, 0), {11, 12})])
+def test_what_a_cut_may_leave_follows_from_the_append_it_hit(kept, right):
+    row = suite._Appends()
+    assert all(row.returned((k,)) for k in kept)
+    assert {v for v in range(20) if row.newest(11, 12, 13)((v,))} == right
+
+
+def test_a_suite_that_lost_an_answer_passes_nothing():
+    row = suite._Appends()
+    row.returned((1,))
+    assert not any(row.newest(11, 12, 13)((v,)) for v in (11, 12, 13)) and not row.returned((7,))
+
+
+def test_messages_say_what_was_expected(tmp_path):
+    """Six personas could not tell from pv10's messages what a failure was about."""
+    said = local_suite.run(ROOT / "levels/2/firmware", level=2)[1]
+    assert said and all("expected" in line for line in said), said[:3]
+    tree = predict.patched("tamper_ram", tmp_path, 2)
+    library = host_twin.build(tree, tmp_path, 2)
+    found = next(f for f in host_twin.judge(library, 1, 2) if f.id == "tamper")
+    assert not found.ok and re.search(r"; the lid opened for 25 ms or longer at \d+\.\d{3} s", found.detail), found.detail
 
 
 def test_every_cut_happens_in_a_run_of_the_reference(correct):

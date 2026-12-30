@@ -62,6 +62,8 @@ HINTS = {
     "pin-change": "Which PIN does the store say at each moment of the change? And where is the PIN when the page that held it has been erased?",
     "wear": "How many records does a page hold, and how many had been written when it was erased?",
 }
+JOURNAL_CASES = (" In the journal's cases journal_open stands for the `wrong` it found, plus 1000000 with the mark of a tampering, and pin_now for a PIN. "
+                 "cut-9-after-32: 32 records were written, then the power went in the 9th store operation (a word programmed or a page erased).")
 PHASES = {
     "visits": ("nurses open the cabinet", ["answers", "bolt", "lockout"]),
     "analyser": ("thief with a logic analyser", ["answers", "constant-time"]),
@@ -127,7 +129,7 @@ def participant_steps(results: Results, app: Path, cases: list, run_anyway: bool
                               include=["app/include", "app/src"], cflags=("-std=gnu11", "-O1", "-Wall", f"-DLEVEL={LEVEL}"))
         verdict = judge(box, cases) if made.ok else not_built(cases, made)
         good = verdict.check(results, "native-tests", checks.TABLE["native-tests"][2], see=SEE["native-tests"],
-                             hint="Each line names a case and what your function returned.")
+                             hint="Each line names a case and what your function returned." + (JOURNAL_CASES if LEVEL == 2 else ""))
         (OUT / "host_tests.log").write_text("".join(
             f"{'PASS' if r.ok else 'FAIL'} {r.id}{': ' + r.detail if r.detail else ''}\n" for r in verdict.results), encoding="utf-8")
     return "" if good or run_anyway else "host suite"

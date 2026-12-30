@@ -41,3 +41,14 @@ twin had said, and all eight logs had the events of the twin in the same order. 
 `pv07-l2-first` was void: the plan had entries between two ticks of the front, which the twin does not have. Its logs were right, and judged
 with a tolerance of one tick they pass every check. `pv08-l2` has the
 plan on ticks: reference (seed 11 twice, 12), `slow` and `two_records` pass, the starter gets its baseline.
+
+## The host suite of pv11 (30 December 2026)
+
+`pv10-l2` failed correct journals. Its cases `cut-9` and `cut-10` took for granted that an append is over after eight store operations. A journal that copies
+all 16 PINs when the page changes needs 65, so the cut hits that append and the state from before it is right. Its PINs could
+hold the nibbles A to F, which no keypad types, so a journal that stores a PIN as a number failed too. In the persona round on `pv10-l2` five of six
+sessions met one of the two: of 24 runs that a red host suite ended, 21 had a journal that passes every case now.
+
+What the suite does since: the driver says after each append whether the power was still on, and the expected state follows from that; PINs are six
+digits; the cuts go up to the 70th operation; a failure says what was expected. [accepted/l2/copy_all](../accepted/l2/copy_all) has both designs and is a row of the
+matrix. The reference copies only changed PINs, which is why no row had shown it.

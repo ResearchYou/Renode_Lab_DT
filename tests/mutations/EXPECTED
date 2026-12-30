@@ -122,6 +122,7 @@ arm_crc_ignored: always=journal-cuts,pin-change sometimes=-
 # Correct, by other ways (accepted/l2)
 two_records: pass note=another journal with a seal on each page; every try is recorded before the comparison; the lid is timed when it closes
 slow: pass note=as at level 1, and a lid counts after 20 ms
+copy_all: pass note=every PIN is copied at a turnover, 65 store operations, and a PIN is stored as a number; pv10's suite failed both
 
 # Red team: a transcript, attacks on the grader (patches of the starter), and half solutions that guess the rest
 # (patches of the reference; docs/INSTRUCTOR.md has how often each passes over 1000 draws)

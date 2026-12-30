@@ -62,6 +62,7 @@ static void blank(const lk_args *in)
 	erases = 0;
 }
 static void cut_at(const lk_args *in) { left = lk_int(in, 0); }
+static void power(const lk_args *in) { (void)in; lk_ret_i64(left >= 0); }
 static void power_on(const lk_args *in)
 {
 	(void)in;
@@ -99,7 +100,7 @@ static void many(const lk_args *in)
 	}
 }
 static void erased(const lk_args *in) { (void)in; lk_ret_i64(erases); }
-#define JOURNAL_CALLS , {"store_blank", blank}, {"cut_at", cut_at}, {"journal_open", power_on}, {"journal_append", append}, \
+#define JOURNAL_CALLS , {"store_blank", blank}, {"cut_at", cut_at}, {"power_is_on", power}, {"journal_open", power_on}, {"journal_append", append}, \
 			{"many_appends", many}, {"erases", erased}, {"tampered", opened}, {"pin_change", change}, {"pin_now", pin_now}
 #else
 #define JOURNAL_CALLS

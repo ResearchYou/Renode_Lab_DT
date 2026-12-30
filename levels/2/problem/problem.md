@@ -155,6 +155,9 @@ are drawn again in every run.
 
 1. `bash firmware/tests/run.sh` tests `pin_check.c`, `policy.c` and `journal.c` on your computer in a second. The journal's test
    writes 200 records after a PIN change and a tampering, and fails now. Make it pass, then add cuts of your own.
+   The grader's suite does it like this: it counts the store operations (a word programmed or a page erased) and pulls the
+   battery in one of them. That one is torn, nothing after it reaches the store, and `journal_open` must then find the state from
+   before the append that was hit or the state after it.
 2. Draw the two pages and mark the newest whole record. Then ask for each store operation: if the power goes here, what will
    `journal_open` find? Ask also what else was on the page you are about to erase.
 3. The report names the first entry that went wrong, with its time and how many wrong entries came before it.
