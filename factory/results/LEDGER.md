@@ -4740,3 +4740,16 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   the statements, and puts at least six independently written codecs through the suite.
 - Registered as a candidate. Gate: 14 PASS, 5 UNKNOWN: no split mutant (d), no round (g), no margins (h), and `lk08` was
   built without a commit (k, both levels). `lk12` delivers (d) and (h); (k) comes with the images built after it.
+
+## 30 Dec 11:25: MedPanel has references; its host suite asked the same question before the image exists
+
+- `mp07` reviewed, `a5f7115f` on `stm32f4/medpanel`: a reference per level (161 and 101 typed lines) and the level 2
+  starter. I judged the 80 flights again from their logs: 40 of 40 pass at each level, worst alarm 101 ms of 400, keys and
+  knob 51 ms of 500, buzzer back after 2.031 to 2.051 s (allowed 1.5 to 2.8). One number of the report was wrong (it
+  gives 2.0509 s as the least; it is 2.0309 s, 35 % over the limit instead of 37 %) and is in no committed file.
+- Found by reading the driver before the suite goes into an image: it returns the content of `*out` also after a call of
+  the debouncer that returned false, and the header says nothing about it, so a correct design that writes `*out` on every
+  call would fail. Corrected in `mp08`, which also writes into the header what the suite asks (a double change of the
+  encoder, the order of the conditions, the tie between two high alarms) and runs five other correct versions through it.
+- Second scenario in one morning where ten minutes of reading the host suite with one question ("which correct firmware
+  answers this differently?") found something. The question is now a step of every image brief.
