@@ -70,3 +70,30 @@ numbers for a failed check (Andrei, Cristian), the state table of the stroke.
 
 ps11 (two levels, the dwell rule, O9, report detail, per-level mutants), then round 2 on its
 level 1 image with the block allowance in force.
+
+## 30 Dec 03:17: round on `ps20` (four levels, six personas), 23 of 24 sessions finished
+
+Hints: `pressguard-ps20-l1..l4.md`. Local check `cd /workspace/firmware/tests && make && ./test_sample`.
+Budgets 90, 80, 100 and 90 persona minutes. All 23 finished sessions passed.
+
+| Level | Finished | Passed | In budget | Passed at (minutes) | Hints taken |
+|---|---:|---:|---:|---|---:|
+| 1 | 6 | 6 | 3 | 30, 34, 36, 91, 97, 101 | 0 |
+| 2 | 6 | 6 | 5 | 29, 32, 46, 59, 59, 94 | 0 |
+| 3 | 5 | 5 | 5 | 37, 37, 57, 72, 100 | 2 (darius-stan) |
+| 4 | 6 | 6 | 6 | 26, 27, 37, 38, 40, 41 | 0 |
+
+- **Level 1 has two groups, not a spread.** Three personas passed in 30 to 36 minutes, three in 91 to 101, each of
+  the slow three after three or four failed local checks. The time goes into the local check, not the twin run.
+  Whether 90 minutes is right for level 1 is open: the slow group passes just beyond it, on the first judged run.
+- **Level 4 is the easiest by time** (all in 26 to 41 minutes) although it comes last. A level that follows three
+  others on the same code base is not a harder level for the same person; the numbers say nothing against it.
+- **The unfinished session is the only one that had not passed**: sofia-martins on level 3, minute 83 of 100, nine
+  judged runs at 15 or 16 of 17 checks, all six hints taken. Still failing: `input-discrepancy` (E3 at 9.558 s) and
+  `channel-loss` (X1 at 15.174 s), both with "the ram was not closing, so the stop is not shown". It was stopped
+  by the orchestrator at 03:15: its context had grown to 310,000 tokens, a model step took 5 to 9 minutes, and it
+  could not end before the engine restart at 04:00. `resume-sofia-l3.sh` continues it after 05:00 (the harness
+  charges the cut block for what it typed and ran). Gate item (g) reads PASS without it; if it ends without a pass
+  it is the round's one floor case and the two check details are what to read first.
+- A session's context grows over its blocks (one model session for all blocks). At 310,000 tokens the wall time of
+  a session is the engine's, not the persona's: a harness matter, not a PressGuard one.

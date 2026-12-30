@@ -227,8 +227,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PressGuard | `ps19-l4` | 6 | 6 | 6 | 32.3 | 66.2 | 0 | 0 | 0 |
 | PressGuard | `ps20-l2` (current) | 6 | 6 | 5 | 52.3 | 61.2 | 0 | 0 | 3 |
 | PressGuard | `ps20-l1` (current) | 6 | 6 | 3 | 63.3 | 63.3 | 0 | 0 | 5 |
-| PressGuard | `ps20-l4` (current) | 5 | 5 | 5 | 37 | 64.5 | 0 | 0 | 1 |
 | PressGuard | `ps20-l3` (current) | 5 | 5 | 5 | 56.8 | 61.5 | 2 | 0 | 3 |
+| PressGuard | `ps20-l4` (current) | 6 | 6 | 6 | 37.5 | 64.6 | 0 | 0 | 1 |
 | UnderDeck | `qd05` | 6 | 3 | 3 | n/a | 51.7 | 3 | n/a | 0 |
 | UnderDeck | `o15-l1` (current) | 6 | 6 | 6 | 35.7 | 75.8 | 0 | 0 | 3 |
 | UnderDeck | `o15-l2` (current) | 6 | 6 | 6 | 19.4 | 74.6 | 0 | 0 | 5 |
@@ -300,7 +300,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
 | GhostTag | `gt26-l1`, `gt26-l2`, `gt26` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc24-l1`, `hc24-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
-| PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l4`, `ps20-l3` | `ps07` | none |
+| PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
 | UnderDeck | `o15-l1`, `o15-l2`, `o15-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp19-l1` | none | `sp19-l1` | `sp16-l1` | none |

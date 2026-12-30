@@ -6632,30 +6632,6 @@
      "judged_failures_after_green_local": 0
     },
     {
-     "tag": "ps20-l4",
-     "level": "4",
-     "last_started": "20261229T225542Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 37.0,
-     "minutes_known": 5,
-     "mean_sus": 64.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1,
-     "sessions_with_local_checks": 5,
-     "local_checks": 15,
-     "local_checks_failed": 8,
-     "sessions_failed_local_first": 3,
-     "first_run_passes_untroubled": 0,
-     "judged_failures": 5,
-     "judged_failures_after_green_local": 5
-    },
-    {
      "tag": "ps20-l3",
      "level": "3",
      "last_started": "20261229T225743Z",
@@ -6678,6 +6654,30 @@
      "first_run_passes_untroubled": 1,
      "judged_failures": 4,
      "judged_failures_after_green_local": 1
+    },
+    {
+     "tag": "ps20-l4",
+     "level": "4",
+     "last_started": "20261229T230631Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 37.5,
+     "minutes_known": 6,
+     "mean_sus": 64.6,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 6,
+     "local_checks": 17,
+     "local_checks_failed": 9,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 6,
+     "judged_failures_after_green_local": 6
     }
    ],
    "error": null,
@@ -7423,8 +7423,8 @@
      "ps19-l4",
      "ps20-l2",
      "ps20-l1",
-     "ps20-l4",
-     "ps20-l3"
+     "ps20-l3",
+     "ps20-l4"
     ],
     "tree_docs": [
      "ps07"
