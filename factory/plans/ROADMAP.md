@@ -324,3 +324,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > CarpatSat and StackWatch get one red-team row each (state kept at 0x20020000) with their next image. The processor's flash does survive a power cut on the board, so a statement that wants
 > it lost has to say so: CargoLog's must say that the bench writes the flash anew at every start (build step 4).
 > AquaLine (30 Dec 23:15): level 2 has never been solved by anyone but its authors. Brief `w271-so03` (from the statement alone), and a persona round when FEP is back, whichever comes first.
+> Budget rows (30 Dec 23:37): before the next image of VoltChain `early_end_flood` has to start before half of the plan, and GhostTag needs a budget (or a row) for `arch_polls_timer` that ends clearly before half.
+> VanGate: `never_sleeps` came to 47 % of the plan on `vg10`; read it on `vg11`, and lower the budget if it is near half.

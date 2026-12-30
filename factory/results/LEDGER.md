@@ -5100,3 +5100,12 @@ fallback rule); I did the rest of the queue myself.
   second-order high-pass, which the statement calls too weak. As predicted, no pass was lost.
 - Running since 22:1x: `cl03` (CargoLog level 2) and `au04` (five accepted designs). FEP is still down.
 - 23:15: regression of UndaVerde 2 on `uv17-l2` (15 of 15 judged runs repeat) and CarpatSat 1 on `cs17-l1` (9 of 9). CarpatSat 2 flies. FEP answers with a reset connection.
+
+## 30 Dec 23:37: AquaLine `aql26` flown; a rule of the kit had made one row void
+
+- 356 rows in 5 h 43: every row as expected but `bus_flood`, void at both phases of both levels. The row buries the bus from 20 s of 30 on. The kit now calls a budget that is used up after half of the
+  plan void (the host may have been busy) and only before half of it a failure; `aql24` still had the older rule. It floods from 5 s now (`986b0582`) and flies again. A participant could
+  not have gained anything: void is never a pass.
+- All five accepted designs of level 2 pass, `last_row_first` with them, whose mirror check had failed at one seed until this afternoon. Margins as on `aql24`, smallest 25 %.
+- Searched the kept logs of all scenarios for the same trap (`~/lab-scratch/late_stops.py`): `early_end_flood` of VoltChain (stopped at 63 % of the plan) and `arch_polls_timer` of GhostTag (50 %) will be
+  void on their next image; VanGate's `ends_early` and `never_sleeps` stop at 42 to 47 %, close to it, and `vg11` is flying with the new rule.
