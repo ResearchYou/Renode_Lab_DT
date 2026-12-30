@@ -1,6 +1,6 @@
 --- a/src/meterlink.c
 +++ b/src/meterlink.c
-@@ -46,8 +46,10 @@
+@@ -49,8 +49,10 @@
  
  static void out(uint8_t ctrl, const uint8_t *info, size_t len)
  {

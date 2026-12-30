@@ -1,6 +1,6 @@
 --- a/src/meterlink.c
 +++ b/src/meterlink.c
-@@ -70,12 +70,6 @@
+@@ -80,12 +80,6 @@
  		out(ML_ACCEPT, NULL, 0);
  		return;
  	}
@@ -10,6 +10,6 @@
 -		}
 -		return;
 -	}
+ 	arm_idle();
  	if (is_s(f->ctrl)) {
  		return;
- 	}

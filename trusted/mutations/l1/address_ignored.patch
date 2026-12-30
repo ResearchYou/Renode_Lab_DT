@@ -1,6 +1,6 @@
 --- a/src/meterlink.c
 +++ b/src/meterlink.c
-@@ -53,9 +53,6 @@
+@@ -62,9 +62,6 @@
  
  static void handle_frame(const struct ml_frame *f)
  {
@@ -8,5 +8,5 @@
 -		return;
 -	}
  	if (f->ctrl == ML_CONNECT && f->len == 2) {
+ 		arm_idle();
  		connected = true;
- 		vs = 0;

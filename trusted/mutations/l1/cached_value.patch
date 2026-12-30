@@ -1,15 +1,15 @@
 --- a/src/meterlink.c
 +++ b/src/meterlink.c
-@@ -21,6 +21,8 @@
+@@ -22,6 +22,8 @@
  static uint8_t msg[5 + ML_VALUE_MAX];
  static size_t msg_len;
  static uint8_t txbuf[160];
 +static uint16_t cache_reg[4];
 +static uint8_t cache_len[4], cache_val[4][ML_VALUE_MAX], cache_n;
+ static uint32_t idle_deadline;
+ static bool idle_active;
  
- static bool is_i(uint8_t ctrl)
- {
-@@ -105,7 +107,18 @@
+@@ -116,7 +118,18 @@
  	}
  	uint16_t reg = (uint16_t)(req[2] << 8 | req[3]);
  	uint8_t val[ML_VALUE_MAX];

@@ -1,0 +1,12 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -56,8 +56,7 @@
+ 
+ static void arm_idle(void)
+ {
+-	idle_active = true;
+-	idle_deadline = ml_now_us() + T_IDLE_US;
++	idle_active = false;
+ }
+ 
+ static void handle_frame(const struct ml_frame *f)

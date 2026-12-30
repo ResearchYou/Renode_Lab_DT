@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -86,7 +86,6 @@
+ 		}
+ 		return;
+ 	}
+-	arm_idle();
+ 	if (is_s(f->ctrl)) {
+ 		return;
+ 	}

@@ -1,6 +1,6 @@
 --- a/src/meterlink.c
 +++ b/src/meterlink.c
-@@ -94,7 +94,6 @@
+@@ -105,7 +105,6 @@
  		req_len += f->len;
  	}
  	if (!(req_len >= 2 && req_len >= 2u + req[1])) {

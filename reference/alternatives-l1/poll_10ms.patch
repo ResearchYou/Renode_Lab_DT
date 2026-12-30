@@ -1,15 +1,14 @@
 --- a/src/meterlink.c
 +++ b/src/meterlink.c
-@@ -130,8 +130,11 @@
+@@ -161,10 +161,11 @@
  		uint8_t b;
  		struct ml_frame f;
  
--		if (ml_byte_get(&b, 100000u) && ml_rx_byte(&rx, b, &f)) {
--			handle_frame(&f);
+-		if (ml_byte_get(&b, wait)) {
 +		while (ml_byte_get(&b, 0)) {
-+			if (ml_rx_byte(&rx, b, &f)) {
-+				handle_frame(&f);
-+			}
+ 			if (ml_rx_byte(&rx, b, &f)) {
+ 				handle_frame(&f);
+ 			}
  		}
 +		k_msleep(10);
  	}

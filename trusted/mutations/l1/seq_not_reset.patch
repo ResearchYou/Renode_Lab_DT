@@ -1,8 +1,8 @@
 --- a/src/meterlink.c
 +++ b/src/meterlink.c
-@@ -58,8 +58,6 @@
- 	}
+@@ -68,8 +68,6 @@
  	if (f->ctrl == ML_CONNECT && f->len == 2) {
+ 		arm_idle();
  		connected = true;
 -		vs = 0;
 -		vr = 0;

@@ -1,6 +1,6 @@
 --- a/src/meterlink.c
 +++ b/src/meterlink.c
-@@ -88,7 +88,6 @@
+@@ -99,7 +99,6 @@
  		out(ctrl_s(ML_RR, vr), NULL, 0);
  		return;
  	}

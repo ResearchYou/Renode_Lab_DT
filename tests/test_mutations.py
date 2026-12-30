@@ -50,9 +50,8 @@ def no_resend(monkeypatch):
 
 
 def test_the_lists_are_the_models():
-    # The lk13 mutant patches and the idle_poll_100ms alternative are the build step after this.
-    assert names("trusted/mutations/l1") == MUTANTS - set(NEW_L1)
-    assert names("reference/alternatives-l1") == ALTERNATIVES - {"idle_poll_100ms"}
+    assert names("trusted/mutations/l1") == MUTANTS
+    assert names("reference/alternatives-l1") == ALTERNATIVES
 
 
 def test_the_lists_are_the_models_level2():
@@ -98,11 +97,7 @@ def test_every_patch_applies_and_is_small(tmp_path, folder, patch):
 def test_expected_matches_the_model_at_seeds_1_and_2(no_resend):
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "1")
     assert expected.host_suite == {"host-tests"}
-    # EXPECTED is updated in the build step; the lk13 mutants, idle_poll_100ms and the
-    # longer level 1 plan move rows (rows listed in docs/lk13-prediction.md).
-    assert set(expected.mutants) == ((MUTANTS - set(NEW_L1))
-                                     | (ALTERNATIVES - {"idle_poll_100ms"})
-                                     | {"reference", "starter"})
+    assert set(expected.mutants) == MUTANTS | ALTERNATIVES | {"reference", "starter"}
     assert expected.mutants["reference"].declared == "solution"
     assert expected.mutants["starter"].always == {"host-tests"}
     for name in sorted(MUTANTS):
@@ -113,15 +108,14 @@ def test_expected_matches_the_model_at_seeds_1_and_2(no_resend):
             fails.append({c for c, why in result.items() if why} | TWIN_ONLY.get((name, seed), set()))
         always = fails[0] & fails[1]
         sometimes = fails[0] ^ fails[1]
+        row = expected.mutants[name]
         assert link.MUTANTS1[name] in always, (name, sorted(always))
-        if name in expected.mutants:
-            row = expected.mutants[name]
-            assert set(row.always) - {"host-tests"} <= always, name
-            assert set(row.sometimes) <= (always | sometimes), name
-            assert ("host-tests" in row.always) == (name in HOST_SUITE_FAILS), name
+        assert set(row.always) - {"host-tests"} == always, name
+        assert set(row.sometimes) == sometimes, name
+        assert ("host-tests" in row.always) == (name in HOST_SUITE_FAILS), name
     for name in sorted(ALTERNATIVES):
-        if name in expected.mutants:
-            assert expected.mutants[name].declared == "solution", name
+        row = expected.mutants[name]
+        assert row.declared == "solution", name
         for seed in (1, 2):
             plan = link.draw(1, seed)
             result, _, verdict = link.evaluate(link.fly(plan, name), plan)
@@ -129,14 +123,9 @@ def test_expected_matches_the_model_at_seeds_1_and_2(no_resend):
 
 
 def test_codec_patches_are_the_host_suite_ones():
-    pending = set(NEW_L1) | {"idle_poll_100ms"}
     for name in MUTANTS | ALTERNATIVES:
         folder = ("trusted/mutations/l1" if name in MUTANTS else "reference/alternatives-l1")
-        path = ROOT / folder / f"{name}.patch"
-        if not path.exists():
-            assert name in pending, name
-            continue
-        text = path.read_text(encoding="ascii")
+        text = (ROOT / folder / f"{name}.patch").read_text(encoding="ascii")
         touches_codec = "src/ml_frame.c" in text
         assert touches_codec == (name in HOST_SUITE_FAILS or name.startswith("arm_")
                                  or name == "other_codec"), name
@@ -216,7 +205,7 @@ def test_codec_patches_are_the_host_suite_ones_level2():
                                  or name == "other_codec"), name
 
 
-# ---- lk13: level 1 mutants and alternatives (D5, D6) ----
+# ---- level 1 mutants and alternatives: the new designs fail their named check ----
 NEW_L1 = {"dup_accepted": "once", "no_idle": "idle-end", "idle_500ms": "idle-end",
           "idle_from_connect": "idle-end", "idle_keeps_numbers": "idle-end",
           "dup_advances": "sequence"}

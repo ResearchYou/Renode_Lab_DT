@@ -1,6 +1,6 @@
 --- a/src/meterlink.c
 +++ b/src/meterlink.c
-@@ -118,7 +118,7 @@
+@@ -129,7 +129,7 @@
  	msg_len = 5 + n;
  	size_t chunk = msg_len > ML_INFO_MAX ? ML_INFO_MAX : msg_len;
  

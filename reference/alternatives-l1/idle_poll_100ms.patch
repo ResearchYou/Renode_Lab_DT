@@ -1,0 +1,39 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -22,7 +22,7 @@
+ static uint8_t msg[5 + ML_VALUE_MAX];
+ static size_t msg_len;
+ static uint8_t txbuf[160];
+-static uint32_t idle_deadline;
++static uint32_t idle_deadline, heard;
+ static bool idle_active;
+ 
+ static bool is_i(uint8_t ctrl)
+@@ -56,8 +56,9 @@
+ 
+ static void arm_idle(void)
+ {
++	heard = ml_now_us();
+ 	idle_active = true;
+-	idle_deadline = ml_now_us() + T_IDLE_US;
++	idle_deadline = heard + 100000u;
+ }
+ 
+ static void handle_frame(const struct ml_frame *f)
+@@ -141,9 +142,13 @@
+ 		uint32_t now = ml_now_us();
+ 
+ 		if (idle_active && (int32_t)(now - idle_deadline) >= 0) {
+-			idle_active = false;
+-			connected = false;
+-			req_len = 0;
++			if ((int32_t)(now - heard) >= (int32_t)T_IDLE_US) {
++				idle_active = false;
++				connected = false;
++				req_len = 0;
++			} else {
++				idle_deadline = now + 100000u;
++			}
+ 		}
+ 		now = ml_now_us();
+ 		uint32_t wait = 100000u;

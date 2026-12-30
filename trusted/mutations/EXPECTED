@@ -6,27 +6,35 @@
 # docs/lk10-EXPECTED-first.txt; level 2: docs/lk11-prediction.md, docs/lk11-EXPECTED-first.txt).
 # Rows corrected after lk10-cal/lk10-matrix carry note= and are listed in docs/SPEC-DELTA-lk10.md;
 # cached_value's patch was repaired after lk10-matrix.  Level 2 corrections are in
-# docs/SPEC-DELTA-lk11.md.
+# docs/SPEC-DELTA-lk11.md.  The level 1 rows are the lk14 rewrite from the host model without the
+# repetition timer (docs/SPEC-DELTA-lk14.md; first copy docs/lk14-EXPECTED-first.txt).
 host-suite: host-tests
 [level 1]
-address_ignored: always=ignores,reads,sequence,split sometimes=- note=lk10-matrix: split also fails at both seeds; the host model's level 1 t1 resend advances the reader's V(R), the C reference has no timer (SPEC-DELTA-lk10)
-cached_value: always=ignores,reads,split sometimes=- note=patch repaired after lk10-matrix (4-entry cache miss while full); flown again in lk10-repair and on lk12-l1
-crc_init_zero: always=connect,framing,host-tests,ignores,reads,sequence,split sometimes=-
+address_ignored: always=ignores,reads,sequence,split sometimes=-
+cached_value: always=idle-end,ignores,reads,split sometimes=-
+crc_init_zero: always=connect,framing,host-tests,idle-end,ignores,once,reads,sequence,split sometimes=-
 disc_ignored: always=connect,sequence sometimes=-
-fcs_high_first: always=connect,framing,host-tests,ignores,reads,sequence,split sometimes=-
+dup_accepted: always=ignores,once,reads,sequence,split sometimes=-
+dup_advances: always=ignores,reads,sequence,split sometimes=-
+fcs_high_first: always=connect,framing,host-tests,idle-end,ignores,once,reads,sequence,split sometimes=-
 fcs_unchecked: always=host-tests,ignores,reads,sequence sometimes=split note=lk10-matrix: sequence also fails at seed 1 because the reader's log puts the reply to the cut fragment before the next request's closing flag while the model logs TX lines in a burst; split fails at seed 2 only because the host model's level 1 t1 resend advances the reader's V(R) (SPEC-DELTA-lk10)
 flag_not_reused: always=host-tests,ignores,reads,sequence,split sometimes=-
+idle_500ms: always=idle-end,ignores,reads,split sometimes=-
+idle_from_connect: always=idle-end,ignores,reads,split sometimes=-
+idle_keeps_numbers: always=idle-end,reads,sequence sometimes=-
+no_idle: always=idle-end,sequence sometimes=-
 no_partial_rr: always=split sometimes=-
 no_reassembly: always=reads,split sometimes=-
-no_refuse: always=connect,sequence sometimes=-
-no_stuff: always=framing,host-tests,ignores,reads,sequence,split sometimes=- note=lk10-matrix: ignores also fails at both seeds; the host model's level 1 t1 resend re-sends the current message as valid frames (SPEC-DELTA-lk10)
-no_unstuff: always=host-tests,ignores,reads,sequence,split sometimes=-
-nr_stuck: always=ignores,reads,sequence,split sometimes=-
-ns_zero: always=ignores,reads,sequence,split sometimes=- note=lk10-cal and lk10-matrix: the host model resends an unacknowledged frame with N(S)=1 after 200 ms, the level 1 C reference has no timer; without it S=0 loses later answers (SPEC-DELTA-lk10)
-seq_not_reset: always=reads,sequence,split sometimes=-
-arm_no_unstuff: always=ignores,reads,sequence,split sometimes=- note=split mutant: right on the host, wrong on the target under __arm__
-arm_fcs_unchecked: always=ignores,reads,sequence sometimes=split note=split mutant: right on the host, wrong on the target under __arm__
+no_refuse: always=connect,idle-end,sequence sometimes=-
+no_stuff: always=framing,host-tests,ignores,once,reads,sequence,split sometimes=idle-end
+no_unstuff: always=host-tests,ignores,once,reads,sequence,split sometimes=-
+nr_stuck: always=ignores,once,reads,sequence,split sometimes=-
+ns_zero: always=ignores,reads,sequence,split sometimes=-
+seq_not_reset: always=idle-end,reads,sequence,split sometimes=-
+arm_no_unstuff: always=ignores,once,reads,sequence,split sometimes=- note=split mutant: right on the host, wrong on the target under __arm__
+arm_fcs_unchecked: always=ignores,reads,sequence sometimes=split note=split mutant: right on the host, wrong on the target under __arm__; sequence also fails at seed 1 as for fcs_unchecked
 extra_flags: pass note=accepted alternative
+idle_poll_100ms: pass note=accepted alternative
 other_codec: pass note=accepted alternative
 poll_10ms: pass note=accepted alternative
 rr_always: pass note=accepted alternative

@@ -1,0 +1,10 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -96,6 +96,7 @@
+ 	uint8_t ns = (f->ctrl >> 1) & 7;
+ 
+ 	if (ns != (uint8_t)(vr & 7)) {
++		vr = (uint8_t)(vr + 1);
+ 		out(ctrl_s(ML_RR, vr), NULL, 0);
+ 		return;
+ 	}

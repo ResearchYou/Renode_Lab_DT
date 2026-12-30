@@ -9,13 +9,14 @@
 
 #include <meterlink.h>
 
+#define T_IDLE_US 2000000u
 #define OP_READ  0x01
 #define OP_DATA  0x81
 
 static uint8_t addr;
 /* TODO(level 2): keep the announced window and maximum field. */
 /* TODO(level 2): keep the frames sent, their offsets, and the retransmission timer. */
-/* TODO(level 2): keep the inactivity timer. */
+/* TODO(level 2): an answer can be longer than 255 bytes; keep offsets wider than 8 bits. */
 static uint8_t vs, vr;
 static bool connected;
 static struct ml_rx rx;
@@ -24,6 +25,8 @@ static size_t req_len;
 static uint8_t msg[5 + ML_VALUE_MAX];
 static size_t msg_len;
 static uint8_t txbuf[160];
+static uint32_t idle_deadline;
+static bool idle_active;
 
 static bool is_i(uint8_t ctrl)
 {
@@ -54,12 +57,19 @@ static void out(uint8_t ctrl, const uint8_t *info, size_t len)
 	ml_send(txbuf, n);
 }
 
+static void arm_idle(void)
+{
+	idle_active = true;
+	idle_deadline = ml_now_us() + T_IDLE_US;
+}
+
 static void handle_frame(const struct ml_frame *f)
 {
 	if (f->addr != addr) {
 		return;
 	}
 	if (f->ctrl == ML_CONNECT && f->len == 2) {
+		arm_idle();
 		connected = true;
 		vs = 0;
 		vr = 0;
@@ -79,6 +89,7 @@ static void handle_frame(const struct ml_frame *f)
 		}
 		return;
 	}
+	arm_idle();
 	if (is_s(f->ctrl)) {
 		/* TODO(level 2): take its acknowledgement. */
 		/* TODO(level 2): stop while not ready and send again at once when ready arrives. */
@@ -90,7 +101,6 @@ static void handle_frame(const struct ml_frame *f)
 	uint8_t ns = (f->ctrl >> 1) & 7;
 
 	/* TODO(level 2): take the acknowledgement in f->ctrl's N(R). */
-	/* TODO(level 2): answer a request frame received again with ready only. */
 	if (ns != (uint8_t)(vr & 7)) {
 		out(ctrl_s(ML_RR, vr), NULL, 0);
 		return;
@@ -136,15 +146,35 @@ void ml_run(void)
 {
 	addr = ml_address();
 	memset(&rx, 0, sizeof(rx));
-	/* TODO(level 2): restart the inactivity timer on connect and on every good frame. */
-	/* TODO(level 2): give the connection up after 2 s without a good frame. */
 	for (;;) {
+		uint32_t now = ml_now_us();
+
+		if (idle_active && (int32_t)(now - idle_deadline) >= 0) {
+			idle_active = false;
+			connected = false;
+			req_len = 0;
+		}
+		now = ml_now_us();
+		uint32_t wait = 100000u;
+
+		if (idle_active) {
+			int32_t d = (int32_t)(idle_deadline - now);
+
+			if (d < 0) {
+				d = 0;
+			}
+			if ((uint32_t)d < wait) {
+				wait = (uint32_t)d;
+			}
+		}
 		uint8_t b;
 		struct ml_frame f;
 
 		/* TODO(level 2): send again when the retransmission timer runs out. */
-		if (ml_byte_get(&b, 100000u) && ml_rx_byte(&rx, b, &f)) {
-			handle_frame(&f);
+		if (ml_byte_get(&b, wait)) {
+			if (ml_rx_byte(&rx, b, &f)) {
+				handle_frame(&f);
+			}
 		}
 	}
 }

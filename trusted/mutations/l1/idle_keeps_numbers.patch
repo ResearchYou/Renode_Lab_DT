@@ -1,0 +1,33 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -23,7 +23,7 @@
+ static size_t msg_len;
+ static uint8_t txbuf[160];
+ static uint32_t idle_deadline;
+-static bool idle_active;
++static bool idle_active, idle_dropped;
+ 
+ static bool is_i(uint8_t ctrl)
+ {
+@@ -68,8 +68,11 @@
+ 	if (f->ctrl == ML_CONNECT && f->len == 2) {
+ 		arm_idle();
+ 		connected = true;
+-		vs = 0;
+-		vr = 0;
++		if (!idle_dropped) {
++			vs = 0;
++			vr = 0;
++		}
++		idle_dropped = false;
+ 		req_len = 0;
+ 		out(ML_ACCEPT, f->info, 2);
+ 		return;
+@@ -143,6 +146,7 @@
+ 		if (idle_active && (int32_t)(now - idle_deadline) >= 0) {
+ 			idle_active = false;
+ 			connected = false;
++			idle_dropped = true;
+ 			req_len = 0;
+ 		}
+ 		now = ml_now_us();

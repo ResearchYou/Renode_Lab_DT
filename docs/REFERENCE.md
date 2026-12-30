@@ -8,7 +8,7 @@ CRC-16/X-25 (`ml_fcs`), byte stuffing and building (`ml_build`), and the byte-by
 
 | Tree | What it is | Requirements |
 |---|---|---|
-| `reference/firmware-l1/src` | level 1 reference | R1..R7: frames, connect/disconnect/refusal, request reassembly and one-frame answer, modulo-8 N(S)/N(R), damaged/foreign frames ignored. `ml_may_send` and `ml_acked` keep the stub bodies. |
+| `reference/firmware-l1/src` | level 1 reference | R1..R7, R14, R15: frames, connect/disconnect/refusal, request reassembly and one-frame answer, modulo-8 N(S)/N(R), damaged/foreign frames ignored, repeated request acknowledged without another register read, 2 s inactivity timeout. `ml_may_send` and `ml_acked` keep the stub bodies. |
 | `reference/firmware-l2/src` | level 2 reference | R1..R15: maximum information field from connect, announced window, immediate fill, not-ready pause and resume, 200 ms retransmission of all outstanding frames, repeated request acknowledged without another register read, 2 s inactivity timeout. |
 | `levels/1/LEVEL`, `levels/2/LEVEL` | the level numbers | `1` and `2` |
 | `levels/2/firmware/src` | level 2 starter | the level 1 reference with `TODO(level 2)` comment lines where the new work goes; the two L2 pure functions remain stubs |
@@ -19,8 +19,8 @@ starter's `ml_frame.c` and `meterlink.c`. Measured (see `docs/TRUSTED.md` for th
 `docs/SPEC-DELTA-lk06.md` for the count against the SPEC's 220 / 110 estimates):
 
 ```
-level 1 (firmware/src -> reference/firmware-l1/src): ml_frame.c 73, meterlink.c 116, total 189
-level 2 (levels/2/firmware/src -> reference/firmware-l2/src): ml_frame.c 9, meterlink.c 176, total 185
+level 1 (firmware/src -> reference/firmware-l1/src): ml_frame.c 68, meterlink.c 145, total 213
+level 2 (levels/2/firmware/src -> reference/firmware-l2/src): ml_frame.c 13, meterlink.c 146, total 159
 ```
 
 Both totals are under the 250 cap. `tests/test_reference.py` checks the tree shape, that the
