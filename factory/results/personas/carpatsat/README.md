@@ -86,3 +86,21 @@ later image and item (g) is judged on a round on that image.
    put at the minute of the block's start (74.4). By the rule of `pace.py` (typing is pro
    rata, deleting is free); noted so that the two runs at the same minute are not read as a
    repeat of the same code.
+
+## 28 Dec 2026: the rounds on `cs15-l1` and `cs15-l2` (written up 30 Dec)
+
+| Level | Passed | Persona minute of the pass | First judged run passes | Hints |
+|---|---|---|---|---|
+| 1 | 6 of 6 | 26 to 96 of 180 | 4 of 6 | 0 |
+| 2 | 6 of 6 | 23 to 69 of 180 | 0 of 6 | 6 (two personas) |
+
+**That nobody passed level 2 on the first run was the grader's doing.** Five of the six wrote a planner that
+predicts the charge at the eclipse with the payload running; the case `planner-on-at-140-with-20-s-to-eclipse` failed
+it although it keeps both limits (200 draws of the plant, 0 failures). Three also counted the record generation
+from 1 again after both copies were lost, which `record-repair-store` failed. Flown past the host suite on `cs15-l2`
+at seeds 1 to 3, the first submissions of ana-georgescu, andrei-ionescu and darius-stan pass every run check;
+ioana-popescu's fails `latch-up` as well, and sofia-martins's was not flown to the end.
+
+Corrected in `cs16` (`a86e039c`, `docs/cs16-forward-planners.md` in the scenario). The statement's sentence "a
+predictive planner with a reserve from 8 to 24 points passes" was true for one kind of prediction only and is
+now a list of three. The numbers of level 2 above say nothing about its difficulty; a round on `cs16-l2` follows.

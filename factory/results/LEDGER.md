@@ -4709,3 +4709,20 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   those of step 1.
 - **STATUS.md had grown to 6065 lines** although its first sentence says it is rewritten at every check-in. It is
   now under 120 lines; the old one is `plans/archive/STATUS-202612.md`.
+
+## 30 Dec 11:10: the same fault in a second scenario; a tool that looks for it in all of them
+
+- **CarpatSat level 2** failed two correct designs (`cs16`, commit `a86e039c`): the planner five of six personas wrote
+  first, and a record count that starts again from 1 after both copies are lost. The case's derivation in the tree was
+  careful, and complete for the two kinds of planner its author knew. While reading it, three more faults of the same
+  kind: a drawn charge of up to 124.5 %, a drawn low charge at which a planner the statement promises says yes (about
+  one draw in five), and a sun without array power.
+- Why no gate item saw it: matrix, margins, accepted designs and family test all start from the reference. The only
+  designs that came from somewhere else were the personas', and a red host suite ended their run before the twin could
+  disagree. "0 of 6 on the first run" was read as difficulty.
+- New: `factory/bin/replay_rejected.py`, a paragraph in the contract (section 8) and in the persona guide. 128
+  firmwares of 25 images had been stopped by a host suite alone; all are flown past it on the images of record
+  (`~/lab-runs/replay-1230`, report there; the commit message of `532d3882` says 127).
+- **My flights took the namespace's whole memory quota** (22 GiB) and worker `mp07` waited 8 minutes for a pod. Rows
+  peak under 1 GiB, so a batch asks for 1400 MiB now, and `~/lab-scratch/bin/quota-room.py` lets one start only when
+  every worker keeps room for two pods.
