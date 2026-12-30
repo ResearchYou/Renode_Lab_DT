@@ -34,7 +34,7 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 | `~/lab-runs/uv17/` | UndaVerde `uv17`: findings U1, U2 repaired | `1f27b292` |
 | `~/lab-runs/gs08/` | GridSync `gs08`: finding G1 repaired | `6f5286bc` |
 | `~/lab-runs/pv12/` | PinVault `pv12`: findings P1, P2 repaired | `5912e9a8` |
-| `~/lab-runs/kit171/` | two pods on one node with one user number and with two (labkit 1.7.1) | not committed yet |
+| `~/lab-runs/kit171/` | two pods on one node: with one user number done, with two waiting for room (labkit 1.7.1) | kit committed |
 | replay | persona firmwares only a host suite stopped, 16 of 25 packs left | `~/lab-runs/cs16/orch.log` |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
@@ -45,7 +45,7 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 
 1. Take each flight's result: compare clean -> margins, INSTRUCTOR and MEASUREMENTS, registry entry, gate. A clean record needs
    mismatch 0 at every level.
-2. Commit labkit 1.7.1 when the two-pod run is done, build the base image `...-kit1.7.1`; every scenario takes it with its next image.
+2. When the two-pod run of labkit 1.7.1 is done, build the base image `...-kit1.7.1`; every scenario takes it with its next image.
 3. Review `au03`; then fly AquaLine and QuakeNet with new tags.
 4. Review `ps01`; then step 1 of PartiSafe's build (the twin's constants).
 5. When FEP is back: probe, at most six streams; rounds on `cs17-l2`, `lk17-l1` (150 min), `mp14-l1` (hints and surfaces are ready; pass `TOKEN_END`); then the repaired ones that

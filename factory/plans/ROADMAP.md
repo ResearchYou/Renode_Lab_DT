@@ -275,3 +275,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Kit 1.7.1 (30 Dec 15:15): the participant's user number is the container's own; before it all runs of a node shared 512 processes. Every scenario takes it with its next image; before a course runs on one server all images need it.
 
 > Audit (30 Dec 15:15): second half done (`au02`): AquaLine and QuakeNet level 2, one finding each, repairs with `au03`. Nothing tried yet at the ends: SkyPatch with 64-byte GET blocks, VanGate's cycle at 45 and 55 ms, YubiKey level 4 with alternating sectors, UnderDeck with a complementary filter: each would be an accepted row.
+
+> PressGuard (30 Dec 15:20): two of the four items of `ps20`'s floor case are in the source (`dev/pressguard-wire`): a spent two-hand start in the statement, the ram's state in the detail. "OSSD" and "type IIIC" are in the glossary already. Left: the report shows only the tail of a node's log.
+
+> HALO (30 Dec 15:20): the level 2 statement names `science` among the starter's failing checks (`83b7693d`); next image.
