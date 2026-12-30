@@ -1,0 +1,7 @@
+/* The bench is at 0x50000000 and uses NVIC line 62 (ETH, unused); the console is USART2. */
+/ {
+	chosen {
+		zephyr,console = &usart2;
+		zephyr,shell-uart = &usart2;
+	};
+};
