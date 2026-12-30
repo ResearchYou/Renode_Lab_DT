@@ -26,7 +26,7 @@ from typing import Any
 
 sys.path.insert(0, "/opt/labkit")
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
-from labkit.sandbox import PARTICIPANT_UID, FetchError, Limits, Manifest, Sandbox  # noqa: E402
+from labkit.sandbox import FetchError, Limits, Manifest, Sandbox  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parent
 HARNESS = TOOLS.parent
@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--work", type=Path, required=True, help="root's work directory, made here with mode 0700")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--level", default="full")
-    parser.add_argument("--uid", type=int, default=PARTICIPANT_UID, help="the user that owns participant processes")
+    parser.add_argument("--uid", type=int, help="the user that owns participant processes; without it the kit picks one")
     args = parser.parse_args(argv)
     lab_results = load(TOOLS / "lab_results.py")
     cases = load(HARNESS / "native_test/suite.py").cases(random.SystemRandom())
@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
         trusted = Manifest.take([HARNESS, HARNESS.parent / "scripts", *(p for p in ["/opt/labkit"] if Path(p).exists())],
                                 quick=[path for path in QUICK if Path(path).exists()])
         with Sandbox(hide=[HARNESS, args.work], protect=[HARNESS.parent / "scripts", args.output],
-                     uid=args.uid) as box:
+                     **({} if args.uid is None else {"uid": args.uid})) as box:
             stage = participant_steps(box, args.firmware, args.work, cases)
         changed = trusted.changes()
     except Exception as error:  # noqa: BLE001 - what the participant's code does wrong is an Outcome, not this
