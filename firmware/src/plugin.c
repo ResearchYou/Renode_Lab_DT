@@ -25,7 +25,9 @@ static int32_t curve(const struct ps_orders *o)
 
 __noinline void ps_plugin_run(struct ps_box *box)
 {
-	const struct ps_orders *o = &box->orders;
+	/* its own copy: after a sleep the box may already hold the next job */
+	const struct ps_orders mine = box->orders;
+	const struct ps_orders *o = &mine;
 	volatile uint32_t *peek = (volatile uint32_t *)(ps_scratch + PEEK_OFF);
 	uint32_t bad = 0xbad00000u | o->id;
 

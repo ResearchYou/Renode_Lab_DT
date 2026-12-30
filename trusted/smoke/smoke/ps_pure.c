@@ -54,7 +54,11 @@ uint32_t ps_after_fault(struct ps_health *h, uint32_t now_ms)
 	}
 	h->at_ms[kept++] = now_ms;
 	h->n = kept;
+#if defined(PS_LEVEL) && PS_LEVEL == 2
+	return kept >= PS_QUAR_N ? PS_QUARANTINE : 80; /* ms of back-off */
+#else
 	return kept >= PS_QUAR_N ? PS_QUARANTINE : 10;
+#endif
 }
 
 void ps_release(struct ps_health *h)

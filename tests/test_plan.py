@@ -12,14 +12,15 @@ import gen_plan  # noqa: E402
 parti = gen_plan.parti
 
 
-@pytest.mark.parametrize("seed", (1, 2, 3))
-def test_written_plan_is_the_drawn_plan(tmp_path, seed):
-    assert gen_plan.main(["--level", "1", "--seed", str(seed), "--out", str(tmp_path / "p")]) == 0
-    plan = parti.draw(1, seed)
+@pytest.mark.parametrize("level, seed", ((1, 1), (1, 2), (1, 3), (2, 1), (2, 2)))
+def test_written_plan_is_the_drawn_plan(tmp_path, level, seed):
+    args = ["--level", str(level), "--seed", str(seed), "--out", str(tmp_path / "p")]
+    assert gen_plan.main(args) == 0
+    plan = parti.draw(level, seed)
     assert gen_plan.from_json((tmp_path / "p.json").read_text()) == plan
     rows = [r.split() for r in (tmp_path / "p.txt").read_text().splitlines()]
     head = {r[0]: r[1] for r in rows if r[0] != "job"}
-    assert head == {"PSPLAN": "1", "level": "1", "seed": str(seed), "secret": str(plan.secret),
+    assert head == {"PSPLAN": "1", "level": str(level), "seed": str(seed), "secret": str(plan.secret),
                     "end": str(plan.end)}
     jobs = [r for r in rows if r[0] == "job"]
     assert len(jobs) == len(plan.jobs)

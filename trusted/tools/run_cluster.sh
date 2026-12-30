@@ -3,8 +3,9 @@
 # build is reported and the next run goes on.
 #   run_cluster.sh "label:plan:limit_s:variant:defs:watch" ...
 # plan: $WORK/plans/<plan>.txt; limit_s: wall seconds Renode may take (timeout by pid);
-# variant: "stub" (firmware/ as it is) or "smoke" (trusted/smoke/smoke laid over firmware/src);
-# defs: -D macros joined by "+"; watch: 1 (watchpoints on) or 0.
+# variant: "stub" (firmware/ as it is), "smoke" (trusted/smoke/smoke laid over firmware/src) or
+# "measure" (the same, with trusted/smoke/measure's supervisor.c in place of the smoke's);
+# defs: -D macros joined by "+" (PS_LEVEL=2 for level 2); watch: 1 (watchpoints on) or 0.
 set -u
 WORK=${PS_WORK:-/work/p}
 OUT=/workspace/output
@@ -21,7 +22,8 @@ for spec in "$@"; do
     tree="$BUILD/tree_$key"
     rm -rf "$tree"
     cp -r "$WORK/firmware" "$tree"
-    [ "$variant" = smoke ] && cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/"
+    case "$variant" in smoke|measure) cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/" ;; esac
+    [ "$variant" = measure ] && cp "$WORK"/trusted/smoke/measure/*.c "$tree/src/"
     flags=""
     for d in ${defs//+/ }; do flags="$flags -D$d"; done
     if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- "-DEXTRA_CFLAGS=$flags" \
@@ -46,6 +48,7 @@ for spec in "$@"; do
   /usr/bin/time -o "$d/time.txt" -f "wall=%e user=%U sys=%S maxrss_kb=%M" \
       timeout "$limit" renode --disable-xwt --console --plain -e "include @$d/run.resc" \
       > "$d/renode.log" 2>&1 < /dev/null || rc=$?
+  echo "rc=$rc limit_s=$limit" > "$d/rc.txt"
   if [ -f "$d/bench.log" ]; then
     echo "RENODE $label rc=$rc $(tail -1 "$d/time.txt") lines=$(wc -l < "$d/bench.log") md5=$(md5sum < "$d/bench.log" | cut -c1-12)"
     echo "  first='$(head -1 "$d/bench.log")' last='$(tail -1 "$d/bench.log")'"

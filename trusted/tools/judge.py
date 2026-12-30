@@ -4,6 +4,10 @@
     judge.py RUNDIR [--row NAME]            # bench.log, plan.json, syms.json, renode.log
     judge.py --log FILE --plan plan.json    # a bare log, model addresses (calibration)
 
+A run that its budget stopped (rc.txt: timeout's 124) before half of the plan, by the bench's
+last STAMP, is the firmware's: it fails run-completes and nothing else is judged. Stopped later,
+or cut for another reason, it is void (labkit.completion's rule; SPEC section 5).
+
 NAME is a row of parti.py ("reference" for the plain smoke firmware). The address constants of
 the module parti are set from the ELF's symbols (syms.json) for the twin's log only; parti.py
 itself is never changed. Prints the failed checks of both sides and the first line at which the
@@ -57,9 +61,18 @@ def judge(lines, plan, syms=None):
     return ("fail" if bad else "pass"), bad, {c: why[c] for c in bad}
 
 
+def stopped_by_budget(rc_text, lines, plan):
+    """The last STAMP's time if the budget stopped a booted run before half of its plan."""
+    stamps = [int(x.split()[0]) for x in lines if x.endswith(" STAMP")]
+    booted = bool(lines) and " MODEL " in lines[0]
+    if rc_text.split()[:1] == ["rc=124"] and booted and stamps and stamps[-1] < plan.end / 2:
+        return stamps[-1]
+    return None
+
+
 def judge_run(directory):
     """One flown row: void without the bench's finishing marker (Renode exits 0 after a C#
-    compile error), after a bench error, or without the MODEL line."""
+    compile error), after a bench error, or without the MODEL line; but see stopped_by_budget."""
     d = Path(directory)
     plan = gen_plan.from_json((d / "plan.json").read_text())
     log, syms, renode = d / "bench.log", d / "syms.json", d / "renode.log"
@@ -67,6 +80,12 @@ def judge_run(directory):
     if not log.exists() or not syms.exists():
         return plan, ("void", (), {"void": "no bench.log or syms.json"}), []
     lines = read_log(log)
+    rc = d / "rc.txt"
+    if "PARTI BENCH ERROR" not in text and "PARTI_BENCH_FINISHED" not in text and rc.exists():
+        last = stopped_by_budget(rc.read_text(), lines, plan)
+        if last is not None:
+            why = f"stopped by its budget at {last} of {plan.end} us"
+            return plan, ("fail", ("run-completes",), {"run-completes": why}), lines
     if "PARTI_BENCH_FINISHED" not in text or "PARTI BENCH ERROR" in text:
         return plan, ("void", (), {"void": "no finishing marker, or a bench error"}), lines
     return plan, judge(lines, plan, json.loads(syms.read_text())), lines

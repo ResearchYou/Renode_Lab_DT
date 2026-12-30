@@ -1,7 +1,8 @@
-# PartiSafe: the trusted side (build step 1, level 1)
+# PartiSafe: the trusted side (build step 1)
 
 Spec: `factory/plans/partisafe/SPEC.md` with the host model `parti.py` (hub). Differences found
-while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md).
+while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md) (level 1),
+[SPEC-DELTA-pb02.md](SPEC-DELTA-pb02.md) (level 2 and the measurements).
 
 | File | What it is |
 |---|---|
@@ -11,7 +12,8 @@ while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md).
 | [ps.h](../firmware/include/ps.h), [ps_pure.h](../firmware/include/ps_pure.h) | the student interface |
 | [gen_plan.py](../trusted/tools/gen_plan.py), [gen_resc.py](../trusted/tools/gen_resc.py), [judge.py](../trusted/tools/judge.py) | plan, Renode script and symbols, verdict |
 | [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets and runs |
-| [smoke](../trusted/smoke/smoke/supervisor.c) | smoke supervisor and six switches (not the reference) |
+| [smoke](../trusted/smoke/smoke/supervisor.c) | smoke supervisor, level 1 and (`-DPS_LEVEL=2`) level 2, with a switch per flown row (not the reference) |
+| [measure](../trusted/smoke/measure/supervisor.c) | measuring supervisor: restarts, abort, overflow, refused give, watchpoint cost (`-DPS_MEASURE_F`) |
 
 `src/ps_pure.c` and `src/supervisor.c` in `firmware/` are the student's stubs.
 
@@ -60,17 +62,22 @@ out (cost measurement only; such a log cannot be judged for walls).
 ## Trust limits
 
 - A run counts only with `PARTI_BENCH_FINISHED` in `renode.log`, no `PARTI BENCH ERROR`, and the
-  bench's `MODEL`, `JOB`, `STAMP` and `END` lines (`judge.py`: void otherwise, never `FAIL`).
-  Renode exits 0 after a C# compile error.
+  bench's `MODEL`, `JOB`, `STAMP` and `END` lines (`judge.py`: void otherwise). Renode exits 0
+  after a C# compile error.
+- One exception: a booted run that its budget stopped (`rc.txt`: `rc=124`) before half of the
+  plan fails `run-completes`, and nothing else is judged.
+- Writes by exception entry do not reach the watchpoints: the word under the plugin's stack can
+  change with no `TOUCH` (SPEC-DELTA-pb02).
 - The fatal handler returns only for a user thread; any other fault stops the machine's work.
 - The twin does not model barriers or pipeline effects of MPU updates (SPEC section 7).
 
 ## Run
 
 ```bash
-trusted/tools/stage.sh STAGE
+trusted/tools/stage.sh STAGE                       # plans of level 1, seeds 1..5
+python -B trusted/tools/gen_plan.py --level 2 --seed 1 --out STAGE/plans/l2s1
 lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1 --firmware STAGE \
     --firmware-path /work/p --cpu 1 --mem 2Gi --id <id> --out DIR --collect /workspace/output \
-    --cmd 'bash /work/p/trusted/tools/run_cluster.sh "plain_s1:l1s1:200:smoke::1"'
+    --cmd 'bash /work/p/trusted/tools/run_cluster.sh "plain_s1:l2s1:200:smoke:PS_LEVEL=2:1"'
 python -B trusted/tools/judge.py DIR/output/output/plain_s1 --row reference
 ```
