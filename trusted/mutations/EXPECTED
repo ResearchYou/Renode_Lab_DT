@@ -48,3 +48,4 @@ alt4_hk_be32: pass note=accepted alternative design (accepted/alt4_hk_be32.patch
 alt5_tc_xor: pass note=accepted alternative design (accepted/alt5_tc_xor.patch)
 alt6_keepalive_late: pass note=the 0x200 keepalive from a timer serviced up to 20 ms late (520 ms gap; accepted/alt6_keepalive_late.patch)
 gate_planner: pass note=a fixed threshold with hysteresis, budget.py's gate(10) (accepted/gate_planner.patch)
+forward_planner: pass note=counts the payload's own drain until the eclipse, reserve 20 points; five of six personas wrote this planner first and the suite of cs15 failed it (accepted/forward_planner.patch)

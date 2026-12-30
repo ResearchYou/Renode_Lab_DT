@@ -159,6 +159,7 @@ static void planner(const lk_args *in)
 	inp.eclipse_exit_ds = (uint16_t)lk_int(in, 4);
 	inp.rate_x100 = (uint16_t)lk_int(in, 5);
 	inp.payload_w10 = (uint8_t)lk_int(in, 6);
+	inp.array_w10 = inp.sun ? 45 : 0; /* what the array reports: 4.5 W in sun, nothing in eclipse */
 	bool on = planner_payload(&p, &inp);
 	lk_ret_u64(on ? 1u : 0u);
 	lk_ret_u64(p.on ? 1u : 0u);

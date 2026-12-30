@@ -27,7 +27,7 @@ LEVEL2 = {"payload_whenever_sun": "R11", "payload_never": "R12", "counter_in_ram
 SPLIT = {"planner_split": "R11", "record_split": "R13", "fault_split": "R14"}
 ACCEPTED_L1 = ("alt1_ccsds_bits", "alt2_tc_window", "alt3_modes_guards", "alt4_hk_be32",
                "alt5_tc_xor", "alt6_keepalive_late")
-ACCEPTED = ACCEPTED_L1 + ("gate_planner",)     # level 2
+ACCEPTED = ACCEPTED_L1 + ("gate_planner", "forward_planner")     # level 2
 
 
 @pytest.fixture(scope="module")

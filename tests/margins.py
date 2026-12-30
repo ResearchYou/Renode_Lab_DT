@@ -50,7 +50,7 @@ COUNTED = [
      "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed."},
 ]
 SOLUTIONS = ["alt1_ccsds_bits", "alt2_tc_window", "alt3_modes_guards", "alt4_hk_be32", "alt5_tc_xor",
-             "alt6_keepalive_late", "gate_planner"]
+             "alt6_keepalive_late", "gate_planner", "forward_planner"]
 NATIVE = [
     {"check": "energy-floor", "level": 2, "quantity": "lowest true charge after NOMINAL", "unit": "%",
      "sense": "min", "limit": 44.0, "worst": 57.87, "worst_draw": "seed 559", "draws": 1000,

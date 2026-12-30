@@ -7,7 +7,7 @@
  * sun, must keep true charge at or above the 46.0 % floor after the first NOMINAL (R11), and
  * must give at least 30.0 % of the payload time of the best schedule for the drawn orbit (R12). The
  * energy numbers: battery 7.6 to 8.4 Wh, array 4.2 to 4.8 W in sun, loads base 0.90, ADCS 0.70,
- * heater 0.70 and payload 3.60 W each +-4 %, gauge +-1 %. */
+ * heater 0.70 and payload 4.00 W each +-4 %, gauge +-1 %. */
 #include "obc_modules.h"
 
 bool planner_payload(struct planner *p,

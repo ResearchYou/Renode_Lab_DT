@@ -1,5 +1,8 @@
 # cs14: what a planner case may ask of every design
 
+> cs16 replaced the cases of this note: it knew two kinds of planner and there is a third.
+> See `cs16-forward-planners.md`.
+
 The statement (`levels/2/problem/problem.md:134`) promises two designs, not the reference's
 thresholds: "A predictive planner with a reserve from 18 to 24 points above the floor plus one
 eclipse passes both limits (the reference uses 20 points), and a fixed threshold with hysteresis

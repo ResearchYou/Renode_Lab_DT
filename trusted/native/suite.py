@@ -234,32 +234,37 @@ def _level2_cases(r: random.Random) -> list[Case]:
     out: list[Case] = []
 
     # ---- planner ------------------------------------------------------------------------------
-    # Only what every planner the statement names must do: off in eclipse, off below the
-    # floor plus one eclipse (46.0 + 14.4 = 60.4 %, 120.8 u8; 120 is below it), on above the
-    # highest switch-on threshold of the named family at zero seconds to eclipse (reserve 24
-    # with hysteresis: 170 u8), and at 20 s to eclipse above its highest threshold there
-    # (fixed reserve 10 turns on at 140 u8; reserve 24 predictive needs 170 - 35 gain = 135).
-    # See docs/cs14-planner-cases.md.
-    high = r.randrange(180, 250)
-    low = r.randrange(30, 120)
+    # Only what every planner that keeps both limits must do, however it predicts: off in eclipse,
+    # off below the floor plus one eclipse (46.0 + 14.4 = 60.4 %, 120.8 u8; 120 is below it), on at
+    # 90 % with the eclipse at hand, and on with a full battery and 20 s of sun left, where a
+    # planner that counts the payload's own drain still sees 86 % at the eclipse.  With 20 s of sun
+    # left the drawn low charge stays at 42.5 % or less: a planner with 8 points of reserve that
+    # counts the charge still to come may already say yes at 51.5 %.  What lies between is the
+    # student's choice.  See docs/cs16-forward-planners.md.
+    high = r.randrange(181, 201)
+    low = r.randrange(30, 86)
     out += [
-        Case("planner-eclipse-off", "planner", (1, 200, 0, 0, 0, 0, 0), (0, 0)),
+        Case("planner-eclipse-off", "planner", (1, 200, 0, 0, 0, 0, 40), (0, 0)),
         Case("planner-off-in-eclipse", "planner", (0, 200, 0, 300, 0, 0, 0), (0, 0)),
-        Case("planner-high-charge-on", "planner", (0, 170, 1, 0, 0, 0, 0), (1, 1)),
-        Case("planner-high-charge-on-state", "planner", (1, 170, 1, 0, 0, 0, 0), (1, 1)),
+        Case("planner-high-charge-on", "planner", (0, 180, 1, 0, 0, 0, 0), (1, 1)),
+        Case("planner-high-charge-on-state", "planner", (1, 180, 1, 0, 0, 0, 40), (1, 1)),
         Case("planner-random-high-on", "planner", (0, high, 1, 0, 0, 0, 0), (1, 1)),
-        Case("planner-random-high-on-state", "planner", (1, high, 1, 0, 0, 0, 0), (1, 1)),
+        Case("planner-random-high-on-state", "planner", (1, high, 1, 0, 0, 0, 40), (1, 1)),
+        Case("planner-full-with-20-s-of-sun-on", "planner", (0, 200, 1, 200, 0, 0, 0), (1, 1)),
+        Case("planner-full-with-20-s-of-sun-on-state", "planner", (1, 200, 1, 200, 0, 0, 40), (1, 1)),
         Case("planner-low-charge-off", "planner", (0, 120, 1, 0, 0, 0, 0), (0, 0)),
         Case("planner-random-low-with-sun", "planner", (0, low, 1, 200, 0, 0, 0), (0, 0)),
-        Case("planner-off-already-on-119", "planner", (1, 119, 1, 0, 0, 0, 0), (0, 0)),
-        Case("planner-on-at-140-with-20-s-to-eclipse", "planner", (0, 140, 1, 200, 0, 0, 0), (1, 1)),
+        Case("planner-off-already-on-119", "planner", (1, 119, 1, 0, 0, 0, 40), (0, 0)),
     ]
 
     # ---- record -------------------------------------------------------------------------------
     empty = (0, 0, 0, 0, 0, 0, 0)
     store1 = _record_bytes(1, 100, 5, 2)
     store2 = _record_bytes(2, 101, 16383, 1)
-    store3 = _record_bytes(3, 102, 7, 0)
+    # With both copies damaged nothing is left to count on from. A board that goes on from the count it
+    # still has in RAM stores generation 3, one that starts again as at the first boot stores 1.
+    store3, again = _record_bytes(3, 102, 7, 0), _record_bytes(1, 102, 7, 0)
+    loaded3, loaded_again = ((1, *struct.unpack("<IIHBBI", record)) for record in (store3, again))
     out += [
         Case("record-empty-first-boot", "record_load", (), empty, group="record"),
         Case("record-first-store-both-copies", "record_store", (100, 5, 2), (store1, store1), group="record"),
@@ -273,9 +278,11 @@ def _level2_cases(r: random.Random) -> list[Case]:
              group="record"),
         Case("record-flip-b-crc", "record_flip", (1, 12, 0), (0,), group="record"),
         Case("record-load-both-damaged", "record_load", (), empty, group="record"),
-        Case("record-repair-store", "record_store", (102, 7, 0), (store3, store3), group="record"),
-        Case("record-load-after-repair", "record_load", (), (1, 3, 102, 7, 0, 0, struct.unpack("<I", store3[12:])[0]),
-             group="record"),
+        Case("record-repair-store", "record_store", (102, 7, 0),
+             lambda v: v[0] == v[1] and v[0] in (store3, again), group="record",
+             show=f"{store3.hex()} (or generation 1: {again.hex()}) in both copies"),
+        Case("record-load-after-repair", "record_load", (), lambda v: v in (loaded3, loaded_again), group="record",
+             show=", ".join(map(str, loaded3)) + " (or generation 1 and its CRC)"),
     ]
     for copy, copy_name in ((0, "a"), (1, "b")):
         for field, offset in RECORD_FIELDS.items():

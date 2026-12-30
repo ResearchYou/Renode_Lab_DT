@@ -1,0 +1,32 @@
+--- a/src/planner.c
++++ b/src/planner.c
+@@ -1,21 +1,20 @@
+-/* When to run the payload: only in sun, and only if the sun that is left still charges the battery
+- * to what the next eclipse needs, with 20 points of reserve. */
++/* When to run the payload: only in sun, and only if the charge at the eclipse is still the floor,
++ * one eclipse and 20 points of reserve with the payload running until then. */
+ #include "obc_modules.h"
+ 
+ #define FLOOR_U8 92    /* 46 %, in 0.5 % steps */
+-#define ECLIPSE_U8 28  /* one eclipse in NOMINAL takes up to 14 % */
++#define ECLIPSE_U8 29  /* one eclipse in NOMINAL takes up to 14.4 % */
+ #define RESERVE_U8 40  /* 20 points */
+ #define HYSTERESIS_U8 2
++#define LOADS_W10 56   /* base 0.90, ADCS 0.70 and payload 4.00 W */
+ 
+ bool planner_payload(struct planner *p, const struct obc_inputs *in)
+ {
+-	/* Gain without the payload: the array's lowest 4.2 W less 1.6 W of loads at +4 %, on the
+-	 * largest battery, 8.4 Wh: 0.922 % per bench second (one bench second is 110 s of orbit).
+-	 * The last second is kept out. */
+-	int left_ds = (int)in->eclipse_entry_ds - 10;
+-	int gain_u8 = left_ds > 0 ? left_ds * 1845 / 10000 : 0;
++	/* With the payload on the array gives less than the loads take: the battery loses the
++	 * difference until the eclipse. 0.1 W for 0.1 s is 0.0076 u8 of an 8.0 Wh battery. */
++	int drain_u8 = (LOADS_W10 - in->array_w10) * (int)in->eclipse_entry_ds * 76 / 10000;
+ 	int needed_u8 = FLOOR_U8 + ECLIPSE_U8 + RESERVE_U8 + (p->on ? 0 : HYSTERESIS_U8);
+ 
+-	p->on = in->sun && in->soc + gain_u8 >= needed_u8;
++	p->on = in->sun && in->soc - drain_u8 >= needed_u8;
+ 	return p->on;
+ }

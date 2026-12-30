@@ -87,7 +87,7 @@ def test_a_firmware_that_prints_passing_lines_fails(tmp_path, level):
 
 
 ACCEPTED = sorted(p.stem for p in (ROOT / "accepted").glob("*.patch"))
-ACCEPTED_L1 = [name for name in ACCEPTED if name != "gate_planner"]
+ACCEPTED_L1 = [name for name in ACCEPTED if not name.endswith("_planner")]
 
 
 def patched_reference(level: int, name: str, dest: Path) -> Path:
@@ -107,9 +107,16 @@ def test_every_accepted_patch_passes_the_host_suite(level, names, tmp_path):
                             f"of {len(verdict.results)} cases right; {failed}")
 
 
-# The family the statement names (levels/2/problem/problem.md:134): each member changes only
-# the reserve constant of the reference or the threshold pair of accepted/gate_planner.patch.
+# The three families the statement names (levels/2/problem/problem.md, "Energy planning"): each member
+# changes only the reserve of the reference or of accepted/forward_planner.patch, or the threshold
+# pair of accepted/gate_planner.patch.
 FAMILY = {
+    "forward_reserve_4": ("forward", {"#define RESERVE_U8 40": "#define RESERVE_U8 8"}),
+    "forward_reserve_12": ("forward", {"#define RESERVE_U8 40": "#define RESERVE_U8 24"}),
+    "forward_reserve_20": ("forward", {}),
+    "forward_reserve_20_no_hysteresis": ("forward", {"#define HYSTERESIS_U8 2": "#define HYSTERESIS_U8 0"}),
+    "forward_reserve_20_small_battery": ("forward", {"* 76 / 10000": "* 80 / 10000", "LOADS_W10 56": "LOADS_W10 58"}),
+    "predictive_reserve_8": ("reference", {"#define RESERVE_U8 40": "#define RESERVE_U8 16"}),
     "predictive_reserve_18": ("reference", {"#define RESERVE_U8 40": "#define RESERVE_U8 36"}),
     "predictive_reserve_20": ("reference", {}),
     "predictive_reserve_24": ("reference", {"#define RESERVE_U8 40": "#define RESERVE_U8 48"}),
@@ -125,17 +132,46 @@ FAMILY = {
 def test_every_planner_family_member_passes_every_planner_case(member, tmp_path):
     design, replacements = FAMILY[member]
     tree = local_suite.reference_tree(2, tmp_path)
-    if design == "gate":
+    if design != "reference":
         subprocess.run(["patch", "-s", "-p1", "-d", str(tree),
-                        "-i", str(ROOT / "accepted/gate_planner.patch")], check=True)
+                        "-i", str(ROOT / f"accepted/{design}_planner.patch")], check=True)
     source = tree / "src/planner.c"
     text = source.read_text()
     for old, new in replacements.items():
         assert old in text, (member, old)
         text = text.replace(old, new, 1)
     source.write_text(text)
-    verdict = local_suite.verdict(tree, 2, seed=2)
-    planner_ids = {c.id for c in local_suite.suite.cases(2, random.Random(2)) if c.call == "planner"}
-    failed = [f"{r.id}: {r.detail}" for r in verdict.failed if r.id in planner_ids]
-    assert not failed, f"{member}: " + "; ".join(failed)
-    assert verdict.ok, (member, [f"{r.id}: {r.detail}" for r in verdict.failed])
+    for seed in (2, 3, 4):
+        verdict = local_suite.verdict(tree, 2, seed=seed)
+        assert verdict.ok, (member, seed, [f"{r.id}: {r.detail}" for r in verdict.failed])
+
+
+@pytest.mark.parametrize("copies, right", [("AB", True), ("A", False), ("B", False)])
+def test_a_store_after_both_copies_were_lost_may_count_from_one_again(tmp_path, copies, right):
+    """Three of six personas on cs15 took two damaged copies for a first boot, as the header says, and
+    stored generation 1; the suite wanted 3. A repair of one copy only is still wrong."""
+    tree = local_suite.reference_tree(2, tmp_path)
+    source = tree / "src/record.c"
+    text = source.read_text()
+    for old, new in {"		return false;": "	{\n\t\tgeneration = 0;\n\t\treturn false;\n\t}",
+                     **{f"	mram_write(MRAM_COPY_{c}, &out);\n": "" for c in "AB" if c not in copies}}.items():
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
+    source.write_text(text)
+    failed = {r.id for r in local_suite.verdict(tree, 2, seed=2).failed}
+    assert ("record-repair-store" in failed) is not right
+    assert (not failed) is right, failed
+
+
+def test_no_planner_case_uses_a_charge_the_gauge_cannot_report():
+    """The drawn charges, over the whole range they come from: 0 to 200 (100.0 %), and a low one so low
+    that no planner with 8 points of reserve or more says yes, whatever it adds for 20 s of sun."""
+    lows, highs = set(), set()
+    for seed in range(2000):
+        cases = {c.id: c.args for c in local_suite.suite.cases(2, random.Random(seed)) if c.call == "planner"}
+        assert all(0 <= args[1] <= 200 for args in cases.values())
+        lows.add(cases["planner-random-low-with-sun"][1])
+        highs.add(cases["planner-random-high-on"][1])
+    assert (min(lows), max(lows)) == (30, 85) and (min(highs), max(highs)) == (181, 200)
+    gain = (4.5 - 1.6) * 20 * 110 / (8.0 * 3600) * 200      # nominal array, loads and battery, payload off, in u8
+    assert max(lows) + gain < 92 + 28.8 + 16

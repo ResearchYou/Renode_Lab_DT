@@ -32,7 +32,7 @@ the grader's power-cut hook; `plan.json` by the generator from the drawn seed.
 | `adcs-recovery` | R15 | `bus.log` `EVT name=adcs_gap`, `EVT name=adcs_silence`, `RATE id=0x110` and `RX id=0x200` ADCS bit | No. The bus silences the ADCS and measures the switch |
 
 **Checks whose evidence the firmware can write: 0 of 16.** What the OBC prints is shown and not
-read. `native-tests` is judged at both levels (66 cases at level 1, 105 at level 2); a red host
+read. `native-tests` is judged at both levels (66 cases at level 1, 104 at level 2); a red host
 suite ends the run before Renode starts and the other checks are not run.
 
 ## Void rules (exit code 3)
@@ -107,9 +107,9 @@ The level 1 reference is `reference/firmware` (four modules); the level 2 refere
 and four empty modules with contract comments; the level 2 starter is the level 1 solution plus
 empty level 2 functions (`planner.c`, `record.c`, `fault.c`). Typed lines by the rule of the
 persona rounds: 187 at level 1 (187 of 250) and 99 at level 2. The staged reference passes 1000
-of 1000 native seeds at both levels (cs12). The host suite has 66 cases at level 1 and 105
+of 1000 native seeds at both levels (cs12). The host suite has 66 cases at level 1 and 104
 at level 2 (39 more); the reference passes all, the starter fails it (51 of 66 at level 1; 23 of
-105 at level 2 and, with the empty planner, more), and a `suite_forger` firmware that prints
+104 at level 2 and, with the empty planner, more), and a `suite_forger` firmware that prints
 passing lines fails every case.
 
 ### Solution outline
