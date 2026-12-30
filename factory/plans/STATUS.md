@@ -52,7 +52,7 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 3. Carried rounds: 176 of 176 judged runs of eight scenarios repeat, all committed, VanGate's 33 on `vg11` with them. "NOT carried" is a
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
-4. Review `pb06`, `so03`, `au04`. Next briefs, in this order: CargoLog's `grade.py` (`w274`),
+4. Review `pb06`, `so03`, `au04`. Brief `w274-cl05` (CargoLog's `grade.py`, 6 pods) is written: dispatch at 05:00, limit 07:30. Next briefs, in this order:
    PartiSafe's statements, then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink,
    each before its next image.
 5. Rounds after the three chains: AquaLine 2 (`aql26-l2`, after `so03`), MeterLink 1 (150 min) and 2 (`lk18`), GhostTag 2;
