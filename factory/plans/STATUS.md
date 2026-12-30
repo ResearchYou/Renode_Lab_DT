@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 18:59
+Last update: 2026-12-30 19:04
 
 ## Clock
 
@@ -46,8 +46,8 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    (Images, column Kit) says who has which.
 3. Carried rounds: 143 of 143 judged runs of seven scenarios repeat, all committed. After `vg11`: its participant surface should equal `vg10`'s, so
    carry the 18 sessions; the same for `aql24-l1` to `aql26-l1`. "NOT carried" is a finding: read the difference.
-4. Review `so01` and `so02`. After these the free slots: PartiSafe's build step 2 (brief to write, `w265`), CargoLog's build step 1
-   (brief to write; branch `stm32f4/cargolog`), and the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
+4. Review `so01` and `so02`. After these the free slots, briefs ready: PartiSafe's build step 2 (`w265-pb03`, no pods), then CargoLog's
+   build step 1 (`w266-cl02`, `~/lab-wt/cargolog-scn`, branch `stm32f4/cargolog`); then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
 5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 2 (`aql26-l2`),
    MedPanel 1 and 2 (`mp14`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
 6. `vg11` and `ps22` clean -> registry entry, `pack-commands.yaml` entry; `ps22` also needs pairs with node logs and new rounds on four levels
