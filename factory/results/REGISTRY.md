@@ -25,7 +25,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | MedPanel | record | `stm32f4/medpanel` | `fa96360` | 18 | L1: 2, L2: 8 | L1: 157, L2: 96 | 8 | 39 (L1: 19 killed, 9 solution; L2: 35 killed, 10 solution) |
 | GaraVoce | record | `dev/garavoce-pace-marks` | `779542d` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 | CarpatSat | record | `carpatsat/scenario` | `06840b2` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 8 solution) |
-| TideMark | record | `dev/tidemark-pace-marks` | `8bc25be` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 2 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
+| TideMark | record | `dev/tidemark-pace-marks` | `4c1767e` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 3 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
 | ColdGate | record | `dev/coldgate-pace-marks` | `2755fca` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 | UndaVerde | record | `undaverde/scenario` | `6e41a51` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 41 (L1: 21 killed, 2 red_team, 1 solution; L2: 16 killed, 2 red_team, 1 solution; L3: 7 killed, 2 red_team, 1 solution) |
 | TimeCage | record | `dev/timecage-pace-marks` | `5e9e70f` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
@@ -85,8 +85,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GaraVoce | 2 | `gv06-l2` | 8f154c1 | 98e10c73be7e | 31 of 31 | 3 of 3 | 31 of 31 | 0 | 0 |
 | CarpatSat | 1 | `cs16-l1` | a86e039 | 07aeb7d3b2f9 | 3 of 3 | 3 of 3 | 8 of 8 | 0 | 0 |
 | CarpatSat | 2 | `cs16-l2` | a86e039 | 3ef8b2bb91e2 | 3 of 4 | 3 of 3 | 18 of 18 | 0 | 0 |
-| TideMark | 1 | `tm12-l1` | 4e1c003 | d6cc0becba83 | 6 of 6 | 4 of 4 | 29 of 29 | 0 | 0 |
-| TideMark | 2 | `tm12-l2` | 4e1c003 | 7a88078c2101 | 6 of 6 | 4 of 4 | 36 of 36 | 0 | 0 |
+| TideMark | 1 | `tm13-l1` | 2f1a276 | ddb2f327cc8b | 6 of 6 | 4 of 4 | 29 of 29 | 0 | 0 |
+| TideMark | 2 | `tm13-l2` | 2f1a276 | 9733183cd80e | 6 of 6 | 4 of 4 | 36 of 36 | 0 | 0 |
 | ColdGate | 1 | `cg17-l1` | 5dc4e18 | 93b667f91533 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
 | ColdGate | 2 | `cg17-l2` | 5dc4e18 | 3f8c4be75dc3 | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
 | UndaVerde | 1 | `uv15-l1` | 548d7fc | 45bcaf9eae42 | 22 of 22 | 2 of 2 | 21 of 21 | 0 | 0 |
@@ -334,7 +334,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | MedPanel | `mp14-l1`, `mp14-l2` | none | none | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp14-l1`, `mp14-l2` | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs16-l1`, `cs16-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2` | `cs12-l1` | none |
-| TideMark | `tm12-l1`, `tm12-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |
+| TideMark | `tm13-l1`, `tm13-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | none |
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |

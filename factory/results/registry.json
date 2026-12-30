@@ -19318,12 +19318,12 @@
    "worktree": "~/lab-wt/tidemark-marks",
    "image": "tidemark",
    "images": {
-    "1": "tm12-l1",
-    "2": "tm12-l2"
+    "1": "tm13-l1",
+    "2": "tm13-l2"
    },
    "persona_images": [
-    "tm12-l1",
-    "tm12-l2"
+    "tm13-l1",
+    "tm13-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -19378,7 +19378,7 @@
    ],
    "error": null,
    "branch": "dev/tidemark-pace-marks",
-   "commit": "8bc25be062c0153e3b83960b4cb97a907fdf8a75",
+   "commit": "4c1767e22f9fd34bc8157981e8a8ecd3f4d65a51",
    "manifest": {
     "present": true,
     "id": "stm32f4-tidemark",
@@ -19473,7 +19473,7 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 69,
+    "patches": 70,
     "mutants": 48,
     "red_team": [
      {
@@ -19511,6 +19511,10 @@
       "level": "1"
      },
      {
+      "name": "accepted_pipelined",
+      "level": "1"
+     },
+     {
       "name": "polling",
       "level": "2"
      },
@@ -19524,7 +19528,7 @@
      "1": {
       "killed": 29,
       "red_team": 3,
-      "solution": 2
+      "solution": 3
      },
      "2": {
       "killed": 35,
@@ -19641,10 +19645,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "4e1c0035",
+     "commit": "2f1a2766",
      "image": [
-      "tidemark:tm12-l1",
-      "tidemark:tm12-l2"
+      "tidemark:tm13-l1",
+      "tidemark:tm13-l2"
      ],
      "margins": [
       {
@@ -19707,7 +19711,7 @@
        "sense": "max",
        "limit": 5000,
        "worst": 35,
-       "worst_draw": "seed 4242",
+       "worst_draw": "seed 977",
        "draws": 6,
        "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
        "margin": 0.993
@@ -19869,13 +19873,13 @@
    },
    "on_disk": [
     {
-     "tag": "tm12-l1",
+     "tag": "tm13-l1",
      "level": "1",
-     "built_from": "4e1c00352284ca4af27612ada52fe335d9436914",
+     "built_from": "2f1a27663ca031a428c6cc1f1256f177f0f77c88",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:d6cc0becba83db35206d6e508f04b5ab4238736d785a881efa34760a5c7a5f91",
-     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm12-l1-20261229T182528Z.json",
+     "digest": "sha256:ddb2f327cc8bf8e053b7abba022af7d7fa35e6cfc92f97f724a7cfe7f3cac61a",
+     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm13-l1-20261230T123911Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -19906,7 +19910,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tm12/rows-l1/p1/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/tm13/rows-l1/p1/output/batch/starter@s2",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -19919,8 +19923,8 @@
       "same": [
        {
         "pair": [
-         "tm12/rows-l1/p3 reference@s1-again",
-         "tm12/rows-l1/p1 reference@s1"
+         "tm13/rows-l1/p1 reference@s1",
+         "tm13/rows-l1/p1 reference@s1-again"
         ],
         "files": [
          "tm24-a.log",
@@ -19962,6 +19966,7 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "accepted_pipelined",
         "accepted_wait_10ms",
         "polling"
        ],
@@ -19982,13 +19987,13 @@
      }
     },
     {
-     "tag": "tm12-l2",
+     "tag": "tm13-l2",
      "level": "2",
-     "built_from": "4e1c00352284ca4af27612ada52fe335d9436914",
+     "built_from": "2f1a27663ca031a428c6cc1f1256f177f0f77c88",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:7a88078c2101efbe52cd714b3d6e54ed4b2abfe4aa4b7f52a52ec876e88f9c3a",
-     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm12-l2-20261229T182550Z.json",
+     "digest": "sha256:9733183cd80e54d6146b0fdc530249a27a533aaf2868a2ec7bcc846d8e99d39c",
+     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm13-l2-20261230T123938Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -20021,7 +20026,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tm12/rows-l2/p1/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/tm13/rows-l2/p1/output/batch/starter@s2",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -20034,8 +20039,8 @@
       "same": [
        {
         "pair": [
-         "tm12/rows-l2/p1 reference@s1",
-         "tm12/rows-l2/p3 reference@s1-again"
+         "tm13/rows-l2/p1 reference@s1",
+         "tm13/rows-l2/p1 reference@s1-again"
         ],
         "files": [
          "tm24-a.log",

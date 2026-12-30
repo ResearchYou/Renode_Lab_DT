@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 15:15
+Last update: 2026-12-30 15:50
 
 ## Clock
 
@@ -23,14 +23,13 @@ Last update: 2026-12-30 15:15
 | Id | What | Where | Limit |
 |---|---|---|---|
 | `au03` | Repairs of the two findings of `au02`: AquaLine level 2 (heartbeat limit against the free reply wait), QuakeNet level 2 (state how long a P holds the ratio) (brief `w258`) | `~/lab-wt/aqualine-sched`, `~/lab-audit/quakenet`, report `au03.md` | 18:15 |
-| `ps01` | PartiSafe (C14): specification and host model (brief `w257`) | `~/lab-wt/partisafe-spec` | 18:30 |
+| `pb01` | PartiSafe, first half of build step 1: the bench in C#, harness firmware, a smoke supervisor, and the first risk (hooks and watchpoints under userspace) (brief `w259`) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 19:45 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
 | Flight | What | Commit |
 |---|---|---|
 | `~/lab-runs/cs17/` | CarpatSat `cs17`: level 1 done, mismatch 0; level 2 rest flying | `c7206cc6` |
-| `~/lab-runs/tm13/` | TideMark `tm13`: finding T1 repaired | `2f1a2766` |
 | `~/lab-runs/uv17/` | UndaVerde `uv17`: findings U1, U2 repaired | `1f27b292` |
 | `~/lab-runs/gs08/` | GridSync `gs08`: finding G1 repaired | `6f5286bc` |
 | `~/lab-runs/pv12/` | PinVault `pv12`: findings P1, P2 repaired | `5912e9a8` |
@@ -44,9 +43,9 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 
 1. Take each flight's result: compare clean -> margins, INSTRUCTOR and MEASUREMENTS, registry entry, gate. A clean record needs
    mismatch 0 at every level.
-2. Base image `...-kit1.7.1` is built (`~/lab-runs/kit171/orch.log` has its self-test); every scenario takes it with its next image.
+2. Base image `...-kit1.7.1` is built, its self-test passes in a pod (15:19); every scenario takes it with its next image.
 3. Review `au03`; then fly AquaLine and QuakeNet with new tags.
-4. Review `ps01`; then step 1 of PartiSafe's build (the twin's constants).
+4. Review `pb01`; then the second half of PartiSafe's step 1 (level 2 switches, the measurements of the spec's section 9).
 5. When FEP is back: probe, at most six streams; rounds on `cs17-l2`, `lk17-l1` (150 min), `mp14-l1` (hints and surfaces are ready; pass `TOKEN_END`); then the repaired ones that
    have no round yet (TideMark, GaraVoce, ColdGate, TimeCage: gate item (g) is UNKNOWN).
 6. The replay report when all packs have flown: read every SUSPECT.
@@ -62,4 +61,4 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 - Credential rotation, then PR #3; which "global changes" go into the scenario branches (UI PR #4, PR #3, the kit).
 - Numbers or logs of the GhostTag student pilot, if any survive.
 - Renode findings, now also the STMCAN reset defect: may they be reported upstream; is there a board for a comparison; is it a thesis chapter.
-- Names QuietTick, TurnKeeper, SteadyCut, MeterLink, MedPanel; UI details; CPU governor (sudo card); reboot.
+- Names QuietTick, TurnKeeper, SteadyCut, MeterLink, MedPanel, PartiSafe; UI details; CPU governor (sudo card); reboot.

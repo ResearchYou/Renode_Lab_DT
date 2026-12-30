@@ -4897,3 +4897,17 @@ fallback rule); I did the rest of the queue myself.
 - A slip of mine: the message of hub commit `be81bd4b` says of the earlier flight scripts that two "did not start or judged a stale
   list". Only "did not start" is verified.
 
+
+## 30 Dec 15:50: PartiSafe specified, TideMark whole on `tm13`
+
+- **TideMark `tm13` is of record** (`4c1767e2`, images from `2f1a2766`): 168 rows, mismatch 0, the read-then-trigger loop is an accepted
+  row that flies. The reference's four logs of seed 1 are byte for byte those of `tm12`: the repair moved a judgement, not a run.
+- **PartiSafe's specification and host model** (`ps01`, Sonnet 5.6; merged). 17 and 21 mutants, 6 fakes a level, 13 accepted designs.
+  Reviewed on seeds the worker had not used (777001 to 777250): every mutant caught, every accepted design passes. The worker had
+  flown each end of a range alone; I flew them together (thread mode, wait, partitions, restart, back-off, deadline: 280 designs on
+  25 seeds each) and none fails. 48 of them stay as a test: one end at a time is how both findings of `au02` got through.
+- Four sentences went into the spec: a fault without an address reports 0, never an old `MMFAR`; start and answer times are in the
+  statement's rules, not only in the requirement table; "exactly once" is judged at level 2 only and says so; the first heartbeat's
+  gap counts the boot.
+- What the grading rests on is still untried: a model hook at the plugin's entry, one at the fatal handler, write watchpoints, all
+  under userspace. `pb01` flies these first, with the fallbacks named in advance.
