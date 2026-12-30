@@ -125,6 +125,18 @@ keep_build_record() {
 }
 slug_tag() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-'; }
 
+# known_build_args DOCKERFILE [--build-arg K=V]...: docker ignores an argument the Dockerfile does not
+# declare, so `LEVEL=2` for a file that says LAB_LEVEL built a level 1 image under a level 2 tag.
+known_build_args() {
+    local file="$1" a declared; shift
+    [ -f "$file" ] || die "no $file in the source directory"
+    declared="$(sed -nE 's/^[[:space:]]*ARG[[:space:]]+([A-Za-z_][A-Za-z0-9_]*).*/\1/Ip' "$file" | sort -u | tr '\n' ' ')"
+    for a in "$@"; do
+        [ "$a" = --build-arg ] && continue
+        [[ " $declared" == *" ${a%%=*} "* ]] || die "$file has no ARG ${a%%=*} (it has: ${declared:-none})"
+    done
+}
+
 cmd_build() {
     local src="${1:-}"; shift || true
     [ -n "$src" ] && [ -d "$src" ] || die "build needs a source directory"
@@ -140,6 +152,7 @@ cmd_build() {
         esac
     done
     [ -n "$image" ] || die "build needs --image"
+    known_build_args "$src/$dockerfile" "${bargs[@]}"
     local found; found="$(source_revision "$src" "$revision")"  # before the upload: it may refuse
     local ctx; ctx="$(slug "$image")"
     retry255 rsync -a --delete --delete-excluded -e "ssh ${SSH_OPTS[*]}" \

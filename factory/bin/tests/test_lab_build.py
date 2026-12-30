@@ -30,6 +30,8 @@ def build(tmp_path: Path):
         (tmp_path / "stubs" / name).chmod(0o755)
     (tmp_path / "src").mkdir()
     (tmp_path / "src/a.c").write_text("int a;\n")
+    (tmp_path / "src/docker").mkdir()
+    (tmp_path / "src/docker/Dockerfile").write_text("ARG BASE\nFROM x AS y\nARG LEVEL=1\n")
 
     def run(*extra: str, **env: str) -> tuple[subprocess.CompletedProcess, dict[str, str] | None]:
         (tmp_path / "argv.json").unlink(missing_ok=True)
@@ -61,6 +63,13 @@ def test_a_clean_checkout_names_its_commit(build, checkout: str) -> None:
     assert done.returncode == 0, done.stderr
     assert (sent["--revision"], sent["--dirty"], sent["--build-arg"]) == (checkout, "false", "LEVEL=2")
     assert build("--revision", checkout[:9])[1]["--revision"] == checkout
+
+
+def test_an_argument_the_dockerfile_does_not_declare_is_refused(build) -> None:
+    done, sent = build("--build-arg", "BASE=z", "--build-arg", "LAB_LEVEL=2")
+    assert done.returncode == 2 and sent is None and "no ARG LAB_LEVEL (it has: BASE LEVEL )" in done.stderr
+    done, sent = build("--dockerfile", "docker/Dockerfile.ide")
+    assert done.returncode == 2 and sent is None and "no src/docker/Dockerfile.ide" in done.stderr
 
 
 def test_a_changed_checkout_or_another_commit_is_dirty(build, checkout: str, tmp_path: Path) -> None:
