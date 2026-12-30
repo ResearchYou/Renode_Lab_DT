@@ -15083,12 +15083,12 @@
    "worktree": "pinvault-scn",
    "image": "pinvault",
    "images": {
-    "1": "pv11-l1",
-    "2": "pv11-l2"
+    "1": "pv12-l1",
+    "2": "pv12-l2"
    },
    "persona_images": [
-    "pv11-l1",
-    "pv11-l2"
+    "pv12-l1",
+    "pv12-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -15168,7 +15168,7 @@
    "carried": [],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "193e6b1c8a22e3c86126c112a2a0d128eed8eb1a",
+   "commit": "5a0f3eda5068689fba1a4a73013dc93f7addd826",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -15244,7 +15244,7 @@
     "expected_files": [
      "tests/mutations/EXPECTED"
     ],
-    "patches": 73,
+    "patches": 74,
     "mutants": 70,
     "red_team": [
      {
@@ -15308,6 +15308,14 @@
      {
       "name": "copy_all",
       "level": "2"
+     },
+     {
+      "name": "mirrored",
+      "level": "2"
+     },
+     {
+      "name": "page_of_15",
+      "level": "2"
      }
     ],
     "harness": [],
@@ -15319,7 +15327,7 @@
      },
      "2": {
       "killed": 33,
-      "solution": 3,
+      "solution": 5,
       "red_team": 6
      }
     },
@@ -15397,10 +15405,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "58aae2f4",
+     "commit": "5912e9a8",
      "image": [
-      "renode-lab/pinvault:pv11-l1",
-      "renode-lab/pinvault:pv11-l2"
+      "renode-lab/pinvault:pv12-l1",
+      "renode-lab/pinvault:pv12-l2"
      ],
      "margins": [
       {
@@ -15412,7 +15420,7 @@
        "limit": 100.0,
        "worst": 0.0275,
        "worst_draw": "seed 11",
-       "draws": 2,
+       "draws": 3,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
       },
@@ -15453,7 +15461,7 @@
        "limit": 100.0,
        "worst": 0.027,
        "worst_draw": "seed 11",
-       "draws": 2,
+       "draws": 3,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
       },
@@ -15493,8 +15501,8 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0235,
-       "worst_draw": "seed 11",
-       "draws": 2,
+       "worst_draw": "seed 13",
+       "draws": 3,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9998
       },
@@ -15535,7 +15543,7 @@
        "limit": 0.5,
        "worst": 0.0,
        "worst_draw": "seed 11",
-       "draws": 2,
+       "draws": 3,
        "drawn": "runs of the reference on Renode",
        "margin": 1.0
       },
@@ -15547,7 +15555,7 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0321,
-       "worst_draw": "seed 12",
+       "worst_draw": "seed 13",
        "draws": 3,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
@@ -15640,7 +15648,7 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0321,
-       "worst_draw": "seed 12",
+       "worst_draw": "seed 13",
        "draws": 3,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
@@ -15653,7 +15661,7 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0321,
-       "worst_draw": "seed 12",
+       "worst_draw": "seed 13",
        "draws": 3,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
@@ -15666,7 +15674,7 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0416,
-       "worst_draw": "seed 12",
+       "worst_draw": "seed 13",
        "draws": 3,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9996
@@ -15678,11 +15686,11 @@
        "unit": "entries",
        "sense": "min",
        "limit": 15,
-       "worst": 29.7857,
-       "worst_draw": "seed 2002",
+       "worst": 32.0,
+       "worst_draw": "seed 2001",
        "draws": 200,
        "drawn": "host twin, seeds 2001 to 2200",
-       "margin": 0.9857
+       "margin": 1.1333
       }
      ],
      "not_numeric": [
@@ -15705,13 +15713,13 @@
    },
    "on_disk": [
     {
-     "tag": "pv11-l1",
+     "tag": "pv12-l1",
      "level": "1",
-     "built_from": "58aae2f41eb50ebc26e134758ac46e4b7c6ec847",
+     "built_from": "5912e9a8a4d2107a8a4fb5ab89546c9d13256ef2",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:02fe28a6483e147a415585140c7c9c775f0f96925894a626c7753ba0704fbb6b",
-     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv11-l1-20261230T083747Z.json",
+     "digest": "sha256:da41c684de0a8e91ef2a770e87956490c922a81e09a9e3d9abc33d8eb7546308",
+     "build_log": "/home/ultra/lab-runs/pv12/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -15720,14 +15728,26 @@
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 4,
-      "passed_ids": []
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "answers",
+        "battery-pull",
+        "bolt",
+        "build",
+        "constant-time",
+        "lockout",
+        "native-tests",
+        "run-completes",
+        "trusted-inputs"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pv11/l1-m2/output/batch/starter@s11",
+      "failed_run": "/home/ultra/lab-runs/pv12/l1-first/output/batch/starter@strict",
       "matrix_only": 2,
       "passed_ids": [
        [
@@ -15740,8 +15760,8 @@
       "same": [
        {
         "pair": [
-         "pv11/l1-again reference@s11",
-         "pv11/l1-again reference@s11-again"
+         "pv12/l1-first reference@s11",
+         "pv12/l1-first reference@s11-again"
         ],
         "files": [
          "front.log"
@@ -15798,29 +15818,46 @@
      }
     },
     {
-     "tag": "pv11-l2",
+     "tag": "pv12-l2",
      "level": "2",
-     "built_from": "58aae2f41eb50ebc26e134758ac46e4b7c6ec847",
+     "built_from": "5912e9a8a4d2107a8a4fb5ab89546c9d13256ef2",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
-     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv11-l2-20261230T084107Z.json",
+     "digest": "sha256:328ddd9ec646933206e404dae818a54a2ba09d17163dd8d439a34e32a51f6592",
+     "build_log": "/home/ultra/lab-runs/pv12/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 3,
-      "passed_ids": []
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "answers",
+        "battery-pull",
+        "bolt",
+        "build",
+        "constant-time",
+        "journal-cuts",
+        "lockout",
+        "native-tests",
+        "pin-change",
+        "run-completes",
+        "slot-hiding",
+        "tamper",
+        "trusted-inputs",
+        "wear"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pv11/l2-first/output/batch/starter@strict",
+      "failed_run": "/home/ultra/lab-runs/pv12/l2-first/output/batch/starter@strict",
       "matrix_only": 2,
       "passed_ids": [
        [
@@ -15833,8 +15870,8 @@
       "same": [
        {
         "pair": [
-         "pv11/l2-first reference@s11",
-         "pv11/l2-first reference@s11-again"
+         "pv12/l2-first reference@s11",
+         "pv12/l2-first reference@s11-again"
         ],
         "files": [
          "front.log"
@@ -15874,6 +15911,8 @@
       "solutions": {
        "passed": [
         "copy_all",
+        "mirrored",
+        "page_of_15",
         "slow",
         "two_records"
        ],
@@ -17389,7 +17428,15 @@
      "judged_failures_after_green_local": 0
     }
    ],
-   "carried": [],
+   "carried": [
+    {
+     "from": "gv04-l1",
+     "to": "gv06-l1",
+     "judged_runs": 13,
+     "same": 13,
+     "carried": true
+    }
+   ],
    "error": null,
    "branch": "dev/garavoce-pace-marks",
    "commit": "779542d913e6376fd5ed3f06ce30534980b3caf3",

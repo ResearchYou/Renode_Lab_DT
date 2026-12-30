@@ -388,3 +388,21 @@ scenarios:
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/aqualine:aql26-l2
+  PinVault:
+    worktree: ~/lab-wt/pinvault-scn
+    commit: 5912e9a8a4d2107a8a4fb5ab89546c9d13256ef2
+    generator: 'python3 tests/mutations/pack.py {level} {out} --seeds 13'
+    note: 'levels 1-2, one pack a level; predict.py builds the trees'
+    levels:
+      1:
+        pack: ~/lab-runs/pv12/pack/l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['tests/mutations/EXPECTED']
+        image: renode-lab/pinvault:pv12-l1
+      2:
+        pack: ~/lab-runs/pv12/pack/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['tests/mutations/EXPECTED']
+        image: renode-lab/pinvault:pv12-l2

@@ -31,10 +31,9 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 |---|---|---|
 | `~/lab-runs/uv17/` | UndaVerde `uv17`: findings U1, U2 repaired | `1f27b292` |
 | `~/lab-runs/aql26/` | AquaLine `aql26`, 356 rows: mirror check repaired, hints and two more pass rows for level 2 | `61e1e188` |
-| `~/lab-runs/pv12/` | PinVault `pv12`: findings P1, P2 repaired | `5912e9a8` |
-| `~/lab-runs/qn22/go.sh` | QuakeNet `qn22` (254 rows): starts by itself when `uv17` and `pv12` have ended; writes `qn22l2`, then `qn22l1` | `7fcb08b4` |
+| `~/lab-runs/qn22/go.sh` | QuakeNet `qn22` (254 rows): starts by itself when `uv17` has ended; writes `qn22l2`, then `qn22l1` | `7fcb08b4` |
 | replay | persona firmwares only a host suite stopped, 16 of 25 packs left | `~/lab-runs/cs16/orch.log` |
-| `~/lab-runs/carry/` | persona rounds carried to newer images (`go.log`, then `go2.log`, `go3.log`): ColdGate done; GaraVoce, TimeCage, TideMark, GridSync 1, YubiKey 2 and 4 | `carry_round.py` |
+| `~/lab-runs/carry/` | persona rounds carried to newer images (`go.log`, then `go2.log`, `go3.log`): ColdGate and GaraVoce 1 done; GaraVoce 2, TimeCage, TideMark, GridSync 1, YubiKey 2 and 4, PinVault 1 and 2 (`go4.log`) | `carry_round.py` |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. The cluster's limit is the

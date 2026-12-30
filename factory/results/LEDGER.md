@@ -4971,3 +4971,12 @@ fallback rule); I did the rest of the queue myself.
   watchpoints cost nothing measurable. I judged one log again myself (pass, same as the model) and made `stage.sh` refuse an existing
   directory instead of deleting it. Five corrections went into the specification, among them: the secret is written again before
   every job, since a write that got through hid a later forbidden read. `pb02` does level 2 and the remaining measurements.
+
+## 30 Dec 17:41: PinVault pv12 of record
+
+- `pv12` (`5912e9a8`, documents `5a0f3eda`): 99 and 95 rows, none void, nothing differs from EXPECTED; 40 and 33 wrong firmwares fail, 2 and 5
+  accepted designs pass. Only the wear margin moved (29.8 to 32.0 entries for each erase, limit 15), since partial pages no longer count.
+- The levels' last persona rounds (`pv10-l1`, `pv11-l2`) showed the same bytes as `pv12`, so their 28 judged runs are queued to fly again there.
+  UndaVerde's cannot be carried: `uv17` adds a sentence on the 5 ms of tolerance to all three statements.
+- `pack-commands.yaml` has PinVault now (both levels OK); without a command: PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce
+  as before, and UndaVerde's entry is still to be written.
