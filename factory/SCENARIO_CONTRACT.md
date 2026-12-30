@@ -103,6 +103,8 @@ below holds and the evidence is in the branch.
   (sp09-a-trial-cut). The macro also runs on a reset the firmware requests (sp09-a-trial-bad) and on a
   watchdog reset (s1-probe-4). Renode 1.15.3 and the nRF52840 are not measured. `cpu Reset` keeps
   the RAM as well.
+- A model's `Reset()` lowers every interrupt line and empties every queue. (Renode's STMCAN did neither: a frame pending at a
+  power cut left the line high, the restarted firmware got no edge and never received again, at 1 seed in about 200.)
 - `LoadELF` loads by **physical** address and zero-fills each segment's
   MemSiz, so check every firmware that persists data in flash with `readelf -l`: no LOAD
   segment may have a flash PhysAddr whose MemSiz reaches the persisted sectors. A bare-metal
@@ -189,6 +191,10 @@ many settings as the others share, and its own setting is asked of no other muta
 - **Rule 10, designs.** A limit admits every design the statement does not forbid. For each timing limit put the slowest
   plausible correct design into `accepted/` with a `name: pass` row, and take the nearest rejected value from the
   requirement, not from the reference. (YubiKey refused a correct token that waits 10 ms before each answer.)
+  Where the statement promises a range ("a reserve from 2 to 10 points passes"), a design at **each end** is a `name: pass` row.
+  A check that asks for a situation (a transient, a retry, a collision) is satisfied by every design that may never meet the
+  one in question. (CarpatSat's R14 asked for a transient at a high charge; a planner with the smallest promised reserve never
+  has one and failed at every seed, and so did a participant's with 90 % of the best yield.)
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **Rule 11, packs.** A scenario commits one command that writes the pack of a level (`factory/results/pack-commands.yaml`). A pack,
