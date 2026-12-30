@@ -1,0 +1,5 @@
+# Rows a repaired patch replaced: label, batch, reason (labkit.matrix compare --superseded)
+bus_flood@p0	aql26-l1-rest-p1	flooded from 20 s: void since the kit calls a budget used up after half of the plan void; from 5 s now
+bus_flood@p211	aql26-l1-rest-p2	the same
+bus_flood@p0	aql26-l2-rest-p1	the same
+bus_flood@p211	aql26-l2-rest-p2	the same
