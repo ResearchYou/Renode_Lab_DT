@@ -4872,3 +4872,27 @@ fallback rule); I did the rest of the queue myself.
   firmware is stopped only by `parse-announce`, which the level 1 statement asks for. No new wrong suite so far.
 - `factory/bin/fly-matrix` replaces the flight script I had been copying: builds from the commit, first rows first, stops when a
   reference fails, compares.
+
+## 30 Dec 15:10: two images of record, and one user number for everybody
+
+- **MedPanel is of record** (`mp14`, `fa963606`): both matrices, 154 rows, mismatch 0; margins 26.8 % and more on 200 fresh plans
+  a level; instructor page written. Every gate item passes but (g), which needs a persona round. New scenario number 24.
+- **MeterLink `lk17` is of record** (R14 and R15 at level 1, budgets 80 and 140 s): 140 rows, mismatch 0, margins 33 %.
+- **One row was void, and the cause was ours.** `no_idle@s1`: "could not start unshare as uid 61234: Resource temporarily
+  unavailable". The sandbox gives participant code a limit of 512 processes, and the kernel counts that per user over the WHOLE
+  NODE. Every container used the number 61234, so all runs of a node shared the 512; with eleven pods building at once a correct run
+  could not start its next command. Twice in all our flights (`vg09` had one), but with thirty students on one server it
+  would be common, and one fork bomb would have voided everybody else's run. Shown with two pods on one node: a run that starts 480
+  processes ends with "Cannot fork" when its neighbour with the same number runs 60.
+  labkit 1.7.1 takes the number from the container's mount namespace: different between containers, equal within one.
+- **`au02`, the second half of the audit** (10 scenarios, host twins only): two findings, both an end of a promise.
+  AquaLine level 2: "how long you wait is your choice", 140 ms with 55 ms of pause fails `hmi-heartbeat` at 14 of 100 seeds.
+  QuakeNet level 2: a confirmation of 2.0 s keeps every stated rule and fails two checks, because our waves hold the ratio for 1.87 s only
+  and the statement does not say so. Repairs with `au03`. Eight scenarios clean.
+- **No session straddles 04:00 any more**: `chain-round.sh` starts one only when its whole length ends by 03:50, and, with
+  `TOKEN_END`, before the owner token does.
+- The gate finds pods three directories deep; `mp14/img/l1-rest/p1` was four, and 54 mutants "had no verdict". The flight was moved to
+  `~/lab-runs/mp14img`, with a note. `fly-matrix` already writes at the right depth.
+- A slip of mine: the message of hub commit `be81bd4b` says of the earlier flight scripts that two "did not start or judged a stale
+  list". Only "did not start" is verified.
+

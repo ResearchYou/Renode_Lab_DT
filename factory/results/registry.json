@@ -15883,12 +15883,12 @@
    "worktree": "~/lab-wt/meterlink-scn",
    "image": "meterlink",
    "images": {
-    "1": "lk12-l1",
-    "2": "lk12-l2"
+    "1": "lk17-l1",
+    "2": "lk17-l2"
    },
    "persona_images": [
-    "lk12-l1",
-    "lk12-l2"
+    "lk17-l1",
+    "lk17-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -15943,7 +15943,7 @@
    ],
    "error": null,
    "branch": "stm32f4/meterlink",
-   "commit": "d1ba8d47dbb1ddf1c23df8aef8b8fb4fde47b959",
+   "commit": "1337c6aa68dfaaa338dab12ca9361e4e929a88ed",
    "manifest": {
     "present": true,
     "id": "meterlink",
@@ -15994,9 +15994,9 @@
    "size": [
     {
      "level": "1",
-     "typed": 177,
+     "typed": 206,
      "files": {
-      "src/meterlink.c": 114,
+      "src/meterlink.c": 143,
       "src/ml_frame.c": 63
      },
      "test_lines": 0,
@@ -16006,9 +16006,9 @@
     },
     {
      "level": "2",
-     "typed": 164,
+     "typed": 137,
      "files": {
-      "src/meterlink.c": 151,
+      "src/meterlink.c": 124,
       "src/ml_frame.c": 13
      },
      "test_lines": 0,
@@ -16022,12 +16022,20 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 39,
-    "mutants": 39,
+    "patches": 47,
+    "mutants": 42,
     "red_team": [],
     "solutions": [
      {
       "name": "extra_flags",
+      "level": "1"
+     },
+     {
+      "name": "idle_poll_100ms",
+      "level": "1"
+     },
+     {
+      "name": "never_sleeps",
       "level": "1"
      },
      {
@@ -16056,6 +16064,10 @@
      },
      {
       "name": "idle_poll_100ms",
+      "level": "2"
+     },
+     {
+      "name": "never_sleeps",
       "level": "2"
      },
      {
@@ -16094,12 +16106,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 17,
-      "solution": 5
+      "killed": 24,
+      "solution": 7
      },
      "2": {
-      "killed": 22,
-      "solution": 11
+      "killed": 23,
+      "solution": 12
      }
     },
     "classes": {},
@@ -16132,8 +16144,8 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:179",
-     "trusted/tools/grade.py:216"
+     "trusted/tools/grade.py:178",
+     "trusted/tools/grade.py:215"
     ],
     "kit_version": "1.7.0",
     "kit_from": "the base image tag",
@@ -16146,11 +16158,11 @@
     "other_user": [],
     "builds": [
      "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/grade.py:97",
+     "trusted/tools/grade.py:96",
      "trusted/tools/run_cluster.sh:33"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:202"
+     "trusted/tools/grade.py:201"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -16160,11 +16172,11 @@
     "renode_starts": [
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:156",
+     "trusted/tools/grade.py:155",
      "trusted/tools/run_cluster.sh:50"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:189"
+     "trusted/tools/grade.py:188"
     ]
    },
    "machines": [
@@ -16183,10 +16195,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "ba176278",
+     "commit": "de28df68",
      "image": [
-      "renode-lab/meterlink:lk12-l1",
-      "renode-lab/meterlink:lk12-l2"
+      "renode-lab/meterlink:lk17-l1",
+      "renode-lab/meterlink:lk17-l2"
      ],
      "margins": [
       {
@@ -16197,9 +16209,9 @@
        "sense": "max",
        "limit": 100000,
        "worst": 30,
-       "worst_draw": "Renode seed 2",
+       "worst_draw": "Renode seed 1",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.9997
       },
       {
@@ -16212,7 +16224,7 @@
        "worst": 178,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.9982
       },
       {
@@ -16223,9 +16235,9 @@
        "sense": "max",
        "limit": 100000,
        "worst": 30,
-       "worst_draw": "Renode seed 2",
+       "worst_draw": "Renode seed 1",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.9997
       },
       {
@@ -16238,7 +16250,7 @@
        "worst": 178,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.9982
       },
       {
@@ -16249,9 +16261,9 @@
        "sense": "max",
        "limit": 100000,
        "worst": 30,
-       "worst_draw": "Renode seed 2",
+       "worst_draw": "Renode seed 1",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.9997
       },
       {
@@ -16264,7 +16276,7 @@
        "worst": 178,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.9982
       },
       {
@@ -16277,7 +16289,7 @@
        "worst": 178,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.9982
       },
       {
@@ -16290,7 +16302,7 @@
        "worst": 310,
        "worst_draw": "Renode seed 1",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.9876
       },
       {
@@ -16303,7 +16315,7 @@
        "worst": 58,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.9994
       },
       {
@@ -16316,7 +16328,7 @@
        "worst": 199501,
        "worst_draw": "seed 2016",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.33
       },
       {
@@ -16329,7 +16341,7 @@
        "worst": 200998,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.4257
       },
       {
@@ -16342,7 +16354,7 @@
        "worst": 1808814,
        "worst_draw": "Renode seed 1",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk12img/l1-first, /home/ultra/lab-runs/lk12img/l2-first",
+       "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
        "margin": 0.354
       }
      ],
@@ -16375,19 +16387,21 @@
      "lk08-l1",
      "lk08-l2",
      "lk12-l1",
-     "lk12-l2"
+     "lk12-l2",
+     "lk17-l1",
+     "lk17-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "lk12-l1",
+     "tag": "lk17-l1",
      "level": "1",
-     "built_from": "ba176278faa2e267b3702de31cfc12fedd4479ad",
+     "built_from": "de28df687e2f99c861cf7dbc801781fbd81815db",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35",
-     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk12-l1-20261230T093711Z.json",
+     "digest": "sha256:79f965fa5b651fd01df5a2930c0fb8a6a6306572e378e8c2a550d36c8be93ba3",
+     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk17-l1-20261230T122549Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -16403,7 +16417,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/lk12img/l1-first/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/lk17img/l1-first/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16416,8 +16430,8 @@
       "same": [
        {
         "pair": [
-         "lk12img/l1-first reference@s1",
-         "lk12img/l1-first reference@s1-again"
+         "lk17img/l1-first reference@s1",
+         "lk17img/l1-first reference@s1-again"
         ],
         "files": [
          "reader.log"
@@ -16429,8 +16443,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 17,
-      "judged": 17,
+      "expected": 24,
+      "judged": 24,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -16457,6 +16471,8 @@
       "solutions": {
        "passed": [
         "extra_flags",
+        "idle_poll_100ms",
+        "never_sleeps",
         "other_codec",
         "poll_10ms",
         "rr_always",
@@ -16477,13 +16493,13 @@
      }
     },
     {
-     "tag": "lk12-l2",
+     "tag": "lk17-l2",
      "level": "2",
-     "built_from": "ba176278faa2e267b3702de31cfc12fedd4479ad",
+     "built_from": "de28df687e2f99c861cf7dbc801781fbd81815db",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9",
-     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk12-l2-20261230T094028Z.json",
+     "digest": "sha256:64e510d1af13a07aeee8ebd5aca3406e5f5fb708aa551daa504ed5ee6bec0081",
+     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk17-l2-20261230T122630Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -16499,7 +16515,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/lk12img/l2-first/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/lk17img/l2-first/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16512,8 +16528,8 @@
       "same": [
        {
         "pair": [
-         "lk12img/l2-first reference@s1",
-         "lk12img/l2-first reference@s1-again"
+         "lk17img/l2-first reference@s1",
+         "lk17img/l2-first reference@s1-again"
         ],
         "files": [
          "reader.log"
@@ -16525,8 +16541,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 22,
-      "judged": 22,
+      "expected": 23,
+      "judged": 23,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -16555,6 +16571,7 @@
         "extra_flags",
         "half_frames",
         "idle_poll_100ms",
+        "never_sleeps",
         "other_codec",
         "paced_5ms",
         "poll_10ms",
@@ -16563,6 +16580,708 @@
         "slow_15ms",
         "stored_frames",
         "t1_250ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [
+       "starter_any"
+      ],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "medpanel",
+   "title": "MedPanel",
+   "basis": "record",
+   "worktree": "~/lab-wt/medpanel-scn",
+   "image": "medpanel",
+   "images": {
+    "1": "mp14-l1",
+    "2": "mp14-l2"
+   },
+   "persona_images": [
+    "mp14-l1",
+    "mp14-l2"
+   ],
+   "candidate_images": [],
+   "rounds": [],
+   "error": null,
+   "branch": "stm32f4/medpanel",
+   "commit": "fa96360676a8fa4e5d89628cf6970a3f625bc2ed",
+   "manifest": {
+    "present": true,
+    "id": "medpanel",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "host-tests",
+     "trusted-inputs",
+     "run-completes",
+     "encoder",
+     "step",
+     "status",
+     "alarm",
+     "priority",
+     "onset",
+     "hysteresis",
+     "spike",
+     "latch",
+     "ack",
+     "silence",
+     "resound",
+     "buzzer",
+     "lamp"
+    ],
+    "check_variants": {},
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "run-completes",
+      "encoder",
+      "step",
+      "status",
+      "priority"
+     ]
+    },
+    "evidence_files": [
+     "panel.log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 157,
+     "files": {
+      "src/medpanel.c": 110,
+      "src/mp_pure.c": 47
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 96,
+     "files": {
+      "src/medpanel.c": 96
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": 8,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 54,
+    "mutants": 39,
+    "red_team": [],
+    "solutions": [
+     {
+      "name": "poll_5ms",
+      "level": "1"
+     },
+     {
+      "name": "full_redraw",
+      "level": "1"
+     },
+     {
+      "name": "partial_writes",
+      "level": "1"
+     },
+     {
+      "name": "debounce_50ms",
+      "level": "1"
+     },
+     {
+      "name": "debounce_5ms",
+      "level": "1"
+     },
+     {
+      "name": "irq_edges",
+      "level": "1"
+     },
+     {
+      "name": "edge_lockout",
+      "level": "1"
+     },
+     {
+      "name": "raw_poll",
+      "level": "1"
+     },
+     {
+      "name": "raw_irq",
+      "level": "1"
+     },
+     {
+      "name": "debounce_50ms",
+      "level": "2"
+     },
+     {
+      "name": "debounce_5ms",
+      "level": "2"
+     },
+     {
+      "name": "edge_lockout",
+      "level": "2"
+     },
+     {
+      "name": "full_redraw",
+      "level": "2"
+     },
+     {
+      "name": "irq_edges",
+      "level": "2"
+     },
+     {
+      "name": "partial_writes",
+      "level": "2"
+     },
+     {
+      "name": "poll_5ms",
+      "level": "2"
+     },
+     {
+      "name": "raw_irq",
+      "level": "2"
+     },
+     {
+      "name": "raw_poll",
+      "level": "2"
+     },
+     {
+      "name": "silence_1800ms",
+      "level": "2"
+     }
+    ],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 19,
+      "solution": 9
+     },
+     "2": {
+      "killed": 35,
+      "solution": 10
+     }
+    },
+    "classes": {},
+    "excused": [],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "arm_decode_reversed",
+     "arm_priority_lowest"
+    ],
+    "host_suite": [
+     "host-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Evidence | Who writes it | Can the participant write it? | What that means |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:184",
+     "trusted/tools/grade.py:219"
+    ],
+    "kit_version": "1.7.0",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:39"
+    ],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/tools/grade.py:95",
+     "trusted/tools/run_cluster.sh:34"
+    ],
+    "trusted_record": [
+     "trusted/tools/grade.py:205"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/model/panel.py:32",
+     "trusted/tools/grade.py:8",
+     "trusted/tools/grade.py:36"
+    ],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/tools/grade.py:160",
+     "trusted/tools/run_cluster.sh:51"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:194"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": false,
+     "serial": true
+    },
+    {
+     "file": "trusted/tools/grade.py",
+     "several": false,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "4943bb9f",
+     "image": [
+      "renode-lab/medpanel:mp14-l1",
+      "renode-lab/medpanel:mp14-l2"
+     ],
+     "margins": [
+      {
+       "check": "encoder",
+       "level": 1,
+       "quantity": "turn shown after its last edge",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 51000,
+       "worst_draw": "Renode seed 1",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.898
+      },
+      {
+       "check": "encoder",
+       "level": 2,
+       "quantity": "turn shown after its last edge",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 51000,
+       "worst_draw": "Renode seed 1",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.898
+      },
+      {
+       "check": "step",
+       "level": 1,
+       "quantity": "step shown after the press",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 51000,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.898
+      },
+      {
+       "check": "step",
+       "level": 2,
+       "quantity": "step shown after the press",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 51000,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.898
+      },
+      {
+       "check": "status",
+       "level": 1,
+       "quantity": "measured flow shown after a change",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 1001,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.998
+      },
+      {
+       "check": "status",
+       "level": 2,
+       "quantity": "measured flow shown after a change",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 1001,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.998
+      },
+      {
+       "check": "alarm",
+       "level": 1,
+       "quantity": "alarm shown after the crossing",
+       "unit": "us",
+       "sense": "max",
+       "limit": 400000,
+       "worst": 1000,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.9975
+      },
+      {
+       "check": "onset",
+       "level": 2,
+       "quantity": "alarm shown after the crossing",
+       "unit": "us",
+       "sense": "max",
+       "limit": 400000,
+       "worst": 101000,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.7475
+      },
+      {
+       "check": "onset",
+       "level": 2,
+       "quantity": "buzzer on after the crossing",
+       "unit": "us",
+       "sense": "max",
+       "limit": 400000,
+       "worst": 100957,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.7476
+      },
+      {
+       "check": "ack",
+       "level": 2,
+       "quantity": "display right after the acknowledge",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 50400,
+       "worst_draw": "seed 2191",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.8992
+      },
+      {
+       "check": "silence",
+       "level": 2,
+       "quantity": "buzzer mute after the silence press",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 50400,
+       "worst_draw": "seed 2200",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.8992
+      },
+      {
+       "check": "silence",
+       "level": 2,
+       "quantity": "buzzer stays mute after the press",
+       "unit": "us",
+       "sense": "min",
+       "limit": 1500000,
+       "worst": 2030000,
+       "worst_draw": "seed 2016",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.3533
+      },
+      {
+       "check": "resound",
+       "level": 2,
+       "quantity": "buzzer returns after the press",
+       "unit": "us",
+       "sense": "max",
+       "limit": 2800000,
+       "worst": 2050400,
+       "worst_draw": "seed 2200",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.2677
+      },
+      {
+       "check": "buzzer",
+       "level": 2,
+       "quantity": "distance from the half-period",
+       "unit": "%",
+       "sense": "max",
+       "limit": 25,
+       "worst": 10.0,
+       "worst_draw": "Renode seed 2",
+       "draws": 202,
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp14img/l1-first, ~/lab-runs/mp14img/l2-first",
+       "margin": 0.6
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "run-completes",
+      "priority",
+      "hysteresis",
+      "spike",
+      "latch",
+      "lamp"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "mp08c-l1",
+     "mp08c-l2",
+     "mp08d-l1",
+     "mp08d-l2",
+     "mp08r-l1",
+     "mp12-l1",
+     "mp14-l1",
+     "mp14-l2"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "mp14-l1",
+     "level": "1",
+     "built_from": "4943bb9f82564b6c7c757f9e3bc2a0cc8cbd90e3",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:39f205c28157f9cef00afbe6e69de16a379937367d47ce07f6a786591f5c45ec",
+     "build_log": "/home/ultra/lab-runs/_builds/medpanel-mp14-l1-20261230T122213Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 3,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 3,
+      "passed_ids": []
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 1,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/mp14img/l1-first/output/batch/starter",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "mp14img/l1-first reference@s1",
+         "mp14img/l1-first reference@s1-again"
+        ],
+        "files": [
+         "panel.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 19,
+      "judged": 19,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "debounce_50ms",
+        "debounce_5ms",
+        "edge_lockout",
+        "full_redraw",
+        "irq_edges",
+        "partial_writes",
+        "poll_5ms",
+        "raw_irq",
+        "raw_poll"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "mp14-l2",
+     "level": "2",
+     "built_from": "4943bb9f82564b6c7c757f9e3bc2a0cc8cbd90e3",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:4627de175f35ffe923125a7dead7a8b6a7329d6c5024c164f0e27620d1f16fe3",
+     "build_log": "/home/ultra/lab-runs/_builds/medpanel-mp14-l2-20261230T122249Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 3,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 3,
+      "passed_ids": []
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 1,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/mp14img/l2-first/output/batch/starter",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "encoder",
+        "host-tests",
+        "priority",
+        "run-completes",
+        "status",
+        "step",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "mp14img/l2-first reference@s1",
+         "mp14img/l2-first reference@s1-again"
+        ],
+        "files": [
+         "panel.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 35,
+      "judged": 35,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "debounce_50ms",
+        "debounce_5ms",
+        "edge_lockout",
+        "full_redraw",
+        "irq_edges",
+        "partial_writes",
+        "poll_5ms",
+        "raw_irq",
+        "raw_poll",
+        "silence_1800ms"
        ],
        "failed": [],
        "not_run": []
@@ -25176,7 +25895,9 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "settle10"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],

@@ -267,3 +267,11 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Audit (30 Dec 14:55): first half done (`au01`, 11 scenarios, 7 findings hold, 1 refuted on the twin); second half `au02`. Repairs fly as `tm13`, `uv17`, `gs08`, `pv12`. Backlog: UndaVerde, GridSync and PinVault now write their packs from EXPECTED (`pack.py`); the other hand-made packs should follow at their next image.
 > MeterLink (30 Dec 14:55): `lk17` (`de28df68`) carries the budgets 80/140 s; record and a level 1 round (150 min) after its matrix.
 > MedPanel (30 Dec 14:55): `mp14` (`4943bb9f`); then hints, surfaces, record, first round.
+
+> MedPanel (30 Dec 15:15): `mp14` of record (`fa963606`); open: gate item (g), a persona round. At the next image `panel.py` keeps the buzzer's distance from its half-period (`tests/margins.py` adds it until then).
+
+> MeterLink (30 Dec 15:15): `lk17` of record; round on level 1 (150 min) when FEP is back.
+
+> Kit 1.7.1 (30 Dec 15:15): the participant's user number is the container's own; before it all runs of a node shared 512 processes. Every scenario takes it with its next image; before a course runs on one server all images need it.
+
+> Audit (30 Dec 15:15): second half done (`au02`): AquaLine and QuakeNet level 2, one finding each, repairs with `au03`. Nothing tried yet at the ends: SkyPatch with 64-byte GET blocks, VanGate's cycle at 45 and 55 ms, YubiKey level 4 with alternating sectors, UnderDeck with a complementary filter: each would be an accepted row.

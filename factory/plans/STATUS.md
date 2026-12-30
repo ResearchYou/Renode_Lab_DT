@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 14:55
+Last update: 2026-12-30 15:15
 
 ## Clock
 
@@ -22,7 +22,7 @@ Last update: 2026-12-30 14:55
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `au02` | Audit, second half: which checks fail a design the statement allows (HALO, YubiKey, PressGuard, VoltChain, AquaLine, VanGate, GhostTag, SkyPatch, QuakeNet, UnderDeck) (brief `w255`) | `~/lab-scratch/au02/`, report `au02.md` | 17:30 |
+| `au03` | Repairs of the two findings of `au02`: AquaLine level 2 (heartbeat limit against the free reply wait), QuakeNet level 2 (state how long a P holds the ratio) (brief `w258`) | `~/lab-wt/aqualine-sched`, `~/lab-audit/quakenet`, report `au03.md` | 18:15 |
 | `ps01` | PartiSafe (C14): specification and host model (brief `w257`) | `~/lab-wt/partisafe-spec` | 18:30 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
@@ -30,12 +30,11 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 | Flight | What | Commit |
 |---|---|---|
 | `~/lab-runs/cs17/` | CarpatSat `cs17`: level 1 done, mismatch 0; level 2 rest flying | `c7206cc6` |
-| `~/lab-runs/lk17img/` | MeterLink `lk17`: whole matrix with the new budgets (`lk16` had mismatch 0 at both levels) | `de28df68` |
-| `~/lab-runs/mp14/img/` | MedPanel `mp14`: level 1 done, mismatch 0; level 2 rest flying | `4943bb9f` |
 | `~/lab-runs/tm13/` | TideMark `tm13`: finding T1 repaired | `2f1a2766` |
 | `~/lab-runs/uv17/` | UndaVerde `uv17`: findings U1, U2 repaired | `1f27b292` |
 | `~/lab-runs/gs08/` | GridSync `gs08`: finding G1 repaired | `6f5286bc` |
 | `~/lab-runs/pv12/` | PinVault `pv12`: findings P1, P2 repaired | `5912e9a8` |
+| `~/lab-runs/kit171/` | two pods on one node with one user number and with two (labkit 1.7.1) | not committed yet |
 | replay | persona firmwares only a host suite stopped, 16 of 25 packs left | `~/lab-runs/cs16/orch.log` |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
@@ -46,10 +45,10 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 
 1. Take each flight's result: compare clean -> margins, INSTRUCTOR and MEASUREMENTS, registry entry, gate. A clean record needs
    mismatch 0 at every level.
-2. MedPanel: persona hints (`factory/personas/hints/`), surfaces, record, gate, first round when FEP is back.
-3. Review `au02`; repair what holds in the source, the same way as T1 to P2 (check, accepted row, test, flight).
+2. Commit labkit 1.7.1 when the two-pod run is done, build the base image `...-kit1.7.1`; every scenario takes it with its next image.
+3. Review `au03`; then fly AquaLine and QuakeNet with new tags.
 4. Review `ps01`; then step 1 of PartiSafe's build (the twin's constants).
-5. When FEP is back: probe, at most six streams; rounds on `cs17-l2`, `lk17-l1` (150 min), `mp14-l1`; then the repaired ones that
+5. When FEP is back: probe, at most six streams; rounds on `cs17-l2`, `lk17-l1` (150 min), `mp14-l1` (hints and surfaces are ready; pass `TOKEN_END`); then the repaired ones that
    have no round yet (TideMark, GaraVoce, ColdGate, TimeCage: gate item (g) is UNKNOWN).
 6. The replay report when all packs have flown: read every SUSPECT.
 7. TurnKeeper's reworded R4 (`498c157f`) and VanGate's `LabSTMCAN.cs` go into their next images.
