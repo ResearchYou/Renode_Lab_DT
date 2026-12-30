@@ -182,6 +182,22 @@ def test_every_displacement_case_is_fair_to_the_designs_the_statement_admits(dra
             assert c.expect((replay.peak(design(ug, corner), c.args[1], 300),)), (c.id, design.__name__, corner)
 
 
+def test_a_stream_holds_the_wanted_beacons_and_no_other() -> None:
+    """A beacon that ends in 0x7E, cut by one byte, is whole again with the first byte of the beacon behind it: a
+    parser that reports it is right, and the case called it wrong (1 draw in 256 up to qn22)."""
+    def whole_beacons(data: bytes) -> int:
+        chunks = (data[i:i + 14] for i in range(len(data) - 13))
+        return sum(hostsuite2.frame(hostsuite2.BEACON, 0, c[4], c[5:12]) == c for c in chunks)
+
+    ambiguous = 0
+    for draw in range(1500):
+        rng = random.Random(draw)
+        ambiguous += hostsuite2.completes(hostsuite2.beacon(rng)[0])
+        for c in hostsuite2.parser(random.Random(draw)):
+            assert whole_beacons(bytes(c.args[0])[::5]) == len(c.expect) // 20, (draw, c.id)  # type: ignore[arg-type]
+    assert ambiguous >= 1
+
+
 # --- what the participant gets --------------------------------------------------------------------
 
 def test_the_starter_of_level_2_is_level_1s_reference() -> None:

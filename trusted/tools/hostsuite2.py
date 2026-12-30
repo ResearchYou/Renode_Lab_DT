@@ -67,6 +67,12 @@ class Air:
             "own first byte"))
 
 
+def completes(whole: bytes) -> bool:
+    """Whether a beacon cut from ``whole`` and the first bytes of the next one are ``whole`` again: a last byte of
+    the CRC that is a start byte (1 beacon in 256). Two beacons then share a byte and no answer is wrong."""
+    return any(whole[n:] == whole[:len(whole) - n] for n in range(len(whole) - 4, len(whole)))
+
+
 def parser(rng: random.Random) -> list[Case]:
     def junk(n: int) -> bytes:
         return bytes(rng.choice([b for b in range(256) if b != 0x7E]) for _ in range(n))
@@ -75,6 +81,8 @@ def parser(rng: random.Random) -> list[Case]:
         return Air(rng)
 
     whole = beacon(rng)[0]
+    while completes(whole):
+        whole = beacon(rng)[0]
     bad = bytearray(whole)
     bad[rng.randrange(5, 14)] ^= 1 << rng.randrange(8)
     out = [
