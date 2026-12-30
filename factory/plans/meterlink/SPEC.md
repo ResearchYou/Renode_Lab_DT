@@ -154,7 +154,7 @@ with its own lost-frame case. The cost is that a loss in the middle takes 200 ms
 | R10 | 2 | While the window is open and more is to be sent, send at once: after a request or an acknowledgement the window is full or the message all sent | 25 ms | D5 |
 | R11 | 2 | After `not ready` send no information until `ready` | exact | D2 |
 | R12 | 2 | On that `ready`, send again at once everything from its `R`, then go on | 100 ms | D2 |
-| R13 | 2 | Frames unacknowledged for 200 ms (timer restarted when you send one and when an acknowledgement moves forward; stopped while the reader is not ready): send all of them again, in order, from the oldest | [150, 350] ms | D2 |
+| R13 | 2 | Frames unacknowledged for 200 ms (timer restarted when you send one and when an acknowledgement moves forward; stopped while the reader is not ready): send all of them again, in order, from the oldest; here and in R12 the last of them follows within 25 ms of the first, so they may be paced | [150, 350] ms; 25 ms | D2 |
 | R14 | 1/2 | A request frame received again is not answered again (answer `ready`, not judged) | exact | D4 |
 | R15 | 1/2 | 2 s without a good frame for you: the connection is over. Send nothing more; refuse until a new connect | silent by 2.8 s | D2 |
 
@@ -165,6 +165,7 @@ with its own lost-frame case. The cost is that a loss in the middle takes 200 ms
 | answer, 100 ms | answers 15 ms late: 85 % under | a main loop that sleeps 200 ms: 100 % over | reference 16 us |
 | window filled, 25 ms | one frame each 5 ms: 15.0 ms (40 % under) | one frame each 10 ms: 30 ms (20 % over, 10 ticks; by arithmetic, not a row); wait for each acknowledgement: 40 ms at least (60 % over) | a sender that leaves the window open |
 | sent again, [150, 350] ms | 250 ms (29 % under 350); 200 ms: 33 % over 150 | 50 ms and 600 ms (mutants); by arithmetic 100 ms (33 % under) and 500 ms (43 % over) | |
+| a repetition, 25 ms | one frame each 5 ms: 15.0 ms (40 % under) | only the oldest or only the newest frame (mutants); by arithmetic one frame each 10 ms: 30 ms (20 % over) | the judge asked for 5 ms until 30 Dec and refused a right design (`so02`) |
 | after `ready`, 100 ms | 15 ms late: 85 % under | left to the 200 ms timer: 100 % over | |
 | silence, 2.8 s | timer looked at each 100 ms: 2.0 s (29 % under) | never gives up | see below |
 | short silence kept | 2 s against the longest drawn gap 1.4 s: 43 % over it | 0.5 s | |
@@ -360,6 +361,7 @@ check, every alternative passes).
 | `idle_poll_100ms` | idle time looked at every 100 ms | - | 1.000 / 1.000 |
 | `half_frames` | information fields of half the maximum | - | 1.000 / 1.000 |
 | `paced_5ms` | one frame each 5 ms | - | 1.000 / 1.000 |
+| `paced_all_5ms` | the same, also when frames are sent again | - | 1.000, seeds 1..100 |
 
     seeds 1..1000 SUMMARY level 1: reference pass 1000/1000, mutants caught on every seed 15/15, alternatives passing every seed 4/4
     seeds 1..1000 SUMMARY level 2: reference pass 1000/1000, mutants caught on every seed 19/19, alternatives passing every seed 9/9

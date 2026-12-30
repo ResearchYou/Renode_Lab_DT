@@ -221,6 +221,25 @@ def test_a_silent_firmware_passes_only_run_completes(level):
 
 
 # ---- the validator ------------------------------------------------------------------------------
+def test_a_repetition_may_be_paced_up_to_its_limit(monkeypatch):
+    # Renode, so02: a right design that paces its repetition was refused on 20 of 20 draws
+    longest = 0
+    for seed in SEEDS:
+        failed, _, meas, _ = judged(2, seed, "paced_all_5ms")
+        assert not failed, seed
+        longest = max(longest, *meas["again"])
+    assert 10_000 < longest <= 0.75 * link.V_AGAIN
+    monkeypatch.setattr(link, "V_AGAIN", longest - 1_000)
+    assert any(judged(2, seed, "paced_all_5ms")[0] == {"retransmit"} for seed in SEEDS)
+
+
+def test_a_repetition_owes_what_is_neither_sent_nor_acknowledged():
+    plan = link.draw(2, 5)
+    log = link.fly(plan, "resend_oldest")
+    why = link.evaluate(log, plan)[0]["retransmit"]
+    assert "not sent again within 25 ms of the first" in why
+
+
 @pytest.mark.parametrize("level", (1, 2))
 def test_a_log_without_the_readers_own_lines_is_void(level):
     plan = link.draw(level, 3)
