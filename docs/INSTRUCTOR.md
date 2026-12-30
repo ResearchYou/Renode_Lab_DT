@@ -1,0 +1,29 @@
+# MedPanel for the instructor
+
+Who writes the evidence of each check, and what the participant can control.
+How the scenario is built is in [SCENARIO.md](SCENARIO.md), hints in [hints.md](hints.md).
+
+## Evidence: who writes it
+
+| Check | Evidence | Who writes it | Can the participant write it? | What that means |
+|---|---|---|---|---|
+| `build` | the compiler exit code and the ELF fetched from the sandbox (`trusted/tools/grade.py`) | the build compiler, in the sandbox | No. No ELF, no pass | A build error ends the run before the host suite and the simulation |
+| `host-tests` | raw values of the compiled pure functions from the host suite (`labkit.hostjudge`, `firmware/tests/test_pure.c`) | the host suite runner | Yes, its own answers; weight 1, in-process forgeable | The functions are also exercised by the run checks through `panel.log` |
+| `trusted-inputs` | SHA-256 manifest of the grader's files `src/main.c`, `src/mp_io.c`, `include/medpanel.h`, `include/mp_pure.h`, `prj.conf`, the overlay and `CMakeLists.txt`, before and after the build (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | the grader's manifest | No. Grader files are restored before the build and hashed outside it | Changes to the given files have no effect and fail the check |
+| `run-completes` | `panel.log` lines `100000 STAMP`, `STAMP` every 100 ms and `END`, plus `PANEL_PLANT_FINISHED` in `renode.log`, Renode's exit code and processor time (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | PanelPlant and Renode, through `labkit.completion` | No. They can end a run early, and then fail | The plan must reach its end, with the marker, inside the 80 s processor budget |
+| `encoder` | row 0 at each turn's settle instant in `panel.log` (R1) | PanelPlant writes `panel.log` from the firmware's display writes; `panel.evaluate` reads it | Yes, in part: its display writes | Row 0's set rate must follow the decoded quarter steps times the current step, including turns during an alarm |
+| `step` | row 0 `S=` after each push press plus 500 ms and at each turn's settle in `panel.log` (R15) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display writes | The push switch must toggle the step once per press with bounce ignored |
+| `status` | row 0 after every flow change in `panel.log` (R2) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display writes | Row 0 must show the measured flow the plant last gave |
+| `alarm` | row 1 in each solo window and each clear window in `panel.log` (R3) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display writes | Row 1 must show each raw condition and clear when none holds |
+| `priority` | row 1 in overlap windows in `panel.log` (R3, R6) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display writes | The highest-priority annunciated condition must be shown, including after an acknowledge |
+| `onset` | row 1 and `BZ` at each condition's first active onset in `panel.log` (R5) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display and buzzer | Each active onset must be shown and sounded within 400 ms of the raw crossing |
+| `hysteresis` | row 1 across each hover window in `panel.log` (R7) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display | A value hovering inside the band must not chatter off or on |
+| `spike` | row 1 from each spike to one second later in `panel.log` (R7) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display | A spike shorter than 100 ms must raise nothing |
+| `latch` | row 1 and `BZ` after A's occlusion clears and after the acknowledge in `panel.log` (R8) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display and buzzer | A condition that clears before acknowledge must stay annunciated until acknowledged |
+| `ack` | row 1 and `BZ` at each acknowledge press plus 500 ms in `panel.log` (R9) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display and buzzer | Acknowledge must clear latches of cleared conditions and keep active conditions annunciated |
+| `silence` | `BZ`, row 1 and `LAMP` during B's silence in `panel.log` (R10) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: `BZ`, row 1 and `LAMP` | Silence must mute the buzzer while keeping the alarm shown and the lamp on |
+| `resound` | a `BZ` ON edge in [press+1.5 s, press+2.8 s] in `panel.log` (R11) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: `BZ` | The buzzer must sound again when silence expires while the alarm persists |
+| `buzzer` | `BZ` edges in constant-priority sounding stretches in `panel.log` (R12) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: `BZ` | Buzzer edges must follow the priority's half-period within 25 % and actually toggle |
+| `lamp` | `LAMP` at annunciation onsets and after clears in `panel.log` (R13) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: `LAMP` | The lamp must be on while anything is annunciated, including latched and silenced, and off when none |
+
+`host-tests` compares the values outside the participant's process, but the participant's code owns that process: it can answer a call there with something its firmware does not compute, for example a table of the cases that do not change between runs. It is the only check whose evidence the participant can write. The weight is 1 because every mistake in a pure function is also judged in the run by the checks on `panel.log`, which the participant cannot write.

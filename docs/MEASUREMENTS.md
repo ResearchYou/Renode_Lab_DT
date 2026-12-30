@@ -117,6 +117,26 @@ finished the whole plan in 48.706 / 48.722 s of the 50 s budget and passed; leve
 not judged). For this the budget went from 50 to 80 s. Row peak memories were 786 / 767
 MiB (level 1) and 762 / 766 MiB (level 2).
 
+## The 80 s budget, measured (mp08r)
+
+Images `renode-lab/medpanel:mp08r-l1` / `mp08r-l2`, built from `9af9bb2d` (`CPU_BUDGET_S` 80 s, wall
+limit 240 s); rows under `~/lab-runs/mp08r/l1` and `l2`. "Clock" waits by reading `mp_now_us()`,
+"inputs" waits by reading `mp_input_read()` until the next pass is due; both never sleep.
+
+| Firmware | Level | Seeds | Verdict | Renode processor seconds | Reached |
+|---|---:|---|---|---:|---:|
+| reference | 1, 2 | 1, 1 again, 2 | pass; `panel.log` equal to mp08's | 9.2 to 10.0 | 20.7 s |
+| reference, wait removed | 1 | 1, 2 | pass 17/17 | 49.304, 49.297 | 20.7 s |
+| reference, wait removed | 2 | 1, 2 | pass 36/36 | 53.556, 52.142 | 20.7 s |
+| clock | 1 | 1, 2 | fail, `run-completes` | stopped at 80 | 5.6, 5.6 s |
+| clock | 2 | 1, 2 | fail, `run-completes` | stopped at 80 | 5.3, 5.4 s |
+| inputs | 1 | 1, 2 | fail, `run-completes` | stopped at 80 | 5.3, 5.8 s |
+| inputs | 2 | 1, 2 | fail, `run-completes` | stopped at 80 | 5.4, 5.4 s |
+
+The budget is 5.8 times the reference's most (13.711 s) and 1.49 times the most a correct firmware
+without any wait used (53.556 s). The polling loops stop at 26 to 28 % of the plan, well before the
+half at which a stop is judged void, so they fail and say why.
+
 ## Listings inside the final images
 
 `mp08-listings-l1` (`listings-l1.txt`): 27 files under `/workspace` outside `harness/` (the
