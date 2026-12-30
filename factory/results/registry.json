@@ -14100,12 +14100,12 @@
    "worktree": "gridsync-scn",
    "image": "gridsync",
    "images": {
-    "1": "gs07-l1",
-    "2": "gs07-l2"
+    "1": "gs08-l1",
+    "2": "gs08-l2"
    },
    "persona_images": [
-    "gs07-l1",
-    "gs07-l2"
+    "gs08-l1",
+    "gs08-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -14256,7 +14256,7 @@
    ],
    "error": null,
    "branch": "gridsync/scenario",
-   "commit": "e731527921ab0720107dadc8b7ecbe793da58073",
+   "commit": "59e54542e90d78b634ab8158439dd3324cbfb997",
    "manifest": {
     "present": true,
     "id": "gridsync",
@@ -14356,6 +14356,10 @@
       "level": "1"
      },
      {
+      "name": "long_streak_l1",
+      "level": "1"
+     },
+     {
       "name": "reference_hold",
       "level": "1"
      },
@@ -14380,7 +14384,7 @@
     "counts": {
      "1": {
       "killed": 38,
-      "solution": 3
+      "solution": 4
      },
      "2": {
       "killed": 33,
@@ -14477,8 +14481,8 @@
      "schema": "lab.margins/1",
      "commit": "981b720",
      "image": [
-      "gridsync:gs07-l1",
-      "gridsync:gs07-l2"
+      "gridsync:gs08-l1",
+      "gridsync:gs08-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -14821,19 +14825,21 @@
      "gs06-l1",
      "gs06-l2",
      "gs07-l1",
-     "gs07-l2"
+     "gs07-l2",
+     "gs08-l1",
+     "gs08-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "gs07-l1",
+     "tag": "gs08-l1",
      "level": "1",
-     "built_from": "981b720d627ac32aac229f19504fb4bfa3adba4f",
+     "built_from": "6f5286bcad830c7fcb01883e42e79fee25a6d86b",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
-     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs07-l1-20261226T162721Z.json",
+     "digest": "sha256:ad52f627311935c7be4c176449d5843e1bee2226bfead3d4115d734524a51ef1",
+     "build_log": "/home/ultra/lab-runs/gs08/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -14861,9 +14867,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gs07/l1f/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/gs08/l1-first/output/batch/starter@11",
       "matrix_only": 1,
       "passed_ids": [
        [
@@ -14876,8 +14882,8 @@
       "same": [
        {
         "pair": [
-         "gs07/l1-pair-1848/p3 reference@s11",
-         "gs07/l1-pair-1848/p1 reference@s11-again"
+         "gs08/l1-first reference@11",
+         "gs08/l1-first reference@11-again"
         ],
         "files": [
          "pmu1/events.log",
@@ -14921,6 +14927,7 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "long_streak_l1",
         "patient_l1",
         "reference_asym",
         "reference_hold"
@@ -14940,13 +14947,13 @@
      }
     },
     {
-     "tag": "gs07-l2",
+     "tag": "gs08-l2",
      "level": "2",
-     "built_from": "981b720d627ac32aac229f19504fb4bfa3adba4f",
+     "built_from": "6f5286bcad830c7fcb01883e42e79fee25a6d86b",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
-     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs07-l2-20261226T163015Z.json",
+     "digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
+     "build_log": "/home/ultra/lab-runs/gs08/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -14978,9 +14985,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gs07/l2f/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/gs08/l2-first/output/batch/starter@11",
       "matrix_only": 1,
       "passed_ids": [
        [
@@ -14993,8 +15000,8 @@
       "same": [
        {
         "pair": [
-         "gs07/l2-pair-1848/p2 reference@s11",
-         "gs07/l2-pair-1848/p3 reference@s11-again"
+         "gs08/l2-first reference@11",
+         "gs08/l2-first reference@11-again"
         ],
         "files": [
          "pmu1/events.log",

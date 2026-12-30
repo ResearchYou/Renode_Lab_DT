@@ -16,7 +16,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | SkyPatch | record 7532017 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record d1cfece (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record eb97492 (dev/yubikey-l3-statement), level 2: yk19-l2, level 3: yk19, level 4: yk19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| GridSync | record e731527 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| GridSync | record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | record 193e6b1 (pinvault/scenario), level 1: pv11-l1, level 2: pv11-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | MeterLink | record 8f511ae (stm32f4/meterlink), level 1: lk17-l1, level 2: lk17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | MedPanel | record fa96360 (stm32f4/medpanel), level 1: mp14-l1, level 2: mp14-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -65,8 +65,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | YubiKey | eb97492 | 2 | `yk19-l2` | 7879ed025bc3 | ecc75f1 | no, but nothing that goes into the image differs |
 | YubiKey | eb97492 | 3 | `yk19` | 41bafa71ff1a | ecc75f1 | no, but nothing that goes into the image differs |
 | YubiKey | eb97492 | 4 | `yk19-l4` | e0c37a9bf72b | ecc75f1 | no, but nothing that goes into the image differs |
-| GridSync | e731527 | 1 | `gs07-l1` | fa22f0212be3 | 981b720 | no, but nothing that goes into the image differs |
-| GridSync | e731527 | 2 | `gs07-l2` | 094d11fde2d9 | 981b720 | no, but nothing that goes into the image differs |
+| GridSync | 59e5454 | 1 | `gs08-l1` | ad52f6273119 | 6f5286b | no, but nothing that goes into the image differs |
+| GridSync | 59e5454 | 2 | `gs08-l2` | 2a3dadf08219 | 6f5286b | no, but nothing that goes into the image differs |
 | PinVault | 193e6b1 | 1 | `pv11-l1` | 02fe28a6483e | 58aae2f | no, but nothing that goes into the image differs |
 | PinVault | 193e6b1 | 2 | `pv11-l2` | 69ce77f5e00c | 58aae2f | no, but nothing that goes into the image differs |
 | MeterLink | 8f511ae | 1 | `lk17-l1` | 79f965fa5b65 | de28df6 | no, but nothing that goes into the image differs |
@@ -406,33 +406,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk19: yk19/pair3 reference@s1 and yk19/pair3 reference@s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
   - level 4: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk19-l4: yk19/pair4 reference@s1 and yk19/pair4 reference@s1-again left the same evidence: bench.log, flash_cr.log, script.txt, token_uart.txt
 
-## GridSync: record e731527 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2
+## GridSync: record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 140 typed lines (firmware to reference/firmware-l1); limit 250
   - level 2: PASS. 106 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 38 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 3 solutions
+  - level 1: PASS. 38 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 4 solutions
   - level 2: PASS. 34 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor (not_required: hold_last_rate); beside the mutants 3 solutions
 - (d) host/target split: **PASS**. 11 patches with an __arm__ branch: bmca_split, exchange_split, filter_split, hold_split, lost_split, masters_split, msg_split, offset_split, quality_split, request_split, servo_split
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:219
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; 1 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 15 checks; 1 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **PASS**. gs07-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions; gs07-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions
-- (h) reference margin: **PASS**. measured on gs07-l1, gs07-l2; smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 14 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on gs07-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now gs08-l1, gs08-l2); gs07-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now gs08-l1, gs08-l2)
+- (h) reference margin: **PASS**. measured on gs08-l1, gs08-l2; smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 14 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. gs07-l1 = commit 981b720, digest fa22f0212be3 (as the caller of lab build said); not the head e731527, but nothing that goes into the image differs
-  - level 2: PASS. gs07-l2 = commit 981b720, digest 094d11fde2d9 (as the caller of lab build said); not the head e731527, but nothing that goes into the image differs
+  - level 1: PASS. gs08-l1 = commit 6f5286b, digest ad52f6273119 (as the caller of lab build said); not the head 59e5454, but nothing that goes into the image differs
+  - level 2: PASS. gs08-l2 = commit 6f5286b, digest 2a3dadf08219 (as the caller of lab build said); not the head 59e5454, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. gs07-l1 fa22f0212be3: reference passed 14, starter failed 3, 38 of 38 mutants judged; solutions passed: patient_l1, reference_asym, reference_hold
-  - level 2: PASS. gs07-l2 094d11fde2d9: reference passed 14, starter failed 3, 34 of 34 mutants judged; solutions passed: patient_l2, reference_hold, two_announces_l2
+  - level 1: PASS. gs08-l1 ad52f6273119: reference passed 14, starter failed 2, 38 of 38 mutants judged; solutions passed: long_streak_l1, patient_l1, reference_asym, reference_hold
+  - level 2: PASS. gs08-l2 2a3dadf08219: reference passed 14, starter failed 2, 34 of 34 mutants judged; solutions passed: patient_l2, reference_hold, two_announces_l2
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; gs07-l1: gs07/l1-pair-1848/p3 reference@s11 and gs07/l1-pair-1848/p1 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; gs07-l2: gs07/l2-pair-1848/p2 reference@s11 and gs07/l2-pair-1848/p3 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; gs08-l1: gs08/l1-first reference@11 and gs08/l1-first reference@11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; gs08-l2: gs08/l2-first reference@11 and gs08/l2-first reference@11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
 
 ## PinVault: record 193e6b1 (pinvault/scenario), level 1: pv11-l1, level 2: pv11-l2
 

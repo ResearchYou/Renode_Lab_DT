@@ -76,7 +76,7 @@ scenarios:
     personas: gridsync
     image: gridsync
     replay:    {past_red_suite: GS_RUN_ANYWAY=1, seed: GS_SEED}
-    record:    {worktree: gridsync-scn, ref: e7315279, images: {1: gs07-l1, 2: gs07-l2}}   # gs06 (96cf79c0) until 26 Dec 23:35
+    record:    {worktree: gridsync-scn, ref: 59e54542, images: {1: gs08-l1, 2: gs08-l2}}   # gs07 (e7315279) until 30 Dec 16:50: its host suite failed a correct long streak
   pinvault:
     title: PinVault
     personas: pinvault
