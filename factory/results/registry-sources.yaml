@@ -83,6 +83,13 @@ scenarios:
     image: pinvault
     replay:    {past_red_suite: PV_RUN_ANYWAY=1, seed: PV_SEED}
     record:    {worktree: pinvault-scn, ref: 339363b5, images: {1: pv10-l1, 2: pv10-l2}}   # first image of record, 30 Dec 01:17
+  meterlink:
+    title: MeterLink
+    personas: meterlink
+    image: meterlink
+    replay:    {past_red_suite: ML_RUN_ANYWAY=1, seed: ML_SEED}
+    # Candidate since 30 Dec 11:20 (lk08): both levels, statements, hints, matrices of 40 and 60 rows without a mismatch.
+    record:    {worktree: ~/lab-wt/meterlink-scn, ref: 3b0ffe7c, images: {1: lk08-l1, 2: lk08-l2}}
   garavoce:
     title: GaraVoce
     personas: garavoce

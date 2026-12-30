@@ -15847,6 +15847,508 @@
    ]
   },
   {
+   "name": "meterlink",
+   "title": "MeterLink",
+   "basis": "record",
+   "worktree": "~/lab-wt/meterlink-scn",
+   "image": "meterlink",
+   "images": {
+    "1": "lk08-l1",
+    "2": "lk08-l2"
+   },
+   "persona_images": [
+    "lk08-l1",
+    "lk08-l2"
+   ],
+   "candidate_images": [],
+   "rounds": [],
+   "error": null,
+   "branch": "stm32f4/meterlink",
+   "commit": "3b0ffe7c73063fb9be9b3ceaa02bc3aea6e9d77e",
+   "manifest": {
+    "present": true,
+    "id": "meterlink",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "host-tests",
+     "trusted-inputs",
+     "run-completes",
+     "framing",
+     "connect",
+     "reads",
+     "split",
+     "sequence",
+     "ignores",
+     "long",
+     "frame-size",
+     "window-limit",
+     "window-used",
+     "not-ready",
+     "retransmit",
+     "once",
+     "idle-end"
+    ],
+    "check_variants": {},
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "trusted-inputs"
+     ]
+    },
+    "evidence_files": [
+     "reader.log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 182,
+     "files": {
+      "src/meterlink.c": 114,
+      "src/ml_frame.c": 68
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 160,
+     "files": {
+      "src/meterlink.c": 151,
+      "src/ml_frame.c": 9
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": 8,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 34,
+    "mutants": 34,
+    "red_team": [],
+    "solutions": [
+     {
+      "name": "extra_flags",
+      "level": "1"
+     },
+     {
+      "name": "poll_10ms",
+      "level": "1"
+     },
+     {
+      "name": "rr_always",
+      "level": "1"
+     },
+     {
+      "name": "slow_15ms",
+      "level": "1"
+     },
+     {
+      "name": "extra_flags",
+      "level": "2"
+     },
+     {
+      "name": "half_frames",
+      "level": "2"
+     },
+     {
+      "name": "idle_poll_100ms",
+      "level": "2"
+     },
+     {
+      "name": "paced_5ms",
+      "level": "2"
+     },
+     {
+      "name": "poll_10ms",
+      "level": "2"
+     },
+     {
+      "name": "relative_waits",
+      "level": "2"
+     },
+     {
+      "name": "rr_always",
+      "level": "2"
+     },
+     {
+      "name": "slow_15ms",
+      "level": "2"
+     },
+     {
+      "name": "t1_250ms",
+      "level": "2"
+     }
+    ],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 15,
+      "solution": 4
+     },
+     "2": {
+      "killed": 19,
+      "solution": 9
+     }
+    },
+    "classes": {},
+    "excused": [],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [],
+    "host_suite": [
+     "host-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [
+     {
+      "label": "cached_value@s1",
+      "batch": "lk10-matrix",
+      "reason": "repaired cached_value patch (cache_n wrapped to 0 when four entries were full); flown again in lk10-repair",
+      "level": null
+     },
+     {
+      "label": "cached_value@s2",
+      "batch": "lk10-matrix",
+      "reason": "repaired cached_value patch (cache_n wrapped to 0 when four entries were full); flown again in lk10-repair",
+      "level": null
+     }
+    ],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Evidence | Who writes it | Can the participant write it? | What that means |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:179",
+     "trusted/tools/grade.py:216"
+    ],
+    "kit_version": "1.7.0",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:39"
+    ],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/tools/grade.py:97",
+     "trusted/tools/run_cluster.sh:33"
+    ],
+    "trusted_record": [
+     "trusted/tools/grade.py:202"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/grade.py:8",
+     "trusted/tools/grade.py:36"
+    ],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/tools/grade.py:156",
+     "trusted/tools/run_cluster.sh:50"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:189"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": false,
+     "serial": true
+    },
+    {
+     "file": "trusted/tools/grade.py",
+     "several": false,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "lk07-l1",
+     "lk07-l2",
+     "lk07c-l1",
+     "lk07d-l1",
+     "lk07d-l2",
+     "lk08-l1",
+     "lk08-l2"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "lk08-l1",
+     "level": "1",
+     "built_from": null,
+     "built_from_how": "lab build recorded no commit and no source copy lies beside its log",
+     "changed_since": null,
+     "digest": "sha256:50e4687e8e0b796f8a13d8d62f70508505e758443fdf466e86caa57a799c3777",
+     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk08-l1-20261230T071608Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 3,
+      "passed_ids": [
+       [
+        "build",
+        "connect",
+        "framing",
+        "host-tests",
+        "ignores",
+        "reads",
+        "run-completes",
+        "sequence",
+        "split",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/lk10/cal/output/batch/starter",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "lk10/matrix reference@s1",
+         "lk10/matrix reference@s1-again"
+        ],
+        "files": [
+         "reader.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 15,
+      "judged": 15,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "extra_flags",
+        "poll_10ms",
+        "rr_always",
+        "slow_15ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 2,
+      "superseded_rows": [
+       "cached_value@s1 at lk10-matrix",
+       "cached_value@s2 at lk10-matrix"
+      ],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "lk08-l2",
+     "level": "2",
+     "built_from": null,
+     "built_from_how": "lab build recorded no commit and no source copy lies beside its log",
+     "changed_since": null,
+     "digest": "sha256:57ba8f3e231af4ae2c29040b0dbf372690cfdc766cf8cce1cb195216dc60e8f3",
+     "build_log": "/home/ultra/lab-runs/_builds/meterlink-lk08-l2-20261230T071609Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 3,
+      "passed_ids": [
+       [
+        "build",
+        "connect",
+        "frame-size",
+        "framing",
+        "host-tests",
+        "idle-end",
+        "ignores",
+        "long",
+        "not-ready",
+        "once",
+        "reads",
+        "retransmit",
+        "run-completes",
+        "sequence",
+        "split",
+        "trusted-inputs",
+        "window-limit",
+        "window-used"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/lk11/cal/output/batch/starter",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "lk11/matrix1 reference@s1",
+         "lk11/matrix1 reference@s1-again"
+        ],
+        "files": [
+         "reader.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 19,
+      "judged": 19,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "extra_flags",
+        "half_frames",
+        "idle_poll_100ms",
+        "paced_5ms",
+        "poll_10ms",
+        "relative_waits",
+        "rr_always",
+        "slow_15ms",
+        "t1_250ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    }
+   ]
+  },
+  {
    "name": "garavoce",
    "title": "GaraVoce",
    "basis": "record",

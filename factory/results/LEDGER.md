@@ -4726,3 +4726,17 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - **My flights took the namespace's whole memory quota** (22 GiB) and worker `mp07` waited 8 minutes for a pod. Rows
   peak under 1 GiB, so a batch asks for 1400 MiB now, and `~/lab-scratch/bin/quota-room.py` lets one start only when
   every worker keeps room for two pods.
+
+## 30 Dec 11:20: MeterLink level 2 proven on the twin; its host suite looked at before anybody meets it
+
+- `lk11` reviewed, `3b0ffe7c` on `stm32f4/meterlink`: 19 wrong and 9 accepted designs of level 2 as C. EXPECTED was
+  written from the host model before the first row; all 60 rows on `lk08-l2` agree with it and no line had to be
+  corrected (level 1 needed one correction in 38). I read the 28 patches against the model, ran both compares again
+  (exit 0, mismatch 0) and the tests (612 passed).
+- The rule of this morning (a host case must hold for every correct design) applied to MeterLink before its first round.
+  Found by reading: `ml_may_send` is asked for states that cannot exist (more frames out than the window), where a
+  correct `outstanding != window` answers differently; `ml_acked` is asked for receive numbers that were never sent and
+  `ml_rx_byte` for frames of other addresses, and neither statement says what they return. `lk12` corrects the suite and
+  the statements, and puts at least six independently written codecs through the suite.
+- Registered as a candidate. Gate: 14 PASS, 5 UNKNOWN: no split mutant (d), no round (g), no margins (h), and `lk08` was
+  built without a commit (k, both levels). `lk12` delivers (d) and (h); (k) comes with the images built after it.
