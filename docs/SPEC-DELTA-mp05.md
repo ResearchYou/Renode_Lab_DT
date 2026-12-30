@@ -91,3 +91,13 @@ would fail before the simulation. `mp_debounce_step` now has one contract, a 30 
 written in `mp_pure.h`, and the host suite judges it exactly. The run checks still accept every
 key-debounce method of section 3: a firmware may debounce its keys in `medpanel.c` with another
 method, as the matrix's alternatives do, with a correct `mp_debounce_step` beside it.
+
+## Found at the review: the starter did not compile
+
+`firmware/src/mp_pure.c` used `ARG_UNUSED`, which only a Zephyr header defines, and includes
+`mp_pure.h` alone. The target build stopped with "implicit declaration of function 'ARG_UNUSED'"
+(`mp05-review-stub`); no pod before had built the stubs, every one had the smoke firmware laid over
+them. The host suite did not show it because its shim defined the macro. The stub now casts to
+`void`, and the shim is gone: `medpanel.h` needs nothing from Zephyr, so the suite compiles the file
+against the same headers as the target. The untouched starter builds with 0 warnings in
+`mp05-review-stub2`, runs to the end of the plan and fails what the silent firmware fails.

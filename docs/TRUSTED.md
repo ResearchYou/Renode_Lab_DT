@@ -112,7 +112,7 @@ lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0 --firmware STA
 python -B trusted/tools/judge.py --run OUT/output/output/l1s1-plain --variant reference --show
 ```
 The participant's host suite is `firmware/tests/test_pure.c` with `firmware/tests/run.sh
-[FILE.c]` and the small header shim in `firmware/tests/shim/`: 21 named SAMPLE cases, the
+[FILE.c]`: 21 named SAMPLE cases, the
 worked examples of SPEC section 7 for `mp_decode_step`, `mp_debounce_init`/`mp_debounce_step`,
 `mp_alarm_true` and `mp_priority`; `run.sh` compiles `src/mp_pure.c` (or FILE) with the host
 `cc`, prints `ok name` or `FAIL name: expected, got` for each case and a count line, and exits

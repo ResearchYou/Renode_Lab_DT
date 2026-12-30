@@ -12,7 +12,7 @@ CC=${CC:-cc}
 TMP=${TMPDIR:-/tmp}
 BIN=$(mktemp "$TMP/mp_host_suite.XXXXXX") || exit 2
 trap 'rm -f "$BIN"' EXIT
-if ! "$CC" -std=c11 -O0 -Wall -Wextra -I"$HERE/shim" -I"$ROOT/firmware/include" \
+if ! "$CC" -std=c11 -O0 -Wall -Wextra -I"$ROOT/firmware/include" \
      "$@" "$HERE/test_pure.c" "$SRC" -o "$BIN"; then
   echo "compile failed for $SRC"
   exit 2
