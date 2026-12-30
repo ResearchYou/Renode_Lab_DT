@@ -5127,9 +5127,22 @@ fallback rule); I did the rest of the queue myself.
 - Confirmed: at level 2 an unanswered request is dropped after 2 s, not 500 ms, so that a firmware that sleeps the datasheet's maximum fails `answer-time` and not `answers`.
 - The corners of the five pure functions are decided (SPEC section 7) before the host suite is written; two flipped bits are judged through `cl_check` only, so that a design that leaves them to the CRC is accepted.
 
-## 31 Dec 00:13: AquaLine `aql26` of record
+## 31 Dec 00:12: AquaLine `aql26` of record
 
 - `bus_flood`, flying from 5 s, fails `run-completes` at both phases of both levels; `compare` over all directories of `aql26` says mismatch 0, OK at both levels. Record is `2b7e0803`, images `aql26-l1`
   and `aql26-l2`, the first of this scenario on kit 1.7.1. Every gate item passes but (g): the statement changed, so the six passes on `aql24` count as a regression only, and level 2 never had a round.
 - The gate called (l) UNKNOWN at first: it read the old sessions flown again on `aql26-l1` as rows of the matrix without a line in EXPECTED. `~/lab-runs/carry` carries `NOT_EVIDENCE` now, as any
   flight with foreign firmware does; the answer of a carried pack is its `REGRESSION.json`. No other scenario's items moved.
+
+## 31 Dec 00:50: the engine answers again; PartiSafe has its references
+
+- FEP answered at 00:45 (first token after 0.4 s, 0.5 s with five streams on it); it was down since 13:49 on 30 Dec. New work goes to DeepSeek again, the Sonnet fallback only finishes `au04`.
+- `pb05` (Sonnet 5.6, 4 pods of 8) reviewed and accepted: PartiSafe `bb45c83d`, `1d34b436`. Both references pass 40 of 40 seeds and equal the model; I measured the 80 logs again and got the same table: the nearest limits are the
+  heartbeat gap (32 %), the latest deadline (33 %) and the valve (34 %). Graded 25 of 25 and 39 of 39. Lines to type: 139 and 48 of 250. Suite 129.
+- Six streams: `cl04` (CargoLog's host suites, plan and void rules) and `so03` (AquaLine 2 from its statement alone), and two persona chains of two sessions each: AquaLine 1, CarpatSat 1 and 2, UndaVerde 3; GridSync 2,
+  UndaVerde 1 and 2. AquaLine 2 waits for `so03`.
+- `chain-round.sh` knows two clocks now. It let no session start that could not end before 03:50 counted in the persona's own minutes (180 for CarpatSat), but 354 sessions since 28 Dec really took 7 minutes in the middle;
+  only PressGuard, SkyPatch and PinVault went over 60. `WALL_MIN` is the real length it reckons with, 60 for these rounds.
+- Old submissions on changed images: MeterLink 2 (`lk17-l2`) 8 of 8, GridSync 2 (`gs08-l2`) 8 of 8, UndaVerde 1 (`uv17-l1`) 22 of 23. The one difference is wanted: a start-up flash of 999.6 ms for 1000 is inside the
+  5 ms that `uv17` allows and says so; the run fails `pedestrian` as before.
+

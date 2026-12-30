@@ -5,14 +5,14 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 00:14
+Last update: 2026-12-31 00:50
 
 ## Clock
 
 | What | When |
 |---|---|
-| FEP engine | **down since about 13:49 on 30 Dec** (health 503, probe 502, again at 23:14); the owner's to restart, we only probe |
-| Fallback while it is down | Sonnet 5.6 delegates (`claudeAgent`, `claude-sonnet-5-6`), two at a time, same briefs; no persona rounds |
+| FEP engine | **back since 00:45 on 31 Dec** (first token 0.5 s with five streams); down 30 Dec 13:49 to then |
+| Fallback while it is down | Sonnet 5.6 delegates (`claudeAgent`, `claude-sonnet-5-6`), two at a time, same briefs; none new while FEP answers |
 | FEP owner token expires | 31 Dec 11:24; only the owner can mint one |
 | Last persona launch (`TOKEN_GUARD`) | 31 Dec 09:45 |
 | Last FEP worker dispatch | 31 Dec about 09:00; a worker's limit is at most 10:50 |
@@ -22,7 +22,10 @@ Last update: 2026-12-31 00:14
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `pb05` | PartiSafe build step 3: references in C, starters, typed lines, margins (brief `w270`, 8 pods) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 31 Dec 04:30, report 04:10 |
+| `cl04` | CargoLog build step 2, first half: host suites, plan and void rules, check table (brief `w272`, FEP) | `~/lab-wt/cargolog-scn` (`stm32f4/cargolog`) | 31 Dec 02:50, report 02:30 |
+| `so03` | AquaLine 2 solved from its statement alone (brief `w271`, FEP, 10 pods) | `~/lab-runs/so03` (to be marked `NOT_EVIDENCE`) | 31 Dec 02:50, report 02:30 |
+| `DAY31A` | persona rounds `aql26-l1`, `cs17-l1`, `cs17-l2`, `uv17-l3`, two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
+| `DAY31B` | persona rounds `gs08-l2`, `uv17-l1`, `uv17-l2`, two sessions at a time | `chain-day31b.sh` | the same |
 | `au04` | five right designs nobody has flown: SkyPatch, UnderDeck 3, YubiKey 4, VanGate, PressGuard (brief `w268`, 10 pods) | `~/lab-runs/au04` (to be marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
@@ -49,11 +52,11 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 3. Carried rounds: 176 of 176 judged runs of eight scenarios repeat, all committed, VanGate's 33 on `vg11` with them. "NOT carried" is a
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
-4. Review `au04` and `pb05`. Briefs for the next free slots, in this order: CargoLog's host suites, plan and void rules (`w272-cl04`, no pod), AquaLine
-   level 2 solved from its statement alone (`w271-so03`, 10 pods; nobody but its authors has solved it; `aql26` is of record since 00:13), then the missing pack commands
-   (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink, each before its next image.
-5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 1 and 2 (`aql26`), QuakeNet 2 (`qn24-l2`),
-   MedPanel 1 and 2 (`mp15`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk18`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
+4. Review `cl04`, `so03`, `au04`. Next briefs, in this order: PartiSafe's images and budgets (`w273-pb06`, 14 pods, from 05:00), CargoLog's `grade.py`,
+   PartiSafe's statements, then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink,
+   each before its next image.
+5. Rounds after the two chains: AquaLine 2 (`aql26-l2`, after `so03`), QuakeNet 2 (`qn24-l2`), MedPanel 1 and 2 (`mp15`), MeterLink 1 (150 min) and 2 (`lk18`), GhostTag 2;
+   at most six streams with the workers; pass `TOKEN_GUARD`, `TOKEN_END` and `WALL_MIN`.
 6. `vg11` and `ps22` clean -> registry entry, `pack-commands.yaml` entry; `ps22` also needs pairs with node logs and new rounds on four levels
    (the statement changed). Waiting for an image: TurnKeeper's reworded R4 (`498c157f`), HALO `83b7693d`.
 7. After every round: `replay_rejected.py` before its numbers are used (five right firmwares had been refused, LEDGER 30 Dec 18:43).
@@ -63,7 +66,7 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 
 ## Waiting for the owner (work goes on without these)
 
-- FEP is down since 13:49 on 30 Dec; nobody here may restart it.
+- The FEP owner token ends today at 11:24; after that no persona round and no DeepSeek worker until a new one is minted.
 - Relay: 2.1 GB of memory in the FreeBSD VM `fbsd144`, about 3.5 GB of other projects' files in `/tmp`, root disk 96 % full.
 - Credential rotation, then PR #3; which "global changes" go into the scenario branches (UI PR #4, PR #3, the kit).
 - Numbers or logs of the GhostTag student pilot, if any survive.
