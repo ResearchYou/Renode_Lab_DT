@@ -1,0 +1,94 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/timecage",
+ "from": "tc11-l3",
+ "to": "tc12-l3",
+ "surface_sha256": "451b92c9a480bf48d53ca77419906ea52aa74abedd94ea70ccfd3d654328a998",
+ "surface_files": 12,
+ "judged_runs": 9,
+ "same": 9,
+ "carried": true,
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    792751055,
+    1587960755
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r02",
+   "seeds": [
+    357185195,
+    1909279854
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    307348940,
+    1798519945
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    1113967075,
+    1570776112
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    413603338,
+    1342496799
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    279691387,
+    1316930775
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    940604949,
+    1619278886
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    842484777,
+    988805494
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/timecage-tc12-l3",
+ "written": "2026-12-30T18:09"
+}

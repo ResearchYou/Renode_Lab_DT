@@ -135,7 +135,7 @@ scenarios:
     image: undaverde
     replay:    {past_red_suite: UV_RUN_ANYWAY=1, seed: UV_SEED}
     # Record since 27 Dec 21:45 (uv15): three levels, matrices and margins on the judged images; no persona round yet.
-    record:    {worktree: undaverde-scn, ref: 6e41a515, images: {1: uv15-l1, 2: uv15-l2, 3: uv15-l3}}
+    record:    {worktree: ~/lab-wt/undaverde-scn, ref: ec1aa5cf, images: {1: uv17-l1, 2: uv17-l2, 3: uv17-l3}}   # uv15 (6e41a515) until 30 Dec 18:11: two checks failed a controller set to the end of a stated range
   timecage:
     title: TimeCage
     personas: timecage

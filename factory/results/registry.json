@@ -17435,6 +17435,13 @@
      "judged_runs": 13,
      "same": 13,
      "carried": true
+    },
+    {
+     "from": "gv04-l2",
+     "to": "gv06-l2",
+     "judged_runs": 11,
+     "same": 11,
+     "carried": true
     }
    ],
    "error": null,
@@ -21155,17 +21162,17 @@
    "name": "undaverde",
    "title": "UndaVerde",
    "basis": "record",
-   "worktree": "undaverde-scn",
+   "worktree": "~/lab-wt/undaverde-scn",
    "image": "undaverde",
    "images": {
-    "1": "uv15-l1",
-    "2": "uv15-l2",
-    "3": "uv15-l3"
+    "1": "uv17-l1",
+    "2": "uv17-l2",
+    "3": "uv17-l3"
    },
    "persona_images": [
-    "uv15-l1",
-    "uv15-l2",
-    "uv15-l3"
+    "uv17-l1",
+    "uv17-l2",
+    "uv17-l3"
    ],
    "candidate_images": [],
    "rounds": [
@@ -21245,7 +21252,7 @@
    "carried": [],
    "error": null,
    "branch": "undaverde/scenario",
-   "commit": "6e41a515c9fb2d83cfc27a1d8054f55dd65fd4a1",
+   "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
    "manifest": {
     "present": true,
     "id": "stm32f4-undaverde",
@@ -21402,7 +21409,7 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 44,
+    "patches": 50,
     "mutants": 41,
     "red_team": [
      {
@@ -21432,12 +21439,36 @@
     ],
     "solutions": [
      {
-      "name": "reference-graded",
+      "name": "ranges_low",
+      "level": "1"
+     },
+     {
+      "name": "ranges_high",
       "level": "1"
      },
      {
       "name": "reference-graded",
+      "level": "1"
+     },
+     {
+      "name": "ranges_low",
       "level": "2"
+     },
+     {
+      "name": "ranges_high",
+      "level": "2"
+     },
+     {
+      "name": "reference-graded",
+      "level": "2"
+     },
+     {
+      "name": "ranges_low",
+      "level": "3"
+     },
+     {
+      "name": "ranges_high",
+      "level": "3"
      },
      {
       "name": "reference-graded",
@@ -21448,18 +21479,18 @@
     "counts": {
      "1": {
       "killed": 21,
-      "solution": 1,
+      "solution": 3,
       "red_team": 2
      },
      "2": {
       "killed": 16,
       "red_team": 2,
-      "solution": 1
+      "solution": 3
      },
      "3": {
       "killed": 7,
       "red_team": 2,
-      "solution": 1
+      "solution": 3
      }
     },
     "classes": {},
@@ -21549,11 +21580,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "548d7fcf364cf308ec38e407bafb39742a3b02f2",
+     "commit": "1f27b2926266ad2bc4fdb828996a19f2514159ab",
      "image": [
-      "undaverde:uv15-l1",
-      "undaverde:uv15-l2",
-      "undaverde:uv15-l3"
+      "undaverde:uv17-l1",
+      "undaverde:uv17-l2",
+      "undaverde:uv17-l3"
      ],
      "margins": [
       {
@@ -22256,18 +22287,18 @@
    },
    "on_disk": [
     {
-     "tag": "uv15-l1",
+     "tag": "uv17-l1",
      "level": "1",
-     "built_from": "548d7fcf364cf308ec38e407bafb39742a3b02f2",
-     "built_from_how": "recorded by lab build",
+     "built_from": "1f27b2926266ad2bc4fdb828996a19f2514159ab",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
-     "build_log": "/home/ultra/lab-runs/_builds/undaverde-uv15-l1-20261227T164134Z.json",
+     "digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+     "build_log": "/home/ultra/lab-runs/uv17/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 22,
+      "passed": 21,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -22292,7 +22323,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv15/rows-l1a/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22305,8 +22336,8 @@
       "same": [
        {
         "pair": [
-         "uv15/rows-l1a reference@s1",
-         "uv15/rows-l1a reference@s1-again"
+         "uv17/l1-first reference@s1",
+         "uv17/l1-first reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -22353,7 +22384,9 @@
        "judged": 2,
        "not_run": [],
        "partial": [],
-       "one_setting": [],
+       "one_setting": [
+        "spin-graded"
+       ],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -22366,6 +22399,8 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "ranges_high",
+        "ranges_low",
         "reference-graded"
        ],
        "failed": [],
@@ -22383,18 +22418,18 @@
      }
     },
     {
-     "tag": "uv15-l2",
+     "tag": "uv17-l2",
      "level": "2",
-     "built_from": "548d7fcf364cf308ec38e407bafb39742a3b02f2",
-     "built_from_how": "recorded by lab build",
+     "built_from": "1f27b2926266ad2bc4fdb828996a19f2514159ab",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
-     "build_log": "/home/ultra/lab-runs/_builds/undaverde-uv15-l2-20261227T164316Z.json",
+     "digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+     "build_log": "/home/ultra/lab-runs/uv17/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 22,
+      "passed": 21,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -22425,7 +22460,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv15/rows-l2a/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/uv17/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22438,8 +22473,8 @@
       "same": [
        {
         "pair": [
-         "uv15/seeds-l2a reference@s3",
-         "uv15/seeds-l2a reference@s3-again"
+         "uv17/l2-first reference@s1",
+         "uv17/l2-first reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -22488,7 +22523,9 @@
        "judged": 2,
        "not_run": [],
        "partial": [],
-       "one_setting": [],
+       "one_setting": [
+        "spin-graded"
+       ],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -22501,6 +22538,8 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "ranges_high",
+        "ranges_low",
         "reference-graded"
        ],
        "failed": [],
@@ -22518,18 +22557,18 @@
      }
     },
     {
-     "tag": "uv15-l3",
+     "tag": "uv17-l3",
      "level": "3",
-     "built_from": "548d7fcf364cf308ec38e407bafb39742a3b02f2",
-     "built_from_how": "recorded by lab build",
+     "built_from": "1f27b2926266ad2bc4fdb828996a19f2514159ab",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
-     "build_log": "/home/ultra/lab-runs/_builds/undaverde-uv15-l3-20261227T164342Z.json",
+     "digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+     "build_log": "/home/ultra/lab-runs/uv17/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 24,
+      "passed": 21,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -22562,7 +22601,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv15/rows-l3a/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/uv17/l3-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22575,8 +22614,8 @@
       "same": [
        {
         "pair": [
-         "uv15/pair-l3 reference@s1",
-         "uv15/pair-l3 reference@s1-again"
+         "uv17/l3-first reference@s1",
+         "uv17/l3-first reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -22625,7 +22664,9 @@
        "judged": 2,
        "not_run": [],
        "partial": [],
-       "one_setting": [],
+       "one_setting": [
+        "spin-graded"
+       ],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -22638,6 +22679,8 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "ranges_high",
+        "ranges_low",
         "reference-graded"
        ],
        "failed": [],
@@ -22747,7 +22790,29 @@
      "judged_failures_after_green_local": 0
     }
    ],
-   "carried": [],
+   "carried": [
+    {
+     "from": "tc11-l1",
+     "to": "tc12-l1",
+     "judged_runs": 7,
+     "same": 7,
+     "carried": true
+    },
+    {
+     "from": "tc11-l2",
+     "to": "tc12-l2",
+     "judged_runs": 14,
+     "same": 14,
+     "carried": true
+    },
+    {
+     "from": "tc11-l3",
+     "to": "tc12-l3",
+     "judged_runs": 9,
+     "same": 9,
+     "carried": true
+    }
+   ],
    "error": null,
    "branch": "dev/timecage-pace-marks",
    "commit": "5e9e70fb7cb87ab95d45e3df3f1954390f84e255",

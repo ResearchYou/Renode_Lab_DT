@@ -408,24 +408,24 @@ scenarios:
         image: renode-lab/pinvault:pv12-l2
   UndaVerde:
     worktree: ~/lab-wt/undaverde-scn
-    commit: 1f27b2926266ad2bc4fdb828996a19f2514159ab
+    commit: ec1aa5cf698047ccb39368ed41a4bb9d9731334c
     generator: 'python3 tests/pack.py {level} {out}'
     note: 'levels 1-3, one pack a level'
     levels:
       1:
-        pack: ~/lab-runs/uv17/pack/l1
+        pack: ~/lab-runs/uv17/pack-b/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/undaverde:uv17-l1
       2:
-        pack: ~/lab-runs/uv17/pack/l2
+        pack: ~/lab-runs/uv17/pack-b/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/undaverde:uv17-l2
       3:
-        pack: ~/lab-runs/uv17/pack/l3
+        pack: ~/lab-runs/uv17/pack-b/l3
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']

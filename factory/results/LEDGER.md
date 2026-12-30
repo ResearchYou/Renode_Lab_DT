@@ -4980,3 +4980,13 @@ fallback rule); I did the rest of the queue myself.
   UndaVerde's cannot be carried: `uv17` adds a sentence on the 5 ms of tolerance to all three statements.
 - `pack-commands.yaml` has PinVault now (both levels OK); without a command: PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce
   as before, and UndaVerde has its entry since 17:43 (three levels OK).
+
+## 30 Dec 18:13: UndaVerde uv17 of record, one prediction wrong
+
+- `uv17` (`1f27b292`, documents `02a54296`): 73, 63 and 45 rows, none void. The prediction said no mutant lies within 5 ms of a range's end. One
+  did: `tick_changed` at level 2 doubles a start-up flash of 1250 ms to 2501 ms, which the new allowance of 5 ms lets through. Ten other
+  checks still fail it. EXPECTED and the instructor's table say so. When a check is widened, look up every mutant's measured value first.
+- No margin moved against `uv15`, not even the seed of a worst value.
+- The gate still asks for `spin-graded` at two seeds: the pack had flown it once, without a seed. Six rows fly now (`uv17/graded.log`).
+- UndaVerde needs a new round on all three levels: the statements have the sentence on the 5 ms.
+- Rounds carried so far: ColdGate 17 of 17 judged runs, GaraVoce 24 of 24, TimeCage 30 of 30; none differed. TideMark flies.

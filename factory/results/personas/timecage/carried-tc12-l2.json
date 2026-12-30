@@ -1,0 +1,139 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/timecage",
+ "from": "tc11-l2",
+ "to": "tc12-l2",
+ "surface_sha256": "3ec8a3298b065391a936ecba979f602710793b2aeaa00b9d9ab4b1245de793d0",
+ "surface_files": 12,
+ "judged_runs": 14,
+ "same": 14,
+ "carried": true,
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    974744084,
+    1211294292
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    544511964,
+    896642154
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    138589403,
+    327229294
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r03",
+   "seeds": [
+    857889777,
+    1225084691
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    705663637,
+    1608259363
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    906027891,
+    914393369
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r03",
+   "seeds": [
+    549843896,
+    1398822824
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    323229031,
+    1848984101
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    1214579812,
+    1396755307
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r03",
+   "seeds": [
+    1718939249,
+    1840380697
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r04",
+   "seeds": [
+    490404306,
+    960178514
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    529974866,
+    1283269655
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "sofia-martins-r02",
+   "seeds": [
+    496528431,
+    1286286145
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/timecage-tc12-l2",
+ "written": "2026-12-30T18:01"
+}

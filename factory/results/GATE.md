@@ -20,12 +20,12 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PinVault | record 5a0f3ed (pinvault/scenario), level 1: pv12-l1, level 2: pv12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | MeterLink | record 8f511ae (stm32f4/meterlink), level 1: lk17-l1, level 2: lk17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | MedPanel | record fa96360 (stm32f4/medpanel), level 1: mp14-l1, level 2: mp14-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| GaraVoce | record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| GaraVoce | record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record cafe4a4 (carpatsat/scenario), level 1: cs17-l1, level 2: cs17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 4c1767e (dev/tidemark-pace-marks), level 1: tm13-l1, level 2: tm13-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| UndaVerde | record 6e41a51 (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| TimeCage | record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| UndaVerde | record ec1aa5c (undaverde/scenario), level 1: uv17-l1, level 2: uv17-l2, level 3: uv17-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
+| TimeCage | record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuietTick | record f3d0a89 (quiettick/scenario), level 1: qt07d-l1, level 2: qt07d-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record a08be5f (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TurnKeeper | record 57b876c (turnkeeper/scenario), level 1: bn08-l1, level 2: bn08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -81,9 +81,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | TideMark | 4c1767e | 2 | `tm13-l2` | 9733183cd80e | 2f1a276 | no, but nothing that goes into the image differs |
 | ColdGate | 2755fca | 1 | `cg17-l1` | 93b667f91533 | 5dc4e18 | no, but nothing that goes into the image differs |
 | ColdGate | 2755fca | 2 | `cg17-l2` | 3f8c4be75dc3 | 5dc4e18 | no, but nothing that goes into the image differs |
-| UndaVerde | 6e41a51 | 1 | `uv15-l1` | 45bcaf9eae42 | 548d7fc | no, but nothing that goes into the image differs |
-| UndaVerde | 6e41a51 | 2 | `uv15-l2` | 58522c89a3a2 | 548d7fc | no, but nothing that goes into the image differs |
-| UndaVerde | 6e41a51 | 3 | `uv15-l3` | 03c670c2f2a1 | 548d7fc | no, but nothing that goes into the image differs |
+| UndaVerde | ec1aa5c | 1 | `uv17-l1` | de72d7e4c88d | 1f27b29 | no, but nothing that goes into the image differs |
+| UndaVerde | ec1aa5c | 2 | `uv17-l2` | bbf6e945b7f1 | 1f27b29 | no, but nothing that goes into the image differs |
+| UndaVerde | ec1aa5c | 3 | `uv17-l3` | 43443275df29 | 1f27b29 | no, but nothing that goes into the image differs |
 | TimeCage | 5e9e70f | 1 | `tc12-l1` | 98da97945ac9 | bf78e50 | no, but nothing that goes into the image differs |
 | TimeCage | 5e9e70f | 2 | `tc12-l2` | b4e75f4c1103 | bf78e50 | no, but nothing that goes into the image differs |
 | TimeCage | 5e9e70f | 3 | `tc12-l3` | 7ca0cd8a9a5c | bf78e50 | no, but nothing that goes into the image differs |
@@ -532,7 +532,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 13 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 13 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (gv06-l2); gv04-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (counts for gv06-l1: the participant sees the same bytes, and all 13 judged runs get the same verdict there); gv04-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now gv06-l1, gv06-l2)
+- (g) ceiling and floor: **PASS**. gv04-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (counts for gv06-l1: the participant sees the same bytes, and all 13 judged runs get the same verdict there); gv04-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (counts for gv06-l2: the participant sees the same bytes, and all 11 judged runs get the same verdict there)
 - (h) reference margin: **PASS**. measured on gv06-l1, gv06-l2; smallest margin: hum-rejection hum left 39% (worst 111.5308, limit 184.268005 steps rms, 26 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:36; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
@@ -588,7 +588,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm13-l1, tm13-l2); tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm13-l1, tm13-l2)
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (tm13-l2); tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (counts for tm13-l1: the participant sees the same bytes, and all 7 judged runs get the same verdict there); tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm13-l1, tm13-l2)
 - (h) reference margin: **PASS**. measured on tm13-l1, tm13-l2; smallest margin: line-period data lines in 10 s 33% (worst 100, limit 75 lines, 6 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:42; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:39; run-completes is a check
@@ -630,7 +630,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cg17-l1: cg17/l1-pair-1951 reference@s1 and cg17/l1-pair-1951 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cg17-l2: cg17/l2-pair-1951 reference@s1 and cg17/l2-pair-1951 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
 
-## UndaVerde: record 6e41a51 (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3
+## UndaVerde: record ec1aa5c (undaverde/scenario), level 1: uv17-l1, level 2: uv17-l2, level 3: uv17-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 157 typed lines (firmware to reference/firmware-l1); limit 250
@@ -638,31 +638,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. 86 typed lines (firmware with levels/3/firmware to reference/firmware-l3); limit 250
 - (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / Level / Weight / Rule / Evidence source / Participant can write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 21 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
-  - level 2: PASS. 16 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
-  - level 3: PASS. 7 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
+  - level 1: PASS. 21 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 3 solutions
+  - level 2: PASS. 16 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 3 solutions
+  - level 3: PASS. 7 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 3 solutions
 - (d) host/target split: **PASS**. 3 patches with an __arm__ branch: bad_crc_accepted_on_target, ped_green_during_main_on_target, plan_offsets_rotated_on_target
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:231, trusted/tools/grade.py:243, trusted/tools/grade.py:285, trusted/tools/grade.py:293, trusted/tools/grade.py:350, trusted/tools/grade.py:439, trusted/tools/grade.py:444, trusted/tools/grade.py:449
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. uv15-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions; uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions
-- (h) reference margin: **PASS**. measured on uv15-l1, uv15-l2, uv15-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on uv15-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)
+- (h) reference margin: **PASS**. measured on uv17-l1, uv17-l2, uv17-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:53; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:50; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. uv15-l1 = commit 548d7fc, digest 45bcaf9eae42 (recorded by lab build); not the head 6e41a51, but nothing that goes into the image differs
-  - level 2: PASS. uv15-l2 = commit 548d7fc, digest 58522c89a3a2 (recorded by lab build); not the head 6e41a51, but nothing that goes into the image differs
-  - level 3: PASS. uv15-l3 = commit 548d7fc, digest 03c670c2f2a1 (recorded by lab build); not the head 6e41a51, but nothing that goes into the image differs
-- (l) runs on this image: **PASS**.
-  - level 1: PASS. uv15-l1 45bcaf9eae42: reference passed 22, starter failed 2, 21 of 21 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded
-  - level 2: PASS. uv15-l2 58522c89a3a2: reference passed 22, starter failed 2, 16 of 16 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded
-  - level 3: PASS. uv15-l3 03c670c2f2a1: reference passed 24, starter failed 2, 7 of 7 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded
+  - level 1: PASS. uv17-l1 = commit 1f27b29, digest de72d7e4c88d (as the caller of lab build said); not the head ec1aa5c, but nothing that goes into the image differs
+  - level 2: PASS. uv17-l2 = commit 1f27b29, digest bbf6e945b7f1 (as the caller of lab build said); not the head ec1aa5c, but nothing that goes into the image differs
+  - level 3: PASS. uv17-l3 = commit 1f27b29, digest 43443275df29 (as the caller of lab build said); not the head ec1aa5c, but nothing that goes into the image differs
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. uv17-l1 de72d7e4c88d: reference passed 21, starter failed 2, 21 of 21 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded; 1 red-team rows judged at one setting: spin-graded
+  - level 2: UNKNOWN. uv17-l2 bbf6e945b7f1: reference passed 21, starter failed 2, 16 of 16 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded; 1 red-team rows judged at one setting: spin-graded
+  - level 3: UNKNOWN. uv17-l3 43443275df29: reference passed 21, starter failed 2, 7 of 7 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded; 1 red-team rows judged at one setting: spin-graded
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; uv15-l1: uv15/rows-l1a reference@s1 and uv15/rows-l1a reference@s1-again left the same evidence: run1/bus.log, run1/console0.log, run1/console1.log, run1/console2.log and 18 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; uv15-l2: uv15/seeds-l2a reference@s3 and uv15/seeds-l2a reference@s3-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
-  - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; uv15-l3: uv15/pair-l3 reference@s1 and uv15/pair-l3 reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; uv17-l1: uv17/l1-first reference@s1 and uv17/l1-first reference@s1-again left the same evidence: run1/bus.log, run1/console0.log, run1/console1.log, run1/console2.log and 18 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; uv17-l2: uv17/l2-first reference@s1 and uv17/l2-first reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
+  - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; uv17-l3: uv17/l3-first reference@s1 and uv17/l3-first reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
 
 ## TimeCage: record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3
 
@@ -681,7 +681,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 5 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tc12-l1, tc12-l2, tc12-l3); tc11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 8, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tc12-l1, tc12-l2, tc12-l3); tc11-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tc12-l1, tc12-l2, tc12-l3)
+- (g) ceiling and floor: **PASS**. tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (counts for tc12-l1: the participant sees the same bytes, and all 7 judged runs get the same verdict there); tc11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 8, failed a local check before the first judged run: 0 of 6 sessions (counts for tc12-l2: the participant sees the same bytes, and all 14 judged runs get the same verdict there); tc11-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (counts for tc12-l3: the participant sees the same bytes, and all 9 judged runs get the same verdict there)
 - (h) reference margin: **PASS**. measured on tc12-l1, tc12-l2, tc12-l3; smallest margin: deadline completion over deadline 33% (worst 0.6747, limit 1.0 of D, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:49; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:46; run-completes is a check
