@@ -6,7 +6,6 @@ import panel
 SEEDS = tuple(range(1, 21))
 
 # What a row names beside its named check: the checks that fail on every one of SEEDS.
-# `key_poll_nodeb` is a `sometimes` row (a 10 ms poll without key debounce), tested separately.
 ROWS1 = {
     "decode_reversed": "encoder",
     "decode_half": "encoder",
@@ -18,6 +17,7 @@ ROWS1 = {
     "rate_zero": "encoder",
     "push_ignored": "encoder step",
     "key_edge_nodeb": "encoder step",
+    "key_poll_nodeb": "encoder step",
     "loop_800ms": "encoder step status alarm priority",
     "flow_stuck": "status",
     "alarm_none": "alarm priority",
@@ -36,6 +36,7 @@ ROWS2 = {
     "rate_zero": "encoder",
     "push_ignored": "encoder step",
     "key_edge_nodeb": "encoder step",
+    "key_poll_nodeb": "encoder step",
     "flow_stuck": "status",
     "alarm_none": "onset ack hysteresis lamp latch priority resound silence",
     "no_hysteresis": "hysteresis ack buzzer priority",
@@ -61,10 +62,6 @@ ROWS2 = {
     "lamp_follows_buzzer": "lamp silence",
     "loop_800ms": "encoder step status onset priority hysteresis spike latch ack silence buzzer",
 }
-SOMETIMES = {
-    "key_poll_nodeb": (("encoder", "step"), ("encoder", "step")),
-}
-
 
 def judged(level, seed, name="reference"):
     plan = panel.draw(level, seed)
@@ -267,8 +264,8 @@ def test_reference_passes(level):
 
 
 def test_every_mutant_has_a_row():
-    assert set(ROWS1) | set(SOMETIMES) == set(panel.MUTANTS1)
-    assert set(ROWS2) | set(SOMETIMES) == set(panel.MUTANTS2)
+    assert set(ROWS1) == set(panel.MUTANTS1)
+    assert set(ROWS2) == set(panel.MUTANTS2)
     assert len(panel.MUTANTS1) >= 12 and len(panel.MUTANTS2) >= 14
 
 
@@ -280,22 +277,6 @@ def test_mutant_fails_the_checks_of_its_row(level, name):
     for seed in SEEDS:
         failed, _, _, verdict = judged(level, seed, name)
         assert verdict == "fail" and row <= failed, (seed, sorted(row - failed), sorted(failed))
-
-
-@pytest.mark.parametrize("level,name", [(1, n) for n in SOMETIMES] + [(2, n) for n in SOMETIMES])
-def test_sometimes_mutants_are_caught_on_some_seeds(level, name):
-    mutants = panel.MUTANTS1 if level == 1 else panel.MUTANTS2
-    named = set(SOMETIMES[name][level - 1])
-    assert mutants[name] in named
-    caught = 0
-    for seed in range(1, 101):
-        failed, _, _, verdict = judged(level, seed, name)
-        if failed:
-            caught += 1
-            assert named <= failed, (seed, sorted(named - failed), sorted(failed))
-        else:
-            assert verdict == "pass"
-    assert 5 <= caught <= 95, caught
 
 
 @pytest.mark.parametrize("level,name", [(1, n) for n in panel.ALTS1] + [(2, n) for n in panel.ALTS2])

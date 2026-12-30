@@ -164,9 +164,21 @@ def _bounce_edges(edges, t, bit, old, new, r, extra=None, parity=None, enc=False
     return extra
 
 
+# The odd push press: closed 10 ms, open 10 ms, settled; its release is over in the shortest window.
+# A poll of 5 to 10 ms that takes the key raw reads this press as two at every phase, and cannot be put
+# right by a second reading of the release. (With drawn bounces such a firmware passed 28 % of the plans.)
+LONG_PRESS = ((0, 1), (10_000, 0), (20_000, 1))
+SHORT_RELEASE = ((0, 0), (1_300, 1), (2_500, 0), (3_800, 1), (5_000, 0))
+
+
 def _key(edges, keys, name, press, hold, bit, r, parity=None, release_parity=None):
+    drawn = len(edges)
     ep = _bounce_edges(edges, press, bit, 0, 1, r, parity=parity)
     er = _bounce_edges(edges, press + hold, bit, 1, 0, r, parity=release_parity)
+    if name == "push" and parity == 1:
+        edges[drawn:] = ([(press + dt, bit, v) for dt, v in LONG_PRESS]
+                         + [(press + hold + dt, bit, v) for dt, v in SHORT_RELEASE])
+        ep, er = 1, 2
     keys.append(dict(name=name, press=press, release=press + hold,
                      extra_press=ep, extra_release=er, parity=parity))
     return ep, er

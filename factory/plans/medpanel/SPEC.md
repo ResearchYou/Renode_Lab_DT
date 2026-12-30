@@ -116,9 +116,10 @@ ends at the right count on every edge (a bounce return cancels with the next tra
 a rising-edge-of-A decoder counts some bounce returns again. A key's contact line toggles
 inside its drawn 5..20 ms window with a drawn number of extra closures and settles pressed
 (or released); the push switch's press bounce has a drawn 1 to 4 extra closures, one press per
-run with an even number (drawn 2 or 4) and one with an odd number (drawn 1 or 3), and its
-release bounce has a drawn even number (2 or 4) of extra closures so the press parity reaches
-an edge decoder. Silence and ack press/release bounce has 1 to 4 extra closures. All bounce
+run with an even number (drawn 2 or 4) and one with an odd number, and its release bounce has
+an even number (2 or 4) of extra closures so the press parity reaches an edge decoder. The odd
+press is always closed for 10 ms, open for 10 ms and then settled (one extra closure), and its
+release is settled after 5 ms: a raw poll of 5 to 10 ms reads it as two presses at every phase. Silence and ack press/release bounce has 1 to 4 extra closures. All bounce
 windows are within 5..20 ms.
 
 ## 3. Interface and requirements
@@ -187,7 +188,7 @@ steps times the current step and neither acknowledges nor silences.
 | display/keys/step, 500 ms | a 200 ms poll loop with the 30 ms window: 20 bounce + 200 + 200 = 420 ms (16 % under); `debounce_50ms` well under | a 500 ms poll loop: 20 + 500 + 500 = 1020 ms (104 % over) |
 | silence, named 2.0 s | a 2.0 s timer looked at every 100 ms: sounds at 2.1 s (25 % under 2.8 s); `silence_1800ms` at 1.8 s | 0.5 s (`silence_short`) fails the 1.5 s stay-muted test; no timer (`silence_never_resounds`) fails 2.8 s |
 | minimum duration 100 ms | an 80 ms window would still reject the 70 ms worst spike (10 ms margin) | 20 ms (`min_duration_20`) raises the 50..70 ms spikes; none (`no_min_duration`) raises all |
-| key debounce | a 30 ms window exceeds the 20 ms longest key bounce by 33 %; `debounce_50ms` accepted; a 5 ms stable window on the 10 ms poll (`debounce_5ms`) passes every seed because two equal samples are 10 ms apart | no key debounce on an edge callback (`key_edge_nodeb`) fails every seed by the odd extra-closure press; a 10 ms poll without key debounce (`key_poll_nodeb`) fails on about 70 % of seeds, a share (section 6) |
+| key debounce | a 30 ms window exceeds the 20 ms longest key bounce by 33 %; `debounce_50ms` accepted; a 5 ms stable window on the 10 ms poll (`debounce_5ms`) passes every seed because two equal samples are 10 ms apart | no key debounce on an edge callback (`key_edge_nodeb`) fails every seed by the odd extra-closure press; a 10 ms poll without key debounce (`key_poll_nodeb`) fails every seed by the same press |
 
 A 100 to 200 ms main loop is inside the limits on the host; the statement names 10..20 ms as the
 reference's own and says the limits are the deadlines, not the loop. No accepted alternative is
@@ -213,7 +214,7 @@ outputs and the latencies).
 |---|---|
 | turns: clockwise / counter-clockwise | 2 / 2 (counts 4, 5, 3 in the quiet and a 3 against the alarm) |
 | a fast turn (gross edges 100 ms apart), normal 140 ms apart | 1 fast, 3 normal |
-| input edges driven (bounce 5..20 ms on every gross transition) | 137..211 (all four 1000-seed draws: 137..203, 141..201, 139..211, 139..209) |
+| input edges driven (bounce 5..20 ms on every gross transition) | 133..205 (all four 1000-seed draws: 133..199, 135..205, 141..201, 137..201) |
 | push switch presses, one with an even and one with an odd number of extra closures | 2 presses (1 even, 1 odd) in every plan |
 | pushes with a turn after each | 2 |
 | spikes 50..70 ms, one per condition | 4 |
@@ -330,7 +331,7 @@ caught on a seed-dependent share (the only `sometimes` row; mechanism below).
 | 8 | `rate_zero` | rate field always 0 | `encoder` 1.000 | 1.000 | | |
 | 9 | `push_ignored` | push switch ignored, step stays 1 | `step` 1.000 | 1.000 | `encoder` 1.000 | |
 | 10 | `key_edge_nodeb` | keys raw in the edge callback, no key debounce; toggles step on every rising edge | `step` 1.000 | 1.000 | `encoder` 1.000 | |
-| 11 | `key_poll_nodeb` | keys raw sampled by the 10 ms poll, no key debounce (**sometimes**) | `step` 0.719 | 0.719 (sometimes) | `encoder` 0.719 | 0.698 |
+| 11 | `key_poll_nodeb` | keys raw sampled by the 10 ms poll, no key debounce | `step` 1.000 | 1.000 | `encoder` 1.000 | |
 | 12 | `loop_800ms` | main loop sleeps 800 ms | `encoder` 1.000 | 1.000 | `alarm` 1.000, `priority` 1.000, `status` 1.000, `step` 1.000 | |
 | 13 | `flow_stuck` | flow field never updated after boot | `status` 1.000 | 1.000 | | |
 | 14 | `alarm_none` | row 1 always `ALARM NONE` | `alarm` 1.000 | 1.000 | `priority` 1.000 | |
@@ -352,7 +353,7 @@ caught on a seed-dependent share (the only `sometimes` row; mechanism below).
 | 25 | `rate_zero` | rate field 0 | `encoder` 1.000 | 1.000 | | |
 | 26 | `push_ignored` | push switch ignored, step stays 1 | `step` 1.000 | 1.000 | `encoder` 1.000 | |
 | 27 | `key_edge_nodeb` | keys raw in the edge callback, no debounce | `step` 1.000 | 1.000 | `encoder` 1.000 | |
-| 28 | `key_poll_nodeb` | keys raw sampled by the 10 ms poll, no key debounce (**sometimes**) | `step` 0.700 | 0.700 (sometimes) | `encoder` 0.700 | 0.675 |
+| 28 | `key_poll_nodeb` | keys raw sampled by the 10 ms poll, no key debounce | `step` 1.000 | 1.000 | `encoder` 1.000 | |
 | 29 | `flow_stuck` | flow field frozen | `status` 1.000 | 1.000 | | |
 | 30 | `alarm_none` | row 1 always `ALARM NONE` | `onset` 1.000 | 1.000 | `ack` 1.000, `hysteresis` 1.000, `lamp` 1.000, `latch` 1.000, `priority` 1.000, `resound` 1.000, `silence` 1.000 | |
 | 31 | `no_hysteresis` | clear as soon as raw leaves the trip side | `hysteresis` 1.000 | 1.000 | `ack` 1.000, `buzzer` 1.000, `priority` 1.000 | |
@@ -384,11 +385,10 @@ no row had an acknowledge that ends a silence or that mutes, and `ack` took the 
 edge for sound. The press moved, `ack` and `latch` ask for a following ON edge. A spurious alarm
 (rows 32 to 34) is now silenced by the operator's press, so the real onset is silent too.
 
-`key_poll_nodeb` is the one `sometimes` row. Its 10 ms poll samples some bounce closures and
-release re-closures: over seeds 1..300 of both bases the sampled push rising edges were 2 (the
-correct count) in 96 plans, 3 in 249, 4 in 196, 5 in 55 and 6 in 4 (600 plans); when an extra
-sampled rise lands before a press check or the turn after a press, `step` and `encoder` fail.
-Shares caught: level 1 0.719 / 0.698 and level 2 0.700 / 0.675 on seeds 1.. / 50001.. .
+There is no `sometimes` row. Until 30 December (mp14) `key_poll_nodeb` was one: with every bounce
+drawn, the 10 ms poll read both presses right in 28 to 32 of 100 plans, and a firmware without key
+debounce passed. The odd push press is now fixed as section 2 says; over 200 seeds of both bases
+and levels the design fails `step` and `encoder` at every one, and no accepted design changes.
 
 **Nothing done** (every seed)
 
@@ -573,10 +573,8 @@ is inside by 16 % on display and 20 % over on onset.
    closures (release bounce has a drawn even number of extra closures), and a turn after each
    press. An edge-interrupt firmware without key debounce (`key_edge_nodeb`) fails `step` and
    `encoder` on every seed by the odd press (an even number of rising edges leaves the step
-   unchanged); a 10 ms poll without key debounce (`key_poll_nodeb`) is `sometimes` (section 6):
-   it fails on about 70 % of seeds over both bases because the poll samples some bounce
-   closures and release re-closures, and passes when the sampled rising edges happen to leave
-   the parity right. `no_debounce` as an encoder mutant is gone (full-table decode without
+   unchanged); a 10 ms poll without key debounce (`key_poll_nodeb`) fails both on every seed
+   by the same press (mp14; about 70 % of seeds while its bounce was drawn). `no_debounce` as an encoder mutant is gone (full-table decode without
    debounce is accepted); the encoder mutants are decoders students write that bounce breaks
    or that count wrongly (`decode_reversed`, `decode_half`, `decode_detent_only`,
    `edge_a_rising`, `poll_120ms`, `rate_step_4`, `ignores_turn_in_alarm`, `rate_zero`).
