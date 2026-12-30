@@ -57,7 +57,7 @@ uint32_t ps_after_fault(struct ps_health *h, uint32_t now_ms)
 #if defined(PS_LEVEL) && PS_LEVEL == 2
 	return kept >= PS_QUAR_N ? PS_QUARANTINE : 80; /* ms of back-off */
 #else
-	return kept >= PS_QUAR_N ? PS_QUARANTINE : 10;
+	return 10; /* level 1 never quarantines */
 #endif
 }
 
