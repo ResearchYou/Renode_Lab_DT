@@ -5,13 +5,13 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 17:27
+Last update: 2026-12-30 17:29
 
 ## Clock
 
 | What | When |
 |---|---|
-| FEP engine | **down since about 13:49 on 30 Dec** (health 503, probe 502); the owner's to restart, we only probe |
+| FEP engine | **down since about 13:49 on 30 Dec** (health 503, probe 502, again at 17:28); the owner's to restart, we only probe |
 | Fallback while it is down | Sonnet 5.6 delegates (`claudeAgent`, `claude-sonnet-5-6`), two at a time, same briefs; no persona rounds |
 | FEP owner token expires | 31 Dec 11:24; only the owner can mint one |
 | Last persona launch (`TOKEN_GUARD`) | 31 Dec 09:45 |
@@ -48,7 +48,8 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    (Images, column Kit) says who has which.
 3. Carried rounds: commit each `carried-<image>.json`, then registry and GATE.md (item (g) is judged per level since 17:06, so levels
    without a round now read UNKNOWN). "NOT carried" is a finding: read the difference.
-4. Review `pb02` and `cl01`. After these the free slots: one solution a level written from the statement alone (MedPanel, MeterLink first), and
+4. Review `pb02` and `cl01`. After these the free slots: one solution a level written from the statement alone (briefs ready: MedPanel `w263-so01`,
+   MeterLink `w264-so02`; the surface `meterlink-lk17-l2` must be extracted first, `~/lab-scratch/extract-lk17l2.log`), and
    the missing pack commands (contract rule 11): PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
 5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 2 (`aql26-l2`),
    MedPanel 1 and 2 (`mp14`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2; pass `TOKEN_END`.
