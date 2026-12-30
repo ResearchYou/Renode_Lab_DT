@@ -1,0 +1,11 @@
+--- a/reference/firmware/src/supervision.c
++++ b/reference/firmware/src/supervision.c
+@@ -97,7 +97,7 @@
+ 
+ bool pg_sup_ok(const struct pg_sup *s)
+ {
+-    return s->synced && !s->timed_out && s->valid_run >= PG_VALVE_RUN;
++    return !s->passivated && s->synced && !s->timed_out && s->valid_run >= PG_VALVE_RUN;
+ }
+ 
+ bool pg_sup_passivated(const struct pg_sup *s)

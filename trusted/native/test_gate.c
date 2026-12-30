@@ -226,6 +226,16 @@ static void test_classify(void)
 
 static void sup_feed(struct pg_sup *s, uint32_t conn, uint16_t seq, uint32_t ms)
 {
+    /* The telegram this connection carries: one of another length is a crc error to a receiver that
+     * looks at the length by connection, as the statement has it. */
+    if (conn == PG_CONN_IO_A || conn == PG_CONN_IO_B) {
+        uint8_t pdu[PG_INPUT_LEN];
+        struct pg_input in = {seq, 0u, 0x01u};
+
+        pg_input_build(&in, conn, pdu);
+        (void)pg_sup_feed(s, pdu, PG_INPUT_LEN, ms);
+        return;
+    }
     uint8_t pdu[PG_OUTPUT_LEN];
     struct pg_output out = {seq, 0u, PG_ST_IDLE};
 
@@ -270,7 +280,8 @@ static void test_supervision(void)
 
     sup_feed(&s, PG_CONN_A_IO, 2u, 40u);
     sup_feed(&s, PG_CONN_A_IO, 3u, 48u);
-    check("supervision re-synced after 2 valid telegrams", pg_sup_ok(&s));
+    /* pg_sup_ok() of a passivated connection is not asked: the valve needs both answers. */
+    check("supervision re-synced after 2 valid telegrams", s.synced && s.expect == 4u);
     check("supervision still passivated before reset edge", pg_sup_passivated(&s));
     check("supervision reset rising edge does nothing",
           !pg_sup_reset_edge(&s, true, false) && pg_sup_passivated(&s));
@@ -306,8 +317,8 @@ static void test_supervision(void)
     sup_feed(&t, PG_CONN_IO_A, 2u, 200u);
     sup_feed(&t, PG_CONN_IO_A, 3u, 208u);
     checkv("supervision after timeout re-sync waits for reset",
-           pg_sup_ok(&t) && pg_sup_passivated(&t) &&
-               pg_sup_reset_edge(&t, false, true) && !pg_sup_passivated(&t),
+           pg_sup_passivated(&t) && pg_sup_reset_edge(&t, false, true) &&
+               !pg_sup_passivated(&t) && pg_sup_ok(&t),
            "synced=%d timed_out=%d passivated=%d valid_run=%u expect=%u timeout_errors=%u "
            "last_error=%u error_count=%u",
            (int)t.synced, (int)t.timed_out, (int)t.passivated, (unsigned)t.valid_run,

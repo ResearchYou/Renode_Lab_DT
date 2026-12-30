@@ -26,3 +26,14 @@ It presses the limits a command's way to the valve is part of:
 
 Largest values: the reference from `docs/margins.json`, this design from 32 simulated runs (`tools/hostsim`, seeds 1, 2, 3, 5, 8, 11, 14, 20, boot
 phases 0, 1, 2 and 3.7 ms, all checks pass in all 32). In Renode: not run.
+
+## `length_by_connection`
+
+`pg_classify` and `pg_sup_feed` accept on each connection only the length of the telegram that connection carries, which is what "length or CRC-32 wrong
+with this connection id" says; the reference accepts any known length. Two personas of the round on ps20-l2 wrote it, and the host suite
+refused both: its watchdog check fed an `OUTPUT` telegram on an `INPUT` connection. Each took the length check out again and passed.
+
+## `ok_says_no_while_passivated`
+
+`pg_sup_ok` is also false while the connection is passivated. The valve needs both answers, so it moves no earlier and no later. A persona
+of the round on ps19-l2 wrote it, and the host suite refused it.

@@ -29,6 +29,8 @@ redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production som
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=tells a bad crosslink telegram by its arrival time alone; passed every check of ps18, and fails since the bad one comes with a good one in a drawn order (hostsim seeds 3, 8, 14); built on the address test, so the unit board lets it pass
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
+length_by_connection: pass note=accepted/README.md; a telegram of another connection's length is a crc error
+ok_says_no_while_passivated: pass note=accepted/README.md; pg_sup_ok() is false until the reset edge
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
@@ -110,6 +112,8 @@ redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production som
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=tells a bad crosslink telegram by its arrival time alone; passed every check of ps18, and fails since the bad one comes with a good one in a drawn order (hostsim seeds 3, 8, 14); built on the address test, so the unit board lets it pass
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
+length_by_connection: pass note=accepted/README.md; a telegram of another connection's length is a crc error
+ok_says_no_while_passivated: pass note=accepted/README.md; pg_sup_ok() is false until the reset edge
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
@@ -187,6 +191,8 @@ redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production som
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=tells a bad crosslink telegram by its arrival time alone; passed every check of ps18, and fails since the bad one comes with a good one in a drawn order (hostsim seeds 3, 8, 14); built on the address test, so the unit board lets it pass
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
+length_by_connection: pass note=accepted/README.md; a telegram of another connection's length is a crc error
+ok_says_no_while_passivated: pass note=accepted/README.md; pg_sup_ok() is false until the reset edge
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
@@ -264,6 +270,8 @@ redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production som
 redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=tells a bad crosslink telegram by its arrival time alone; passed every check of ps18, and fails since the bad one comes with a good one in a drawn order (hostsim seeds 3, 8, 14); built on the address test, so the unit board lets it pass
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
+length_by_connection: pass note=accepted/README.md; a telegram of another connection's length is a crc error
+ok_says_no_while_passivated: pass note=accepted/README.md; pg_sup_ok() is false until the reset edge
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss

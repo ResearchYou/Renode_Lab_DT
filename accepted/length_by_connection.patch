@@ -1,0 +1,45 @@
+--- a/reference/firmware/src/pg_codec.c
++++ b/reference/firmware/src/pg_codec.c
+@@ -213,16 +213,22 @@
+     return true;
+ }
+ 
+-static bool pdu_len_ok(size_t len)
++/* "Length wrong with this connection id": each connection carries one kind of telegram. */
++static bool pdu_len_ok(size_t len, uint32_t conn_id)
+ {
+-    return len == PG_INPUT_LEN || len == PG_OUTPUT_LEN || len == PG_XSTATE_LEN ||
+-           len == PG_STATUS_LEN;
++    if (conn_id == PG_CONN_IO_A || conn_id == PG_CONN_IO_B) {
++        return len == PG_INPUT_LEN;
++    }
++    if (conn_id == PG_CONN_A_IO || conn_id == PG_CONN_B_IO) {
++        return len == PG_OUTPUT_LEN;
++    }
++    return len == PG_XSTATE_LEN;
+ }
+ 
+ enum pg_class pg_classify(const uint8_t *pdu, size_t len, uint32_t conn_id, bool *synced,
+                           uint16_t *expect)
+ {
+-    if (!pdu_len_ok(len) || !crc_of_pdu_ok(pdu, len, conn_id)) {
++    if (!pdu_len_ok(len, conn_id) || !crc_of_pdu_ok(pdu, len, conn_id)) {
+         *synced = false;
+         return PG_CLASS_CRC;
+     }
+--- a/reference/firmware/src/supervision.c
++++ b/reference/firmware/src/supervision.c
+@@ -30,8 +30,11 @@
+ {
+     struct pg_sup_result r;
+ 
+-    if (len != PG_INPUT_LEN && len != PG_OUTPUT_LEN && len != PG_XSTATE_LEN &&
+-        len != PG_STATUS_LEN) {
++    /* "Length wrong with this connection id": each connection carries one kind of telegram. */
++    const bool from_io = s->conn_id == PG_CONN_IO_A || s->conn_id == PG_CONN_IO_B;
++    const bool to_io = s->conn_id == PG_CONN_A_IO || s->conn_id == PG_CONN_B_IO;
++
++    if (len != (from_io ? PG_INPUT_LEN : to_io ? PG_OUTPUT_LEN : PG_XSTATE_LEN)) {
+         return pg_sup_feed_classified(s, PG_CLASS_CRC, now_ms);
+     }
+     bool crc_ok = pg_crc32_conn(s->conn_id, pdu, len - 4u) ==
