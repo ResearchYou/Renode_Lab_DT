@@ -82,6 +82,19 @@ The firmware has no way to write the log's text, to read the plan ahead or to na
 to the bench: a write's data are the model's (splitmix64 of seed and request number), `stored=` and
 the image come from the array.
 
+## Host suite and check table
+
+[`driver.c`](../trusted/native/driver.c) calls the five functions of `cl_pure.c` and returns raw values;
+[`suite.py`](../trusted/native/suite.py) draws its cases with `random.SystemRandom` at every run and takes the expected
+values from `cargo.py`; `labkit.hostjudge` compares them on the root side. It asks what SPEC section 7, "The corners of
+the pure functions", lists and nothing else: 229 cases, the same at both levels. A failed case names the flipped bit, the
+cut or the numbers it used, never the value it wanted. The designs in `tests/data/pure/right_*.c` take different ways
+where the spec leaves one open ([SPEC-DELTA-cl04.md](SPEC-DELTA-cl04.md)) and pass every draw; each `wrong_*.c` has one change and fails only in the
+functions it reaches. [`firmware/tests/`](../firmware/tests/run.sh) is the participant's own sample: known answers.
+
+[`checks.py`](../trusted/tools/checks.py) holds the checks' order, weights and titles (24 points at level 1, 33 at
+level 2) and turns `judge.judge_run`'s result into rows; it judges nothing itself.
+
 ## Smoke firmware
 
 [`trusted/smoke/smoke/`](../trusted/smoke/smoke/) follows `cargo.Policy()` at level 1 and, built with
