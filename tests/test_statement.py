@@ -351,3 +351,17 @@ def test_t8_steps_turn_green_what_they_name():
             named |= set(re.findall(r"`([^`]+)`", clause)) & set(DOC["checks"])
         turned = red_checks(STEPS_2[n - 1]) - red_checks(STEPS_2[n])
         assert named == turned, f"step {n} names {sorted(named)}, the model turns {sorted(turned)}"
+
+
+def test_no_run_starts_an_alarm_while_a_silence_is_running():
+    """The statement of level 2 leaves this case open because no run has it."""
+    assert "an alarm that begins while a silence is running" in text(2)
+    for seed in (*range(1, 61), *range(50001, 50021)):
+        plan = panel.draw(2, seed)
+        samples, *_ = panel.parse(panel.fly(plan, "reference"), plan)
+        annunciated = panel._annunciated_intervals(samples, plan["end"], plan, None)
+        silences = [k["press"] for k in plan["keys"] if k["name"] == "silence"
+                    and any(a <= k["press"] < b for spans in annunciated.values() for a, b in spans)]
+        assert len(silences) == 1, seed
+        onsets = [a for c in panel.CONDS for a, _ in panel._intervals(samples, plan["end"], c, "active")]
+        assert not [a for a in onsets for t in silences if t <= a <= t + panel.SILENCE_MAX], seed

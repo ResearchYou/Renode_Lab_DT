@@ -222,7 +222,7 @@ E6: one silence in block B: the last `BZ` edge before the press, the press, the 
 10470900 BZ 1
 ```
 
-**Free design choices.** Not prescribed: encoder decode (full signed table without debounce, on edge callback or poll, or with debounce); key debounce (30 ms, 50 ms, edge-lockout, or 5 ms on a 10 ms poll), but `mp_debounce_step` has one contract, the 30 ms window, and any other debounce method lives in `medpanel.c`; polling every 5, 10 or 20 ms or edge timestamping; absolute or relative timers; silence 1.8 to 2.3 s; whether the pattern starts again or goes on when the priority changes; whole-row, both-row or changed-column display writes; a state machine per condition or per alarm.
+**Free design choices.** Not prescribed: encoder decode (full signed table without debounce, on edge callback or poll, or with debounce); key debounce (30 ms, 50 ms, edge-lockout, or 5 ms on a 10 ms poll), but `mp_debounce_step` has one contract, the 30 ms window, and any other debounce method lives in `medpanel.c`; polling every 5, 10 or 20 ms or edge timestamping; absolute or relative timers; silence 1.8 to 2.3 s; whether an alarm that begins while a silence is running sounds at once or when the silence ends (no run has one, so no check asks); whether the pattern starts again or goes on when the priority changes; whole-row, both-row or changed-column display writes; a state machine per condition or per alarm.
 
 ## The checks
 
