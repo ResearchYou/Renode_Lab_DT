@@ -48,7 +48,9 @@ END_FILE = "LABKIT_END_FILE"  # environment of Renode: where the script's last c
 RENODE_ARGS = ("--disable-xwt", "--console", "--plain")
 COLOUR_CONSOLE_ARGS = ("--disable-xwt", "--console")  # the only way up to labkit 1.5.0
 RAM_FILL = 0xA5
-STM32F4_RAM = ((0x20000000, 128 * 1024), (0x10000000, 64 * 1024))  # SRAM and CCM of the F407
+# What Renode's F4 platform keeps through a reset: its SRAM is 256 KiB, the F407 has 128, and a firmware can write to
+# all of it (CargoLog cl03-p4). The CCM of the F407 is not mapped there; its fill is for a platform that has it.
+STM32F4_RAM = ((0x20000000, 256 * 1024), (0x10000000, 64 * 1024))
 
 
 def format_duration(seconds: float) -> str:

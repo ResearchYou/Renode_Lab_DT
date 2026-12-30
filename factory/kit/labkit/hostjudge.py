@@ -22,6 +22,7 @@ import re
 import selectors
 import subprocess
 import time
+from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
@@ -33,6 +34,8 @@ Expected = Value | tuple[Value, ...] | Callable[[tuple[Value, ...]], bool]
 
 PRODUCER_LIMITS = Limits(wall_s=120.0, cpu_s=60, memory=1 << 30, file_size=1 << 20, processes=256, output=1 << 18)
 MAX_REPLY = 1 << 19
+SHOWN, WORDS = 5, 6  # wrong cases and groups of cases that a failed suite names
+_WORD_RE = re.compile(r"[^A-Za-z0-9_]")
 _VALUE_RE = re.compile(rb"-?[0-9]{1,20}|x(?:[0-9a-f]{2})*")
 _NAME_RE = re.compile(r"[A-Za-z0-9_]{1,63}")
 
@@ -76,11 +79,20 @@ class Verdict:
     def failed(self) -> list[CaseResult]:
         return [r for r in self.results if not r.ok]
 
+    def by_word(self) -> str:
+        """Failed cases counted by the first word of their id: "tc 25 of 25, modes 17 of 17"."""
+        total = Counter(_WORD_RE.split(r.id, maxsplit=1)[0] for r in self.results)
+        wrong = Counter(_WORD_RE.split(r.id, maxsplit=1)[0] for r in self.failed)
+        words = [f"{word} {count} of {total[word]}" for word, count in wrong.most_common()]
+        return ", ".join(words[:WORDS]) + (f" and {len(words) - WORDS} other groups" if len(words) > WORDS else "")
+
     def check(self, results: Any, id: str, title: str, **kwargs: Any) -> bool:
         total, failed = len(self.results), self.failed
         detail = f"{total - len(failed)} of {total} cases right"
         if failed:
-            detail += "; " + "; ".join(f"{r.id}: {r.detail}" for r in failed[:5])
+            detail += "; " + "; ".join(f"{r.id}: {r.detail}" for r in failed[:SHOWN])
+        if len(failed) > SHOWN:
+            detail += f"; and {len(failed) - SHOWN} more, in all: {self.by_word()}"
         return results.check(id, title, self.ok, group=kwargs.pop("group", "build"), detail=detail,
                              evidence=[f"{r.id}: {r.detail}" for r in failed], **kwargs)
 

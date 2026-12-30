@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent / "hostsuite"))
 import suite  # noqa: E402
 
 from labkit import Results  # noqa: E402
-from labkit.hostjudge import Case, build_producer, judge, not_built  # noqa: E402
+from labkit.hostjudge import Case, CaseResult, Verdict, build_producer, judge, not_built  # noqa: E402
 from labkit.sandbox import Limits, Manifest, Sandbox, processes_of  # noqa: E402
 
 SUITE = Path(__file__).parent / "hostsuite"
@@ -264,3 +264,25 @@ def test_the_documented_order_end_to_end(place, source, code, passed):
     doc = json.loads((out / "results.json").read_text())
     assert got == code and doc["void"] is False
     assert {c["id"]: c["passed"] for c in doc["checks"]} == passed
+
+
+def detail_of(wrong, right=()):
+    results = Results("example", "Example")
+    verdict = Verdict([CaseResult(i, False, "got 1") for i in wrong] + [CaseResult(i, True, "") for i in right])
+    verdict.check(results, "host-suite", "Host suite")
+    return results.to_dict()["checks"][0]["detail"]
+
+
+def test_a_red_suite_says_which_group_of_cases_is_wrong():
+    text = detail_of([f"modes-{i}" for i in range(7)] + ["tc-bad"], ["tc-good", "hk-1"])
+    assert text.startswith("2 of 10 cases right; modes-0: got 1; modes-1: got 1; ")
+    assert text.endswith("modes-4: got 1; and 3 more, in all: modes 7 of 7, tc 1 of 2")
+
+
+def test_five_wrong_cases_are_shown_and_not_counted_again():
+    assert detail_of([f"modes-{i}" for i in range(5)]).endswith("; modes-4: got 1")
+
+
+def test_many_groups_do_not_fill_the_line():
+    text = detail_of([f"g{i} of {i}" for i in range(9)])
+    assert text.endswith("in all: g0 1 of 1, g1 1 of 1, g2 1 of 1, g3 1 of 1, g4 1 of 1, g5 1 of 1 and 3 other groups")

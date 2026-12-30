@@ -157,6 +157,12 @@ processes, and a correct run could not start its next command (void, twice in ou
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
 
+**New in 1.7.2.** `Verdict.check` shows the first five wrong cases of a host suite; when there are more, it ends with
+"and 12 more, in all: modes 17 of 17", counted by the first word of a case's id, so that a participant sees
+which file to open (asked for in three CarpatSat sessions of 31 December). Name a suite's cases after the
+function or file they reach. `ram_fill` covers the 256 KiB of SRAM that Renode's F4 has, not the 128 of the F407:
+state kept above 0x20020000 would have outlived a power cut.
+
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
 ([tables](../results/feedback/FEEDBACK-TABLES.md)). Give a failing check the first pair that

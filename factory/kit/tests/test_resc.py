@@ -175,7 +175,7 @@ def test_a_power_cut_resets_and_then_overwrites_both_rams(tmp_path: Path) -> Non
         f"sysbus LoadBinary @{tmp_path}/ram_10000000.bin 0x10000000",
         'emulation RunFor "00:00:15.500000"',
     ]
-    assert (tmp_path / "ram_20000000.bin").read_bytes() == b"\xa5" * 131072
+    assert (tmp_path / "ram_20000000.bin").read_bytes() == b"\xa5" * 262144
     assert (tmp_path / "ram_10000000.bin").read_bytes() == b"\xa5" * 65536
 
 
