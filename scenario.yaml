@@ -1,0 +1,49 @@
+id: meterlink
+title: "MeterLink: a smart meter's service port"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F) under Renode with the participant's firmware
+  - ReaderPeer, a trusted C# model of the handheld reader on USART2
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes: {novice: 150, intermediate: 90, expert: 45}
+learning_goals:
+  - Framing on a byte stream: flags, byte stuffing, a 16-bit check and recovery after damage.
+  - A connection: connect, disconnect, refusal, and sequence numbers modulo 8.
+  - Cutting a long message into frames and putting one together.
+  - A sliding window and flow control with not-ready and ready.
+  - Retransmission by time-out, and why an acknowledgement is cumulative.
+  - Giving a connection up after silence.
+prerequisites:
+  - C with fixed-width integers, structs and bit operations.
+  - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery.
+  - Byte streams, checksums and state machines.
+levels:
+  1: "frames and answers: the codec, connect and disconnect, refusal without a connection, request reassembly and a single-frame answer, damaged and foreign frames ignored"
+  2: "the window: long answers in frames, the announced maximum and window, not ready, retransmission, repeated requests, the inactivity time-out; starts from the level 1 reference"
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - framing
+  - connect
+  - reads
+  - split
+  - sequence
+  - ignores
+  - long
+  - frame-size
+  - window-limit
+  - window-used
+  - not-ready
+  - retransmit
+  - once
+  - idle-end
+# The host suite of the untouched starter is red at both levels, and a red suite ends the run;
+# build and trusted-inputs pass and the run checks are not run. Same on every seed of 1 to 20
+# (measured on lk07d-l1/lk07d-l2; the harness has not drawn a seed when the suite is red).
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
+# What the trusted reader wrote in virtual time: two runs of the same seed must leave it byte for byte.
+evidence_files: [reader.log]

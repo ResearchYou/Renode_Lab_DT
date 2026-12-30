@@ -1,5 +1,12 @@
 output/
 .git/
+.git-credentials
 .claude/
 report-app/node_modules/
 report-app/dist/
+reference/
+tests/
+docs/
+trusted/smoke/
+**/__pycache__/
+.pytest_cache/

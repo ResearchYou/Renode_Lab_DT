@@ -1,0 +1,138 @@
+# MeterLink: image measurements (lk07)
+
+All numbers are from runs under `~/lab-runs/lk07/` (pod scripts and pack under `~/lab-scratch/lk07/`).
+The candidate images were `renode-lab/meterlink:lk07c-l1` / `lk07c-l2`; the images of record of this
+step are `lk07d-l1` / `lk07d-l2`, built after the budgets were set. The prediction written before
+the first build is `docs/lk07-prediction.md`; where it was wrong is in `docs/SPEC-DELTA-lk07.md`.
+
+## Images
+
+| Level | Tag | Digest | Build seconds | Unpacked root (`du -sb /`, excl. /proc /sys /dev /run) | `/workspace` bytes | From |
+|---:|---|---|---:|---:|---:|---|
+| 1 | `renode-lab/meterlink:lk07d-l1` | `sha256:df417eb4d2f403483ab97aa7037669e43a3271cb979a71c2ca350a0d017e573d` | 58.3 | 9,395,991,683 (8.9G) | 163,732 | build `20261230T055430Z`; `lk07-size-l1` |
+| 2 | `renode-lab/meterlink:lk07d-l2` | `sha256:fc66920f3d64513afa11830e7c5babea42564b094e365ff8fe14cc401081bea5` | 59.2 | 9,396,007,906 (8.9G) | 179,954 | build `20261230T055430Z`; `lk07-size-l2` |
+
+The candidate builds `lk07c-l1` (`sha256:d28096a2cee9e916753dad7b251921d20c67730bc79c013625cb6f163e59824a`)
+and `lk07c-l2` (`sha256:f6b0d2e7ef9f1183cd3331aed849881a508e78877dfc4df05e885139521ec11a`) took 61.5 and
+60.6 s. Base tag: `10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0`. The build
+compiles `harness/renode/ReaderPeer.cs` once (`READERPEER-OK`).
+
+## Calibration (before any other row)
+
+| Row | Pod | Exit | Verdict | Detail |
+|---|---|---:|---|---|
+| level 1 reference, level 1, seed 1 | `lk07-cal-l1-ref` | 0 | pass, 22/22, 10/10 checks | none |
+| untouched level 1 starter, seed 1 | `lk07-cal-l1-starter` | 1 | fail, 2/22, 2/10 checks | `host-tests`: "286 of 351 cases right"; 7 run checks `not run` |
+| level 2 reference, level 2, seed 1 | `lk07-cal-l2-ref` | 0 | pass, 44/44, 18/18 checks | none |
+
+## Reference, candidate `lk07c-*`, seeds 1 to 20 (20 of 20 pass each level)
+
+| Level | Pod | Processor seconds min / median / max (Renode) | Renode wall min / median / max | Whole evaluation wall min / median / max | Virtual s | Pod peak memory |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `lk07-ref-l1-20` | 6.026 / 6.107 / 6.180 | 5.724 / 5.726 / 5.827 | 23.245 / 23.401 / 23.710 s | 7.7..7.9 | 920.8 MiB (965,496,832 B) |
+| 2 | `lk07-ref-l2-20` | 11.011 / 11.392 / 12.323 | 9.943 / 10.247 / 11.051 | 27.615 / 27.982 / 29.378 s | 32.9..34.3 | 927.0 MiB (972,025,856 B) |
+
+Budget arithmetic (three times the most processor seconds over seeds 1 to 20, rounded up to the next
+10 s):
+
+| Level | Most (s) | 3x (s) | `CPU_BUDGET_S` | Ratio budget / most |
+|---:|---:|---:|---:|---:|
+| 1 | 6.180 | 18.540 | **20** | 3.24 |
+| 2 | 12.323 | 36.969 | **40** | 3.25 |
+
+**Level 1 is 30 s in `grade.py`, not the 20 s of this table** (changed at the review, after the
+rows below). A level 1 firmware that is correct and never sleeps used 17.771, 17.807, 18.518 and
+19.243 s in four runs, which is 89 to 96 % of 20 s: the same firmware would pass on a quiet node and
+be stopped on a busy one. At 30 s the worst of the four is 64 % of the limit and the reference 21 %.
+Level 2 stays 40 s: there the never-sleeping firmware is stopped at a tenth of the plan, far from
+the limit on the other side. The rows in this file that name a 20 s budget were flown on `lk07d-l1`
+before the change; the rows of the images of record are in the last section.
+
+`WALL_LIMIT_S` stays 120 s. Renode real-time factor (virtual / Renode wall) is about 1.38 at level 1
+and 3.28 at level 2.
+
+## Reference on the images of record `lk07d-*`, seeds 1 to 3, and the pair
+
+`lk07-final-l1`: `d-l1-s1`, `d-l1-s1-again`, `d-l1-s2`, `d-l1-s3` all pass 22/22 (exit 0), Renode
+processor 6.048..6.107 s, whole evaluation 23.423..23.500 s, pod peak 898.1 MiB.
+`lk07-final-l2`: `d-l2-s1`, `d-l2-s1-again`, `d-l2-s2`, `d-l2-s3` all pass 44/44 (exit 0), Renode
+processor 11.183..11.586 s, whole evaluation 27.525..28.224 s, pod peak 893.9 MiB.
+
+Pair checks (same seed 1 twice in one pod, `cmp` of the two `reader.log`): `PAIR_L1_CMP_EQ` and
+`PAIR_L2_CMP_EQ` (both equal byte for byte).
+
+## `reader.log` against lk06's
+
+`cmp` exit 0 for all four: `lk07-ref-l1-20` seed 1 and seed 2 equal `lk06-p4l1` `l1s1` (485 lines) and
+`l1s2` (481 lines); `lk07-ref-l2-20` seed 1 and seed 2 equal `lk06-p4l2` `l2s1` (6149 lines) and
+`l2s2` (5092 lines).
+
+## Untouched starter of the image, graded, seeds 1 to 20 per level
+
+| Level | Pod rows | Result on every seed | Score | Passed | Failed | Not run |
+|---:|---|---|---|---|---|---:|
+| 1 | `lk07-batch-l1` `starter-l1-s1..s20` | fail, exit 1 | 2/22 | `build`, `trusted-inputs` | `host-tests` | 7 |
+| 2 | `lk07-batch-l2` `starter-l2-s1..s20` | fail, exit 1 | 2/44 | `build`, `trusted-inputs` | `host-tests` | 15 |
+
+`scenario.yaml` declares the same baseline on every seed:
+
+```yaml
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
+```
+
+## Level 2 starter with `ML_RUN_ANYWAY=1`, seeds 1 to 20 (passes of 20)
+
+Pod `lk07-batch-l2` rows `anyway-l2-s1..s20`, all 20 judged `fail`:
+
+| Check | Passes of 20 | Check | Passes of 20 |
+|---|---:|---|---:|
+| build | 20 | long | 0 |
+| host-tests | 0 | frame-size | 0 |
+| trusted-inputs | 20 | window-limit | 20 |
+| run-completes | 20 | window-used | 0 |
+| framing | 20 | not-ready | 0 |
+| connect | 20 | retransmit | 0 |
+| reads | 20 | once | 20 |
+| split | 20 | idle-end | 0 |
+| sequence | 0 | ignores | 20 |
+
+## Never-sleeping firmware (D6), reference with `ml_byte_get(..., 0)`
+
+Patched copies in `~/lab-scratch/lk07/pack/spin-l1` and `spin-l2`.
+
+| Level | Seed | Pod / row | Where stopped | Verdict | Reason text | Renode wall / eval wall | Pod peak memory |
+|---:|---:|---|---|---|---|---|---:|
+| 1 | 1 | `lk07-spin-l1` `spin2-l1-s1` | not stopped; reached 7.9 s of 7.9 s | **pass**, 22/22, exit 0 | `run-completes`: "Renode reached 7.9 s"; Renode 17.807 s CPU under the 20 s budget | 17.074 s / 34.936 s | 883.6 MiB |
+| 1 | 2 | `lk07-spin-l1` `spin2-l1-s2` | not stopped; reached 7.9 s of 7.9 s | **pass**, 22/22, exit 0 | `run-completes`: "Renode reached 7.9 s"; Renode 17.771 s CPU under the 20 s budget | 17.076 s / 34.756 s | 883.6 MiB (pod) |
+| 2 | 1 | `lk07-spin-l2` `spin2-l2-s1` | about 3.2 s of 34.3 s (< half) | **fail**, exit 1, 3/44, `run-completes` failed, 14 checks not run | "the simulation was stopped at about 3.2 s of 34.3 s: with this firmware it used 40 s of processor time, the limit is 40 s. Firmware that never sleeps makes a simulation this slow." | 38.889 s / 56.466 s | 870.5 MiB |
+| 2 | 2 | `lk07-spin-l2` `spin2-l2-s2` | about 3.2 s of 33.8 s (< half) | **fail**, exit 1, 3/44, `run-completes` failed, 14 checks not run | "the simulation was stopped at about 3.2 s of 33.8 s: with this firmware it used 40 s of processor time, the limit is 40 s. Firmware that never sleeps makes a simulation this slow." | 38.889 s / 56.212 s | 870.5 MiB (pod) |
+
+The first flights in `lk07-batch-l1` (`spin-l1-s1/s2`: pass, CPU 18.518 / 19.243 s) and
+`lk07-batch-l2` (`spin-l2-s1/s2`: fail `run-completes`, stopped at about 3.1 s of 34.3 / 33.8 s, Renode
+wall 38.991 / 38.998 s, pod peak 910.8 MiB) gave the same verdicts.
+
+## Listings from inside the final images (step 7)
+
+`lk07-final-l1` `listings-l1.txt`: 27 files under `/workspace` outside `harness/` (the listing file
+itself is one of them): 11 in `firmware/` (including `firmware/tests/`), 11 in `firmware_seed/`, 2 in
+`problem_seed/` (`.gitkeep`, `problem.md`), `renode/README.md`, `scripts/entrypoint.sh`, the listing.
+`uid 61234` can read 0 files under `/workspace/harness` (`ls: cannot open directory
+'/workspace/harness': Permission denied`); as root it holds 23 files. `find / -name .git-credentials`
+prints nothing. `find /workspace -path '*reference*'` prints nothing; `grep "the meter at level"`
+outside harness prints nothing. Starter heads: `Yours to write`; 0 `TODO(level 2)` lines.
+
+`lk07-final-l2` `listings-l2.txt`: 26 files (25 without the listing): 11 in `firmware/`, 11 in
+`firmware_seed/`, 1 in `problem_seed/` (`problem.md`), `renode/README.md`, `scripts/entrypoint.sh`.
+`uid 61234` reads 0 files under `/workspace/harness`; root sees 25 files. No `.git-credentials`, no
+`*reference*` path. Starter heads: `/* MeterLink: the meter at level 1, "frames and answers"
+(reference).` (the level 2 starter is the level 1 reference plus TODO lines), 13 `TODO(level 2)`
+lines in `meterlink.c` and 2 in `ml_frame.c`. `harness/level` holds `LEVEL` and
+`firmware/src/{meterlink.c,ml_frame.c}` for level 2; level 1 only `LEVEL`.
+
+## Tests
+
+`TMPDIR=$HOME/lab-scratch/lk07/tmp`, `pt-wait.sh`, one process, `-p no:cacheprovider`, `python -B`:
+`544 passed in 20.97s` (530 before; +8 in `tests/test_image_layout.py`, +4 in
+`tests/test_scenario_yaml.py`, +2 in `tests/test_grade.py`).

@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 KIT = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
 if not (KIT / "labkit").is_dir():
@@ -85,3 +87,39 @@ def test_grade_module_imports_and_script_has_end_marker(tmp_path):
     assert "ReaderPeer.cs" in text
     assert "LABKIT-END" in text
     assert text.rstrip().splitlines()[-1] == "quit"
+
+
+def test_cpu_budget_per_level_and_wall_limit():
+    import grade
+    assert grade.CPU_BUDGET_S == {1: 30, 2: 40}
+    assert grade.WALL_LIMIT_S == 120.0
+    for level, budget in grade.CPU_BUDGET_S.items():
+        assert 0 < budget < grade.WALL_LIMIT_S, level
+
+
+def test_grade_points_the_model_at_the_harness_and_passes_the_level_budget(tmp_path, monkeypatch):
+    import grade
+    assert (grade.HARNESS / "model" / "link.py").is_file()
+    assert grade.os.environ["ML_HUB"] == str(grade.HARNESS / "model")
+    assert Path(grade.gen_plan.link.__file__).resolve() == (grade.HARNESS / "model" / "link.py").resolve()
+    for level in (1, 2):
+        monkeypatch.setattr(grade, "LEVEL", level)
+        (tmp_path / f"work{level}").mkdir()
+        (tmp_path / f"out{level}").mkdir()
+        monkeypatch.setattr(grade, "WORK", tmp_path / f"work{level}")
+        monkeypatch.setattr(grade, "OUT", tmp_path / f"out{level}")
+        monkeypatch.setattr(grade, "write_script", lambda *a, **k: tmp_path / "run.resc")
+        seen = {}
+
+        class Stop(Exception):
+            pass
+
+        def fake_run(*args, **kwargs):
+            seen.update(kwargs)
+            raise Stop()
+
+        monkeypatch.setattr(grade, "run_renode", fake_run)
+        with pytest.raises(Stop):
+            grade.emulate(None, 1)
+        assert seen["cpu_budget_s"] == grade.CPU_BUDGET_S[level]
+        assert seen["timeout_s"] == 120.0
