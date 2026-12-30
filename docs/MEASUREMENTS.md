@@ -227,3 +227,16 @@ level 1 and (by the rate up to the stop, 2.3 to 2.6 processor seconds a simulate
 The budgets are one and a half times that: **80 s and 140 s**, 7 times the references' most. The loop that reads
 the clock at every pass costs 17 processor seconds a simulated second and is stopped before a third of either
 plan. Both kinds are rows of the matrix now (`never_sleeps`, `reads_clock_always`).
+
+## Images `lk17-l1` and `lk17-l2`, built from commit `de28df68`
+
+| Level | Tag | Digest | Rows flown |
+|---:|---|---|---|
+| 1 | `renode-lab/meterlink:lk17-l1` | `sha256:79f965fa5b651fd01df5a2930c0fb8a6a6306572e378e8c2a550d36c8be93ba3` | 66: 24 wrong firmwares fail a check of the run, 7 accepted designs and the reference pass |
+| 2 | `renode-lab/meterlink:lk17-l2` | `sha256:64e510d1af13a07aeee8ebd5aca3406e5f5fb708aa551daa504ed5ee6bec0081` | 74: 23 wrong firmwares fail a check of the run, 12 accepted designs and the reference pass |
+
+The budgets of 80 and 140 s and R14 and R15 at level 1 are in these images, so every design flew again at seeds 1 and 2
+(`~/lab-runs/lk17img/`). No row differs from `EXPECTED`. One row, `no_idle@s1` of level 2, was void at first: its pod
+could not start a process, because the kernel counts the participant user's processes over the whole node (repaired in
+labkit 1.7.1); it was flown again. The level 2 starter, flown past its red host suite, fails the eleven checks that the
+statement's table gives to the tasks, beside `host-tests`. These replace `lk12-l1` and `lk12-l2`.

@@ -35,17 +35,18 @@ pure function is also judged in the run, by the checks on `reader.log`, which th
 ## Margins
 
 How far the reference stays from every numeric limit of `link.evaluate`, written by `tests/margins.py` from model draws
-seeds 2001 to 2200 at both levels and the reference rows on Renode (images `lk12-l1` and `lk12-l2`); the JSON is
-`docs/margins.json`.
+seeds 2001 to 2200 at both levels and the reference rows on Renode (images `lk17-l1` and `lk17-l2`); the JSON is
+`docs/margins.json`. `idle-end` has no number at level 1: the reference repeats nothing there, so it sends nothing into a
+silence.
 
 <!-- margins -->
 | Level | Check | Quantity | Limit | Worst | Worst draw | Draws | Margin |
 |---|---|---|---|---|---|---|---|
-| 1 | `connect` | first byte of an owed answer | at most 100000 us | 30 us | Renode seed 2 | 202 | 100.0 % |
+| 1 | `connect` | first byte of an owed answer | at most 100000 us | 30 us | Renode seed 1 | 202 | 100.0 % |
 | 2 | `connect` | first byte of an owed answer | at most 100000 us | 178 us | Renode seed 2 | 202 | 99.8 % |
-| 1 | `reads` | first byte of an owed answer | at most 100000 us | 30 us | Renode seed 2 | 202 | 100.0 % |
+| 1 | `reads` | first byte of an owed answer | at most 100000 us | 30 us | Renode seed 1 | 202 | 100.0 % |
 | 2 | `reads` | first byte of an owed answer | at most 100000 us | 178 us | Renode seed 2 | 202 | 99.8 % |
-| 1 | `split` | first byte of an owed answer | at most 100000 us | 30 us | Renode seed 2 | 202 | 100.0 % |
+| 1 | `split` | first byte of an owed answer | at most 100000 us | 30 us | Renode seed 1 | 202 | 100.0 % |
 | 2 | `split` | first byte of an owed answer | at most 100000 us | 178 us | Renode seed 2 | 202 | 99.8 % |
 | 2 | `long` | first byte of an owed answer | at most 100000 us | 178 us | Renode seed 2 | 202 | 99.8 % |
 | 2 | `window-used` | window filled | at most 25000 us | 310 us | Renode seed 1 | 202 | 98.8 % |
