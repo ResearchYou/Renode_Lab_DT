@@ -5112,3 +5112,6 @@ fallback rule); I did the rest of the queue myself.
 - 23:38: regression of CarpatSat 2 on `cs17-l2`: 8 of 10 judged runs repeat; the two others failed on `cs16` through a defect of Renode's CAN model and one of our judge (LEDGER 13:50) and pass now. Nothing that
   passed fails. `carry_round.py` had reported four differences: it left out a failed check whose detail has the words "not judged" somewhere. Repaired with a test; read again, no
   other pack was touched by it (`~/lab-runs/carry/carpatsat-cs17-l2/NOTE.md`).
+- 23:43: MeterLink 1 on `lk17-l1`: none of the six old passes repeats, and that is right: all six fail `idle-end` and `sequence` and nothing else. They answer after 2 s of silence as if the connection still
+  stood. That is R15, which `lk13` moved into level 1 because `lk12` was too easy; the old statement did not ask for it. My prediction ("whatever passed then passes now") had forgotten the change.
+  R14, moved with it, costs nobody anything: all six pass `once` without having been asked.
