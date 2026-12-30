@@ -70,9 +70,9 @@ def check_plan(plan, level, seed):
         for field, value in values.items():
             check_pump_value(field, value, f"{where} state {t}")
 
-    # edges: 137..211 (SPEC.md:215), bit 0..4 and value 0/1 (PanelPlant.cs:347-357), ordered
+    # edges: 133..205 (docs/SPEC-DELTA-mp14.md), bit 0..4 and value 0/1 (PanelPlant.cs:347-357), ordered
     edges = plan["edges"]
-    assert 137 <= len(edges) <= 211, (where, len(edges))
+    assert 133 <= len(edges) <= 205, (where, len(edges))
     last_t = -1
     for t, bit, val in edges:
         assert isinstance(t, int) and 0 <= t <= plan["end"] and t % 100 == 0, (where, t)
@@ -249,3 +249,43 @@ def test_parser_rejects_an_unknown_keyword():
         parse_model_text(good + "spike 1 2\n")
     with pytest.raises(ValueError, match="not a MedPanel plan"):
         parse_model_text("MPPLAN 2\n")
+
+
+def key_line(plan, bit):
+    """The key's level at a time, from the plan's edges."""
+    edges = [(t, v) for t, b, v in plan["edges"] if b == bit]
+
+    def at(when):
+        value = 0
+        for t, v in edges:
+            if t > when:
+                break
+            value = v
+        return value
+    return at
+
+
+@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("period", [5_000, 7_000, 10_000])
+def test_the_odd_push_press_reads_as_two_at_every_phase_of_a_raw_poll(level, period):
+    """A poll of 5 to 10 ms without key debounce toggles the step an even number of times there."""
+    for seed in range(1, 21):
+        plan = panel.draw(level, seed)
+        odd = next(k for k in plan["keys"] if k["name"] == "push" and k["extra_press"] % 2)
+        at = key_line(plan, 4)
+        for phase in range(0, period, 100):
+            samples = [at(t) for t in range(odd["press"] - period + phase, odd["release"] + 60_000, period)]
+            rises = sum(b > a for a, b in zip(samples, samples[1:]))
+            assert rises % 2 == 0, (level, seed, period, phase)
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_a_raw_poll_of_20_ms_reads_every_push_press_once(level):
+    """Longer than the longest bounce: a correct design without a debouncer."""
+    for seed in range(1, 21):
+        plan = panel.draw(level, seed)
+        at = key_line(plan, 4)
+        for key in (k for k in plan["keys"] if k["name"] == "push"):
+            for phase in range(0, 20_000, 100):
+                samples = [at(t) for t in range(key["press"] - 20_000 + phase, key["release"] + 80_000, 20_000)]
+                assert sum(b > a for a, b in zip(samples, samples[1:])) == 1, (level, seed, phase)
