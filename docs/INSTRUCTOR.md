@@ -30,3 +30,26 @@ How the scenario is built is in [SCENARIO.md](SCENARIO.md), hints in [hints.md](
 answer a call there with something its firmware does not compute, for example a table of the cases that do not change
 between runs. It is the only check whose evidence the participant can write. The weight is 1 because every mistake in a
 pure function is also judged in the run, by the checks on `reader.log`, which the participant cannot write.
+
+## Margins
+
+How far the reference stays from every numeric limit of `link.evaluate`, written by `tests/margins.py` from model draws
+seeds 2001 to 2200 at both levels and the reference rows on Renode (images `lk08-l1` and `lk08-l2`); the JSON is
+`docs/margins.json`.
+
+<!-- margins -->
+| Level | Check | Quantity | Limit | Worst | Worst draw | Draws | Margin |
+|---|---|---|---|---|---|---|---|
+| 1 | `connect` | first byte of an owed answer | at most 100000 us | 30 us | Renode seed 2 | 202 | 100.0 % |
+| 2 | `connect` | first byte of an owed answer | at most 100000 us | 178 us | Renode seed 2 | 202 | 99.8 % |
+| 1 | `reads` | first byte of an owed answer | at most 100000 us | 30 us | Renode seed 2 | 202 | 100.0 % |
+| 2 | `reads` | first byte of an owed answer | at most 100000 us | 178 us | Renode seed 2 | 202 | 99.8 % |
+| 1 | `split` | first byte of an owed answer | at most 100000 us | 30 us | Renode seed 2 | 202 | 100.0 % |
+| 2 | `split` | first byte of an owed answer | at most 100000 us | 178 us | Renode seed 2 | 202 | 99.8 % |
+| 2 | `long` | first byte of an owed answer | at most 100000 us | 178 us | Renode seed 2 | 202 | 99.8 % |
+| 2 | `window-used` | window filled | at most 25000 us | 310 us | Renode seed 1 | 202 | 98.8 % |
+| 2 | `not-ready` | first frame after ready | at most 100000 us | 58 us | Renode seed 2 | 202 | 99.9 % |
+| 2 | `retransmit` | sent again, least | at least 150000 us | 199501 us | seed 2016 | 202 | 33.0 % |
+| 2 | `retransmit` | sent again, most | at most 350000 us | 200998 us | Renode seed 2 | 202 | 42.6 % |
+| 2 | `idle-end` | last frame into a silence | at most 2800000 us | 1808814 us | Renode seed 1 | 202 | 35.4 % |
+<!-- /margins -->

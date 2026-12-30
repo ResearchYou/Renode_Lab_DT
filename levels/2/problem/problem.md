@@ -26,7 +26,17 @@ Functions in `meterlink.h` you call:
 | `ml_address()` | the meter's own address byte |
 | `ml_reg_read(reg, out, max)` | reads register `reg` now into `out`; returns length |
 
-Your pure functions, tested on the host: `ml_fcs`, `ml_build`, `ml_rx_byte`, and at level 2 `ml_may_send(vs, va, window)` and `ml_acked(nr, va, vs)`. The harness starts `ml_run` in its own thread.
+Your pure functions, tested on the host: `ml_fcs`, `ml_build`, `ml_rx_byte`, and at level 2 `ml_may_send(vs, va, window)` and `ml_acked(nr, va, vs)`.
+
+| Function | What it returns |
+|---|---|
+| `ml_fcs(p, n)` | the check over `n` bytes |
+| `ml_build(out, ...)` | writes the whole frame, both flags included, into `out`; returns its length |
+| `ml_rx_byte(rx, byte, out)` | takes the next byte from the line; true when that byte completes a good frame, which is then in `out`, whatever its address: you compare the address in `ml_run` |
+| `ml_may_send(vs, va, window)` | true when fewer than `window` frames are unacknowledged; `vs` is the next send number, `va` the oldest unacknowledged one, both 0 to 7 |
+| `ml_acked(nr, va, vs)` | how many frames the receive number `nr` newly acknowledges; 0 when `nr` is a number that was never sent |
+
+The harness starts `ml_run` in its own thread.
 
 ## Terms
 

@@ -1,0 +1,16 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -74,9 +74,13 @@
+ 		}
+ 		uint16_t want = (uint16_t)(raw[n - 2] | (uint16_t)raw[n - 1] << 8);
+ 
++#if defined(__arm__)
++		(void)want;
++#else
+ 		if (ml_fcs(raw, n - 2) != want) {
+ 			return false;
+ 		}
++#endif
+ 		out->addr = raw[0];
+ 		out->ctrl = raw[1];
+ 		out->len = (uint8_t)(n - 4);

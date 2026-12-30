@@ -62,18 +62,26 @@ def main(argv=None) -> int:
                 ("starter", "starter", ""),
                 (f"{cal}@s1", cal, "ML_SEED=1 ML_RUN_ANYWAY=1")]
     else:
-        names = []
-        for patch in sorted(patches.glob("*.patch")):
-            tree(pack / patch.stem, reference, patch)
-            names.append(patch.stem)
-        for patch in sorted(alternatives.glob("*.patch")):
-            tree(pack / patch.stem, reference, patch)
-            names.append(patch.stem)
+        names = [patch.stem for patch in sorted(patches.glob("*.patch"))]
+        names += [patch.stem for patch in sorted(alternatives.glob("*.patch"))]
         if a.only:
             wanted = set(a.only.split(","))
+            unknown = wanted - set(names)
+            if unknown:
+                raise SystemExit(f"unknown design(s): {', '.join(sorted(unknown))}")
             names = [n for n in names if n in wanted]
+            for patch in sorted(patches.glob("*.patch")):
+                if patch.stem in wanted:
+                    tree(pack / patch.stem, reference, patch)
+            for patch in sorted(alternatives.glob("*.patch")):
+                if patch.stem in wanted:
+                    tree(pack / patch.stem, reference, patch)
             rows = [(f"{n}@s{s}", n, f"ML_SEED={s} ML_RUN_ANYWAY=1") for n in names for s in (1, 2)]
         else:
+            for patch in sorted(patches.glob("*.patch")):
+                tree(pack / patch.stem, reference, patch)
+            for patch in sorted(alternatives.glob("*.patch")):
+                tree(pack / patch.stem, reference, patch)
             tree(pack / "starter", ROOT / STARTER[level])
             rows = [("reference@s1", "reference", "ML_SEED=1 ML_RUN_ANYWAY=1"),
                     ("reference@s2", "reference", "ML_SEED=2 ML_RUN_ANYWAY=1"),

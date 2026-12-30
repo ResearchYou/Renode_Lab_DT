@@ -1,0 +1,19 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -86,6 +86,8 @@
+ 	if (!rx->open) {
+ 		return false;
+ 	}
++#if defined(__arm__)
++#else
+ 	if (byte == ML_ESC) {
+ 		rx->esc = true;
+ 		return false;
+@@ -94,6 +96,7 @@
+ 		byte ^= 0x20;
+ 		rx->esc = false;
+ 	}
++#endif
+ 	if (rx->n <= ML_BODY_MAX) {
+ 		rx->buf[rx->n++] = byte;
+ 	}

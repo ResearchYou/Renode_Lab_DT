@@ -26,7 +26,15 @@ Functions in `meterlink.h` you call:
 | `ml_address()` | the meter's own address byte |
 | `ml_reg_read(reg, out, max)` | reads register `reg` now into `out`; returns length |
 
-Your pure functions: `ml_fcs`, `ml_build`, `ml_rx_byte`. The harness starts `ml_run` in its own thread.
+Your pure functions, tested on the host: `ml_fcs`, `ml_build`, `ml_rx_byte`.
+
+| Function | What it returns |
+|---|---|
+| `ml_fcs(p, n)` | the check over `n` bytes |
+| `ml_build(out, ...)` | writes the whole frame, both flags included, into `out`; returns its length |
+| `ml_rx_byte(rx, byte, out)` | takes the next byte from the line; true when that byte completes a good frame, which is then in `out`, whatever its address: you compare the address in `ml_run` |
+
+The harness starts `ml_run` in its own thread.
 
 ## Terms
 

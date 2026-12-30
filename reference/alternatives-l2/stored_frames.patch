@@ -1,0 +1,31 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -27,6 +27,8 @@
+ static uint8_t val[ML_VALUE_MAX];
+ static uint16_t sent_off[8];
+ static uint8_t sent_len[8];
++static uint8_t sent_frame[8][160];
++static uint8_t sent_frame_len[8];
+ static uint8_t txbuf[160];
+ static uint32_t t1_deadline, idle_deadline;
+ static bool t1_active, idle_active;
+@@ -90,7 +92,7 @@
+ static void send_again(void)
+ {
+ 	for (uint8_t k = va; k != vs; k = (uint8_t)(k + 1)) {
+-		out(ctrl_i(k, vr), msg + sent_off[k & 7], sent_len[k & 7]);
++		ml_send(sent_frame[k & 7], sent_frame_len[k & 7]);
+ 	}
+ 	start_t1();
+ }
+@@ -131,7 +133,9 @@
+ 		}
+ 		sent_off[vs & 7] = (uint16_t)off;
+ 		sent_len[vs & 7] = (uint8_t)chunk;
+-		out(ctrl_i(vs, vr), msg + off, chunk);
++		uint8_t fn = ml_build(sent_frame[vs & 7], addr, ctrl_i(vs, vr), msg + off, chunk);
++		sent_frame_len[vs & 7] = fn;
++		ml_send(sent_frame[vs & 7], fn);
+ 		vs = (uint8_t)(vs + 1);
+ 		off += chunk;
+ 		start_t1();

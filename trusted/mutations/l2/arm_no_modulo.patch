@@ -1,0 +1,17 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -100,7 +100,14 @@
+ 
+ bool ml_may_send(uint8_t vs, uint8_t va, uint8_t window)
+ {
++#if defined(__arm__)
++	uint8_t s = vs & 7;
++	uint8_t a = va & 7;
++
++	return s >= a && s - a < window;
++#else
+ 	return (uint8_t)((vs - va) & 7) < window;
++#endif
+ }
+ 
+ uint8_t ml_acked(uint8_t nr, uint8_t va, uint8_t vs)

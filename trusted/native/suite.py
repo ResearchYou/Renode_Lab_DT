@@ -122,6 +122,8 @@ def _random(rng: random.Random) -> list[Case]:
     for vs in range(8):
         for va in range(8):
             for window in range(1, 8):
+                if (vs - va) % 8 > window:
+                    continue          # a state no sender reaches with at most window in flight
                 out.append(Case(f"may-{vs}-{va}-{window}", "ml_may_send", (vs, va, window),
                                 int(link.may_send(vs, va, window))))
     for nr in range(8):

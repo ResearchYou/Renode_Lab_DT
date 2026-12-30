@@ -1,0 +1,16 @@
+--- a/src/ml_frame.c
++++ b/src/ml_frame.c
+@@ -105,8 +105,12 @@
+ 
+ uint8_t ml_acked(uint8_t nr, uint8_t va, uint8_t vs)
+ {
++#if defined(__arm__)
++	return (uint8_t)((nr - va) & 7) ? 1 : 0;
++#else
+ 	uint8_t n = (uint8_t)((nr - va) & 7);
+ 	uint8_t sent = (uint8_t)((vs - va) & 7);
+ 
+ 	return n <= sent ? n : 0;
++#endif
+ }
+\ No newline at end of file

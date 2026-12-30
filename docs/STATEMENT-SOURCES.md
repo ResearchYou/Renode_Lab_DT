@@ -98,3 +98,11 @@ adds the rows marked `2`.
 Removed at the review: "the IDE panel shows `report.html` from there" (no source in the tree), and
 level 1's sentence that never-sleeping firmware is stopped at a tenth of level 2's plan (true of level 2
 only; level 1 now gives its own two numbers).
+
+## Added at lk12 (D1 function contracts)
+
+| Statement sentence (short) | Source | Same? |
+|---|---|---|
+| both pure-function tables: `ml_fcs(p, n)` the check over n bytes; `ml_build(out, ...)` whole frame, both flags, length; `ml_rx_byte(rx, byte, out)` true on the byte that completes a good frame, any address, check address in `ml_run` | `firmware/include/meterlink.h:28-33`; `trusted/model/link.py:52-114`; `firmware/src/ml_frame.c` head comment | new at lk12 (D1); same in both statements and the head comment of the two given `ml_frame.c` |
+| level 2 table rows: `ml_may_send(vs, va, window)` fewer than window unacknowledged, vs next send and va oldest unacknowledged, both 0 to 7; `ml_acked(nr, va, vs)` newly acknowledged, 0 for a number never sent | `firmware/include/meterlink.h:32-33`; `trusted/model/link.py:138-145`; `levels/2/firmware/src/ml_frame.c` head comment | new at lk12 (D1); same in the level 2 statement and head comment |
+| level 1 "Your pure functions, tested on the host: ..." | level 2 statement sentence, same wording | changed at lk12 only to give the D1 table the same sentence in both statements |

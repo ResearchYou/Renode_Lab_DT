@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "trusted" / "model" / "link.py"
-SHA256 = "f3f8b815fcef5345ad9d77135d23bddc512c52693d2b01c66b179b3af4ee6dfd"
+SHA256 = "6369febbb05994bb5c2577f07a348ad7e860797cb6e6bb4d8fe5b52adb8ad4c0"
 
 
 def test_model_copy_sha256():

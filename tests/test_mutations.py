@@ -25,7 +25,7 @@ HOST_SUITE_FAILS = {"crc_init_zero", "fcs_high_first", "no_unstuff", "no_stuff",
 HOST_SUITE_FAILS2 = {"no_modulo"}
 # The one row of 38 that the model without a level 1 resend does not predict: the reader logs a
 # cut frame's end after the meter's reply to it, the model before (docs/SPEC-DELTA-lk10.md).
-TWIN_ONLY = {("fcs_unchecked", 1): {"sequence"}}
+TWIN_ONLY = {("fcs_unchecked", 1): {"sequence"}, ("arm_fcs_unchecked", 1): {"sequence"}}
 # Level 2 at lk11-matrix1/lk11-matrix2: every row of the model matched the twin, so no row is
 # listed here (docs/MATRIX-l2.md).
 TWIN_ONLY2 = {}
@@ -73,13 +73,25 @@ def test_every_patch_applies_and_is_small(tmp_path, folder, patch):
     text = (ROOT / folder / patch.name).read_text(encoding="ascii")
     changed_lines = [line for line in text.splitlines()
                      if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
-    assert 1 <= len(changed_lines) <= 15, (patch.stem, len(changed_lines))
+    if patch.stem == "other_codec":
+        # D4: a whole different codec; the 15/20-line cap does not apply, at most 160 lines.
+        assert len((app / "src" / "ml_frame.c").read_text(encoding="ascii").splitlines()) <= 160
+    else:
+        assert 1 <= len(changed_lines) <= 15, (patch.stem, len(changed_lines))
     added = [line[1:] for line in changed_lines if line.startswith("+")]
-    assert all("__arm__" not in line and "#ifdef" not in line for line in added)
-    assert all("/*" not in line and "//" not in line for line in added)
+    split = patch.stem.startswith("arm_")
+    if not split:
+        assert all("__arm__" not in line and "#ifdef" not in line for line in added)
+    if patch.stem != "other_codec":
+        assert all("/*" not in line and "//" not in line for line in added)
+    if split:
+        assert any("#if defined(__arm__)" in line for line in added), patch.stem
     for name in ("ml_frame.c", "meterlink.c"):
         text2 = (app / "src" / name).read_text(encoding="ascii")
-        assert "__arm__" not in text2 and "#ifdef" not in text2
+        if not split:
+            assert "__arm__" not in text2 and "#ifdef" not in text2
+    if split:
+        assert "__arm__" in (app / "src" / "ml_frame.c").read_text(encoding="ascii")
 
 
 def test_expected_matches_the_model_at_seeds_1_and_2(no_resend):
@@ -115,7 +127,8 @@ def test_codec_patches_are_the_host_suite_ones():
         folder = ("trusted/mutations/l1" if name in MUTANTS else "reference/alternatives-l1")
         text = (ROOT / folder / f"{name}.patch").read_text(encoding="ascii")
         touches_codec = "src/ml_frame.c" in text
-        assert touches_codec == (name in HOST_SUITE_FAILS), name
+        assert touches_codec == (name in HOST_SUITE_FAILS or name.startswith("arm_")
+                                 or name == "other_codec"), name
 
 
 ALL2 = [("trusted/mutations/l2", p) for p in sorted((ROOT / "trusted/mutations/l2").glob("*.patch"))]
@@ -132,13 +145,26 @@ def test_every_patch_applies_and_is_small_level2(tmp_path, folder, patch):
     text = (ROOT / folder / patch.name).read_text(encoding="ascii")
     changed_lines = [line for line in text.splitlines()
                      if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
-    assert 1 <= len(changed_lines) <= 20, (patch.stem, len(changed_lines))
+    if patch.stem == "other_codec":
+        # D4: a whole different codec; the 15/20-line cap does not apply, at most 160 lines.
+        assert not patch.stem.startswith("arm_")
+        assert len((app / "src" / "ml_frame.c").read_text(encoding="ascii").splitlines()) <= 160
+    else:
+        assert 1 <= len(changed_lines) <= 20, (patch.stem, len(changed_lines))
     added = [line[1:] for line in changed_lines if line.startswith("+")]
-    assert all("__arm__" not in line and "#ifdef" not in line for line in added)
-    assert all("/*" not in line and "//" not in line for line in added)
+    split = patch.stem.startswith("arm_")
+    if not split:
+        assert all("__arm__" not in line and "#ifdef" not in line for line in added)
+    if patch.stem != "other_codec":
+        assert all("/*" not in line and "//" not in line for line in added)
+    if split:
+        assert any("#if defined(__arm__)" in line for line in added), patch.stem
     for name in ("ml_frame.c", "meterlink.c"):
         text2 = (app / "src" / name).read_text(encoding="ascii")
-        assert "__arm__" not in text2 and "#ifdef" not in text2
+        if not split:
+            assert "__arm__" not in text2 and "#ifdef" not in text2
+    if split:
+        assert "__arm__" in (app / "src" / "ml_frame.c").read_text(encoding="ascii")
 
 
 def test_expected_matches_the_model_at_seeds_1_and_2_level2():
@@ -175,4 +201,5 @@ def test_codec_patches_are_the_host_suite_ones_level2():
         folder = ("trusted/mutations/l2" if name in MUTANTS2 else "reference/alternatives-l2")
         text = (ROOT / folder / f"{name}.patch").read_text(encoding="ascii")
         touches_codec = "src/ml_frame.c" in text
-        assert touches_codec == (name in HOST_SUITE_FAILS2), name
+        assert touches_codec == (name in HOST_SUITE_FAILS2 or name.startswith("arm_")
+                                 or name == "other_codec"), name

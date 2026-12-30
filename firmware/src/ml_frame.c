@@ -1,11 +1,15 @@
 /* MeterLink: the frame codec. Yours to write; this stub builds and does nothing.
  *
  * Pure functions: no clock, no wire, no kernel calls.
- *   ml_fcs        CRC-16/X-25 over the bytes (start 0xFFFF, final XOR 0xFFFF)
- *   ml_build      writes a whole frame into out and returns its length
- *   ml_rx_byte    takes one received byte; true when out holds a whole good frame
- *   ml_may_send   level 2: may a sender with these numbers send one more frame
- *   ml_acked      level 2: how many frames an N(R) newly acknowledges
+ *   ml_fcs(p, n)               the check over n bytes (CRC-16/X-25: start 0xFFFF, final XOR 0xFFFF)
+ *   ml_build(out, ...)         writes the whole frame, both flags included, into out; returns its length
+ *   ml_rx_byte(rx, byte, out)  takes the next byte from the line; true when that byte completes a
+ *                              good frame, which is then in out, whatever its address: you compare
+ *                              the address in ml_run
+ *   ml_may_send(vs, va, window)  true when fewer than window frames are unacknowledged; vs is the
+ *                              next send number, va the oldest unacknowledged one, both 0 to 7
+ *   ml_acked(nr, va, vs)       how many frames the receive number nr newly acknowledges; 0 when nr
+ *                              is a number that was never sent
  */
 #include <meterlink.h>
 
