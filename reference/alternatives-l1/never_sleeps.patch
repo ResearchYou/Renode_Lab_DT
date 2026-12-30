@@ -1,0 +1,67 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -22,8 +22,6 @@
+ static uint8_t msg[5 + ML_VALUE_MAX];
+ static size_t msg_len;
+ static uint8_t txbuf[160];
+-static uint32_t idle_deadline;
+-static bool idle_active;
+ 
+ static bool is_i(uint8_t ctrl)
+ {
+@@ -54,10 +52,19 @@
+ 	ml_send(txbuf, n);
+ }
+ 
++static volatile bool idle_over;
++
++static void idle_expired(struct k_timer *t)
++{
++	ARG_UNUSED(t);
++	idle_over = true;
++}
++K_TIMER_DEFINE(idle_timer, idle_expired, NULL);
++
+ static void arm_idle(void)
+ {
+-	idle_active = true;
+-	idle_deadline = ml_now_us() + T_IDLE_US;
++	k_timer_start(&idle_timer, K_USEC(T_IDLE_US), K_NO_WAIT);
++	idle_over = false;
+ }
+ 
+ static void handle_frame(const struct ml_frame *f)
+@@ -138,30 +145,15 @@
+ 	addr = ml_address();
+ 	memset(&rx, 0, sizeof(rx));
+ 	for (;;) {
+-		uint32_t now = ml_now_us();
+-
+-		if (idle_active && (int32_t)(now - idle_deadline) >= 0) {
+-			idle_active = false;
++		if (idle_over) {
++			idle_over = false;
+ 			connected = false;
+ 			req_len = 0;
+-		}
+-		now = ml_now_us();
+-		uint32_t wait = 100000u;
+-
+-		if (idle_active) {
+-			int32_t d = (int32_t)(idle_deadline - now);
+-
+-			if (d < 0) {
+-				d = 0;
+-			}
+-			if ((uint32_t)d < wait) {
+-				wait = (uint32_t)d;
+-			}
+ 		}
+ 		uint8_t b;
+ 		struct ml_frame f;
+ 
+-		if (ml_byte_get(&b, wait)) {
++		if (ml_byte_get(&b, 0)) {
+ 			if (ml_rx_byte(&rx, b, &f)) {
+ 				handle_frame(&f);
+ 			}

@@ -29,6 +29,9 @@ TWIN_ONLY = {("fcs_unchecked", 1): {"sequence"}, ("arm_fcs_unchecked", 1): {"seq
 # Level 2 at lk11-matrix1/lk11-matrix2: every row of the model matched the twin, so no row is
 # listed here (docs/MATRIX-l2.md).
 TWIN_ONLY2 = {}
+# Two designs per level are about the processor budget, which the model does not know: one that polls
+# without the clock must finish, one that reads the clock at every pass is stopped (docs/MEASUREMENTS.md).
+POLLS, STOPPED = "never_sleeps", "reads_clock_always"
 
 
 def names(folder):
@@ -50,13 +53,13 @@ def no_resend(monkeypatch):
 
 
 def test_the_lists_are_the_models():
-    assert names("trusted/mutations/l1") == MUTANTS
-    assert names("reference/alternatives-l1") == ALTERNATIVES
+    assert names("trusted/mutations/l1") == MUTANTS | {STOPPED}
+    assert names("reference/alternatives-l1") == ALTERNATIVES | {POLLS}
 
 
 def test_the_lists_are_the_models_level2():
-    assert names("trusted/mutations/l2") == MUTANTS2
-    assert names("reference/alternatives-l2") == ALTERNATIVES2
+    assert names("trusted/mutations/l2") == MUTANTS2 | {STOPPED}
+    assert names("reference/alternatives-l2") == ALTERNATIVES2 | {POLLS}
 
 
 ALL = [("trusted/mutations/l1", p) for p in sorted((ROOT / "trusted/mutations/l1").glob("*.patch"))]
@@ -77,7 +80,7 @@ def test_every_patch_applies_and_is_small(tmp_path, folder, patch):
         # D4: a whole different codec; the 15/20-line cap does not apply, at most 160 lines.
         assert len((app / "src" / "ml_frame.c").read_text(encoding="ascii").splitlines()) <= 160
     else:
-        assert 1 <= len(changed_lines) <= 15, (patch.stem, len(changed_lines))
+        assert 1 <= len(changed_lines) <= (45 if patch.stem == POLLS else 15), (patch.stem, len(changed_lines))
     added = [line[1:] for line in changed_lines if line.startswith("+")]
     split = patch.stem.startswith("arm_")
     if not split:
@@ -97,7 +100,9 @@ def test_every_patch_applies_and_is_small(tmp_path, folder, patch):
 def test_expected_matches_the_model_at_seeds_1_and_2(no_resend):
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "1")
     assert expected.host_suite == {"host-tests"}
-    assert set(expected.mutants) == MUTANTS | ALTERNATIVES | {"reference", "starter"}
+    assert set(expected.mutants) == MUTANTS | ALTERNATIVES | {"reference", "starter", POLLS, STOPPED}
+    assert expected.mutants[POLLS].declared == "solution"
+    assert expected.mutants[STOPPED].always == {"run-completes"} and not expected.mutants[STOPPED].sometimes
     assert expected.mutants["reference"].declared == "solution"
     assert expected.mutants["starter"].always == {"host-tests"}
     for name in sorted(MUTANTS):
@@ -150,7 +155,7 @@ def test_every_patch_applies_and_is_small_level2(tmp_path, folder, patch):
         assert not patch.stem.startswith("arm_")
         assert len((app / "src" / "ml_frame.c").read_text(encoding="ascii").splitlines()) <= 160
     else:
-        assert 1 <= len(changed_lines) <= 20, (patch.stem, len(changed_lines))
+        assert 1 <= len(changed_lines) <= (45 if patch.stem == POLLS else 20), (patch.stem, len(changed_lines))
     added = [line[1:] for line in changed_lines if line.startswith("+")]
     split = patch.stem.startswith("arm_")
     if not split:
@@ -170,7 +175,9 @@ def test_every_patch_applies_and_is_small_level2(tmp_path, folder, patch):
 def test_expected_matches_the_model_at_seeds_1_and_2_level2():
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "2")
     assert expected.host_suite == {"host-tests"}
-    assert set(expected.mutants) == MUTANTS2 | ALTERNATIVES2 | {"reference", "starter"}
+    assert set(expected.mutants) == MUTANTS2 | ALTERNATIVES2 | {"reference", "starter", POLLS, STOPPED}
+    assert expected.mutants[POLLS].declared == "solution"
+    assert expected.mutants[STOPPED].always == {"run-completes"} and not expected.mutants[STOPPED].sometimes
     assert expected.mutants["reference"].declared == "solution"
     assert expected.mutants["starter"].always == {"host-tests"}
     for name in sorted(MUTANTS2):

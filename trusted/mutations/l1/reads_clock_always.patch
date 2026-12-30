@@ -1,0 +1,11 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -161,7 +161,7 @@
+ 		uint8_t b;
+ 		struct ml_frame f;
+ 
+-		if (ml_byte_get(&b, wait)) {
++		if (ml_byte_get(&b, 0)) {
+ 			if (ml_rx_byte(&rx, b, &f)) {
+ 				handle_frame(&f);
+ 			}

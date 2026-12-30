@@ -206,3 +206,24 @@ Both statements and the host suite had changed (`docs/lk12-designs.md`), so ever
 (`~/lab-runs/lk12img/`): no row differs from `EXPECTED`, no run was void. The reference's `reader.log` of seed 1 is the same byte
 for byte in two runs at each level. One evaluation took 43 s at level 1 and 51 s at level 2 at the most, on one CPU, with
 at most 934 MiB. These replace `lk08-l1` and `lk08-l2`; the list of superseded rows went with them.
+
+## Processor budget with polling designs (images `lk16-l1`, `lk16-l2` from commit `59470b7c`)
+
+Level 1 now ends at 13.4 to 14.7 s (R14 and R15), and a never-sleeping firmware uses twice what it did. Four
+designs without a wait were flown at seeds 1 and 2 under the old budget of 40 s, one CPU a pod, cluster loaded
+(`~/lab-runs/lk16img/l1-spin`, `~/lab-runs/lk16cpu/out`, `out2`):
+
+| Design (queue polled with `ml_byte_get(&b, 0)`) | Level 1: end or stop, processor | Level 2: end or stop, processor |
+|---|---|---|
+| reference, waits | 14.3 s, pass, 9.7..10.8 s | 34.3 s, pass, 15.6..18.1 s |
+| the clock read at every 1000th pass | 14.3 / 14.2 s, pass, 38.7 / 38.4 s | stopped at 16.8 of 34.3 and 15.3 of 33.8 s: fail |
+| 2 s kept by a kernel timer, no clock | **stopped at 11.8 of 14.3 and 11.7 of 14.2 s: void** | not flown |
+| time kept by a 1 ms kernel timer, no clock | not flown | **stopped at 17.2 of 34.3 s: void**, and at 16.0 of 33.8 s: fail |
+| the clock read at every pass | stopped at 2.3 and 2.2 s: fail | stopped at a tenth (lk08) |
+
+The first three polling designs are correct, and `meterlink.h` says that a poll is allowed. With 40 s one of
+them was void at every run and another failed or was void by a few tenths of a second. They need up to 49 s at
+level 1 and (by the rate up to the stop, 2.3 to 2.6 processor seconds a simulated second) up to 90 s at level 2.
+The budgets are one and a half times that: **80 s and 140 s**, 7 times the references' most. The loop that reads
+the clock at every pass costs 17 processor seconds a simulated second and is stopped before a third of either
+plan. Both kinds are rows of the matrix now (`never_sleeps`, `reads_clock_always`).

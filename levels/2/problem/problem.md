@@ -234,7 +234,7 @@ When `build` or `host-tests` is red the run ends there: no simulation runs and t
 
 Each `reader.log` line starts with virtual time in microseconds and a tag: `TX <hex>` is a reader byte, `RX <hex>` a firmware byte, `EV step <i> <kind>` a plan step, `EV dropped`, `EV lostack`, `EV busy` and `EV mute` the reader's faults, `READ <reg> <serial> <len>` your call to `ml_reg_read` (register in hex, the number of the reader's request, the value's length), `STAMP` every 100 ms, `END` the end. The report names the first failed event with `t=<us>` and the reason.
 
-A run is stopped after 40 s of processor time. Firmware that never sleeps is stopped at about a tenth of level 2's plan and fails `run-completes`; wait in `ml_byte_get` with a time-out.
+A run is stopped after 140 s of processor time. Waiting in `ml_byte_get` needs about 18 s, polling about 90 s; a loop that reads the clock at every pass fails `run-completes`.
 
 ## What the twin cannot see
 

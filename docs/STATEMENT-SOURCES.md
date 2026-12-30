@@ -47,14 +47,14 @@ adds the rows marked `2`.
 | 2 limits | 2 s without a good frame; silent by 2.8 s (R15) | SPEC.md:159,169; link.py:27,33 | same |
 | 1/2 plan | short silence 1.0 to 1.4 s; long silence 3.1 to 3.5 s | link.py:38-39; SPEC-DELTA-lk13.md:29 | same; short silence now in both plans |
 | 1 run | simulates 13.4 to 14.7 s | SPEC-DELTA-lk13.md:47-48; docs/lk13-prediction.md:77 | new at lk15; old 8 s was on the old plan |
-| 1 process | about @@CPU1@@ s waiting, about @@CPU1POLL@@ s polling | docs/MEASUREMENTS.md lk07-ref-l1-20; placeholder | must be measured on the new image (D1); old 6 s / 18 s were on the old plan |
+| both process | level 1: about 10 s waiting, 40 to 50 s polling; level 2: about 18 s and about 90 s; the clock read at every pass fails | docs/MEASUREMENTS.md, "Processor budget with polling designs" | measured on `lk16-l1`, `lk16-l2` |
 | both registers | short 4 to 8 bytes (L2 adds long 200 to 900) | SPEC.md:185-186 | same |
 | both control | R and S modulo 8 | SPEC.md:123; link.py:117-123 | same |
 | L2 | 20 of 20 checks pass; 0 of 20 red checks | SPEC.md: none; run lk07-batch-l2 (docs/MEASUREMENTS.md table) | measured table, lk08 T6 |
 | L2 | baseline 2 of 44, untouched starter stops at host-tests | run lk07-review-l2 (docs/MEASUREMENTS.md) | same as measurements |
 | L2 | sequence red until R15; request after long silence refused | link.py:852-855,921-923; SPEC.md:159 | same |
 | both points | L1 27, L2 44 | checks.py:20-36; scenario.yaml `checks`; SPEC-DELTA-lk13.md:59 | changed at lk15: L1 27 (once 2 + idle-end 3); L2 44; SPEC.md:229 says 21 / 43 because it omits trusted-inputs weight 1 |
-| both process | stopped after 40 s processor time | grade.py:56 (CPU_BUDGET_S); run lk07-review-l1/l2 | difference from SPEC.md:259 ("budget is not named here"): step 4 set 40 s |
+| both process | stopped after 80 s (level 1), 140 s (level 2) of processor time | grade.py (CPU_BUDGET_S) | difference from SPEC.md:259 ("budget is not named here"); 40 s until lk16 |
 | both process | never-sleeping stopped at about a tenth of L2 plan, fails run-completes | run lk07-spin-l2 (3.1 s of 34.3 s; docs/MEASUREMENTS.md) | same |
 | both free | poll up to 10 ms | SPEC.md:176-177 | same |
 | 2 free | fields from 16 up to announced; time-out about 170 to 300 ms; idle timer or periodic look | SPEC.md:178-182 | same |
@@ -81,9 +81,9 @@ adds the rows marked `2`.
   27 and 44 on the new plan (once 2, idle-end 3). The statements give 27 and 44; SPEC unchanged.
 - The level 2 starter red list in the statement is the model's (docs/lk13-prediction.md:100-111,
   20 seeds); the reviewer replaces it with the measured sentence after the new image. Graded
-  starter stays 2 of 44. The two CPU numbers are `@@CPU1@@` and `@@CPU1POLL@@` until measured.
-- SPEC.md:259 says the processor budget "is not named here"; the statements name 40 s because
-  `grade.py` CPU_BUDGET_S is 40 at both levels and the brief requires the sentence. SPEC unchanged.
+  starter stays 2 of 44.
+- SPEC.md:259 says the processor budget "is not named here"; the statements name it because
+  a firmware that polls has to know what it may use. SPEC unchanged.
 - The words "marks" for the 13 + 2 `TODO(level 2)` comments are from docs/MEASUREMENTS.md; the
   statement does not give the counts.
 
@@ -91,8 +91,6 @@ adds the rows marked `2`.
 
 | Sentence | Source | Same? |
 |---|---|---|
-| a level 1 run needs about 6 s of processor time, about 18 s with firmware that never sleeps | docs/MEASUREMENTS.md: `lk07-ref-l1-20` 6.03..6.18 s; never-sleeping 17.55..19.24 s over six runs | same |
-| at level 2 never-sleeping firmware is stopped and fails `run-completes` | `lk07-review-l2` `spin-s1`, `spin-s2` | same |
 | a run simulates about 8 s (level 1), 31 to 37 s (level 2) | SPEC.md section 8; flown: 7.7..7.9 s and 32.9..34.3 s on seeds 1 to 20 | same |
 | address, registers, values, faults and times are drawn again in every run | `grade.py:210` (`secrets.randbelow`), `link.draw` | same |
 | `READ <reg> <serial> <len>` | `ReaderPeer.cs:14` and `:137` | the worker's draft had `<n>` |

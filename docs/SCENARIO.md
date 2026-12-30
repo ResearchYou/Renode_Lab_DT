@@ -46,7 +46,7 @@ Weights and the rule each check judges are from SPEC section 5 and the statement
 | `build` | 1, 2 | 1 | exact | the compiler decides; no ELF means no run [SPEC section 5] |
 | `host-tests` | 1, 2 | 1 | exact | raw values of the pure functions; weight 1, in-process forgeable [SPEC section 5] |
 | `trusted-inputs` | 1, 2 | 1 | exact | SHA-256 manifest of the harness files before and after the build [docs/TRUSTED.md] |
-| `run-completes` | 1, 2 | 1 | plan end, 40 s processor | completion lines, Renode's exit and the marker; processor budget [SPEC section 5; docs/TRUSTED.md] |
+| `run-completes` | 1, 2 | 1 | plan end, 80 s and 140 s processor | completion lines, Renode's exit and the marker; processor budget [SPEC section 5; docs/TRUSTED.md] |
 | `framing` | 1, 2 | 3 | exact (R1) | every frame's flags, stuffing, check and address, with at least 5 frames judged [SPEC section 5] |
 | `connect` | 1, 2 | 3 | 100 ms (R2, R3) | accepted `slow_15ms` answers 15 ms late (85% under), rejected 200 ms loop is 100% over, reference 16 us [SPEC section 3; link.py `V_ANSWER`, `REACT`] |
 | `reads` | 1, 2 | 3 | 100 ms (R4) | same answer bound, at least 3 answered short reads [SPEC section 3, section 5] |
@@ -62,7 +62,7 @@ Weights and the rule each check judges are from SPEC section 5 and the statement
 | `once` | 1/2 | 2 | exact (R14) | repeated request draws `ready` only, no new `READ`; answered read before the dup [SPEC section 5] |
 | `idle-end` | 1/2 | 3 | 2 s (R15), silent by 2.8 s | 2 s is 43% over the longest drawn short silence of 1.4 s, rejected 0.5 s; accepted `idle_poll_100ms` gives up at 2.0 s (29% under 2.8 s), rejected never gives up [SPEC section 3; link.py `T_IDLE`, `V_SILENT`] |
 
-A run needs every trusted line to count: missing `END`, a missing `STAMP` or a missing step line raises `link.Void`, and a frame the firmware owes and does not send is a FAIL [SPEC section 5; link.py `parse`]. A red `build` or `host-tests` ends the run before the simulation, so the rest are not run [level 1 statement; level 2 statement]. Completion needs the first `100000 STAMP`, `STAMP` every 100 ms, `END`, `ML_PEER_FINISHED` in `renode.log` and Renode's exit [docs/TRUSTED.md; trusted/tools/grade.py]. The processor budget is 40 s at both levels and the wall limit 120 s [trusted/tools/grade.py; docs/TRUSTED.md]. The never-sleeping reference row passes level 1 in 19.30 and 19.75 s, 49% of the 40 s budget, and is stopped at level 2 after 2.9 and 3.0 s of 34.3 and 33.8 s with `run-completes` failed [docs/MEASUREMENTS.md, `lk08-review-l1`, `lk08-review-l2`].
+A run needs every trusted line to count: missing `END`, a missing `STAMP` or a missing step line raises `link.Void`, and a frame the firmware owes and does not send is a FAIL [SPEC section 5; link.py `parse`]. A red `build` or `host-tests` ends the run before the simulation, so the rest are not run [level 1 statement; level 2 statement]. Completion needs the first `100000 STAMP`, `STAMP` every 100 ms, `END`, `ML_PEER_FINISHED` in `renode.log` and Renode's exit [docs/TRUSTED.md; trusted/tools/grade.py]. The processor budget is 80 s at level 1 and 140 s at level 2, the wall limit 270 s [trusted/tools/grade.py]. `ml_byte_get` allows a poll, so a correct firmware may never sleep: the accepted design `never_sleeps` finishes at both levels, and `reads_clock_always` (a poll that also reads the clock at every pass) is stopped before a third of the plan and fails `run-completes` [docs/MEASUREMENTS.md, "Processor budget with polling designs"].
 
 ## What the twin cannot see
 

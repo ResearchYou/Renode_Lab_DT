@@ -153,7 +153,7 @@ When `build` or `host-tests` is red the run ends there: no simulation runs and t
 
 Each `reader.log` line starts with virtual microseconds and a tag: `TX <hex>` a reader byte, `RX <hex>` a firmware byte, `EV step <i> <kind>` a plan step, `EV dropped`, `EV lostack`, `EV busy` and `EV mute` reader faults, `READ <reg> <serial> <len>` your `ml_reg_read` call, `STAMP` every 100 ms, `END` the end.
 
-A run is stopped after 40 s of processor time on the grading machine. With firmware that waits in `ml_byte_get` a level 1 run needs about @@CPU1@@ s of it; with firmware that polls in a loop and never sleeps it needs about @@CPU1POLL@@ s, and at level 2 such firmware is stopped and fails `run-completes`. So wait in `ml_byte_get` with a time-out.
+A run is stopped after 80 s of processor time on the grading machine. Firmware that waits in `ml_byte_get` needs about 10 s of it, firmware that polls and never sleeps 40 to 50 s. A loop that also reads the clock at every pass is stopped and fails `run-completes`. So wait in `ml_byte_get` with a time-out.
 
 ## What the twin cannot see
 

@@ -1,0 +1,83 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -10,6 +10,15 @@
+ #include <string.h>
+ 
+ #include <meterlink.h>
++
++static volatile uint32_t ticks_us;
++
++static void tick(struct k_timer *t)
++{
++	ARG_UNUSED(t);
++	ticks_us += 1000u;
++}
++K_TIMER_DEFINE(tick_timer, tick, NULL);
+ 
+ #define T1_US     200000u
+ #define T_IDLE_US 2000000u
+@@ -63,7 +72,7 @@
+ static void start_t1(void)
+ {
+ 	t1_active = true;
+-	t1_deadline = ml_now_us() + T1_US;
++	t1_deadline = ticks_us + T1_US;
+ }
+ 
+ static void stop_t1(void)
+@@ -84,7 +93,7 @@
+ static void arm_idle(void)
+ {
+ 	idle_active = true;
+-	idle_deadline = ml_now_us() + T_IDLE_US;
++	idle_deadline = ticks_us + T_IDLE_US;
+ }
+ 
+ static void send_again(void)
+@@ -224,9 +233,10 @@
+ void ml_run(void)
+ {
+ 	addr = ml_address();
++	k_timer_start(&tick_timer, K_MSEC(1), K_MSEC(1));
+ 	memset(&rx, 0, sizeof(rx));
+ 	for (;;) {
+-		uint32_t now = ml_now_us();
++		uint32_t now = ticks_us;
+ 
+ 		if (t1_active && (int32_t)(now - t1_deadline) >= 0) {
+ 			expired();
+@@ -236,33 +246,10 @@
+ 			connected = false;
+ 			reset_state();
+ 		}
+-		now = ml_now_us();
+-		uint32_t wait = 100000u;
+-
+-		if (t1_active) {
+-			int32_t d = (int32_t)(t1_deadline - now);
+-
+-			if (d < 0) {
+-				d = 0;
+-			}
+-			if ((uint32_t)d < wait) {
+-				wait = (uint32_t)d;
+-			}
+-		}
+-		if (idle_active) {
+-			int32_t d = (int32_t)(idle_deadline - now);
+-
+-			if (d < 0) {
+-				d = 0;
+-			}
+-			if ((uint32_t)d < wait) {
+-				wait = (uint32_t)d;
+-			}
+-		}
+ 		uint8_t b;
+ 		struct ml_frame f;
+ 
+-		if (ml_byte_get(&b, wait)) {
++		if (ml_byte_get(&b, 0)) {
+ 			if (ml_rx_byte(&rx, b, &f)) {
+ 				handle_frame(&f);
+ 			}

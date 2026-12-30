@@ -10,7 +10,7 @@ ReaderPeer.cs; then labkit.completion and judge.judge decide the checks.
 Environment, set by the staff and never by the participant's files: ML_FIRMWARE (default
 /workspace/firmware), ML_OUT (default /workspace/output), ML_LEVEL or the file level/LEVEL
 (default 1), ML_SEED replays a draw, ML_RUN_ANYWAY=1 flies after a red host suite (mutant matrix
-only; results.json then says run_anyway: true), ML_WALL_LIMIT_S overrides the 120 s wall limit.
+only; results.json then says run_anyway: true), ML_WALL_LIMIT_S overrides the 270 s wall limit.
 """
 
 from __future__ import annotations
@@ -45,15 +45,14 @@ LEVEL_FILE = HARNESS / "level" / "LEVEL"
 LEVEL = int(os.environ.get("ML_LEVEL") or (LEVEL_FILE.read_text().strip() if LEVEL_FILE.is_file() else "1"))
 GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
-# The wall limit stays 120 s. The processor budget per level starts from three times the most
-# processor seconds that level's reference used on its image over seeds 1 to 20, rounded up to the
-# next 10 s: 20 s and 40 s (measured in lk07; see docs/MEASUREMENTS.md). Level 1 is 40 s too: a
-# correct level 1 firmware that polls and never sleeps used 17.6 to 19.2 s and finishes the plan,
-# and processor seconds of one binary have been seen to grow 1.83 times with the node's load
-# (69.6 and 127.2 s, the contract's budget rule), so a stop of that firmware near the end of the plan, which
-# would be void, must be out of reach: 40 s is 2.08 times its worst.
-WALL_LIMIT_S = float(os.environ.get("ML_WALL_LIMIT_S", "120"))
-CPU_BUDGET_S = {1: 40, 2: 40}
+# Processor seconds on the images lk16 (docs/MEASUREMENTS.md, cluster loaded): the references use at most
+# 11 s (level 1) and 18 s (level 2). ml_byte_get allows a poll, so a correct firmware may never sleep: it
+# needs up to 49 s and about 90 s, and the budgets are one and a half times that. (40 s stopped it in the
+# second half of the plan, which is void every time.) A loop that also reads the clock at every pass costs
+# five times more and is stopped before a third of the plan. The wall limit leaves room for a busy node and
+# keeps one evaluation, build included, near five minutes.
+WALL_LIMIT_S = float(os.environ.get("ML_WALL_LIMIT_S", "270"))
+CPU_BUDGET_S = {1: 80, 2: 140}
 
 SHIM = """/* Trusted host shim for include/meterlink.h (only what ml_frame.c needs). */
 #ifndef ML_HOST_ZEPHYR_KERNEL_H
