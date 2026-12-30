@@ -2,7 +2,8 @@
 # Inside the pod: build each firmware variant once, then fly each run.
 #   run_cluster.sh "label:seed:limit_s:variant:defs" ...
 # variant: "stub" (firmware/ as it is) or "smoke" (trusted/smoke/smoke laid over firmware/src);
-# defs: CL_ macros joined by "+"; limit_s: wall seconds Renode may take (timeout by pid).
+# defs: CL_ macros joined by "+" (CL_LEVEL=2 also picks the level 2 plan); limit_s: wall seconds
+# Renode may take (timeout by pid).
 set -u
 WORK=${CL_WORK:-/work}
 OUT=/workspace/output
@@ -19,7 +20,7 @@ for spec in "$@"; do
     tree="$BUILD/tree_$key"
     rm -rf "$tree"
     cp -r "$WORK/firmware" "$tree"
-    [ "$variant" = smoke ] && cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/"
+    [ "$variant" = smoke ] && cp "$WORK"/trusted/smoke/smoke/*.[ch] "$tree/src/"
     flags=""
     for d in ${defs//+/ }; do flags="$flags -D$d"; done
     if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- "-DEXTRA_CFLAGS=$flags" \
@@ -33,7 +34,9 @@ for spec in "$@"; do
   fi
   d="$OUT/$label"
   mkdir -p "$d"
-  cp "$WORK/plans/l1s$seed.txt" "$d/plan.txt"
+  level=1
+  [[ "+$defs+" == *+CL_LEVEL=2+* ]] && level=2
+  cp "$WORK/plans/l${level}s$seed.txt" "$d/plan.txt"
   python3 -B "$WORK/trusted/tools/gen_resc.py" --elf "$dir/zephyr/zephyr.elf" \
       --plan "$d/plan.txt" --out "$d" || continue
   rc=0
@@ -41,7 +44,7 @@ for spec in "$@"; do
       timeout "$limit" renode --disable-xwt --console --plain -e "include @$d/run.resc" \
       > "$d/renode.log" 2>&1 < /dev/null || rc=$?
   echo "rc=$rc limit_s=$limit" > "$d/rc.txt"
-  rm -f "$d/fill128.bin" "$d/fill64.bin"
+  rm -f "$d"/fill_*.bin
   if [ -f "$d/cargo.log" ]; then
     echo "RENODE $label rc=$rc $(tail -1 "$d/time.txt") lines=$(wc -l < "$d/cargo.log") md5=$(md5sum < "$d/cargo.log" | cut -c1-12)"
     echo "  first='$(head -1 "$d/cargo.log")' last='$(tail -1 "$d/cargo.log")'"
