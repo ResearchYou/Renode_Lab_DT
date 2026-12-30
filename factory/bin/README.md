@@ -11,6 +11,9 @@ Both read git trees at their commit, the persona summaries and the runs and buil
 `~/lab-runs`; they start nothing on the cluster. The items are defined in
 [SCENARIO_CONTRACT.md](../SCENARIO_CONTRACT.md), section 7.
 
+A trial of an image with firmware of your own (a solution from the statement alone, a probe) goes into its
+own directory under `~/lab-runs` with a file `NOT_EVIDENCE` in it; its runs are then left out.
+
 ## Candidate and record
 
 [results/registry-sources.yaml](../results/registry-sources.yaml) names per scenario
