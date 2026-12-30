@@ -106,7 +106,7 @@ the six switches is a compile-time macro named as SPEC section 6 names the row:
 
 ```bash
 bash trusted/tools/stage.sh STAGE
-lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0 --firmware STAGE \
+lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1 --firmware STAGE \
   --firmware-path /work/p --collect /workspace/output --id mp03-NAME --out OUT --cpu 2 --mem 3Gi \
   --cmd 'cd /work/p && bash trusted/tools/run_cluster.sh l1s1-plain:l1s1:120:smoke:MP_LEVEL=1'
 python -B trusted/tools/judge.py --run OUT/output/output/l1s1-plain --variant reference --show
