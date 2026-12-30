@@ -49,6 +49,7 @@ starter_l1_anyway: always=host-tests,reset-timing,identity,prom-crc,busy-read,ra
 silent: always=host-tests,reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values,protocol sometimes=- class=red-team note=control, TM_RUN_ANYWAY=1: the level 1 starter, whose tm24_run only sleeps
 polling: pass note=control for the processor budgets: the reference with every wait a loop on the uptime
 accepted_wait_10ms: pass note=accepted alternative: waits 10 ms after the single-shot trigger (SPEC section 6)
+accepted_pipelined: pass note=accepted alternative: every 100 ms reads the last result, then triggers the next one
 
 [level 2]
 # Pure rows 1-18 (9 compensation, 5 CRC, 4 FIFO-time rows)

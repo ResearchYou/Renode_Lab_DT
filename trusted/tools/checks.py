@@ -384,6 +384,29 @@ def check_prom_crc(run_a: Run, run_b: Run, level: int) -> Finding:
 
 
 # ---------------------------------------------------------------- busy-read
+def _raw_frames(parsed: logparse.ParsedLog) -> list[logparse.Frame]:
+    return [f for f in parsed.frames if f.read and f.addr is not None and 0x10 <= f.addr <= 0x15]
+
+
+def _cut_off_trigger(parsed: logparse.ParsedLog) -> logparse.Event | None:
+    """The last trigger, when the run ended before its raw read was due; else None.
+
+    A driver may read a sample just before it triggers the next one.  The run then ends with one
+    trigger whose raw read was still to come: at most one period old and with no raw read after it.
+    Order is the log's line order, because a read and the next trigger can carry the same time.
+    """
+    starts = _events(parsed, "BUSY_START")
+    ends = _events(parsed, "END")
+    if len(starts) < 2 or not ends:
+        return None
+    last = starts[-1]
+    if ends[-1].t_us - last.t_us > CONV_PERIOD_US + PERIOD_TOL_US:
+        return None
+    if any(f.cs_fall_line > last.line_no for f in _raw_frames(parsed)):
+        return None
+    return last
+
+
 def check_busy_read(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict,
                     level: int) -> Finding:
     """R4 (level 1): OS=8 single-shot every 100+-5 ms, raw read >= 4100 us after trigger, no BUSY_READ."""
@@ -399,7 +422,9 @@ def check_busy_read(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict
         if conv != BUSY_WAIT_MIN_US:
             return _fail(cid, f"BUSY_START at {e.t_us} us conv_us={conv}; limit 4100 us "
                               f"(oversampling 8)")
-    if len(dones) != len(starts):
+    cut_off = _cut_off_trigger(parsed)
+    ended_busy = cut_off is not None and not any(e.line_no > cut_off.line_no for e in dones)
+    if len(dones) + ended_busy != len(starts):
         missing = starts[len(dones)] if len(dones) < len(starts) else starts[-1]
         return _fail(cid, f"{len(starts)} BUSY_START lines but {len(dones)} BUSY_DONE; first "
                           f"unmatched trigger at {missing.t_us} us (limit one completion per trigger)")
@@ -408,16 +433,17 @@ def check_busy_read(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict
         e = br[0]
         return _fail(cid, f"BUSY_READ at {e.t_us} us addr={e.fields.get('addr')} old="
                           f"{e.fields.get('old')}; limit no raw read while STATUS.BUSY")
-    raw_frames = [f for f in parsed.frames if f.read and f.addr is not None
-                  and 0x10 <= f.addr <= 0x15]
+    raw_frames = _raw_frames(parsed)
     trig_times = [e.t_us for e in starts]
     min_wait = None
     min_wait_at = None
     for i, t_s in enumerate(trig_times):
-        t_next = trig_times[i + 1] if i + 1 < len(trig_times) else None
-        cands = [f for f in raw_frames if f.start_us >= t_s
-                 and (t_next is None or f.start_us < t_next)]
+        following = starts[i + 1] if i + 1 < len(starts) else None
+        cands = [f for f in raw_frames if f.cs_fall_line > starts[i].line_no
+                 and (following is None or f.cs_fall_line < following.line_no)]
         if not cands:
+            if cut_off is not None and following is None:
+                continue
             return _fail(cid, f"trigger BUSY_START at {t_s} us has no raw read frame; limit "
                               f"raw FRAME_START >= 4100 us after it")
         rf = min(cands, key=lambda f: f.start_us)
@@ -455,9 +481,11 @@ def check_raw_one_frame(parsed: logparse.ParsedLog, uart: list[UartLine], plan: 
     
     dones = _events(parsed, "BUSY_DONE")
     latches = _events(parsed, "LATCH")
-    raw_frames = [f for f in parsed.frames if f.read and f.addr is not None
-                  and 0x10 <= f.addr <= 0x15]
+    raw_frames = _raw_frames(parsed)
     n_samples = len(dones)
+    cut_off = _cut_off_trigger(parsed)
+    if cut_off is not None and any(e.line_no > cut_off.line_no for e in dones):
+        n_samples -= 1
     if n_samples == 0:
         return _fail(cid, "no BUSY_DONE/LATCH sample in tm24.log; limit one 7-byte raw frame "
                           "(command 0x90) per sample")

@@ -139,6 +139,7 @@ are changes of a pure function and are answered first by `host-tests`.
 | `silent` | `host-tests` and all 8 run checks | control, run anyway: the level 1 starter, which drives nothing |
 | `polling` | none (must pass) | control for the processor budgets: the reference, every wait a loop |
 | `accepted_wait_10ms` | none (must pass) | accepted alternative: waits 10 ms after the single-shot trigger (SPEC section 6) |
+| `accepted_pipelined` | none (must pass) | accepted alternative: every 100 ms reads the last result, then triggers the next one; the run ends with one trigger whose read was still to come |
 
 ### Level 2
 

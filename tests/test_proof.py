@@ -45,7 +45,7 @@ def reference_proof(tmp_path_factory):
 def sweep_proof(tmp_path_factory):
     base = tmp_path_factory.mktemp("variant-sweep")
     rows = {}
-    for level, names in ((1, L1_RUN + LIMIT + ["starter_l1", "accepted_wait_10ms"]),
+    for level, names in ((1, L1_RUN + LIMIT + ["starter_l1", "accepted_wait_10ms", "accepted_pipelined"]),
                          (2, L2_RUN + LIMIT + ["starter_l2",
                                                "accepted_drain_level4_poll"])):
         for name in names:
@@ -121,7 +121,7 @@ def test_variants_match_expected_strictly_no_survivors_and_accepted_pass(sweep_p
     mismatches = []
     for level, run_names in ((1, L1_RUN + LIMIT), (2, L2_RUN + LIMIT)):
         exp = parse_expected(text, str(level))
-        controls = ["starter_l1", "accepted_wait_10ms"] if level == 1 else [
+        controls = ["starter_l1", "accepted_wait_10ms", "accepted_pipelined"] if level == 1 else [
             "starter_l2", "accepted_drain_level4_poll"]
         for name in run_names + controls:
             per_seed, codes = sweep_proof[(level, name)]

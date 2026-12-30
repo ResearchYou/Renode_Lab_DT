@@ -68,6 +68,7 @@ def test_expected_has_both_levels_and_the_spec_counts():
 def test_accepted_alternatives_are_pass_rows_and_starters_are_controls():
     e1, e2 = _expected(1), _expected(2)
     assert e1.mutants["accepted_wait_10ms"].declared == "solution"
+    assert e1.mutants["accepted_pipelined"].declared == "solution"
     assert e2.mutants["accepted_drain_level4_poll"].declared == "solution"
     for exp, starter in ((e1, "starter_l1"), (e2, "starter_l2")):
         row = exp.mutants[starter]
@@ -119,7 +120,7 @@ def test_the_run_completes_rows_have_a_variant_at_both_levels():
 
 
 def test_variants_include_starters_and_accepted_alternatives():
-    for name in ("starter_l1", "accepted_wait_10ms"):
+    for name in ("starter_l1", "accepted_wait_10ms", "accepted_pipelined"):
         assert variants.get_variant(name, 1)[0] == 1
     for name in ("starter_l2", "accepted_drain_level4_poll"):
         assert variants.get_variant(name, 2)[0] == 2

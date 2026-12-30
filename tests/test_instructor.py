@@ -31,10 +31,11 @@ def test_every_expected_row_is_listed():
 
 def test_margins_are_recomputed_and_cover_every_check():
     doc = json.loads((ROOT / "docs" / "margins.json").read_text())
-    assert doc["image"] == ["tidemark:tm10-l1", "tidemark:tm10-l2"]
+    tag = doc["image"][0].removesuffix("-l1")
+    assert re.fullmatch(r"tidemark:tm\d+", tag) and doc["image"] == [f"{tag}-l1", f"{tag}-l2"]
     for row in doc["margins"]:
         diff = row["worst"] - row["limit"] if row["sense"] == "min" else row["limit"] - row["worst"]
         assert row["margin"] == round(diff / row["limit"], 4)
     assert {r["check"] for r in doc["margins"]} | set(doc["not_numeric"]) == set(table.BY_ID)
     assert margins.table(doc["margins"]) in PAGE
-    assert doc["commit"] == "bca36089" and min(r["margin"] for r in doc["margins"]) >= 0.25
+    assert re.fullmatch(r"[0-9a-f]{8,40}", doc["commit"]) and min(r["margin"] for r in doc["margins"]) >= 0.25

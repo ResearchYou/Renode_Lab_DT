@@ -496,6 +496,18 @@ class AcceptedWait10ms(VariantBase):
             self.schedule(t_next, "l1_trigger", (k + 1, next_ms))
 
 
+class AcceptedPipelined(VariantBase):
+    """Accepted level 1 alternative: every 100 ms read the last result, then trigger the next one."""
+    def _act_l1_trigger(self, payload):
+        k, next_ms = payload
+        if k:
+            self._act_l1_read(0)
+        self.chip.frame(self.chip.now, bytes([tm24.REG_CONTROL,
+                                              (tm24.OS_CODE_L1 << 2) | tm24.MODE_SINGLE]))
+        next_ms += tm24.L1_PERIOD_US // 1000
+        self.schedule(tm24.tick_abs_ms(next_ms), "l1_trigger", (k + 1, next_ms))
+
+
 class AcceptedDrainLevel4Poll(VariantBase):
     """Accepted level 2 alternative: drains after every watermark by polling FIFO_LEVEL.
 
@@ -566,6 +578,7 @@ VARIANTS = {
     "starter_l1": (1, StarterL1, 0),
     "starter_l2": (2, StarterL2, 0),
     "accepted_wait_10ms": (1, AcceptedWait10ms, 0),
+    "accepted_pipelined": (1, AcceptedPipelined, 0),
     "accepted_drain_level4_poll": (2, AcceptedDrainLevel4Poll, 0),
 }
 VARIANTS["prom_crc_unchecked_l2"] = (2, PromCrcUncheckedL2, 28)
