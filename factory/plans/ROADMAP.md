@@ -243,3 +243,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MeterLink (30 Dec 09:22): statements of both levels at `c7d57503`, images `lk08-l1/-l2`; docs and hints brief `w239` queued; step 5 (mutants, margins, gate, round) after it.
 > MedPanel (30 Dec 09:22): step 2 first half with worker `mp05` since 09:12.
 > MeterLink (30 Dec 09:24): step 5 level 1 brief `w240` (patches, EXPECTED, matrix) queued ahead of the docs brief `w239`.
+> MedPanel (30 Dec 09:39): step 2 first half done at `cb645b8d` (starter repaired, debounce contract settled); grader brief `w241` queued.
+> MeterLink (30 Dec 09:39): level 1 matrix with worker `lk10` since 09:26.
+> Backlog (30 Dec 09:39): sweep every scenario with a host suite for accepted alternatives that the suite would fail.

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 09:24
+Last update: 2026-12-30 09:39
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,23 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 09:39: `mp05` accepted with three repairs (MedPanel step 2 first half); `lk10` running; `mp06` briefed.**
+  - **MedPanel** `stm32f4/medpanel` pushed at `cb645b8d` (`79a0ff5a` feat, `dca6d948` and `cb645b8d` fixes).
+    Worker `mp05` DONE in 13 min, 1 pod, 536 tests: model copy in the tree, 4000 plans in range, host suite, 499 of
+    499 cut points void. Repaired at the review:
+    1. **The untouched starter did not compile** for the target (`ARG_UNUSED` without a Zephyr header;
+       `mp05-review-stub`). No pod had ever built the stubs and the host shim hid it. Fixed; the starter now
+       builds with 0 warnings and fails what the model's `silent` fails (5 of 6, 13 of 14; `mp05-review-stub2`).
+    2. **The SPEC contradicted itself on debouncing**: 5 ms, 50 ms and edge-lockout "all pass", but the pure
+       function's example fixes 30 ms and a red host suite ends the run. `mp_debounce_step` is now a 30 ms stable
+       window by contract (header, SPEC sections 3 and 7); other methods stay accepted in `medpanel.c`.
+    3. The worker had bent the `priority_lowest` switch so that a SPEC example caught it; restored, and two
+       examples with two priorities added to the SPEC and the suite (21 cases).
+  - **Running**: `lk10` (MeterLink step 5 level 1: patches, EXPECTED, 41-row matrix; brief `w240`), dispatched
+    09:26, limit 12:00. `pv10-l2`, all six sessions launched.
+  - **Queue, one worker at a time** (2.1 GB of relay memory available): `w241-mp06.txt` (MedPanel grader),
+    `w239-lk09.txt` (MeterLink docs, hints; no cluster), then `lk11` (level 2 rows, not written). Last dispatch
+    before the token's end: 12:00 with a limit of 14:15.
 - **30 Dec 09:24 (check-in 09:14): nothing new to collect; `mp05` inside its limit; two briefs queued.**
   The 09:14 prompt arrived while `lk08` was under review; the entries below (09:22, 09:04, 08:45) are what
   this check-in collected: `lk07`, `mp04`, `lk08` accepted, AquaLine and PinVault level 1 rounds closed.

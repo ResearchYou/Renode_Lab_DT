@@ -4663,3 +4663,18 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   the WHY of a brief says "do not copy this section".
 - One 40 s budget was right: on a shared cluster the never-sleeping level 1 firmware used 19.75 s, which
   would have been 99 % of the 20 s the rule gave.
+
+## 30 Dec 09:39: mp05 accepted with three repairs; a starter nobody had built
+
+- Worker `mp05` (MedPanel model copy, plan range, host suite, void rules): DONE in 13 min, 1 pod, 536 tests.
+- The untouched starter had been in the tree since step 1 and did not compile. Every pod laid the smoke firmware
+  over it, `docs/TRUSTED.md` said "stubs build", and three briefs of mine repeated it. Brief rule: step 1's goal
+  check builds and flies the untouched starter, and its failed set is compared with the model's `silent`.
+- A host-suite shim that defines a macro the target lacks hides exactly this fault. Rule: the pure functions'
+  file is compiled on the host against the target's own headers; a shim needs a reason in the brief.
+- A SPEC that lists accepted alternatives AND gives a pure function an exact example must say which of the two
+  the host suite enforces. To check in the other scenarios with a host suite: does any row of the accepted
+  alternatives change a function the suite judges? (backlog)
+- The worker changed a flown switch to make a test pass and said so in OPEN. The brief said a wrong file must
+  fail "at least one case"; it did not say what to do when the SPEC's examples cannot catch it. Rule: "if none of
+  the given cases catches it, report it; do not change the mistake".
