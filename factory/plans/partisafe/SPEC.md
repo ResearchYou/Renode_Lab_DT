@@ -379,6 +379,21 @@ true, (0x20000200, 1024) false; `ps_classify` 0x13 -> `MEMORY`, 3 -> `OBJECT`, 2
 4 -> `OTHER`; `ps_after_fault` faults at 0, 400, 800 ms: the third quarantines; at 0, 400, 1600:
 it does not. The wait it returns is judged as a range (L1 0..100 ms, L2 40..200 ms).
 
+**The corners of the pure functions** (decided 30 Dec; the statement says each, and the suite judges
+nothing beyond them):
+
+| Function | Judged | Not judged |
+|---|---|---|
+| `ps_region_size` | `len` 1..65536: the smallest power of two that is at least 32 and at least `len` | 0, larger |
+| `ps_region_legal` | size a power of two of at least 32 (0, 16 and 48 are not), base a multiple of it; sizes to 1 MiB | a region that ends past 2^32 |
+| `ps_layout_ok` | every grant is legal and shares no byte with a kept range; touching is allowed; a kept range has any length from 1 and any base; also `m` = 0 | `n` = 0; grants that overlap each other |
+| `ps_classify` | 16..21 `MEMORY`, 3 `OBJECT`, 2 `STACK`, every other reason `OTHER` | |
+| `ps_after_fault`, level 1 | always a wait of 0..100 ms, however many faults | what `h` holds |
+| `ps_after_fault`, level 2 | `PS_QUARANTINE` if this fault and the two before it since the last release lie within 1000 ms, first to third, 1000 included; else a wait of 40..200 ms. Any three faults in a row count: 0, 900, 1800, 1900 quarantines at the last | what `h` holds; a further fault after a quarantine without a release; times that wrap or stand still |
+| `ps_release`, level 2 | the faults before it are forgotten | level 1 |
+
+`h` is zeroed before the first call.
+
 **The statement must say** (from the probe and D7): a user thread's domain needs
 `z_libc_partition`; the stack boundary is the whole stack object, not `stack_info.start` before
 the thread starts; the plugin may write its words after it signals. The twin does not model
