@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# chain-round.sh TAG IMAGE SURFACE HINTS RESULTS SESSION_MIN "persona persona ..."
+# Environment: BMIN block minutes (20), TMO run timeout in s (600), CHECK the check command (none).
+# One persona round, two sessions at a time (chain.conc); chain.stop stops new launches; none in
+# the hours 03 and 04 (engine restart at 04:00) and none after TOKEN_GUARD (default 28 Dec 18:00; the owner token ends 28 Dec 19:37).
+cd ~/lab-sessions/logs
+tag=$1 image=$2 surface=$3 hints=$4 results=$5 smin=$6 who=$7
+END=$(date -d "${TOKEN_GUARD:-2026-12-28 18:00}" +%s)
+# A participant tree with host tests has a quick check: the round must pass its command (26 Dec:
+# VoltChain bms16 and GridSync gs06 ran without theirs). NOCHECK=1 says the round is meant so.
+if [ -z "${CHECK:-}" ] && [ -z "${NOCHECK:-}" ] && [ -d ~/lab-sessions/surfaces/$surface/firmware/tests ]; then
+  echo "REFUSED $tag: $surface has firmware/tests and CHECK is empty $(date +%H:%M)" >> chain.log; exit 2
+fi
+running() { pgrep -fc "launch-session.sh ($tag) "; }
+for p in $who; do
+  while :; do
+    [ -f chain.stop ] && { echo "stopped before $tag $p $(date +%H:%M)" >> chain.log; exit 0; }
+    [ "$(date +%s)" -ge "$END" ] && { echo "token guard before $tag $p" >> chain.log; exit 0; }
+    h=$(date +%H)
+    if [ "$h" != 03 ] && [ "$h" != 04 ] && [ "$(running)" -lt "$(cat chain.conc 2>/dev/null || echo 1)" ]; then break; fi
+    sleep 20
+  done
+  echo "start $tag $p $(date +%H:%M)" >> chain.log
+  setsid nohup ./launch-session.sh "$tag" "$p" "$image" "$surface" "$hints" "$results" "$smin" "${BMIN:-20}" "${TMO:-600}" "${CHECK:-}" >/dev/null 2>&1 &
+  sleep 8
+done
+while [ "$(running)" -ge 1 ]; do sleep 20; done
+echo "ROUND $tag DONE $(date +%H:%M)" >> chain.log
+# 30 Dec: two scenarios' host suites had failed correct firmwares for whole rounds; look at every round for it.
+[ -n "${NOREPLAY:-}" ] || setsid nohup bash ./replay-round.sh "$tag" "$results" >/dev/null 2>&1 &
