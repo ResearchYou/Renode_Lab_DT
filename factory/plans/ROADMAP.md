@@ -246,3 +246,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MedPanel (30 Dec 09:39): step 2 first half done at `cb645b8d` (starter repaired, debounce contract settled); grader brief `w241` queued.
 > MeterLink (30 Dec 09:39): level 1 matrix with worker `lk10` since 09:26.
 > Backlog (30 Dec 09:41): accepted alternatives against the host suite need no sweep where EXPECTED has `name: pass` rows (13 scenarios: `labkit.matrix` fails such a row on a red suite). No such row exists in VoltChain (`bms`), GhostTag, QuadCopter (`quad`), VanGate and YubiKey: there an accepted second design has only persona solutions as proof; add two or three `pass` rows each with their next image.
+> PinVault (30 Dec 10:50): round on `pv10-l2` void (host suite failed 21 correct journals); `pv11` from `58aae2f4` flying, round again on `pv11-l2`.
+> MeterLink (30 Dec 10:50): level 1 matrix `6885f620`, docs and hints `1e366784`; level 2 matrix with worker `lk11` since 10:29.
+> MedPanel (30 Dec 10:50): grader done at `d8de1ab9` (step 2 complete); step 3, the reference, with worker `mp07` since 10:42.
+> CarpatSat (30 Dec 10:50): 18 rejected firmwares replayed past the host suite to test one planner case.

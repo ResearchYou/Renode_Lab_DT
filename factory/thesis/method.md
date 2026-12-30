@@ -42,7 +42,7 @@ previous rules let a defect through. Section 1 lists the incidents; sections 2 t
 [the persona harness guide](../personas/README.md); `P/<scenario>:n` of
 `factory/results/personas/<scenario>/README.md`; `R/<name>` is a worker report in
 `~/lab-reports/20261224/` on the lab host, outside this repository. `S:n` is a line of
-[STATUS](../plans/STATUS.md), `Q/<name>` a report in `~/lab-reports/20261225/`, and `runs/<path>` a run
+[STATUS](../plans/archive/STATUS-202612.md), `Q/<name>` a report in `~/lab-reports/20261225/`, and `runs/<path>` a run
 directory under `~/lab-runs/`, both also on the lab host. A bare hash is a commit of this repository or of
 the scenario's branch. Line numbers are those of commit 27d41db. Dates are in 2026.
 

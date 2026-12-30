@@ -6,7 +6,7 @@ reference that passed every check on its last completed set of runs, HALO's last
 Only YubiKey has a matrix without a survivor and with every row measured on the final tree. Every other matrix has a survivor, an unmeasured part, or does not exist.
 
 **Sources.** `L:n` is a line of [the ledger](../results/LEDGER.md), `S:n` of
-[STATUS](../plans/STATUS.md), `P/<scenario>:n` of the persona README, `R/<name>` a worker report
+[STATUS](../plans/archive/STATUS-202612.md), `P/<scenario>:n` of the persona README, `R/<name>` a worker report
 in `~/lab-reports/20261224/` on the lab host (outside this repository). "What it teaches" is
 condensed from `learning_goals` in `scenario.yaml` at the commit named. *Size* is `task_lines`
 in [task_size.csv](data/task_size.csv): non-blank changed lines from starter to reference,

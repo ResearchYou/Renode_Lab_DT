@@ -1,0 +1,260 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pv10-l2--sofia-martins--20261230T072015Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/pinvault:pv10-l2",
+  "end_reason": "launcher_error",
+  "passed": false,
+  "minutes_budget": 180,
+  "minutes_at_pass": null,
+  "passed_in_budget": false,
+  "overrun_minutes": 38.67,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 172557,
+        "output": 2280,
+        "reasoning": 21957
+      },
+      "wall_seconds": 419.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 52,
+      "minutes": 34.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 273610,
+        "output": 1619,
+        "reasoning": 2158
+      },
+      "wall_seconds": 63.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 52,
+      "minutes": 34.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 253132,
+        "output": 1901,
+        "reasoning": 3185
+      },
+      "wall_seconds": 72.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 217265,
+        "output": 1151,
+        "reasoning": 698
+      },
+      "wall_seconds": 30.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 44,
+      "minutes": 29.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 610156,
+        "output": 3393,
+        "reasoning": 4513
+      },
+      "wall_seconds": 115.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 1739922,
+        "output": 3704,
+        "reasoning": 21686
+      },
+      "wall_seconds": 619.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 7,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 598987,
+        "output": 1769,
+        "reasoning": 11251
+      },
+      "wall_seconds": 677.5,
+      "launcher_exit": 1,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 8,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "reasoning": 0
+      },
+      "wall_seconds": 85.3,
+      "launcher_exit": 1,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T07:32:07Z",
+      "minute": 156.0,
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 21.5,
+      "queue_seconds": 4.2,
+      "n": 1,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.304,
+      "memory_peak_bytes": 855990272,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T07:46:36Z",
+      "minute": 194.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 22.5,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 7,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.207,
+      "memory_peak_bytes": 867016704,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 4,
+      "started": "2026-12-30T07:29:45Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 6,
+      "started": "2026-12-30T07:41:05Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 7,
+      "started": "2026-12-30T07:42:54Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pinvault:pv10-l2",
+    "scenario": "pinvault",
+    "gate": {
+      "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pv10/l2-first/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/pv10/l2-m4/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50"
+  ],
+  "tokens_total": {
+    "input": 3865629,
+    "output": 15817,
+    "reasoning": 65448
+  },
+  "wall_seconds": 2083.3,
+  "queue_seconds_total": 9.5,
+  "feedback": null,
+  "feedback_problems": [
+    "feedback.json could not be read: [Errno 2] No such file or directory: '/home/ultra/lab-sessions/pv10-l2--sofia-martins--20261230T072015Z/workspace/feedback.json'"
+  ],
+  "sus": null
+}

@@ -1,0 +1,310 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pv10-l2--ioana-popescu--20261230T071908Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pinvault:pv10-l2",
+  "end_reason": "launcher_error",
+  "passed": false,
+  "minutes_budget": 180,
+  "minutes_at_pass": null,
+  "passed_in_budget": false,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 253155,
+        "output": 2642,
+        "reasoning": 13830
+      },
+      "wall_seconds": 172.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 30.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 286701,
+        "output": 2438,
+        "reasoning": 4482
+      },
+      "wall_seconds": 123.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 437627,
+        "output": 2176,
+        "reasoning": 6496
+      },
+      "wall_seconds": 189.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 4,
+      "tokens": {
+        "input": 1216013,
+        "output": 3983,
+        "reasoning": 12697
+      },
+      "wall_seconds": 324.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 6,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 1426602,
+        "output": 2398,
+        "reasoning": 31258
+      },
+      "wall_seconds": 1253.4,
+      "launcher_exit": 1,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "reasoning": 0
+      },
+      "wall_seconds": 84.1,
+      "launcher_exit": 1,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T07:24:53Z",
+      "minute": 68.8,
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 24.6,
+      "queue_seconds": 7.4,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.181,
+      "memory_peak_bytes": 842027008,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T07:32:46Z",
+      "minute": 110.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 22.6,
+      "queue_seconds": 5.2,
+      "n": 2,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.37,
+      "memory_peak_bytes": 864485376,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T07:43:31Z",
+      "minute": 112.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+      "wall_seconds": 22.6,
+      "queue_seconds": 5.4,
+      "n": 3,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.206,
+      "memory_peak_bytes": 951140352,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 8,
+      "block": 2,
+      "at": "2026-12-30T07:22:07Z"
+    },
+    {
+      "n": 7,
+      "block": 4,
+      "at": "2026-12-30T07:30:43Z"
+    },
+    {
+      "n": 6,
+      "block": 5,
+      "at": "2026-12-30T07:45:08Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T07:20:53Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-30T07:21:27Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-30T07:23:44Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-30T07:24:37Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 4,
+      "started": "2026-12-30T07:29:06Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 4,
+      "started": "2026-12-30T07:29:30Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 4,
+      "started": "2026-12-30T07:30:01Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 4,
+      "started": "2026-12-30T07:32:17Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 5,
+      "started": "2026-12-30T07:46:08Z",
+      "exit_code": 0,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pinvault:pv10-l2",
+    "scenario": "pinvault",
+    "gate": {
+      "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pv10/l2-first/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/pv10/l2-m4/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50"
+  ],
+  "tokens_total": {
+    "input": 3620098,
+    "output": 13637,
+    "reasoning": 68763
+  },
+  "wall_seconds": 2146.7,
+  "queue_seconds_total": 18.0,
+  "feedback": null,
+  "feedback_problems": [
+    "feedback.json could not be read: [Errno 2] No such file or directory: '/home/ultra/lab-sessions/pv10-l2--ioana-popescu--20261230T071908Z/workspace/feedback.json'"
+  ],
+  "sus": null
+}

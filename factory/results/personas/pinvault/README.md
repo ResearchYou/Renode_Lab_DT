@@ -42,5 +42,33 @@ From the feedback, to be checked against the tree before any change:
   (three), the packing of `HUB_PIN(slot)`, `HUB_PIN_EMPTY`.
 - The shifts and the journal order in `lock.c` cannot be tried with the local check (one persona).
 
-The round on `pv10-l2` started at 07:44 (180 persona minutes); its first two sessions were still
-running at 08:40.
+## 30 Dec 07:44 to 10:22: the round on `pv10-l2` is void as a result
+
+| Persona | End | Persona minute | Judged runs | Hints | Runs lost to the grader |
+|---|---|---:|---:|---:|---:|
+| cristian-neagu | passed | 54 | 4 | 0 | 0 |
+| andrei-ionescu | passed | 92 | 3 | 0 | 2 |
+| darius-stan | passed after the budget of 180 | 229 | 9 | 6 | 3 |
+| ana-georgescu | out of runs | | 10 | 2 | 10 |
+| ioana-popescu | stopped by hand | | 5 | | 5 |
+| sofia-martins | engine outage | | 2 | 0 | 1 |
+
+**The grader was wrong, not the firmware.** Every submission of the round was judged again with the corrected
+suite of `58aae2f4`: of 24 red host suites 21 were on a correct journal, all ten of ana-georgescu's among them. Two cases were at fault:
+
+- `cut-9-after-N` and `cut-10-after-N` took for granted that an append needs at most eight store operations. A
+  journal that copies all sixteen PINs at a page change needs 65 and is right.
+- PINs were drawn with the nibbles A to F, which the keypad cannot send; a journal that stores the PIN as a decimal
+  number is right too.
+
+Five of six personas met one of the two, and the runs they spent on it say nothing about the task's difficulty. The
+images `pv11-l1` and `pv11-l2` (`58aae2f4`) have the corrected suite and a third accepted journal; the round is
+flown again on `pv11-l2`.
+
+Two sessions (ioana-popescu, sofia-martins) also lost blocks to an outage of the engine between 09:52 and 09:57.
+The harness now waits an outage out and does not charge it (`0c58a9bb`). They were not completed, because the image
+was already known to be wrong.
+
+From the feedback, kept for the statement: the lid times are not visible in the log (the tamper message of
+`pv11-l2` now names them); "turnover" and "torn record" are not explained; a worked example of a turnover is asked
+for.

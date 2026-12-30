@@ -4679,3 +4679,33 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - The worker changed a flown switch to make a test pass and said so in OPEN. The brief said a wrong file must
   fail "at least one case"; it did not say what to do when the SPEC's examples cannot catch it. Rule: "if none of
   the given cases catches it, report it; do not change the mistake".
+
+## 30 Dec 10:50: a host suite failed 21 correct firmwares; an outage charged as thinking time
+
+- **PinVault level 2, round void.** 24 judged runs of the round on `pv10-l2` ended on a red host suite; judged again
+  with the corrected suite, 21 of them were on a correct journal. One persona spent all ten runs on it. Two causes:
+  the power cuts were placed for an append of at most eight store operations (copying all sixteen PINs at a page
+  change needs 65), and PINs were drawn with nibbles the keypad cannot send. Every matrix row, both accepted
+  designs, the reference and the gate had been green. Corrected in `58aae2f4` with a third accepted journal.
+- Rules from it:
+  1. A host case must not depend on how many steps the student's code takes, nor use an input the interface rules out.
+  2. The accepted alternatives must hold the most natural other design, not variations of the reference. Ask of each
+     host case: "which correct design would fail this?"
+  3. After every round: list the host cases failed by three or more personas (`scan.py`), and judge the rejected
+     firmwares again past the host suite. The scan over all kept sessions names two more: GaraVoce
+     `notch-beyond-16-bits` (a real 16-bit overflow, its message says so) and CarpatSat
+     `planner-on-at-140-with-20-s-to-eclipse` (derived for two planner families only; 18 replays are flying).
+  4. The driver calls the student's init on memory filled with 0xA5. MedPanel's driver cleared the struct itself, so
+     an empty init passed (found at the review of `mp06`).
+- **Engine outage 09:52 to 09:57.** Two sessions ended in `launcher_error`; each empty block had been charged 20
+  persona minutes. The harness now waits (60 s to 10 min, about 37 min in all), charges nothing and can reopen a
+  finished session (`0c58a9bb`, 214 tests).
+- `lk10` accepted (`6885f620`): MeterLink's level 1 matrix. The known answer in my brief was wrong: the host model
+  sends a frame again at level 1 and the C reference does not. Rule: a known answer taken from a shared model is
+  first compared with what that level's reference has.
+- `lk09` accepted (`1e366784`, 581 tests): MeterLink's design document, evidence table and 8 + 8 hints. Rule: the
+  title of a hint is a topic; three titles had given the answer away before the hint was opened.
+- `mp06` accepted (`d8de1ab9`, 556 tests): MedPanel's grader. Smoke 17 of 17 and 36 of 36, the logs byte-equal to
+  those of step 1.
+- **STATUS.md had grown to 6065 lines** although its first sentence says it is rewritten at every check-in. It is
+  now under 120 lines; the old one is `plans/archive/STATUS-202612.md`.

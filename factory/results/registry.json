@@ -15097,6 +15097,30 @@
      "first_run_passes_untroubled": 5,
      "judged_failures": 1,
      "judged_failures_after_green_local": 1
+    },
+    {
+     "tag": "pv10-l2",
+     "level": "2",
+     "last_started": "20261230T072015Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 3,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 91.7,
+     "minutes_known": 3,
+     "mean_sus": 56.9,
+     "hints_taken": 11,
+     "sessions_with_hints": 3,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 6,
+     "local_checks": 52,
+     "local_checks_failed": 10,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 28,
+     "judged_failures_after_green_local": 27
     }
    ],
    "error": null,
@@ -15625,7 +15649,8 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "pv10-l1"
+     "pv10-l1",
+     "pv10-l2"
     ],
     "tree_docs": [],
     "recovered_runs": []
