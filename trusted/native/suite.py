@@ -133,9 +133,13 @@ def _random(rng: random.Random) -> list[Case]:
 
 
 def cases(rng: random.Random, level: int = 1) -> list[Case]:
-    """All host-suite cases. ``level`` is accepted so the grader can pass it; all five pure
-    functions are judged at both levels."""
-    del level
+    """All host-suite cases for ``level``: level 1 judges the three codec functions
+    (R1..R7); level 2 judges all five (ml_may_send and ml_acked are SPEC section 7 L2)."""
+    if level not in (1, 2):
+        raise ValueError(f"level must be 1 or 2, not {level!r}")
     if not hasattr(rng, "randrange"):
         raise TypeError("cases needs a random source with randrange")
-    return _worked(rng) + _random(rng)
+    out = _worked(rng) + _random(rng)
+    if level == 1:
+        out = [c for c in out if c.call not in ("ml_may_send", "ml_acked")]
+    return out

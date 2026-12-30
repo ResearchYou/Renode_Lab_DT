@@ -4,6 +4,10 @@
 
 #include <meterlink.h>
 
+#ifndef LEVEL
+#define LEVEL 1
+#endif
+
 /* ---- constants (read back by tests/test_host_vectors.py) ---- */
 static const uint8_t FCS_MSG[] = {0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39};
 static const uint8_t FCS_ZERO[] = {0x00};
@@ -53,6 +57,7 @@ static const struct rx_vec RX_VECS[] = {
 	{"information", 0x21, 0x00, B_INFO_IN, 4, B_INFO_OUT, 11},
 };
 
+#if LEVEL >= 2
 struct may_case { const char *name; uint8_t vs, va, window; bool want; };
 static const struct may_case MAY_CASES[] = {
 	{"ml_may_send_1_6_4", 1, 6, 4, true},
@@ -65,6 +70,7 @@ static const struct ack_case ACK_CASES[] = {
 	{"ml_acked_2_6_2", 2, 6, 2, 4},
 	{"ml_acked_3_6_2", 3, 6, 2, 0},
 };
+#endif
 
 /* ---- runner: one named case per pure function, the worked examples of SPEC 7 ---- */
 static int total, failed;
@@ -264,6 +270,7 @@ static void run_rx(void)
 		ok("ml_rx_byte_examples");
 }
 
+#if LEVEL >= 2
 static void run_may_send(void)
 {
 	for (size_t i = 0; i < sizeof MAY_CASES / sizeof MAY_CASES[0]; i++) {
@@ -299,14 +306,17 @@ static void run_acked(void)
 	}
 	ok("ml_acked_examples");
 }
+#endif
 
 int main(void)
 {
 	run_fcs();
 	run_build();
 	run_rx();
+#if LEVEL >= 2
 	run_may_send();
 	run_acked();
+#endif
 	printf("%d cases: %d passed, %d failed\n", total, total - failed, failed);
 	return failed ? 1 : 0;
 }

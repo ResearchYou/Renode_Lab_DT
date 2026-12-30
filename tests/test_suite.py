@@ -14,8 +14,8 @@ import link  # noqa: E402
 import suite  # noqa: E402
 
 
-def all_cases():
-    return suite.cases(random.SystemRandom())
+def all_cases(level=2):
+    return suite.cases(random.SystemRandom(), level)
 
 
 def test_expected_values_match_model():
@@ -90,3 +90,25 @@ def test_fresh_draw_per_call():
     a = [(c.id, c.args) for c in all_cases() if c.id.startswith("fcs-random-")]
     b = [(c.id, c.args) for c in all_cases() if c.id.startswith("fcs-random-")]
     assert a != b
+
+
+def test_level_filter():
+    level1 = suite.cases(random.SystemRandom(), 1)
+    level2 = suite.cases(random.SystemRandom(), 2)
+    calls1 = {c.call for c in level1}
+    calls2 = {c.call for c in level2}
+    assert calls1 == {"ml_fcs", "ml_build", "ml_rx_byte", "rx_reset"}
+    assert calls2 == calls1 | {"ml_may_send", "ml_acked"}
+    assert len([c for c in level1 if c.call == "ml_fcs"]) == 22
+    assert len([c for c in level1 if c.call == "ml_build"]) == 26
+    assert len([c for c in level2 if c.call == "ml_may_send"]) == 2 + 448
+    assert len([c for c in level2 if c.call == "ml_acked"]) == 3 + 512
+    assert all(c.call not in ("ml_may_send", "ml_acked") for c in level1)
+    # Level 1 still holds the worked codec examples of SPEC 7.
+    ids1 = {c.id for c in level1}
+    assert {"fcs-worked-313233343536373839", "build-worked-connect"} <= ids1
+    assert any(c.group == "rx-worked-bitflip" for c in level1)
+    # Any other level is an error, not a silent default.
+    import pytest
+    with pytest.raises(ValueError):
+        suite.cases(random.SystemRandom(), 3)
