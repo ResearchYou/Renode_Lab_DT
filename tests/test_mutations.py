@@ -43,6 +43,7 @@ def test_the_lists_are_the_models():
     assert not (set(ARM) & MUTANTS)
 
 
+INDEPENDENT = {p.name for p in (ROOT / "reference/independent-l1").iterdir()}
 ALL = [("trusted/mutations/l1", p) for p in sorted((ROOT / "trusted/mutations/l1").glob("*.patch"))]
 ALL += [("reference/alternatives-l1", p)
         for p in sorted((ROOT / "reference/alternatives-l1").glob("*.patch"))]
@@ -84,13 +85,22 @@ def test_host_suite_on_every_patched_pure(tmp_path):
             (patch.stem, done.returncode, done.stdout[-200:], done.stderr[-200:])
 
 
+def test_independent_designs_pass_the_host_suite():
+    for name in INDEPENDENT:
+        done = subprocess.run(["bash", str(ROOT / "firmware/tests/run.sh"),
+                               str(ROOT / "reference/independent-l1" / name / "mp_pure.c")],
+                              capture_output=True, text=True, check=False)
+        assert done.returncode == 0, (name, done.stdout[-200:], done.stderr[-200:])
+
+
 def test_expected_matches_the_model_at_seeds_1_and_2():
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "1")
     assert expected.host_suite == {"host-tests"}
-    assert set(expected.mutants) == (MUTANTS | set(ARM) | ALTERNATIVES
+    assert set(expected.mutants) == (MUTANTS | set(ARM) | ALTERNATIVES | INDEPENDENT
                                      | {"reference", "starter"})
     assert expected.mutants["reference"].declared == "solution"
     assert expected.mutants["starter"].always == {"host-tests"}
+    assert INDEPENDENT and all(expected.mutants[name].declared == "solution" for name in INDEPENDENT)
     for name in sorted(MUTANTS | set(ARM)):
         model_name = ARM.get(name, name)
         fails = []

@@ -36,6 +36,8 @@ irq_edges: pass note=accepted alternative
 edge_lockout: pass note=accepted alternative
 raw_poll: pass note=accepted alternative
 raw_irq: pass note=accepted alternative
+irq_and_timers: pass note=written from the statement alone (worker so01, design B); edge interrupt with a 50 ms lockout, 20 ms display pass
+three_threads: pass note=written from the statement alone (worker so01, design C); 5 ms sampler, alarm row and status row in threads of their own
 reference: pass
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed
 [level 2]
@@ -84,5 +86,7 @@ poll_5ms: pass note=accepted alternative
 raw_irq: pass note=accepted alternative
 raw_poll: pass note=accepted alternative
 silence_1800ms: pass note=accepted alternative
+irq_and_timers: pass note=written from the statement alone (worker so01, design B); inputs in the edge interrupt, buzzer pattern and silence on kernel timers
+three_threads: pass note=written from the statement alone (worker so01, design C); sampler thread with a message queue, alarm thread, display thread
 reference: pass
 starter: always=ack,buzzer,hysteresis,lamp,latch,onset,resound,silence,spike sometimes=- class=red-team note=graded starter row at a drawn seed

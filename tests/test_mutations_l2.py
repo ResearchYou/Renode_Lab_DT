@@ -26,6 +26,7 @@ STARTER_FAILS = {"ack", "buzzer", "hysteresis", "lamp", "latch", "onset", "resou
 MUT_DIR = ROOT / "trusted/mutations/l2"
 ALT_DIR = ROOT / "reference/alternatives-l2"
 REF = ROOT / "reference/firmware-l2"
+INDEPENDENT = {p.name for p in (ROOT / "reference/independent-l2").iterdir()}
 
 
 def names(folder):
@@ -80,9 +81,10 @@ def test_expected_matches_the_model_at_seeds_1_and_2():
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"),
                               "2")
     assert expected.host_suite == {"host-tests"}
-    assert set(expected.mutants) == MUTANTS | ALTERNATIVES | {"reference", "starter"}
+    assert set(expected.mutants) == MUTANTS | ALTERNATIVES | INDEPENDENT | {"reference", "starter"}
     assert expected.mutants["reference"].declared == "solution"
     assert expected.mutants["starter"].declared == "red-team"
+    assert INDEPENDENT and all(expected.mutants[name].declared == "solution" for name in INDEPENDENT)
     assert set(expected.mutants["starter"].always) == STARTER_FAILS
     for name in sorted(MUTANTS):
         fails = []

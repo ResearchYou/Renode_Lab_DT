@@ -96,6 +96,10 @@ parts or always whole, a 5 ms loop, a silence of 1.8 s.
 The whole matrix (`trusted/mutations/EXPECTED`, 19 and 35 wrong designs) was flown on these images at seeds 1 and 2; each wrong
 design fails the checks its row names at every seed.
 
+Right designs in the matrix are of two kinds: `reference/alternatives-l<level>/` changes one choice of the reference, and
+`reference/independent-l<level>/` holds two firmwares a level that were written by someone who had read only the statement
+(30 December: four designs a level passed 160 of 160 further draws, the first try each).
+
 ## In the room
 
 - Level 1 has a quick check without the simulator: `bash firmware/tests/run.sh`, a few seconds. A graded run takes about a minute.
