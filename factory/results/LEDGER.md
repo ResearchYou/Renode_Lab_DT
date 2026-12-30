@@ -4638,7 +4638,7 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
 - AquaLine `aql24`: the richer sample tests moved the floor into the local check (3 of 6 failed it before
   the first judged run, 6 of 6 passed the first judged run).
 
-## 30 Dec 09:10: mp04 accepted; a never-sleeping firmware can also end a pod by memory
+## 30 Dec 09:04: mp04 accepted; a never-sleeping firmware can also end a pod by memory
 
 - Worker `mp04` (MedPanel switches and measurements): DONE in about 30 min, 8 pods. All 50 rows agree with
   the host model; wrong in its prediction: the callback's time reads 55 to 95 us before the model's stamp

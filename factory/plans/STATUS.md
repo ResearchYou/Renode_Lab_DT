@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 09:10
+Last update: 2026-12-30 09:04
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,7 +43,7 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
-- **30 Dec 09:10: `mp04` accepted (MedPanel step 1 complete); `lk08` running; `mp05` briefed.**
+- **30 Dec 09:04: `mp04` accepted (MedPanel step 1 complete); `lk08` running; `mp05` briefed.**
   - **MedPanel** `stm32f4/medpanel` pushed at `e7cd4046`. Worker `mp04` DONE in about 30 min, 8 of 12 pods,
     24 tests. Reviewed: diff read; all 50 switch rows (10 switches, seeds 1 to 5, level 2) re-judged from the
     flown logs against `panel.fly`: the same failed checks on both sides in every row; the sleep-grid periods

@@ -238,5 +238,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > MedPanel (30 Dec 08:45): step 1 second half (switches, measurements) with worker `mp04` since 08:30.
 > AquaLine (30 Dec 08:45): round on `aql24`, 6 of 6 on the first judged run; gate (g) PASS.
 > PinVault (30 Dec 08:45): round on `pv10-l1`, 6 of 6; gate (g) PASS; `pv10-l2` running.
-> MedPanel (30 Dec 09:10): build step 1 complete at `e7cd4046` (17 switches agree with the model, section 9 measured); step 2 first half briefed (`w238`), queued behind `lk08`.
-> MeterLink (30 Dec 09:10): statements with worker `lk08` since 09:01.
+> MedPanel (30 Dec 09:04): build step 1 complete at `e7cd4046` (17 switches agree with the model, section 9 measured); step 2 first half briefed (`w238`), queued behind `lk08`.
+> MeterLink (30 Dec 09:04): statements with worker `lk08` since 09:01.
