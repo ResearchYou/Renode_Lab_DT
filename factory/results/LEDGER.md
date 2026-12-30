@@ -4674,7 +4674,8 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   file is compiled on the host against the target's own headers; a shim needs a reason in the brief.
 - A SPEC that lists accepted alternatives AND gives a pure function an exact example must say which of the two
   the host suite enforces. To check in the other scenarios with a host suite: does any row of the accepted
-  alternatives change a function the suite judges? (backlog)
+  alternatives change a function the suite judges? (Checked 09:41: a `name: pass` row in EXPECTED already
+  proves it; five older scenarios have no such row, see ROADMAP.)
 - The worker changed a flown switch to make a test pass and said so in OPEN. The brief said a wrong file must
   fail "at least one case"; it did not say what to do when the SPEC's examples cannot catch it. Rule: "if none of
   the given cases catches it, report it; do not change the mistake".
