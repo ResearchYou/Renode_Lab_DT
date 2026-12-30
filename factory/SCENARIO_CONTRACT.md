@@ -65,8 +65,11 @@ below holds and the evidence is in the branch.
   pods, `factory/results/BUDGET-AUDIT.md`). A scenario built or rebuilt after 27 Dec names a trusted
   log that stamps virtual time by its own clock, sets the budget to at least three times the
   most the reference or an accepted alternative used on its image (where one evaluation's wall limit does not allow that, the
-  instructor's notes say so and give the ratio), and flies a never-sleeping row that stays under half
-  of the plan when it spends the budget. The untouched starter passes `run-completes`. A second void run of the
+  instructor's notes say so and give the ratio), and flies never-sleeping rows: the reference with its wait
+  removed, one that polls the clock and one that polls an input. Each either spends the budget before half of the plan,
+  or, being correct, passes with at least half as much room again (MedPanel: 48.7 s needed, budget 80 s). A budget that
+  stops one of them in the second half is wrong: its runs are void every time, for no fault the statement names.
+  The untouched starter passes `run-completes`. A second void run of the
   same binary is a finding in `results.json` and stays void.
 - A switch that makes a run go on after a red host suite is for mutant packs only. The harness then records
   `results.run_info(matrix_only="GS_RUN_ANYWAY=1: a red host suite does not end this run")`, in a graded run
