@@ -5018,3 +5018,21 @@ fallback rule); I did the rest of the queue myself.
   followed an old rule of the kit (`e3971a35`).
 - The gate read runs of `so01`'s own firmware on MedPanel's image as rows without a line in EXPECTED. A directory with a file
   `NOT_EVIDENCE` is left out now (`69fd294d`).
+
+## 30 Dec 18:59: PartiSafe's build step 1 is complete; PinVault's rounds carried
+
+- **PartiSafe `pb02` accepted** (`stm32f4/partisafe` `570fee24`). I judged its 40 flights again: on all 40 the failed checks on the twin
+  equal the model's; 23 tests pass. Measured: 100 restarts of the plugin with no bad return (212 us from creation to the fault report),
+  9 us for an abort whether the thread spins or sleeps, an overflowing stack always reports reason `0x13`, never "stack". A plugin that loops
+  for ever costs no more wall time than an idle one. Both risks of the specification are closed and its seven corrections are in `SPEC.md`.
+- One of them is about Renode: **on a stack overflow the exception frame is written below the stack**, past the MPU and past the
+  watchpoints. The ARM manual says a processor refuses that write; not checked on a board. No job may be judged by that word.
+- One was a fault of our own plugin: it read its orders again after sleeping, so a thread that should have been stopped computed the next
+  job's correct answer and the wrong supervisor passed.
+- **PinVault**: level 2's 21 judged runs repeat on `pv12`, so its rounds count and it passes the whole gate. Carried in all: 143 judged runs of
+  seven scenarios, none different. Seven scenarios still read UNKNOWN at item (g): AquaLine 2, GhostTag 2, GridSync 2, and every level of
+  MeterLink, MedPanel, CarpatSat and UndaVerde. All of them need FEP.
+- Two images follow from the refused firmwares: VanGate `vg11` (`8147c3e8`, 429 rows) flies since 18:56, PressGuard `ps22` (`f95c0cdd`,
+  542 rows) waits for AquaLine and QuakeNet. PressGuard's two new sentences had been written into the generated statement only, where the next
+  build would have dropped them; they are in its source now (`a900c69e`).
+- `so02` (MeterLink from the statement alone, brief `w264`) started at 18:54 on `pb02`'s slot.

@@ -17,7 +17,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VanGate | record d1cfece (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record eb97492 (dev/yubikey-l3-statement), level 2: yk19-l2, level 3: yk19, level 4: yk19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| PinVault | record 5a0f3ed (pinvault/scenario), level 1: pv12-l1, level 2: pv12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| PinVault | record 5a0f3ed (pinvault/scenario), level 1: pv12-l1, level 2: pv12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | MeterLink | record 8f511ae (stm32f4/meterlink), level 1: lk17-l1, level 2: lk17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | MedPanel | record fa96360 (stm32f4/medpanel), level 1: mp14-l1, level 2: mp14-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -448,7 +448,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 14 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 14 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (pv12-l2); pv10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (counts for pv12-l1: the participant sees the same bytes, and all 7 judged runs get the same verdict there); pv11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now pv12-l1, pv12-l2)
+- (g) ceiling and floor: **PASS**. pv10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (counts for pv12-l1: the participant sees the same bytes, and all 7 judged runs get the same verdict there); pv11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 4 of 6 sessions (counts for pv12-l2: the participant sees the same bytes, and all 21 judged runs get the same verdict there)
 - (h) reference margin: **PASS**. measured on pv12-l1, pv12-l2; smallest margin: pin-change slowest answer 100% (worst 0.0416, limit 100.0 ms, 3 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:34; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:31; run-completes is a check

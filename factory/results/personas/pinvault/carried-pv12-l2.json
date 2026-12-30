@@ -1,0 +1,178 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/pinvault",
+ "from": "pv11-l2",
+ "to": "pv12-l2",
+ "surface_sha256": "0bad84457637224f623d7ae33b849bce90d34eb5ef9e55329e973e5b0631238e",
+ "surface_files": 15,
+ "judged_runs": 21,
+ "same": 21,
+ "carried": true,
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ana-georgescu-r02",
+   "seeds": [
+    1986721889
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ana-georgescu-r03",
+   "seeds": [
+    114409984
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ana-georgescu-r04",
+   "seeds": [
+    1043454454
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    134846407
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    748324826
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    247858371
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r03",
+   "seeds": [
+    1441775769
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    1694439792
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r03",
+   "seeds": [
+    129511066
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r04",
+   "seeds": [
+    1741985214
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r05",
+   "seeds": [
+    573231976
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r06",
+   "seeds": [
+    765024598
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r07",
+   "seeds": [
+    2113872563
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r08",
+   "seeds": [
+    1524558480
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    2113001521
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r03",
+   "seeds": [
+    1053929085
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r04",
+   "seeds": [
+    514173120
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    903358098
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/pinvault-pv12-l2",
+ "written": "2026-12-30T18:52"
+}

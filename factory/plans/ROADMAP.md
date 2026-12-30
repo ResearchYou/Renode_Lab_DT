@@ -303,3 +303,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 
 > PressGuard, VanGate (30 Dec 18:43): host-suite repairs wait for the next images (`67e298f6`, `485b5e7c`). VanGate's next image takes them with
 > `LabSTMCAN.cs` and kit 1.7.1; PressGuard's needs new rounds on four levels, since the statement changed.
+
+> PartiSafe (30 Dec 18:59): build step 1 complete (`570fee24`, 40 of 40 flights agree with the model). Next is step 2: the plan writer from
+> `parti.draw`, the validator from `parti.evaluate`, `grade.py` and the host suite with `accepted/`. The accepted designs are written from the
+> statement's rules, not from the reference (LEDGER 30 Dec 18:43). For the list of Renode findings: exception stacking ignores the MPU and watchpoints.

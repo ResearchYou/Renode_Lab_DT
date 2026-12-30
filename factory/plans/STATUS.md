@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 18:45
+Last update: 2026-12-30 18:59
 
 ## Clock
 
@@ -23,7 +23,7 @@ Last update: 2026-12-30 18:45
 | Id | What | Where | Limit |
 |---|---|---|---|
 | `so01` | MedPanel solved from the statement alone, both levels, then flown at many draws (brief `w263`) | `~/lab-scratch/so01`, `~/lab-runs/so01` (marked `NOT_EVIDENCE`) | 23:00 |
-| `pb02` | PartiSafe, second half of build step 1: level 2 on the twin, restarts, aborts, stack overflow, cost of the watchpoints under load (brief `w262`) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 21:30 |
+| `so02` | MeterLink solved from the statement alone, both levels, then flown at many draws (brief `w264`) | `~/lab-scratch/so02`, `~/lab-runs/so02` (marked `NOT_EVIDENCE`) | 31 Dec 00:30 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
@@ -31,7 +31,8 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 |---|---|---|
 | `~/lab-runs/aql26/` | AquaLine `aql26`, 356 rows: mirror check repaired, hints and two more pass rows for level 2 | `61e1e188` |
 | `~/lab-runs/qn22/go.sh` | QuakeNet `qn22` (254 rows): level 2 flies since 18:10 (`qn22l2`), then level 1 (`qn22l1`) | `7fcb08b4` |
-| `~/lab-runs/carry/go4.log` | persona rounds carried to newer images: 122 of 122 judged runs of seven scenarios repeat; PinVault level 2 (21 runs) still flies | `carry_round.py` |
+| `~/lab-runs/vg11mx/` | VanGate `vg11`, 429 rows at 1 pod a level, about 7 h: host-suite repair, `LabSTMCAN.cs`, kit 1.7.1 | `8147c3e8` |
+| `~/lab-runs/ps22/go.sh` (then `~/lab-runs/ps22mx/`) | PressGuard `ps22`, 542 rows on four levels, about 12 h; waits for `aql26` and `qn22` | `f95c0cdd` |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. The cluster's limit is the
@@ -43,14 +44,14 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    mismatch 0 at every level.
 2. Base image `...-kit1.7.1` is built, its self-test passes in a pod (15:19); every scenario takes it with its next image. `REGISTRY.md`
    (Images, column Kit) says who has which.
-3. Carried rounds: commit each `carried-<image>.json`, then registry and GATE.md (item (g) is judged per level since 17:06, so levels
-   without a round now read UNKNOWN). "NOT carried" is a finding: read the difference.
-4. Review `pb02` and `so01`. After these the free slots: MeterLink from the statement alone (brief ready, `w264-so02`), CargoLog's build step 1
-   (brief to write; branch `stm32f4/cargolog`), and the missing pack commands (contract rule 11): PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
+3. Carried rounds: 143 of 143 judged runs of seven scenarios repeat, all committed. After `vg11`: its participant surface should equal `vg10`'s, so
+   carry the 18 sessions; the same for `aql24-l1` to `aql26-l1`. "NOT carried" is a finding: read the difference.
+4. Review `so01` and `so02`. After these the free slots: PartiSafe's build step 2 (brief to write, `w265`), CargoLog's build step 1
+   (brief to write; branch `stm32f4/cargolog`), and the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
 5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 2 (`aql26-l2`),
    MedPanel 1 and 2 (`mp14`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
-6. Host-suite repairs that wait for an image: PressGuard `67e298f6` (four levels, new statement, new rounds), VanGate `485b5e7c` with
-   `LabSTMCAN.cs`; also TurnKeeper's reworded R4 (`498c157f`). Fly them when `aql26` and `qn22` are down.
+6. `vg11` and `ps22` clean -> registry entry, `pack-commands.yaml` entry; `ps22` also needs pairs with node logs and new rounds on four levels
+   (the statement changed). Waiting for an image: TurnKeeper's reworded R4 (`498c157f`), HALO `83b7693d`.
 7. After every round: `replay_rejected.py` before its numbers are used (five right firmwares had been refused, LEDGER 30 Dec 18:43).
 8. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO
    120, YubiKey level 3 120, MeterLink level 1 150).
