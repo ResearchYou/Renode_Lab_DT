@@ -80,7 +80,7 @@ when it holds on **every** controller.
 
 | Rule | Your controller must |
 |---|---|
-| R1 | Within 500 ms of boot, flash yellow: both vehicle yellows together, 50 ms lit and 50 ms dark, pedestrian lamps dark, for 1000..2500 ms. Then show all red (MAIN, CROSS and PED red) for 300..800 ms. Then give MAIN its first green. |
+| R1 | Within 500 ms of boot, flash yellow: both vehicle yellows together, 50 ms lit and 50 ms dark, pedestrian lamps dark, for 1000..2500 ms. Then show all red (MAIN, CROSS and PED red) for 300..800 ms. Then give MAIN its first green. The bench allows 5 ms beyond either end of both ranges. |
 | R2 | Never light two conflicting lamps, not even for an instant: no green or yellow of MAIN together with a green or yellow of CROSS, never green and yellow of one street together, and the PED green never with a MAIN green or yellow. |
 | R3 | Run MAIN green, MAIN yellow, all red, CROSS green, CROSS yellow, all red, and again. Yellow lasts 300 ms (+/-15), all red 100 ms (+/-10). |
 | R4 | Keep every vehicle green for at least 1000 ms. |

@@ -33,6 +33,10 @@ one below is solved.
 - A level 2 or 3 firmware that **sets** its clock to every SYNC (steps under 1 ms) instead of
   correcting its rate. No check can see the difference: the cycle changes by less than 6 ms and the
   offsets hold. The statement asks for those two things (R9), not for the method.
+- A firmware set to either end of a stated range: rows `ranges_low` (start-up flash 1000 ms, all
+  red 300 ms, fail-safe flash with a 50 ms period) and `ranges_high` (2500, 800 and 200 ms) must
+  pass at every level. The bench allows 5 ms beyond each end, for a clock up to 300 ppm off and a
+  loop of 1 ms. The flash after RESET is counted from RESET.
 
 ## Level 2: the mutants a grader catches (image `uv15-l2`, seeds 1 and 2)
 

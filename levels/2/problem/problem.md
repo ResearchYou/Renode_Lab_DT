@@ -70,6 +70,8 @@ all red still lasts at least 90 ms, but it **may be longer** while you wait for 
 | R13 | When no SYNC has come for more than 2500 ms, carry on: the same plan on your own clock, no flashing, MAIN greens still within 5 ms of the grid. Rejoin without a jump when SYNC returns. |
 | R14 | On a lamp fault, flash both vehicle yellows within 200 ms, pedestrian lamps dark: period 50..200 ms, never lit or dark for more than 200 ms. Keep flashing, even if the fault line clears, until a RESET frame for you arrives. Then start up again: flashing yellow for at most 2500 ms, all red for at least 300 ms, then green. |
 
+The bench allows 5 ms beyond either end of the ranges in R1 and R14.
+
 Where the numbers come from: 500 ms, 300 ms and 100 ms are the street's 5 s reaction, 3 s
 yellow and 1 s all red at the tenfold clock. 5 ms and 6 ms are what a 1 s SYNC and a crystal
 300 ppm off need: 600 ppm of correction over a 10 s cycle is 6 ms. 7.2 ms per metre is 50 km/h.

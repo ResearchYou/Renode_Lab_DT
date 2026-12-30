@@ -1,0 +1,13 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -7,8 +7,8 @@
+  */
+ #include "corridor.h"
+ 
+-#define STARTUP_FLASH_MS 1500
+-#define STARTUP_ALLRED_MS 500
++#define STARTUP_FLASH_MS 2500
++#define STARTUP_ALLRED_MS 800
+ #define FLASH_HALF_MS 50
+ #define WALK_MS 300
+ #define DEBOUNCE_MS 25    /* the contact bounces for at most 20 ms */

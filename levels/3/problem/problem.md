@@ -39,7 +39,8 @@ PLAN, its payload is not 12 bytes, or the MAIN green is not shorter than the cyc
 
 ## 4. The rules
 
-All rules of levels 1 and 2 still hold (R1..R10, R13, R14). In short: start-up sequence; no
+All rules of levels 1 and 2 still hold (R1..R10, R13, R14). The bench allows 5 ms beyond either
+end of the ranges in R1 and R14. In short: start-up sequence; no
 conflicting or dark lamps; yellow 300 (+/-15), all red at least 90 ms; every vehicle green at
 least 1000 ms; the plan's cycle (+/-20) and MAIN green (+/-30); one pedestrian phase per press,
 walk 300 (+/-15), clearance from the width (+/-10); bad and foreign frames ignored; MAIN green

@@ -146,7 +146,7 @@ def test_the_image_mutant_patches_apply(tmp_path):
 
 
 EXPECTED = {line.split(":")[0]: line for line in (ROOT / "trusted/mutations/EXPECTED").read_text().splitlines()
-            if "always=" in line and not line.startswith("#")}
+            if ("always=" in line or ": pass " in line) and not line.startswith("#")}
 
 
 @pytest.mark.parametrize("patch", sorted((ROOT / "trusted/mutations/l1").glob("*.patch")), ids=lambda p: p.stem)
@@ -156,4 +156,5 @@ def test_each_patch_has_a_row_and_the_host_suite_does_what_the_row_says(tmp_path
     subprocess.run(["git", "apply", "-p1", str(patch)], cwd=app, check=True)
     got = suite.run_local(suite.build(app, tmp_path), CASES)
     row = EXPECTED[patch.stem]
-    assert (not all(got.values())) == ("host-tests" in row.split("always=")[1].split()[0].split(",")), row
+    failing = row.split("always=")[1].split()[0].split(",") if "always=" in row else []
+    assert (not all(got.values())) == ("host-tests" in failing), row

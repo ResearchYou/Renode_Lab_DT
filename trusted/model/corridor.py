@@ -64,6 +64,8 @@ STARTUP_FLASH_MIN_MS = 1000
 STARTUP_FLASH_MAX_MS = 2500
 STARTUP_ALLRED_MIN_MS = 300
 STARTUP_ALLRED_MAX_MS = 800
+RANGE_TOL_MS = 5             # stated: allowed beyond each end of the start-up and flash ranges, so that a
+                             # design set to an end passes on a clock 300 ppm off and a 1 ms loop
 
 # Firmware / plant delays.  Each is named as D9 requires.
 TICK_US = 500                 # measured (TRUSTED.md: Zephyr sleeps end on 500 us tick)
@@ -1778,15 +1780,16 @@ def evaluate(plant):
             unseen("startup-sequence", f"no start-up all-red seen on controller {node_i} after {label}",
                    node_i, "0 all-red intervals of 200 ms seen after the flashing, limit 300..800 ms of all red")
             return
-        flash_ms = (t_allred - t_first) / 1000.0
+        # after RESET the flash of the fail-safe mode is still running: count from RESET
+        flash_ms = (t_allred - max(t_first, start_min_us)) / 1000.0
         worst_ratio_closeness = abs(flash_ms - (STARTUP_FLASH_MIN_MS + STARTUP_FLASH_MAX_MS) / 2)
         if label == "boot":
             note("startup_flash_ms", flash_ms)
-            if not (STARTUP_FLASH_MIN_MS <= flash_ms <= STARTUP_FLASH_MAX_MS):
+            if not (STARTUP_FLASH_MIN_MS - RANGE_TOL_MS <= flash_ms <= STARTUP_FLASH_MAX_MS + RANGE_TOL_MS):
                 bad("startup-sequence", node_i, f"start-up flashing lasted {flash_ms:.1f} ms, "
                     f"limit {STARTUP_FLASH_MIN_MS}..{STARTUP_FLASH_MAX_MS} ms", t_first)
         else:
-            if flash_ms > STARTUP_FLASH_MAX_MS:
+            if flash_ms > STARTUP_FLASH_MAX_MS + RANGE_TOL_MS:
                 bad("fail-safe-flash", node_i, f"start-up flashing after RESET lasted {flash_ms:.1f} ms, "
                     f"limit {STARTUP_FLASH_MAX_MS} ms", t_first)
         # all red until first green
@@ -1804,7 +1807,8 @@ def evaluate(plant):
         ar_ms = (t_green - t_allred) / 1000.0
         if label == "boot":
             note("startup_allred_ms", ar_ms)
-            if ar_ms < STARTUP_ALLRED_MIN_MS or (level == 1 and ar_ms > STARTUP_ALLRED_MAX_MS):
+            if ar_ms < STARTUP_ALLRED_MIN_MS - RANGE_TOL_MS or (
+                    level == 1 and ar_ms > STARTUP_ALLRED_MAX_MS + RANGE_TOL_MS):
                 bad("startup-sequence", node_i, f"start-up all-red lasted {ar_ms:.1f} ms, "
                     f"limit {STARTUP_ALLRED_MIN_MS}..{STARTUP_ALLRED_MAX_MS} ms", t_allred)
             # first green must be MAIN green
@@ -1816,7 +1820,7 @@ def evaluate(plant):
             if m_at is None or not (m_at & MAIN_G):
                 bad("startup-sequence", node_i, "the first green after start-up was not MAIN, limit: MAIN green first", t_green)
         else:
-            if ar_ms < STARTUP_ALLRED_MIN_MS:
+            if ar_ms < STARTUP_ALLRED_MIN_MS - RANGE_TOL_MS:
                 bad("fail-safe-flash", node_i, f"start-up all-red after RESET lasted {ar_ms:.1f} ms, "
                     f"limit at least {STARTUP_ALLRED_MIN_MS} ms", t_allred)
 
@@ -2426,25 +2430,17 @@ def evaluate(plant):
                 if not ped_dark:
                     bad("fail-safe-flash", i, "a pedestrian lamp was lit during the fail-safe flash, limit 0 ms",
                         fault_us)
-                # a period of at most FLASH_MAX_MS holds the yellows on or off no longer than
-                # that; yellows left lit give too few ON edges for the period rule below
-                for t0, t1, m in ivs:
-                    held_ms = (min(t1, reset_us) - max(t0, t_flash)) / 1000.0
-                    if m in (FLASH_ON, FLASH_OFF) and held_ms > FLASH_MAX_MS:
-                        bad("fail-safe-flash", i, f"the yellows held {held_ms:.1f} ms without flashing, "
-                            f"limit {FLASH_MAX_MS} ms", max(t0, t_flash))
-                        break
                 # a period of at most FLASH_MAX_MS lights or darkens the yellows no longer than
                 # that at a stretch; yellows left lit have too few edges for the period below
                 for t0, t1, m in ivs:
                     held_ms = (min(t1, reset_us) - max(t0, t_flash)) / 1000.0
-                    if m in (FLASH_ON, FLASH_OFF) and held_ms > FLASH_MAX_MS:
+                    if m in (FLASH_ON, FLASH_OFF) and held_ms > FLASH_MAX_MS + RANGE_TOL_MS:
                         bad("fail-safe-flash", i, f"the yellows held {held_ms:.1f} ms without flashing, "
                             f"limit {FLASH_MAX_MS} ms", max(t0, t_flash))
                         break
                 if len(edges) >= 2:
                     per = (edges[-1] - edges[0]) / (len(edges) - 1) / 1000.0
-                    if not (FLASH_MIN_MS <= per <= FLASH_MAX_MS):
+                    if not (FLASH_MIN_MS - RANGE_TOL_MS <= per <= FLASH_MAX_MS + RANGE_TOL_MS):
                         bad("fail-safe-flash", i, f"flash period {per:.1f} ms, limit {FLASH_MIN_MS}.."
                             f"{FLASH_MAX_MS} ms", t_flash)
                     worst_ratio("flash_period_dev",

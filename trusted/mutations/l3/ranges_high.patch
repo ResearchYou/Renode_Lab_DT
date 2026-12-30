@@ -1,0 +1,22 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -8,8 +8,8 @@
+  */
+ #include "corridor.h"
+ 
+-#define STARTUP_FLASH_MS 1500
+-#define STARTUP_ALLRED_MS 500
++#define STARTUP_FLASH_MS 2500
++#define STARTUP_ALLRED_MS 800
+ #define FLASH_HALF_MS 50
+ #define WALK_MS 300
+ #define DEBOUNCE_MS 25    /* the contact bounces for at most 20 ms */
+@@ -299,7 +299,7 @@
+ 			}
+ 		}
+ 		if (ph == PH_FLASH_START || ph == PH_FAIL_FLASH) {
+-			flash = (now - phase_start) / FLASH_HALF_MS % 2 == 0;
++			flash = (now - phase_start) / (ph == PH_FAIL_FLASH ? 100 : FLASH_HALF_MS) % 2 == 0;
+ 		}
+ 		uv_lamps(seq_aspects(ph, ped, flash, 0, clear_ms));
+ 	}
