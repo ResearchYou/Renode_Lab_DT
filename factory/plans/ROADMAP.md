@@ -281,6 +281,8 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > HALO (30 Dec 15:20): the level 2 statement names `science` among the starter's failing checks (`83b7693d`); next image.
 
 > PartiSafe (30 Dec 15:45): specification and host model accepted (`dev/partisafe-spec` `d7d5359f`, merged); scenario branch `stm32f4/partisafe` cut from the blueprint, first half of build step 1 with `pb01`. If a model cannot see nPRIV at the plugin's entry or a write to a watched word, the fallbacks of the spec's section 9 decide.
+>
+> CargoLog (30 Dec 16:28): candidate C9, raw flash management; specification and host model with `cl01` (branch `dev/cargolog-spec`). No probe first: an SPI chip in C# (TideMark), a cold start with RAM overwritten and a memory that survives it (StackWatch) already work in this lab.
 
 > TideMark (30 Dec 15:45): `tm13-l1/-l2` (`2f1a2766`) of record at `4c1767e2`, mismatch 0; open: gate item (g), a persona round.
 

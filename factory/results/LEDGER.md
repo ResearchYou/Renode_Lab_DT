@@ -4934,3 +4934,13 @@ fallback rule); I did the rest of the queue myself.
 - The registry's image table now has the kit of each image. It showed that a roadmap line of 29 December was wrong for two scenarios.
 - The contract's rule 10 had grown to seven lines on 30 December and its own test (four lines a rule) had been red since; I had not run it.
   Shortened, and it now asks for a design at the ends of two ranges together. 313 tests.
+
+## 30 Dec 16:29: AquaLine writes its own pack; the check of packs knew rule 8 no better than I did
+
+- `tests/pack.py` (AquaLine `f6724f12`, worker `aq25`): 178 rows for level 1, 171 for level 2, read from EXPECTED. For every label that
+  `aql24` flew the tree is byte for byte the hand-made one. `aql25` flies from it; `pack-check` finds 88 of 88 and 83 of 83 labels equal.
+- `pack-check` had called AquaLine's three open-loop rows a settings problem, although contract rule 8 lets a row fly at the seeds its
+  note names. It now compares such a row with its own note (34 tests).
+- GridSync `gs08`: both matrices as EXPECTED says, 38 and 34 mutants, 4 and 3 solutions. The matrix flies the reference at two seeds only,
+  so 11 more a level are flying before its margins are written: a margin over two seeds would look better than it is.
+- Seven scenarios still have no pack command of their own: PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce.

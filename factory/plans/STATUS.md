@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 16:19
+Last update: 2026-12-30 16:29
 
 ## Clock
 
@@ -22,7 +22,7 @@ Last update: 2026-12-30 16:19
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `aq25` | AquaLine writes its own flight pack from EXPECTED, compared file by file with the hand-made one (brief `w260`) | `~/lab-wt/aqualine-sched` | 18:30 |
+| `cl01` | CargoLog (candidate C9), specification and host model: a recorder on raw flash with bad sectors, error correction, collection and power cuts (brief `w261`) | `~/lab-wt/cargolog-spec` (`dev/cargolog-spec`) | 19:50 |
 | `pb01` | PartiSafe, first half of build step 1: the bench in C#, harness firmware, a smoke supervisor, and the first risk (hooks and watchpoints under userspace) (brief `w259`) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 19:45 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
@@ -30,7 +30,8 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 | Flight | What | Commit |
 |---|---|---|
 | `~/lab-runs/uv17/` | UndaVerde `uv17`: findings U1, U2 repaired | `1f27b292` |
-| `~/lab-runs/gs08/` | GridSync `gs08`: finding G1 repaired; level 2 flown, level 1 rest flying | `6f5286bc` |
+| `~/lab-runs/gs08/` | GridSync `gs08`: both matrices clean (mismatch 0); the reference at 11 more seeds a level flies for the margins (`l1-margins`, `l2-margins`) | `6f5286bc` |
+| `~/lab-runs/aql25/` | AquaLine `aql25`, 349 rows, pack from its own command (`tests/pack.py`) | `f6724f12` |
 | `~/lab-runs/pv12/` | PinVault `pv12`: findings P1, P2 repaired | `5912e9a8` |
 | `~/lab-runs/qn22/go.sh` | QuakeNet `qn22` (254 rows): starts by itself when `gs08`, `uv17` and `pv12` have ended; writes `qn22l2`, then `qn22l1` | `7fcb08b4` |
 | replay | persona firmwares only a host suite stopped, 16 of 25 packs left | `~/lab-runs/cs16/orch.log` |
@@ -45,8 +46,11 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    mismatch 0 at every level.
 2. Base image `...-kit1.7.1` is built, its self-test passes in a pod (15:19); every scenario takes it with its next image. `REGISTRY.md`
    (Images, column Kit) says who has which.
-3. Review `aq25`; then fly AquaLine `aql25` (`76ff9e7d` and the pack's commit) with `fly-matrix`. QuakeNet flies by itself.
-4. Review `pb01`; then the second half of PartiSafe's step 1 (level 2 switches, the measurements of the spec's section 9).
+3. GridSync: margins from `gs08`, documents, registry entry. When `gs08`, `uv17`, `pv12`, `qn22`, `aql25` are of record, bring
+   `results/pack-commands.yaml` up to them (it still names images of 26 Dec). QuakeNet flies by itself.
+4. Review `pb01`; then the second half of PartiSafe's step 1 (level 2 switches, the measurements of the spec's section 9). Review `cl01`.
+   After these the free slots write the missing pack commands (contract rule 11): PressGuard, HALO, YubiKey, VoltChain, GhostTag,
+   UnderDeck, GaraVoce, each before its next image.
 5. When FEP is back: probe, at most six streams; rounds on `cs17-l2`, `lk17-l1` (150 min), `mp14-l1` (hints and surfaces are ready; pass `TOKEN_END`); then the repaired ones that
    have no round yet (TideMark, GaraVoce, ColdGate, TimeCage: gate item (g) is UNKNOWN).
 6. The replay report when all packs have flown: read every SUSPECT.
@@ -62,4 +66,4 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 - Credential rotation, then PR #3; which "global changes" go into the scenario branches (UI PR #4, PR #3, the kit).
 - Numbers or logs of the GhostTag student pilot, if any survive.
 - Renode findings, now also the STMCAN reset defect: may they be reported upstream; is there a board for a comparison; is it a thesis chapter.
-- Names QuietTick, TurnKeeper, SteadyCut, MeterLink, MedPanel, PartiSafe; UI details; CPU governor (sudo card); reboot.
+- Names QuietTick, TurnKeeper, SteadyCut, MeterLink, MedPanel, PartiSafe, CargoLog; UI details; CPU governor (sudo card); reboot.
