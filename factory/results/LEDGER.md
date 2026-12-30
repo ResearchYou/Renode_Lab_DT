@@ -5146,3 +5146,8 @@ fallback rule); I did the rest of the queue myself.
 - Old submissions on changed images: MeterLink 2 (`lk17-l2`) 8 of 8, GridSync 2 (`gs08-l2`) 8 of 8, UndaVerde 1 (`uv17-l1`) 22 of 23. The one difference is wanted: a start-up flash of 999.6 ms for 1000 is inside the
   5 ms that `uv17` allows and says so; the run fails `pedestrian` as before.
 
+## 31 Dec 01:00: MedPanel `mp15` of record
+
+- 162 rows, seeds 1 and 2: every row as expected, none void; `compare` mismatch 0 at both levels. The four designs `so01` wrote from the statement alone pass with it. Margins as on `mp14`, the smallest is the
+  buzzer's return after a silence (26.8 %). Record `9b23fcd3`, images `mp15-l1` and `mp15-l2` (kit 1.7.1). Its pack command is in `pack-commands.yaml` now: 32 and 49 labels, all equal.
+- Every gate item passes but (g). MedPanel has never been in front of a persona; both levels are queued behind chain B, QuakeNet 2 (`qn24-l2`) after them once its matrix is clean (`chain-day31c.sh`).

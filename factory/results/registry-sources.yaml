@@ -98,7 +98,7 @@ scenarios:
     image: medpanel
     replay:    {past_red_suite: MP_RUN_ANYWAY=1, seed: MP_SEED}
     # 30 Dec 14:54: mp14, first images of record: both matrices clean (154 rows), least margin 26.8 %.
-    record:    {worktree: ~/lab-wt/medpanel-scn, ref: fa963606, images: {1: mp14-l1, 2: mp14-l2}}
+    record:    {worktree: ~/lab-wt/medpanel-scn, ref: 9b23fcd3, images: {1: mp15-l1, 2: mp15-l2}}   # mp14 (fa963606) until 31 Dec 01:00
   garavoce:
     title: GaraVoce
     personas: garavoce

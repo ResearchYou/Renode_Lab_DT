@@ -430,3 +430,21 @@ scenarios:
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/undaverde:uv17-l3
+  MedPanel:
+    worktree: ~/lab-wt/medpanel-scn
+    commit: 6ee172791a69a7c27cafe3c03f2ab8882ee50e69
+    generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
+    note: 'levels 1-2, one pack a level; four of the designs are whole files under reference/independent-l<level>/'
+    levels:
+      1:
+        pack: ~/lab-runs/mp15/pack/l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/medpanel:mp15-l1
+      2:
+        pack: ~/lab-runs/mp15/pack/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/medpanel:mp15-l2

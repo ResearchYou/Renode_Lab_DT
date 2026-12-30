@@ -22,7 +22,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | GridSync | record | `gridsync/scenario` | `59e5454` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 4 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | record | `pinvault/scenario` | `5a0f3ed` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 5 solution) |
 | MeterLink | record | `stm32f4/meterlink` | `8f511ae` | 18 | L1: 2, L2: 2 | L1: 206, L2: 137 | 8 | 42 (L1: 24 killed, 7 solution; L2: 23 killed, 1 red_team, 12 solution) |
-| MedPanel | record | `stm32f4/medpanel` | `fa96360` | 18 | L1: 2, L2: 8 | L1: 157, L2: 96 | 8 | 39 (L1: 19 killed, 9 solution; L2: 35 killed, 10 solution) |
+| MedPanel | record | `stm32f4/medpanel` | `9b23fcd` | 18 | L1: 2, L2: 8 | L1: 157, L2: 96 | 8 | 39 (L1: 19 killed, 11 solution; L2: 35 killed, 12 solution) |
 | GaraVoce | record | `dev/garavoce-pace-marks` | `779542d` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 | CarpatSat | record | `carpatsat/scenario` | `cafe4a4` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 10 solution) |
 | TideMark | record | `dev/tidemark-pace-marks` | `4c1767e` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 3 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
@@ -80,8 +80,8 @@ judged tree, from its own copy or from the name of the base image.
 | PinVault | 2 | `pv12-l2` | 5912e9a | 328ddd9ec646 | 1.6.0 | 4 of 4 | 3 of 3 | 33 of 33 | 0 | 0 |
 | MeterLink | 1 | `lk17-l1` | de28df6 | 79f965fa5b65 | 1.7.0 | 3 of 3 | 1 of 1 | 24 of 24 | 0 | 0 |
 | MeterLink | 2 | `lk17-l2` | de28df6 | 64e510d1af13 | 1.7.0 | 3 of 3 | 1 of 1 | 23 of 23 | 0 | 0 |
-| MedPanel | 1 | `mp14-l1` | 4943bb9 | 39f205c28157 | 1.7.0 | 3 of 3 | 1 of 1 | 19 of 19 | 0 | 0 |
-| MedPanel | 2 | `mp14-l2` | 4943bb9 | 4627de175f35 | 1.7.0 | 3 of 3 | 1 of 1 | 35 of 35 | 0 | 0 |
+| MedPanel | 1 | `mp15-l1` | 6ee1727 | 5948ca9ba866 | 1.7.1 | 3 of 3 | 1 of 1 | 19 of 19 | 0 | 0 |
+| MedPanel | 2 | `mp15-l2` | 6ee1727 | a681d9dec84f | 1.7.1 | 3 of 3 | 1 of 1 | 35 of 35 | 0 | 0 |
 | GaraVoce | 1 | `gv06-l1` | 8f154c1 | 3ccec023c993 | 1.7.0 | 29 of 29 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv06-l2` | 8f154c1 | 98e10c73be7e | 1.7.0 | 31 of 31 | 3 of 3 | 31 of 31 | 0 | 0 |
 | CarpatSat | 1 | `cs17-l1` | c7206cc | 4f1c56b6b734 | 1.7.0 | 3 of 3 | 3 of 3 | 8 of 8 | 0 | 0 |
@@ -209,6 +209,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | AquaLine | `aql21` | 6 | 6 | 6 | 41.5 | 73.8 | 0 | 0 | 6 |
 | AquaLine | `aql22` | 6 | 6 | 6 | 44.5 | 73.8 | 0 | 0 | 6 |
 | AquaLine | `aql24` | 6 | 6 | 6 | 36.6 | 72.5 | 0 | 0 | 6 |
+| AquaLine | `aql26-l1` (current) | 4 | 4 | 4 | 31.1 | 76.2 | 0 | 0 | 4 |
 | VoltChain | `bms09k` | 6 | 2 | 2 | n/a | 47.1 | 3 | n/a | 0 |
 | VoltChain | `bms16-l1` (current) | 6 | 6 | 6 | 34.9 | 72.5 | 0 | 0 | 4 |
 | VoltChain | `bms16-l2` (current) | 6 | 6 | 6 | 59.6 | 61.7 | 0 | 0 | 0 |
@@ -278,6 +279,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | `gs06-l2` | 6 | 6 | 6 | 35.4 | 68.8 | 5 | 0 | 0 |
 | GridSync | `gs07-l1` | 6 | 6 | 6 | 51.8 | 65.8 | 0 | 0 | 3 |
 | GridSync | `gs07-l2` | 6 | 6 | 6 | 45.1 | 70 | 0 | 0 | 5 |
+| GridSync | `gs08-l2` (current) | 3 | 3 | 3 | 26.3 | 70 | 0 | 0 | 2 |
 | PinVault | `pv10-l1` | 6 | 6 | 6 | 36.2 | 74.2 | 1 | 0 | 5 |
 | PinVault | `pv10-l2` | 6 | 3 | 2 | 91.7 | 56.9 | 11 | 0 | 0 |
 | PinVault | `pv11-l2` | 6 | 6 | 6 | 68.1 | 57.1 | 1 | 0 | 2 |
@@ -319,7 +321,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
-| AquaLine | `aql26-l1`, `aql26-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24` | `aql10`, `aql11`, `aql13`, `aql14` | `r1`, `r2` |
+| AquaLine | `aql26-l1`, `aql26-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24`, `aql26-l1` | `aql10`, `aql11`, `aql13`, `aql14` | `r1`, `r2` |
 | VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
 | GhostTag | `gt26-l1`, `gt26-l2`, `gt26` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc24-l1`, `hc24-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
@@ -329,10 +331,10 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | SkyPatch | `sp19-l1` | none | `sp19-l1` | `sp16-l1` | none |
 | VanGate | `vg10-l1`, `vg10-l2`, `vg10-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk19-l2`, `yk19`, `yk19-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
-| GridSync | `gs08-l1`, `gs08-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l1`, `gs08-l2` | none |
+| GridSync | `gs08-l1`, `gs08-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l1`, `gs08-l2` | none |
 | PinVault | `pv12-l1`, `pv12-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
 | MeterLink | `lk17-l1`, `lk17-l2` | none | `lk12-l1`, `lk12-l2` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2` | none |
-| MedPanel | `mp14-l1`, `mp14-l2` | none | none | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp14-l1`, `mp14-l2` | none |
+| MedPanel | `mp15-l1`, `mp15-l2` | none | none | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp15-l1`, `mp15-l2` | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs17-l1`, `cs17-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2` | `cs12-l1` | none |
 | TideMark | `tm13-l1`, `tm13-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |

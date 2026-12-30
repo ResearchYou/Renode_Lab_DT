@@ -26,6 +26,7 @@ Last update: 2026-12-31 00:50
 | `so03` | AquaLine 2 solved from its statement alone (brief `w271`, FEP, 10 pods) | `~/lab-runs/so03` (to be marked `NOT_EVIDENCE`) | 31 Dec 02:50, report 02:30 |
 | `DAY31A` | persona rounds `aql26-l1`, `cs17-l1`, `cs17-l2`, `uv17-l3`, two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
 | `DAY31B` | persona rounds `gs08-l2`, `uv17-l1`, `uv17-l2`, two sessions at a time | `chain-day31b.sh` | the same |
+| `DAY31C` | after B: `mp15-l1`, `mp15-l2` (MedPanel's first rounds), then `qn24-l2` once `~/lab-runs/qn24l2/PROMOTED` exists | `chain-day31c.sh` | the same |
 | `au04` | five right designs nobody has flown: SkyPatch, UnderDeck 3, YubiKey 4, VanGate, PressGuard (brief `w268`, 10 pods) | `~/lab-runs/au04` (to be marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
@@ -34,8 +35,7 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 |---|---|---|
 | `~/lab-runs/qn24l2/`, then `qn24l1` | QuakeNet `qn24`: level 2 first (its statement and draws changed), then level 1; 260 rows, 5 pods, since 21:36; `qn22` is abandoned | `b2261507` |
 | `~/lab-runs/vg11mx/` | VanGate `vg11`, 429 rows at 1 pod a level, about 7 h: host-suite repair, `LabSTMCAN.cs`, kit 1.7.1 | `8147c3e8` |
-| `~/lab-runs/mp15/go.sh` (then `~/lab-runs/mp15mx/`) | MedPanel `mp15`, 162 rows on 2 pods: an open sentence closed, `so01`'s four designs in the matrix, kit 1.7.1; since 23:42 | `6ee17279` |
-| `~/lab-runs/lk18/go.sh` (then `~/lab-runs/lk18mx/`) | MeterLink `lk18`, 152 rows: the repetition rule the judge and the statement now share (25 ms), four designs of `so02`, kit 1.7.1; waits for `mp15mx` | `8bc04553` |
+| `~/lab-runs/lk18/go.sh` (then `~/lab-runs/lk18mx/`) | MeterLink `lk18`, 152 rows: the repetition rule the judge and the statement now share (25 ms), four designs of `so02`, kit 1.7.1; since 00:58 | `8bc04553` |
 | `~/lab-runs/carry/go6.log` | one pod: real sessions' submissions on changed images (90 rows; prediction `PREDICTION-go6.md`) | `carry_round.py` |
 | `~/lab-runs/ps22/go2.sh` (then `~/lab-runs/ps22mx/`) | PressGuard `ps22`, 542 rows on four levels, about 12 h; waits for `vg11` and `qn24l2` | `f95c0cdd` |
 
@@ -55,7 +55,7 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 4. Review `cl04`, `so03`, `au04`. Next briefs, in this order: PartiSafe's images and budgets (`w273-pb06`, 14 pods, from 05:00), CargoLog's `grade.py`,
    PartiSafe's statements, then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink,
    each before its next image.
-5. Rounds after the two chains: AquaLine 2 (`aql26-l2`, after `so03`), QuakeNet 2 (`qn24-l2`), MedPanel 1 and 2 (`mp15`), MeterLink 1 (150 min) and 2 (`lk18`), GhostTag 2;
+5. Rounds after the three chains: AquaLine 2 (`aql26-l2`, after `so03`), MeterLink 1 (150 min) and 2 (`lk18`), GhostTag 2;
    at most six streams with the workers; pass `TOKEN_GUARD`, `TOKEN_END` and `WALL_MIN`.
 6. `vg11` and `ps22` clean -> registry entry, `pack-commands.yaml` entry; `ps22` also needs pairs with node logs and new rounds on four levels
    (the statement changed). Waiting for an image: TurnKeeper's reworded R4 (`498c157f`), HALO `83b7693d`.
