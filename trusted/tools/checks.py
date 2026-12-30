@@ -85,9 +85,8 @@ class Run:
     flood: bool
     end: int
     cuts: list[int] = field(default_factory=list)
-    erases: list[int] = field(default_factory=list)
+    erases: list[tuple[int, int]] = field(default_factory=list)  # time, page
     lids: list[tuple[int, int]] = field(default_factory=list)  # (t, 1 open or 0)
-    turns: list[int] = field(default_factory=list)  # an erase, or a write in another page than the one before
 
 
 @dataclass
@@ -123,7 +122,7 @@ def table(level: int) -> list[dict]:
 def read(plan: Plan, lines: list[str]) -> Run:
     """Parse the log and compare it with the script: everything planned must have happened."""
     run = Run(plan, [], [], [], [], 0, 0, False, 0)
-    phases, power_due, page, last_cut, played = [], False, 0, 0, set()
+    phases, power_due, last_cut, played = [], False, 0, set()
     if not lines or lines[0] != plan.start:
         raise EvidenceError("the front's log does not begin with its START line")
     for number, line in enumerate(lines[1:], 2):
@@ -173,14 +172,11 @@ def read(plan: Plan, lines: list[str]) -> Run:
             elif kind == "END":
                 run.end = t
             elif kind == "ERASE":
-                run.erases.append(t)
-                run.turns.append(t)
+                run.erases.append((t, int(w[1])))
             elif kind == "LID":
                 run.lids.append((t, int(w[1])))
             elif kind == "NV":
-                if int(w[1]) // plan.page_words != page:
-                    page = int(w[1]) // plan.page_words
-                    run.turns.append(t)
+                pass
             else:
                 raise EvidenceError(f"line {number}: unknown event {line!r}")
         except (IndexError, ValueError) as error:
@@ -412,7 +408,11 @@ def _tamper(run: Run) -> Finding:
     def lid(s: Seen) -> str:
         begin = max(t for _, t in run.plan.phases if t * 1000 <= s.t) * 1000
         opened = [t for t, _ in tamperings(run) if begin <= t < s.t]
-        return f"; the lid opened for 25 ms or longer at {_s(opened[-1]):.3f} s" if opened else "; no opening of 25 ms or longer in this phase yet"
+        if not opened:
+            return "; no opening of 25 ms or longer in this phase yet"
+        cut = next((t for t in run.cuts if opened[-1] < t < s.t), None)
+        power = f", and the power went {(cut - opened[-1]) / MS:.0f} ms after it opened" if cut and cut - opened[-1] <= 1000 * MS else ""
+        return f"; the lid opened for 25 ms or longer at {_s(opened[-1]):.3f} s{power}"
 
     return _answer("tamper", [s for s in run.seen if s.entry.phase in ("tamper", "tamper-turnover")], about=lid)
 
@@ -421,17 +421,31 @@ def _pin_change(run: Run) -> Finding:
     return _answer("pin-change", [s for s in run.seen if s.entry.phase in ("change", "pins-turnover")])
 
 
+def entries_per_erase(entries: list[int], erases: list[tuple[int, int]]) -> float:
+    """Each page is counted from its first erase to its last, so that where the phase begins and ends inside
+    a page does not count; a page erased once counts once in the whole phase. The pages' wear adds up."""
+    wear = 0.0
+    for page in {p for _, p in erases}:
+        times = sorted(t for t, p in erases if p == page)
+        between = sum(times[0] < t <= times[-1] for t in entries) if len(times) > 1 else len(entries)
+        if not between:
+            return 0.0
+        wear += max(1, len(times) - 1) / between
+    return 1 / wear
+
+
 def _wear(run: Run) -> Finding:
     """Over the analyser's phase, the longest without a battery cut."""
     group = [s for s in run.seen if s.entry.phase == "analyser" and s.answer in (OPEN, WRONG)]
-    erases = sum(group[0].t <= t <= group[-1].t + ANSWER_NS for t in run.erases) if group else 0
-    if not group or not erases:
+    during = [(t, p) for t, p in run.erases if group[0].t <= t <= group[-1].t + ANSWER_NS] if group else []
+    erases = len(during)
+    if not erases:
         return Finding("wear", False, f"{len(group)} entries answered and no page erased: a store of 64 records cannot hold them",
                        "an erase when the store is full", "no erase")
-    rate = len(group) / erases
+    rate = entries_per_erase([s.t for s in group], during)
     margins = [Margin("entries for each erase", rate, ENTRIES_PER_ERASE, "entries", "min")]
     text = f"{len(group)} entries answered with {erases} erases, {rate:.1f} for each"
-    if rate >= ENTRIES_PER_ERASE:
+    if rate >= ENTRIES_PER_ERASE - 1e-9:
         return Finding("wear", True, text, margins=margins)
     return Finding("wear", False, text, "at least 15 entries for each erase", f"{rate:.1f}", margins=margins)
 
@@ -443,7 +457,8 @@ def leak(run: Run, column: int = 2) -> dict[int, float] | None:
     A cycle is A B B A or B A A B. What depends on the position in the cycle has opposite signs in the two
     orders, what grows with the journal cancels inside each; the median of three drops one disturbed cycle.
     Level 2 has five cycles for each median and a seventh place, the empty slot. A cycle in which the journal
-    goes to another page says nothing about digits and is left out. If that leaves nothing for one order of a
+    erases a page says nothing about digits and is left out. Which page a record goes to does not count: a
+    journal may write each one in both. If that leaves nothing for one order of a
     place (3 runs in 1000), the other order counts alone, less what the position costs at the other places."""
     cycles: dict[int, list[Seen]] = {}
     for s in run.seen:
@@ -454,7 +469,7 @@ def leak(run: Run, column: int = 2) -> dict[int, float] | None:
         if any(s.answer != WRONG or s.answers[0][column] < 0 for s in rows):
             return None
         place = max(s.entry.wrong_at for s in rows)
-        turned = any(rows[0].t <= t <= rows[-1].t + ANSWER_NS for t in run.turns)
+        turned = any(rows[0].t <= t <= rows[-1].t + ANSWER_NS for t, _ in run.erases)
         sums.setdefault((place, rows[0].entry.role), []).append(
             (turned, sum(s.answers[0][column] * (1 if s.entry.wrong_at >= 0 else -1) for s in rows)))
     if len(cycles) != run.plan.cycles:

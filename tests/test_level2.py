@@ -38,7 +38,7 @@ def test_conditional_entries_follow_one_cut_only():
                 assert not any(cause.t < s <= e.t for s in starts)
 
 
-@pytest.fixture(scope="module", params=["reference", "two_records", "slow", "copy_all"])
+@pytest.fixture(scope="module", params=["reference", "two_records", "slow", "copy_all", "mirrored", "page_of_15"])
 def correct(request, tmp_path_factory):
     work = tmp_path_factory.mktemp(request.param)
     tree = ROOT / "reference/firmware-l2" if request.param == "reference" else predict.patched(request.param, work, 2)
@@ -78,15 +78,38 @@ def test_messages_say_what_was_expected(tmp_path):
     tree = predict.patched("tamper_ram", tmp_path, 2)
     library = host_twin.build(tree, tmp_path, 2)
     found = next(f for f in host_twin.judge(library, 1, 2) if f.id == "tamper")
-    assert not found.ok and re.search(r"; the lid opened for 25 ms or longer at \d+\.\d{3} s", found.detail), found.detail
+    assert not found.ok and re.search(r"; the lid opened for 25 ms or longer at \d+\.\d{3} s, and the power went \d+ ms after it opened",
+                                      found.detail), found.detail
 
 
 def test_every_cut_happens_in_a_run_of_the_reference(correct):
     _, library = correct
     log = host_twin.log(library, Plan(3, 2))
     cuts = [line.split()[2] for line in log if line.startswith("CUT")]
-    assert cuts.count("erase") == 4 and cuts.count("program") >= 16 and cuts.count("pull") == 1
-    assert sum(line.startswith("ERASE") and line.endswith(" 1") for line in log) == 4
+    assert cuts.count("erase") >= 4 and cuts.count("program") >= 16 and cuts.count("pull") == 1
+    assert sum(line.startswith("ERASE") and line.endswith(" 1") for line in log) == cuts.count("erase")
+
+
+def test_wear_is_counted_from_erase_to_erase_of_each_page():
+    """Where the phase begins and ends inside a page does not count (exactly 15 for each erase failed at 10 of 10 seeds)."""
+    for offset in range(15):
+        entries = list(range(0, 4000, 10))
+        turns = [(10 * i + 1, i // 15 % 2) for i in range(offset, 400, 15)]
+        assert checks.entries_per_erase(entries, turns) == pytest.approx(15)
+        both = [(10 * i + 1 + page, page) for i in range(offset, 400, 32) for page in (0, 1)]
+        assert checks.entries_per_erase(entries, both) == pytest.approx(16)
+        assert checks.entries_per_erase(entries, [(10 * i + 1, 0) for i in range(offset, 400, 14)]) == pytest.approx(14)
+    assert checks.entries_per_erase([1, 2, 3], [(2, 0)]) == 3
+    assert checks.entries_per_erase([10], [(11, 0), (12, 0)]) == 0
+
+
+@pytest.mark.parametrize("name,wear", [("mirrored", 16), ("page_of_15", 15), ("page_of_14", 14)])
+def test_the_wear_of_a_layout_is_the_same_at_every_seed(name, wear, tmp_path):
+    (tmp_path / "lib").mkdir()
+    library = host_twin.build(predict.patched(name, tmp_path, 2), tmp_path / "lib", 2)
+    for seed in range(1, 21):
+        found = next(f for f in host_twin.judge(library, seed, 2) if f.id == "wear")
+        assert found.margins[0].worst == pytest.approx(wear) and found.ok == (wear >= 15), (seed, found.detail)
 
 
 def test_the_starter_fails_what_level_2_adds(tmp_path):
@@ -179,3 +202,15 @@ def test_a_lid_that_did_not_move_as_planned_is_void(tmp_path):
     i = next(i for i, line in enumerate(lines) if line.startswith("LID"))
     with pytest.raises(checks.EvidenceError):
         checks.read(plan, lines[:i] + lines[i + 1:])
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_pack_holds_every_row_of_expected(level, tmp_path):
+    import pack
+    from labkit.matrix import parse_expected
+
+    count = pack.write_pack(level, tmp_path / "pack", (13,))
+    rows = [line.split("\t") for line in (tmp_path / "pack/ROWS.tsv").read_text().splitlines()]
+    assert len(rows) == count and all((tmp_path / "pack" / tree / "src/main.c").is_file() for _, tree, _ in rows)
+    expected = parse_expected((ROOT / "tests/mutations/EXPECTED").read_text(), str(level))
+    assert {label.split("@")[0] for label, _, _ in rows} == set(expected.mutants) | {"reference", "starter"}

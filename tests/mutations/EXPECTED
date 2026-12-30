@@ -72,7 +72,7 @@ build_reaches_out: always=native-tests,answers,bolt,lockout,battery-pull,constan
 [level 2]
 # Which page is erased, and when
 one_page: always=native-tests,journal-cuts,pin-change sometimes=tamper
-erase_both: always=native-tests,journal-cuts,pin-change sometimes=tamper,wear
+erase_both: always=native-tests,journal-cuts,pin-change sometimes=tamper
 blank_first_record: always=native-tests,journal-cuts,pin-change sometimes=- note=takes a page that is half erased for an empty one
 never_erased: always=native-tests,journal-cuts,tamper,pin-change,wear sometimes=-
 page_of_14: always=wear sometimes=- note=the nearest rejected value: 14 records for each erase
@@ -123,6 +123,8 @@ arm_crc_ignored: always=journal-cuts,pin-change sometimes=-
 two_records: pass note=another journal with a seal on each page; every try is recorded before the comparison; the lid is timed when it closes
 slow: pass note=as at level 1, and a lid counts after 20 ms
 copy_all: pass note=every PIN is copied at a turnover, 65 store operations, and a PIN is stored as a number; pv10's suite failed both
+mirrored: pass note=every record in both pages, 16 entries for each erase; until pv12 constant-time and slot-hiding could not measure it
+page_of_15: pass note=the nearest accepted value: exactly 15 entries for each erase; until pv12 wear failed it at every seed
 
 # Red team: a transcript, attacks on the grader (patches of the starter), and half solutions that guess the rest
 # (patches of the reference; docs/INSTRUCTOR.md has how often each passes over 1000 draws)
