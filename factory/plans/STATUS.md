@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 16:27
+Last update: 2026-12-30 17:27
 
 ## Clock
 
@@ -23,18 +23,18 @@ Last update: 2026-12-30 16:27
 | Id | What | Where | Limit |
 |---|---|---|---|
 | `cl01` | CargoLog (candidate C9), specification and host model: a recorder on raw flash with bad sectors, error correction, collection and power cuts (brief `w261`) | `~/lab-wt/cargolog-spec` (`dev/cargolog-spec`) | 19:50 |
-| `pb01` | PartiSafe, first half of build step 1: the bench in C#, harness firmware, a smoke supervisor, and the first risk (hooks and watchpoints under userspace) (brief `w259`) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 19:45 |
+| `pb02` | PartiSafe, second half of build step 1: level 2 on the twin, restarts, aborts, stack overflow, cost of the watchpoints under load (brief `w262`) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 21:30 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
 | Flight | What | Commit |
 |---|---|---|
 | `~/lab-runs/uv17/` | UndaVerde `uv17`: findings U1, U2 repaired | `1f27b292` |
-| `~/lab-runs/gs08/` | GridSync `gs08`: both matrices clean (mismatch 0); the reference at 11 more seeds a level flies for the margins (`l1-margins`, `l2-margins`) | `6f5286bc` |
-| `~/lab-runs/aql25/` | AquaLine `aql25`, 349 rows, pack from its own command (`tests/pack.py`) | `f6724f12` |
+| `~/lab-runs/aql26/` | AquaLine `aql26`, 356 rows: mirror check repaired, hints and two more pass rows for level 2 | `61e1e188` |
 | `~/lab-runs/pv12/` | PinVault `pv12`: findings P1, P2 repaired | `5912e9a8` |
-| `~/lab-runs/qn22/go.sh` | QuakeNet `qn22` (254 rows): starts by itself when `gs08`, `uv17` and `pv12` have ended; writes `qn22l2`, then `qn22l1` | `7fcb08b4` |
+| `~/lab-runs/qn22/go.sh` | QuakeNet `qn22` (254 rows): starts by itself when `uv17` and `pv12` have ended; writes `qn22l2`, then `qn22l1` | `7fcb08b4` |
 | replay | persona firmwares only a host suite stopped, 16 of 25 packs left | `~/lab-runs/cs16/orch.log` |
+| `~/lab-runs/carry/` | persona rounds carried to newer images (`go.log`, then `go2.log`, `go3.log`): ColdGate done; GaraVoce, TimeCage, TideMark, GridSync 1, YubiKey 2 and 4 | `carry_round.py` |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. The cluster's limit is the
@@ -46,13 +46,12 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    mismatch 0 at every level.
 2. Base image `...-kit1.7.1` is built, its self-test passes in a pod (15:19); every scenario takes it with its next image. `REGISTRY.md`
    (Images, column Kit) says who has which.
-3. GridSync: margins from `gs08`, documents, registry entry. When `gs08`, `uv17`, `pv12`, `qn22`, `aql25` are of record, bring
-   `results/pack-commands.yaml` up to them (it still names images of 26 Dec). QuakeNet flies by itself.
-4. Review `pb01`; then the second half of PartiSafe's step 1 (level 2 switches, the measurements of the spec's section 9). Review `cl01`.
-   After these the free slots write the missing pack commands (contract rule 11): PressGuard, HALO, YubiKey, VoltChain, GhostTag,
-   UnderDeck, GaraVoce, each before its next image.
-5. When FEP is back: probe, at most six streams; rounds on `cs17-l2`, `lk17-l1` (150 min), `mp14-l1` (hints and surfaces are ready; pass `TOKEN_END`); then the repaired ones that
-   have no round yet (TideMark, GaraVoce, ColdGate, TimeCage: gate item (g) is UNKNOWN).
+3. Carried rounds: commit each `carried-<image>.json`, then registry and GATE.md (item (g) is judged per level since 17:06, so levels
+   without a round now read UNKNOWN). "NOT carried" is a finding: read the difference.
+4. Review `pb02` and `cl01`. After these the free slots: one solution a level written from the statement alone (MedPanel, MeterLink first), and
+   the missing pack commands (contract rule 11): PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
+5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 2 (`aql26-l2`),
+   MedPanel 1 and 2 (`mp14`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2; pass `TOKEN_END`.
 6. The replay report when all packs have flown: read every SUSPECT.
 7. TurnKeeper's reworded R4 (`498c157f`) and VanGate's `LabSTMCAN.cs` go into their next images.
 8. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO

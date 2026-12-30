@@ -1,0 +1,78 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/coldgate",
+ "from": "cg15-l1",
+ "to": "cg17-l1",
+ "surface_sha256": "b9904a3975adeee2a7eeac2c3320080a65aff9eee7a106b52cd5bbd6ec67e825",
+ "surface_files": 18,
+ "judged_runs": 8,
+ "same": 8,
+ "carried": true,
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    865848903
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    764754963
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    1799920188
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    1736399023
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r03",
+   "seeds": [
+    1226309754
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    160775703
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    231032803
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/coldgate-cg17-l1",
+ "written": "2026-12-30T17:06"
+}

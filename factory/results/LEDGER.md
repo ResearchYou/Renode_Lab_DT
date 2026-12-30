@@ -4944,3 +4944,30 @@ fallback rule); I did the rest of the queue myself.
 - GridSync `gs08`: both matrices as EXPECTED says, 38 and 34 mutants, 4 and 3 solutions. The matrix flies the reference at two seeds only,
   so 11 more a level are flying before its margins are written: a margin over two seeds would look better than it is.
 - Seven scenarios still have no pack command of their own: PressGuard, HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce.
+
+## 30 Dec 17:27: a solution written from the statement alone found what 349 rows had not
+
+- AquaLine's level 2 never had a persona round and had no hints: the gate counted the round of level 1 for the whole scenario. Gate
+  item (g) now judges every level. To write the hints I first wrote a master from the statement and the hints alone. It lost
+  `scada-mirror` at 5 of 150 draws: the check gave the 0.6 s that a silent unit adds to a value's age only for the first 1.6 s of an
+  outage, not for every probe. One design (reply wait 130 ms, pause 65 ms, last due row first) lost it at 23 of 40.
+- Flight `aql25` stopped at 17:03 for that. Repaired in `45e5e54e`: the 0.6 s last for the whole outage. 63 designs at 40 draws each on
+  the host twin: none loses the check any more (6 of the first 42 did), the 146 mutant runs fail what they failed before. `aql26`
+  (`61e1e188`, 356 rows) flies since 17:25 with two new pass rows, `by_the_hints` and `last_row_first`.
+- `au03` had varied the constants of two existing schedulers and found the heartbeat limit, but not this one, which needs another order and
+  other waits together. Lesson: vary designs, not only constants; the cheapest way is one solution a level by someone who has read only
+  the statement. That is now a backlog item for every scenario whose level no persona has passed.
+- My first version of a hint claimed that a missing `sched_analyzer_valid_set(false)` turns two checks red. It turns none red in 150 draws:
+  the given actions look at `online` too. The hint says so now, and INSTRUCTOR.md lists it as a rule without a check.
+- Correction: the message of AquaLine `f6724f12` calls `accepted/darius` the one persona who passed level 2. It is a level 1 solution of
+  image `aql15`; no persona has ever tried level 2.
+- **Rounds carried to a new image** (`factory/bin/carry_round.py`, `bd5a2f59`): when a new image shows a participant the same bytes, the
+  round's judged submissions fly again, and if every verdict and every failed check repeats, the round counts for the new image. First
+  result: ColdGate, 8 of 8 and 9 of 9 judged runs repeat (`cg15` to `cg17`), so its round counts and it passes the whole gate again. Eight
+  levels more are flying or queued. It needs no language model, so it settles part of gate item (g) while FEP is down. With the item judged
+  per level, eleven scenarios of 24 now read UNKNOWN there, among them GhostTag, YubiKey and PinVault, which passed as a whole before.
+- PartiSafe `pb01` accepted (`stm32f4/partisafe` `fc68890c`): from outside the firmware the bench sees that the plugin ran unprivileged,
+  with its own orders, and every write that reached a watched word. Seven rows at 5 seeds fail exactly what the host model says; the
+  watchpoints cost nothing measurable. I judged one log again myself (pass, same as the model) and made `stage.sh` refuse an existing
+  directory instead of deleting it. Five corrections went into the specification, among them: the secret is written again before
+  every job, since a write that got through hid a later forbidden read. `pb02` does level 2 and the remaining measurements.

@@ -162,6 +162,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "dev/aqualine-sched",
    "commit": "a828ba13f34b779ab010889c8d617ffb114a9442",
@@ -1783,6 +1784,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "audit/bms",
    "commit": "2fb978fd6cb7d2e801415e73ffe64ca031921f7b",
@@ -4172,6 +4174,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "audit/ghosttag",
    "commit": "7571d48e7548498b716658573fe87e1514cb4b4f",
@@ -5582,6 +5585,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "dev/halo-sandbox",
    "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
@@ -6755,6 +6759,7 @@
      "judged_failures_after_green_local": 6
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "dev/pressguard-wire",
    "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
@@ -8094,6 +8099,7 @@
      "judged_failures_after_green_local": 5
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "audit/underdeck",
    "commit": "5c33cd90fb78ed480cba04a9fc5d6eac53f093fa",
@@ -10018,6 +10024,7 @@
      "judged_failures_after_green_local": 3
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "audit/quakenet",
    "commit": "6978183f2fed84df8943b0771ac8d0c6243b1411",
@@ -11121,6 +11128,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "audit/skypatch",
    "commit": "7532017f0e0862a5c7ede5fd72aab2cf1ec23ec0",
@@ -11711,6 +11719,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "audit/vangate",
    "commit": "d1cfece2d7639298de05a87a4c3157e2aa3950e2",
@@ -13049,6 +13058,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "dev/yubikey-l3-statement",
    "commit": "eb974926f970089f765a2c30b80fdf85d3bf548b",
@@ -14254,6 +14264,7 @@
      "judged_failures_after_green_local": 2
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "gridsync/scenario",
    "commit": "59e54542e90d78b634ab8158439dd3324cbfb997",
@@ -15154,6 +15165,7 @@
      "judged_failures_after_green_local": 14
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "pinvault/scenario",
    "commit": "193e6b1c8a22e3c86126c112a2a0d128eed8eb1a",
@@ -15948,6 +15960,7 @@
      "judged_failures_after_green_local": 2
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "stm32f4/meterlink",
    "commit": "8f511ae93392003465e2e30c53a7c1642565b34d",
@@ -16626,6 +16639,7 @@
    ],
    "candidate_images": [],
    "rounds": [],
+   "carried": [],
    "error": null,
    "branch": "stm32f4/medpanel",
    "commit": "fa96360676a8fa4e5d89628cf6970a3f625bc2ed",
@@ -17375,6 +17389,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "dev/garavoce-pace-marks",
    "commit": "779542d913e6376fd5ed3f06ce30534980b3caf3",
@@ -18313,6 +18328,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "carpatsat/scenario",
    "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
@@ -19392,6 +19408,7 @@
      "judged_failures_after_green_local": 2
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "dev/tidemark-pace-marks",
    "commit": "4c1767e22f9fd34bc8157981e8a8ecd3f4d65a51",
@@ -20228,6 +20245,22 @@
      "first_run_passes_untroubled": 4,
      "judged_failures": 3,
      "judged_failures_after_green_local": 0
+    }
+   ],
+   "carried": [
+    {
+     "from": "cg15-l1",
+     "to": "cg17-l1",
+     "judged_runs": 8,
+     "same": 8,
+     "carried": true
+    },
+    {
+     "from": "cg15-l2",
+     "to": "cg17-l2",
+     "judged_runs": 9,
+     "same": 9,
+     "carried": true
     }
    ],
    "error": null,
@@ -21162,6 +21195,7 @@
      "judged_failures_after_green_local": 5
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "undaverde/scenario",
    "commit": "6e41a515c9fb2d83cfc27a1d8054f55dd65fd4a1",
@@ -22666,6 +22700,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "dev/timecage-pace-marks",
    "commit": "5e9e70fb7cb87ab95d45e3df3f1954390f84e255",
@@ -24024,6 +24059,7 @@
      "judged_failures_after_green_local": 3
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "quiettick/scenario",
    "commit": "f3d0a8930be7580beba7f98d0a8502d423370ba1",
@@ -25064,6 +25100,7 @@
      "judged_failures_after_green_local": 0
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "stackwatch/scenario",
    "commit": "a08be5f1ae3f654e3ad5b58277c39e832ff08cf5",
@@ -26175,6 +26212,7 @@
      "judged_failures_after_green_local": 11
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "turnkeeper/scenario",
    "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
@@ -27254,6 +27292,7 @@
      "judged_failures_after_green_local": 14
     }
    ],
+   "carried": [],
    "error": null,
    "branch": "steadycut/scenario",
    "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",

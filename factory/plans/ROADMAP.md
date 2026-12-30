@@ -291,3 +291,9 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Audit (30 Dec 16:19): both repairs of `au03` accepted and pushed: AquaLine `76ff9e7d` (heartbeat gap 1.8 s, rows `waits_long`, `waits_short`), QuakeNet `7fcb08b4` (1.86 s in the statement, rows `confirm-106`, `-186`, `-200`). Both move to kit 1.7.1. `qn22` is queued; `aql25` waits for its pack command (`aq25`).
 
 > Kit per image (30 Dec 16:19): the line of 29 Dec 23:58 counts HALO and AquaLine among the images on kit 1.7.0; their images of record carry 1.6.0. `REGISTRY.md` now has the kit of every image. Moving to 1.7.1: GhostTag's `tests/test_participant_build.py` expects uid 61234 in its output; PressGuard's test is repaired (`4acaf6fb`).
+
+> PartiSafe (30 Dec 17:27): first half of build step 1 accepted (`stm32f4/partisafe` `fc68890c`), the first risk is closed; second half (level 2 kinds, 100 restarts, aborts, stack overflow, watchpoint cost under load) with `pb02`. In step 3 the smoke's `SMOKE` lines and the bench's MARK register go.
+
+> AquaLine (30 Dec 17:27): `aql25` stopped, `aql26` flies (`61e1e188`): mirror check repaired, level 2 has a hint ladder and two more pass rows. Level 2 needs its first persona round when FEP is back.
+
+> Backlog (30 Dec 17:27): one solution a level written by a worker who reads only the statement, then flown at many draws, for every level no persona has passed: MedPanel 1 and 2, MeterLink 1 and 2, CarpatSat 2, GridSync 2, GhostTag 2, YubiKey 4.
