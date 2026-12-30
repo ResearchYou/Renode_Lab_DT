@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 21:38
+Last update: 2026-12-30 21:46
 
 ## Clock
 
@@ -48,10 +48,10 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 3. Carried rounds: 143 of 143 judged runs of seven scenarios repeat, all committed. `vg11` shows the same bytes as `vg10`; its three
    rounds are queued (`go5`). "NOT carried" is a finding: read the difference. The other packs of `go5` and `go6` are regression runs
    (`REGRESSION.json` in the pack): a pass that fails now is explained before the image is of record. Do the same for `ps22` once its images exist.
-4. Review `so02` (00:30) and `cl02` (02:00). The next free slot goes to PartiSafe's grader (`w267-pb04`, ready, 6 pods); then solves from the
-   statement alone (CarpatSat 2, GridSync 2, GhostTag 2, YubiKey 4); then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
+4. Review `so02` (00:30) and `cl02` (02:00). Briefs ready for the next free slots, in this order: PartiSafe's grader (`w267-pb04`,
+   6 pods), then five right designs nobody has flown (`w268-au04`: SkyPatch, UnderDeck, YubiKey, VanGate, PressGuard; 10 pods); then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
 5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 1 and 2 (`aql26`), QuakeNet 2 (`qn24-l2`),
-   MedPanel 1 and 2 (`mp14`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
+   MedPanel 1 and 2 (`mp15`, being tested), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
 6. `vg11` and `ps22` clean -> registry entry, `pack-commands.yaml` entry; `ps22` also needs pairs with node logs and new rounds on four levels
    (the statement changed). Waiting for an image: TurnKeeper's reworded R4 (`498c157f`), HALO `83b7693d`.
 7. After every round: `replay_rejected.py` before its numbers are used (five right firmwares had been refused, LEDGER 30 Dec 18:43).
