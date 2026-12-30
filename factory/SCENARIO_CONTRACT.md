@@ -350,6 +350,11 @@ The build and the host suite execute the participant's code natively in the grad
   reference or the mutants. Secrets are drawn after its last process is dead.
 - No verdict, count or summary comes from a process that holds participant code, nor from text the
   firmware prints. A host suite returns raw values and `labkit.hostjudge` compares them.
+- A host case holds for every correct design, not for the reference. It takes no number of steps for granted, uses
+  no input the interface rules out, and asks for a value only where the statement fixes it. `accepted/` holds the
+  most natural other design of each part, not variations of the reference. After a round the firmwares that only
+  the host suite stopped are flown past it ([personas/README.md](personas/README.md)): PinVault's suite had failed
+  21 correct journals and CarpatSat's five of six first planners with every gate item green.
 - Before the emulated run every process of that user is killed and checked dead, and the trusted
   files are compared with the record taken before. A difference fails the check `trusted-inputs`.
 - Root opens no file by name in a directory that user can write; it uses `Sandbox.fetch`.

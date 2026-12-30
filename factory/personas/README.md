@@ -141,6 +141,20 @@ pairs. State pass in budget and pass at all separately, and give the median minu
 per persona kind (expert/novice) next to the counts; do not report a single pass count that
 hides passes after the planned budget.
 
+## After a round: is the host suite right?
+
+A red host suite ends a judged run before the simulation, so a wrong case looks like a student's mistake. Fly the
+firmwares that only the host suite stopped past it, on the image of record:
+
+```bash
+factory/bin/replay_rejected.py pack OUT --scenario <name>     # one tree per different firmware, two seeds
+lab batch --image renode-lab/<image>:<tag> --rows OUT/<tag>/ROWS.tsv --pack OUT/<tag> --id <id> --out OUT/<tag>/runs
+factory/bin/replay_rejected.py report OUT
+```
+
+A SUSPECT is a firmware to which only the host suite objects, on every seed. Either the case is wrong, or the twin
+has no check for what it found; read the case before the round's numbers are used.
+
 ## Before a round: the statement jury
 
 [JURY.md](JURY.md): the same personas answer closed questions about the statement, without a cluster run;
