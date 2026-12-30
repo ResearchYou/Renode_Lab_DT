@@ -256,15 +256,19 @@ def test_label_flown_at_other_settings(repo: Path, tmp_path: Path, capsys: pytes
 def test_a_row_may_fly_at_more_settings_than_its_class(tmp_path: Path) -> None:
     """AquaLine flies a design a check used to fail also at the seed it failed at: stricter, not a problem. A row
     with fewer settings than the others stays one, also in a class of two."""
-    def problems(seeds: dict[str, str]) -> list[str]:
+    def problems(seeds: dict[str, str], note: str = "") -> list[str]:
         expected = tmp_path / "EXPECTED"
-        expected.write_text("[level 1]\n" + "".join(f"{name}: pass\n" for name in seeds))
-        settings = {name: {frozenset({("SEED", seed)}) for seed in given} for name, given in seeds.items()}
+        expected.write_text("[level 1]\n" + "".join(f"{name}: pass{note}\n" for name in seeds))
+        settings = {name: {frozenset({("SEED", seed)}) for seed in given} or {frozenset()} for name, given in seeds.items()}
         return [one["label"] for one in pack_check.expected_facts([expected], 1, set(seeds), settings)["settings"]]
 
     assert problems({"a": "12", "b": "12", "c": "129"}) == []
     assert problems({"a": "12", "b": "12", "c": "19"}) == ["c"]
     assert problems({"a": "1", "b": "12"}) == ["a"]
+    # UndaVerde and StackWatch fly one row with no variable at all, as the platform does; the note has to say so
+    assert problems({"a": "12", "b": "12", "c": ""}) == ["c"]
+    assert problems({"a": "12", "b": "12", "c": ""}, " note=the reference graded as a participant is") == []
+    assert problems({"a": "12", "b": "12", "c": "1"}, " note=the reference graded as a participant is") == ["c"]
 
 
 @pytest.mark.parametrize("note, problems", [("at seeds 1 and 2 only, where it fails", 0), ("at seeds 1 and 7", 1)])

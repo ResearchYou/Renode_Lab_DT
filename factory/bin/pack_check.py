@@ -346,6 +346,9 @@ def expected_facts(paths: list[Path], level: int, flown: set[str],
         want = expected.mutants[label]
         fixed = scenario_registry.FIXED_SEEDS.match(want.note)
         if fixed is None:
+            flown_at = {pair for one in settings_by_label.get(label, set()) for pair in one}
+            if not flown_at and "graded as a participant is" in want.note:
+                continue  # the platform's own way: no variable at all, the image draws the seed
             classes[want.declared or ""].append(label)
             continue
         # Contract rule 8: such a row flies at the seeds its note names, whatever its class flies at. A pack may hold

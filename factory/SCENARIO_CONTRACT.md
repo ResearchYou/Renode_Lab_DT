@@ -201,10 +201,10 @@ measures the second; one submission that does not repeat, and the round does not
   needs a situation (a transient, a retry) must arise with every correct design (CarpatSat's R14 did not, 30 Dec).
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
-- **Rule 11, packs.** A scenario commits one command that writes the pack of a level (`factory/results/pack-commands.yaml`). A pack,
-  copied ones too, is flown only after `factory/bin/pack-check` exits 0 on it: every tree a rows file flies is the tree that command gives
-  at the commit it names, and the level's packs together (a supplementary pack is one flown beside the level's own) fly the controls and every
-  applicable EXPECTED row at its class's settings. The gate does not check it yet. (Two packs flew a `reference` row that was another tree; both passed.)
+- **Rule 11, packs.** A scenario commits one command that writes a level's pack (`factory/results/pack-commands.yaml`), and a pack flies only
+  after `factory/bin/pack-check` exits 0: every tree is the tree that command gives at the commit it names, and the level's packs together fly the
+  controls and every applicable EXPECTED row at its class's settings; a row "graded as a participant is" (its note) may fly with no variable at
+  all. The gate does not check it yet. (Two packs flew a `reference` row that was another tree; both passed.)
 - **The grader's own directory.** The grader writes only below its own run directory and deletes nothing it did not create.
   The gate does not check it. (yk14 emptied `/workspace/output` at its start, and with it the batch's results.)
 - **Rule 12, several machines.** Every timer and model GPIO interrupt of a machine that is not created last arrives at the next
