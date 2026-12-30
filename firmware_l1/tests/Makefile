@@ -1,5 +1,6 @@
 CC ?= cc
-CFLAGS ?= -std=c11 -Wall -Wextra -Werror -O2
+CFLAGS ?= -std=c11 -Wall -Wextra -O2 -Werror=implicit-function-declaration \
+          -Werror=int-conversion -Werror=incompatible-pointer-types
 CPPFLAGS += -I../include -I../src
 
 SRC = ../src/pg_codec.c ../src/supervision.c ../src/inputs.c ../src/twohand.c \

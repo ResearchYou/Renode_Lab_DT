@@ -30,6 +30,9 @@ LEVEL1 = ("twohand", "valvemon", "crossmon")
 APP = ("src/main.c", "CMakeLists.txt", "prj.conf", "app.overlay")  # given complete at every level
 CFLAGS = ("-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-Wno-unused-function",
           "-fshort-enums")  # as the Cortex-M4 ABI has it, so that the structs are the same on both (board.py)
+# The participant's half: a warning about style, or one the compiler is wrong about, refuses nobody.
+MODULE_CFLAGS = (*(f for f in CFLAGS if f != "-Werror"), "-Werror=implicit-function-declaration",
+                 "-Werror=int-conversion", "-Werror=incompatible-pointer-types")
 JUDGE_UID = 65534  # not root, not the participant user
 WALL_S = 120
 
@@ -143,7 +146,7 @@ def judge(box: Any, staged: Path, level: int, folder: Path, record: Path | None 
     given = box.give(HERE / "rpc_server.c", f"{copy}_server.c")
     if not (box.given / "rpc.h").exists():
         box.give(HERE / "rpc.h", "rpc.h")
-    built = box.run(["gcc", *CFLAGS, *(["-DPG_RPC_LEVEL1"] if level == 1 else []), f"-I{copy}/include",
+    built = box.run(["gcc", *MODULE_CFLAGS, *(["-DPG_RPC_LEVEL1"] if level == 1 else []), f"-I{copy}/include",
                      f"-I{copy}/src", f"-I{box.given}", "-o", f"{copy}_server", str(given),
                      *(f"{copy}/src/{n}" for n in sources)])
     if not built.ok:
