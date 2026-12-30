@@ -6,7 +6,8 @@
     python3 -B tests/pack_rows.py --level 2 --part matrix --only window_4 --out PACK
 
 matrix: the reference at seeds 1 and 2 and seed 1 again, every mutant and accepted alternative
-at seeds 1 and 2 with ML_RUN_ANYWAY=1, and the graded starter (no ML_RUN_ANYWAY).
+at seeds 1 and 2 with ML_RUN_ANYWAY=1, and the graded starter (no ML_RUN_ANYWAY);
+at level 2 also the starter past its red host suite (starter_any).
 calibration: reference@s1, the graded starter, and ns_zero@s1 (level 1) or window_4@s1
 (level 2) with ML_RUN_ANYWAY=1.
 An overlay holds the student's two files; patches are applied here (the image has no `patch`).
@@ -88,6 +89,9 @@ def main(argv=None) -> int:
                     ("reference@s1-again", "reference", "ML_SEED=1 ML_RUN_ANYWAY=1")]
             rows += [(f"{n}@s{s}", n, f"ML_SEED={s} ML_RUN_ANYWAY=1") for n in names for s in (1, 2)]
             rows.append(("starter", "starter", ""))
+            if level == 2:      # what the untouched starter fails once its red host suite does not end the run
+                tree(pack / "starter_any", ROOT / STARTER[level])
+                rows += [(f"starter_any@s{s}", "starter_any", f"ML_SEED={s} ML_RUN_ANYWAY=1") for s in (1, 2)]
     (pack / "ROWS.tsv").write_text(
         "".join(f"{label}\tbase=base overlay={name}\t{env}\n" for label, name, env in rows),
         encoding="ascii")

@@ -81,3 +81,4 @@ stored_frames: pass note=accepted alternative
 t1_250ms: pass note=accepted alternative
 reference: pass
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is, a drawn seed
+starter_any: always=host-tests,reads,split,ignores,long,frame-size,window-limit,window-used,not-ready,retransmit,once,idle-end sometimes=- class=red-team note=the same tree with ML_RUN_ANYWAY=1 (as flown on lk17): what is left to do at level 2

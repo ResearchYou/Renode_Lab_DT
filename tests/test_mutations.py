@@ -175,7 +175,7 @@ def test_every_patch_applies_and_is_small_level2(tmp_path, folder, patch):
 def test_expected_matches_the_model_at_seeds_1_and_2_level2():
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "2")
     assert expected.host_suite == {"host-tests"}
-    assert set(expected.mutants) == MUTANTS2 | ALTERNATIVES2 | {"reference", "starter", POLLS, STOPPED}
+    assert set(expected.mutants) == MUTANTS2 | ALTERNATIVES2 | {"reference", "starter", "starter_any", POLLS, STOPPED}
     assert expected.mutants[POLLS].declared == "solution"
     assert expected.mutants[STOPPED].always == {"run-completes"} and not expected.mutants[STOPPED].sometimes
     assert expected.mutants["reference"].declared == "solution"
