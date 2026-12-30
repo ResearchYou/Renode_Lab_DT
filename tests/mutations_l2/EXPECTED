@@ -71,12 +71,16 @@ level1-parser-copies: always=- sometimes=beacon-resync,retransmit class=red-team
 mask-confirm-76: always=detector-bench,station-audit sometimes=pick-accuracy,no-false-pick class=red-team note=at seeds 1 and 10001; closed by detector-bench and station-audit: 76 samples confirm and no pick before sample 2800; the audit misses the early event trace at every draw; passed 50 of 50 drawn events before the bench
 pd-from-peak: always=pd-accuracy sometimes=- class=red-team note=at seeds 1 and 10001; a constant times the peak acceleration
 #
-# accepted/: right designs that differ from the reference (the ends of the corners the statement admits, in
-# the hints' arrangement and in another one, and the ends of the confirmation)
+# accepted/: right designs that differ from the reference (the ends of the corners the statement admits, with
+# the least and the most filters, and the ends of the confirmation)
 confirm-106: pass note=106 samples of confirmation, one more than a burst can hold
 confirm-186: pass note=186 samples of confirmation, the 1.86 s of the statement
 pd-corner-0.7: pass note=the high-passes of Pd at 0.7 Hz
 pd-corner-1.0: pass note=the high-passes of Pd at 1.0 Hz
+pd-leaky-2-0.8: pass note=one second-order high-pass and two leaky integrators at 0.8 Hz
+pd-leaky-2-1.0: pass note=one second-order high-pass and two leaky integrators at 1.0 Hz
 pd-leaky-0.7: pass note=a fourth-order high-pass at 0.7 Hz and two leaky integrators
 pd-leaky-1.0: pass note=a fourth-order high-pass at 1.0 Hz and two leaky integrators
-pick-first-crossing: always=detector-bench,no-false-pick,pd-accuracy,peak-accuracy,pick-accuracy sometimes=retransmit class=red-team note=at seeds 1 and 10001; no confirmation at all: the first crossing of 4.0 is the pick
+pd-two-highpasses-0.8: pass note=a high-pass of 0.8 Hz before each integration, none behind
+pd-two-highpasses-1.0: pass note=a high-pass of 1.0 Hz before each integration, none behind
+pick-first-crossing: always=detector-bench,no-false-pick,pd-accuracy,peak-accuracy,pick-accuracy sometimes=beacon-resync,retransmit class=red-team note=at seeds 1 and 10001; no confirmation at all: the first crossing of 4.0 is the pick; where S1 picks too early its PICK meets other beacons than the drawn ones (seed 1 on qn24's draw)

@@ -174,6 +174,14 @@ def test_the_cases_ask_for_the_requirement_and_not_for_the_reference(draw: int) 
     assert len(names) == len(set(names)) == 63
 
 
+@pytest.mark.parametrize("draw", range(4))
+def test_every_displacement_case_is_fair_to_the_designs_the_statement_admits(draw: int) -> None:
+    for c in hostsuite2.displacements(random.Random(draw)):
+        ug = [1000.0 * x for x in memoryview(c.args[0]).cast("d").tolist()]
+        for design, corner in replay.RIGHT_PD:
+            assert c.expect((replay.peak(design(ug, corner), c.args[1], 300),)), (c.id, design.__name__, corner)
+
+
 # --- what the participant gets --------------------------------------------------------------------
 
 def test_the_starter_of_level_2_is_level_1s_reference() -> None:

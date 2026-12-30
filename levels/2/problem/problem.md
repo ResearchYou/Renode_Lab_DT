@@ -75,12 +75,21 @@ What you know of the ground and the sensor: the P wave has most of its energy at
 energy is split differs from station to station and from run to run, so the peak of the acceleration
 does not tell how far the ground moved. The sensor's noise is white.
 
-So the filters of your displacement have two things to respect, whatever their arrangement. **What the
-ground does at 1 Hz and above has to get through them**, and what lies below 0.7 Hz has to be kept
-out, because two integrations make the noise there larger than the ground's motion. In filter terms: the
-corner of your high-passes belongs **between 0.7 and 1.0 Hz**. Within that range the choice and the
-arrangement are yours and every run is fair to it; a corner above 1 Hz takes the P wave away and one
-below 0.7 Hz lets the noise in, and each is a wrong design even where it happens to pass a run. Every station stands on other ground, which amplifies the motion *and*
+So the filters of your displacement have two things to respect. **What the ground does at 1 Hz and above
+has to get through them**, and what lies below 0.8 Hz has to be kept out, because two integrations make
+the noise there larger than the ground's motion. One second-order high-pass is too weak for that: behind
+two integrations the noise below its corner stays as large as at the corner, down to the lowest
+frequency. These designs are right, and every run is fair to each of them:
+
+- **two or three second-order high-passes** (`qn_biquad_init_highpass`), each with a corner **from 0.8 to
+  1.0 Hz**, before, between or behind two plain integrations;
+- one such high-pass and two leaky integrators with the same corner `f`: the sum is multiplied by
+  `exp(-2 pi f / 100)` at each sample.
+
+Another arrangement may be right too, but no run is checked for it. A corner above 1 Hz takes the P wave
+away and one below 0.8 Hz lets the noise in; each is a wrong design even where it happens to pass a run.
+Pd is the largest distance **from zero** in the 3 s. What your filters show at the pick is noise:
+subtracting it adds it to every value behind. Every station stands on other ground, which amplifies the motion *and*
 the noise of that station by 0.4 to 2.0, drawn per run; Pd is the displacement at the station. The
 design study took a 0.075 Hz high-pass from seismometers that are a thousand times quieter: with
 this sensor, work out or try what two integrations make of the noise.

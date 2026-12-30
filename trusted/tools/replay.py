@@ -213,6 +213,45 @@ def displacement_leaky_um(samples_ug: list[int], corner_hz: float) -> list[float
     return values
 
 
+def displacement_two_um(samples_ug: list[int], corner_hz: float, leaky: bool = False) -> list[float]:
+    """The least high-pass the statement of level 2 admits, fourth order in all: two second-order ones and
+    plain integrations (where they stand in the chain changes nothing), or, ``leaky``, one and two leaky
+    integrators with the same corner."""
+    w0 = 2.0 * math.pi * corner_hz / QN_RATE_HZ
+    alpha = math.sin(w0) * math.sqrt(0.5)
+    a0 = 1.0 + alpha
+    b0 = (1.0 + math.cos(w0)) / 2.0 / a0
+    a1, a2 = -2.0 * math.cos(w0) / a0, (1.0 - alpha) / a0
+    leak = math.exp(-w0) if leaky else 1.0
+    values = [z * G_M_S2 for z in samples_ug]
+    for stage in range(2):
+        z1 = z2 = total = 0.0
+        for i, x in enumerate(values):
+            if stage == 0 or not leaky:
+                y = b0 * x + z1
+                z1 = -2.0 * b0 * x - a1 * y + z2
+                z2 = b0 * x - a2 * y
+                x = y
+            total = leak * total + x / QN_RATE_HZ
+            values[i] = total
+    return values
+
+
+def displacement_two_leaky_um(samples_ug: list[int], corner_hz: float) -> list[float]:
+    return displacement_two_um(samples_ug, corner_hz, leaky=True)
+
+
+# Every design and corner of Pd that each drawn run and each case of the host suite has to be fair to. The
+# statement of level 2 admits 0.8 to 1.0 Hz and fourth to sixth order; the higher orders also stand 0.7 Hz.
+# The ones that refuse most come first.
+RIGHT_PD = (
+    (displacement_two_um, 0.8), (displacement_two_leaky_um, 0.8), (displacement_two_um, 1.0),
+    (displacement_two_leaky_um, 1.0), (displacement_two_um, 0.9), (displacement_two_leaky_um, 0.9),
+    (displacement_um, 0.7), (displacement_leaky_um, 0.7), (displacement_um, 1.0), (displacement_leaky_um, 1.0),
+    (displacement_um, 0.8), (displacement_leaky_um, 0.8), (displacement_um, 0.9), (displacement_leaky_um, 0.9),
+)
+
+
 def peak(values: list[float], first: int, count: int) -> float:
     return max(map(abs, values[max(0, first):max(0, first) + count]), default=0.0)
 

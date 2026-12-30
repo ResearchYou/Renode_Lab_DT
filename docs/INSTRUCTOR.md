@@ -215,9 +215,9 @@ at level 2, every station's split of the P into 1, 2 and 3 Hz are drawn per run.
 drawn time from 12.5 to 24 s, so status bit 0 has to change in the right HEARTBEAT). At level 2 no constant is a
 right Pd in any run (the largest Pd of a run is more than 2.25 times the smallest).
 
-**Right designs that differ from the reference** are trees too: [accepted/](../accepted/README.md), Pd with a
-corner of 0.7 or 1.0 Hz, in the hints' arrangement and as a fourth-order high-pass with leaky integrators, and a
-confirmation of 106 or 186 samples. Every drawn run has to pass them.
+**Right designs that differ from the reference** are trees too: [accepted/](../accepted/README.md), Pd with two
+second-order high-passes, or one and two leaky integrators, at 0.8 and 1.0 Hz, the stronger filters at 0.7 and
+1.0 Hz, and a confirmation of 106 or 186 samples. Every drawn run has to pass them.
 
 **Closed in qn17** (mutant `parser-waits-for-length`, which reported a beacon only once the claimed length was
 over): F7 is S1's, whose slot no station's frame precedes, and `7E 14 3B C4 91` stands before the first beacon that
@@ -407,7 +407,7 @@ the host suite, `drift-table` `sync-accuracy` and `tdma-discipline`, the fixed c
 | pick 100 ms | as level 1, confirmed after 140 samples | 73.8 ms | 26 % | 0 of 60 runs; 201 of 400 raw events without the rules of `draw_run.py` |
 | PICK sent in 3 s | the ratio may be watched for longer | 2.17 s by design (0.25 + 1.4 + 0.2 + rounding) | 28 % | 0 |
 | peak 20 % | against the window at the station's own pick, two samples of play | equal within 1 unit, simulated | above 90 % | 0 |
-| Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.86 to 1.35 of the true value at 0.8 Hz | 26 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8 or 1.0 Hz |
+| Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.86 to 1.35 of the true value at 0.8 Hz | 26 % (in the logarithm) | none of `replay.RIGHT_PD`, by the draw rule |
 | AMP sent in 5 s | 3 s of window and a free slot | 3.5 s by design | 29 % | 0 |
 | start in the slot, 5.4 ms | as level 1 | in margins.json | see there | 0 |
 | copies of S1's PICK | exact | exact | count | |
@@ -419,9 +419,16 @@ of the air time, 73 % of the slot that no firmware can change. Since qn14 the st
 what the longest frame leaves (20 - 14.6 = 5.4 ms), and the given `main()` runs the control thread first, in the
 starter as well. The simulation can not show such a delay: code takes no time there.
 
-Pd by the corner of the three high-passes. The statement names 0.7 to 1.0 Hz, and `draw_run.py` takes no run
-in which such a corner keeps less than 15 % of the factor (from 0.3 Hz on is not to be had: it has that margin
-at all five stations in none of 112 raw events). On the host suite a corner of 0.5 Hz passes 19 of 40 draws,
+Pd by the number and the corner of the high-passes. The statement names two or three second-order ones from 0.8
+to 1.0 Hz, or one and two leaky integrators, and `draw_run.py` takes no run in which one of `replay.RIGHT_PD`
+keeps less than 15 % of the factor. Up to qn22 it promised 0.7 to 1.0 Hz in any arrangement and asked the draws
+for sixth-order filters only: of 60 accepted runs, two high-passes failed 14 at 0.7 Hz, 5 at 0.8, 1 at 0.9 and none
+at 1.0 (two sessions had been refused for it), one alone 32 to 59. Not promised, though right in many runs: a
+fourth-order Butterworth high-pass and plain integrations (14 of 60 failed at 0.8 Hz, 1 at 1.0: it is steeper, so
+its corner lets more noise in), two high-passes and two leaky integrators (11 of 60 at 1.0 Hz, too weak a Pd),
+and Pd read from the value at the pick (22 of 60 with two high-passes at 0.8 Hz). From 0.3 Hz on is not to be had:
+it has the margin at all five stations in none of 112 raw events. Such a run is rarer now: a level 2 draw looks at
+2400 candidates on average and takes 2 to 40 s of processor time (12 seeds, mean 15). With three high-passes, on the host suite a corner of 0.5 Hz passes 19 of 40 draws,
 0.6 Hz 35, 0.65 to 1.2 Hz all 40; `make tests` fails at 0.5 and at 1.2 Hz. In graded runs (`sweep_l2.py` on the
 qn15 draw): 0.075 Hz gives 10 to 1026 times
 the true value, 0.3 Hz fails 60 of 60 runs, 0.5 Hz 38, 0.6 Hz 17, 1.2 Hz 48. No constant times the peak of the acceleration
@@ -439,7 +446,7 @@ beacon behind each possible cut (1 to 13 bytes).
 
 - Up to 25 December the simulation let a station hear n7 only. On the hub it hears the other stations and all
   the junk as well; the predictions of three parser mutants were wrong for that reason (seen on qn13).
-- A corner of 0.5 to 0.6 Hz for Pd, or above 1.0 Hz, is outside the statement but not refused by every draw.
+- A corner of 0.5 to 0.7 Hz for Pd, or above 1.0 Hz, is outside the statement but not refused by every draw.
 - A confirmation of 96 to 105 samples is refused by most draws, not all; 106 to 186 pass every one. The upper
   end is in the statement (every P holds the ratio 1.86 s, `MIN_P_RUN`), and `test_level2.c` fails above it;
   `accepted/confirm-106`, `confirm-186` and the mutant `confirm-200` keep both sides.

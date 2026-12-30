@@ -84,10 +84,12 @@ def test_no_constant_times_the_peak_is_pd_at_every_station(seed: int, tmp_path: 
 
 
 @pytest.mark.parametrize("seed", [2, 3, 5, 7])
-def test_every_admitted_corner_keeps_its_margin(seed: int, tmp_path: Path) -> None:
-    """The statement admits corners from 0.7 to 1.0 Hz: at every station of a run each of them keeps 15 % of
-    the factor 1.5, in the arrangement of the hints and in another one (a fourth-order high-pass and two
-    leaky integrators)."""
+def test_every_admitted_design_keeps_its_margin(seed: int, tmp_path: Path) -> None:
+    """The statement admits corners from 0.8 to 1.0 Hz with two or three second-order high-passes, or one and two
+    leaky integrators: at every station of a run each of them keeps 15 % of the factor 1.5, between the corners
+    of replay.RIGHT_PD as well."""
+    designs = {design for design, _ in replay.RIGHT_PD}
+    assert {corner for _, corner in replay.RIGHT_PD} == {0.7, 0.8, 0.9, 1.0} and len(designs) == 4
     truth = draw_run.write(draw_run.draw(seed, level=2), tmp_path)
     worst = 0.0
     for k, name in enumerate(qg.STATIONS, start=1):
@@ -97,8 +99,8 @@ def test_every_admitted_corner_keeps_its_margin(seed: int, tmp_path: Path) -> No
         z = replay.station_z_ug(tmp_path, k)[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[k]):]
         pick = replay.specified_pick(replay.ratios_for_samples_ug(z), replay.CONFIRM_L2)
         want = station["pd_true_cm"] * 1e4 * qg.z_pd_share(tuple(station["p_weights"]))
-        for design in (replay.displacement_um, replay.displacement_leaky_um):
-            for corner in (0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0):
+        for design in designs:
+            for corner in (0.8, 0.85, 0.9, 0.95, 1.0):
                 got = replay.peak(design(z, corner), pick, replay.PD_SAMPLES)
                 worst = max(worst, abs(math.log(got / want)) / math.log(draw_run.PD_FACTOR))
     assert worst <= 0.85, 1 - worst

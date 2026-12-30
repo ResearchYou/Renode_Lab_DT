@@ -29,7 +29,7 @@ The pick time stays the first crossing minus 25 samples.
 
 White noise of the acceleration becomes noise that grows as 1 / f^2 in the displacement: at 0.1 Hz it
 is 400 times that at 2 Hz. A high-pass has to remove everything below the P wave, but not the P wave,
-which begins at about 1 Hz. Put one in front of each integration and one behind the last:
+which begins at about 1 Hz. One in front of each integration is enough; a third behind the last makes it safer:
 `qn_biquad_init_highpass` is in `quakenet.c`. Try corners from 0.1 to 3 Hz in `test_level2.c`. The 1 g of
 gravity is a step at the first sample; after 20 s it is gone.
 

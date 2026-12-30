@@ -1,0 +1,19 @@
+diff -ru a/src/quakenet.c b/src/quakenet.c
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -313,13 +313,12 @@
+     qn_biquad_init_highpass(&p->hp_disp, QN_PD_CORNER_HZ, QN_RATE_HZ);
+ }
+ 
+-/* A high-pass before and after each integration: a constant error of the acceleration would
+- * otherwise grow with the square of time. */
++/* Two high-passes, one before each integration: what is left of the noise below the corner stays. */
+ void qn_pd_step(struct qn_pd *p, double z_mg)
+ {
+     p->velocity += qn_biquad_step(&p->hp_acc, z_mg * QN_UM_S2_PER_MG) / QN_RATE_HZ;
+     p->displacement += qn_biquad_step(&p->hp_vel, p->velocity) / QN_RATE_HZ;
+-    p->um[p->n % QN_PD_HISTORY] = (float)fabs(qn_biquad_step(&p->hp_disp, p->displacement));
++    p->um[p->n % QN_PD_HISTORY] = (float)fabs(p->displacement);
+     p->n++;
+ }
+ 

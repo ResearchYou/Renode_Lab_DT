@@ -72,7 +72,7 @@ JUDGE_S = 6  # after the P
 CTRL_DELAY_S = 0.0013
 F5_SKIPS = 40                    # 8 s: four heartbeats, the last one 8 s after the last beacon
 F5_FIRST_SF = (81, 91, 101)      # 16.2, 18.2 or 20.2 s; the gap ends by 28.2 s, before any P
-MAX_CANDIDATES = 20000           # most are refused before any sample is generated
+MAX_CANDIDATES = 100000          # most are refused before any sample is generated; level 2 needs 2400 on average
 # Every station's crystal is drawn anew, so that no table of drifts from an earlier run does: 2 ms in the
 # 8 s gap are 250 ppm, and a table passes only if all six stations are that close to it. One station at least
 # runs DRIFT_FAST_PPM fast or more: without it a clock model with no drift would pass some runs (at
@@ -102,10 +102,8 @@ NEAR_CORNER_HZ, NEAR_PD_FACTOR = 0.3, 1.6
 # Level 2: at one station at least the largest of the second that ends with the confirmation differs from
 # the peak of the second after the pick by this factor, so that the wrong window shows.
 LATE_PEAK_FACTOR = 1.25
-# The corners the statement of level 2 admits, from 0.7 to 1.0 Hz (the ends first: they fail soonest). At every
-# station of a run each of them, in the hints' arrangement and in replay.displacement_leaky_um(), keeps
-# RIGHT_MARGIN of the limit (in the logarithm).
-RIGHT_CORNERS_HZ = (0.7, 1.0, 0.8, 0.9)
+# At every station of a run each design of replay.RIGHT_PD (the corners and orders of the high-pass that the
+# statement of level 2 admits) keeps RIGHT_MARGIN of the limit (in the logarithm).
 RIGHT_MARGIN = 0.15
 F7_FIRST_CUT = (2, 3, 4)  # superframe 10 * value - 1; the last of the four is 69, before the gap
 F7_NACKS = (1, 2, 3)  # copies of S1's PICK left unacknowledged: S1 can not know how many it sends
@@ -225,11 +223,10 @@ def judge_station_l2(station: int, z_ug: list[int], p_s: float, pd_um: float,
     seen = z[:pick + replay.PD_SAMPLES]  # the filters are causal: nothing behind the window changes it
     measured = replay.peak(replay.displacement_um(seen), pick, replay.PD_SAMPLES)
     off = abs(math.log(measured / pd_um))
-    for corner in RIGHT_CORNERS_HZ:
-        for design in (replay.displacement_um, replay.displacement_leaky_um):
-            other = replay.peak(design(seen, corner), pick, replay.PD_SAMPLES)
-            if abs(math.log(other / pd_um)) > (1.0 - RIGHT_MARGIN) * math.log(PD_FACTOR):
-                return "corner", err_ms, longest, False
+    for design, corner in replay.RIGHT_PD:
+        other = replay.peak(design(seen, corner), pick, replay.PD_SAMPLES)
+        if abs(math.log(other / pd_um)) > (1.0 - RIGHT_MARGIN) * math.log(PD_FACTOR):
+            return "corner", err_ms, longest, False
     near = replay.peak(replay.displacement_um(seen, NEAR_CORNER_HZ), pick, replay.PD_SAMPLES)
     return ("displacement" if off > 0.75 * math.log(PD_FACTOR) else ""), err_ms, longest, (
         abs(math.log(near / pd_um)) > math.log(NEAR_PD_FACTOR))

@@ -191,7 +191,9 @@ def test_level2_refuses_an_event_whose_dying_station_would_pick(
     """The same rule at level 2 with its 140-sample confirmation."""
     import math
 
-    drift = {"S1": -310, "S2": -459, "S3": -288, "S4": 357, "S5": 147, "S6": -492}
+    d = draw_run.draw(10, level=2)  # an event that the draw takes
+    event = (d.event_seed, d.dead, draw_run.RUN_SECONDS, d.drift_ppm,
+             draw_run.never(d.pick_nacks, d.dead, d.f7_nacks), d.dead_from_s)
     burst = [int(round((20.0 if 12.0 <= k / 100.0 < 16.0 else 0.0)
                        * math.sin(2.0 * math.pi * 2.0 * k / 100.0) * 1000.0))
              for k in range(2120)]
@@ -204,6 +206,6 @@ def test_level2_refuses_an_event_whose_dying_station_would_pick(
             return [(0, 0, z) for z in burst], facts
         return samples, facts
 
-    assert draw_run.judge_event_l2(836300874, "S6", 45.0, drift, ["S4", "S5"], 21.2)[0] == ""
+    assert draw_run.judge_event_l2(*event)[0] == ""
     monkeypatch.setattr(qg, "station_stream", fake)
-    assert draw_run.judge_event_l2(836300874, "S6", 45.0, drift, ["S4", "S5"], 21.2)[0] == "deadpick"
+    assert draw_run.judge_event_l2(*event)[0] == "deadpick"
