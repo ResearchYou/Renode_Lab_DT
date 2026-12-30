@@ -228,6 +228,17 @@ def draw(level, seed):
         read(regs[1])                                 # the same register again: a new value
         read(regs[0], split=r.randrange(1, 4))
         add("disconnect", 200_000)
+        # lk13: R14 and R15 in level 1. Drawn after the old steps, so the old steps' drawn
+        # fields stay as they were; the two new rules' steps go in after the second reads.
+        old = list(steps)
+        add("dup", 300_000)                           # R14: directly after a one-frame read
+        read(regs[1], quiet=r.randrange(*LONG_QUIET), faults={"mute": 1})  # R15, then refuse
+        add("probe", 300_000, reg=regs[2])
+        second = [s for s in old if s["kind"] == "connect"][1]
+        connect(second["window"], second["maxi"])
+        read(regs[1], gap=r.randrange(*SHORT_QUIET))  # the new association survives a short silence
+        extra = steps[len(old):]
+        steps[:] = old[:2] + [extra[0]] + old[2:-1] + extra[1:] + [old[-1]]
     else:
         windows = [4, r.choice((1, 2)), r.randrange(2, 5)]
         r.shuffle(windows)
@@ -438,6 +449,7 @@ class Node:
         self.cache = {}
         self.vs = self.vr = 0
         self.window, self.maxi = 1, 32
+        self.idle_dropped = False
         self.reset()
 
     def reset(self):
@@ -500,6 +512,8 @@ class Node:
 
     def idle_out(self):
         self.connected = False
+        if "idle_keeps_numbers" in self.m:
+            self.idle_dropped = True
         if "idle_keeps_sending" not in self.m:
             self.reset()
 
@@ -512,8 +526,11 @@ class Node:
             self.arm_idle(connecting=True)
             self.connected = True
             self.window, self.maxi = info[0], info[1]
-            if "seq_not_reset" not in m:
+            keep_numbers = ("seq_not_reset" in m
+                            or "idle_keeps_numbers" in m and self.idle_dropped)
+            if not keep_numbers:
                 self.vs = self.vr = 0
+            self.idle_dropped = False
             self.reset()
             self.out(ACCEPT, info)
             return
@@ -548,6 +565,8 @@ class Node:
             ns = (ctrl >> 1) & 7
             self.acknowledge(ctrl >> 5)
             if ns != self.vr % 8 and "dup_accepted" not in m:
+                if "dup_advances" in m and "nr_stuck" not in m:
+                    self.vr += 1
                 self.out(ctrl_s(RR, self.vr))
                 return
             if "nr_stuck" not in m:
@@ -646,13 +665,18 @@ class Node:
 
 
 # ---- the validator -----------------------------------------------------------------------------
-CHECKS1 = ("framing", "connect", "reads", "split", "sequence", "ignores", "run-completes")
-CHECKS2 = ("long", "frame-size", "window-limit", "window-used", "not-ready", "retransmit",
-           "once", "idle-end")
+CHECKS_BASE = ("framing", "connect", "reads", "split", "sequence", "ignores", "run-completes")
+CHECKS1 = CHECKS_BASE + ("once", "idle-end")
+CHECKS2 = ("long", "frame-size", "window-limit", "window-used", "not-ready", "retransmit")
+CHECKS2_ALL = CHECKS_BASE + CHECKS2 + ("once", "idle-end")
 WEIGHT = {"build": 1, "host-tests": 1, "framing": 3, "connect": 3, "reads": 3, "split": 3,
           "sequence": 3, "ignores": 3, "run-completes": 1, "long": 3, "frame-size": 2,
           "window-limit": 3, "window-used": 3, "not-ready": 3, "retransmit": 3, "once": 2,
           "idle-end": 3}
+
+
+def checks_for(level):
+    return CHECKS1 if level == 1 else CHECKS2_ALL
 
 
 def parse(lines, plan):
@@ -717,7 +741,7 @@ def evaluate(lines, plan):
     and the plan alone. Raises Void when a trusted line is missing."""
     items, rest = parse(lines, plan)
     level, addr, seed, psteps = plan["level"], plan["addr"], plan["seed"], plan["steps"]
-    checks = CHECKS1 + (CHECKS2 if level == 2 else ())
+    checks = checks_for(level)
     j = Judge()
     bad, seen, meas = j.bad, j.seen, j.m
 
@@ -741,6 +765,7 @@ def evaluate(lines, plan):
     split_owed = None
     after_noise = False
     last_read_ok = False
+    probe_check = None       # which check owns a refusal this probe owes
 
     def close_step():
         nonlocal owed, split_owed, recover, resume, after_noise, last_read_ok, fill
@@ -823,6 +848,14 @@ def evaluate(lines, plan):
             s, step_t = psteps[it[2]], t
             got = bytearray()
             mute, req_tx = False, None
+            probe_check = None
+            if s["kind"] == "probe":
+                if level == 2:
+                    probe_check = "idle-end"
+                else:
+                    prev = psteps[it[2] - 1] if it[2] > 0 else None
+                    probe_check = ("idle-end" if prev and prev["kind"] == "read"
+                                   and "mute" in prev.get("faults", {}) else "connect")
             if s["kind"] == "connect":
                 window, maxi = s["window"], s["maxi"]
                 vr_reader = va = vs = delivered_vr = 0
@@ -866,7 +899,7 @@ def evaluate(lines, plan):
                 owed = ["connect", t + V_ANSWER, "disconnect", t]
             elif is_i(c):
                 if k == "probe":
-                    owed = ["connect" if level == 1 else "idle-end", t + V_ANSWER,
+                    owed = [probe_check, t + V_ANSWER,
                             "a request without an association", t]
                 elif k == "read":
                     vr_reader += 1
@@ -910,7 +943,7 @@ def evaluate(lines, plan):
             meas("silent", t - req_tx)
             if t - req_tx > V_SILENT:
                 bad("idle-end", t, f"sends {t - req_tx} us after the reader's last frame")
-        if level == 2 and c == REFUSED and k == "read":
+        if c == REFUSED and k == "read":
             bad("idle-end", t, "the association was given up")
         if owed:
             want = owed[2]
@@ -930,13 +963,15 @@ def evaluate(lines, plan):
                 if c != REFUSED:
                     bad(owed[0], t, "no refusal")
                 else:
-                    seen["connect" if level == 1 else "refused"] += 1
+                    seen["connect" if owed[0] == "connect" else "refused"] += 1
+                    if level == 1:
+                        seen["refused"] += 1
                 owed = None
             elif want == "request" and is_i(c):
                 meas("answer", t - owed[3])
                 owed = None
         if k == "probe" and c != REFUSED:
-            bad("connect" if level == 1 else "idle-end", t, "answers without an association")
+            bad(probe_check, t, "answers without an association")
         if c is None or not (is_i(c) or is_s(c)):
             continue
         nr = c >> 5
@@ -987,7 +1022,7 @@ def evaluate(lines, plan):
             if again:
                 again[1].discard(ns)
         else:
-            if (vs - ns) % 8 <= 4 and vs:
+            if (vs - ns) % 8 <= 4 and vs and not (level == 1 and vs == va):
                 bad("retransmit", t, "an acknowledged frame sent again")
             else:
                 bad("sequence", t, f"N(S) {ns}, expected {vs % 8}")
@@ -1008,11 +1043,16 @@ def evaluate(lines, plan):
     for c in checks:
         if c in need and seen[c] < need[c]:
             bad(c, plan["end"], f"only {seen[c]} of {need[c]} events to judge")
-    if level == 2:
+    has_short_quiet = any(s["kind"] == "read" and s.get("quiet") for s in psteps)
+    has_probe = any(s["kind"] == "probe" for s in psteps)
+    if level == 2 or has_probe:
         if not seen["refused"]:
             bad("idle-end", plan["end"], "no refusal after the long silence")
+    if level == 2 or has_short_quiet:
         if not seen["kept"]:
             bad("idle-end", plan["end"], "no answer after the short silence")
+    if level == 1 and seen["reads"] == 0:
+        bad("once", plan["end"], "no answered read to repeat")
     result = {c: j.why.get(c) for c in checks}
     return result, j.meas, "fail" if any(result.values()) else "pass"
 
@@ -1024,7 +1064,10 @@ MUTANTS1 = {
     "nr_stuck": "sequence", "ns_zero": "sequence", "seq_not_reset": "sequence",
     "no_reassembly": "split", "no_partial_rr": "split", "cached_value": "reads",
     "no_refuse": "connect", "disc_ignored": "connect", "flag_not_reused": "ignores",
-    "arm_no_unstuff": "reads", "arm_fcs_unchecked": "ignores"}
+    "arm_no_unstuff": "reads", "arm_fcs_unchecked": "ignores",
+    "dup_accepted": "once", "no_idle": "idle-end", "idle_500ms": "idle-end",
+    "idle_from_connect": "idle-end", "idle_keeps_numbers": "idle-end",
+    "dup_advances": "sequence"}
 MUTANTS2 = {
     "stop_and_wait": "window-used", "window_4": "window-limit", "maxi_ignored": "frame-size",
     "rnr_as_rr": "not-ready", "no_resume": "not-ready", "no_retransmit": "retransmit",
@@ -1034,7 +1077,8 @@ MUTANTS2 = {
     "idle_500ms": "idle-end", "idle_from_connect": "idle-end",
     "idle_keeps_sending": "idle-end", "arm_no_modulo": "window-used",
     "arm_acked_one": "window-used", "arm_acked_any": "once"}
-ALTS1 = ("poll_10ms", "slow_15ms", "rr_always", "extra_flags", "other_codec")
+ALTS1 = ("poll_10ms", "slow_15ms", "rr_always", "extra_flags", "idle_poll_100ms",
+         "other_codec")
 ALTS2 = ("poll_10ms", "slow_15ms", "rr_always", "extra_flags", "t1_250ms",
          "relative_waits", "idle_poll_100ms", "half_frames", "paced_5ms", "other_codec",
          "stored_frames")
@@ -1064,6 +1108,8 @@ def one(arg):
 def facts(plan):
     """What a plan holds, for the guarantees."""
     c = Counter()
+    prev = None
+    after_long = False
     for s in plan["steps"]:
         k = s["kind"]
         if k == "read":
@@ -1074,13 +1120,25 @@ def facts(plan):
             c["lost acknowledgements"] += "lose_ack" in f
             c["not ready"] += "rnr" in f
             c["long silences"] += "mute" in f
+            c["short quiet"] += bool(s.get("quiet"))
+            c["long quiet"] += "mute" in f
+            after_long = "mute" in f
         elif k == "noise":
             c[s["what"]] += 1
         elif k == "connect":
             c["connects"] += 1
             c["window 4"] += s["window"] == 4
+            c["connect after long quiet"] += after_long
+            after_long = False
         else:
             c[k] += 1
+            if k == "probe" and prev and prev["kind"] == "read" \
+                    and "mute" in prev.get("faults", {}):
+                c["probe after long quiet"] += 1
+                after_long = True
+            else:
+                after_long = False
+        prev = s
     return c
 
 
@@ -1142,7 +1200,7 @@ def study(first, runs, jobs, levels):
         c = Counter(x for _, _, o, _ in results for x in o["silent"][0])
         print("  silent: " + " ".join(
             f"{k}={'FAIL' if c[k] == runs else 'pass' if not c[k] else f'{c[k] / runs:.3f}'}"
-            for k in CHECKS1 + (CHECKS2 if level == 2 else ())))
+            for k in checks_for(level)))
         ref = sum(not o["reference"][0] for _, _, o, _ in results)
         print(f"SUMMARY level {level}: reference pass {ref}/{runs}, mutants caught on every seed "
               f"{caught}/{len(mutants)}, alternatives passing every seed {good}/{len(alts)}")

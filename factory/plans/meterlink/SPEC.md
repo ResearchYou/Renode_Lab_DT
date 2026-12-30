@@ -155,8 +155,8 @@ with its own lost-frame case. The cost is that a loss in the middle takes 200 ms
 | R11 | 2 | After `not ready` send no information until `ready` | exact | D2 |
 | R12 | 2 | On that `ready`, send again at once everything from its `R`, then go on | 100 ms | D2 |
 | R13 | 2 | Frames unacknowledged for 200 ms (timer restarted when you send one and when an acknowledgement moves forward; stopped while the reader is not ready): send all of them again, in order, from the oldest | [150, 350] ms | D2 |
-| R14 | 2 | A request frame received again is not answered again (answer `ready`, not judged) | exact | D4 |
-| R15 | 2 | 2 s without a good frame for you: the connection is over. Send nothing more; refuse until a new connect | silent by 2.8 s | D2 |
+| R14 | 1/2 | A request frame received again is not answered again (answer `ready`, not judged) | exact | D4 |
+| R15 | 1/2 | 2 s without a good frame for you: the connection is over. Send nothing more; refuse until a new connect | silent by 2.8 s | D2 |
 
 **Where the designs next to each timed limit land** (host model; "reference" is `link.Node`)
 
@@ -223,10 +223,20 @@ The validator (`link.evaluate`) reads `reader.log` and the plan only. The consol
 | `window-used` | 2 | 3 | R10 | `TX` time, `RX` | its bytes |
 | `not-ready` | 2 | 3 | R11, R12 | `TX`, `RX` | its bytes |
 | `retransmit` | 2 | 3 | R13 | `EV dropped`, `EV lostack`, `RX` | its bytes |
-| `once` | 2 | 2 | R14 | dup step, `RX`, `READ` | `READ` only by asking the harness |
-| `idle-end` | 2 | 3 | R15 | silences, `RX` | its bytes |
+| `once` | 1/2 | 2 | R14 | dup step, `RX`, `READ` | `READ` only by asking the harness |
+| `idle-end` | 1/2 | 3 | R15 | silences, `RX` | its bytes |
 
-Level 1 sums to 21 points, level 2 to 43.
+Level 1 sums to 26 points, level 2 to 43.
+
+**Level 1 since 30 December (lk13).** R14 and R15 are rules of level 1 too: the first persona round
+passed six of six on the first judged run, the level had no time bound that meets another rule and
+no state that lives across messages. The plan keeps its old steps and gets a repeated request after
+the first one-frame read; before the last disconnect a silence of 3.1 to 3.5 s, a request that must
+be refused, a new connect, and a read after 1.0 to 1.4 s that must be served. 13.4 to 14.7 s a run.
+Six more wrong designs: `dup_accepted`, `no_idle`, `idle_500ms`, `idle_from_connect`,
+`idle_keeps_numbers`, `dup_advances`; `idle_poll_100ms` is accepted. Seeds 1..1000 and 50001..51000:
+23 of 23 wrong designs caught on every seed by their named check, reference and 6 alternatives pass
+all. The whole text: `docs/SPEC-DELTA-lk13.md` on `stm32f4/meterlink`.
 
 **Positive conditions.** A node that sends nothing fails every check but `run-completes` on every
 seed (section 6): each check needs a least count of events it judged (`framing` 5 frames, `connect`

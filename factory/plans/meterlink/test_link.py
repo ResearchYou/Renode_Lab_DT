@@ -22,6 +22,14 @@ ROWS1 = {
     "no_refuse": "connect sequence",
     "disc_ignored": "connect sequence",
     "flag_not_reused": "reads split sequence ignores",
+    "dup_accepted": "once sequence",
+    "no_idle": "idle-end sequence",
+    "idle_500ms": "idle-end reads",
+    "idle_from_connect": "idle-end reads split ignores",
+    "idle_keeps_numbers": "idle-end reads sequence",
+    "dup_advances": "reads split sequence ignores",
+    "arm_no_unstuff": "reads split sequence ignores",
+    "arm_fcs_unchecked": "ignores",
 }
 
 
@@ -111,11 +119,13 @@ def test_draw_is_repeatable_and_has_its_guarantees(level):
         assert plan == link.draw(level, seed)
         c = link.facts(plan)
         assert c["badfcs"] == c["foreign"] == c["cut"] == 1 and c["split requests"] >= 1
-        assert c["short reads"] >= 6 and c["connects"] >= 2 and c["probe"] == 1
+        assert c["short reads"] >= 6 and c["connects"] >= 2
+        assert c["probe"] == (2 if level == 1 else 1)
         windows = [s["window"] for s in plan["steps"] if s["kind"] == "connect"]
         assert all(1 <= w <= 4 for w in windows)
         reads = [s for s in plan["steps"] if s["kind"] == "read"]
         assert len({s["reg"] for s in reads}) < len(reads)          # a register read twice
+        assert c["dup"] == c["long silences"] == c["probe after long quiet"] == 1
         if level == 2:
             assert c["long reads"] == 5 and c["lost frames"] == 2 and c["not ready"] == 2
             assert c["lost acknowledgements"] == 1 and c["long silences"] == 1 and c["dup"] == 1
@@ -126,7 +136,7 @@ def test_draw_is_repeatable_and_has_its_guarantees(level):
 def test_weights_of_the_levels():
     # build and host-tests are the harness's checks and not in the host model
     one = sum(link.WEIGHT[c] for c in ("build", "host-tests", *link.CHECKS1))
-    assert one == 21 and one + sum(link.WEIGHT[c] for c in link.CHECKS2) == 43
+    assert one == 26 and one + sum(link.WEIGHT[c] for c in link.CHECKS2) == 43
 
 
 def test_a_register_read_twice_gives_new_bytes():
@@ -167,6 +177,9 @@ ROWS2 = {
     "idle_500ms": "idle-end reads long window-used ignores split not-ready once",
     "idle_from_connect": "idle-end reads split ignores once",
     "idle_keeps_sending": "idle-end",
+    "arm_no_modulo": "window-used",
+    "arm_acked_one": "window-used",
+    "arm_acked_any": "once",
 }
 
 
@@ -192,7 +205,8 @@ def test_alternatives_differ_from_the_reference_on_the_wire_or_in_time(level):
     plan = link.draw(level, 1)
     ref = link.fly(plan)
     for name in link.ALTS1 if level == 1 else link.ALTS2:
-        if name not in ("t1_250ms", "relative_waits", "idle_poll_100ms"):
+        if name not in ("t1_250ms", "relative_waits", "idle_poll_100ms",
+                        "other_codec", "stored_frames"):  # the same bytes: other code only
             assert link.fly(plan, name) != ref, name
     if level == 2:
         for name in ("t1_250ms", "relative_waits"):
