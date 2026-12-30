@@ -5049,3 +5049,25 @@ fallback rule); I did the rest of the queue myself.
   sample test for it), so both need a new round once they are of record.
 - VanGate `vg11`: the control rows are as they should be at all three levels (reference passes at two seeds and again, starter fails 10, 3
   and 3 checks); 414 rows are left.
+
+## 30 Dec 21:38: the first regression run finds two grader defects in QuakeNet level 2
+
+- **`qn22` is abandoned**, stopped at 20:56 after 94 of 107 level 2 rows. A firmware that had passed `qn21-l2` failed on it, and with the matrix's
+  `confirm-186@s2` that led to two defects which `qn21` has as well:
+  1. The statement promised that every run is fair to any arrangement of high-passes from 0.7 to 1.0 Hz; the draws were checked against filters of
+     sixth order only. Two high-passes, which two sessions had chosen, fail 14 of 60 accepted runs at 0.7 Hz, 5 at 0.8, 1 at 0.9, none at 1.0.
+  2. The host suite's case of a beacon cut by one byte is ambiguous when the beacon's last byte is `0x7E`: any right firmware was refused in 1 of
+     256 draws (13 of 2000 for the reference).
+- **Repaired** for `qn24`: the statement names the designs it promises (two or three second-order high-passes from 0.8 to 1.0 Hz, or one and two leaky
+  integrators), `replay.RIGHT_PD` holds exactly these, and both the run's draw and the host suite take no event on which one of them fails. Four new
+  accepted rows. `andrei-r01` (0.75 Hz) stays outside the promise.
+- The price: a level 2 draw looks at 2400 raw events on average (2 to 40 s of processor time, mean 15 over 12 seeds). The four new designs pass at both
+  matrix seeds and 10 draws of the host suite each in the host model, and the participant's sample suite. `qn24` (`b2261507`, 260 rows) flies since 21:36.
+- Lesson: a promise in the statement and the set that the draws are checked against are the same list, in one place.
+- **`so01` accepted**: MedPanel from the statement alone, four designs a level, first try: 160 of 160 draws pass and the 16 rows at seeds 1 and 2. One
+  sentence is open: whether an alarm that begins during a running silence sounds. `panel.py` does not judge it; the next image says so.
+- **PartiSafe `pb03` accepted** (`c57ecbd8`, 94 tests): the grader's drawn host suite, the participant's sample suite, the check table, the plan's
+  guarantees on 1000 seeds a level, void logs. Five right designs written from the rules pass 300 of 300 draws a level, eighteen wrong ones none of 100.
+  Corrected in the specification: the plan takes 22.1 to 24.1 s at level 2. The grader is briefed (`w267`).
+- Regression and carried runs so far: AquaLine 1 6 of 6 repeat on `aql26`, VanGate 1 16 of 16 on `vg11` (carried).
+- CargoLog's build step 1 is with `cl02` since 21:08 (flash chip in C#, brief `w266`). FEP is still down.
