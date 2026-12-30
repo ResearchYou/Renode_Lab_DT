@@ -139,7 +139,7 @@ trusted side reloads the program and overwrites all RAM.
 | R9 | 1 | pure functions pass the host suite | exact |
 | R10 | 2 | two flipped bits: `damaged` or the right data, never wrong data | exact |
 | R11 | 2 | a sector that failed is marked before the next answer and not used again | a cut in between excuses |
-| R12 | 2 | every request is answered within 250 ms | 250 ms |
+| R12 | 2 | every request is answered within 400 ms | 400 ms |
 | R13 | 2 | at most 250 erase commands in the run | 250 |
 
 **Free:** where a page goes; which sector is collected and when; how much spare is kept; whether
@@ -161,7 +161,7 @@ requests, programs and erases, so they arise with every design.
 |---|---|---|
 | requests (with the read-backs after cuts), seeds 1..100 | 872 | 2232 to 2353 |
 | writes in the script | 124 | 802 (3.1 x the chip's 256 pages) |
-| virtual time, seeds 1..100 | 1.3 s | 4.3 to 4.6 s |
+| virtual time, seeds 1..100 | 1.9 s (flown: 1.8 s) | 5.3 to 5.6 s |
 | factory-bad sectors | 2 (one among sectors 0..3) | 1 |
 | pages never written (read: `empty`) | 36 | - |
 | one flip | 6: page number, sequence, data (2), CRC, code word | 6, two of them followed at once by a cut |
@@ -237,7 +237,7 @@ one check under **always**. `build`, `trusted-inputs` and `host-tests` are left 
 | `seq_restarts_at_1` | the sequence number starts again after a cut | durable, image | torn |
 | `map_not_rebuilt` | empty map after a cut | durable, correct | torn, image |
 | `next_page_from_count` | next free page = number of live pages, not a blank one | stored, program-once | durable, torn, image |
-| `answers_before_program_ends` | `done` before the chip is ready | stored | |
+| `answers_before_program_ends` | `done` before the chip is ready | stored, durable | image |
 | `map_in_ram_only` | nothing programmed | stored, durable, image | |
 | `ignores_marks` | "blank" read from bytes 0..249, mark never looked at | program-once, marks | stored, durable, torn, correct, image |
 | `mark_read_at_byte_250` | the mark read at byte 250 | program-once, marks | stored, durable, torn, correct, image |
@@ -252,7 +252,7 @@ one check under **always**. `build`, `trusted-inputs` and `host-tests` are left 
 | `seq_restarts_at_1` | as above | durable, image | answers, torn, correct, double |
 | `mount_no_crc` | as above | torn | durable, correct, image |
 | `ignores_marks` | as above | stored, durable, program-once, marks | answers, torn, correct, image |
-| `answers_before_program_ends` | as above | stored | |
+| `answers_before_program_ends` | as above | stored, durable | torn, correct, image |
 | `no_collection` | no collection: `full` | answers | double |
 | `erases_victim_before_copying` | live pages to RAM, erase, program | durable | torn, correct, image |
 | `copies_stale_pages` | copies every decodable page of the victim | answers, durable, image | torn, correct, double, answer-time, erases |
@@ -347,9 +347,9 @@ stated results; for two flips it asks for `CL_BROKEN` of `cl_correct`, or a fail
 
 | Measure | Value | From |
 |---|---|---|
-| Virtual time | L1 1.3 s, L2 4.6 s | host model, assumed times |
+| Virtual time | L1 1.8 s flown, L2 5.6 s | run `cl02-p4`; host model |
 | Log | about 2000 (L1) and 7100 (L2) lines | host model, seeds 1..100 |
-| Renode wall and memory | not known | step 1 |
+| Renode at level 1 | 33 to 34 s of processor time, half of it the seven mounts; 0.8 GiB | `cl02-p4` |
 | Host study | 1000 seeds, both levels, all rows: 1232 s wall a base on two processes | `cargo.py --jobs 2`, this task |
 
 | # | Build step | Proven at its end |
@@ -362,24 +362,24 @@ stated results; for two flips it asks for `CL_BROKEN` of `cl_correct`, or a fail
 
 ## 9. Measured, assumed, unmeasured
 
-**Measured:** nothing for this scenario. Known from the lab: a whole SPI frame takes no virtual
+**Measured** (level 1, run `cl02-p4`): the table below. Known from the lab: a whole SPI frame takes no virtual
 time (spike `drv01-q5e`, `trusted/renode/TM24.cs` header); harness tick 500 us (`bn02-p1`);
 `machine Reset` keeps RAM, a cut must overwrite it (contract section 3).
 
 **Given by the datasheet** (invented, section 2): sizes, commands, program 400 us typical and 3 ms
 maximum, erase 5 ms typical and 400 ms maximum.
 
-**Assumed, step 1 measures, before any limit is final**
+**Times: least / middle / most flown, and what the model uses**
 
-| What | In the model | Measurement |
+| What | Flown; in the model | Measurement |
 |---|---|---|
-| a program as the firmware sees it (400 us busy, waited with the tick) | 1000 us | `PDONE` to the next command |
-| an erase as the firmware sees it | 5500 us | the same |
-| one page read and decoded; the work around a request | 50 us; 50 us | mount time of 256 pages (bit-by-bit code may be many times this) |
-| cold start to the mount | 20 ms | `BOOT` to the first read |
+| a program as the firmware sees it (400 us busy, waited with the tick) | 537 / 600 / 1014 us; 600 | `PDONE` to the next command |
+| an erase as the firmware sees it | 5003 / 5745 / 5991 us; 5750 | the same |
+| one page read; decoded; the work around a request | 290 us; 95 us word-wise, 330 us bit by bit; 16 us. In the model 385 and 20 | mount of 256 pages: 86 ms word-wise, 95 to 116 ms bit by bit |
+| cold start to the mount | 293 us; 300 | `BOOT` to the first read |
 | gap from answer to next request | 1 ms | the model's own choice |
 | how CS is seen and a frame ends | a frame per CS low period | `TM24.cs` does it with `IGPIOReceiver` |
-| the array survives the cold restart; a program cut at byte n; a replay is byte equal | yes | smoke runs, two equal rows |
+| the array survives the cold restart; a program cut at byte n; a replay is byte equal | yes, all three | smoke runs, two equal rows |
 | cost of polling the status in wall seconds | free | never-sleeping and polling rows |
 | the request interrupt or register poll | free | smoke run |
 
@@ -387,26 +387,29 @@ maximum, erase 5 ms typical and 400 ms maximum.
 drawn failure, a half-erased bit that reads differently twice (the model's cut erase leaves junk
 that stays put), half-programmed cells, variation of busy times, supply ramps during a cut.
 
-**The first risk, as a question:** *can the C# model keep its array through the cold restart the
-bench makes at a cut, stop a program at byte n and an erase half way, and give the same log byte
-for byte twice?* Every cut check rests on it. SkyPatch and MRAM spikes kept a store over a power
-cut (`s1-probe-4`); an SPI device's array has not been tried. If the array is lost, the fallback
-is to keep it in the machine's script, outside the peripheral, and restore it at reset.
+**The first risk is answered** (runs `cl02-p1`, `cl02-p2`, `cl02-p4`): the C# model keeps its array
+through the cold restart the bench makes at a cut and stops a program at byte n (4, 100, 200, 249,
+256 flown), and seed 1 flown three times on two nodes gave the same log and image. All 26
+judged level 1 runs give the twin's log line for line (times and data apart). An erase cut half way is level 2.
 
-**Second risk:** the participant's mount decodes 256 pages at every cold start; a bit-by-bit code
-in C may cost tens of virtual milliseconds and much wall time per cut (14 cuts at level 2).
+**Second risk, measured:** a mount costs 86 to 116 ms of virtual and 2.4 s of wall time, nearly all
+of it the read over SPI, so a slow code in C adds little. Level 2 has about 14 mounts.
+
+**What must not survive a cut.** Renode's F4 has 256 KiB at `0x20000000` (the F407 has 128), a CCM,
+2 MiB of flash the program can write like RAM and an external bank the board lacks. "Only the chip
+survives" is true only if the restart fills the first two, blanks the flash and the bank is taken away.
 
 ## Margins
 
-Accepted designs, over 1000 seeds a base (`cargo.py`, last two columns of the study); times of the
-model are assumed, so these are provisional until step 3.
+Erases: 1000 seeds a base (`cargo.py`, last two columns of the study). Answer times: seeds 1..60 with
+the times flown at level 1; step 3 takes both again with the reference in C.
 
 Microseconds or commands, the most over the seeds. "Slow choices" are the combinations of
 `test_slow_choices_together` and a wider set of 160 designs (seeds 1..10).
 
 | Quantity | Limit | Reference 1..1000 / 50001.. | Margin | Slowest accepted | Its margin | Slow choices | Margin | Nearest natural design outside |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| answer after its request (L2) | 250000 | 45850 / 46900 | 81 % | 79950 `collects_ahead_of_time` | 68 % | 155800 | 38 % | waits the datasheet maximum: at least 806050 a run, 222 % over |
+| answer after its request (L2) | 400000 | 43095 | 89 % | 67560 `collects_ahead_of_time` | 83 % | 151695; with a bit-by-bit code and every program at its slowest 245444 | 38 % | waits the datasheet maximum: at least 806020 a run, 101 % over |
 | erase commands in a run (L2) | 250 | 66 / 67 | 73 % | 100 `collects_ahead_of_time` | 60 % | 157 | 37 % | rewrite in place or collect after every write: at least 617, 147 % over |
 
 **Other layouts.** Three designs that do not come from varying the reference (`test_designs.py`:
@@ -432,9 +435,9 @@ may be overtaken by a neighbour), sectors gone bad 2, one-flips 6, two-flips 4.
 3. **D5.** Level 1 has five cuts inside programs and one between requests, not one of each (R-e).
 4. **D6, "every sector used at least twice"** is a guarantee of volume (802 writes on 256 pages),
    not of each sector: which sectors are reused depends on the design (R-d), and no check asks.
-5. **D6, time bound.** 250 ms only catches a firmware that waits worst-case times or stops the
+5. **D6, time bound.** 400 ms only catches a firmware that waits worst-case times or stops the
    world for longer; a natural stop-the-world collection (under 200 ms here) passes. A tighter
-   bound leaves the slow accepted combinations (155 ms) under 25 % margin.
+   bound leaves the slow accepted combinations (152 ms, 245 ms with a bit-by-bit code) too little.
 6. **D9.** Rows are not one set of checks on every seed: each has an **always** and a
    **sometimes** set.
 7. **D7.** Erasing a marked sector is a level 2 row: level 1 erases nothing.

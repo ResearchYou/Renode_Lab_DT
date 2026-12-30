@@ -28,19 +28,19 @@ MARK = b"\xff" * MARK_AT + b"\x00"
 PROT = 248                  # bytes the code protects; bytes 248..249 hold it
 ECC_END = 250
 
-# --- time, microseconds of virtual time (assumed; step 1 measures) ---------------------------
-PROG_SEEN = 1000            # page program as the firmware sees it (busy 400, 500 us tick)
-ERASE_SEEN = 5500           # sector erase as the firmware sees it (busy 5000)
+# --- time, microseconds of virtual time (middle values flown at level 1, runs cl02-p4) --------
+PROG_SEEN = 600             # page program as the firmware sees it (busy 400, 500 us tick)
+ERASE_SEEN = 5750           # sector erase as the firmware sees it (busy 5000)
 PROG_MAX = 3000             # datasheet maximum of a page program
 ERASE_MAX = 400_000         # datasheet maximum of a sector erase
-READ_US = 50                # one page read and decoded
-REQ_US = 50                 # firmware's work around a request
+READ_US = 385               # one page read (290) and decoded (95 word-wise, 330 bit by bit)
+REQ_US = 20                 # firmware's work around a request
 GAP = 1000                  # the bench offers the next request this long after an answer
-BOOT_US = 20_000            # cold start to the firmware's first instruction of the mount
+BOOT_US = 300               # cold start to the firmware's first instruction of the mount
 STAMP = 100_000
 
 # --- limits of the statement -----------------------------------------------------------------
-ANSWER_LIMIT = 250_000      # level 2: an answer this long after its request at the latest
+ANSWER_LIMIT = 400_000      # level 2: an answer this long after its request at the latest
 ERASE_LIMIT = 250           # level 2: erase commands in the run at most
 QUIET = 40                  # level 2: programs between a cut or a failure and the next one
 GIVE_UP = 3                 # unanswered requests in a row after which the bench stops asking
@@ -336,11 +336,11 @@ class Chip:
                  f"bad={int(self.marked(s))}")
         cut = self._cut_for_program()
         self.t += self.prog_us
+        if cut is not None and defer:       # answered already when the supply goes
+            self.pending = (i, data, cut)
+            return True
         if cut is not None:
-            self.quiet_from = self.nprog
-            self._set(i, self._and(self.a[i], data[:cut] + BLANK[cut:]))
-            self.say("CUT during=prog")
-            raise Cut
+            self._cut_program(i, data, cut)
         ok = True
         if not mark and s in self.p.factory_bad:
             self._set(i, self._junk())
@@ -354,16 +354,25 @@ class Chip:
             self._set(i, self._junk())
             ok = False
         elif defer:
-            self.pending = (i, data)
+            self.pending = (i, data, None)
             return True
         else:
             self._set(i, self._and(self.a[i], data))
         self.say(f"PDONE page={i} fail={int(not ok)}")
         return ok
 
+    def _cut_program(self, i, data, n):
+        """The supply goes when the first n bytes are written."""
+        self.quiet_from = self.nprog
+        self._set(i, self._and(self.a[i], data[:n] + BLANK[n:]))
+        self.say("CUT during=prog")
+        raise Cut
+
     def sync(self):
         if self.pending:
-            (i, data), self.pending = self.pending, None
+            (i, data, cut), self.pending = self.pending, None
+            if cut is not None:
+                self._cut_program(i, data, cut)
             self._set(i, self._and(self.a[i], data))
             self.say(f"PDONE page={i} fail=0")
 
@@ -380,8 +389,10 @@ class Chip:
         if self.erase_cuts and self.nerase >= self.erase_cuts[0] and self.calm():
             self.erase_cuts.pop(0)
             self.quiet_from = self.nprog
+            mark = self.a[s * SPS][MARK_AT:]
             for i in range(SPS):
                 self._set(s * SPS + i, self._junk())
+            self._set(s * SPS, self.a[s * SPS][:MARK_AT] + mark)
             self.say("CUT during=erase")
             raise Cut
         ok = s not in self.failed

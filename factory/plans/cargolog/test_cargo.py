@@ -181,7 +181,7 @@ ROWS = {
         "seq_restarts_at_1": ("durable image", "torn"),
         "map_not_rebuilt": ("durable correct", "torn image"),
         "next_page_from_count": ("stored program-once", "durable torn image"),
-        "answers_before_program_ends": ("stored", ""),
+        "answers_before_program_ends": ("stored durable", "image"),
         "map_in_ram_only": ("stored durable image", ""),
         "ignores_marks": ("program-once marks", "stored durable torn correct image"),
         "mark_read_at_byte_250": ("program-once marks", "stored durable torn correct image"),
@@ -197,7 +197,7 @@ ROWS = {
         "seq_restarts_at_1": ("durable image", "answers torn correct double"),
         "mount_no_crc": ("torn", "durable correct image"),
         "ignores_marks": ("stored durable program-once marks", "answers torn correct image"),
-        "answers_before_program_ends": ("stored", ""),
+        "answers_before_program_ends": ("stored durable", "torn correct image"),
         "no_collection": ("answers", "double"),
         "erases_victim_before_copying": ("durable", "torn correct image"),
         "copies_stale_pages": ("answers durable image",
@@ -244,6 +244,27 @@ def test_reference_and_alternatives_pass(level):
         plan = cargo.draw(level, seed)
         for name in ["reference"] + list(cargo.ALTERNATIVES[level]):
             assert not cargo.failed(cargo.fly(plan, name), plan), (seed, name)
+
+
+def test_an_early_answer_comes_before_the_cut():
+    # flown (cl02-p4, seed 1): PROG page=15, ANS n=16 st=done stored=0, CUT during=prog
+    lines, _ = cargo.fly(cargo.draw(1, 1), "answers_before_program_ends")
+    kinds = [s.split()[1] for s in lines if s.split()[1] != "STAMP"]
+    cuts = [i for i, s in enumerate(s for s in lines if s.split()[1] != "STAMP")
+            if s.endswith("CUT during=prog")]
+    assert len(cuts) == 5 and all(kinds[i - 2:i] == ["PROG", "ANS"] for i in cuts)
+
+
+def test_a_cut_erase_keeps_the_mark():
+    plan = cargo.draw(2, 1)
+    plan.erase_cuts = [1]
+    chip = cargo.Chip(plan)
+    chip.nprog = cargo.QUIET
+    with pytest.raises(cargo.Cut):
+        chip.erase(plan.factory_bad[0])
+    assert chip.marked(plan.factory_bad[0])
+    assert all(cargo.check(p)[0] == "bad" for p in
+               chip.a[plan.factory_bad[0] * cargo.SPS:(plan.factory_bad[0] + 1) * cargo.SPS])
 
 
 def test_reference_of_level_2_passes_level_1():
