@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 05:19
+Last update: 2026-12-30 06:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,24 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 06:14: lk06 accepted and pushed (MeterLink step 3); mp03 runs; lk07's brief is ready.**
+  RUNNING: worker `mp03` (MedPanel build step 1, first half), task uuid `df32f8f4-81d4-46d8-b8bd-5f51b30e4a40`,
+  dispatched 06:04, limit 08:50, brief `w234-mp03.txt`, tree `~/lab-wt/medpanel-scn` (`stm32f4/medpanel`, at the
+  blueprint `691390a2`, not pushed). Review by its goal check a to g: prediction time, four calibration lines, the
+  table of plain and six switches at five seeds against `panel.fly`, `cmp` of a pair, pytest, `git status`; fly one
+  pod myself on the committed tree; then commit and push the new branch.
+  MeterLink: `stm32f4/meterlink` at `97c40d21` (two commits: level filter fix, references and level 2 starter);
+  530 tests; review pod `lk06-review1` on the committed tree: level 1 reference 22 of 22 and level 2 reference 44 of
+  44 on seeds 1 to 3, level 2 starter fails `host-tests`; the 80 logs of `lk06-p4l1/-p4l2` judged again on the
+  relay, 40 of 40 at each level.
+  NEXT WORKER when mp03 ends (one at a time, 2.1 GB available): `w235-lk07.txt`, MeterLink step 4 first half (the
+  two images as candidates `lk07c-l1/-l2`, `scenario.yaml`, budgets from 20 seeds, baseline, never-sleeping row),
+  limit about 2 h 30 min. After its review I commit and build the images of record. Then `lk08`: statements, hints,
+  `docs/SCENARIO.md` (must say that level 1's solution fails `sequence` at level 2 until the idle timer exists).
+  Personas: PressGuard `ps20` round closed, 23 of 24 (README section of 06:11); HALO `hc24-l1` 6 of 6 (pass at
+  persona minutes 8 to 40 of 180); `hc24-l2` running; then YubiKey L3, AquaLine L1, PinVault. After HALO's second
+  round: `registry`, `gate halo`, README section (the 180-minute budget against passes at 8 to 40 minutes is the
+  finding to write down).
 - **30 Dec 05:19 (check-in 05:14): lk06 dispatched; persona launches run again; MedPanel's brief is ready.**
   RUNNING: worker `lk06` (MeterLink step 3: level filter of the host suites, reference in C for both levels, level 2
   starter), task uuid `0b0378a5-4dbf-4944-9563-51979c2d2d08`, limit 06:50, brief `w233-lk06.txt`, tree

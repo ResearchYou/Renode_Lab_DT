@@ -4584,3 +4584,23 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   run-completes") and was wrong for `panel.evaluate`, which has no `build` or `host-tests` entry; corrected
   after running `panel.fly(plan, "silent")`. Same lesson as lk05's `evidence_files`: run the known answer
   before it goes into a brief.
+
+## 30 Dec 06:14: lk06 reviewed (MeterLink step 3), PressGuard round closed
+
+- lk06 took 45 minutes and three pods of ten. Accepted as two commits (`761b18e3` fix, `97c40d21` feat).
+  Reviewed by: the diff read, 530 tests, the 80 reference logs judged again on the relay (40 of 40 at each
+  level), staged sources compared with the tree by checksum, and pod `lk06-review1` on an export of the commit.
+- The brief expected the level 2 starter, flown at level 2, to pass every level 1 check. It fails `sequence`,
+  and the SPEC's own table says so (row 31 `no_idle`: `sequence` 1.000). Third time in two days that a
+  sentence of a brief was written without reading the table that already held the answer. For lk08 the
+  consequence is a sentence in level 2's statement; whether `sequence` should stop counting after a failed
+  `idle-end` is a question for step 5's reading order, not decided.
+- I wrote "170 ms floor" into a commit message from memory of SPEC line 180 (the accepted range of timer
+  values); the check's limit is 150 ms (33.7 % = (200551 - 150000) / 150000). Amended before the push.
+- The C reference's timers fire 0.5 to 1 ms after the host model's (200551..201039 us against 199501..200000;
+  1809400 against 1800016): the model's reference is exact to its tick and the firmware waits in
+  `ml_byte_get` with a 2 kHz tick. Margins stay above 33 %.
+- PressGuard `ps20`: the resumed session ended out of runs, so level 3 has the round's one floor case. Resume
+  after a stop by pid worked as designed: runs 10 to 16 were made after the restart on the same session.
+- HALO `hc24-l1`: six of six pass at persona minutes 8 to 40 with a budget of 180; a session is 10 to 16
+  minutes of wall time.

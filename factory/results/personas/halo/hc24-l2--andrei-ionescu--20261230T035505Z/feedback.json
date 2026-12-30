@@ -1,0 +1,37 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 22,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Why the 8.5 s CAL was never serviced and all HKs stopped after the 7.0 s DUMP_LOG: turned out to be the log_lock/info_lock deadlock, not a CAL bug.",
+      "minutes": 10,
+      "resolved_by": "reading output/bc_evidence.log and tracing the lock nesting in logbook_flush and meteo_update"
+    }
+  ],
+  "confusing_terms": [
+    "info_lock is named a lock but is a k_sem with no priority inheritance",
+    "meteo_t_ms firmware uptime versus the BC clock drift",
+    "tlm_backlog"
+  ],
+  "best_moment": "Seeing all 12 checks go green on the second run with HK p99 at 0.7 ms after the CAL windows had been 24 ms.",
+  "worst_moment": "Watching 292 HK frames vanish after the 7.0 s DUMP_LOG and realizing two threads had deadlocked on locks taken in opposite order.",
+  "suggestions": [
+    "Show the lock order and thread priorities in one diagram next to the code.",
+    "State up front that k_sem has no priority inheritance and k_mutex does, since that is the whole lesson here.",
+    "Keep the BC evidence log visible directly from the failed check output instead of only in a file."
+  ],
+  "quote": "If you have done STM32 interrupts, this is the classic priority-inversion, ISR-does-too-much and lock-order deadlock lab, and the Renode bench catches all three without needing hardware."
+}
