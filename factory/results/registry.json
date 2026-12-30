@@ -13058,7 +13058,22 @@
      "judged_failures_after_green_local": 0
     }
    ],
-   "carried": [],
+   "carried": [
+    {
+     "from": "yk17-l2",
+     "to": "yk19-l2",
+     "judged_runs": 9,
+     "same": 9,
+     "carried": true
+    },
+    {
+     "from": "yk17-l4",
+     "to": "yk19-l4",
+     "judged_runs": 10,
+     "same": 10,
+     "carried": true
+    }
+   ],
    "error": null,
    "branch": "dev/yubikey-l3-statement",
    "commit": "eb974926f970089f765a2c30b80fdf85d3bf548b",
@@ -14264,7 +14279,15 @@
      "judged_failures_after_green_local": 2
     }
    ],
-   "carried": [],
+   "carried": [
+    {
+     "from": "gs07-l1",
+     "to": "gs08-l1",
+     "judged_runs": 10,
+     "same": 10,
+     "carried": true
+    }
+   ],
    "error": null,
    "branch": "gridsync/scenario",
    "commit": "59e54542e90d78b634ab8158439dd3324cbfb997",
@@ -17175,7 +17198,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/mp14img/l1-first/output/batch/starter",
       "matrix_only": 0,
@@ -17247,7 +17270,11 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "A-s1",
+       "A-s2",
+       "starter-s1"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -19462,7 +19489,22 @@
      "judged_failures_after_green_local": 2
     }
    ],
-   "carried": [],
+   "carried": [
+    {
+     "from": "tm10-l1",
+     "to": "tm13-l1",
+     "judged_runs": 7,
+     "same": 7,
+     "carried": true
+    },
+    {
+     "from": "tm10-l2",
+     "to": "tm13-l2",
+     "judged_runs": 8,
+     "same": 8,
+     "carried": true
+    }
+   ],
    "error": null,
    "branch": "dev/tidemark-pace-marks",
    "commit": "4c1767e22f9fd34bc8157981e8a8ecd3f4d65a51",
@@ -22384,9 +22426,7 @@
        "judged": 2,
        "not_run": [],
        "partial": [],
-       "one_setting": [
-        "spin-graded"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []

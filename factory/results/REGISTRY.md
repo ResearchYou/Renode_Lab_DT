@@ -80,7 +80,7 @@ judged tree, from its own copy or from the name of the base image.
 | PinVault | 2 | `pv12-l2` | 5912e9a | 328ddd9ec646 | 1.6.0 | 4 of 4 | 3 of 3 | 33 of 33 | 0 | 0 |
 | MeterLink | 1 | `lk17-l1` | de28df6 | 79f965fa5b65 | 1.7.0 | 3 of 3 | 1 of 1 | 24 of 24 | 0 | 0 |
 | MeterLink | 2 | `lk17-l2` | de28df6 | 64e510d1af13 | 1.7.0 | 3 of 3 | 1 of 1 | 23 of 23 | 0 | 0 |
-| MedPanel | 1 | `mp14-l1` | 4943bb9 | 39f205c28157 | 1.7.0 | 3 of 3 | 1 of 1 | 19 of 19 | 0 | 0 |
+| MedPanel | 1 | `mp14-l1` | 4943bb9 | 39f205c28157 | 1.7.0 | 3 of 3 | 2 of 2 | 19 of 19 | 0 | 0 |
 | MedPanel | 2 | `mp14-l2` | 4943bb9 | 4627de175f35 | 1.7.0 | 3 of 3 | 1 of 1 | 35 of 35 | 0 | 0 |
 | GaraVoce | 1 | `gv06-l1` | 8f154c1 | 3ccec023c993 | 1.7.0 | 29 of 29 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv06-l2` | 8f154c1 | 98e10c73be7e | 1.7.0 | 31 of 31 | 3 of 3 | 31 of 31 | 0 | 0 |
