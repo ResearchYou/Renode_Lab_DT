@@ -27,3 +27,80 @@ How the scenario is built is in [SCENARIO.md](SCENARIO.md), hints in [hints.md](
 | `lamp` | `LAMP` at annunciation onsets and after clears in `panel.log` (R13) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: `LAMP` | The lamp must be on while anything is annunciated, including latched and silenced, and off when none |
 
 `host-tests` compares the values outside the participant's process, but the participant's code owns that process: it can answer a call there with something its firmware does not compute, for example a table of the cases that do not change between runs. It is the only check whose evidence the participant can write. The weight is 1 because every mistake in a pure function is also judged in the run by the checks on `panel.log`, which the participant cannot write.
+
+## Void rules (exit code 3)
+
+A run is void when the grader's own side failed: `panel.log` lacks a line the plant always writes (a `STAMP`, an operator
+event, an input edge, a pump state, `END`), Renode crashed or hit the wall clock, the sandbox could not be set up, or the
+grader raised an error. The report then says so and no check counts. A void run says nothing about the firmware: start it again.
+
+Not void: a processor budget used up before half of the plan (`run-completes` fails and says how far the run came), and
+anything the firmware owes and does not write, such as a row, a buzzer edge or a lamp edge.
+
+## Margins
+
+How far the reference stays from every numeric limit of `panel.evaluate`, from 200 plans per level that were not used to set a
+limit and from the reference rows on Renode (images `mp14-l1` and `mp14-l2`). `tests/margins.py` writes this table and
+`docs/margins.json`. `priority`, `latch` and `lamp` read a state 400 or 500 ms after an event; row 1, buzzer and lamp are
+written in one pass, so the delay in the rows of `alarm`, `onset` and `ack` is theirs too. `hysteresis` and `spike` are exact.
+
+<!-- margins -->
+| Level | Check | Quantity | Limit | Worst | Worst draw | Draws | Margin |
+|---|---|---|---|---|---|---|---|
+| 1 | `encoder` | turn shown after its last edge | at most 500000 us | 51000 us | Renode seed 1 | 202 | 89.8 % |
+| 2 | `encoder` | turn shown after its last edge | at most 500000 us | 51000 us | Renode seed 1 | 202 | 89.8 % |
+| 1 | `step` | step shown after the press | at most 500000 us | 51000 us | Renode seed 2 | 202 | 89.8 % |
+| 2 | `step` | step shown after the press | at most 500000 us | 51000 us | Renode seed 2 | 202 | 89.8 % |
+| 1 | `status` | measured flow shown after a change | at most 500000 us | 1001 us | Renode seed 2 | 202 | 99.8 % |
+| 2 | `status` | measured flow shown after a change | at most 500000 us | 1001 us | Renode seed 2 | 202 | 99.8 % |
+| 1 | `alarm` | alarm shown after the crossing | at most 400000 us | 1000 us | Renode seed 2 | 202 | 99.8 % |
+| 2 | `onset` | alarm shown after the crossing | at most 400000 us | 101000 us | Renode seed 2 | 202 | 74.8 % |
+| 2 | `onset` | buzzer on after the crossing | at most 400000 us | 100957 us | Renode seed 2 | 202 | 74.8 % |
+| 2 | `ack` | display right after the acknowledge | at most 500000 us | 50400 us | seed 2191 | 202 | 89.9 % |
+| 2 | `silence` | buzzer mute after the silence press | at most 500000 us | 50400 us | seed 2200 | 202 | 89.9 % |
+| 2 | `silence` | buzzer stays mute after the press | at least 1500000 us | 2030000 us | seed 2016 | 202 | 35.3 % |
+| 2 | `resound` | buzzer returns after the press | at most 2800000 us | 2050400 us | seed 2200 | 202 | 26.8 % |
+| 2 | `buzzer` | distance from the half-period | at most 25 % | 10 % | Renode seed 2 | 202 | 60.0 % |
+<!-- /margins -->
+
+Nearest accepted design: the 1.8 s silence is 0.3 s above the 1.5 s in which the buzzer must stay mute.
+
+## What a solution takes
+
+Typed lines of the reference against the starter, by the rule of the persona rounds: 157 at level 1, 96 at level 2 (limit 250).
+
+- **Level 1**, `mp_pure.c`: a 16-entry table for the quarter step, a debouncer that accepts a value after 30 ms without a
+  change, the truth table of four thresholds, the first set bit as the highest priority, the clamp of the rate. `medpanel.c`:
+  one loop every 10 ms that reads inputs and pump, builds both rows and writes a row when it changed.
+- **Level 2**, `medpanel.c`: for each condition a time since it is past trip and one since it is past clear (100 ms each), an
+  active bit and a latch bit; row 1, buzzer and lamp follow active or latched; acknowledge clears the latches only; a silence is a
+  time at which it ends; the buzzer keeps the time of its next toggle.
+
+Other designs that pass, each a row of the matrix: interrupts on every input edge, no debouncing of the encoder (one
+line bounces at a time, so a signed table cancels it), a lock-out after the first edge, 5 and 50 ms windows, rows written in
+parts or always whole, a 5 ms loop, a silence of 1.8 s.
+
+## Likely wrong turns
+
+| Level | Wrong turn | What the report shows | Hint |
+|---|---|---|---|
+| 1 | the push switch is read without a debouncer | `step` and `encoder`: the step toggles twice in one press, then the next turn moves the rate by the wrong step | 7 |
+| 1 | only the edges of line A are counted, or a detent is taken for a step | `encoder` alone | 8 |
+| 1 | the battery alarm is shown while the reservoir alarm holds | `host-tests` and `priority` | 5 |
+| 1 | one pass takes longer than 400 ms (a delay per key or per row) | `encoder`, `step`, `status`, `alarm`, `priority` together | 3 |
+| 2 | "not past trip" is taken for "past clear" | `hysteresis` with `priority`, `ack`, `buzzer` | 4 |
+| 2 | an alarm starts at the first bad sample | `spike` with `hysteresis`, `onset`, `buzzer` | 3 |
+| 2 | silence is a flag that acknowledge or the next alarm clears, or that nothing clears | `silence`, or `resound` | 6, 8 |
+| 2 | acknowledge also ends an active alarm | `ack` with `priority`, `silence` | 7 |
+
+The whole matrix (`trusted/mutations/EXPECTED`, 19 and 35 wrong designs) was flown on these images at seeds 1 and 2; each wrong
+design fails the checks its row names at every seed.
+
+## In the room
+
+- Level 1 has a quick check without the simulator: `bash firmware/tests/run.sh`, a few seconds. A graded run takes about a minute.
+- `MP_SEED` repeats a drawn plan; the report names the seed. `MP_RUN_ANYWAY=1` flies a firmware past a red host suite, for the matrix.
+- The level 2 starter is a working level 1. Whoever did not finish level 1 can start level 2 with it.
+- To talk about: why an acknowledge must not end an active alarm, and what a patient risks when a silence has no end (IEC 60601-1-8
+  is the standard on medical alarms; the lab borrows its ideas and does not claim to follow it).
+- Not judged on the twin: contrast and flicker of the display, the pitch of the buzzer.

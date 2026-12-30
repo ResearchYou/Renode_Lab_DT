@@ -161,3 +161,15 @@ lines in `medpanel.c` (0 in `mp_pure.c`); `harness/level` holds `LEVEL` and
 `tests/test_image_layout.py`, +4 in `tests/test_scenario_yaml.py`). Pods used **14 of 14**.
 `git status --short` is in the report. No `__pycache__`, `.pyc`, `.o` or compiled files in the
 tree.
+
+## Images of record `mp14-l1` and `mp14-l2`, built from commit `4943bb9f`
+
+| Level | Tag | Digest | Rows flown |
+|---:|---|---|---|
+| 1 | `renode-lab/medpanel:mp14-l1` | `sha256:39f205c28157f9cef00afbe6e69de16a379937367d47ce07f6a786591f5c45ec` | 60: 19 wrong firmwares fail a check of the run, 9 accepted designs and the reference pass |
+| 2 | `renode-lab/medpanel:mp14-l2` | `sha256:4627de175f35ffe923125a7dead7a8b6a7329d6c5024c164f0e27620d1f16fe3` | 94: 35 wrong firmwares fail a check of the run, 10 accepted designs and the reference pass |
+
+The odd push press is certain in every plan of these images, and the statement's silence and acknowledge sentences are judged.
+Every design was flown at seeds 1 and 2 (`~/lab-runs/mp14img/`): no row differs from `EXPECTED`, no run was void. The
+reference's `panel.log` of seed 1 is the same byte for byte in two runs at each level. A row took 47 s at the most, on one
+CPU with the cluster loaded. The level 2 starter, whose host suite is green, fails the nine checks that hint 1 names.
