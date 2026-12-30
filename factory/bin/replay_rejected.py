@@ -31,13 +31,14 @@ import yaml
 SOURCES = Path(__file__).resolve().parents[1] / "results/registry-sources.yaml"
 SESSIONS = Path.home() / "lab-sessions"
 HOST = ("native-tests", "host-tests", "native-suite", "protocol_persistence_and_endurance_suite")
-NOT_RUN = re.compile(r"\bnot (run|judged)\b", re.I)
+# How the detail of a check that did not run begins; further on, the words are part of a finding.
+NOT_RUN = re.compile(r"\s*not (run|judged)\b", re.I)
 
 
 def failed_checks(results: dict[str, Any]) -> list[str]:
     """Ids that were judged and failed; a check that did not run is not among them."""
     return [c["id"] for c in results.get("checks") or []
-            if c.get("passed") is False and not NOT_RUN.search(str(c.get("detail") or c.get("message") or ""))]
+            if c.get("passed") is False and not NOT_RUN.match(str(c.get("detail") or c.get("message") or ""))]
 
 
 def host_line(participant: str) -> str:

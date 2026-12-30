@@ -5109,3 +5109,6 @@ fallback rule); I did the rest of the queue myself.
 - All five accepted designs of level 2 pass, `last_row_first` with them, whose mirror check had failed at one seed until this afternoon. Margins as on `aql24`, smallest 25 %.
 - Searched the kept logs of all scenarios for the same trap (`~/lab-scratch/late_stops.py`): `early_end_flood` of VoltChain (stopped at 63 % of the plan) and `arch_polls_timer` of GhostTag (50 %) will be
   void on their next image; VanGate's `ends_early` and `never_sleeps` stop at 42 to 47 %, close to it, and `vg11` is flying with the new rule.
+- 23:38: regression of CarpatSat 2 on `cs17-l2`: 8 of 10 judged runs repeat; the two others failed on `cs16` through a defect of Renode's CAN model and one of our judge (LEDGER 13:50) and pass now. Nothing that
+  passed fails. `carry_round.py` had reported four differences: it left out a failed check whose detail has the words "not judged" somewhere. Repaired with a test; read again, no
+  other pack was touched by it (`~/lab-runs/carry/carpatsat-cs17-l2/NOTE.md`).

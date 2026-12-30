@@ -45,6 +45,12 @@ def sessions(tmp_path):
     return root
 
 
+def test_a_finding_that_mentions_an_unjudged_part_is_still_a_failure():
+    checks = RED + [{"id": "latch-up", "passed": False, "detail": "R14 FAIL (transients judged: 0 of 2; the others are not judged)"},
+                    {"id": "deadline", "passed": False, "detail": "Not judged: no line in the log"}]
+    assert rr.failed_checks({"checks": checks}) == ["native-tests", "latch-up"]
+
+
 def test_only_firmwares_a_host_suite_alone_stopped_are_packed_once(sessions, tmp_path):
     packs = rr.pack(tmp_path / "out", SOURCES, sessions, ["1", "2"], [], False, {})
     assert {tag: [f["label"] for f in items] for tag, items in packs.items()} == {
