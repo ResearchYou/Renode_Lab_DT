@@ -260,3 +260,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > CarpatSat (30 Dec 12:45): `cs16` of record (`06840b23`), level 2 round flying.
 > MedPanel (30 Dec 12:45): step 4 first half accepted (`9af9bb2d`, budget 80 s); statements with worker `mp09`; then hints and `docs/SCENARIO.md`, then the matrix.
 > PartiSafe (30 Dec 12:45): candidate C14, memory protection. Feasibility probe `mu01` (branch `dev/mpu-probe`): does the twin catch every forbidden write.
+> CarpatSat (30 Dec 13:50): next image `cs17`: STMCAN reset fix, R14 judged by transients survived, reserve defined by a formula, terms explained where they are used; then both matrices with a row at seed 873731267.
+> MedPanel (30 Dec 13:50): images `mp12-l1/-l2` (`52c00707`); matrices with `mp12` and `mp13`; then persona hints, surfaces, record, first round.
+> MeterLink (30 Dec 13:50): R14 and R15 in level 1; `lk14` firmware side running, `lk15` statements done; then images `lk16`, matrix, round on level 1.

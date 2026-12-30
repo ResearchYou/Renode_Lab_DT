@@ -20,7 +20,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PinVault | record 193e6b1 (pinvault/scenario), level 1: pv11-l1, level 2: pv11-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | MeterLink | record d1ba8d4 (stm32f4/meterlink), level 1: lk12-l1, level 2: lk12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| CarpatSat | record 06840b2 (carpatsat/scenario), level 1: cs16-l1, level 2: cs16-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| CarpatSat | record 06840b2 (carpatsat/scenario), level 1: cs16-l1, level 2: cs16-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN (L2) | PASS |
 | TideMark | record 8bc25be (dev/tidemark-pace-marks), level 1: tm12-l1, level 2: tm12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 6e41a51 (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -529,16 +529,16 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs16-l1, cs16-l2); cs15-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 6 (the persona image is now cs16-l1, cs16-l2)
+- (g) ceiling and floor: **PASS**. cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs16-l1, cs16-l2); cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on cs16-l1, cs16-l2; smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 8 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 8 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 8 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 8 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 8 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 8 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 8 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 8 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:10, trusted/tools/grade.py:33; run-completes is a check
 - (k) image = commit: **PASS**.
   - level 1: PASS. cs16-l1 = commit a86e039, digest 07aeb7d3b2f9 (as the caller of lab build said); not the head 06840b2, but nothing that goes into the image differs
   - level 2: PASS. cs16-l2 = commit a86e039, digest 3ef8b2bb91e2 (as the caller of lab build said); not the head 06840b2, but nothing that goes into the image differs
-- (l) runs on this image: **PASS**.
+- (l) runs on this image: **UNKNOWN (L2)**.
   - level 1: PASS. cs16-l1 07aeb7d3b2f9: reference passed 3, starter failed 3, 8 of 8 mutants judged; solutions passed: alt1_ccsds_bits, alt2_tc_window, alt3_modes_guards, alt4_hk_be32, alt5_tc_xor, alt6_keepalive_late
-  - level 2: PASS. cs16-l2 3ef8b2bb91e2: reference passed 3, starter failed 3, 18 of 18 mutants judged; solutions passed: alt1_ccsds_bits, alt2_tc_window, alt3_modes_guards, alt4_hk_be32, alt5_tc_xor, alt6_keepalive_late, forward_planner, gate_planner
+  - level 2: UNKNOWN. cs16-l2 3ef8b2bb91e2: reference passed 3, starter failed 3, 18 of 18 mutants judged; solutions passed: alt1_ccsds_bits, alt2_tc_window, alt3_modes_guards, alt4_hk_be32, alt5_tc_xor, alt6_keepalive_late, forward_planner, gate_planner; 1 of 4 reference runs failed; runs without a row in EXPECTED: ana-s873, cris1-s1, cris1-s2, cris1-s873 and 2 more
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cs16-l1: cs16/l1-all-b/p2 reference@s1-again and cs16/l1-all-b/p1 reference@s1 left the same evidence: bus.log, radio.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cs16-l2: cs16/l2-first-b/p2 reference@s1-again and cs16/l2-first-b/p1 reference@s1 left the same evidence: bus.log, radio.log

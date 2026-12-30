@@ -17557,6 +17557,30 @@
      "first_run_passes_untroubled": 0,
      "judged_failures": 11,
      "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "cs16-l2",
+     "level": "2",
+     "last_started": "20261230T104717Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 41.5,
+     "minutes_known": 6,
+     "mean_sus": 63.3,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 4,
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -18305,7 +18329,8 @@
     "persona_rounds": [
      "cs13-l1",
      "cs15-l1",
-     "cs15-l2"
+     "cs15-l2",
+     "cs16-l2"
     ],
     "tree_docs": [
      "cs12-l1"
@@ -18438,9 +18463,9 @@
      "stopped_runs": 0,
      "reference": {
       "passed": 3,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/cs16-cris/a/p1/output/batch/ref-s873",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -18457,6 +18482,16 @@
         "native-tests",
         "payload-yield",
         "power-cut",
+        "run-completes",
+        "safe-mode",
+        "trusted-inputs"
+       ],
+       [
+        "build",
+        "bus-discipline",
+        "energy-floor",
+        "hk-packets",
+        "native-tests",
         "run-completes",
         "safe-mode",
         "trusted-inputs"
@@ -18537,7 +18572,14 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "ana-s873",
+       "cris1-s1",
+       "cris1-s2",
+       "cris1-s873",
+       "cris1-s873b",
+       "ref-s873"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],

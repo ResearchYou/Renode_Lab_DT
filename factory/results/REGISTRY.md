@@ -81,7 +81,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GaraVoce | 1 | `gv06-l1` | 8f154c1 | 3ccec023c993 | 29 of 29 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv06-l2` | 8f154c1 | 98e10c73be7e | 31 of 31 | 3 of 3 | 31 of 31 | 0 | 0 |
 | CarpatSat | 1 | `cs16-l1` | a86e039 | 07aeb7d3b2f9 | 3 of 3 | 3 of 3 | 8 of 8 | 0 | 0 |
-| CarpatSat | 2 | `cs16-l2` | a86e039 | 3ef8b2bb91e2 | 3 of 3 | 3 of 3 | 18 of 18 | 0 | 0 |
+| CarpatSat | 2 | `cs16-l2` | a86e039 | 3ef8b2bb91e2 | 3 of 4 | 3 of 3 | 18 of 18 | 0 | 0 |
 | TideMark | 1 | `tm12-l1` | 4e1c003 | d6cc0becba83 | 6 of 6 | 4 of 4 | 29 of 29 | 0 | 0 |
 | TideMark | 2 | `tm12-l2` | 4e1c003 | 7a88078c2101 | 6 of 6 | 4 of 4 | 36 of 36 | 0 | 0 |
 | ColdGate | 1 | `cg17-l1` | 5dc4e18 | 93b667f91533 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
@@ -281,6 +281,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | CarpatSat | `cs13-l1` | 6 | 6 | 6 | 50.4 | 76.7 | 0 | 0 | 5 |
 | CarpatSat | `cs15-l1` | 6 | 6 | 6 | 50.4 | 73.3 | 0 | 0 | 4 |
 | CarpatSat | `cs15-l2` | 6 | 6 | 6 | 36.7 | 62.9 | 6 | 0 | 0 |
+| CarpatSat | `cs16-l2` (current) | 6 | 6 | 6 | 41.5 | 63.3 | 0 | 0 | 4 |
 | TideMark | `tm10-l1` | 6 | 6 | 6 | 41.8 | 74.2 | 3 | 0 | 5 |
 | TideMark | `tm10-l2` | 6 | 6 | 6 | 38.4 | 65.4 | 0 | 0 | 4 |
 | ColdGate | `cg12-l1` | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
@@ -324,7 +325,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PinVault | `pv11-l1`, `pv11-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
 | MeterLink | `lk12-l1`, `lk12-l2` | none | `lk12-l1`, `lk12-l2` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2` | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
-| CarpatSat | `cs16-l1`, `cs16-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2` | `cs12-l1` | none |
+| CarpatSat | `cs16-l1`, `cs16-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2` | `cs12-l1` | none |
 | TideMark | `tm12-l1`, `tm12-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | none |

@@ -4806,3 +4806,28 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   can think of, not by the reference alone.
 - What a DeepSeek session costs the relay: a persona 0.45 GB (its own opencode server), a delegate about 0.2 GB (it lives in
   the shared server). The limit "one worker under 4 GB" was made for the first kind.
+
+## 30 Dec 13:50: a defect of Renode and a defect of ours behind one participant's bad afternoon
+
+- Round `cs16-l2`: six of six in budget, four on the first run. Cristian needed four runs; two of the first three were not
+  theirs to lose.
+- **Run 1, Renode.** At seed 873731267 the computer never receives a CAN frame again after the first power cut. The reference
+  fails there too (13 of 34), and so does Ana's firmware, which had passed. Renode's STMCAN keeps its receive queue over a
+  reset and leaves the interrupt line high; when a frame is pending at the cut, the restarted firmware's enable makes no edge.
+  About 1 of 210 seeds. The model now lowers its lines and empties its queues: the reference (twice) and Ana's firmware pass at
+  that seed, logs at seeds 1 and 2 are byte for byte those of `cs16`; 40 more seeds are flying.
+- **Run 2, ours.** R14 wanted a normal transient at a charge 25 points above any planner's switch-off. A planner that spends
+  its energy early never has one. Cristian's reached 90 % of the best payload time, never under 47.9 %, and was failed; a fixed
+  threshold with 2 points of reserve, which the statement promises, failed at 3 of 3 seeds. Now a transient the payload is left
+  on through is proof at any charge. All nine planners of the statement pass, every R14 mutant still fails.
+- The statement's own formula was flown at both ends of every range: "payload running" with 20 points can miss the share
+  limit (1 of 200 with 2 points of hysteresis), so the promise is now 4 to 18.
+- Two lines in the contract: `Reset()` of a model; both ends of a promised range are `pass` rows.
+- My own mistakes: the first probe image was a level 1 image, because CarpatSat calls its argument `LAB_LEVEL` and docker
+  ignores one it does not know; six rows "passed" and proved nothing. `lab build` now refuses an undeclared argument (356
+  earlier builds checked: only those two probes). And an edit of `lab` while it ran broke the end of a running build; its
+  last line is now `exit`.
+- MedPanel: the ignored silence press and "an acknowledge does not end a silence" were stated but not judged; both are now
+  (`52c00707`, 608 tests), hints rewritten because the draft named variables only the reference has. Matrices of both levels fly.
+- MeterLink: design and host model of the harder level 1 accepted (`3fc39081`, 653 tests); C side and statements with workers.
+- Builds stood still from 13:13 to 13:23: the build daemon's own clean-up on the disk of cloud_s1. It ends by itself.
