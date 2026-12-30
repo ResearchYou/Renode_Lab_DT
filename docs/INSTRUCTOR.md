@@ -34,7 +34,7 @@ pure function is also judged in the run, by the checks on `reader.log`, which th
 ## Margins
 
 How far the reference stays from every numeric limit of `link.evaluate`, written by `tests/margins.py` from model draws
-seeds 2001 to 2200 at both levels and the reference rows on Renode (images `lk08-l1` and `lk08-l2`); the JSON is
+seeds 2001 to 2200 at both levels and the reference rows on Renode (images `lk12-l1` and `lk12-l2`); the JSON is
 `docs/margins.json`.
 
 <!-- margins -->

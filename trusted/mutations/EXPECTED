@@ -5,12 +5,12 @@
 # from trusted/model/link.py at seeds 1 and 2 and the host suite (level 1: docs/lk10-prediction.md,
 # docs/lk10-EXPECTED-first.txt; level 2: docs/lk11-prediction.md, docs/lk11-EXPECTED-first.txt).
 # Rows corrected after lk10-cal/lk10-matrix carry note= and are listed in docs/SPEC-DELTA-lk10.md;
-# cached_value's patch was repaired (SUPERSEDED).  Level 2 corrections are in
+# cached_value's patch was repaired after lk10-matrix.  Level 2 corrections are in
 # docs/SPEC-DELTA-lk11.md.
 host-suite: host-tests
 [level 1]
 address_ignored: always=ignores,reads,sequence,split sometimes=- note=lk10-matrix: split also fails at both seeds; the host model's level 1 t1 resend advances the reader's V(R), the C reference has no timer (SPEC-DELTA-lk10)
-cached_value: always=ignores,reads,split sometimes=- note=patch repaired after lk10-matrix (4-entry cache miss while full); old rows in SUPERSEDED, flown again in lk10-repair
+cached_value: always=ignores,reads,split sometimes=- note=patch repaired after lk10-matrix (4-entry cache miss while full); flown again in lk10-repair and on lk12-l1
 crc_init_zero: always=connect,framing,host-tests,ignores,reads,sequence,split sometimes=-
 disc_ignored: always=connect,sequence sometimes=-
 fcs_high_first: always=connect,framing,host-tests,ignores,reads,sequence,split sometimes=-

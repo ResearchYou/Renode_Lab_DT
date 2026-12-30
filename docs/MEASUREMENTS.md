@@ -194,3 +194,15 @@ the cluster (`lk08-review-l1`, `lk08-review-l2` under `~/lab-runs/lk08/`):
 | `/workspace/problem_seed/problem.md` | equal to `ide/problem/problem.md` | equal to `levels/2/problem/problem.md` |
 
 The never-sleeping level 1 firmware has now used 17.55 to 19.75 s over eight runs.
+
+## Images `lk12-l1` and `lk12-l2`, built from commit `ba176278`
+
+| Level | Tag | Digest | Rows flown |
+|---:|---|---|---|
+| 1 | `renode-lab/meterlink:lk12-l1` | `sha256:98c8287b4bad9286a2a87da1c97b3aaed5f977852dbca832e7c4a4c737addd35` | 48: 17 wrong firmwares fail a check of the run, 5 accepted designs and the reference pass |
+| 2 | `renode-lab/meterlink:lk12-l2` | `sha256:ce3d0c633c90a265ec64f54c88a90943e5833051ffa67332836bb69640206da9` | 70: 22 wrong firmwares fail a check of the run, 11 accepted designs and the reference pass |
+
+Both statements and the host suite had changed (`docs/lk12-designs.md`), so every design was flown again at seeds 1 and 2
+(`~/lab-runs/lk12img/`): no row differs from `EXPECTED`, no run was void. The reference's `reader.log` of seed 1 is the same byte
+for byte in two runs at each level. One evaluation took 43 s at level 1 and 51 s at level 2 at the most, on one CPU, with
+at most 934 MiB. These replace `lk08-l1` and `lk08-l2`; the list of superseded rows went with them.

@@ -44,7 +44,7 @@ registers, so the cache was searched not at all from step 8; `lk10-matrix` `cach
 only `reads` (`reads t=3328171 register 6e91: 10 bytes, wrong`, with `READ 29a6 5 5` at 2355973
 still in `reader.log`) instead of `ignores, reads, split`. The repaired patch searches all four
 entries while the ring stores by `cache_n` (15 changed lines, 0 build warnings in `lk10-repair`).
-Its two old rows are in `trusted/mutations/SUPERSEDED`; `lk10-repair` fails `ignores, reads, split`
+Its two old rows were in `trusted/mutations/SUPERSEDED` until the matrix on `lk12-l1` replaced them; `lk10-repair` fails `ignores, reads, split`
 at both seeds as the model does. Seed 1's old and new rows have the same three failed checks.
 
 ## Calibration note
