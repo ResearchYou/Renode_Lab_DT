@@ -19,8 +19,14 @@ static void debounce_step(const lk_args *in)
 {
 	uint8_t raw = (uint8_t)lk_int(in, 0);
 	uint32_t now_us = (uint32_t)lk_int(in, 1);
-	bool changed = mp_debounce_step(&debounce, raw, now_us, &debounce_out);
+	uint8_t out = debounce_out;
+	bool changed = mp_debounce_step(&debounce, raw, now_us, &out);
 
+	/* A false call may write *out (the header does not say); the returned output is the
+	 * value of the last accepted step, 0 before the first. */
+	if (changed) {
+		debounce_out = out;
+	}
 	lk_ret_i64(changed ? 1 : 0);
 	lk_ret_i64(debounce_out);
 }

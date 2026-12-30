@@ -60,3 +60,33 @@ def test_an_init_that_does_nothing_is_caught(tmp_path):
 def test_the_starter_fails_every_function(tmp_path):
     names = failed(tmp_path, (ROOT / "firmware/src/mp_pure.c").read_text(encoding="ascii"), flags=("-Wno-error",))
     assert {name.split("-")[0] for name in names} == {"decode", "priority", "alarm", "debounce"}
+
+
+PURE = sorted((ROOT / "tests" / "data" / "pure").glob("*.c"))
+CORRECT = [p for p in PURE if not p.name.startswith("wrong_")]
+WRONG = [p for p in PURE if p.name.startswith("wrong_")]
+
+
+def judge_file(tmp_path, path, seed):
+    return failed(tmp_path, path.read_text(encoding="ascii"), seed=seed)
+
+
+@pytest.mark.parametrize("design", CORRECT, ids=lambda p: p.stem)
+def test_complete_correct_designs_pass_twenty_of_twenty(tmp_path, design):
+    passed = sum(judge_file(tmp_path, design, 7000 + draw) == set() for draw in range(20))
+    assert passed == 20, (design.name, passed)
+
+
+@pytest.mark.parametrize("design", WRONG, ids=lambda p: p.stem)
+def test_wrong_designs_fail_twenty_of_twenty(tmp_path, design):
+    caught = sum(bool(judge_file(tmp_path, design, 8000 + draw)) for draw in range(20))
+    assert caught == 20, (design.name, caught)
+
+
+def test_the_named_designs_are_present():
+    names = {p.name for p in PURE}
+    assert {
+        "table16.c", "gray_diff.c", "deb_write_every.c", "deb_clear_time.c",
+        "switch_thresholds.c", "priority_if4.c",
+        "wrong_no_debounce.c", "wrong_decode_reversed.c", "wrong_threshold_gt.c",
+    } <= names
