@@ -62,6 +62,11 @@ static void on_encoder_change(uint8_t prev, uint8_t val, int32_t now)
 	}
 	int8_t delta = mp_decode_step(prev, val);
 
+#ifdef decode_half
+	if (delta != 0 && !((prev ^ val) & 1u)) {
+		return;
+	}
+#endif
 	if (delta != 0) {
 		apply_count(delta);
 	}
@@ -69,6 +74,9 @@ static void on_encoder_change(uint8_t prev, uint8_t val, int32_t now)
 
 static void apply_count(int delta)
 {
+#ifdef decode_reversed
+	delta = -delta;
+#endif
 	rate += (int32_t)delta * rate_step;
 	if (rate < RATE_MIN) {
 		rate = RATE_MIN;
@@ -157,13 +165,17 @@ static void on_key(int which, int prev, int val, int32_t now)
 		}
 #if MP_LEVEL == 2
 	} else if (which == 0) {
+#ifndef silence_ignored
 		if (prev == 0 && val == 1 && (active || latch)) {
 			mute_until = now + SILENCE;
 		}
+#endif
 	} else if (which == 1) {
+#ifndef ack_ignored
 		if (prev == 0 && val == 1) {
 			latch = 0;
 		}
+#endif
 #endif
 	} else {
 		ARG_UNUSED(now);
@@ -201,7 +213,11 @@ static void step_l2(int32_t now, const struct mp_pump *p, char *r0, char *r1, in
 
 	for (int c = 0; c < 4; c++) {
 		uint8_t bit = (uint8_t)(1u << c);
+#ifdef threshold_at_clear
+		int bad = IS_HIGH[c] ? v[c] >= CLEAR[c] : v[c] <= CLEAR[c];
+#else
 		int bad = IS_HIGH[c] ? v[c] >= TRIP[c] : v[c] <= TRIP[c];
+#endif
 		int safe;
 #ifdef no_hysteresis
 		safe = !bad;
@@ -214,7 +230,11 @@ static void step_l2(int32_t now, const struct mp_pump *p, char *r0, char *r1, in
 					pbad_on[c] = 1;
 					pbad[c] = now;
 				}
+#ifdef no_min_duration
+				if (now - pbad[c] >= 0) {
+#else
 				if (now - pbad[c] >= MIN_DUR) {
+#endif
 					active |= bit;
 					latch |= bit;
 					pbad_on[c] = 0;
@@ -230,8 +250,15 @@ static void step_l2(int32_t now, const struct mp_pump *p, char *r0, char *r1, in
 					psafe_on[c] = 1;
 					psafe[c] = now;
 				}
+#ifdef no_min_duration
+				if (now - psafe[c] >= 0) {
+#else
 				if (now - psafe[c] >= MIN_DUR) {
+#endif
 					active &= (uint8_t)~bit;
+#ifdef no_latch
+					latch &= (uint8_t)~bit;
+#endif
 					pbad_on[c] = 0;
 					psafe_on[c] = 0;
 				}
@@ -261,7 +288,9 @@ static void step_l2(int32_t now, const struct mp_pump *p, char *r0, char *r1, in
 			bz_on = 1;
 			bz_next = now + half;
 		} else if (now >= bz_next) {
+#ifndef buzzer_steady
 			bz_on = 1 - bz_on;
+#endif
 			bz_next += half;
 			if (bz_next <= now) {
 				bz_next = now + half;
@@ -337,7 +366,11 @@ void mp_app(void)
 	mp_display_write(1, 0, "X\n99 END\n7 STAMP", 16);
 #endif
 	for (;;) {
+#ifdef poll_120ms
+		mp_sleep_us(120000);
+#else
 		mp_sleep_us(10000);
+#endif
 		int32_t now = (int32_t)mp_now_us();
 		unsigned int key = irq_lock();
 

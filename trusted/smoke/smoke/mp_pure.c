@@ -66,7 +66,11 @@ int8_t mp_priority(const bool active[4])
 	int best = -1;
 
 	for (int i = 0; i < 4; i++) {
+#ifdef priority_lowest
+		if (active[i] && (best < 0 || RANK[i] < RANK[best])) {
+#else
 		if (active[i] && (best < 0 || RANK[i] > RANK[best])) {
+#endif
 			best = i;
 		}
 	}
