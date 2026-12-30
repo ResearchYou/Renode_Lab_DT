@@ -1,0 +1,204 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs08-l2--darius-stan--20261230T224642Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs08-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 76.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 133157,
+        "output": 2248,
+        "reasoning": 3799
+      },
+      "wall_seconds": 83.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 107817,
+        "output": 1405,
+        "reasoning": 457
+      },
+      "wall_seconds": 60.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 4,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 118070,
+        "output": 1273,
+        "reasoning": 189
+      },
+      "wall_seconds": 136.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T22:48:20Z",
+      "minute": 72.0,
+      "image_digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
+      "wall_seconds": 38.1,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.339,
+      "memory_peak_bytes": 641339392,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T22:49:14Z",
+      "minute": 76.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
+      "wall_seconds": 114.9,
+      "queue_seconds": 6.6,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 108.341,
+      "memory_peak_bytes": 972767232,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs08-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "59e54542e90d78b634ab8158439dd3324cbfb997",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gs08-l2); gs07-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (counts for gs08-l1: the participant sees the same bytes, and all 10 judged runs get the same verdict there); gs07-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now gs08-l1, gs08-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs08/l2-margins/output/batch/reference@2180",
+    "starter_run": "/home/ultra/lab-runs/gs08/l2-first/output/batch/starter@12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156"
+  ],
+  "tokens_total": {
+    "input": 359044,
+    "output": 4926,
+    "reasoning": 4445
+  },
+  "wall_seconds": 279.8,
+  "queue_seconds_total": 12.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 92,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "understanding that servo_hold should return the integral rate and quality_lost should return HOLDOVER after being locked",
+        "minutes": 10,
+        "resolved_by": "run report error message"
+      }
+    ],
+    "confusing_terms": [
+      "portIdentity",
+      "correctionField units 1/65536 ns",
+      "asymmetry sign",
+      "HOLDOVER versus UNSYNC"
+    ],
+    "best_moment": "Seeing the host suite go to 115/115 and then the whole twin run pass 31/31 on the second submit.",
+    "worst_moment": "The huge wall of text in problem.md before I found the actual examples and the two failing test lines.",
+    "suggestions": [
+      "Put the sample test file link earlier in the problem statement - I found the exact expected numbers there first",
+      "Shorten the glossary a bit, too much text for a Saturday night"
+    ],
+    "quote": "It looked like scary hardware C but it was mostly logic, the simulator verdicts were actually cool."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

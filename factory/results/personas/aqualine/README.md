@@ -179,3 +179,24 @@ From the feedback, to be checked against the tree before any change:
 - Four of the six ran into the instrument's typing allowance and deleted or squeezed code to get under
   it. This is the persona harness, not the lab (backlog item: the allowance and the 40-line block).
 - One persona (the practising engineer) asks for a harder task, or for part of the Modbus layer to write.
+
+## 31 Dec 00:46 to 01:01: the round on `aql26-l1`, 150 persona minutes
+
+| Persona | End | Persona minute of the pass | Judged runs | Hints | Typed lines | SUS |
+|---|---|---:|---:|---:|---:|---:|
+| ana-georgescu | passed | 31 | 1 | 0 | 124 | 82.5 |
+| andrei-ionescu | passed | 31 | 1 | 0 | 109 | 82.5 |
+| cristian-neagu | passed | 29 | 1 | 0 | 73 | 70 |
+| darius-stan | passed | 40 | 1 | 0 | 40 | 70 |
+| ioana-popescu | passed | 34 | 1 | 0 | 42 | 70 |
+| sofia-martins | passed | 53 | 1 | 0 | 80 | 70 |
+
+**6 of 6 on the first judged run (30 of 30), no hint; one session failed the local check before it.** That one session is all that keeps
+gate item (g) from FAIL-EASY; on `aql24` it was three. The slowest pass has fallen from minute 81 to 53. The statement writes every formula and
+every edge down, so level 1 checks that a reader can turn a text into C and nothing else. The rounds on `aql15`, `aql22` and `aql24` gave the same picture. It stays as the entry level, with
+two consequences: its results are never quoted as a measure of the lab's difficulty, and a course that starts with experienced participants starts at level 2.
+
+From the feedback:
+- **"above 4.00 NTU", "below 2.00 NTU"** do not say whether equality counts; Sofia found it out from the sample tests. For the next image: "strictly above", "strictly below".
+- Not explained where they are used: anti-windup, PDU, coil, hysteresis, latch, T3.5 (four of six name at least one). PDU and T3.5 were on the list of `aql24` already.
+- The typing allowance again, five of six. It belongs to the instrument (it models a person's typing speed); a session reads its size in the first message but sees the count only when it asks.

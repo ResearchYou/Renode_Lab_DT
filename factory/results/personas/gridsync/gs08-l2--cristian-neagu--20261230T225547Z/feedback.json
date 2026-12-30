@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "My first edit pass hit the 100-line block typing allowance and I had to revert quality.c to the next block", "minutes": 5, "resolved_by": "typing-left and moving the change to block 2"}],
+  "confusing_terms": ["ms and sm being in nanoseconds, not milliseconds", "the median lag warning and whether the stock servo gains needed retuning"],
+  "best_moment": "Seeing 31/31 and all 15 checks go green on the very first twin run after filling in the TODOs.",
+  "worst_moment": "Getting refused by check because my edit batch was 110 lines against a 100-line hard allowance and the block jumped to 40 minutes.",
+  "suggestions": ["Show the typed-line count in the editor as I edit, not only when I run check or typing-left", "Mention in the problem statement that the stock servo gains might be fine with a short median window"],
+  "quote": "It was a clean pattern-match sprint: fill the five TODOs, don't miss the asymmetry minus sign, and you're done in one run."
+}

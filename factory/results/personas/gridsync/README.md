@@ -56,3 +56,29 @@ comparison does not flatter gs06.
 | "that Sync is not used up yet", "its source is, in all 10 bytes, your master" | Sofia, Ana | plain restatement beside each |
 | "LOCKED: error below 1 us": true clock error or offset from the master | Sofia | say which |
 | The typing allowance of a block refused finished work | Cristian, Ioana | the harness's model, not the lab |
+
+## 31 Dec 00:46 to 01:05: the round on `gs08-l2`, 100 persona minutes
+
+| Persona | End | Persona minute of the pass | Judged runs | Hints | Typed lines | SUS |
+|---|---|---:|---:|---:|---:|---:|
+| ana-georgescu | passed | 26 | 1 | 0 | 104 | 77.5 |
+| andrei-ionescu | passed | 26 | 1 | 0 | 92 | 75 |
+| cristian-neagu | passed | 44 | 1 | 0 | 110 | 72.5 |
+| darius-stan | passed | 76 | 2 | 0 | 76 | 57.5 |
+| ioana-popescu | passed | 65 | 1 | 0 | 81 | 70 |
+| sofia-martins | passed | 63 | 1 | 0 | 95 | 62.5 |
+
+**6 of 6 in budget, five on the first judged run (15 of 15), no hint; two failed the local check before it.** Gate item (g) passes at both levels (level 1 through the carried round). Level 2 has become easier
+than on `gs06`, where no session passed at once and two took hints: there the servo swung behind the filter; the statement says now how late a median of n samples answers, and nobody met it. Ana saw 4.10 s of the 5 s
+allowed for the recovery and raised the gain on her own for a second run.
+
+Darius' first firmware was stopped by the host suite (`hold-rate`, `lost-after-lock`); flown past it, it fails five checks. No suspect.
+
+What the personas found:
+
+| Finding | Who | Status |
+|---|---|---|
+| **The statement says `servo_hold` and `quality_lost` are called "about ten times a second while there is none"; the given `pmu.c` calls them once, when the last master is lost** (`choose_master`, the branch `!found && have_master`) | Ana | **confirmed, wrong since the first image** (`ca47b11d` against `91ccbc9e`). No verdict depends on it: a function that returns the learned rate and HOLDOVER is right either way. But a design that lets the rate decay call by call would be written in good faith and never run. The text is to say "called once, when the last master is gone" on the next image |
+| `ms` and `sm` read as milliseconds | Ana, Andrei, Cristian | open since `gs06`, third round: rename them |
+| How many masters the table must hold, how long to wait for one | Sofia, Ioana | the wait is in the statement (2.3 s); the number of masters is not |
+| `correctionField` in 1/65536 ns, HOLDOVER against UNSYNC, portIdentity | Darius, Ioana, Sofia | open: worked number where it is used |

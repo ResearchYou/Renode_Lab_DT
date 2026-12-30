@@ -1,0 +1,193 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql26-l1--sofia-martins--20261230T225610Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/aqualine:aql26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 53.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 319233,
+        "output": 4079,
+        "reasoning": 1761
+      },
+      "wall_seconds": 89.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 26,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 274648,
+        "output": 1667,
+        "reasoning": 1120
+      },
+      "wall_seconds": 223.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T22:58:22Z",
+      "minute": 53.33,
+      "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+      "wall_seconds": 174.6,
+      "queue_seconds": 4.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 170.157,
+      "memory_peak_bytes": 955138048,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T22:57:25Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-30T22:58:04Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql26-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "2b7e0803cf34ad49d2fa350db16209f89d19ebb3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql24: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now aql26-l1, aql26-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53"
+  ],
+  "tokens_total": {
+    "input": 593881,
+    "output": 5746,
+    "reasoning": 2881
+  },
+  "wall_seconds": 313.0,
+  "queue_seconds_total": 4.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The terminal refused my check because I typed 67 lines, over the 60-line block allowance; I had to rewrite the alarm code more compactly to get under it",
+        "minutes": 10,
+        "resolved_by": "compacting the code myself"
+      },
+      {
+        "what": "Wording of the thresholds: 'above 4.00 NTU' and 'below 2.00 NTU' did not say clearly whether equality counts; I only confirmed strict > and < from the sample tests",
+        "minutes": 8,
+        "resolved_by": "reading firmware/tests/test_control.c"
+      }
+    ],
+    "confusing_terms": [
+      "coil (I understand the bit register, not why it is called a coil)",
+      "FC 0x10 block write wording",
+      "above 4.00 NTU versus the constant TURB_INTERLOCK_X100 = 400",
+      "fail-safe dose wording during the analyzer outage"
+    ],
+    "best_moment": "Seeing the first twin run show 47 of 47 checks green, with the chlorine settling exactly at 0.80 mg/L and the valve reopening after 2 s below 2.00 NTU.",
+    "worst_moment": "The check command refusing to start because my formatting pushed me over the typing allowance, which cost me 36 minutes for a 20-minute block.",
+    "suggestions": [
+      "State explicitly whether threshold comparisons are strict (> and <), for example 'strictly above 4.00 NTU'",
+      "Mention in the task that the typing allowance counts new and rewritten lines, so compact code is worth writing early",
+      "Spell out the physical meaning of a Modbus coil in one extra phrase in the glossary"
+    ],
+    "quote": "The maths was clear once I wrote the equations down, but the English wording of the thresholds and the fault table needed a very careful read."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,27 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 51,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 5, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [],
+  "best_moment": "The twin run passing all 47 checks on the first attempt after only the host sample tests.",
+  "worst_moment": "Nothing really got me stuck; writing the whole control.c in one go cost me 31 session minutes against a 20-minute block because of the typing allowance.",
+  "suggestions": [
+    "The spec gives every formula and edge condition verbatim; leave one of the edge rules (for example the anti-windup or the inclusive 2.00 NTU calm timer) to be derived so experienced participants have something to reason about.",
+    "Model a VFD fault-acknowledge coil or a real trip-and-reset path instead of only RUN=0, so the overtemp behaviour matches real drives.",
+    "Require an operator acknowledgement for releasing the storm interlock, as a real plant would."
+  ],
+  "quote": "A clean, well-specified Modbus RTU PLC exercise that is realistic enough to calibrate mentors, though an experienced embedded dev will finish it in about ten minutes of real work."
+}

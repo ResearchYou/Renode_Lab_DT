@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 92,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 8,
+  "stuck_points": [{"what": "understanding that servo_hold should return the integral rate and quality_lost should return HOLDOVER after being locked", "minutes": 10, "resolved_by": "run report error message"}],
+  "confusing_terms": ["portIdentity", "correctionField units 1/65536 ns", "asymmetry sign", "HOLDOVER versus UNSYNC"],
+  "best_moment": "Seeing the host suite go to 115/115 and then the whole twin run pass 31/31 on the second submit.",
+  "worst_moment": "The huge wall of text in problem.md before I found the actual examples and the two failing test lines.",
+  "suggestions": ["Put the sample test file link earlier in the problem statement - I found the exact expected numbers there first", "Shorten the glossary a bit, too much text for a Saturday night"],
+  "quote": "It looked like scary hardware C but it was mostly logic, the simulator verdicts were actually cool."
+}

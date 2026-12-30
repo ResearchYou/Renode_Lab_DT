@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 5, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Forgot that a fresh command with a bad opcode (code 5) also spends the counter; updated last_counter only on codes 0 and 6.", "minutes": 1, "resolved_by": "host test error message (tc-bad-opcode)"}
+  ],
+  "confusing_terms": [
+    "R3 wording: 'a value that differs from the newest report is aged from the first report that differs from it' — had to read the example twice"
+  ],
+  "best_moment": "Second twin run came back 24/24 green with every bench rule passing and no hints used.",
+  "worst_moment": "First run stopped at the host suite with 64/66 because of the code 5 counter update I had skimmed past in the spec.",
+  "suggestions": [
+    "Make the starter comments in modes.c and housekeeping.c less verbatim so students read the problem statement themselves",
+    "Add a host test or starter comment reminding that out fields are filled only when n >= 12",
+    "Note in the CAN section that the link has no bit time so students don't look for real bus timing behaviour"
+  ],
+  "quote": "A precise, well-built level-1 embedded bench: the traps are in check ordering and counter accounting, and the host suite catches them cleanly."
+}

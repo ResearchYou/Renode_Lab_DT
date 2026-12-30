@@ -1,0 +1,170 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs17-l1--ana-georgescu--20261230T230148Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/carpatsat:cs17-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 38.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 154,
+      "minutes": 38.5,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 340079,
+        "output": 5296,
+        "reasoning": 2427
+      },
+      "wall_seconds": 218.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:02:42Z",
+      "minute": 38.25,
+      "image_digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
+      "wall_seconds": 39.2,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 33.966,
+      "memory_peak_bytes": 710422528,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:03:26Z",
+      "minute": 38.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
+      "wall_seconds": 109.5,
+      "queue_seconds": 6.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 103.04,
+      "memory_peak_bytes": 1050718208,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs17-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2); cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs17/l1-all/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs17/l1-all/p2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39"
+  ],
+  "tokens_total": {
+    "input": 340079,
+    "output": 5296,
+    "reasoning": 2427
+  },
+  "wall_seconds": 218.6,
+  "queue_seconds_total": 11.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 39,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      5,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Forgot that a fresh command with a bad opcode (code 5) also spends the counter; updated last_counter only on codes 0 and 6.",
+        "minutes": 1,
+        "resolved_by": "host test error message (tc-bad-opcode)"
+      }
+    ],
+    "confusing_terms": [
+      "R3 wording: 'a value that differs from the newest report is aged from the first report that differs from it' \u2014 had to read the example twice"
+    ],
+    "best_moment": "Second twin run came back 24/24 green with every bench rule passing and no hints used.",
+    "worst_moment": "First run stopped at the host suite with 64/66 because of the code 5 counter update I had skimmed past in the spec.",
+    "suggestions": [
+      "Make the starter comments in modes.c and housekeeping.c less verbatim so students read the problem statement themselves",
+      "Add a host test or starter comment reminding that out fields are filled only when n >= 12",
+      "Note in the CAN section that the link has no bit time so students don't look for real bus timing behaviour"
+    ],
+    "quote": "A precise, well-built level-1 embedded bench: the traps are in check ordering and counter accounting, and the host suite catches them cleanly."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

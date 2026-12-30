@@ -1,0 +1,171 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs17-l1--darius-stan--20261230T230140Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs17-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 62.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 159568,
+        "output": 2194,
+        "reasoning": 2714
+      },
+      "wall_seconds": 54.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 193204,
+        "output": 1771,
+        "reasoning": 1633
+      },
+      "wall_seconds": 142.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:03:00Z",
+      "minute": 62.0,
+      "image_digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
+      "wall_seconds": 114.6,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 108.81,
+      "memory_peak_bytes": 1051873280,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs17-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2); cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs17/l1-all/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs17/l1-all/p2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39"
+  ],
+  "tokens_total": {
+    "input": 352772,
+    "output": 3965,
+    "reasoning": 4347
+  },
+  "wall_seconds": 197.2,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 62,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "C byte shifts and big-endian header layout, and the telecommand length field check (bytes 4-5 equal 13, not 20)",
+        "minutes": 10,
+        "resolved_by": "stub comments and problem.md Packet layouts"
+      }
+    ],
+    "confusing_terms": [
+      "CCSDS",
+      "APID",
+      "HMAC",
+      "debounce and hysteresis wording",
+      "0x200 switch request vs true switch states"
+    ],
+    "best_moment": "First submit and all 11 checks went green, 24/24, like a first-try AC on Codeforces.",
+    "worst_moment": "Staring at big-endian byte shifts and wondering if the length field should be 20 or 13.",
+    "suggestions": [
+      "Give one concrete byte-by-byte example packet in the statement, like an input/output example, instead of only tables.",
+      "The stubs already contain a very detailed spec in comments, which made it much easier than the story suggested."
+    ],
+    "quote": "Cool sim tho, the report tells you exactly what failed; I got 24/24 on my first run because the comments in the starter files basically gave the whole solution."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

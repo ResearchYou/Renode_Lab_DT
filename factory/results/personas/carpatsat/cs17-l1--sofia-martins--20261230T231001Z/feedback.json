@@ -1,0 +1,45 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 3, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Rule R3 wording about a silent unit's repeated last value and the report chain; I re-read the ADCS example three times before interpreting it as the age of the value measured from the report that last differed from it.",
+      "minutes": 10,
+      "resolved_by": "re-reading the ADCS example in R3 and the hk-truth report line"
+    },
+    {
+      "what": "The abbreviation MRAM is used as if known, and several terms in the struct comments (spare fields, report chain, payload_ok) are unexplained; I inferred them from context.",
+      "minutes": 5,
+      "resolved_by": "reading main.c and obc_modules.h carefully"
+    }
+  ],
+  "confusing_terms": [
+    "MRAM (never expanded in the statement, only described as non-volatile memory)",
+    "APID (only given as 'application process id', which does not tell me what it is)",
+    "report chain / aged (R3: 'is not aged past its report chain')",
+    "payload_ok (in modes_switches, mentioned only in the header, not in problem.md)",
+    "CCSDS 'unsegmented' sequence flags (defined as value 3 but not what it means)"
+  ],
+  "best_moment": "Seeing the first full bench report with all 11 checks green and 66 of 66 host cases right after only my fourth module was finished.",
+  "worst_moment": "The first host-suite failure only printed five examples, so I had to guess that my stub's missing output fields explained all 42 wrong cases.",
+  "suggestions": [
+    "Expand MRAM at first use and put it in the glossary.",
+    "Rewrite rule R3 in simpler English with one sentence saying exactly what time the 300 ms age is measured from.",
+    "In the host-test failure line, say how many cases are in each group (ccsds, tc, modes, hk) instead of listing only five examples.",
+    "Mention in the 'What to write' section that payload_ok is the planner decision combined with fault_step, or remove the term from the modes header comment."
+  ],
+  "quote": "Dense and demanding in English, but the packet maths and the check table are very clear once you read them slowly."
+}

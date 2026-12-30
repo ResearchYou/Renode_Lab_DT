@@ -5151,3 +5151,17 @@ fallback rule); I did the rest of the queue myself.
 - 162 rows, seeds 1 and 2: every row as expected, none void; `compare` mismatch 0 at both levels. The four designs `so01` wrote from the statement alone pass with it. Margins as on `mp14`, the smallest is the
   buzzer's return after a silence (26.8 %). Record `9b23fcd3`, images `mp15-l1` and `mp15-l2` (kit 1.7.1). Its pack command is in `pack-commands.yaml` now: 32 and 49 labels, all equal.
 - Every gate item passes but (g). MedPanel has never been in front of a persona; both levels are queued behind chain B, QuakeNet 2 (`qn24-l2`) after them once its matrix is clean (`chain-day31c.sh`).
+
+## 31 Dec 01:20: three persona rounds in half an hour; CargoLog's host suites
+
+- `cl04` (FEP) accepted after repairs by me: CargoLog `0e4a00b0`, `3505780f`, 106 tests. Its suite asked about sequence numbers 2^31 and more apart, which the specification leaves open; a right design could have been
+  refused, the same fault that had cost five right firmwares on 30 Dec. The suites now have a test that the right designs of the tree pass them. Next: its `grade.py`.
+- QuakeNet `qn24-l2` complete: every row as expected but `mask-confirm-76` at seed 1, void at the 1800 s of the row limit (its twin at seed 10001 needed 1340 s and fails as it should). It flies again with 3600 s.
+  Level 1 (`qn24l1`) flies since 01:08.
+- **AquaLine 1 (`aql26-l1`)**: 6 of 6 at the first judged run, minutes 29 to 53. Only one failed local check keeps the level from FAIL-EASY. It stays as the entry level and is not quoted as a measure of difficulty.
+- **GridSync 2 (`gs08-l2`)**: 6 of 6, five at the first run, minutes 26 to 76. The gate passes on every item again. Ana found a sentence that was wrong since the first image: `servo_hold` and `quality_lost` are not called ten times a second
+  without a master but once, when it is lost. No verdict depends on it; text for the next image.
+- **CarpatSat 1 (`cs17-l1`)**: 6 of 6, one at the first run, minutes 37 to 87. The sentence on the age of a repeated value (R3) was read two or three times by three of six, for the third round in a row.
+- No suspect in the replays of the three rounds: every firmware a host suite stopped is also wrong on the twin, or was not finished.
+- The gate had read `so03`'s trial designs on `aql26-l2` as rows of AquaLine's matrix; `~/lab-runs/so03` carries `NOT_EVIDENCE` now, from the start in the next such brief.
+- `pb06` (FEP) works on PartiSafe's images and budgets since 01:05.

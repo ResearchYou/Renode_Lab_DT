@@ -1,0 +1,169 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql26-l1--ana-georgescu--20261230T224637Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 31.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 124,
+      "minutes": 31.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 276269,
+        "output": 2711,
+        "reasoning": 1179
+      },
+      "wall_seconds": 50.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 106117,
+        "output": 788,
+        "reasoning": 201
+      },
+      "wall_seconds": 208.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T22:47:31Z",
+      "minute": 31.0,
+      "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+      "wall_seconds": 190.9,
+      "queue_seconds": 4.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 186.098,
+      "memory_peak_bytes": 989110272,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T22:47:14Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql26-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "2b7e0803cf34ad49d2fa350db16209f89d19ebb3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql24: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now aql26-l1, aql26-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53"
+  ],
+  "tokens_total": {
+    "input": 382386,
+    "output": 3499,
+    "reasoning": 1380
+  },
+  "wall_seconds": 258.6,
+  "queue_seconds_total": 4.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 51,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      5,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [],
+    "best_moment": "The twin run passing all 47 checks on the first attempt after only the host sample tests.",
+    "worst_moment": "Nothing really got me stuck; writing the whole control.c in one go cost me 31 session minutes against a 20-minute block because of the typing allowance.",
+    "suggestions": [
+      "The spec gives every formula and edge condition verbatim; leave one of the edge rules (for example the anti-windup or the inclusive 2.00 NTU calm timer) to be derived so experienced participants have something to reason about.",
+      "Model a VFD fault-acknowledge coil or a real trip-and-reset path instead of only RUN=0, so the overtemp behaviour matches real drives.",
+      "Require an operator acknowledgement for releasing the storm interlock, as a real plant would."
+    ],
+    "quote": "A clean, well-specified Modbus RTU PLC exercise that is realistic enough to calibrate mentors, though an experienced embedded dev will finish it in about ten minutes of real work."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

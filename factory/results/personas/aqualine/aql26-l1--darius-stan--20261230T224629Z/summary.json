@@ -1,0 +1,179 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql26-l1--darius-stan--20261230T224629Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 296296,
+        "output": 3183,
+        "reasoning": 3886
+      },
+      "wall_seconds": 82.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 134668,
+        "output": 448,
+        "reasoning": 94
+      },
+      "wall_seconds": 205.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T22:47:59Z",
+      "minute": 40.0,
+      "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+      "wall_seconds": 190.9,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 186.186,
+      "memory_peak_bytes": 973348864,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T22:47:36Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql26-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "2b7e0803cf34ad49d2fa350db16209f89d19ebb3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql24: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now aql26-l1, aql26-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53"
+  ],
+  "tokens_total": {
+    "input": 430964,
+    "output": 3631,
+    "reasoning": 3980
+  },
+  "wall_seconds": 287.6,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First check refused because I typed 42 lines and the block allowance was 40; squeezed two lines together and it ran.",
+        "minutes": 5,
+        "resolved_by": "typing-left / check message"
+      }
+    ],
+    "confusing_terms": [
+      "PDU",
+      "holding register vs coil",
+      "anti-windup",
+      "hysteresis"
+    ],
+    "best_moment": "First twin run came back 47 of 47, all green, like an AC on the first submit.",
+    "worst_moment": "The check command refusing to start because of the typing-lines counter, which felt like a weird meta-rule rather than actual code.",
+    "suggestions": [
+      "Less text in the problem statement, more examples like the chlorine PI worked step.",
+      "The typing-lines allowance is annoying when you already know the answer and just want to write the code."
+    ],
+    "quote": "Spec looks scary with all the hardware words, but the four functions are basically Python logic and the sim gives you a clean verdict."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

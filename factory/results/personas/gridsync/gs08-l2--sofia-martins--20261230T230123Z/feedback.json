@@ -1,0 +1,40 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 63,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 2, 4, 2, 4, 2, 3, 2, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The problem statement uses many unexplained abbreviations (BMCA, PTP, ppb, HOLDOVER, portIdentity) before the glossary, and it does not say how many masters the masters table must hold or what filter window to use; I had to guess 16 entries and a median window of 5.", "minutes": 12, "resolved_by": "guessing and the problem.md glossary"},
+    {"what": "I wrote the bmca and state code first and hit the 60-line typing allowance before I could finish the filter, servo_hold and quality_lost, so I had to revert three files and rewrite them in the next block.", "minutes": 10, "resolved_by": "moving the work to the next block (no hint)"}
+  ],
+  "confusing_terms": [
+    "BMCA",
+    "PTP",
+    "ppb and ppm",
+    "portIdentity vs grandmaster identity",
+    "correctionField (1/65536 ns)",
+    "HOLDOVER",
+    "late message",
+    "median lag wording: 'answers (n-1)/2 samples late'",
+    "variance field in Announce"
+  ],
+  "best_moment": "When I computed offset = (ms - sm)/2 - asymmetry by hand, got 1200 ns, and the sample test agreed exactly, and then the first twin run passed every check.",
+  "worst_moment": "Running out of the typing allowance in block 1 just as I understood the filter, and having to undo my edits before I could test anything.",
+  "suggestions": [
+    "Define the abbreviations and key terms next to their first use in the problem statement, not only in the glossary at the end.",
+    "State the required capacity of the masters table and give a hint about the filter window size in the problem or starter comments.",
+    "Make the typing allowance visible before editing (or warn earlier when approaching it) so a slow careful writer does not lose a block's work."
+  ],
+  "quote": "Write the offset equation in your journal first, check the sign twice, and read the glossary before you start coding."
+}

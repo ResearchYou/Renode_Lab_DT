@@ -1,0 +1,178 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql26-l1--andrei-ionescu--20261230T225106Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 31.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 109,
+      "minutes": 31.1,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 279791,
+        "output": 3192,
+        "reasoning": 1429
+      },
+      "wall_seconds": 69.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 149091,
+        "output": 500,
+        "reasoning": 86
+      },
+      "wall_seconds": 197.3,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T22:52:19Z",
+      "minute": 31.14,
+      "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+      "wall_seconds": 185.0,
+      "queue_seconds": 4.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 181.012,
+      "memory_peak_bytes": 948576256,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T22:52:00Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql26-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "2b7e0803cf34ad49d2fa350db16209f89d19ebb3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql24: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now aql26-l1, aql26-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53"
+  ],
+  "tokens_total": {
+    "input": 428882,
+    "output": 3692,
+    "reasoning": 1515
+  },
+  "wall_seconds": 266.9,
+  "queue_seconds_total": 4.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      1,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The exact anti-windup condition and order of operations in control_chlorine needed a second read of the pseudo-code before I trusted my implementation.",
+        "minutes": 3,
+        "resolved_by": "problem.md pseudo-code"
+      }
+    ],
+    "confusing_terms": [
+      "devicetree and Kconfig were hidden behind the starter, so I never really saw where Zephyr fits in",
+      "PLANT_STATE_DEGRADED is driven by cl_valid alone even when turbidity is invalid, which took reading the table twice"
+    ],
+    "best_moment": "The first twin run came back 47 of 47 with every control, timing and safety check green in one shot.",
+    "worst_moment": "My 109 typed lines cost 31 minutes in block 1 and I had to stop before running the twin; in industry I would have had instant on-target unit tests and no typing budget.",
+    "suggestions": [
+      "Make the Zephyr side less opaque: a short note on the devicetree overlay and Kconfig would make the lab more credible as Zephyr experience for a CV",
+      "Give a single command that runs the host tests and reports timing without a typing-cost cap while iterating",
+      "Show the exact compile flags and Zephyr version in the report so people from CubeIDE/Keil backgrounds can map it to their toolchain"
+    ],
+    "quote": "It is a clean Modbus control exercise that I passed in one twin run, though the Zephyr parts are mostly hidden behind starter code."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

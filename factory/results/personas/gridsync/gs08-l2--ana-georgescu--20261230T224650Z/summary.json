@@ -1,0 +1,181 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs08-l2--ana-georgescu--20261230T224650Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs08-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 26.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 104,
+      "minutes": 26.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 540834,
+        "output": 6331,
+        "reasoning": 20810
+      },
+      "wall_seconds": 548.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T22:50:39Z",
+      "minute": 26.0,
+      "image_digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
+      "wall_seconds": 110.8,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 104.895,
+      "memory_peak_bytes": 1063555072,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T22:53:47Z",
+      "minute": 26.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
+      "wall_seconds": 100.1,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 94.66,
+      "memory_peak_bytes": 966721536,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T22:50:26Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs08-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "59e54542e90d78b634ab8158439dd3324cbfb997",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gs08-l2); gs07-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (counts for gs08-l1: the participant sees the same bytes, and all 10 judged runs get the same verdict there); gs07-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now gs08-l1, gs08-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs08/l2-margins/output/batch/reference@2180",
+    "starter_run": "/home/ultra/lab-runs/gs08/l2-first/output/batch/starter@12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156"
+  ],
+  "tokens_total": {
+    "input": 540834,
+    "output": 6331,
+    "reasoning": 20810
+  },
+  "wall_seconds": 548.2,
+  "queue_seconds_total": 11.3,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 33,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First pass passed but recovery after holdover took 4.10 s of the 5 s limit; had to work out that Kp=1.4/s was too sluggish with the median's two-sample lag and retune to 2.0/s.",
+        "minutes": 5,
+        "resolved_by": "own analysis and second twin run"
+      }
+    ],
+    "confusing_terms": [
+      "The brief says servo_hold and quality_lost are called about ten times a second while the master is lost, but the given pmu.c only calls them on the transition wake; the latched hardware values make it work, but the wording does not match the code.",
+      "ms and sm are described as path times in nanoseconds while the names suggest milliseconds; easy to misread on a fast first pass."
+    ],
+    "best_moment": "The first full run came back 31/31 with 115/115 host cases, and the second run's report confirmed the gain retune cut recovery from 4.10 s to 2.36 s.",
+    "worst_moment": "Seeing the first run's recovery margin at 4.10 s out of 5 s and having to reason about discrete servo poles and median lag before touching the gains.",
+    "suggestions": [
+      "Fix the pmu.c/function-contract inconsistency: either call servo_hold and quality_lost while no master is present as the brief states, or update the brief to say they are called once on loss.",
+      "In the report, show the worst recovery node and its offset trace so students can see whether the remaining delay is filter warm-up, the 400 ns quality threshold, or the servo time constant.",
+      "Mention in the level-2 notes that late messages inflate either ms or sm independently, since that is the key justification for filtering the two directions separately.",
+      "Make the typing allowance visible in the workspace before the first edit, not only when running typing-left, so a fast solver does not overshoot the block pace."
+    ],
+    "quote": "A well-built PTP servo lab: realistic enough that the median lag and holdover rate actually matter, and the twin catches the same mistakes I would expect on real hardware."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

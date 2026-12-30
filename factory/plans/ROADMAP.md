@@ -328,3 +328,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > VanGate: `never_sleeps` came to 47 % of the plan on `vg10`; read it on `vg11`, and lower the budget if it is near half.
 > CargoLog (30 Dec 23:55): build step 1 complete (`9308c477`, 24 tests). Step 2 in two halves: host suites, plan and void rules (`w272-cl04`), then `grade.py`. Statement (step 4) has to say: the processor's flash is written
 > anew at every start; a page cut after 249 bytes may decode or not; a request is dropped after 500 ms (level 2: 2 s).
+
+> Text for next images (31 Dec 01:20, from three persona rounds): GridSync 2: `servo_hold` and `quality_lost` are called once, when the last master is gone, not ten times a second; rename `ms`/`sm`; say how many masters the table must hold.
+> CarpatSat: R3 rewritten with one sentence that says from which instant the 300 ms count (third round that asks). AquaLine: "strictly above", "strictly below" at the thresholds.
+> Kit 1.7.2: the host suite's summary counts the wrong cases by the first word of their name (`tc 0 of 25 wrong, modes 17 of 17`), so that a participant sees which file is to blame; with it `ram_fill` 256 KiB.

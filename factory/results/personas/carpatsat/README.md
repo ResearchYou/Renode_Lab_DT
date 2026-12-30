@@ -104,3 +104,31 @@ ioana-popescu's fails `latch-up` as well, and sofia-martins's was not flown to t
 Corrected in `cs16` (`a86e039c`, `docs/cs16-forward-planners.md` in the scenario). The statement's sentence "a
 predictive planner with a reserve from 8 to 24 points passes" was true for one kind of prediction only and is
 now a list of three. The numbers of level 2 above say nothing about its difficulty; a round on `cs16-l2` follows.
+
+## 31 Dec 01:01 to 01:16: the round on `cs17-l1`, 180 persona minutes
+
+| Persona | End | Persona minute of the pass | Judged runs | Hints | Typed lines | SUS |
+|---|---|---:|---:|---:|---:|---:|
+| ana-georgescu | passed | 39 | 2 | 0 | 154 | 82.5 |
+| andrei-ionescu | passed | 37 | 2 | 0 | 129 | 77.5 |
+| cristian-neagu | passed | 46 | 2 | 0 | 115 | 75 |
+| darius-stan | passed | 62 | 1 | 0 | 62 | 77.5 |
+| ioana-popescu | passed | 87 | 3 | 0 | 109 | 75 |
+| sofia-martins | passed | 85 | 3 | 0 | 128 | 55 |
+
+**6 of 6 in budget, one on the first judged run** (`cs13-l1`: five, `cs15-l1`: four). Gate item (g) passes at level 1. All seven failed runs ended in the host suite, none on the bench.
+The replay of the refused firmwares finds no suspect.
+
+What failed first:
+- **A command with an unknown opcode spends the counter too** (`tc-bad-opcode`, Ana and Andrei, the only two wrong of 66 cases). The statement says so in one sentence among the counter rules; both had read past it. A real
+  mistake about replay protection, and the message shows it (`expected ... 90675, got ... 90674`).
+- Cristian, Ioana and Sofia each ran once with `modes.c` still the starter (49 of 66 cases, the same 17 wrong): the typing allowance had made them write it in the next block. Not a finding about the lab.
+- Ioana put 0x02 for 0x00 in the first header byte; `expected 002a..., got 022a...` told her where.
+
+For the next text pass:
+- **R3, the age of a repeated value**: read two or three times by Ana, Andrei and Sofia, as on `cs13` and `cs15`. Third round with the same finding, so it is the first thing to change: one sentence that says from which instant the
+  300 ms count, then the example.
+- MRAM is used from the first section on, described in the glossary only and never spelled out; `payload_ok` is in a header's comment and nowhere in the statement (Sofia).
+- One packet written out byte by byte (Darius).
+- The host suite's line names the first five wrong cases of 42; a count for each group (`ccsds`, `tc`, `modes`, `hk`) would say which file is to blame. Asked for by Andrei, Cristian and Sofia. This is the kit's
+  `hostjudge` summary, so it would serve every scenario.

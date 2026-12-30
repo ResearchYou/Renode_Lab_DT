@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 62,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "C byte shifts and big-endian header layout, and the telecommand length field check (bytes 4-5 equal 13, not 20)", "minutes": 10, "resolved_by": "stub comments and problem.md Packet layouts"}],
+  "confusing_terms": ["CCSDS", "APID", "HMAC", "debounce and hysteresis wording", "0x200 switch request vs true switch states"],
+  "best_moment": "First submit and all 11 checks went green, 24/24, like a first-try AC on Codeforces.",
+  "worst_moment": "Staring at big-endian byte shifts and wondering if the length field should be 20 or 13.",
+  "suggestions": ["Give one concrete byte-by-byte example packet in the statement, like an input/output example, instead of only tables.", "The stubs already contain a very detailed spec in comments, which made it much easier than the story suggested."],
+  "quote": "Cool sim tho, the report tells you exactly what failed; I got 24/24 on my first run because the comments in the starter files basically gave the whole solution."
+}

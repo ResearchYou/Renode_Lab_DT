@@ -1,0 +1,189 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs17-l1--cristian-neagu--20261230T230545Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs17-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 46.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 82,
+      "minutes": 32.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 315170,
+        "output": 4908,
+        "reasoning": 3340
+      },
+      "wall_seconds": 121.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 157030,
+        "output": 1137,
+        "reasoning": 146
+      },
+      "wall_seconds": 112.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:06:59Z",
+      "minute": 32.8,
+      "image_digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
+      "wall_seconds": 41.4,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.107,
+      "memory_peak_bytes": 679997440,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:07:56Z",
+      "minute": 46.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
+      "wall_seconds": 97.0,
+      "queue_seconds": 6.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 90.137,
+      "memory_peak_bytes": 1054609408,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs17-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2); cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs17/l1-all/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs17/l1-all/p2/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39"
+  ],
+  "tokens_total": {
+    "input": 472200,
+    "output": 6045,
+    "reasoning": 3486
+  },
+  "wall_seconds": 233.6,
+  "queue_seconds_total": 13.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 53,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Typed all four files at once and blew past the 100-line block allowance, so run-twin refused to start and I had to pull modes.c back out and redo it next block",
+        "minutes": 13,
+        "resolved_by": "moving modes.c to the next block"
+      }
+    ],
+    "confusing_terms": [
+      "APID vs CAN id",
+      "sequence flags vs sequence count",
+      "reported state of charge u8 vs percent",
+      "debounce/hysteresis wording in the mode rule"
+    ],
+    "best_moment": "Seeing 24/24 with every single check green on the first actual bench run.",
+    "worst_moment": "Typing 119 lines, getting blocked by the 100-line allowance, and having to delete a whole file I had just written before I could even press Run.",
+    "suggestions": [
+      "Show the typed-line budget live in the editor, not only when run-twin refuses",
+      "The host suite hides most failures behind the first five lines; show a count per module so I know which file is red",
+      "Let a block roll over unused typing lines to the next block"
+    ],
+    "quote": "It's a fast, satisfying green-check loop once you get past the typing budget surprise, and I finished before the 2 a.m. pizza got cold."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 90,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "The first CCSDS header byte: I put 0x02 instead of 0x00 because I misread the APID bit packing, and the host report showed expected 002a vs my 022a", "minutes": 12, "resolved_by": "the host test output from run 1"}],
+  "confusing_terms": ["bit packing of version/type/APID in bytes 0-1 of the CCSDS primary header", "counter window with 32-bit wrapping arithmetic", "aging of housekeeping values in R3"],
+  "best_moment": "Seeing all 66 host cases green and then the whole bench pass 24/24 on the first full run.",
+  "worst_moment": "Realising I had typed over the block's typing allowance and had to revert modes.c to keep the block from being rejected.",
+  "suggestions": ["Show the expected header byte 0 endianness/bit layout in the starter comment for ccsds_build.", "Warn about the typing allowance before I write a whole file, not only when I run."],
+  "quote": "It was a bit scary at the start with so many rules, but the checks give clear feedback and it actually passed in three runs."
+}

@@ -1,0 +1,34 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 53,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Typed all four files at once and blew past the 100-line block allowance, so run-twin refused to start and I had to pull modes.c back out and redo it next block", "minutes": 13, "resolved_by": "moving modes.c to the next block"}
+  ],
+  "confusing_terms": [
+    "APID vs CAN id",
+    "sequence flags vs sequence count",
+    "reported state of charge u8 vs percent",
+    "debounce/hysteresis wording in the mode rule"
+  ],
+  "best_moment": "Seeing 24/24 with every single check green on the first actual bench run.",
+  "worst_moment": "Typing 119 lines, getting blocked by the 100-line allowance, and having to delete a whole file I had just written before I could even press Run.",
+  "suggestions": [
+    "Show the typed-line budget live in the editor, not only when run-twin refuses",
+    "The host suite hides most failures behind the first five lines; show a count per module so I know which file is red",
+    "Let a block roll over unused typing lines to the next block"
+  ],
+  "quote": "It's a fast, satisfying green-check loop once you get past the typing budget surprise, and I finished before the 2 a.m. pizza got cold."
+}

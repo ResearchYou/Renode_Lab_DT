@@ -6,7 +6,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image | (m) repeatable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | record 2b7e080 (dev/aqualine-sched), level 1: aql26-l1, level 2: aql26-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | UNKNOWN (L2) | PASS |
+| AquaLine | record 2b7e080 (dev/aqualine-sched), level 1: aql26-l1, level 2: aql26-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | VoltChain | record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 7571d48 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -110,16 +110,16 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 18 of 30 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 19 of 30 checks, as the starter run on disk
-- (g) ceiling and floor: **FAIL-EASY**. aql26-l1: 4 of 4 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 4 sessions
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (aql26-l2); aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions
 - (h) reference margin: **PASS**. measured on aql26-l1, aql26-l2; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 4 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/build_plc.py:7, trusted/tools/build_plc.py:29; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:88, trusted/tools/lab_results.py:31; run-completes is a check
 - (k) image = commit: **PASS**.
   - level 1: PASS. aql26-l1 = commit 61e1e18, digest 9299010259ae (as the caller of lab build said); not the head 2b7e080, but nothing that goes into the image differs
   - level 2: PASS. aql26-l2 = commit 61e1e18, digest b428f97f5ed3 (as the caller of lab build said); not the head 2b7e080, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN (L2)**.
+- (l) runs on this image: **PASS**.
   - level 1: PASS. aql26-l1 9299010259ae: reference passed 4, starter failed 2, 78 of 78 mutants judged; 6 of 6 red-team rows judged; judged at the seeds EXPECTED fixes: open_loop at 1, 288545019, open_loop_skip at 1, 288545019, dose_tape at 1, 288545019; solutions passed: darius (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
-  - level 2: UNKNOWN. aql26-l2 b428f97f5ed3: reference passed 4, starter failed 2, 74 of 74 mutants judged; 3 of 3 red-team rows judged; solutions passed: by_the_hints, last_row_first, second, waits_long, waits_short (exactly the starter's results, check in the log that their firmware ran: build_reaches_out); runs without a row in EXPECTED: A-seed1, A-seed2, cal-seed1
+  - level 2: PASS. aql26-l2 b428f97f5ed3: reference passed 4, starter failed 2, 74 of 74 mutants judged; 3 of 3 red-team rows judged; solutions passed: by_the_hints, last_row_first, second, waits_long, waits_short (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; aql26-l1: aql26/l1-first reference@p0 and aql26/l1-first reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; aql26-l2: aql26/l2-first reference@p0 and aql26/l2-first reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
@@ -420,7 +420,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; 1 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 15 checks; 1 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **PASS**. gs07-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (counts for gs08-l1: the participant sees the same bytes, and all 10 judged runs get the same verdict there); gs08-l2: 3 of 3 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 3 sessions
+- (g) ceiling and floor: **PASS**. gs07-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (counts for gs08-l1: the participant sees the same bytes, and all 10 judged runs get the same verdict there); gs08-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions
 - (h) reference margin: **PASS**. measured on gs08-l1, gs08-l2; smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 14 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
@@ -560,7 +560,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on cs15-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2); cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2)
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (cs17-l2); cs17-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0; cs16-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs17-l1, cs17-l2)
 - (h) reference margin: **PASS**. measured on cs17-l1, cs17-l2; smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 10 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 10 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 10 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 10 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (4 draws, 10 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (4 draws, 10 solutions), commands-refused counter window errors 0 of 0 wrong answers (4 draws, 10 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (4 draws, 10 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:10, trusted/tools/grade.py:33; run-completes is a check
@@ -647,7 +647,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on uv15-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (uv17-l2), level 3 (uv17-l3); uv17-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)
 - (h) reference margin: **PASS**. measured on uv17-l1, uv17-l2, uv17-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:53; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:50; run-completes is a check

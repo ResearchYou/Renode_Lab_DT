@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 00:50
+Last update: 2026-12-31 01:20
 
 ## Clock
 
@@ -22,10 +22,10 @@ Last update: 2026-12-31 00:50
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `cl04` | CargoLog build step 2, first half: host suites, plan and void rules, check table (brief `w272`, FEP) | `~/lab-wt/cargolog-scn` (`stm32f4/cargolog`) | 31 Dec 02:50, report 02:30 |
-| `so03` | AquaLine 2 solved from its statement alone (brief `w271`, FEP, 10 pods) | `~/lab-runs/so03` (to be marked `NOT_EVIDENCE`) | 31 Dec 02:50, report 02:30 |
-| `DAY31A` | persona rounds `aql26-l1`, `cs17-l1`, `cs17-l2`, `uv17-l3`, two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
-| `DAY31B` | persona rounds `gs08-l2`, `uv17-l1`, `uv17-l2`, two sessions at a time | `chain-day31b.sh` | the same |
+| `pb06` | PartiSafe: images, budgets, pack command (brief `w273`, FEP, 14 pods) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 31 Dec 02:50, report 02:35; if partial, on from 05:00 |
+| `so03` | AquaLine 2 solved from its statement alone (brief `w271`, FEP, 10 pods) | `~/lab-runs/so03` (marked `NOT_EVIDENCE`) | 31 Dec 02:50, report 02:30 |
+| `DAY31A` | persona rounds; `aql26-l1`, `cs17-l1` done, now `cs17-l2`, then `uv17-l3`, two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
+| `DAY31B` | persona rounds; `gs08-l2` done, now `uv17-l1`, then `uv17-l2`, two sessions at a time | `chain-day31b.sh` | the same |
 | `DAY31C` | after B: `mp15-l1`, `mp15-l2` (MedPanel's first rounds), then `qn24-l2` once `~/lab-runs/qn24l2/PROMOTED` exists | `chain-day31c.sh` | the same |
 | `au04` | five right designs nobody has flown: SkyPatch, UnderDeck 3, YubiKey 4, VanGate, PressGuard (brief `w268`, 10 pods) | `~/lab-runs/au04` (to be marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
 
@@ -33,7 +33,7 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 
 | Flight | What | Commit |
 |---|---|---|
-| `~/lab-runs/qn24l2/`, then `qn24l1` | QuakeNet `qn24`: level 2 first (its statement and draws changed), then level 1; 260 rows, 5 pods, since 21:36; `qn22` is abandoned | `b2261507` |
+| `~/lab-runs/qn24l1/` | QuakeNet `qn24` level 1, since 01:08; level 2 is complete but for one row, flying again with 3600 s in `qn24l2/l2-refly` (then compare, registry, `touch ~/lab-runs/qn24l2/PROMOTED`) | `b2261507` |
 | `~/lab-runs/vg11mx/` | VanGate `vg11`, 429 rows at 1 pod a level, about 7 h: host-suite repair, `LabSTMCAN.cs`, kit 1.7.1 | `8147c3e8` |
 | `~/lab-runs/lk18/go.sh` (then `~/lab-runs/lk18mx/`) | MeterLink `lk18`, 152 rows: the repetition rule the judge and the statement now share (25 ms), four designs of `so02`, kit 1.7.1; since 00:58 | `8bc04553` |
 | `~/lab-runs/carry/go6.log` | one pod: real sessions' submissions on changed images (90 rows; prediction `PREDICTION-go6.md`) | `carry_round.py` |
@@ -52,7 +52,7 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 3. Carried rounds: 176 of 176 judged runs of eight scenarios repeat, all committed, VanGate's 33 on `vg11` with them. "NOT carried" is a
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
-4. Review `cl04`, `so03`, `au04`. Next briefs, in this order: PartiSafe's images and budgets (`w273-pb06`, 14 pods, from 05:00), CargoLog's `grade.py`,
+4. Review `pb06`, `so03`, `au04`. Next briefs, in this order: CargoLog's `grade.py` (`w274`),
    PartiSafe's statements, then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink,
    each before its next image.
 5. Rounds after the three chains: AquaLine 2 (`aql26-l2`, after `so03`), MeterLink 1 (150 min) and 2 (`lk18`), GhostTag 2;

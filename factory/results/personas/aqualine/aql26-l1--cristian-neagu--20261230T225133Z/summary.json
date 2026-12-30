@@ -1,0 +1,162 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql26-l1--cristian-neagu--20261230T225133Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql26-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 29.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 73,
+      "minutes": 29.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 312654,
+        "output": 3742,
+        "reasoning": 863
+      },
+      "wall_seconds": 255.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T22:52:33Z",
+      "minute": 29.2,
+      "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+      "wall_seconds": 188.1,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 182.092,
+      "memory_peak_bytes": 941817856,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T22:52:25Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql26-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "2b7e0803cf34ad49d2fa350db16209f89d19ebb3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql24: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now aql26-l1, aql26-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53"
+  ],
+  "tokens_total": {
+    "input": 312654,
+    "output": 3742,
+    "reasoning": 863
+  },
+  "wall_seconds": 255.7,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The typing allowance blocked check until I compacted my control.c to fit under 100 changed lines even though the code was already written and correct.",
+        "minutes": 5,
+        "resolved_by": "compacted the code myself"
+      }
+    ],
+    "confusing_terms": [
+      "typed lines allowance vs deleting/moving being free",
+      "_x100 register units",
+      "anti-windup wording"
+    ],
+    "best_moment": "The host tests went all green on the first check and the single twin run came back 47/47.",
+    "worst_moment": "check refused to run because my first control.c was 109 typed lines, so I had to reformat code just to fit the allowance.",
+    "suggestions": [
+      "Show the typed-line count while editing, not only when check or run-twin refuses.",
+      "Let unchanged boilerplate lines in a rewritten function not count toward the typing allowance."
+    ],
+    "quote": "Quick and satisfying if you skim the spec and pattern-match, though the typing budget got in my way before the actual twin run did."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

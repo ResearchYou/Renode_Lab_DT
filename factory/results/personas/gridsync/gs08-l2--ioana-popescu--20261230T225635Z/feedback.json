@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "Choosing the median window and the masters timeout without sample tests for them", "minutes": 10, "resolved_by": "reasoning from the problem statement (at most two of eight wait, end the wait at 2.3 s or earlier)"}],
+  "confusing_terms": ["correctionField units of 1/65536 ns", "grandmaster identity comparison byte by byte", "HOLDOVER vs UNSYNC after the master returns"],
+  "best_moment": "The first full run-twin came back 31/31 with every simulation check green.",
+  "worst_moment": "Block 1 used all 50 typed lines and cost me 40 minutes just for the BMCA code.",
+  "suggestions": ["State the masters timeout range explicitly in the task statement so students do not have to infer it from 2.5 s.", "Add a host sample test for a late-message exchange with two outliers in a row.", "Warn students early about the typing pace so they split edits across blocks."],
+  "quote": "It feels like a real embedded timing lab: the filter and asymmetry are scary at first, but the report tells you exactly which behaviour failed."
+}

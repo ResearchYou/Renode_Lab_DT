@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "My first version of control.c was 112 typed lines and the harness refused to run check because it was over the 50-line block allowance; I had to delete and rewrite the functions much more compactly.", "minutes": 14, "resolved_by": "rewrote control.c in a shorter form"}
+  ],
+  "confusing_terms": [
+    "anti-windup",
+    "T3.5 silence",
+    "PDU address",
+    "latch"
+  ],
+  "best_moment": "Seeing all 47 checks turn green on my very first twin run after the host tests passed.",
+  "worst_moment": "Getting blocked by the typing allowance after writing what felt like a normal, readable first draft and having to squeeze the code into 49 lines.",
+  "suggestions": [
+    "Show the typing budget before I start writing code, not only when I run check.",
+    "Allow a normal readable formatting without spending block time so quickly."
+  ],
+  "quote": "The lab is actually really interesting and the report tells you exactly what went wrong, but watch out for the typing allowance if you like writing readable code."
+}

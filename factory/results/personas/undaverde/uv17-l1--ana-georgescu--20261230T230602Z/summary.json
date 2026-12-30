@@ -1,0 +1,222 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l1--ana-georgescu--20261230T230602Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv17-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 43.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 160,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 1242981,
+        "output": 10039,
+        "reasoning": 21545
+      },
+      "wall_seconds": 448.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 13,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 665785,
+        "output": 3138,
+        "reasoning": 5229
+      },
+      "wall_seconds": 317.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:10:11Z",
+      "minute": 40.0,
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 98.0,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 92.889,
+      "memory_peak_bytes": 1011306496,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:14:04Z",
+      "minute": 43.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 107.3,
+      "queue_seconds": 7.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 99.846,
+      "memory_peak_bytes": 1042841600,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:16:22Z",
+      "minute": 43.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+      "wall_seconds": 124.0,
+      "queue_seconds": 6.4,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 117.56,
+      "memory_peak_bytes": 993189888,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T23:09:58Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv15-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e"
+  ],
+  "tokens_total": {
+    "input": 1908766,
+    "output": 13177,
+    "reasoning": 26774
+  },
+  "wall_seconds": 766.4,
+  "queue_seconds_total": 19.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "My first control loop served only one queued pedestrian request per cycle, so a second button press about a second later missed the one-cycle deadline.",
+        "minutes": 12,
+        "resolved_by": "run-twin report"
+      },
+      {
+        "what": "A deferred pedestrian walk could start at the exact end of CROSS green because my inner loop checked the start condition after the phase deadline; it needed a strict now < end check.",
+        "minutes": 6,
+        "resolved_by": "run-twin report"
+      }
+    ],
+    "confusing_terms": [
+      "R1 vs R2: both vehicle yellows together at start-up while R2 forbids MAIN and CROSS yellow together",
+      "R1 vs R7: pedestrian lamps dark during the whole start-up flash vs one lamp per group at every instant",
+      "preempt_group and ped_clear_ms parameters of seq_aspects are undocumented for level 1",
+      "PH_PREEMPT_G and PH_WAIT_ALIGN are defined but only explained implicitly for level 2"
+    ],
+    "best_moment": "Seeing the pedestrian check go green and the run finish 18/18 after fixing the CROSS-green boundary condition.",
+    "worst_moment": "My first complete control loop hit 167 typed lines and the harness refused to start check until I compacted it to 160, costing the block 40 minutes.",
+    "suggestions": [
+      "State explicitly that R1 start-up flash is exempt from the R2 both-yellows conflict rule and the R7 lamp-per-group rule.",
+      "State explicitly that multiple queued pedestrian requests may be served in the same CROSS green when they fit before MAIN green.",
+      "Show the typed-line count and allowance before or during editing, not only when check or run-twin refuses to start.",
+      "Document the level-1 meaning of preempt_group and ped_clear_ms in seq_aspects, or trim the level-1 interface to what level 1 uses."
+    ],
+    "quote": "A solid level-1 firmware exercise with a useful pure-function host suite and a twin that gives precise timing measurements, but the rules need a few clarifications around start-up lamp exemptions and pedestrian request queueing."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

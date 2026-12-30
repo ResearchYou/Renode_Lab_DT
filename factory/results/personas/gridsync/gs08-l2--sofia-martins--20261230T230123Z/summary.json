@@ -1,0 +1,196 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs08-l2--sofia-martins--20261230T230123Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/gridsync:gs08-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 63.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 393102,
+        "output": 5325,
+        "reasoning": 7497
+      },
+      "wall_seconds": 120.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 35,
+      "minutes": 23.3,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 223521,
+        "output": 1757,
+        "reasoning": 653
+      },
+      "wall_seconds": 125.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:03:41Z",
+      "minute": 63.33,
+      "image_digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
+      "wall_seconds": 101.1,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 94.23,
+      "memory_peak_bytes": 976285696,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T23:03:13Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-30T23:03:35Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs08-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "59e54542e90d78b634ab8158439dd3324cbfb997",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs08/l2-margins/output/batch/reference@2180",
+    "starter_run": "/home/ultra/lab-runs/gs08/l2-first/output/batch/starter@12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156"
+  ],
+  "tokens_total": {
+    "input": 616623,
+    "output": 7082,
+    "reasoning": 8150
+  },
+  "wall_seconds": 246.7,
+  "queue_seconds_total": 6.9,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 63,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The problem statement uses many unexplained abbreviations (BMCA, PTP, ppb, HOLDOVER, portIdentity) before the glossary, and it does not say how many masters the masters table must hold or what filter window to use; I had to guess 16 entries and a median window of 5.",
+        "minutes": 12,
+        "resolved_by": "guessing and the problem.md glossary"
+      },
+      {
+        "what": "I wrote the bmca and state code first and hit the 60-line typing allowance before I could finish the filter, servo_hold and quality_lost, so I had to revert three files and rewrite them in the next block.",
+        "minutes": 10,
+        "resolved_by": "moving the work to the next block (no hint)"
+      }
+    ],
+    "confusing_terms": [
+      "BMCA",
+      "PTP",
+      "ppb and ppm",
+      "portIdentity vs grandmaster identity",
+      "correctionField (1/65536 ns)",
+      "HOLDOVER",
+      "late message",
+      "median lag wording: 'answers (n-1)/2 samples late'",
+      "variance field in Announce"
+    ],
+    "best_moment": "When I computed offset = (ms - sm)/2 - asymmetry by hand, got 1200 ns, and the sample test agreed exactly, and then the first twin run passed every check.",
+    "worst_moment": "Running out of the typing allowance in block 1 just as I understood the filter, and having to undo my edits before I could test anything.",
+    "suggestions": [
+      "Define the abbreviations and key terms next to their first use in the problem statement, not only in the glossary at the end.",
+      "State the required capacity of the masters table and give a hint about the filter window size in the problem or starter comments.",
+      "Make the typing allowance visible before editing (or warn earlier when approaching it) so a slow careful writer does not lose a block's work."
+    ],
+    "quote": "Write the offset equation in your journal first, check the sign twice, and read the glossary before you start coding."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

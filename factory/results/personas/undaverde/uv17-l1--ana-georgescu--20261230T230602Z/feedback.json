@@ -1,0 +1,36 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "My first control loop served only one queued pedestrian request per cycle, so a second button press about a second later missed the one-cycle deadline.", "minutes": 12, "resolved_by": "run-twin report"},
+    {"what": "A deferred pedestrian walk could start at the exact end of CROSS green because my inner loop checked the start condition after the phase deadline; it needed a strict now < end check.", "minutes": 6, "resolved_by": "run-twin report"}
+  ],
+  "confusing_terms": [
+    "R1 vs R2: both vehicle yellows together at start-up while R2 forbids MAIN and CROSS yellow together",
+    "R1 vs R7: pedestrian lamps dark during the whole start-up flash vs one lamp per group at every instant",
+    "preempt_group and ped_clear_ms parameters of seq_aspects are undocumented for level 1",
+    "PH_PREEMPT_G and PH_WAIT_ALIGN are defined but only explained implicitly for level 2"
+  ],
+  "best_moment": "Seeing the pedestrian check go green and the run finish 18/18 after fixing the CROSS-green boundary condition.",
+  "worst_moment": "My first complete control loop hit 167 typed lines and the harness refused to start check until I compacted it to 160, costing the block 40 minutes.",
+  "suggestions": [
+    "State explicitly that R1 start-up flash is exempt from the R2 both-yellows conflict rule and the R7 lamp-per-group rule.",
+    "State explicitly that multiple queued pedestrian requests may be served in the same CROSS green when they fit before MAIN green.",
+    "Show the typed-line count and allowance before or during editing, not only when check or run-twin refuses to start.",
+    "Document the level-1 meaning of preempt_group and ped_clear_ms in seq_aspects, or trim the level-1 interface to what level 1 uses."
+  ],
+  "quote": "A solid level-1 firmware exercise with a useful pure-function host suite and a twin that gives precise timing measurements, but the rules need a few clarifications around start-up lamp exemptions and pedestrian request queueing."
+}

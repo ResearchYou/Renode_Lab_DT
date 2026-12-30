@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 3, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "The typing allowance blocked check until I compacted my control.c to fit under 100 changed lines even though the code was already written and correct.", "minutes": 5, "resolved_by": "compacted the code myself"}],
+  "confusing_terms": ["typed lines allowance vs deleting/moving being free", "_x100 register units", "anti-windup wording"],
+  "best_moment": "The host tests went all green on the first check and the single twin run came back 47/47.",
+  "worst_moment": "check refused to run because my first control.c was 109 typed lines, so I had to reformat code just to fit the allowance.",
+  "suggestions": ["Show the typed-line count while editing, not only when check or run-twin refuses.", "Let unchanged boilerplate lines in a rewritten function not count toward the typing allowance."],
+  "quote": "Quick and satisfying if you skim the spec and pattern-match, though the typing budget got in my way before the actual twin run did."
+}

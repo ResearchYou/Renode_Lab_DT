@@ -1,0 +1,37 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 33,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "First pass passed but recovery after holdover took 4.10 s of the 5 s limit; had to work out that Kp=1.4/s was too sluggish with the median's two-sample lag and retune to 2.0/s.",
+      "minutes": 5,
+      "resolved_by": "own analysis and second twin run"
+    }
+  ],
+  "confusing_terms": [
+    "The brief says servo_hold and quality_lost are called about ten times a second while the master is lost, but the given pmu.c only calls them on the transition wake; the latched hardware values make it work, but the wording does not match the code.",
+    "ms and sm are described as path times in nanoseconds while the names suggest milliseconds; easy to misread on a fast first pass."
+  ],
+  "best_moment": "The first full run came back 31/31 with 115/115 host cases, and the second run's report confirmed the gain retune cut recovery from 4.10 s to 2.36 s.",
+  "worst_moment": "Seeing the first run's recovery margin at 4.10 s out of 5 s and having to reason about discrete servo poles and median lag before touching the gains.",
+  "suggestions": [
+    "Fix the pmu.c/function-contract inconsistency: either call servo_hold and quality_lost while no master is present as the brief states, or update the brief to say they are called once on loss.",
+    "In the report, show the worst recovery node and its offset trace so students can see whether the remaining delay is filter warm-up, the 400 ns quality threshold, or the servo time constant.",
+    "Mention in the level-2 notes that late messages inflate either ms or sm independently, since that is the key justification for filtering the two directions separately.",
+    "Make the typing allowance visible in the workspace before the first edit, not only when running typing-left, so a fast solver does not overshoot the block pace."
+  ],
+  "quote": "A well-built PTP servo lab: realistic enough that the median lag and holdover rate actually matter, and the twin catches the same mistakes I would expect on real hardware."
+}
