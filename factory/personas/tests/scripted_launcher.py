@@ -10,6 +10,7 @@ session. Steps may combine these keys:
 {"feedback": path}            copy a feedback file into the workspace
 {"text": t}                   final message (default "BLOCK DONE")
 {"fail": true}                exit 1 after writing the events
+{"silent": true}              exit 1 without an answer, as when the engine is unreachable
 {"kill_driver": true}         kill the session driver (the parent) mid-block, as a reboot would
 """
 import json
@@ -42,6 +43,9 @@ def emit(kind, part):
         handle.write(json.dumps({"type": kind, "sessionID": session, "part": part}) + "\n")
 
 
+if step.get("silent"):
+    emit("error", {"type": "error"})
+    sys.exit(1)
 emit("step_finish", {"type": "step-finish", "tokens": {"input": 100, "output": 20, "reasoning": 5}})
 if "journal" in step:
     with (workspace / "journal.md").open("a") as handle:

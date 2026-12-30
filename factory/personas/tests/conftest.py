@@ -103,7 +103,8 @@ def agent(tmp_path: Path, persona_dir: Path, surface: Path, base_config: Path):
         script = tmp_path / "script.json"
         script.write_text(json.dumps({"steps": steps, "events": str(events)}))
         environment = {"PATH": "/usr/local/bin:/usr/bin:/bin", "FAKE_EVENTS_DIR": str(events),
-                       "FAKE_SCRIPT": str(script), "LAB": str(tmp_path / "lab")}
+                       "FAKE_SCRIPT": str(script), "LAB": str(tmp_path / "lab"),
+                       "PERSONA_OUTAGE_WAITS": "0 0 0"}
         environment.update(env or {})
         command = [
             sys.executable, str(SESSION), "start", "--persona", str(tmp_path / "persona.yaml"),
@@ -120,7 +121,8 @@ def agent(tmp_path: Path, persona_dir: Path, surface: Path, base_config: Path):
         """Continue a session of this fixture; the script's call counter carries on."""
         events = tmp_path / "events"
         environment = {"PATH": "/usr/local/bin:/usr/bin:/bin", "FAKE_EVENTS_DIR": str(events),
-                       "FAKE_SCRIPT": str(tmp_path / "script.json"), "LAB": str(tmp_path / "lab")}
+                       "FAKE_SCRIPT": str(tmp_path / "script.json"), "LAB": str(tmp_path / "lab"),
+                       "PERSONA_OUTAGE_WAITS": "0 0 0"}
         command = [sys.executable, str(SESSION), "resume", "--session", str(session_dir), *extra]
         return subprocess.run(command, capture_output=True, text=True, timeout=300, env=environment)
 

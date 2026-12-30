@@ -79,6 +79,13 @@ The cut block is charged for what it typed and ran (marked `interrupted` in the 
 persona is told about the outage, and the next block goes on in the same agent conversation.
 Sessions started before 2026-12-23 18:30 have no `private/plan.json` and cannot be resumed.
 
+A block in which the model never answered (launcher error, no tokens, nothing typed or run) is an
+outage: it costs no minutes, does not count against the block ceiling and is marked `outage`. The
+driver waits 1, 2, 4, 10, 10 and 10 minutes before new tries (longer than the engine's daily
+restart) and only then ends the session with `launcher_error`. Such a session goes on with
+`session.py resume --reopen --session <dir>`: its old summary, state and feedback blocks move to
+`private/reopened/<n>/`, silent blocks are refunded, and the new summary lists `reopened`.
+
 ## What runs where
 
 - [session.py](session.py) builds `<session>/workspace` (the agent's whole world) and

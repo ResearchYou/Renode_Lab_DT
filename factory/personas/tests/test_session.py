@@ -730,3 +730,78 @@ def test_extract_run_id_fits_the_lab_limit_and_keeps_the_time():
     assert long.startswith("extract-pressguard-ps19-l")
     longer = session.extract_run_id("10.0.0.1:5000/renode-lab/a-very-long-scenario-name:tag-l4", now)
     assert len(longer) <= 42 and longer.endswith("-20261227t031707z") and "--" not in longer
+
+
+def test_an_unreachable_engine_costs_no_minutes_and_the_session_goes_on(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+    # The engine drops for blocks 2 and 3 and again for the first feedback round.
+    result = agent([{"twin": True}, {"silent": True}, {"silent": True}, {"twin": True, "pass": True},
+                    {"silent": True}, {"feedback": str(feedback)}])
+
+    assert result.returncode == 0, result.stderr
+    session_dir = next((tmp_path / "sessions").iterdir())
+    summary = json.loads((session_dir / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "passed" and summary["outages"] == 2
+    assert [block["minutes"] for block in summary["blocks"]] == [20.0, 0.0, 0.0, 20.0]
+    assert summary["minutes_at_pass"] == summary["runs"][-1]["minute"] <= 40.0
+    assert summary["feedback"] and not summary["feedback_problems"]
+    message = (tmp_path / "events" / f"{session_dir.name}-b04.message").read_text()
+    assert message.startswith("Block 4 starts at minute 20 of 120.") and "cut short" not in message
+
+
+def test_outages_do_not_use_up_the_block_ceiling(agent, tmp_path: Path) -> None:
+    result = agent([{"silent": True}, {"twin": True}, {"twin": True}, {}], "--max-blocks", "2")
+
+    assert result.returncode == 0, result.stderr
+    summary = json.loads((next((tmp_path / "sessions").iterdir()) / "private" / "summary.json").read_text())
+    assert summary["end_reason"] == "out_of_time" and [b["runs"] for b in summary["blocks"]] == [0, 1, 1]
+
+
+def test_reopen_continues_a_session_that_ended_on_a_launcher_error(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+    # Block 2 is cut while the agent works, then four silent blocks (waits "0 0 0") and four
+    # silent tries for the feedback end the session; the engine is back for call 11.
+    steps = [{"twin": True}, {"edit": 5, "fail": True}, *[{"silent": True}] * 8,
+             {"twin": True, "pass": True}, {"feedback": str(feedback)}]
+    ended = agent(steps)
+    assert ended.returncode == 0, ended.stderr
+    session_dir = next((tmp_path / "sessions").iterdir())
+    private = session_dir / "private"
+    first = json.loads((private / "summary.json").read_text())
+    assert first["end_reason"] == "launcher_error" and first["outages"] == 4
+
+    # A summary written before outages were free: its empty blocks still carry their minutes.
+    old = json.loads((private / "progress.json").read_text())
+    state = json.loads((private / "state.json").read_text())
+    for block in old["blocks"][2:]:
+        block.pop("outage")
+        block["minutes"] = 20.0
+        state["minutes_used"] += 20.0
+    (private / "progress.json").write_text(json.dumps(old))
+    (private / "state.json").write_text(json.dumps(state))
+
+    refused = agent.resume(session_dir)
+    assert refused.returncode != 0 and "is finished" in refused.stderr
+    again = agent.resume(session_dir, "--reopen")
+
+    assert again.returncode == 0, again.stderr
+    summary = json.loads((private / "summary.json").read_text())
+    assert summary["end_reason"] == "passed" and summary["passed_in_budget"] is True
+    assert [block["minutes"] for block in summary["blocks"]] == [20.0, 20.0, 0.0, 0.0, 0.0, 0.0, 20.0]
+    assert summary["minutes_at_pass"] == 40.0 and len(summary["reopened"]) == 1
+    message = (tmp_path / "events" / f"{session_dir.name}-b07.message").read_text()
+    assert "cut short" in message
+    kept = private / "reopened" / "1"
+    assert json.loads((kept / "summary.json").read_text()) == first
+    assert (kept / "feedback1").is_dir() and summary["feedback"]
+
+
+def test_reopen_refuses_a_session_that_ended_by_itself(agent, tmp_path: Path) -> None:
+    feedback = write_feedback(tmp_path)
+    assert agent([{"twin": True, "pass": True}, {"feedback": str(feedback)}]).returncode == 0
+    session_dir = next((tmp_path / "sessions").iterdir())
+
+    result = agent.resume(session_dir, "--reopen")
+
+    assert result.returncode != 0 and "only launcher_error can be reopened" in result.stderr
+    assert (session_dir / "private" / "summary.json").is_file()

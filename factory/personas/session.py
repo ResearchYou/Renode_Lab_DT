@@ -55,6 +55,9 @@ OPTIONAL_PARTS = ("renode",)
 JOURNAL_TAIL = 2000
 GIVE_UP = "I GIVE UP"
 BLOCK_TIMEOUT = 4 * 3600
+# Seconds to wait before each new try when the model could not be reached at all: 37 minutes in
+# all, longer than the engine's daily restart. PERSONA_OUTAGE_WAITS ("0 0") overrides it.
+OUTAGE_WAITS = (60, 120, 240, 600, 600, 600)
 HINT_RE = re.compile(r"^## Hint (\d+)(?:\s*[:-]\s*(.*?))?\s*$")
 SLUG_CLEAN_RE = re.compile(r"[^a-z0-9]+")
 
@@ -295,7 +298,7 @@ def block_message(block: int, state: dict[str, Any], persona: dict[str, Any],
                      f"block, a copy of what you wrote was kept, that block was charged its planned "
                      f"{previous['minutes']:.0f} minutes, and your journal was kept. This block's allowance is "
                      f"{allowance} typed lines.")
-    elif previous and previous.get("interrupted"):
+    elif previous and (previous.get("interrupted") or previous.get("launcher_exit")):
         lines.append("Your last block was cut short by an outage in the lab room. Your files are as you left "
                      "them; a run that was in progress then is lost. Read your journal and carry on.")
     elif previous and previous["minutes"] > state["block_minutes"]:
@@ -508,6 +511,17 @@ def run_launcher(session_dir: Path, private: Path, state: dict[str, Any], block:
     return close_block(private, state, block, name, runs_dir, wall, exit_code)
 
 
+def is_outage(record: dict[str, Any]) -> bool:
+    """A block in which the model never answered: nothing was thought, typed, run or checked."""
+    return (record["launcher_exit"] != 0 and not record.get("interrupted") and not any(record["tokens"].values())
+            and not record["lines_changed"] and not record["runs"] and not record["checks"])
+
+
+def outage_waits() -> tuple[float, ...]:
+    text = os.environ.get("PERSONA_OUTAGE_WAITS")
+    return OUTAGE_WAITS if text is None else tuple(float(word) for word in text.split())
+
+
 def close_block(private: Path, state: dict[str, Any], block: int, name: str, runs_dir: Path,
                 wall: float, exit_code: int) -> dict[str, Any]:
     """Measure a block from what it left on disk: runs, typed lines, minutes, tokens."""
@@ -542,7 +556,15 @@ def close_block(private: Path, state: dict[str, Any], block: int, name: str, run
     if allowance is not None:
         record["allowance"] = allowance
         record["rejected"] = rejected
+    if is_outage(record):
+        refund_outage(state, record)
     return record
+
+
+def refund_outage(state: dict[str, Any], record: dict[str, Any]) -> None:
+    """A block without an answer took none of the persona's time."""
+    state["minutes_used"] = round(state["minutes_used"] - record["minutes"], 2)
+    record.update({"minutes": 0.0, "outage": True})
 
 
 def copy_launcher_output(name: str, runs_dir: Path, block_dir: Path) -> list[str]:
@@ -640,11 +662,16 @@ def send_feedback_block(session_dir: Path, state: dict[str, Any], text: str, lau
     command = [str(launcher), name, str(message_file)]
     if state.get("session"):
         command += ["--session", state["session"]]
-    try:
-        subprocess.run(command, capture_output=True, text=True, timeout=BLOCK_TIMEOUT, env=launcher_env(state))
-    except subprocess.TimeoutExpired:
-        pass
-    copy_launcher_output(name, runs_dir, block_dir)
+    for wait in (*outage_waits(), None):
+        try:
+            proc = subprocess.run(command, capture_output=True, text=True, timeout=BLOCK_TIMEOUT,
+                                  env=launcher_env(state))
+        except subprocess.TimeoutExpired:
+            proc = None
+        _, tokens, _ = parse_events(copy_launcher_output(name, runs_dir, block_dir))
+        if proc is None or proc.returncode == 0 or any(tokens.values()) or wait is None:
+            return
+        time.sleep(wait)
 
 
 def build_summary(session_dir: Path, persona: dict[str, Any], state: dict[str, Any], reason: str,
@@ -667,6 +694,7 @@ def build_summary(session_dir: Path, persona: dict[str, Any], state: dict[str, A
         "runs": state["runs"], "hints": state["hints"], "checks": state.get("checks", []),
         "first_pass_run": first_pass,
         "void_runs": sum(1 for run in state["runs"] if run.get("void")),
+        "outages": sum(1 for block in blocks if block.get("outage")), "reopened": state.get("reopened", []),
         "preflight": state.get("preflight"), "pilot": checked.get("pilot"),
         # What the runs really used; the preflight's digest is what its evidence was about.
         "image_digests": sorted({run["image_digest"] for run in state["runs"] if run.get("image_digest")}),
@@ -685,14 +713,18 @@ def write_progress(private: Path, blocks: list[dict[str, Any]], reason: str | No
 def next_reason(state: dict[str, Any], blocks: list[dict[str, Any]], max_blocks: int) -> str | None:
     """Why the session stops after its last block, or ``None`` to continue."""
     record = blocks[-1]
-    failed = [b["launcher_exit"] != 0 and not b.get("interrupted") for b in blocks[-2:]]
+    answered = [b for b in blocks if not b.get("outage")]
+    if record.get("outage"):
+        silent = next((n for n, b in enumerate(reversed(blocks)) if not b.get("outage")), len(blocks))
+        return "launcher_error" if silent > len(outage_waits()) else None
+    failed = [b["launcher_exit"] != 0 and not b.get("interrupted") for b in answered[-2:]]
     reason = end_reason(state, record, len(failed) == 2 and all(failed))
     if not reason:
         factor = state.get("overrun_factor", 1.0)
         limit = state["minutes_budget"] * factor
         if state["minutes_used"] >= limit:
             reason = "out_of_time" if factor <= 1.0 else "out_of_overrun"
-        elif len(blocks) >= max_blocks:
+        elif len(answered) >= max_blocks:
             reason = "out_of_time"
     return reason
 
@@ -731,12 +763,17 @@ def drive(session_dir: Path, state: dict[str, Any], persona: dict[str, Any], blo
           reason: str | None, max_blocks: int, launcher: Path, runs_dir: Path, results_dir: Path) -> int:
     """Run blocks until the session ends, ask for feedback, write and copy the summary."""
     private = session_dir / "private"
+    silent = 0
     while not reason:
+        previous = next((block for block in reversed(blocks) if not block.get("outage")), None)
         record = run_launcher_block(session_dir, private, state, len(blocks) + 1, launcher, runs_dir, persona,
-                                    blocks[-1] if blocks else None)
+                                    previous)
         blocks.append(record)
         reason = next_reason(state, blocks, max_blocks)
         write_progress(private, blocks, reason)
+        silent = silent + 1 if record.get("outage") else 0
+        if silent and not reason:
+            time.sleep(outage_waits()[min(silent, len(outage_waits())) - 1])
 
     if (reason in ("out_of_time", "out_of_overrun") and state.get("overrun_factor", 1.0) > 1.0
             and firmware_changed(private, state)):
@@ -775,10 +812,39 @@ def cmd_start(args: argparse.Namespace) -> int:
                  Path(args.results_dir))
 
 
+def reopen(private: Path) -> None:
+    """Undo the end of a session that stopped on ``launcher_error``, keeping its old records.
+
+    The old summary, state, progress and feedback blocks go to ``private/reopened/<n>/``; blocks in
+    which the model never answered are refunded.
+    """
+    summary = json.loads((private / "summary.json").read_text(encoding="utf-8"))
+    if summary["end_reason"] != "launcher_error":
+        raise ValueError(f"{private.parent} ended {summary['end_reason']}: only launcher_error can be reopened")
+    state = json.loads((private / "state.json").read_text(encoding="utf-8"))
+    progress = json.loads((private / "progress.json").read_text(encoding="utf-8"))
+    kept = private / "reopened" / str(len(state.get("reopened", [])) + 1)
+    kept.mkdir(parents=True)
+    for name in ("state.json", "progress.json"):
+        shutil.copyfile(private / name, kept / name)
+    for record in progress["blocks"]:
+        if not record.get("outage") and is_outage(record):
+            refund_outage(state, record)
+    state.setdefault("reopened", []).append(iso_utc())
+    state["end_reason"] = None
+    for path in sorted((private / "blocks").glob("feedback*")):
+        path.rename(kept / path.name)
+    write_state(private / "state.json", state)
+    write_progress(private, progress["blocks"], None)
+    (private / "summary.json").rename(kept / "summary.json")
+
+
 def cmd_resume(args: argparse.Namespace) -> int:
-    """Continue a session whose driver was killed."""
+    """Continue a session whose driver was killed, or with --reopen one that ended on launcher_error."""
     session_dir = Path(args.session).resolve()
     private = session_dir / "private"
+    if args.reopen and (private / "summary.json").exists():
+        reopen(private)
     if (private / "summary.json").exists():
         raise ValueError(f"{session_dir} is finished (summary.json exists)")
     for name in ("state.json", "plan.json", "progress.json"):
@@ -848,6 +914,8 @@ def main() -> int:
 
     resume = sub.add_parser("resume", help="continue a session whose driver was killed")
     resume.add_argument("--session", required=True, help="the session directory")
+    resume.add_argument("--reopen", action="store_true",
+                        help="also continue a session that ended launcher_error (the model was unreachable)")
     resume.add_argument("--launcher", default=None, help="default: the one the session started with")
     resume.add_argument("--runs-dir", default=None)
     resume.add_argument("--results-dir", default=None)
