@@ -53,8 +53,9 @@ In Renode these trees run at seeds 11 and 12, where the twin says they fail, and
 
 ## Margins
 
-Written by `python tests/margins.py --runs` from Renode's reference runs on `gridsync:gs06-l1` and `gridsync:gs06-l2`
-(built from commit `61ed82d`): the reference rows of the two pairs (seed 1, twice a level) and seed 12 at each level.
+Written by `python tests/margins.py --runs` from Renode's reference runs on `gridsync:gs08-l1` and `gridsync:gs08-l2`
+(commit `6f5286bc`): seeds 1, 11 (twice), 12 and ten that were no design seeds, 2003 to 2180, at each level. Every worst
+value is the one `gs07` gave at the same seeds; only the host suite and the level 2 statement changed between them.
 It also writes the level 1 `request-rate` row of the host twin over 2000 draws (seeds 61001 to 62000 and
 68001 to 69000: worst 9 of 12, margin 25 %) beside the image row. The reference was designed on seeds 1 to 60,
 and its level 2 gains were corrected after a look at 1001 to 1200. Numbers with units: [margins.json](margins.json).

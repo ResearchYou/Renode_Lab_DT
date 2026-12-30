@@ -2,8 +2,8 @@
  "schema": "lab.margins/1",
  "commit": "981b720",
  "image": [
-  "gridsync:gs07-l1",
-  "gridsync:gs07-l2"
+  "gridsync:gs08-l1",
+  "gridsync:gs08-l2"
  ],
  "failed_checks": {
   "1": 0,

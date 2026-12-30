@@ -56,3 +56,19 @@ Ask for `--cpu 1 --mem 1300Mi`. The budgets of 250 s and 500 s are now six and e
 
 Wrong solutions on this image, seed 11: 11 of the 33 patches at level 1 (`gs04-l1s11a`) and 9 of 34 at level 2 (`gs04-l2s11a`), all as EXPECTED. The rest are not run
 on this image. Rows take 70 to 140 s; `busy_poll` and `loop_counter` take 300 s.
+
+## Image gs08 (commit 6f5286bc): the whole matrix
+
+Changed since gs07: the host suite gives a node as many good offsets as 15 s hold, because the old count failed a correct design
+that asks for 64 in a row (`long_streak_l1`, now a row that must pass), and the level 2 statement says how long a node may wait for
+a master's Announces. Firmware, bench and starters are the same.
+
+| | Level 1 | Level 2 |
+|---|---|---|
+| wrong solutions, seeds 11 and 12 | 38, each fails the checks EXPECTED names | 34: 33 fail as named, `hold_last_rate` passes (not-required) |
+| correct solutions | 4 pass | 3 pass |
+| reference, 14 runs over 13 seeds | pass, 54 to 81 s | pass, 84 to 127 s |
+| slowest wrong solution | `loop_counter@11`, 271 s | `bmca_larger_accuracy@12`, 90 s |
+
+Runs: `~/lab-runs/gs08/`, `compare-l1.txt` and `compare-l2.txt` (mismatch 0).
+
