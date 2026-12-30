@@ -1,0 +1,33 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The starter silently no-ops PARAM_SET at level 1 and executes commands, including a mutex lock and a 512-byte bitwise CRC per ACK, inside the UART RX ISR; after fixing the CAL lock path the failure moved to the 6.5 s command script.", "minutes": 6, "resolved_by": "self (moved command execution to a prio-3 worker thread)"}
+  ],
+  "confusing_terms": [
+    "the level-1 PARAM_SET #if branch reading as if PARAM_SET were absent, while the protocol table still defines it",
+    "tlm_backlog being described as evidence-log abbreviation in the glossary and a real HK field in the protocol"
+  ],
+  "best_moment": "Seeing the persistent 10.6 ms HK backpressure disappear completely and p99 drop to 0.7 ms after shrinking the critical section and fixing the lock type.",
+  "worst_moment": "The duplicate 'static' build error from K_MSGQ_DEFINE costing a whole twin run before the real fix could be tested.",
+  "suggestions": [
+    "Say up front that the UART RX handler doing command work is one of the planted faults, or at least make the API misuse (k_mutex_lock in ISR) obvious.",
+    "Remove or document the level-1 no-op PARAM_SET branch so readers do not think the level-1 firmware is incomplete.",
+    "The calibration verify loop recomputing all 64 points three times is unrealistic bloat; either keep it and explain it is deliberate, or trim it.",
+    "Add a serial baud/overrun model to the twin so students see real UART constraints, and move the logbook flush off a held mutex across sleeps."
+  ],
+  "quote": "A solid, realistic RTOS concurrency debugging lab once you accept that the starter's faults are an inversion, a fat critical section, and an over-loaded ISR; I would use it with students after a Zephyr synchronization lesson."
+}

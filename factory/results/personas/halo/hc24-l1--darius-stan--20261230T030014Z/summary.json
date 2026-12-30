@@ -1,0 +1,197 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc24-l1--darius-stan--20261230T030014Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc24-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 625522,
+        "output": 4347,
+        "reasoning": 3350
+      },
+      "wall_seconds": 628.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T03:01:45Z",
+      "minute": 0.0,
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 81.3,
+      "queue_seconds": 7.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.761,
+      "memory_peak_bytes": 923279360,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:05:13Z",
+      "minute": 8.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 83.9,
+      "queue_seconds": 10.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.463,
+      "memory_peak_bytes": 914632704,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:09:03Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 82.8,
+      "queue_seconds": 8.4,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.38,
+      "memory_peak_bytes": 920211456,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/halo:hc24-l1",
+    "scenario": "halo",
+    "gate": {
+      "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on hc12-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1 (the persona image is now hc24-l1, hc24-l2); hc12-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now hc24-l1, hc24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/hc24/pair-l1/p2/output/batch/reference@p1250-again",
+    "starter_run": "/home/ultra/lab-runs/hc24/mx-l1/p2/output/batch/starter@p8750"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9"
+  ],
+  "tokens_total": {
+    "input": 625522,
+    "output": 4347,
+    "reasoning": 3350
+  },
+  "wall_seconds": 628.2,
+  "queue_seconds_total": 26.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "First run only said CAL frames were late, I had to figure out from meteo.c and the glossary that the lock was a semaphore and held during calibration",
+        "minutes": 15,
+        "resolved_by": "problem.md glossary and reading the code"
+      },
+      {
+        "what": "After fixing CAL, command script frames went late; took a while to see the ISR was doing all the command work and blocking the HK thread",
+        "minutes": 15,
+        "resolved_by": "run report late-frame message"
+      }
+    ],
+    "confusing_terms": [
+      "priority inheritance",
+      "k_sem vs k_mutex",
+      "critical section",
+      "ISR",
+      "param_crc",
+      "meteo snapshot",
+      "tlm_backlog",
+      "p99"
+    ],
+    "best_moment": "Seeing 102/102 after moving command work out of the interrupt and the latency drop to 0.8 ms max.",
+    "worst_moment": "Second run fixed CAL but broke the command script window, felt like chasing the red line around.",
+    "suggestions": [
+      "Show a small latency example table in the statement so people who skim examples see what 2 ms deadline means",
+      "Say more directly near the top that the RX interrupt doing command work blocks HK"
+    ],
+    "quote": "Too much text at first, but the twin is cool and once the two locks/interrupt things click it is basically debugging a slow Python function."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}

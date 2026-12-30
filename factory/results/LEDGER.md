@@ -4569,3 +4569,18 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   (HALO, YubiKey L3, AquaLine L1, PinVault), four carried over in prose (GaraVoce, TideMark, ColdGate, TimeCage).
 - The cluster stands idle from 03:15 to 05:00 (0 of 16 CPUs). Flights need no engine; a flight script that is ready
   before 03:00 could fill the window. Tonight none was.
+
+## 30 Dec 05:19: check-in 05:14
+
+- The hold worked: `chain.conc` went back to 2 at 05:00, HALO `hc24-l1` started and the stopped PressGuard
+  session was resumed by its script. Nothing ran through the restart.
+- A persona session's wall time is far below its persona minutes (HALO, darius-stan: pass at minute 40 in
+  628 s of wall time), so the 180-minute budget does not mean a three-hour session. The 03:14 estimate that
+  the queue would not fit before the token guard counted persona minutes as wall minutes.
+- `lk06` dispatched at 05:15 (limit 06:50). Memory decides the number of workers, not the engine: 2.4 GB
+  available with three sessions; the slice itself has 4 GB of room, the machine does not.
+- MedPanel build step 1 is split as MeterLink's was; brief `w234-mp03.txt`. Its calibration sentence was
+  first written from memory of MeterLink's judge ("fails every check but build, host-tests and
+  run-completes") and was wrong for `panel.evaluate`, which has no `build` or `host-tests` entry; corrected
+  after running `panel.fly(plan, "silent")`. Same lesson as lk05's `evidence_files`: run the known answer
+  before it goes into a brief.

@@ -1,0 +1,59 @@
+HALO_SEED=1631250709 HALO_PHASE_US=709 (phase from drawn; replay with HALO_SEED=1631250709 or HALO_PHASE_US=709)
+HALO_SEED=1631250709 HALO_PHASE_US=709
+wrote /tmp/halo/halo.resc: quantum 0.0001, 00:00:10.600000
+[PASS] The flight-computer firmware builds: flight-computer Zephyr ELF built
+[PASS] The simulation runs to the end of its plan: Renode reached 10.6 s
+[PASS] First HK by 0.5 s: first HK (frame 1) at 100.6 ms
+[FAIL] Every SYNC from frame 50 gets exactly one HK, within 2.0 ms: late HK, limit 2.0 ms: late frames 642 at 6.51 s, command script at 6.50 s, by 7.3 ms, 643 at 6.52 s, command script at 6.50 s, by 6.3 ms, 644 at 6.53 s, command script at 6.50 s, by 5.3 ms, 645 at 6.54 s, command script at 6.50 s, by 4.3 ms, 646 at 6.55 s, command script at 6.50 s, by 3.3 ms, 647 at 6.56 s, command script at 6.50 s, by 2.3 ms
+[FAIL] HK latency p99 <= 1.4 ms and max <= 1.8 ms: n=990 p99=0.7 ms max=7.3 ms (limits p99 <= 1.4 ms, max <= 1.8 ms)
+[PASS] meteo_chk valid in every HK: 990/990 HK with a valid meteo_chk
+[PASS] Meteo snapshot fresh and equal to the model: 990/990 HK with a fresh snapshot that matches the model
+[PASS] Every science block returned, decoded, sized and in time: 258/258 blocks ok, within the size and latency bounds
+[PASS] Every CMD acked once, in order, within 50 ms; status, param_crc and cmd_count match: 164 CMD acked once, in order, within 50 ms; status, param_crc and cmd_count match
+[PASS] Each DUMP_LOG returns the logbook with every command, within 1.0 s: not in plan (level 1)
+[PASS] The BC never saw 3 missed HK in a row: frames 1-990, never 3 missed HK in a row
+[PASS] The TRACE reply has 64 well-formed, recent events: 1 reply(s) of 64 recent events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired
+Since the earlier run: 0 fixed, 0 broken, 2 still failing (points 67 -> 67).
+  failing  hk-deadline: Every SYNC from frame 50 gets exactly one HK, within 2.0 ms (different message now)
+  failing  hk-latency: HK latency p99 <= 1.4 ms and max <= 1.8 ms (different message now)
+  hk_latency_cal-3.5_max_ms: 24.371 -> 0.573 ms
+  hk_latency_cal-3.5_p99_ms: 24.371 -> 0.573 ms
+  hk_latency_cal-3.0_max_ms: 22.666 -> 0.567 ms
+  hk_latency_cal-3.0_p99_ms: 22.666 -> 0.567 ms
+  hk_latency_cal-4.0_max_ms: 26.066 -> 0.677 ms
+  hk_latency_cal-4.0_p99_ms: 26.066 -> 0.677 ms
+  hk_latency_p99_ms: 13.3 -> 0.693 ms
+  hk_latency_p50_ms: 10.583 -> 0.597 ms
+  hk_latency_after-script_max_ms: 10.606 -> 0.606 ms
+  hk_latency_after-script_p99_ms: 10.606 -> 0.606 ms
+  hk_latency_end_max_ms: 10.635 -> 0.635 ms
+  hk_latency_end_p99_ms: 10.635 -> 0.635 ms
+  The two runs had different draws (halo_phase_us): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=halo variant=level1 passed=0 score=67/102 checks=10/12 task=0/2 verdict=fail
+run-completes: PASS Renode reached 10.6 s
+boot: PASS first HK (frame 1) at 100.6 ms
+hk-deadline: FAIL late HK, limit 2.0 ms: late frames 642 at 6.51 s, command script at 6.50 s, by 7.3 ms, 643 at 6.52 s, command script at 6.50 s, by 6.3 ms, 644 at 6.53 s, command script at 6.50 s, by 5.3 ms, 645 at 6.54 s, command script at 6.50 s, by 4.3 ms, 646 at 6.55 s, command script at 6.50 s, by 3.3 ms, 647 at 6.56 s, command script at 6.50 s, by 2.3 ms
+hk-latency: FAIL n=990 p99=0.7 ms max=7.3 ms (limits p99 <= 1.4 ms, max <= 1.8 ms)
+hk-consistent: PASS 990/990 HK with a valid meteo_chk
+meteo-fresh: PASS 990/990 HK with a fresh snapshot that matches the model
+science: PASS 258/258 blocks ok, within the size and latency bounds
+uplink: PASS 164 CMD acked once, in order, within 50 ms; status, param_crc and cmd_count match
+dump-log: PASS not in plan (level 1)
+no-safe-mode: PASS frames 1-990, never 3 missed HK in a row
+trace: PASS 1 reply(s) of 64 recent events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired
+=== Report ===
+67 of 102 points; 2 required checks failed; task progress 0 of 2 checks beyond the starter
+[PASS] The flight-computer firmware builds
+[PASS] The simulation runs to the end of its plan
+[PASS] First HK by 0.5 s
+[FAIL] Every SYNC from frame 50 gets exactly one HK, within 2.0 ms: late HK, limit 2.0 ms: late frames 642 at 6.51 s, command script at 6.50 s, by 7.3 ms, 643 at 6.52 s, command script at 6.50 s, by 6.3 ms, 644 at 6.53 s, command script at 6.50 s, by 5.3 ms, 645 at 6.54 s, command script at 6.50 s, by 4.3 ms, 646 at 6.55 s, command script at 6.50 s, by 3.3 ms, 647 at 6.56 s, command script at 6.50 s, by 2.3 ms
+[FAIL] HK latency p99 <= 1.4 ms and max <= 1.8 ms: n=990 p99=0.7 ms max=7.3 ms (limits p99 <= 1.4 ms, max <= 1.8 ms)
+[PASS] meteo_chk valid in every HK
+[PASS] Meteo snapshot fresh and equal to the model
+[PASS] Every science block returned, decoded, sized and in time
+[PASS] Every CMD acked once, in order, within 50 ms; status, param_crc and cmd_count match
+[PASS] Each DUMP_LOG returns the logbook with every command, within 1.0 s
+[PASS] The BC never saw 3 missed HK in a row
+[PASS] The TRACE reply has 64 well-formed, recent events
+Full log: logs/run-02.log
+Full report: output/report.html

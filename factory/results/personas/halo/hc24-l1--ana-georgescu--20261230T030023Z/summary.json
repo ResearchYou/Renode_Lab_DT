@@ -1,0 +1,206 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc24-l1--ana-georgescu--20261230T030023Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/halo:hc24-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 8.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 668290,
+        "output": 5715,
+        "reasoning": 9531
+      },
+      "wall_seconds": 962.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T03:07:10Z",
+      "minute": 0.0,
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 82.7,
+      "queue_seconds": 9.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.635,
+      "memory_peak_bytes": 921800704,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:10:38Z",
+      "minute": 4.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 81.9,
+      "queue_seconds": 8.7,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.189,
+      "memory_peak_bytes": 921759744,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:13:53Z",
+      "minute": 8.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 17.8,
+      "queue_seconds": 10.0,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.758,
+      "memory_peak_bytes": 675672064,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:14:21Z",
+      "minute": 8.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 86.0,
+      "queue_seconds": 8.4,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 77.614,
+      "memory_peak_bytes": 921833472,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/halo:hc24-l1",
+    "scenario": "halo",
+    "gate": {
+      "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on hc12-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1 (the persona image is now hc24-l1, hc24-l2); hc12-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now hc24-l1, hc24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/hc24/pair-l1/p2/output/batch/reference@p1250-again",
+    "starter_run": "/home/ultra/lab-runs/hc24/mx-l1/p2/output/batch/starter@p8750"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9"
+  ],
+  "tokens_total": {
+    "input": 668290,
+    "output": 5715,
+    "reasoning": 9531
+  },
+  "wall_seconds": 962.6,
+  "queue_seconds_total": 36.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The starter silently no-ops PARAM_SET at level 1 and executes commands, including a mutex lock and a 512-byte bitwise CRC per ACK, inside the UART RX ISR; after fixing the CAL lock path the failure moved to the 6.5 s command script.",
+        "minutes": 6,
+        "resolved_by": "self (moved command execution to a prio-3 worker thread)"
+      }
+    ],
+    "confusing_terms": [
+      "the level-1 PARAM_SET #if branch reading as if PARAM_SET were absent, while the protocol table still defines it",
+      "tlm_backlog being described as evidence-log abbreviation in the glossary and a real HK field in the protocol"
+    ],
+    "best_moment": "Seeing the persistent 10.6 ms HK backpressure disappear completely and p99 drop to 0.7 ms after shrinking the critical section and fixing the lock type.",
+    "worst_moment": "The duplicate 'static' build error from K_MSGQ_DEFINE costing a whole twin run before the real fix could be tested.",
+    "suggestions": [
+      "Say up front that the UART RX handler doing command work is one of the planted faults, or at least make the API misuse (k_mutex_lock in ISR) obvious.",
+      "Remove or document the level-1 no-op PARAM_SET branch so readers do not think the level-1 firmware is incomplete.",
+      "The calibration verify loop recomputing all 64 points three times is unrealistic bloat; either keep it and explain it is deliberate, or trim it.",
+      "Add a serial baud/overrun model to the twin so students see real UART constraints, and move the logbook flush off a held mutex across sleeps."
+    ],
+    "quote": "A solid, realistic RTOS concurrency debugging lab once you accept that the starter's faults are an inversion, a fat critical section, and an over-loaded ISR; I would use it with students after a Zephyr synchronization lesson."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "First run only said CAL frames were late, I had to figure out from meteo.c and the glossary that the lock was a semaphore and held during calibration", "minutes": 15, "resolved_by": "problem.md glossary and reading the code"},
+    {"what": "After fixing CAL, command script frames went late; took a while to see the ISR was doing all the command work and blocking the HK thread", "minutes": 15, "resolved_by": "run report late-frame message"}
+  ],
+  "confusing_terms": ["priority inheritance", "k_sem vs k_mutex", "critical section", "ISR", "param_crc", "meteo snapshot", "tlm_backlog", "p99"],
+  "best_moment": "Seeing 102/102 after moving command work out of the interrupt and the latency drop to 0.8 ms max.",
+  "worst_moment": "Second run fixed CAL but broke the command script window, felt like chasing the red line around.",
+  "suggestions": [
+    "Show a small latency example table in the statement so people who skim examples see what 2 ms deadline means",
+    "Say more directly near the top that the RX interrupt doing command work blocks HK"
+  ],
+  "quote": "Too much text at first, but the twin is cool and once the two locks/interrupt things click it is basically debugging a slow Python function."
+}

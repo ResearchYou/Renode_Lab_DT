@@ -1,0 +1,11 @@
+HALO_SEED=702024118 HALO_PHASE_US=4118 (phase from drawn; replay with HALO_SEED=702024118 or HALO_PHASE_US=4118)
+HALO_SEED=702024118 HALO_PHASE_US=4118
+build of the flight computer failed:
+/run/labkit-lnyqpcl0/work/app/src/uplink.c:36:1: error: duplicate 'static'
+error: the build ended with exit code 1
+FAIL build                   /run/labkit-lnyqpcl0/work/app/src/uplink.c:36:1: error: duplicate 'static'
+=== Report ===
+0 of 1 points; build failed; 1 required check failed; task progress 0 of 0 checks beyond the starter; 1 check the starter passed now fails
+[FAIL] The flight-computer firmware builds: /run/labkit-lnyqpcl0/work/app/src/uplink.c:36:1: error: duplicate 'static'
+Full log: logs/run-03.log
+Full report: output/report.html

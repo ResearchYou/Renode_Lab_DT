@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 03:20
+Last update: 2026-12-30 05:19
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,22 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 05:19 (check-in 05:14): lk06 dispatched; persona launches run again; MedPanel's brief is ready.**
+  RUNNING: worker `lk06` (MeterLink step 3: level filter of the host suites, reference in C for both levels, level 2
+  starter), task uuid `0b0378a5-4dbf-4944-9563-51979c2d2d08`, limit 06:50, brief `w233-lk06.txt`, tree
+  `~/lab-wt/meterlink-scn` (clean at `2f34bd43` before it). Review by its goal check: prediction time against the
+  first pod, three calibrations, pods P1 to P5, 40+40 seeds, margins against the SPEC table, typed lines against
+  220/110/250, pytest count from 524, `git status`; then commit and push `stm32f4/meterlink`.
+  Personas: `chain.conc` 2 since 05:00; HALO `hc24-l1` runs (first session passed at persona minute 40, 10 minutes
+  of wall time, so a round is about an hour); the PressGuard level 3 session of sofia-martins was resumed at 05:00.
+  Queue behind HALO: `hc24-l2`, YubiKey L3 (chain g), AquaLine L1 (chain h), PinVault two rounds (chain i); token
+  guard 13:00. After each round: `factory/bin/registry`, `gate <scn>`, README section.
+  NEXT WORKER (one at a time: 2.4 GB of memory available with three sessions and one worker; `/tmp` holds 5.6 GB of
+  other projects' files and a 2.1 GB VM runs): `w234-mp03.txt`, MedPanel build step 1, first half (`PanelPlant.cs`,
+  harness firmware, smoke firmware with six switches, the "in particular" part of the first risk); worktree
+  `~/lab-wt/medpanel-scn` exists, branch `stm32f4/medpanel` at the blueprint `691390a2`, not pushed (nothing in it);
+  limit about 2 h 45 min; known answers checked against `panel.py` (silent fails 5 checks at level 1, 13 at level 2;
+  181 input edges in the level 2 plan of seed 1). Then MeterLink step 4, then GridSync and CarpatSat to kit 1.7.0.
 - **30 Dec 03:20 (check-in 03:14): nothing may launch until 05:00; one session stopped for resume; lk06's brief is ready.**
   No worker runs. PressGuard `ps20`: 23 of 24 sessions finished, all passed (README section of 03:2x); the 24th
   (sofia-martins, level 3, not passed at minute 83, 15 of 17 checks, six hints) was stopped by pid at 03:15 because a
