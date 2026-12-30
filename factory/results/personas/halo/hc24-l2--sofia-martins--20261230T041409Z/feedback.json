@@ -1,0 +1,34 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding why every HK and science reply stopped after the DUMP_LOG at 7.0 s; the report showed zeros for every later window and the incident extract b2-dump.txt stopped after part 1.", "minutes": 10, "resolved_by": "reading logbook.c, infobus.c and meteo.c and noticing the log_lock/info_lock lock cycle"}
+  ],
+  "confusing_terms": [
+    "phase (the 0..9.999 ms command offset is only mentioned in passing)",
+    "the evidence-log abbreviations pcrc, mt and tc",
+    "the logbook tag formula with current meteo_seq mod 3",
+    "u24 and cdeg (clear only after checking the glossary)"
+  ],
+  "best_moment": "Seeing run 2 turn all 12 checks green with max HK latency 0.7 ms after fixing the priority inheritance, critical section and lock order together.",
+  "worst_moment": "In run 1, watching every HK disappear after 7.0 s and not knowing at first whether the bug was in the logbook, telemetry, or meteo task.",
+  "suggestions": [
+    "Define the run phase explicitly near the plan windows and explain how it shifts command arrival times.",
+    "Add a short note in the report pointing to the lock cycle as a possible cause when HKs stop completely after a DUMP_LOG.",
+    "Spell out the evidence-log abbreviations pcrc, mt and tc in the report legend as well as the glossary."
+  ],
+  "quote": "If you understand priority inheritance and lock ordering, this is a very satisfying debugging puzzle, but read the glossary carefully before you start."
+}

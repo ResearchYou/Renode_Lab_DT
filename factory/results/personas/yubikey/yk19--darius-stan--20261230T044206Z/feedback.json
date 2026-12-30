@@ -1,0 +1,27 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 32,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "Typing limit refused my first solution at 49 lines and I had to cram code to fit under 40", "minutes": 8, "resolved_by": "typing-left output showing I was 9 lines over"}],
+  "confusing_terms": ["sector", "slot vs record", "CRC-8", "nonce", "replay ring", ".data and .bss", "magic number", "PSIZE x32", "stale rule"],
+  "best_moment": "Seeing 32/32 green on my very first run after only about 32 lines of C.",
+  "worst_moment": "typing-left telling me my 49 lines would cost 49 minutes, so I had to squeeze everything onto fewer lines.",
+  "suggestions": [
+    "Cut the problem statement, put the record helpers table and one example first",
+    "Show the line-typing cost right when I start editing so I don't overshoot",
+    "Give more C examples for people who only know Python"
+  ],
+  "quote": "Honestly I just skimmed the table, used the flash helpers, and got all 32 checks on the first submit, cool sim tho."
+}

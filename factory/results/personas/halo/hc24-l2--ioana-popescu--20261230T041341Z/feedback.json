@@ -1,0 +1,43 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "HK frames were 10-20 ms late right after every CAL; I did not understand that meteo held info_lock while doing the 13 ms calibration and that a plain semaphore had no priority inheritance.",
+      "minutes": 15,
+      "resolved_by": "reading the problem statement glossary and firmware/src/meteo.c"
+    },
+    {
+      "what": "After fixing CAL windows, HK was still 6.8 ms late during the command script because the halolink interrupt handler executed commands and built ACKs itself.",
+      "minutes": 10,
+      "resolved_by": "problem statement thread table and hint topic about deferring ISR work to a thread"
+    }
+  ],
+  "confusing_terms": [
+    "priority inheritance",
+    "critical section",
+    "param_crc",
+    "lock order / deadlock",
+    "torn read"
+  ],
+  "best_moment": "Seeing the CAL window latency drop from 24 ms to 0.6 ms after I shortened the critical section and switched to a mutex.",
+  "worst_moment": "Having to guess why frames 692 onward disappeared at the first DUMP_LOG before realizing the logbook flush and meteo took the two locks in opposite orders.",
+  "suggestions": [
+    "Add a short comment in logbook.c or infobus.c showing the intended lock order, so a student can spot the cycle without guessing.",
+    "Mention in the problem statement that commands can be executed in a lower-priority thread instead of the UART ISR."
+  ],
+  "quote": "It felt impossible at first, but once I saw the two lock problems and the ISR work, everything turned green and the report showed me exactly which frames were late."
+}

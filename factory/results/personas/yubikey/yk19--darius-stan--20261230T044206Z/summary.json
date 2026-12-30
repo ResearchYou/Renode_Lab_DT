@@ -1,0 +1,158 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk19--darius-stan--20261230T044206Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk19",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 32.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 185065,
+        "output": 3425,
+        "reasoning": 609
+      },
+      "wall_seconds": 160.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T04:43:53Z",
+      "minute": 32.0,
+      "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+      "wall_seconds": 18.5,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.198,
+      "memory_peak_bytes": 807538688,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk19",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "eb974926f970089f765a2c30b80fdf85d3bf548b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk17-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now yk19-l2, yk19, yk19-l4); yk17-l4: 6 of 6 passed in budget, 2 on the first run, hints taken: 3 (the persona image is now yk19-l2, yk19, yk19-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk19/pair3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk19/m2/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447"
+  ],
+  "tokens_total": {
+    "input": 185065,
+    "output": 3425,
+    "reasoning": 609
+  },
+  "wall_seconds": 160.6,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Typing limit refused my first solution at 49 lines and I had to cram code to fit under 40",
+        "minutes": 8,
+        "resolved_by": "typing-left output showing I was 9 lines over"
+      }
+    ],
+    "confusing_terms": [
+      "sector",
+      "slot vs record",
+      "CRC-8",
+      "nonce",
+      "replay ring",
+      ".data and .bss",
+      "magic number",
+      "PSIZE x32",
+      "stale rule"
+    ],
+    "best_moment": "Seeing 32/32 green on my very first run after only about 32 lines of C.",
+    "worst_moment": "typing-left telling me my 49 lines would cost 49 minutes, so I had to squeeze everything onto fewer lines.",
+    "suggestions": [
+      "Cut the problem statement, put the record helpers table and one example first",
+      "Show the line-typing cost right when I start editing so I don't overshoot",
+      "Give more C examples for people who only know Python"
+    ],
+    "quote": "Honestly I just skimmed the table, used the flash helpers, and got all 32 checks on the first submit, cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

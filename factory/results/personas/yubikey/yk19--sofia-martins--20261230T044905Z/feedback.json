@@ -1,0 +1,35 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 27,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The sentence 'a slot that is neither blank nor valid is not free and holds no state' took two readings; I wasn't sure whether to skip such slots or erase.", "minutes": 3, "resolved_by": "re-reading problem.md and the record helpers"}
+  ],
+  "confusing_terms": [
+    "slot (not directly defined in the statement; understood from the record helpers section)",
+    "compact (hint topic, never defined in problem.md)",
+    "record snapshot / .data and .bss wording for RAM variables",
+    "HID, YubiKey (defined in glossary, good)",
+    "stale rule (defined only indirectly, in the Rules section, not in the protocol table)"
+  ],
+  "best_moment": "Seeing STATE_IN_FLASH, FLASH_PROGRAM and FLASH_WEAR all turn green on the first run after planning the erase-at-boot layout on paper.",
+  "worst_moment": "Deciding whether flipping the padding between restore_state and persist_state would hurt, and briefly panicking that the first-run sector reads 0x00000000 and is not blank.",
+  "suggestions": [
+    "Define 'slot' explicitly where 'record' is defined, and say how invalid slots should be treated (skip them).",
+    "Mention in the statement that the fresh sector is not blank so the first boot needs an erase, since this is a simulator quirk and not real flash behaviour.",
+    "Spell out 'compact' in the hint list or in the task text."
+  ],
+  "quote": "It is a clean little bare-metal problem once you map 'record' to the flash layout, and the helpers make it very doable without knowing the hardware."
+}

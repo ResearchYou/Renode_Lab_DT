@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk19--ioana-popescu--20261230T044837Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk19",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 37.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 13,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 120758,
+        "output": 1293,
+        "reasoning": 815
+      },
+      "wall_seconds": 113.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 109081,
+        "output": 1105,
+        "reasoning": 386
+      },
+      "wall_seconds": 77.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T04:49:53Z",
+      "minute": 10.4,
+      "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+      "wall_seconds": 17.3,
+      "queue_seconds": 4.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 26,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.873,
+      "memory_peak_bytes": 826277888,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T04:51:00Z",
+      "minute": 37.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+      "wall_seconds": 17.4,
+      "queue_seconds": 4.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.886,
+      "memory_peak_bytes": 812453888,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk19",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "eb974926f970089f765a2c30b80fdf85d3bf548b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk17-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now yk19-l2, yk19, yk19-l4); yk17-l4: 6 of 6 passed in budget, 2 on the first run, hints taken: 3 (the persona image is now yk19-l2, yk19, yk19-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk19/pair3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk19/m2/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447"
+  ],
+  "tokens_total": {
+    "input": 229839,
+    "output": 2398,
+    "reasoning": 1201
+  },
+  "wall_seconds": 191.0,
+  "queue_seconds_total": 8.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding that the never-erased sector reads all zeros, so no slot looks blank on first boot",
+        "minutes": 5,
+        "resolved_by": "reading problem.md carefully"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-8",
+      "replay ring wrap-around",
+      "stale rule",
+      "flash erase wear"
+    ],
+    "best_moment": "Seeing all 32 checks go green and the counter continue at 5 after the first power cut.",
+    "worst_moment": "Realising after the first run that the post-cut requests were restarting from counter 1 because restore_state was still empty.",
+    "suggestions": [
+      "Add a small diagram showing how the ring and replay_next change when a ninth AUTH arrives.",
+      "Explain in the problem statement that the first erase can happen in restore_state on a fresh simulator sector."
+    ],
+    "quote": "The helpers make flash persistence much less scary than I expected, and it was satisfying to see replays caught after a power cut."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

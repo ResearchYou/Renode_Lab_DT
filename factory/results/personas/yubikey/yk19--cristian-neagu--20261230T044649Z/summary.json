@@ -1,0 +1,144 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk19--cristian-neagu--20261230T044649Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk19",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 15.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 136404,
+        "output": 1157,
+        "reasoning": 675
+      },
+      "wall_seconds": 106.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T04:47:55Z",
+      "minute": 15.6,
+      "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+      "wall_seconds": 17.4,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.889,
+      "memory_peak_bytes": 852336640,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk19",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "eb974926f970089f765a2c30b80fdf85d3bf548b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk17-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now yk19-l2, yk19, yk19-l4); yk17-l4: 6 of 6 passed in budget, 2 on the first run, hints taken: 3 (the persona image is now yk19-l2, yk19, yk19-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk19/pair3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk19/m2/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447"
+  ],
+  "tokens_total": {
+    "input": 136404,
+    "output": 1157,
+    "reasoning": 675
+  },
+  "wall_seconds": 106.9,
+  "queue_seconds_total": 4.5,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 5,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      1,
+      5,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "record slot half-blank semantics",
+      "sector reads 0x00000000 before first erase"
+    ],
+    "best_moment": "The first run went 32/32 green and I was done before my pizza got cold.",
+    "worst_moment": "Reading the long problem statement and wondering whether I needed to compact or worry about erase wear.",
+    "suggestions": [
+      "Make the problem statement shorter and put the two flash gotchas right at the top.",
+      "Show a tiny starter skeleton for persist_state and restore_state so a runner can fill in the blanks."
+    ],
+    "quote": "It was a fast green-check dopamine hit: copy the helpers, write two small loops, done."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

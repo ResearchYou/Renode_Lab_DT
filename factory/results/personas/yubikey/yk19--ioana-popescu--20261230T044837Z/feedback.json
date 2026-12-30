@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding that the never-erased sector reads all zeros, so no slot looks blank on first boot", "minutes": 5, "resolved_by": "reading problem.md carefully"}
+  ],
+  "confusing_terms": [
+    "CRC-8",
+    "replay ring wrap-around",
+    "stale rule",
+    "flash erase wear"
+  ],
+  "best_moment": "Seeing all 32 checks go green and the counter continue at 5 after the first power cut.",
+  "worst_moment": "Realising after the first run that the post-cut requests were restarting from counter 1 because restore_state was still empty.",
+  "suggestions": [
+    "Add a small diagram showing how the ring and replay_next change when a ninth AUTH arrives.",
+    "Explain in the problem statement that the first erase can happen in restore_state on a fresh simulator sector."
+  ],
+  "quote": "The helpers make flash persistence much less scary than I expected, and it was satisfying to see replays caught after a power cut."
+}

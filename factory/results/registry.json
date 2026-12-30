@@ -5535,14 +5535,14 @@
     {
      "tag": "hc24-l2",
      "level": "2",
-     "last_started": "20261230T034056Z",
-     "sessions": 2,
-     "personas": 2,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": 29.8,
-     "minutes_known": 2,
-     "mean_sus": 57.5,
+     "last_started": "20261230T041409Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 29.1,
+     "minutes_known": 6,
+     "mean_sus": 65.0,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
@@ -5553,7 +5553,7 @@
      "local_checks_failed": 0,
      "sessions_failed_local_first": 0,
      "first_run_passes_untroubled": 0,
-     "judged_failures": 3,
+     "judged_failures": 8,
      "judged_failures_after_green_local": 0
     }
    ],
@@ -12998,6 +12998,30 @@
      "first_run_passes_untroubled": 3,
      "judged_failures": 3,
      "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "yk19",
+     "level": "3",
+     "last_started": "20261230T044905Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 21.5,
+     "minutes_known": 6,
+     "mean_sus": 77.1,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -13586,7 +13610,8 @@
      "yk09",
      "yk17",
      "yk17-l4",
-     "yk17-l2"
+     "yk17-l2",
+     "yk19"
     ],
     "tree_docs": [
      "yk10",

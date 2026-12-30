@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql24--ana-georgescu--20261230T045431Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql24",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 28.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 113,
+      "minutes": 28.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 331926,
+        "output": 3593,
+        "reasoning": 1326
+      },
+      "wall_seconds": 366.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T04:56:44Z",
+      "minute": 28.25,
+      "image_digest": "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86",
+      "wall_seconds": 117.6,
+      "queue_seconds": 7.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.529,
+      "memory_peak_bytes": 965869568,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T04:56:20Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql24",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "a828ba13f34b779ab010889c8d617ffb114a9442",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql22: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now aql24, aql24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql24/l1-first-29152005/p2/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql24/l1-first-29152005/p1/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86"
+  ],
+  "tokens_total": {
+    "input": 331926,
+    "output": 3593,
+    "reasoning": 1326
+  },
+  "wall_seconds": 366.5,
+  "queue_seconds_total": 7.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 29,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The anti-windup rule is written as comparing next + Kp*error before clamping, which is not the textbook order; had to read the pseudocode twice.",
+        "minutes": 2,
+        "resolved_by": "re-read problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "retry chain",
+      "calm timer (used in the sample test name but never defined in the statement)"
+    ],
+    "best_moment": "The first host check and the first twin run both went green with all 47 checks passing.",
+    "worst_moment": "Realising the 113 typed lines pushed the block to 28.2 minutes against an 80-line pace for what was a clean first draft.",
+    "suggestions": [
+      "Write the anti-windup condition in the statement as a plain integer comparison on the clamped output, or explicitly call out that it is tested before clamping.",
+      "Clear cl_valid on the first missed analyzer poll instead of waiting for offline detection, or state clearly that stale chlorine readings remain valid until then.",
+      "Mention in the starter docs that pump_valid and motor_fault persist across control_cycle calls while other inputs refresh.",
+      "Define the calm timer term in the glossary."
+    ],
+    "quote": "A tidy, realistic controls exercise that a senior firmware engineer solves in one pass, though a few wording traps will catch careful students who read the textbook instead of the pseudocode."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

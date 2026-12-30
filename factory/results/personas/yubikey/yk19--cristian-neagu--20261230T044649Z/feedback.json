@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 5,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 1, 5, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["record slot half-blank semantics", "sector reads 0x00000000 before first erase"],
+  "best_moment": "The first run went 32/32 green and I was done before my pizza got cold.",
+  "worst_moment": "Reading the long problem statement and wondering whether I needed to compact or worry about erase wear.",
+  "suggestions": ["Make the problem statement shorter and put the two flash gotchas right at the top.", "Show a tiny starter skeleton for persist_state and restore_state so a runner can fill in the blanks."],
+  "quote": "It was a fast green-check dopamine hit: copy the helpers, write two small loops, done."
+}

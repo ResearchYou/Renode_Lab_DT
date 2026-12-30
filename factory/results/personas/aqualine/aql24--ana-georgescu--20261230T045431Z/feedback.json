@@ -1,0 +1,37 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 29,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The anti-windup rule is written as comparing next + Kp*error before clamping, which is not the textbook order; had to read the pseudocode twice.",
+      "minutes": 2,
+      "resolved_by": "re-read problem.md"
+    }
+  ],
+  "confusing_terms": [
+    "retry chain",
+    "calm timer (used in the sample test name but never defined in the statement)"
+  ],
+  "best_moment": "The first host check and the first twin run both went green with all 47 checks passing.",
+  "worst_moment": "Realising the 113 typed lines pushed the block to 28.2 minutes against an 80-line pace for what was a clean first draft.",
+  "suggestions": [
+    "Write the anti-windup condition in the statement as a plain integer comparison on the clamped output, or explicitly call out that it is tested before clamping.",
+    "Clear cl_valid on the first missed analyzer poll instead of waiting for offline detection, or state clearly that stale chlorine readings remain valid until then.",
+    "Mention in the starter docs that pump_valid and motor_fault persist across control_cycle calls while other inputs refresh.",
+    "Define the calm timer term in the glossary."
+  ],
+  "quote": "A tidy, realistic controls exercise that a senior firmware engineer solves in one pass, though a few wording traps will catch careful students who read the textbook instead of the pseudocode."
+}

@@ -358,3 +358,12 @@ Gate item (g) reads UNKNOWN for `yk19`: no persona session ran on these tags yet
   checks pass; the nine that fail are the six requests after the cuts and the three flash checks, as hint 1
   says); its file names, addresses, request numbers and the linker line are as on `yk19`. It is used unchanged:
   the recipe the statement dropped is what hints 3 to 6 give.
+
+## 30 Dec 06:42 to 06:53: round on `yk19` (level 3, six personas)
+
+All six passed, **five of them on the first judged run**, no hint taken; pass at persona minutes 12 to 38 of a
+150-minute budget, 32 to 51 lines changed, difficulty rated 2 or 3 of 5. Gate item (g) reads PASS, but this is
+the lightest level of the lab by every measure of the round: "copy the helpers, write two small loops, done"
+(cristian-neagu). Two things to decide for its next tag: whether level 3 asks for enough (the starter passes
+23 of 32 checks untouched), and the budget. One persona was refused a 49-line first solution by the harness's
+typing limit of 40 lines a block and had to split it, which is the harness's doing and not the level's.

@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc24-l2--sofia-martins--20261230T041409Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/halo:hc24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 38.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 604477,
+        "output": 3867,
+        "reasoning": 19192
+      },
+      "wall_seconds": 986.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 27,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 980666,
+        "output": 4199,
+        "reasoning": 6697
+      },
+      "wall_seconds": 489.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T04:15:21Z",
+      "minute": 0.0,
+      "image_digest": "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef",
+      "wall_seconds": 80.4,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 74.522,
+      "memory_peak_bytes": 917168128,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T04:36:36Z",
+      "minute": 38.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef",
+      "wall_seconds": 84.6,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 79.73,
+      "memory_peak_bytes": 980193280,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/halo:hc24-l2",
+    "scenario": "halo",
+    "gate": {
+      "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/hc24/pair-l2/p2/output/batch/reference@p1250-again",
+    "starter_run": "/home/ultra/lab-runs/hc24/mx-l2/p2/output/batch/starter@p8750"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef"
+  ],
+  "tokens_total": {
+    "input": 1585143,
+    "output": 8066,
+    "reasoning": 25889
+  },
+  "wall_seconds": 1475.9,
+  "queue_seconds_total": 10.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding why every HK and science reply stopped after the DUMP_LOG at 7.0 s; the report showed zeros for every later window and the incident extract b2-dump.txt stopped after part 1.",
+        "minutes": 10,
+        "resolved_by": "reading logbook.c, infobus.c and meteo.c and noticing the log_lock/info_lock lock cycle"
+      }
+    ],
+    "confusing_terms": [
+      "phase (the 0..9.999 ms command offset is only mentioned in passing)",
+      "the evidence-log abbreviations pcrc, mt and tc",
+      "the logbook tag formula with current meteo_seq mod 3",
+      "u24 and cdeg (clear only after checking the glossary)"
+    ],
+    "best_moment": "Seeing run 2 turn all 12 checks green with max HK latency 0.7 ms after fixing the priority inheritance, critical section and lock order together.",
+    "worst_moment": "In run 1, watching every HK disappear after 7.0 s and not knowing at first whether the bug was in the logbook, telemetry, or meteo task.",
+    "suggestions": [
+      "Define the run phase explicitly near the plan windows and explain how it shifts command arrival times.",
+      "Add a short note in the report pointing to the lock cycle as a possible cause when HKs stop completely after a DUMP_LOG.",
+      "Spell out the evidence-log abbreviations pcrc, mt and tc in the report legend as well as the glossary."
+    ],
+    "quote": "If you understand priority inheritance and lock ordering, this is a very satisfying debugging puzzle, but read the glossary carefully before you start."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

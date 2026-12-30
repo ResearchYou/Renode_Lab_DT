@@ -1,0 +1,28 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [],
+  "best_moment": "Seeing all 32 checks go green on the first run with exactly the single boot-time erase I predicted.",
+  "worst_moment": "Noticing that the given flash driver never clears FLASH_SR error flags and overwrites FLASH_CR wholesale, which would bite on a real STM32F4.",
+  "suggestions": [
+    "Clear sticky FLASH_SR flags and use read-modify-write on FLASH_CR in the provided driver so it matches RM0090 practice.",
+    "Make the simulator's fresh-sector contents match real hardware (0xFF) or state the 0x00000000 behaviour more prominently in the starter comments.",
+    "Note in the brief that 15 records fit in 53 slots so boot compaction is optional; the hint ladder's compact-at-boot hint may send students down an unnecessary path.",
+    "Add one optional hardware-realism stretch goal (two-sector journal with atomic switch-over) for stronger students."
+  ],
+  "quote": "A clean, well-scoped flash persistence exercise that I'd use with students once the provided driver's sticky-flag bug is fixed."
+}

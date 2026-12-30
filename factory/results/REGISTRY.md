@@ -221,7 +221,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | HALO | `hc12-l1` | 6 | 6 | 6 | n/a | 64.2 | 1 | n/a | 0 |
 | HALO | `hc12-l2` | 6 | 6 | 6 | n/a | 65 | 3 | n/a | 1 |
 | HALO | `hc24-l1` (current) | 6 | 6 | 6 | 13.3 | 65.4 | 1 | 0 | 0 |
-| HALO | `hc24-l2` (current) | 2 | 2 | 2 | 29.8 | 57.5 | 0 | 0 | 0 |
+| HALO | `hc24-l2` (current) | 6 | 6 | 6 | 29.1 | 65 | 0 | 0 | 0 |
 | PressGuard | `ps10` | 6 | 2 | 0 | 298.9 | 43.3 | 8 | n/a | 0 |
 | PressGuard | `ps19-l1` | 6 | 6 | 6 | 49.9 | 61.7 | 0 | 0 | 5 |
 | PressGuard | `ps19-l2` | 6 | 6 | 5 | 36.5 | 71.2 | 0 | 0 | 3 |
@@ -257,6 +257,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | YubiKey | `yk17` | 6 | 6 | 6 | 22 | 77.9 | 0 | 0 | 6 |
 | YubiKey | `yk17-l4` | 6 | 6 | 6 | 16.7 | 71.7 | 3 | 0 | 2 |
 | YubiKey | `yk17-l2` | 6 | 6 | 6 | 16.2 | 78.8 | 0 | 0 | 3 |
+| YubiKey | `yk19` (current) | 6 | 6 | 6 | 21.5 | 77.1 | 0 | 0 | 5 |
 | GridSync | `gs05-l1` | 6 | 6 | 5 | 60.1 | 72.5 | 0 | 0 | 2 |
 | GridSync | `gs05-l2` | 6 | 6 | 6 | 40 | 65.8 | 3 | 0 | 1 |
 | GridSync | `gs06-l1` | 6 | 6 | 6 | 57.4 | 72.1 | 0 | 0 | 1 |
@@ -307,7 +308,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp19-l1` | none | `sp19-l1` | `sp16-l1` | none |
 | VanGate | `vg10-l1`, `vg10-l2`, `vg10-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
-| YubiKey | `yk19-l2`, `yk19`, `yk19-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
+| YubiKey | `yk19-l2`, `yk19`, `yk19-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs07-l1`, `gs07-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | none |
 | PinVault | `pv10-l1`, `pv10-l2` | none | none | none | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |

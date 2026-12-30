@@ -1,0 +1,143 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk19--ana-georgescu--20261230T044212Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk19",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 12.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 51,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 151805,
+        "output": 3773,
+        "reasoning": 2250
+      },
+      "wall_seconds": 235.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T04:44:19Z",
+      "minute": 12.75,
+      "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+      "wall_seconds": 17.4,
+      "queue_seconds": 4.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.796,
+      "memory_peak_bytes": 805609472,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk19",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "eb974926f970089f765a2c30b80fdf85d3bf548b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk17-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now yk19-l2, yk19, yk19-l4); yk17-l4: 6 of 6 passed in budget, 2 on the first run, hints taken: 3 (the persona image is now yk19-l2, yk19, yk19-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk19/pair3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk19/m2/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447"
+  ],
+  "tokens_total": {
+    "input": 151805,
+    "output": 3773,
+    "reasoning": 2250
+  },
+  "wall_seconds": 235.9,
+  "queue_seconds_total": 4.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [],
+    "best_moment": "Seeing all 32 checks go green on the first run with exactly the single boot-time erase I predicted.",
+    "worst_moment": "Noticing that the given flash driver never clears FLASH_SR error flags and overwrites FLASH_CR wholesale, which would bite on a real STM32F4.",
+    "suggestions": [
+      "Clear sticky FLASH_SR flags and use read-modify-write on FLASH_CR in the provided driver so it matches RM0090 practice.",
+      "Make the simulator's fresh-sector contents match real hardware (0xFF) or state the 0x00000000 behaviour more prominently in the starter comments.",
+      "Note in the brief that 15 records fit in 53 slots so boot compaction is optional; the hint ladder's compact-at-boot hint may send students down an unnecessary path.",
+      "Add one optional hardware-realism stretch goal (two-sector journal with atomic switch-over) for stronger students."
+    ],
+    "quote": "A clean, well-scoped flash persistence exercise that I'd use with students once the provided driver's sticky-flag bug is fixed."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

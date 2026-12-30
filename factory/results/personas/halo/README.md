@@ -165,3 +165,22 @@ level 1. New findings from these four:
 10. Two personas name the wait for the first twin run as their worst moment (Ioana's runs
    took 1,101 and 1,065 s of wall for 100 s of work; repaired the same afternoon, see the
    ledger).
+
+## 30 Dec 05:00 to 06:39: round on `hc24-l1` and `hc24-l2` (six personas each)
+
+All twelve sessions passed, none on the first judged run, one hint taken in all. Gate item (g) reads PASS.
+
+| Level | Passed | Persona minute of the pass | Judged runs | Lines changed | Budget |
+|---|---:|---|---|---|---:|
+| 1 | 6 of 6 | 8, 9, 10, 17, 33, 40 | 2 to 4 | 16 to 40 | 180 |
+| 2 | 6 of 6 | 14, 22, 29, 29, 30, 38 | 2 to 3 | 23 to 118 | 180 |
+
+- **The budget of 180 minutes is four times the slowest pass.** Nobody needed a quarter of it at either
+  level. Either the levels are smaller than the budget says or the personas work faster than a student; the
+  round cannot tell which, and a budget this far from every pass cannot show a floor.
+- **Every persona found the same thing first**: housekeeping frames 10 to 26 ms late around a calibration
+  request, traced to the lock held across the calibration. At level 2 four of six name the log dump at 7.0 s
+  that stops every reply.
+- Lowest usability scores come from the same persona at both levels (darius-stan, 32.5 and 37.5): "the first
+  run only said CAL frames were late" and "the problem text was huge". The others are between 55 and 77.5.
+- A session took 10 to 25 minutes of wall time.

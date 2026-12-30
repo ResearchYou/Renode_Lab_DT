@@ -1,0 +1,43 @@
+HALO_SEED=280757473 HALO_PHASE_US=7473 (phase from drawn; replay with HALO_SEED=280757473 or HALO_PHASE_US=7473)
+HALO_SEED=280757473 HALO_PHASE_US=7473
+wrote /tmp/halo/halo.resc: quantum 0.0001, 00:00:10.600000
+[PASS] The flight-computer firmware builds: flight-computer Zephyr ELF built
+[PASS] The simulation runs to the end of its plan: Renode reached 10.6 s
+[PASS] First HK by 0.5 s: first HK (frame 1) at 100.6 ms
+[FAIL] Every SYNC from frame 50 gets exactly one HK, within 2.0 ms: late HK, limit 2.0 ms: late frames 302 at 3.11 s, CAL request at 3.00 s, by 22.7 ms, 303 at 3.12 s, CAL request at 3.00 s, by 13.1 ms, 304 at 3.13 s, CAL request at 3.00 s, by 10.6 ms, 305 at 3.14 s, CAL request at 3.00 s, by 10.6 ms, 306 at 3.15 s, CAL request at 3.00 s, by 10.6 ms, 307 at 3.16 s, CAL request at 3.00 s, by 10.6 ms, 308 at 3.17 s, CAL request at 3.00 s, by 10.6 ms, 309 at 3.18 s, CAL request at 3.00 s, by 10.6 ms, 310 at 3.19 s, CAL request at 3.00 s, by 10.6 ms, 311 at 3.20 s, CAL request at 3.00 s, by 10.6 ms, 312 at 3.21 s, CAL request at 3.00 s, by 10.6 ms, 313 at 3.22 s, CAL request at 3.00 s, by 10.6 ms (and 378 more); missing HK for frames 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703 (and 287 more)
+[FAIL] HK latency p99 <= 1.4 ms and max <= 1.8 ms: n=691 p99=14.8 ms max=26.1 ms (limits p99 <= 1.4 ms, max <= 1.8 ms)
+[PASS] meteo_chk valid in every HK: 691/691 HK with a valid meteo_chk
+[PASS] Meteo snapshot fresh and equal to the model: 691/691 HK with a fresh snapshot that matches the model
+[FAIL] Every science block returned, decoded, sized and in time: 233/258 blocks ok; missing blocks 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244 (and 13 more)
+[FAIL] Every CMD acked once, in order, within 50 ms; status, param_crc and cmd_count match: 176 CMD, 176 ACK; ACK param_crc mismatch: id 176 crc=4cbf want=fecd
+[FAIL] Each DUMP_LOG returns the logbook with every command, within 1.0 s: 2 DUMP_LOG request(s); DUMP_LOG at 7007.5 ms: last flag not set on the final part, DUMP_LOG at 7007.5 ms: commands acked before the request are not in the log text, in order: id 130, id 131, id 132 (and 28 more), DUMP_LOG at 7007.5 ms: HK missing for frames 692, 693, 694, 695, 696, DUMP_LOG at 8607.5 ms: no LOG part
+[FAIL] The BC never saw 3 missed HK in a row: 3 missed HK in a row, from frame 692
+[PASS] The TRACE reply has 64 well-formed, recent events: 7 reply(s) of 64 recent events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired
+run-completes: PASS Renode reached 10.6 s
+boot: PASS first HK (frame 1) at 100.6 ms
+hk-deadline: FAIL late HK, limit 2.0 ms: late frames 302 at 3.11 s, CAL request at 3.00 s, by 22.7 ms, 303 at 3.12 s, CAL request at 3.00 s, by 13.1 ms, 304 at 3.13 s, CAL request at 3.00 s, by 10.6 ms, 305 at 3.14 s, CAL request at 3.00 s, by 10.6 ms, 306 at 3.15 s, CAL request at 3.00 s, by 10.6 ms, 307 at 3.16 s, CAL request at 3.00 s, by 10.6 ms, 308 at 3.17 s, CAL request at 3.00 s, by 10.6 ms, 309 at 3.18 s, CAL request at 3.00 s, by 10.6 ms, 310 at 3.19 s, CAL request at 3.00 s, by 10.6 ms, 311 at 3.20 s, CAL request at 3.00 s, by 10.6 ms, 312 at 3.21 s, CAL request at 3.00 s, by 10.6 ms, 313 at 3.22 s, CAL request at 3.00 s, by 10.6 ms (and 378 more); missing HK for frames 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703 (and 287 more)
+hk-latency: FAIL n=691 p99=14.8 ms max=26.1 ms (limits p99 <= 1.4 ms, max <= 1.8 ms)
+hk-consistent: PASS 691/691 HK with a valid meteo_chk
+meteo-fresh: PASS 691/691 HK with a fresh snapshot that matches the model
+science: FAIL 233/258 blocks ok; missing blocks 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244 (and 13 more)
+uplink: FAIL 176 CMD, 176 ACK; ACK param_crc mismatch: id 176 crc=4cbf want=fecd
+dump-log: FAIL 2 DUMP_LOG request(s); DUMP_LOG at 7007.5 ms: last flag not set on the final part, DUMP_LOG at 7007.5 ms: commands acked before the request are not in the log text, in order: id 130, id 131, id 132 (and 28 more), DUMP_LOG at 7007.5 ms: HK missing for frames 692, 693, 694, 695, 696, DUMP_LOG at 8607.5 ms: no LOG part
+no-safe-mode: FAIL 3 missed HK in a row, from frame 692
+trace: PASS 7 reply(s) of 64 recent events, monotonic t_us, known kinds and thread ids, ISR enter/exit paired
+LAB_RESULT scenario=halo variant=level2 passed=0 score=24/102 checks=6/12 task=0/6 verdict=fail
+=== Report ===
+24 of 102 points; 6 required checks failed; task progress 0 of 6 checks beyond the starter
+[PASS] The flight-computer firmware builds
+[PASS] The simulation runs to the end of its plan
+[PASS] First HK by 0.5 s
+[FAIL] Every SYNC from frame 50 gets exactly one HK, within 2.0 ms: late HK, limit 2.0 ms: late frames 302 at 3.11 s, CAL request at 3.00 s, by 22.7 ms, 303 at 3.12 s, CAL request at 3.00 s, by 13.1 ms, 304 at 3.13 s, CAL request at 3.00 s, by 10.6 ms, 305 at 3.14 s, CAL request at 3.00 s, by 10.6 ms, 306 at 3.15 s, CAL request at 3.00 s, by 10.6 ms, 307 at 3.16 s, CAL request at 3.00 s, by 10.6 ms, 308 at 3.17 s, CAL request at 3.00 s, by 10.6 ms, 309 at 3.18 s, CAL request at 3.00 s, by 10.6 ms, 310 at 3.19 s, CAL request at 3.00 s, by 10.6 ms, 311 at 3.20 s, CAL request at 3.00 s, by 10.6 ms, 312 at 3.21 s, CAL request at 3.00 s, by 10.6 ms, 313 at 3.22 s, CAL request at 3.00 s, by 10.6 ms (and 378 more); missing HK for frames 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703 (and 287 more)
+[FAIL] HK latency p99 <= 1.4 ms and max <= 1.8 ms: n=691 p99=14.8 ms max=26.1 ms (limits p99 <= 1.4 ms, max <= 1.8 ms)
+[PASS] meteo_chk valid in every HK
+[PASS] Meteo snapshot fresh and equal to the model
+[FAIL] Every science block returned, decoded, sized and in time: 233/258 blocks ok; missing blocks 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244 (and 13 more)
+[FAIL] Every CMD acked once, in order, within 50 ms; status, param_crc and cmd_count match: 176 CMD, 176 ACK; ACK param_crc mismatch: id 176 crc=4cbf want=fecd
+[FAIL] Each DUMP_LOG returns the logbook with every command, within 1.0 s: 2 DUMP_LOG request(s); DUMP_LOG at 7007.5 ms: last flag not set on the final part, DUMP_LOG at 7007.5 ms: commands acked before the request are not in the log text, in order: id 130, id 131, id 132 (and 28 more), DUMP_LOG at 7007.5 ms: HK missing for frames 692, 693, 694, 695, 696, DUMP_LOG at 8607.5 ms: no LOG part
+[FAIL] The BC never saw 3 missed HK in a row: 3 missed HK in a row, from frame 692
+[PASS] The TRACE reply has 64 well-formed, recent events
+Full log: logs/run-01.log
+Full report: output/report.html

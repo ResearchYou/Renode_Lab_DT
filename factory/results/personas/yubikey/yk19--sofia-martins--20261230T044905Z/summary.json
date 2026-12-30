@@ -1,0 +1,154 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk19--sofia-martins--20261230T044905Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/yubikey:yk19",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 27.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 41,
+      "minutes": 27.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 145382,
+        "output": 2537,
+        "reasoning": 1582
+      },
+      "wall_seconds": 200.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T04:51:30Z",
+      "minute": 27.33,
+      "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+      "wall_seconds": 17.4,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.889,
+      "memory_peak_bytes": 808026112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk19",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "eb974926f970089f765a2c30b80fdf85d3bf548b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk17-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now yk19-l2, yk19, yk19-l4); yk17-l4: 6 of 6 passed in budget, 2 on the first run, hints taken: 3 (the persona image is now yk19-l2, yk19, yk19-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk19/pair3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk19/m2/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:41bafa71ff1a507d90f2dae5ed41bab42b51c2346fad89a4189ffa94a18eb447"
+  ],
+  "tokens_total": {
+    "input": 145382,
+    "output": 2537,
+    "reasoning": 1582
+  },
+  "wall_seconds": 200.0,
+  "queue_seconds_total": 4.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 27,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The sentence 'a slot that is neither blank nor valid is not free and holds no state' took two readings; I wasn't sure whether to skip such slots or erase.",
+        "minutes": 3,
+        "resolved_by": "re-reading problem.md and the record helpers"
+      }
+    ],
+    "confusing_terms": [
+      "slot (not directly defined in the statement; understood from the record helpers section)",
+      "compact (hint topic, never defined in problem.md)",
+      "record snapshot / .data and .bss wording for RAM variables",
+      "HID, YubiKey (defined in glossary, good)",
+      "stale rule (defined only indirectly, in the Rules section, not in the protocol table)"
+    ],
+    "best_moment": "Seeing STATE_IN_FLASH, FLASH_PROGRAM and FLASH_WEAR all turn green on the first run after planning the erase-at-boot layout on paper.",
+    "worst_moment": "Deciding whether flipping the padding between restore_state and persist_state would hurt, and briefly panicking that the first-run sector reads 0x00000000 and is not blank.",
+    "suggestions": [
+      "Define 'slot' explicitly where 'record' is defined, and say how invalid slots should be treated (skip them).",
+      "Mention in the statement that the fresh sector is not blank so the first boot needs an erase, since this is a simulator quirk and not real flash behaviour.",
+      "Spell out 'compact' in the hint list or in the task text."
+    ],
+    "quote": "It is a clean little bare-metal problem once you map 'record' to the flash layout, and the helpers make it very doable without knowing the hardware."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}
