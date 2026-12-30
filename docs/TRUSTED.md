@@ -1,12 +1,14 @@
-# CargoLog: the trusted side (build step 1, first half: level 1)
+# CargoLog: the trusted side (build step 1: both levels)
 
 One STM32F4 (`stm32f4_disco`). Model [`CargoBench.cs`](../trusted/renode/CargoBench.cs): class
 `CargoBench` (array, plan, log, request loop, data) at `sysbus 0x50000000`, interrupt NVIC line 62,
 and class `CN128`, its SPI front end on `spi1`, chip select PA4. Script:
 [`gen_resc.py`](../trusted/tools/gen_resc.py). Plan: [`gen_plan.py`](../trusted/tools/gen_plan.py)
-writes `cargo.draw`'s plan; the model draws only flipped bit positions and a factory-bad page's
-junk, from its own generator (seed). Judge: [`judge.py`](../trusted/tools/judge.py) runs
-`cargo.evaluate` and compares with `cargo.fly`.
+writes `cargo.draw`'s plan; the model draws only flipped bit positions and junk (a factory-bad or
+failing page, a cut erase), from its own generator (seed). Judge:
+[`judge.py`](../trusted/tools/judge.py) runs `cargo.evaluate` and compares with `cargo.fly`, flown
+with the bench's data. [`trusted/model/cargo.py`](../trusted/model/cargo.py) is a byte-equal copy of
+the hub's; it is never edited.
 
 ## Chip (datasheet: SPEC section 2); choices where it is silent
 
@@ -21,8 +23,13 @@ junk, from its own generator (seed). Judge: [`judge.py`](../trusted/tools/judge.
   `stored=0`.
 - A program into a factory-bad sector (the mark excepted) leaves junk, `fail=0`, as in `Chip`.
   An erase of such a sector works and loses the mark.
-- Not yet there: fail bit, sectors gone bad, cuts in an erase, two flips. A plan with such a line
-  ends Renode.
+- Level 2 follows `cargo.Chip`: the order of the tests in a program and an erase; the spacing (40
+  programs since the last cut or failure; none while a page with two flips waits for its next
+  completed write); a failed program leaves junk in the page the first time and nothing later; the
+  mark may be programmed on a failed sector; status bit 2 shows the fail from the end of the
+  operation until the next one starts.
+- A cut in an erase: 2.5 ms into the 5 ms, junk in bytes 0..249 of all sixteen pages, FF behind,
+  byte 255 of page 0 as it was. `chip.log` gets an `ERASE_CUT` line that counts the pages.
 
 ## Bench registers (32-bit; glue [`cl_bench.c`](../firmware/src/cl_bench.c))
 
@@ -32,31 +39,43 @@ junk, from its own generator (seed). Judge: [`judge.py`](../trusted/tools/judge.
 works after the cold restart: every run has six of them and goes on).
 
 The next request is offered 1 ms after READY or an answer. READY missing 1 s after boot: requests
-are offered anyway. A request unanswered for 500 ms is dropped; three in a row write `GIVEUP` and
-end the run. An answer to a request that is not open is written and changes nothing. `stored=1`
+are offered anyway. A request unanswered for 500 ms (level 2: 2 s, so that a firmware that sleeps
+400 ms per erase is measured, not dropped) is dropped; three in a row, in a sweep too, write
+`GIVEUP` and end the run; so does a run that reaches 20 s of virtual time (level 2: 60 s). The
+script's `RunFor` is that limit and 1 s. An answer to a request that is not open is written and
+changes nothing. `stored=1`
 on a write means some page of the array decodes to that page number and data.
 
-## A cut
+## A cut, and a reset the firmware asks for
 
 In a program: the first n bytes are taken and `CUT during=prog` is written 200 us into the busy
-time. Between requests: right at the commit, after a pending program has ended. From that moment
-chip and bench ignore everything (status reads "busy") until the machine reset that the model
-requests. The reset macro reloads the program and fills SRAM (128 KiB) and CCM (64 KiB) with 0xA5;
-`BOOT` is written at the reset. The array, plan, log and loop live in the model. As in `cargo.fly`
-there is no `BOOT` line for the first power-on. A reset the firmware asks for writes `SELFRESET`.
+time. In an erase: above. Between requests: right at the commit, after a pending program has ended.
+From that moment chip and bench ignore everything (status reads "busy") until the machine reset
+that the model requests. `BOOT` is written at the reset. A cut in a mount leaves the loop as it
+was. The array, plan, log and loop live in the model. As in `cargo.fly` there is no `BOOT` line for
+the first power-on.
+
+A cut is complete: before it reloads the program, the reset macro fills `sram` (256 KiB; the F407
+has 128) and the CCM with 0xA5 and `flash` (2 MiB) with FF, and sets the RTC's backup registers and
+`FLASH_OPTCR` back to their first values; `fsmcBank1`, `rom1` and `rom2` are
+unregistered at the start ([`gen_resc.py`](../trusted/tools/gen_resc.py)).
+
+A reset the firmware asks for writes `SELFRESET`. The chip has its own supply: a program or erase
+in progress ends at its time. The open request counts as unanswered (an answer to it changes
+nothing) and is dropped when its time is up; the 1 s wait for READY is not started again.
 
 ## End and files
 
-After the last sweep, at the next `STAMP`, the model writes `END`, then `image.bin`, prints
-`CARGO_BENCH_END` to Renode's output and halts the processor; the script's `RunFor` (20 s) then
-ends. A run without the marker is void (Renode exits 0 after a C# compile error). Every Renode
+After the last sweep (or a `GIVEUP`), at the next `STAMP`, the model writes `END`, then
+`image.bin`, prints `CARGO_BENCH_END` to Renode's output and halts the processor; the script's
+`RunFor` then ends. A run without the marker is void (Renode exits 0 after a C# compile error). Every Renode
 process has a wall limit by pid ([`run_cluster.sh`](../trusted/tools/run_cluster.sh)).
 
 | File | Content |
 |---|---|
 | `cargo.log` | the evidence, lines of SPEC section 2; only the model writes it |
 | `image.bin` | the 65,536 bytes at `END` |
-| `chip.log` | ignored commands |
+| `chip.log` | ignored commands, `ERASE_CUT` |
 | `trace.log` | timing, not evidence, not repeatable: virtual time, host and processor ms at BOOT, READY, REQ, ANS, read frames, first not-busy status read |
 
 The firmware has no way to write the log's text, to read the plan ahead or to name a page's content
@@ -65,17 +84,24 @@ the image come from the array.
 
 ## Smoke firmware
 
-[`trusted/smoke/smoke/`](../trusted/smoke/smoke/) follows `cargo.Policy()` at level 1. Switches:
-`CL_RESUME`, `CL_NO_CORRECT`, `CL_ANSWERS_EARLY`, `CL_MAP_NOT_REBUILT`, `CL_IGNORES_MARKS`,
-`CL_ALL_IN_RAM`; `CL_BITWISE` (code bit by bit) and `CL_MEASURE` (decode and read times, one erase
-of a blank sector). The row `silent` is the untouched stubs: `cl_start` never returns.
+[`trusted/smoke/smoke/`](../trusted/smoke/smoke/) follows `cargo.Policy()` at level 1 and, built with
+`CL_LEVEL=2`, `cargo.Fw` at level 2. Switches: both levels `CL_RESUMES_OPEN_SECTOR`; level 1
+`CL_NO_CORRECT`, `CL_ANSWERS_EARLY`, `CL_MAP_NOT_REBUILT`, `CL_IGNORES_MARKS`, `CL_ALL_IN_RAM`,
+`CL_COPY_IN_PROCESSOR_FLASH`, `CL_COPY_IN_UPPER_RAM`, `CL_HANGS_AFTER_A_CUT`,
+`CL_RESETS_IN_A_WRITE`; level 2 `CL_IGNORES_FAIL_BIT`, `CL_RETIRED_IN_RAM_ONLY`,
+`CL_NO_COLLECTION`, `CL_ERASES_VICTIM_BEFORE_COPYING`, `CL_JUNK_SECTOR_TAKEN_AS_ERASED`,
+`CL_DAMAGED_RETURNS_DATA`, `CL_WAITS_THE_DATASHEET_MAXIMUM`. Also `CL_BITWISE` (code bit by bit),
+`CL_MEASURE` (level 1: decode and read times, one erase) and `CL_PROBE` (what memories hold after a
+restart). The row `silent` is the untouched stubs: `cl_start` never returns. The driver's five
+functions are declared in `src/cl_flash.h`, the participant's (four files); `include/cl.h` has the
+harness's part only.
 
 ## Run
 
 ```sh
-trusted/tools/stage.sh DIR      # firmware, tools, smoke, plans of seeds 1..5
+trusted/tools/stage.sh DIR      # firmware, tools, model, smoke, plans of both levels, seeds 1..5
 lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1 --firmware DIR --firmware-path /work \
   --id ID --collect /workspace/output \
-  --cmd 'bash /work/trusted/tools/run_cluster.sh plain-s1:1:300:smoke:'
+  --cmd 'bash /work/trusted/tools/run_cluster.sh plain-s1:1:600:smoke: plain2-s1:1:900:smoke:CL_LEVEL=2'
 python -B trusted/tools/judge.py OUT/plain-s1 --row reference
 ```
