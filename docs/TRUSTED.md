@@ -18,7 +18,9 @@ while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md) (level 1),
 | [driver.c](../trusted/native/driver.c), [suite.py](../trusted/native/suite.py) | the grader's host suite of `ps_pure.c`, for `labkit.hostjudge` |
 | [grade.py](../trusted/tools/grade.py) | one graded run: build and host suite, plan, Renode, verdict, `results.json` |
 | [run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: known answers only |
-| [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets (with `trusted/given`, the harness's part of the graded tree) and the smoke flights |
+| [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets (with `trusted/given`, the harness's part of the graded tree) and the smoke, reference and starter flights |
+| [reference](../reference), [levels](../levels) | the references of both levels and the level 2 starter ([REFERENCE.md](REFERENCE.md)) |
+| [typed_lines.py](../trusted/tools/typed_lines.py), [flown_margins.py](../trusted/tools/flown_margins.py) | lines a participant types; margins of flown runs |
 | [smoke](../trusted/smoke/smoke/supervisor.c) | smoke supervisor, level 1 and (`-DPS_LEVEL=2`) level 2, with a switch per flown row (not the reference) |
 | [measure](../trusted/smoke/measure/supervisor.c) | measuring supervisor: restarts, abort, overflow, refused give, watchpoint cost (`-DPS_MEASURE_F`) |
 
@@ -98,9 +100,13 @@ out (cost measurement only; such a log cannot be judged for walls).
 
 ```bash
 trusted/tools/stage.sh STAGE                       # plans of level 1, seeds 1..5
+# or: stage.sh STAGE --level 1 --seeds 1-40 --level 2 --seeds 1-40
 python -B trusted/tools/gen_plan.py --level 2 --seed 1 --out STAGE/plans/l2s1
 lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1 --firmware STAGE \
     --firmware-path /work/p --cpu 1 --mem 2Gi --id <id> --out DIR --collect /workspace/output \
     --cmd 'bash /work/p/trusted/tools/run_cluster.sh "plain_s1:l2s1:200:smoke:PS_LEVEL=2:1"'
 python -B trusted/tools/judge.py DIR/output/output/plain_s1 --row reference
+# references and starters: variants ref1, ref2, start1, start2 (built at their level)
+#   --cmd 'bash /work/p/trusted/tools/run_cluster.sh "ref1_s1:l1s1:300:ref1::1"'
+python -B trusted/tools/flown_margins.py DIR/output/output
 ```
