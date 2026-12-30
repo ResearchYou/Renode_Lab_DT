@@ -381,7 +381,8 @@ def cmd_extract(args: argparse.Namespace) -> int:
     # names the image (not only its tag) and the time: `r1-extract` of an old image left its
     # files in a new image's surface.
     run_id = extract_run_id(args.image, datetime.now(timezone.utc))
-    command = [args.lab, "run", "--image", args.image, "--cmd", "true",
+    # It only copies files: the default 3 GiB made it wait eight minutes for a full namespace (30 Dec).
+    command = [args.lab, "run", "--image", args.image, "--cpu", "1", "--mem", "512Mi", "--cmd", "true",
                "--collect", "/workspace/firmware_seed", "--collect", "/workspace/problem_seed",
                "--collect", "/workspace/renode", "--out", str(tmp), "--id", run_id]
     exit_code = subprocess.run(command).returncode
