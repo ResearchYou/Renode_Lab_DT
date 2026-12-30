@@ -34,7 +34,7 @@ def test_the_table_is_the_file():
         assert line.endswith(f"| {row['draws']} | {100 * row['margin']:.1f} % |")
 
 
-def test_the_added_measure_changes_no_verdict():
+def test_the_buzzer_is_measured_and_judged():
     import margins
     plan = margins.panel.draw(2, 7)
     result, meas, verdict = margins.panel.evaluate(margins.panel.fly(plan, "reference"), plan)

@@ -15,31 +15,12 @@ import argparse
 import json
 import subprocess
 import sys
-import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "trusted" / "model"))
+import panel  # noqa: E402
 
-
-def load_panel() -> types.ModuleType:
-    """trusted/model/panel.py with one more measure: the buzzer's distance from its half-period.
-
-    panel.py judges that window and keeps no number of it. The file is in the image, so the measure
-    waits for the next image; until then it is added here, at the one line that judges it."""
-    path = ROOT / "trusted" / "model" / "panel.py"
-    text = path.read_text(encoding="utf-8")
-    line = "                    if not (half * 0.75 <= y - x <= half * 1.25):\n"
-    if text.count(line) != 1:
-        raise SystemExit("panel.py judges the buzzer's half-period elsewhere now: correct tests/margins.py")
-    text = text.replace(line, '                    meas["buzzer"] = max(meas.get("buzzer", 0), abs(y - x - half) / half * 100)\n' + line)
-    module = types.ModuleType("panel_measured")
-    module.__file__ = str(path)
-    sys.modules["panel_measured"] = module
-    exec(compile(text, str(path), "exec"), module.__dict__)  # noqa: S102  our own file
-    return module
-
-
-panel = load_panel()
 MS500, MS400 = panel.REACT, panel.ALARM_LIMIT
 # check, quantity, measure of panel.evaluate, sense, limit, unit, levels
 ROWS = (

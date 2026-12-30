@@ -1430,6 +1430,7 @@ def evaluate(lines, plan):
                 # edge spacing and the level at the sampled edges
                 allb = BZ
                 for x, y in zip(edges, edges[1:]):
+                    meas["buzzer"] = max(meas.get("buzzer", 0), abs(y - x - half) / half * 100)  # per cent
                     if not (half * 0.75 <= y - x <= half * 1.25):
                         bad("buzzer", y, f"{y - x} us between edges, {PRIO[c]} is {half}")
                         ok = False
