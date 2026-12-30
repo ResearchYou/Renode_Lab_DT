@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-30 01:51
+Last update: 2026-12-30 02:24
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -43,6 +43,17 @@ merge or push.
 - Gate (`factory/results/GATE.md`, `factory/bin/gate --all --markdown`): no scenario passes;
   18 FAIL, 38 UNKNOWN, 24 PASS of 80 cells. The registry (`factory/bin/registry`) replaces
   the prose rows as the source of facts.
+- **30 Dec 02:24: MeterLink build step 2 complete (`stm32f4/meterlink` `2f34bd43`); persona launches held until 05:00.**
+  lk05 ended 02:19 (DONE): `grade.py`, `checks.py`, value-returning host suite; pods P1..P6 as predicted after it made the
+  uploaded `trusted/` root-only (the `Sandbox` refuses otherwise). Reviewed and re-flown on the committed tree
+  (`lk05-review1`): L1 22/22, L2 44/44, `reader.log` equal to lk02 by `cmp`, `stop_and_wait` fails `window-used` only, 3 s
+  wall limit void. 524 tests. No worker is running. NEXT for MeterLink: step 3, the reference in C for both levels and
+  the starters (brief to write; dispatch after 05:00). Open from step 2: `grade.py` builds its own run script with
+  labkit's `Resc` beside `gen_resc.py` (two writers, same log by `cmp`); check titles are the worker's wording until
+  step 4's statement; wall limit 120 s and no processor budget until step 4.
+  Personas: PressGuard l3's last session (sofia-martins, block 4 of 5 at 02:19) still runs. `hold-until-0500.sh` set
+  `chain.conc` to 0 at 02:24 and sets it to 2 at 05:00: a HALO session started before 03:00 would run through the
+  restart. If `chain.conc` is still 0 after 05:00, write 2 into it.
 - **30 Dec 01:51: MeterLink step 2a committed (`stm32f4/meterlink` `4312e33c`), worker lk05 out for the grader.**
   lk04 ended 01:48 (DONE in 8 minutes): model in the tree, 4000 plans in range, host suite proven on the stubs, the smoke
   codec and three wrong codecs (pod `lk04-hosts`), a cut log void at 484 of 484 lines, 513 tests. Reviewed: both

@@ -4530,3 +4530,22 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   only in SPEC section 6. Accepted.
 - Worker lk05 out at 01:51: `grade.py` after PinVault's pattern, six pod runs with predicted exit codes. Open before
   it starts: whether labkit's `Sandbox` works in a pod of the base image (PinVault's ran in its own image).
+
+## 30 Dec 02:24: MeterLink has a grader; a brief of mine asked for the wrong thing
+
+- Worker lk05 (DeepSeek, 01:52 to 02:19): prediction 16 minutes before its first pod. Its first two pods were void
+  before the build: labkit's `Sandbox` refuses to start while uid 61234 can read the harness, and a staged upload is
+  world-readable. With `chmod -R go-rwx /work/p/trusted` the sandbox ran as uid 61234 on the base image, so the
+  question of 01:52 is answered: no image of its own is needed to grade in a pod.
+- Known answers held: `stop_and_wait` at level 2 seed 1 fails `window-used` only (detail `t=623989 1 of 2 frames in
+  flight`); level 1 and 2 seed 1 leave lk02's `reader.log` byte for byte through a different build path (sandbox
+  build, labkit's `Resc`). So across lk02, lk03, lk04 and lk05 the plain smoke log has not moved once.
+- My mistake: the brief asked for `evidence_files` in `results.json`. The contract puts it in `scenario.yaml`. The
+  worker did what was asked with a subclass that rewrote labkit's document, and said so under OPEN. Removed in review;
+  the delta file says the brief was wrong. A brief's sentence about a kit file should be checked against the kit first.
+- Also changed in review: `checks.record` skipped a check id the table does not know; it now raises. Re-flown after
+  both edits as `lk05-review1` (P1, P2, P5, P6): same four results.
+- Persona launches held until 05:00 (`hold-until-0500.sh`): `chain-round.sh` only refuses launches in hours 03 and 04,
+  so a 180-minute HALO session launched at about 02:45 would have met the restart at 04:00 in mid-session. The rule
+  should be in `chain-round.sh` itself as "no launch whose session cannot end before 03:50"; it has no estimate of a
+  session's wall time yet (PressGuard's 100-minute sessions took 22 to about 105 wall minutes).
