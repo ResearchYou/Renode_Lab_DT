@@ -112,7 +112,7 @@ scenarios:
     # 29 % and more, pair byte-equal, starter rows flown; every gate item PASS but (g). Before it: cs13-l1 (1396b4bd).
     # 30 Dec 12:40: cs16 promoted (the level 2 host suite of cs14 and cs15 failed two correct planners): both matrices
     # as EXPECTED (26 mutants, 14 other solutions, 118 rows, none void), smallest margin 29 %.
-    # 30 Dec 16:05: cs17 promoted (R14 no longer fails planners that spend energy early, a power cut empties the CAN
+    # 30 Dec 16:00: cs17 promoted (R14 no longer fails planners that spend energy early, a power cut empties the CAN
     # controller, the reserve is a formula): 26 mutants, 16 solutions, 125 rows, none void, smallest margin 29 %.
     record:    {worktree: carpatsat-scn, ref: cafe4a40, images: {1: cs17-l1, 2: cs17-l2}}
   tidemark:

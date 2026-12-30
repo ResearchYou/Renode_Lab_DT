@@ -284,4 +284,4 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 
 > TideMark (30 Dec 15:45): `tm13-l1/-l2` (`2f1a2766`) of record at `4c1767e2`, mismatch 0; open: gate item (g), a persona round.
 
-> CarpatSat (30 Dec 16:05): `cs17` of record (`cafe4a40`), both matrices as EXPECTED (125 rows, none void); open: a round on `cs17-l2`, whose statement and judge changed.
+> CarpatSat (30 Dec 16:01): `cs17` of record (`cafe4a40`), both matrices as EXPECTED (125 rows, none void); open: a round on `cs17-l2`, whose statement and judge changed.

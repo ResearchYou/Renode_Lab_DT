@@ -4912,7 +4912,7 @@ fallback rule); I did the rest of the queue myself.
 - What the grading rests on is still untried: a model hook at the plugin's entry, one at the fatal handler, write watchpoints, all
   under userspace. `pb01` flies these first, with the fallbacks named in advance.
 
-## 30 Dec 16:05: CarpatSat `cs17` of record
+## 30 Dec 16:01: CarpatSat `cs17` of record
 
 - 125 rows, 26 mutants caught, 16 correct solutions pass, none void. The solutions now hold a planner at each end of the reserve the
   statement promises (`early_threshold`, `early_predictor`): the R14 of `cs16` failed `early_threshold` at every draw.
