@@ -69,8 +69,10 @@ Every master on air sends an Announce every 0.5 s. It says how good the clock is
 | `servo_hold` | the rate at which the clock runs without a master, called about ten times a second while there is none |
 | `quality_lost` | the quality without a master, called as often |
 
+- You may follow a master from its first Announce or wait for its second; do not wait for a third.
 - A master is gone when its Announces stop. One lost Announce is no reason to leave it: its next comes 1.0 s after
-  the one before. `HOLDOVER` must be reported no later than 2.5 s after the last Announce.
+  the one before. `HOLDOVER` must be reported no later than 2.5 s after the last Announce. While nothing arrives your
+  functions are called about every 0.1 s, so end the wait at 2.3 s or earlier.
 - When your node changes its master, or the clock is stepped, `pmu.c` starts the exchange anew and fills
   `struct filter` with zeros.
 - In 20 s without a master, a rate that is wrong by 100 ppb costs 2 us. The last rate you set also contains your answer to

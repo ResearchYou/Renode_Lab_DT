@@ -47,6 +47,15 @@ def test_a_slow_design_that_the_statement_allows_passes(level, tmp_path):
         assert failed(tree, level, seed, tmp_path / str(seed)) == set()
 
 
+def test_a_design_that_claims_locked_after_64_good_offsets_passes(tmp_path):
+    tree = ROOT / "accepted/long_streak_l1"
+    assert "#define GOOD_IN_A_ROW 64\n" in (tree / "src/quality.c").read_text()
+    assert local_suite.failures(tree, 1) == []
+    for seed in range(11, 17):
+        (tmp_path / str(seed)).mkdir()
+        assert failed(tree, 1, seed, tmp_path / str(seed)) == set()
+
+
 def test_a_design_that_waits_for_a_second_announce_passes(tmp_path):
     tree = ROOT / "accepted/two_announces_l2"
     assert local_suite.failures(tree, 2) == []

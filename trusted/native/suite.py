@@ -167,14 +167,18 @@ def _servo_cases(r: random.Random) -> list[Case]:
     return out
 
 
+GOOD_OFFSETS = 120  # 15 s of Syncs: the statement gives a node 15 s to its first LOCKED and names no count
+
+
 def _quality_cases(r: random.Random) -> list[Case]:
     small, large = r.randrange(0, 100), r.randrange(5000, 9000)
     return [
         Case("quality-first-sample", "quality_run", (r.randrange(10**8, 10**9), 1), 0, group="quality"),
-        Case("quality-good", "quality_run", (-small, 40), 1, group="quality", show="40 small offsets: LOCKED"),
+        Case("quality-good", "quality_run", (-small, GOOD_OFFSETS), 1, group="quality",
+             show=f"{GOOD_OFFSETS} small offsets, 15 s of them: LOCKED"),
         Case("quality-bad", "quality_run", (-large, 3), lambda v: v[0] in (0, 2), group="quality",
              show="3 offsets above 5 us: not LOCKED (UNSYNC 0 or HOLDOVER 2)"),
-        Case("quality-good-again", "quality_run", (small, 40), 1, group="quality"),
+        Case("quality-good-again", "quality_run", (small, GOOD_OFFSETS), 1, group="quality"),
     ]
 
 
@@ -231,7 +235,7 @@ def _level2_cases(r: random.Random) -> list[Case]:
         Case("hold-rate", "hold", (), lambda v: v[0] < -400, group="hold",
              show="the learned rate is kept: below -400 ppb"),
         Case("lost-before-lock", "lost", (), 0, group="lost", show="never locked: UNSYNC (0)"),
-        Case("lost-lock", "quality_run", (10, 40), 1, group="lost"),
+        Case("lost-lock", "quality_run", (10, GOOD_OFFSETS), 1, group="lost"),
         Case("lost-after-lock", "lost", (), 2, group="lost", show="HOLDOVER (2)"),
     ]
     return out
