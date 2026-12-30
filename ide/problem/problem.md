@@ -72,7 +72,7 @@ two goes first is yours to choose. A broadcast request is a request to address 2
 | R1 | Frames you send are well formed, with your address as source | exact | the frame format above | `frame-check` |
 | R2 | You send only while you hold the token, or in answer to a poll or request for you | order | the rule of a token bus | `turn` |
 | R3 | Your first byte within 15 ms of a token for you; then the token goes on to your successor | 15 ms | MS/TP's usage delay | `token` |
-| R4 | At most one queued data frame per token | 1 | MS/TP's default of one frame per turn | `one-frame` |
+| R4 | At most one data frame of your own per token: a queued report or a postponed value, not both | 1 | MS/TP's default of one frame per turn | `one-frame` |
 | R5 | A poll for you is answered within 15 ms | 15 ms | MS/TP's usage delay | `poll-answer` |
 | R6 | A request for you is answered, with a value read after the request, within 250 ms | 250 ms | MS/TP's reply delay | `reply` |
 | R7 | A queued report is sent once, while you hold the token (before you pass it on) | at most 6 tokens of yours pass while it waits | this lab's count, with room over what a correct node needs | `outbox` |
