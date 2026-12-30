@@ -245,36 +245,22 @@ scenarios:
         image: renode-lab/underdeck:o15-l3
   GridSync:
     worktree: ~/lab-wt/gridsync-scn
-    commit: a7867fb0df6fd28671c72bab76b17440499b6641
+    commit: 6f5286bcad830c7fcb01883e42e79fee25a6d86b
     generator: 'python3 tests/mutations/pack.py {level} {out}'
-    note: 'levels 1-2; pack directory pack/l<N> and --level N; pack-asym is a supplementary
-      pack of level 1; gs07: 42 and 39 equal, 0 differ; level 1 EXPECTED row reference_asym
-      is flown from pack-asym; two given files of two_announces_l2 differ (replaced by the grader)'
+    note: 'levels 1-2, one pack a level'
     levels:
       1:
-        pack: ~/lab-runs/gs07/pack/l1
-        rows: ['PAIR.tsv', 'REFERENCE.tsv', 'CONTROLS.tsv', 'ACCEPTED.tsv', 'MATRIX.tsv']
-        given: ['include/gridclock.h', 'include/gridsync.h', 'include/pmu.h', 'src/gridclock.c',
-                'src/main.c', 'src/pmu.c', 'include/sources.h']
-        expected: ['tests/mutations/EXPECTED']
-        image: renode-lab/gridsync:gs07-l1
-      2:
-        pack: ~/lab-runs/gs07/pack/l2
-        rows: ['PAIR.tsv', 'REFERENCE.tsv', 'CONTROLS.tsv', 'ACCEPTED.tsv', 'MATRIX.tsv']
-        given: ['include/gridclock.h', 'include/gridsync.h', 'include/pmu.h', 'src/gridclock.c',
-                'src/main.c', 'src/pmu.c', 'include/sources.h']
-        expected: ['tests/mutations/EXPECTED']
-        image: renode-lab/gridsync:gs07-l2
-    supplementary:
-      - level: 1
-        name: pack-asym
-        pack: ~/lab-runs/gs07/pack-asym
+        pack: ~/lab-runs/gs08/pack/l1
         rows: ['ROWS.tsv']
-        given: ['include/gridclock.h', 'include/gridsync.h', 'include/pmu.h', 'src/gridclock.c',
-                'src/main.c', 'src/pmu.c', 'include/sources.h']
-        expected: []
-        image: renode-lab/gridsync:gs07-l1
-        no_controls: true
+        given: []
+        expected: ['tests/mutations/EXPECTED']
+        image: renode-lab/gridsync:gs08-l1
+      2:
+        pack: ~/lab-runs/gs08/pack/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['tests/mutations/EXPECTED']
+        image: renode-lab/gridsync:gs08-l2
   QuakeNet:
     worktree: ~/lab-audit/quakenet
     commit: 780bf1995cc41e82185169f41744354eb7bffaed
@@ -315,23 +301,23 @@ scenarios:
         expected: []
         image: renode-lab/quakenet:qn21-l2
   TideMark:
-    worktree: ~/lab-wt/tidemark-scn
-    commit: 1ae4e5cc65e270ea3f216fde6f8839ba4dfe4873
+    worktree: ~/lab-wt/tidemark-marks
+    commit: 4c1767e22f9fd34bc8157981e8a8ecd3f4d65a51
     generator: 'python3 trusted/tools/pack.py {level} {out}'
-    note: 'levels 1-2; pack directory pack/l<N> and --level N; 73 and 87 rows'
+    note: 'levels 1-2, one pack a level'
     levels:
       1:
-        pack: ~/lab-runs/tm11/pack/l1
+        pack: ~/lab-runs/tm13/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/tidemark:tm10-l1
+        image: renode-lab/tidemark:tm13-l1
       2:
-        pack: ~/lab-runs/tm11/pack/l2
+        pack: ~/lab-runs/tm13/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/tidemark:tm10-l2
+        image: renode-lab/tidemark:tm13-l2
   ColdGate:
     worktree: ~/lab-wt/coldgate-scn
     commit: b5cda795e54708d00069aadc2385aae01f2e5df4
@@ -354,27 +340,22 @@ scenarios:
         image: renode-lab/coldgate:cg15-l2
   CarpatSat:
     worktree: ~/lab-wt/carpatsat-scn
-    commit: a6ab3c538e59ab697a8ef548eefb5fda88c593ba
+    commit: cafe4a40931dcaf7774751dc2f59e765f12c76d1
     generator: 'python3 tests/pack.py {level} {out}'
-    note: 'levels 1-2; pack directory packs/l<N> and --level N; level 1 also has
-      src/planner.c, src/record.c, src/fault.c given; images cs15-l1 and cs15-l2 are
-      ae0ca756, nothing that goes into the image differs; cs15 at HEAD: 16 and 27 equal,
-      0 differ, expected 0/0/0; the level 1 trees carry the level 2 starter planner.c,
-      record.c, fault.c (given at level 1, replaced by the grader)'
+    note: 'levels 1-2, one pack a level'
     levels:
       1:
-        pack: ~/lab-runs/cs15/packs/l1
-        rows: ['ROWS.tsv', 'rows-item3.tsv']
-        given: ['include/*', 'src/main.c', 'src/bench.c', 'src/crc32.c', 'src/hmac_sha256.c',
-                'src/planner.c', 'src/record.c', 'src/fault.c']
+        pack: ~/lab-runs/cs17/packs/l1
+        rows: ['ROWS.tsv']
+        given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/carpatsat:cs15-l1
+        image: renode-lab/carpatsat:cs17-l1
       2:
-        pack: ~/lab-runs/cs15/packs/l2
-        rows: ['ROWS.tsv', 'rows-item3.tsv']
-        given: ['include/*', 'src/main.c', 'src/bench.c', 'src/crc32.c', 'src/hmac_sha256.c']
+        pack: ~/lab-runs/cs17/packs/l2
+        rows: ['ROWS.tsv']
+        given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/carpatsat:cs15-l2
+        image: renode-lab/carpatsat:cs17-l2
   SkyPatch:
     worktree: ~/lab-audit/skypatch
     commit: f4bbb42a10ca6726044b8261b19b7ac6f4f79f71
@@ -389,3 +370,21 @@ scenarios:
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/skypatch:sp19-l1
+  AquaLine:
+    worktree: ~/lab-wt/aqualine-sched
+    commit: f6724f1209a51ed85f8c695f131be8e94908edba
+    generator: 'python3 tests/pack.py {level} {out}'
+    note: 'levels 1-2, one pack a level'
+    levels:
+      1:
+        pack: ~/lab-runs/aql25pack/l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/aqualine:aql25-l1
+      2:
+        pack: ~/lab-runs/aql25pack/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/aqualine:aql25-l2
