@@ -24,7 +24,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | MeterLink | record | `stm32f4/meterlink` | `8f511ae` | 18 | L1: 2, L2: 2 | L1: 206, L2: 137 | 8 | 42 (L1: 24 killed, 7 solution; L2: 23 killed, 1 red_team, 12 solution) |
 | MedPanel | record | `stm32f4/medpanel` | `fa96360` | 18 | L1: 2, L2: 8 | L1: 157, L2: 96 | 8 | 39 (L1: 19 killed, 9 solution; L2: 35 killed, 10 solution) |
 | GaraVoce | record | `dev/garavoce-pace-marks` | `779542d` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
-| CarpatSat | record | `carpatsat/scenario` | `06840b2` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 8 solution) |
+| CarpatSat | record | `carpatsat/scenario` | `cafe4a4` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 10 solution) |
 | TideMark | record | `dev/tidemark-pace-marks` | `4c1767e` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 3 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
 | ColdGate | record | `dev/coldgate-pace-marks` | `2755fca` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 | UndaVerde | record | `undaverde/scenario` | `6e41a51` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 41 (L1: 21 killed, 2 red_team, 1 solution; L2: 16 killed, 2 red_team, 1 solution; L3: 7 killed, 2 red_team, 1 solution) |
@@ -83,8 +83,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | MedPanel | 2 | `mp14-l2` | 4943bb9 | 4627de175f35 | 3 of 3 | 1 of 1 | 35 of 35 | 0 | 0 |
 | GaraVoce | 1 | `gv06-l1` | 8f154c1 | 3ccec023c993 | 29 of 29 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv06-l2` | 8f154c1 | 98e10c73be7e | 31 of 31 | 3 of 3 | 31 of 31 | 0 | 0 |
-| CarpatSat | 1 | `cs16-l1` | a86e039 | 07aeb7d3b2f9 | 3 of 3 | 3 of 3 | 8 of 8 | 0 | 0 |
-| CarpatSat | 2 | `cs16-l2` | a86e039 | 3ef8b2bb91e2 | 3 of 4 | 3 of 3 | 18 of 18 | 0 | 0 |
+| CarpatSat | 1 | `cs17-l1` | c7206cc | 4f1c56b6b734 | 3 of 3 | 3 of 3 | 8 of 8 | 0 | 0 |
+| CarpatSat | 2 | `cs17-l2` | c7206cc | caabfa0a7aaa | 4 of 4 | 3 of 3 | 18 of 18 | 0 | 0 |
 | TideMark | 1 | `tm13-l1` | 2f1a276 | ddb2f327cc8b | 6 of 6 | 4 of 4 | 29 of 29 | 0 | 0 |
 | TideMark | 2 | `tm13-l2` | 2f1a276 | 9733183cd80e | 6 of 6 | 4 of 4 | 36 of 36 | 0 | 0 |
 | ColdGate | 1 | `cg17-l1` | 5dc4e18 | 93b667f91533 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
@@ -288,7 +288,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | CarpatSat | `cs13-l1` | 6 | 6 | 6 | 50.4 | 76.7 | 0 | 0 | 5 |
 | CarpatSat | `cs15-l1` | 6 | 6 | 6 | 50.4 | 73.3 | 0 | 0 | 4 |
 | CarpatSat | `cs15-l2` | 6 | 6 | 6 | 36.7 | 62.9 | 6 | 0 | 0 |
-| CarpatSat | `cs16-l2` (current) | 6 | 6 | 6 | 41.5 | 63.3 | 0 | 0 | 4 |
+| CarpatSat | `cs16-l2` | 6 | 6 | 6 | 41.5 | 63.3 | 0 | 0 | 4 |
 | TideMark | `tm10-l1` | 6 | 6 | 6 | 41.8 | 74.2 | 3 | 0 | 5 |
 | TideMark | `tm10-l2` | 6 | 6 | 6 | 38.4 | 65.4 | 0 | 0 | 4 |
 | ColdGate | `cg12-l1` | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
@@ -333,7 +333,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | MeterLink | `lk17-l1`, `lk17-l2` | none | `lk12-l1`, `lk12-l2` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2` | none |
 | MedPanel | `mp14-l1`, `mp14-l2` | none | none | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp14-l1`, `mp14-l2` | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
-| CarpatSat | `cs16-l1`, `cs16-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2` | `cs12-l1` | none |
+| CarpatSat | `cs17-l1`, `cs17-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2` | `cs12-l1` | none |
 | TideMark | `tm13-l1`, `tm13-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | none |

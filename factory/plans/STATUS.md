@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 15:50
+Last update: 2026-12-30 16:05
 
 ## Clock
 
@@ -29,9 +29,8 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 
 | Flight | What | Commit |
 |---|---|---|
-| `~/lab-runs/cs17/` | CarpatSat `cs17`: level 1 done, mismatch 0; level 2 rest flying | `c7206cc6` |
 | `~/lab-runs/uv17/` | UndaVerde `uv17`: findings U1, U2 repaired | `1f27b292` |
-| `~/lab-runs/gs08/` | GridSync `gs08`: finding G1 repaired | `6f5286bc` |
+| `~/lab-runs/gs08/` | GridSync `gs08`: finding G1 repaired; level 2 flown, level 1 rest flying | `6f5286bc` |
 | `~/lab-runs/pv12/` | PinVault `pv12`: findings P1, P2 repaired | `5912e9a8` |
 | replay | persona firmwares only a host suite stopped, 16 of 25 packs left | `~/lab-runs/cs16/orch.log` |
 

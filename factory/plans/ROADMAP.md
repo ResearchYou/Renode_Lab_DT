@@ -283,3 +283,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > PartiSafe (30 Dec 15:45): specification and host model accepted (`dev/partisafe-spec` `d7d5359f`, merged); scenario branch `stm32f4/partisafe` cut from the blueprint, first half of build step 1 with `pb01`. If a model cannot see nPRIV at the plugin's entry or a write to a watched word, the fallbacks of the spec's section 9 decide.
 
 > TideMark (30 Dec 15:45): `tm13-l1/-l2` (`2f1a2766`) of record at `4c1767e2`, mismatch 0; open: gate item (g), a persona round.
+
+> CarpatSat (30 Dec 16:05): `cs17` of record (`cafe4a40`), both matrices as EXPECTED (125 rows, none void); open: a round on `cs17-l2`, whose statement and judge changed.

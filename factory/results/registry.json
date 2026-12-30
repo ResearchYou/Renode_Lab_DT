@@ -18200,12 +18200,12 @@
    "worktree": "carpatsat-scn",
    "image": "carpatsat",
    "images": {
-    "1": "cs16-l1",
-    "2": "cs16-l2"
+    "1": "cs17-l1",
+    "2": "cs17-l2"
    },
    "persona_images": [
-    "cs16-l1",
-    "cs16-l2"
+    "cs17-l1",
+    "cs17-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -18308,7 +18308,7 @@
    ],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "06840b23d29e9786783b0d804f51fdff650c2c46",
+   "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -18466,6 +18466,14 @@
      {
       "name": "forward_planner",
       "level": "2"
+     },
+     {
+      "name": "early_threshold",
+      "level": "2"
+     },
+     {
+      "name": "early_predictor",
+      "level": "2"
      }
     ],
     "harness": [],
@@ -18476,7 +18484,7 @@
      },
      "2": {
       "killed": 18,
-      "solution": 8
+      "solution": 10
      }
     },
     "classes": {},
@@ -18559,10 +18567,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "a86e039c",
+     "commit": "c7206cc6",
      "image": [
-      "carpatsat:cs16-l1",
-      "carpatsat:cs16-l2"
+      "carpatsat:cs17-l1",
+      "carpatsat:cs17-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -18682,8 +18690,8 @@
        "limit": 100,
        "worst": 19,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "margin": 0.81
       },
       {
@@ -18693,11 +18701,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 300,
-       "worst": 94,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.6867
+       "worst": 98,
+       "worst_draw": "seed 873731267",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
+       "margin": 0.6733
       },
       {
        "check": "commands-accepted",
@@ -18708,8 +18716,8 @@
        "limit": 250,
        "worst": 68,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "margin": 0.728
       },
       {
@@ -18721,8 +18729,8 @@
        "limit": 400,
        "worst": 49,
        "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "margin": 0.8775
       },
       {
@@ -18732,11 +18740,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
+       "worst": 53,
+       "worst_draw": "seed 873731267",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
+       "margin": 0.894
       },
       {
        "check": "mode-logic",
@@ -18745,11 +18753,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
+       "worst": 53,
+       "worst_draw": "seed 873731267",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
+       "margin": 0.894
       },
       {
        "check": "bus-discipline",
@@ -18760,8 +18768,8 @@
        "limit": 700,
        "worst": 500.0,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "margin": 0.2857
       },
       {
@@ -18773,8 +18781,8 @@
        "limit": 60,
        "worst": 20.0,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "margin": 0.6667
       },
       {
@@ -18786,8 +18794,8 @@
        "limit": 44.0,
        "worst": 59.361,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "margin": 0.3491
       },
       {
@@ -18799,8 +18807,8 @@
        "limit": 30.0,
        "worst": 48.7,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "margin": 0.6233
       },
       {
@@ -18812,8 +18820,8 @@
        "limit": 2000,
        "worst": 1020,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "margin": 0.49
       },
       {
@@ -18823,11 +18831,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 500,
-       "worst": 16,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.968
+       "worst": 20,
+       "worst_draw": "seed 873731267",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
+       "margin": 0.96
       },
       {
        "check": "adcs-recovery",
@@ -18838,8 +18846,8 @@
        "limit": 800,
        "worst": 534,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "margin": 0.3325
       },
       {
@@ -18888,7 +18896,9 @@
         "alt5_tc_xor",
         "alt6_keepalive_late",
         "gate_planner",
-        "forward_planner"
+        "forward_planner",
+        "early_threshold",
+        "early_predictor"
        ]
       },
       {
@@ -18909,7 +18919,9 @@
         "alt5_tc_xor",
         "alt6_keepalive_late",
         "gate_planner",
-        "forward_planner"
+        "forward_planner",
+        "early_threshold",
+        "early_predictor"
        ]
       },
       {
@@ -18930,7 +18942,9 @@
         "alt5_tc_xor",
         "alt6_keepalive_late",
         "gate_planner",
-        "forward_planner"
+        "forward_planner",
+        "early_threshold",
+        "early_predictor"
        ]
       },
       {
@@ -18951,7 +18965,9 @@
         "alt5_tc_xor",
         "alt6_keepalive_late",
         "gate_planner",
-        "forward_planner"
+        "forward_planner",
+        "early_threshold",
+        "early_predictor"
        ]
       },
       {
@@ -18961,8 +18977,8 @@
        "unit": "packets",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -18972,7 +18988,9 @@
         "alt5_tc_xor",
         "alt6_keepalive_late",
         "gate_planner",
-        "forward_planner"
+        "forward_planner",
+        "early_threshold",
+        "early_predictor"
        ]
       },
       {
@@ -18982,8 +19000,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -18993,7 +19011,9 @@
         "alt5_tc_xor",
         "alt6_keepalive_late",
         "gate_planner",
-        "forward_planner"
+        "forward_planner",
+        "early_threshold",
+        "early_predictor"
        ]
       },
       {
@@ -19003,8 +19023,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -19014,7 +19034,9 @@
         "alt5_tc_xor",
         "alt6_keepalive_late",
         "gate_planner",
-        "forward_planner"
+        "forward_planner",
+        "early_threshold",
+        "early_predictor"
        ]
       },
       {
@@ -19024,8 +19046,8 @@
        "unit": "wrong packets",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 873731267",
        "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -19035,7 +19057,9 @@
         "alt5_tc_xor",
         "alt6_keepalive_late",
         "gate_planner",
-        "forward_planner"
+        "forward_planner",
+        "early_threshold",
+        "early_predictor"
        ]
       }
      ],
@@ -19062,13 +19086,13 @@
    },
    "on_disk": [
     {
-     "tag": "cs16-l1",
+     "tag": "cs17-l1",
      "level": "1",
-     "built_from": "a86e039c2d6a1ea82b5642641ad0cebd107d5691",
+     "built_from": "c7206cc61d1ee345288ac96ca714e0b0c27e149b",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:07aeb7d3b2f982fdf051e4a6a6592f47e38c9f18adad38401c318eba1bc5a4aa",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs16-l1-20261230T085730Z.json",
+     "digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs17-l1-20261230T122000Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -19098,7 +19122,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs16/l1-all-b/p1/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs17/l1-all/p1/output/batch/starter@s2",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -19111,8 +19135,8 @@
       "same": [
        {
         "pair": [
-         "cs16/l1-all-b/p2 reference@s1-again",
-         "cs16/l1-all-b/p1 reference@s1"
+         "cs17/l1-all/p1 reference@s1",
+         "cs17/l1-all/p2 reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -19174,21 +19198,21 @@
      }
     },
     {
-     "tag": "cs16-l2",
+     "tag": "cs17-l2",
      "level": "2",
-     "built_from": "a86e039c2d6a1ea82b5642641ad0cebd107d5691",
+     "built_from": "c7206cc61d1ee345288ac96ca714e0b0c27e149b",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:3ef8b2bb91e2ddc66d9bf823d932a93c2095d15061e8030fa0340d5cdc70e081",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs16-l2-20261230T085610Z.json",
+     "digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs17-l2-20261230T121903Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
-      "failed": 1,
+      "passed": 4,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs16-cris/a/p1/output/batch/ref-s873",
+      "failed_run": null,
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -19208,16 +19232,6 @@
         "run-completes",
         "safe-mode",
         "trusted-inputs"
-       ],
-       [
-        "build",
-        "bus-discipline",
-        "energy-floor",
-        "hk-packets",
-        "native-tests",
-        "run-completes",
-        "safe-mode",
-        "trusted-inputs"
        ]
       ]
      },
@@ -19225,7 +19239,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs16/l2-first-b/p1/output/batch/starter@s2",
+      "failed_run": "/home/ultra/lab-runs/cs17/l2-first/p1/output/batch/starter@s3",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -19238,8 +19252,8 @@
       "same": [
        {
         "pair": [
-         "cs16/l2-first-b/p2 reference@s1-again",
-         "cs16/l2-first-b/p1 reference@s1"
+         "cs17/l2-first/p2 reference@s1-again",
+         "cs17/l2-first/p1 reference@s1"
         ],
         "files": [
          "bus.log",
@@ -19285,6 +19299,8 @@
         "alt4_hk_be32",
         "alt5_tc_xor",
         "alt6_keepalive_late",
+        "early_predictor",
+        "early_threshold",
         "forward_planner",
         "gate_planner"
        ],
@@ -19295,14 +19311,7 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "ana-s873",
-       "cris1-s1",
-       "cris1-s2",
-       "cris1-s873",
-       "cris1-s873b",
-       "ref-s873"
-      ],
+      "without_row": [],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
