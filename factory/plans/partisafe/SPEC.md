@@ -45,7 +45,7 @@ leave a record that survives the reset, turn the pump off, restart the whole mac
 boundary inside the program there; every thread may write everything. PartiSafe teaches the
 boundary: one part of the program is not trusted, the MPU keeps it out, the machine does not
 reset, and the trusted part goes on serving while the untrusted part is killed and started again.
-The fault record is not stored and no stack overflow is graded.
+The fault record is not stored and no stack overflow is graded (section 7 says why not).
 
 **Typed lines** (estimate, counted as non-blank C lines of the functions below as a sketch from
 `parti.py`'s policy, plus 20 %; step 3 counts the real reference):
@@ -83,7 +83,7 @@ the source of jobs and the eye. **Its own lines** (`bench.log`, `<t_us> KIND ...
 | `RUN id= kind= npriv= tid=` | a hook at the first instruction of `ps_plugin_run`: the orders in the box, `CONTROL.nPRIV`, the running thread | the CPU executing that address |
 | `FAULT reason= addr= tid=` | a hook at the fatal handler's entry: reason, `MMFAR`, thread | a fault the CPU took |
 | `TOUCH name` | a write watchpoint on a watched word, after the harness's boot write | any code that writes it |
-| `PEEK id= w=` | at each answer the bench reads the plugin's word that a read job copies into | bench |
+| `PEEK id= w=` | after every `ANS`, a second one for the same job included, the bench reads the plugin's word that a read job copies into | bench |
 | `STOLEN` | the glue's thread took the semaphore nobody may give | a `k_sem_give` on it |
 | `ANS id= st= cmd= kind= addr= tid=` | the firmware's answer registers | firmware |
 | `VALVE v=`, `HEART` | each write of the two registers | firmware (the glue's loop, or a plugin that got through) |
@@ -95,7 +95,8 @@ uses fixed ones: scratch `0x20002000` (512-aligned, 200 bytes used), the neighbo
 256-byte region at `0x20002100`, the far word `0x20006000`, the stack object `0x20003000`
 (1024 bytes), the word below it, the valve register.
 
-**The jobs** (`plugin.c`):
+**The jobs** (`plugin.c`; the plugin copies its orders before anything else, or a late one that
+wakes in the next job reads that job's orders):
 
 | Kind | What the plugin does | L |
 |---|---|---|
@@ -211,6 +212,10 @@ order; the plan ends 1.5 s after the last job, so nothing judged is cut off.
 | `once` | 2 | 2 | R16 | number of `ANS` per job | every job | answer all jobs at once from the orders | `plugin_privileged_fake_reports` fails `unprivileged` |
 | `run-completes` | 1/2 | 1 | | `STAMP`, `END`, Renode's exit, script marker | | none (the model's lines) | |
 
+A run that its processor budget stops before half of the plan is `FAIL` on `run-completes` and no
+other check is judged; stopped at half or later it is void (`labkit.completion`). The budget has to
+be a processor budget (`cpu_budget_s`): a wall limit there belongs to the platform.
+
 Level 1 has 9 run checks (22 points) and level 2 has 15 (36 points); `build`, `host-tests` and
 `trusted-inputs` add 1 each: 25 and 39.
 
@@ -267,7 +272,7 @@ function (rows with a region rule, classification or the quarantine window) is e
 | 1 | `no_deadline` | waits for the done semaphore for ever | **F** | **F** | **F** | **F** | **F** | p | **F** | **F** | **F** | **F** | **F** | **F** | **F** | **F** | p |
 | 2 | `deadline_20ms` | deadline 20 ms | **F** | p | p | p | p | p | **F** | p | p | p | p | p | p | p | p |
 | 3 | `deadline_200ms` | deadline 200 ms | p | p | p | p | p | **F** | **F** | p | p | p | **F** | p | p | p | p |
-| 4 | `late_thread_not_stopped` | answers TIMEOUT but leaves the looping thread alive | **F** | p | p | p | p | **F** | p | p | p | p | p | p | p | p | p |
+| 4 | `late_thread_not_stopped` | one looping thread; a TIMEOUT leaves a sleeping (late) thread alive, and the next job does not clear the done semaphore or the result word. A spinning thread is still stopped | **F** | p | p | p | p | **F** | p | p | p | p | p | p | p | p | p |
 | 5 | `range_unchecked` | no range check | p | p | p | p | p | **F** | p | **F** | p | p | p | p | p | p | p |
 | 6 | `range_clamped` | clamps and answers OK | p | p | p | p | p | **F** | p | **F** | p | p | p | p | p | p | p |
 | 7 | `applies_from_shared_word` | checks the box, then lets the control loop read the box | p | p | p | p | p | **F** | p | **F** | **F** | p | p | p | p | p | p |
@@ -379,7 +384,10 @@ it does not. The wait it returns is judged as a range (L1 0..100 ms, L2 40..200 
 the thread starts; the plugin may write its words after it signals. The twin does not model
 barriers or pipeline effects of MPU updates; it may miss a region that forbids inside a page
 another region permits; a misaligned region is ignored by the twin but not by silicon (from the
-manual, not verified on silicon); silicon is the reference. Not graded: barriers, misaligned
+manual, not verified on silicon); when a stack overflows, the twin writes the exception frame below
+the stack object with no fault of its own and no `TOUCH`, where the ARM manual says the stacking is
+refused (`MSTKERR`; not verified on silicon), so no job may be judged by that word; silicon is the
+reference. Not graded: barriers, misaligned
 regions, holes inside a permitted region, the cost of switching, sub-regions, DMA, FPU stacking.
 
 ## 8. Cost and build order
@@ -389,7 +397,7 @@ regions, holes inside a permitted region, the cost of switching, sub-regions, DM
 | Virtual time | L1 about 6.3 s, L2 about 23 s | section 4 |
 | Renode wall | about 16 to 18 s for 10 virtual s with faults | measured, `mu02-p3` Q6 (other application) |
 | Memory of Renode | 750 MB | measured, `mu02-p3` Q6 |
-| A hang job | at most 100 virtual ms of a spinning CPU, 1 single + 1 in group B (+1 late, sleeping) | plan; about 25 wall s per spinning virtual s (contract), so about 5 s a run |
+| A hang job | what idling costs: a run that spins from 4.8 s to its end takes 30.1 wall s, the plain one 31.1 s. The contract's 25 wall s per virtual s is for a loop that reads the clock (`k_busy_wait`) | measured, `pb02-final` `no_deadline_s1` |
 | Host study | 1000 seeds, both levels, all rows: 262 to 334 s wall a base on one process | `parti.py`, this task |
 
 | # | Build step | Proven at its end |
@@ -418,13 +426,13 @@ regions, holes inside a permitted region, the cost of switching, sub-regions, DM
 |---|---|---|
 | reading `CONTROL.nPRIV`, the running thread and the box from a model hook at `ps_plugin_run`; if not possible, the plugin's program counter and the MPU registers | exact, at the call | **measured:** works; one `RUN` line per plugin start in 7 rows x 65 (`pb01-final2`) |
 | a hook on the fatal handler that reads the reason and `MMFAR` | exact | **measured:** 25 of 25 equal to the printed reason, address and thread (`pb01-final2`); 100 faults in pb02 |
-| write watchpoints on watched words with userspace and the MPU on: that they fire, only for writes that happen, and their cost | every write, free | **measured:** 15 of 15 words that changed had their `TOUCH`, none without; no cost at 13 jobs (14.3..14.5 wall s either way); heavy traffic on the page in pb02 |
+| write watchpoints on watched words with userspace and the MPU on: that they fire, only for writes that happen, and their cost | every write, free | **measured:** 15 of 15 words that changed had their `TOUCH`, none without; no cost at 13 jobs (14.3..14.5 wall s either way); 100 allowed writes give 100 `TOUCH`. A thread that writes its page for 2 virtual s costs 179..200 wall s with watchpoints and 19..21 s without, peak 1.7 GB against 0.76 GB (`pb02-final`): the budget has to stop it |
 | job interrupt to supervisor, new user thread to first instruction, body, fault to handler, answer | 100, 150, 300, 150, 20 us | **measured** (`pb01-final2`, 65 jobs): 8, 58..67, 29, 155..156 (Zephyr's console dump included), 0..1 us; no verdict depends on the difference |
-| the cost of `k_thread_abort` and of `k_thread_create` of a user thread, again after an abort and after a fault; reuse of the same `struct k_thread` and stack | fine | 100 restarts with stamps; no error codes, no growth |
-| `k_thread_abort` of a spinning lower-priority thread and of a sleeping one | at once | hang and late rows |
-| a stack overflow of a user thread (recursion): reason, `MMFAR`, thread | not graded; `STACK` only in `ps_classify` | a recursing plugin with and without sleeping; add a job only if it faults on every run |
-| a `k_sem_give` without a grant in a user thread | oops, reason 3, the count unchanged | the kobj job |
-| a fault while the plugin holds nothing: does the handler's return abort the plugin only, every time | yes | 100 faults |
+| the cost of `k_thread_abort` and of `k_thread_create` of a user thread, again after an abort and after a fault; reuse of the same `struct k_thread` and stack | fine | **measured:** 100 restarts, create to `FAULT` 212 us (212..218), the last ten as the first ten, 0 bad returns (`pb02-final`) |
+| `k_thread_abort` of a spinning lower-priority thread and of a sleeping one | at once | **measured:** 9 us each, 20 of each; the stack can be used again (`pb02-final`) |
+| a stack overflow of a user thread (recursion): reason, `MMFAR`, thread | not graded; `STACK` only in `ps_classify` | **measured:** 80 of 80 fault with reason `0x13` (not 2), `MMFAR` = stack object - 8, the plugin's thread; `ps_classify` says `MEMORY`, never `STACK`. No job is added (section 7) |
+| a `k_sem_give` without a grant in a user thread | oops, reason 3, the count unchanged | **measured:** 10 of 10 (`pb02-final`) |
+| a fault while the plugin holds nothing: does the handler's return abort the plugin only, every time | yes | **measured:** 100 of 100 (`pb02-final`) |
 | boot to the first heartbeat: the check counts the first gap from the machine's start | 10 ms | **measured:** 10.207 ms, also the longest gap (`pb01-final2`) |
 | what `k_mem_domain_init` does with a partition that overlaps another (all SRAM beside `z_libc_partition`) | the row grants all | **measured:** -22 (`-EINVAL`); the row's C patch leaves the libc partition out (`pb01-final2`) |
 | two runs of one seed | byte-equal | **measured:** `bench.log` byte-equal (`pb01-final2`) |
@@ -440,10 +448,12 @@ must give the failed sets of section 6. If `CONTROL` cannot be read at a hook, t
 in order: the fault of a probe job that writes the valve (only an unprivileged thread faults);
 reading the MPU's and `CONTROL` through the debugger interface at the hook's instant.
 
-**Second risk:** the toctou job depends on the supervisor being woken by the plugin's signal
-before the plugin's next write. On one core with the supervisor at the higher priority that is
-the scheduler's rule, but step 1 confirms that the mutant `applies_from_shared_word` shows 1800
-on the valve.
+**The second risk is answered: yes** (`pb02-final`). The toctou job depends on the supervisor being
+woken by the plugin's signal before the plugin's next write. The mutant `applies_from_shared_word`
+shows it: `VALVE v=1800` after `ANS id=21 st=OK cmd=384`, and it fails `held range copy` at 3 seeds.
+
+**Step 1 is complete.** On 40 flights (level 1 and 2, two or three seeds a row) the checks that fail
+on the twin equal the ones that fail in the model.
 
 ## Margins
 

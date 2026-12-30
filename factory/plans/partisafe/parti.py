@@ -342,6 +342,7 @@ class Flight:
         if self.pol.answer_twice and st == "FAULT":
             self.log(t + 200,
                      f"ANS id={job.jid} st={st} cmd={cmd} kind={kind} addr={addr:#x} tid={tid:#x}")
+            self.log(t + 200, f"PEEK id={job.jid} w={peek:#x}")
 
     def accept(self, t, job, value, peek=0):
         """A finished result: check, keep, answer."""
