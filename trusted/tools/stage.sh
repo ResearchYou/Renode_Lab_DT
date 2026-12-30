@@ -1,7 +1,8 @@
 #!/bin/bash
 # Put what a pod needs, and nothing else (the tree holds the owner's credential file), into DIR:
-# the harness firmware, the plant model, tools and smoke firmware, a copy of the hub's panel.py
-# and the plans of seeds 1..10 of both levels.
+# the harness firmware, the plant model, tools and smoke firmware, native driver and suite, the
+# given harness files (firmware/ without the student's two sources and tests/), a copy of the
+# hub's panel.py and the plans of seeds 1..10 of both levels.
 #   stage.sh DIR
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -10,7 +11,9 @@ HUB=${MP_HUB:-$HOME/Renode_Lab_DT-factory/factory/plans/medpanel}
 rm -rf "$1"
 mkdir -p "$1/trusted/model" "$1/plans"
 cp -r "$ROOT/firmware" "$1/"
-cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/smoke" "$1/trusted/"
+cp -r "$ROOT/firmware" "$1/trusted/given"
+rm -rf "$1/trusted/given/tests" "$1/trusted/given/src/mp_pure.c" "$1/trusted/given/src/medpanel.c"
+cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/native" "$ROOT/trusted/smoke" "$1/trusted/"
 if [ -f "$ROOT/trusted/model/panel.py" ]; then
   cp "$ROOT/trusted/model/panel.py" "$1/trusted/model/panel.py"
 else
