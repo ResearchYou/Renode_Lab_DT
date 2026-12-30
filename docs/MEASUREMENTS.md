@@ -286,3 +286,16 @@ The six rows on `uv15-l1..l3` (no image built), `UV_RUN_ANYWAY=1`; runs `uv16-ro
 | `plan_offsets_rotated_on_target` (3) | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | the same | 158 / 155 |
 
 `labkit.matrix compare` of uv15's matrix batches with these: 21, 16 and 7 mutants, mismatch 0.
+
+## The ends of the ranges (uv17)
+
+Images `uv17-l1..l3` from `1f27b292`: `startup-sequence` and `fail-safe-flash` allow 5 ms beyond each end of a stated range, and the flash
+after RESET is counted from RESET. The whole matrix flew again: 73, 63 and 45 rows, none void. All 21, 16 and 7 mutants fail a check of
+the run and the three pass rows of each level pass, `ranges_low` and `ranges_high` among them.
+
+One row differed from its prediction ([uv17-prediction.md](uv17-prediction.md) said none would): `tick_changed` at level 2 passes
+`startup-sequence` now. It doubles the start-up flash of 1250 ms to 2501 ms, which is 1 ms over the range and inside the new
+allowance; ten other checks still fail it. EXPECTED says so since.
+
+20 seeds of the reference a level: no worst value and no worst draw moved against `uv15`. Two runs of seed 1 leave the same 22, 24
+and 24 evidence files byte for byte (`renode.log` differs; it is not evidence).

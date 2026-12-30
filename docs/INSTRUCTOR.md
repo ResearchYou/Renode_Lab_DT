@@ -1,7 +1,7 @@
 # UndaVerde: instructor notes
 
-Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv15-l1`, `uv15-l2`,
-`uv15-l3`). A level's starter is the solution of the level below, so hand a level out after the
+Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv17-l1`, `uv17-l2`,
+`uv17-l3`). A level's starter is the solution of the level below, so hand a level out after the
 one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
@@ -38,7 +38,7 @@ one below is solved.
   pass at every level. The bench allows 5 ms beyond each end, for a clock up to 300 ppm off and a
   loop of 1 ms. The flash after RESET is counted from RESET.
 
-## Level 2: the mutants a grader catches (image `uv15-l2`, seeds 1 and 2)
+## Level 2: the mutants a grader catches (image `uv17-l2`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -58,10 +58,13 @@ fails a run check at both seeds.
 | `flash_rate_wrong` | `fail-safe-flash` | the same | 132 / 129 |
 | `ped_not_dark_flash` | `conflict-free`, `no-dark`, `fail-safe-flash` | the same | 141 / 138 |
 | `fault_yellow_steady` | `fail-safe-flash` | the same | 131 / 128 |
-| `tick_changed` | `run-completes`, `startup-sequence`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `fail-safe-flash` | `run-completes`, `startup-sequence`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `green-wave`, `holdover-silence`, `fail-safe-flash` | 85 / 85 |
+| `tick_changed` | `run-completes`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `fail-safe-flash` | `run-completes`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `green-wave`, `holdover-silence`, `fail-safe-flash` | 85 / 85 |
 | `spin` | `run-completes` | the same | 211 / 214 |
 
-## Level 3: the mutants a grader catches (image `uv15-l3`, seeds 1 and 2)
+`tick_changed` no longer fails `startup-sequence` here: its start-up flash of 2501 ms is inside the 5 ms the bench allows
+beyond a range since `uv17`. At level 1 the same flash lasts 2999 ms.
+
+## Level 3: the mutants a grader catches (image `uv17-l3`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -87,7 +90,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 2: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv15-l2` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv17-l2` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -112,7 +115,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 3: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv15-l3` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv17-l3` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -163,7 +166,7 @@ and the run checks fail as for the unguarded sibling, at both seeds ([MEASUREMEN
 which is the declared baseline. With `UV_RUN_ANYWAY=1` it also passes `run-completes`, and every
 other run check fails.
 
-## Proven mutants (image `uv15-l1`, seeds 1 and 2)
+## Proven mutants (image `uv17-l1`, seeds 1 and 2)
 21 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
 both seeds (the 21st is the on-target one below). The flown table is in [MEASUREMENTS.md](MEASUREMENTS.md). Five change only the control
 loop (`overlap_one_tick`, `bounce_counted`, `request_in_clearance_lost`, `startup_skipped`,
@@ -175,12 +178,12 @@ firmware measures. `tick_restored` changes the tick for one millisecond and only
 ## Where participants get stuck
 The ordered hints are in [hints-l1.md](hints-l1.md). Frequent ones to expect: not debouncing the
 button, a clearance computed from the wrong width, and a loop that never re-reads the clock.
-These are guesses: no persona or learner round has been run.
+Six persona sessions a level ran on `uv15` (28 December): all 18 passed within the budget without a hint. At level 1 nobody passed
+the first run, at levels 2 and 3 three of six did.
 
 ## Margins of the reference
 [margins.json](margins.json), written by `tests/margins.py` from the image's reference runs.
-20 seeds, 1..10 and 50001..50010, through `uv15-l1`; their evidence is byte-equal to `uv14-l1`'s
-(462 of 462 files, one seed flown twice).
+20 seeds, 1..10 and 50001..50010, through `uv17-l1`. Every worst value and its draw are those of `uv15`.
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -199,8 +202,8 @@ These are guesses: no persona or learner round has been run.
 | `pedestrian` | clearance off ceil(width/12) | <= 10 ms | 0.6 | seed 5 | 94.0% |
 
 ## Open before release
-- No attack firmware was flown.
-- No persona round.
+- No attack firmware was flown except the never-sleeping loop graded as a participant is (`spin-graded`).
+- No persona round on `uv17`, whose statements add the sentence on the 5 ms; no round with students.
 - The IDE image was not built, so its Run button and quick check are untried.
 - The pace rule's half is nearest at level 1: the never-sleeping `spin` reached 17.9 to 22.6 of
   60 virtual seconds in 200 processor seconds (`uv15-rows-l1a`, `-l1b`, `-l1c-r2`, `uv15-again-l1`), half
