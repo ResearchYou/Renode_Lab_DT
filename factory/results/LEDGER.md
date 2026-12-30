@@ -4767,3 +4767,13 @@ Counted from `summary.json` (`checks`: local sample-suite runs; `runs`: judged r
   20 seeds and is now a mutant. For briefs: "the twin fails it too" is an observation; the row waits until its cause is read.
 - One page had the margins table twice (an earlier form of the script); removed.
 - MeterLink's first persona round is prepared (surface, hints, chain k) and starts when the matrix on `lk12` is clean.
+
+## 30 Dec 12:05: PinVault pv11 of record; 1.5 GB of the relay's memory were ours
+
+- 189 rows on `pv11-l1` and `pv11-l2`, none void, none against EXPECTED (40 and 33 wrong firmwares fail a check of the
+  run; `copy_all`, the design `pv10` had failed, passes). Record `193e6b1c`, every gate item PASS but (g), round started 11:54.
+- Persona runs asked for 4 CPU and 4 GiB each and would have waited behind the matrices for the namespace's 22 GiB;
+  they ask for 2 CPU and 3 GiB now (peak of a normal run under 1 GiB, of the worst never-ending firmware 1.9 GiB).
+- The relay's `/tmp` is memory. 333 directories there were unpacked lab runs that the factory's own scripts had left between 23
+  and 28 December: 1.5 GB, moved to `~/lab-scratch/tmp-moved-20261230`, nothing deleted. Available memory went from 2.0 to
+  3.6 GB, which is what two more persona sessions need (0.5 GB each). The rest of `/tmp` belongs to other projects.

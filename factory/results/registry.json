@@ -15065,12 +15065,12 @@
    "worktree": "pinvault-scn",
    "image": "pinvault",
    "images": {
-    "1": "pv10-l1",
-    "2": "pv10-l2"
+    "1": "pv11-l1",
+    "2": "pv11-l2"
    },
    "persona_images": [
-    "pv10-l1",
-    "pv10-l2"
+    "pv11-l1",
+    "pv11-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -15125,7 +15125,7 @@
    ],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
+   "commit": "193e6b1c8a22e3c86126c112a2a0d128eed8eb1a",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -15261,6 +15261,10 @@
      {
       "name": "slow",
       "level": "2"
+     },
+     {
+      "name": "copy_all",
+      "level": "2"
      }
     ],
     "harness": [],
@@ -15272,7 +15276,7 @@
      },
      "2": {
       "killed": 33,
-      "solution": 2,
+      "solution": 3,
       "red_team": 6
      }
     },
@@ -15309,7 +15313,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:241"
+     "trusted/tools/grade.py:243"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -15321,22 +15325,22 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:111"
+     "trusted/tools/grade.py:113"
     ],
     "trusted_record": [
-     "trusted/tools/checks.py:35",
-     "trusted/tools/checks.py:51",
-     "trusted/tools/grade.py:224"
+     "trusted/tools/checks.py:36",
+     "trusted/tools/checks.py:52",
+     "trusted/tools/grade.py:226"
     ],
     "mutants_in_image": [],
     "completion": [
      "trusted/tools/grade.py:31"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:168"
+     "trusted/tools/grade.py:170"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:213"
+     "trusted/tools/grade.py:215"
     ]
    },
    "machines": [
@@ -15350,10 +15354,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "fc3ddcc4",
+     "commit": "58aae2f4",
      "image": [
-      "renode-lab/pinvault:pv10-l1",
-      "renode-lab/pinvault:pv10-l2"
+      "renode-lab/pinvault:pv11-l1",
+      "renode-lab/pinvault:pv11-l2"
      ],
      "margins": [
       {
@@ -15657,13 +15661,13 @@
    },
    "on_disk": [
     {
-     "tag": "pv10-l1",
+     "tag": "pv11-l1",
      "level": "1",
-     "built_from": "fc3ddcc491f32487fcd488339020b5e378e58807",
+     "built_from": "58aae2f41eb50ebc26e134758ac46e4b7c6ec847",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1",
-     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv10-l1-20261229T185232Z.json",
+     "digest": "sha256:02fe28a6483e147a415585140c7c9c775f0f96925894a626c7753ba0704fbb6b",
+     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv11-l1-20261230T083747Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -15679,7 +15683,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pv10/l1-m2/output/batch/starter@s11",
+      "failed_run": "/home/ultra/lab-runs/pv11/l1-m2/output/batch/starter@s11",
       "matrix_only": 2,
       "passed_ids": [
        [
@@ -15692,8 +15696,8 @@
       "same": [
        {
         "pair": [
-         "pv10/l1-again reference@s11",
-         "pv10/l1-again reference@s11-again"
+         "pv11/l1-again reference@s11",
+         "pv11/l1-again reference@s11-again"
         ],
         "files": [
          "front.log"
@@ -15750,13 +15754,13 @@
      }
     },
     {
-     "tag": "pv10-l2",
+     "tag": "pv11-l2",
      "level": "2",
-     "built_from": "fc3ddcc491f32487fcd488339020b5e378e58807",
+     "built_from": "58aae2f41eb50ebc26e134758ac46e4b7c6ec847",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:d59f264c198100ae53b95bbbbf375b85fb3feb461a454ab4d3968a51bb864d50",
-     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv10-l2-20261229T185852Z.json",
+     "digest": "sha256:69ce77f5e00c8a437b43daaef8e1e6644e86cbdf6a03e5a336db84e1868e4545",
+     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv11-l2-20261230T084107Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -15772,7 +15776,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pv10/l2-first/output/batch/starter@strict",
+      "failed_run": "/home/ultra/lab-runs/pv11/l2-first/output/batch/starter@strict",
       "matrix_only": 2,
       "passed_ids": [
        [
@@ -15785,8 +15789,8 @@
       "same": [
        {
         "pair": [
-         "pv10/l2-first reference@s11",
-         "pv10/l2-first reference@s11-again"
+         "pv11/l2-first reference@s11",
+         "pv11/l2-first reference@s11-again"
         ],
         "files": [
          "front.log"
@@ -15825,6 +15829,7 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "copy_all",
         "slow",
         "two_records"
        ],
@@ -16215,7 +16220,11 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "arm_fcs_unchecked",
+       "arm_no_unstuff",
+       "other_codec"
+      ],
       "superseded": 2,
       "superseded_rows": [
        "cached_value@s1 at lk10-matrix",
@@ -16339,7 +16348,12 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "arm_acked_one",
+       "arm_no_modulo",
+       "other_codec",
+       "stored_frames"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],

@@ -82,7 +82,7 @@ scenarios:
     personas: pinvault
     image: pinvault
     replay:    {past_red_suite: PV_RUN_ANYWAY=1, seed: PV_SEED}
-    record:    {worktree: pinvault-scn, ref: 339363b5, images: {1: pv10-l1, 2: pv10-l2}}   # first image of record, 30 Dec 01:17
+    record:    {worktree: pinvault-scn, ref: 193e6b1c, images: {1: pv11-l1, 2: pv11-l2}}   # pv10 (339363b5) until 30 Dec 11:55: its level 2 host suite failed correct journals
   meterlink:
     title: MeterLink
     personas: meterlink
