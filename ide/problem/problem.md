@@ -145,7 +145,7 @@ What is graded is observable behaviour at the bus controller, never the shape of
 
 **Level 1 (course lab).** The science pass, the three CAL windows (3.0, 3.5, 4.0 s), the command script and the second science pass arrive on the plan. There is no DUMP_LOG; `dump-log` passes as "not in plan (level 1)". All 12 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency` around the CAL windows and through the science pass; the other checks pass.
 
-**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, DUMP_LOG requests at 7.0 and 8.6 s, six TRACE requests from 7.4995 s and the three single commands from 7.80 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 12 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `uplink`, `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s.
+**Level 2 (hackathon).** Everything in level 1, plus a CAL at 8.5 s, DUMP_LOG requests at 7.0 and 8.6 s, six TRACE requests from 7.4995 s and the three single commands from 7.80 s. Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 12 checks must pass. The untouched starter fails `hk-deadline` and `hk-latency`, and additionally `uplink`, `dump-log` and `no-safe-mode` after the DUMP_LOG at 7.0 s; in some phases `science` fails as well, because the same fault stops the science thread.
 
 ## The twelve checks and scoring
 
