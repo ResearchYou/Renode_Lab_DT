@@ -5065,7 +5065,7 @@ fallback rule); I did the rest of the queue myself.
   matrix seeds and 10 draws of the host suite each in the host model, and the participant's sample suite. `qn24` (`b2261507`, 260 rows) flies since 21:36.
 - Lesson: a promise in the statement and the set that the draws are checked against are the same list, in one place.
 - **`so01` accepted**: MedPanel from the statement alone, four designs a level, first try: 160 of 160 draws pass and the 16 rows at seeds 1 and 2. One
-  sentence is open: whether an alarm that begins during a running silence sounds. `panel.py` does not judge it; the next image says so.
+  sentence is open: whether an alarm that begins during a running silence sounds. No drawn run has the case (400 plans), and `mp15` (`6ee17279`) says so; two of the four designs a level fly with every matrix from now on.
 - **PartiSafe `pb03` accepted** (`c57ecbd8`, 94 tests): the grader's drawn host suite, the participant's sample suite, the check table, the plan's
   guarantees on 1000 seeds a level, void logs. Five right designs written from the rules pass 300 of 300 draws a level, eighteen wrong ones none of 100.
   Corrected in the specification: the plan takes 22.1 to 24.1 s at level 2. The grader is briefed (`w267`).

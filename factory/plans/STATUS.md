@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-30 21:46
+Last update: 2026-12-30 21:51
 
 ## Clock
 
@@ -32,6 +32,8 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 | `~/lab-runs/aql26/` | AquaLine `aql26`, 356 rows: mirror check repaired, hints and two more pass rows for level 2 | `61e1e188` |
 | `~/lab-runs/qn24l2/`, then `qn24l1` | QuakeNet `qn24`: level 2 first (its statement and draws changed), then level 1; 260 rows, 5 pods, since 21:36; `qn22` is abandoned | `b2261507` |
 | `~/lab-runs/vg11mx/` | VanGate `vg11`, 429 rows at 1 pod a level, about 7 h: host-suite repair, `LabSTMCAN.cs`, kit 1.7.1 | `8147c3e8` |
+| `~/lab-runs/mp15/go.sh` (then `~/lab-runs/mp15mx/`) | MedPanel `mp15`, 162 rows on 2 pods: an open sentence closed, `so01`'s four designs in the matrix, kit 1.7.1; waits for `aql26` | `6ee17279` |
+| `~/lab-runs/carry/qn24.log` | nine old sessions' firmwares on `qn24-l2` (prediction `PREDICTION-qn24.md`) | `carry_round.py` |
 | `~/lab-runs/carry/go5.log`, then `go6.log` | one pod: real sessions' submissions on changed images (138 rows; prediction `PREDICTION-go6.md`); VanGate's 33 can carry | `carry_round.py` |
 | `~/lab-runs/ps22/go2.sh` (then `~/lab-runs/ps22mx/`) | PressGuard `ps22`, 542 rows on four levels, about 12 h; waits for `aql26`, `vg11` and `qn24l2` | `f95c0cdd` |
 
@@ -51,7 +53,7 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 4. Review `so02` (00:30) and `cl02` (02:00). Briefs ready for the next free slots, in this order: PartiSafe's grader (`w267-pb04`,
    6 pods), then five right designs nobody has flown (`w268-au04`: SkyPatch, UnderDeck, YubiKey, VanGate, PressGuard; 10 pods); then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, each before its next image.
 5. When FEP is back: probe, at most six streams. Rounds needed because the level never had one or its surface changed: AquaLine 1 and 2 (`aql26`), QuakeNet 2 (`qn24-l2`),
-   MedPanel 1 and 2 (`mp15`, being tested), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
+   MedPanel 1 and 2 (`mp15`), CarpatSat 1 and 2 (`cs17`), MeterLink 1 (150 min) and 2 (`lk17`), GridSync 2 (`gs08-l2`), GhostTag 2, UndaVerde 1, 2 and 3 (`uv17`); pass `TOKEN_END`.
 6. `vg11` and `ps22` clean -> registry entry, `pack-commands.yaml` entry; `ps22` also needs pairs with node logs and new rounds on four levels
    (the statement changed). Waiting for an image: TurnKeeper's reworded R4 (`498c157f`), HALO `83b7693d`.
 7. After every round: `replay_rejected.py` before its numbers are used (five right firmwares had been refused, LEDGER 30 Dec 18:43).

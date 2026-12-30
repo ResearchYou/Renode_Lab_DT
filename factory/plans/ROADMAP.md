@@ -308,6 +308,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > `parti.draw`, the validator from `parti.evaluate`, `grade.py` and the host suite with `accepted/`. The accepted designs are written from the
 > statement's rules, not from the reference (LEDGER 30 Dec 18:43). For the list of Renode findings: exception stacking ignores the MPU and watchpoints.
 > QuakeNet (30 Dec 21:38): level 2 promised more filters than its draws were fair to, and one host-suite case was ambiguous in 1 of 256 draws; both repaired for `qn24` (`qn22` abandoned). Level 2 needs a new round.
-> MedPanel (30 Dec 21:38): solved from the statement alone (`so01`), four designs a level at 20 more seeds each. At the next image: the statement says that an alarm beginning during a running silence is not judged, and designs B and C of `~/lab-scratch/so01/l{1,2}/` become accepted rows.
+> MedPanel (30 Dec 21:38): solved from the statement alone (`so01`), four designs a level at 20 more seeds each. `mp15` (`6ee17279`, 701 tests) says that no run starts an alarm during a silence, flies designs B and C of each level with every matrix and takes the buzzer's margin from the model; it waits for `aql26`.
 > PartiSafe (30 Dec 21:38): step 2 without the grader accepted (`c57ecbd8`); grader briefed (`w267-pb04`). The statement of level 1 has to say that this level never quarantines, and that only `src/ps_pure.c` and `src/supervisor.c` are read.
 > CargoLog (30 Dec 21:08): build step 1 with `cl02` (`stm32f4/cargolog`).
