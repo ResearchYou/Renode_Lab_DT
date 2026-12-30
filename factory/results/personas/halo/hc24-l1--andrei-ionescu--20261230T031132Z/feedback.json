@@ -1,0 +1,37 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 15,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 1, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Diagnosing why every HK stayed exactly one SYNC period (10.6 ms) late after the first CAL instead of catching up; the sync_tick semaphore with max count 1 was silently dropping wakeups while the queue still held frames.",
+      "minutes": 5,
+      "resolved_by": "reading the BC evidence log and bus_sync/queue code myself"
+    }
+  ],
+  "confusing_terms": [
+    "k_sem versus k_mutex priority inheritance in Zephyr (HALO terms info_lock/log_lock lock ordering comments)",
+    "halobus vs halolink naming",
+    "phase replay HALO_SEED/HALO_PHASE_US printed by run-twin"
+  ],
+  "best_moment": "Seeing HK latency collapse from 24.7 ms max to 0.7 ms and the lost frame 990 come back after fixing the lock and the queue drain.",
+  "worst_moment": "Realizing the whole second half of the run was permanently 10.6 ms late because of a saturated semaphore, not just a slow CAL path.",
+  "suggestions": [
+    "Print the sync queue depth or dropped wakeups in the report when HK frames are consistently one period late.",
+    "Mention in the starter comments that k_sem has no priority inheritance on Zephyr, since people coming from STM32 HAL/FreeRTOS may assume a plain semaphore behaves like a mutex.",
+    "Make the console/build diagnostics a bit more explicit instead of relying mostly on the HTML report."
+  ],
+  "quote": "Classic RTOS priority inversion plus a lost wakeup, and the evidence log actually makes it findable in two runs."
+}

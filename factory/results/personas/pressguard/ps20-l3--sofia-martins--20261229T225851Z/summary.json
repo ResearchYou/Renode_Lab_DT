@@ -1,0 +1,668 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ps20-l3--sofia-martins--20261229T225851Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/pressguard:ps20-l3",
+  "end_reason": "out_of_runs",
+  "passed": false,
+  "minutes_budget": 100,
+  "minutes_at_pass": null,
+  "passed_in_budget": false,
+  "overrun_minutes": 40.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 865255,
+        "output": 4517,
+        "reasoning": 14248
+      },
+      "wall_seconds": 148.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 30,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 4,
+      "tokens": {
+        "input": 3673727,
+        "output": 5988,
+        "reasoning": 45306
+      },
+      "wall_seconds": 739.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 3,
+      "tokens": {
+        "input": 4823825,
+        "output": 2977,
+        "reasoning": 54917
+      },
+      "wall_seconds": 2414.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 4,
+      "tokens": {
+        "input": 4728295,
+        "output": 2276,
+        "reasoning": 49423
+      },
+      "wall_seconds": 0.0,
+      "launcher_exit": 130,
+      "allowance": 60,
+      "rejected": false,
+      "interrupted": true
+    },
+    {
+      "n": 5,
+      "lines_changed": 4,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 2,
+      "tokens": {
+        "input": 5573889,
+        "output": 2362,
+        "reasoning": 32679
+      },
+      "wall_seconds": 2499.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 4290875,
+        "output": 1758,
+        "reasoning": 16219
+      },
+      "wall_seconds": 1732.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-29T23:01:46Z",
+      "minute": 58.67,
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 369.7,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 363.644,
+      "memory_peak_bytes": 1065181184,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T23:13:42Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 341.1,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 335.459,
+      "memory_peak_bytes": 1073881088,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T23:20:02Z",
+      "minute": 60.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 340.8,
+      "queue_seconds": 5.8,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 335.045,
+      "memory_peak_bytes": 1070379008,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T23:37:13Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 340.8,
+      "queue_seconds": 4.8,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 335.96,
+      "memory_peak_bytes": 1122795520,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T23:43:24Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 340.7,
+      "queue_seconds": 6.6,
+      "n": 5,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 334.077,
+      "memory_peak_bytes": 1062522880,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-29T23:54:03Z",
+      "minute": 80.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 340.7,
+      "queue_seconds": 5.7,
+      "n": 6,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 335.019,
+      "memory_peak_bytes": 1065955328,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T00:08:02Z",
+      "minute": 82.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 341.8,
+      "queue_seconds": 5.7,
+      "n": 7,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 336.058,
+      "memory_peak_bytes": 1065361408,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T00:19:01Z",
+      "minute": 80.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 341.8,
+      "queue_seconds": 4.7,
+      "n": 8,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 337.14,
+      "memory_peak_bytes": 1069268992,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T00:41:05Z",
+      "minute": 82.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 345.3,
+      "queue_seconds": 9.7,
+      "n": 9,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 335.598,
+      "memory_peak_bytes": 1069248512,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:09:58Z",
+      "minute": 100.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 351.4,
+      "queue_seconds": 9.8,
+      "n": 10,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 341.645,
+      "memory_peak_bytes": 1076461568,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:18:06Z",
+      "minute": 103.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 347.5,
+      "queue_seconds": 8.3,
+      "n": 11,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 339.158,
+      "memory_peak_bytes": 1069678592,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:26:21Z",
+      "minute": 103.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 351.5,
+      "queue_seconds": 9.9,
+      "n": 12,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 341.625,
+      "memory_peak_bytes": 1073205248,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:41:00Z",
+      "minute": 103.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 18.5,
+      "queue_seconds": 4.9,
+      "n": 13,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.625,
+      "memory_peak_bytes": 722751488,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:42:05Z",
+      "minute": 120.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 342.8,
+      "queue_seconds": 7.3,
+      "n": 14,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 335.498,
+      "memory_peak_bytes": 1058545664,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:53:08Z",
+      "minute": 122.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 356.3,
+      "queue_seconds": 5.8,
+      "n": 15,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 350.459,
+      "memory_peak_bytes": 1074548736,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T04:03:32Z",
+      "minute": 120.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+      "wall_seconds": 341.8,
+      "queue_seconds": 4.5,
+      "n": 16,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 337.252,
+      "memory_peak_bytes": 1063809024,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 2,
+      "at": "2026-12-29T23:09:49Z"
+    },
+    {
+      "n": 6,
+      "block": 3,
+      "at": "2026-12-29T23:27:37Z"
+    },
+    {
+      "n": 9,
+      "block": 3,
+      "at": "2026-12-29T23:32:56Z"
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "at": "2026-12-29T23:33:56Z"
+    },
+    {
+      "n": 7,
+      "block": 4,
+      "at": "2026-12-30T00:28:12Z"
+    },
+    {
+      "n": 2,
+      "block": 4,
+      "at": "2026-12-30T00:39:54Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-29T23:00:29Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-29T23:01:08Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-29T23:01:37Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-29T23:10:35Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 2,
+      "started": "2026-12-29T23:10:43Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 2,
+      "started": "2026-12-29T23:13:25Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 3,
+      "started": "2026-12-29T23:19:56Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 3,
+      "started": "2026-12-29T23:37:03Z",
+      "exit_code": 0,
+      "wall_seconds": 8.5,
+      "infra_error": false
+    },
+    {
+      "n": 9,
+      "block": 3,
+      "started": "2026-12-29T23:43:15Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    },
+    {
+      "n": 10,
+      "block": 4,
+      "started": "2026-12-29T23:53:57Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 11,
+      "block": 4,
+      "started": "2026-12-30T00:07:55Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 12,
+      "block": 4,
+      "started": "2026-12-30T00:18:09Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 13,
+      "block": 4,
+      "started": "2026-12-30T00:40:48Z",
+      "exit_code": 0,
+      "wall_seconds": 11.4,
+      "infra_error": false
+    },
+    {
+      "n": 14,
+      "block": 5,
+      "started": "2026-12-30T03:17:53Z",
+      "exit_code": 0,
+      "wall_seconds": 9.3,
+      "infra_error": false
+    },
+    {
+      "n": 15,
+      "block": 5,
+      "started": "2026-12-30T03:41:31Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": null,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pressguard:ps20-l3",
+    "scenario": "pressguard",
+    "gate": {
+      "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4); ps19-l4: 6 of 6 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now ps20-l1, ps20-l2, ps20-l3, ps20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ps20mx/pair-l3/p2/output/batch/reference@s3-again",
+    "starter_run": "/home/ultra/lab-runs/ps20mx/l3/p3/output/batch/starter@s14"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a"
+  ],
+  "tokens_total": {
+    "input": 23955866,
+    "output": 19878,
+    "reasoning": 212792
+  },
+  "wall_seconds": 7535.4,
+  "queue_seconds_total": 105.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": false,
+    "minutes_spent": 140,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 5,
+    "stuck_points": [
+      {
+        "what": "Two-hand start attempted while the channel is in LOCKOUT/SAFE: I could not tell when the start should be ignored, when it should be remembered, and whether a fresh release is required after RESET. This caused the E1-E3 and X1 failures in segment E.",
+        "minutes": 70,
+        "resolved_by": "partially resolved with hint 6 and several twin runs; X1 still failed"
+      },
+      {
+        "what": "Reading which node log lines explained a failure: report.html only showed the tail of the E n2 log, so I could not see the operator events just before X1.",
+        "minutes": 15,
+        "resolved_by": "I inferred timestamps from the PLANT evidence lines"
+      },
+      {
+        "what": "The status for E2/X1 said 'the ram was not closing, so channel A's reaction is not shown', which I first read as a plant physics problem rather than a missed recovery start.",
+        "minutes": 10,
+        "resolved_by": "no hint, I reread the report evidence"
+      }
+    ],
+    "confusing_terms": [
+      "type IIIC (used but not defined in the problem statement)",
+      "OSSD (defined in the glossary but used before any explanation in the text)",
+      "controller share (clear in the glossary, but the example wording 'value off' in the check detail was confusing)",
+      "passivation vs reintegration vs falling edge of RESET (the order of 'try a two-hand start before the reset' was hard to reconcile with the module contracts)",
+      "antivalent released state with NC open or closed (the plant actually sends NC=0 when released, which differs from the sample test's NC=1 resting state)"
+    ],
+    "best_moment": "Seeing the hidden native suite at 167/167 and segment P/N completely green on the first full run gave me confidence that the input-pair equations and CRC/supervision wiring were right.",
+    "worst_moment": "Running out of twin runs with only X1 still failing after changing the two-hand recovery handling many times, because each new seed changed whether E recovery or X1 failed.",
+    "suggestions": [
+      "Define 'type IIIC' and any abbreviation on first use, not only in the glossary.",
+      "State explicitly what should happen to a two-hand start pressed during LOCKOUT/SAFE and whether it survives the RESET falling edge.",
+      "In the full report, include the operator/plan events for segment E near X1 (not just the last 400 lines of n2.log), or at least the last operator/start/reset event before the failure.",
+      "Make the 'ram was not closing' failure detail say whether the stroke was IDLE, STOPPED, or RETURN at the injection time."
+    ],
+    "quote": "The lab is well organised and the maths is interesting, but the two-hand recovery rules after a locked-out fault need one more sentence in the statement."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}

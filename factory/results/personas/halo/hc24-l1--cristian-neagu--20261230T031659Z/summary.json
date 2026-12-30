@@ -1,0 +1,199 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc24-l1--cristian-neagu--20261230T031659Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc24-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 10.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 492643,
+        "output": 4846,
+        "reasoning": 7590
+      },
+      "wall_seconds": 592.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T03:17:52Z",
+      "minute": 0.0,
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 79.7,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.581,
+      "memory_peak_bytes": 921657344,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:20:55Z",
+      "minute": 3.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 84.0,
+      "queue_seconds": 10.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.891,
+      "memory_peak_bytes": 914984960,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:25:19Z",
+      "minute": 10.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 82.9,
+      "queue_seconds": 7.9,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 75.017,
+      "memory_peak_bytes": 917643264,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 1,
+      "at": "2026-12-30T03:23:27Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/halo:hc24-l1",
+    "scenario": "halo",
+    "gate": {
+      "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on hc12-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1 (the persona image is now hc24-l1, hc24-l2); hc12-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now hc24-l1, hc24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/hc24/pair-l1/p2/output/batch/reference@p1250-again",
+    "starter_run": "/home/ultra/lab-runs/hc24/mx-l1/p2/output/batch/starter@p8750"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9"
+  ],
+  "tokens_total": {
+    "input": 492643,
+    "output": 4846,
+    "reasoning": 7590
+  },
+  "wall_seconds": 592.5,
+  "queue_seconds_total": 24.1,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 55,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Late HKs around the command script survived the lock fix; the single-count sync_tick kept dropping wakeups",
+        "minutes": 12,
+        "resolved_by": "hint 4"
+      },
+      {
+        "what": "Command burst in the link ISR recomputed param_crc on every ACK and stalled HK by 7 ms",
+        "minutes": 10,
+        "resolved_by": "caching params_crc myself"
+      }
+    ],
+    "confusing_terms": [
+      "priority inheritance wording in the glossary",
+      "whether the CAL table was allowed to be updated outside info_lock",
+      "which lock order was intended between info_lock and log_lock"
+    ],
+    "best_moment": "Seeing p99 drop from 13.3 ms to 0.6 ms after three small concurrency edits and all 12 checks go green.",
+    "worst_moment": "Fixing the CAL latency only to get a brand-new 7.3 ms stall at the 6.5 s command script and having to figure out the lost semaphore wakeup.",
+    "suggestions": [
+      "Show the first few late frames for each distinct failure window in the summary line, not just the total count.",
+      "Mention in the report that the script path is also latency-sensitive, since the starter description only calls out CAL and science.",
+      "Keep the run log lines for late frames in a small table so I don't have to guess which window caused the max latency."
+    ],
+    "quote": "It's a fast loop once you see the pattern, but you need to read past the first red check and really understand the locks and wakeups or you'll chase a new stall every run."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

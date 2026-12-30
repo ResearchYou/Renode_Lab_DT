@@ -1,0 +1,50 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Understanding why HK latency stayed at 10.6 ms for every frame after the first CAL stall, and the RTOS concepts behind it (priority inversion, semaphore vs mutex, critical section).",
+      "minutes": 10,
+      "resolved_by": "report per-window metrics, incident b1-cal.txt, and the glossary in problem.md"
+    },
+    {
+      "what": "Seeing why the command burst at 6.5 s delayed an HK while every ACK still met the 50 ms limit; each ACK recomputed the 512-byte CRC inside the interrupt handler.",
+      "minutes": 5,
+      "resolved_by": "reading bc_evidence.log and the params.c/uplink.c comments"
+    }
+  ],
+  "confusing_terms": [
+    "priority inheritance",
+    "critical section",
+    "k_sem versus k_mutex",
+    "p99 (nearest-rank percentile)",
+    "torn snapshot",
+    "u24",
+    "cdeg (centidegrees Celsius)",
+    "ISR enter/exit paired",
+    "tlm_backlog",
+    "pcrc and crc=/want= in the evidence log"
+  ],
+  "best_moment": "Seeing p99 latency drop from 13.3 ms to 0.6 ms and all twelve checks turn green in the second run.",
+  "worst_moment": "Realizing the 10.6 ms latency was stuck forever because one missed SYNC left the HK task permanently one frame behind.",
+  "suggestions": [
+    "Explain semaphore vs mutex and priority inheritance briefly at the start, not only in the glossary.",
+    "Mention in the timing section that the SYNC notification semaphore has a limit of 1, so a single stall can leave the HK one frame behind.",
+    "Give a small table of the RTOS terms used in the source comments with one-line definitions.",
+    "Maybe include the per-window latency table directly in the run summary so it is easier to notice where the fault moved."
+  ],
+  "quote": "The maths was fine, but I learned a lot about real-time concurrency; once I understood the lock and the one-frame lag, the report showed the fix immediately."
+}

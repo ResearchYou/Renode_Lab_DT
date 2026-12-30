@@ -1,0 +1,196 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc24-l2--darius-stan--20261230T034048Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 30.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 915624,
+        "output": 12013,
+        "reasoning": 9925
+      },
+      "wall_seconds": 819.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T03:41:08Z",
+      "minute": 0.0,
+      "image_digest": "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef",
+      "wall_seconds": 79.4,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 74.55,
+      "memory_peak_bytes": 917889024,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:50:39Z",
+      "minute": 16.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef",
+      "wall_seconds": 80.5,
+      "queue_seconds": 6.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.031,
+      "memory_peak_bytes": 928448512,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:52:36Z",
+      "minute": 30.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef",
+      "wall_seconds": 80.4,
+      "queue_seconds": 6.2,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.193,
+      "memory_peak_bytes": 982052864,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/halo:hc24-l2",
+    "scenario": "halo",
+    "gate": {
+      "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on hc12-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1 (the persona image is now hc24-l1, hc24-l2); hc12-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now hc24-l1, hc24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/hc24/pair-l2/p2/output/batch/reference@p1250-again",
+    "starter_run": "/home/ultra/lab-runs/hc24/mx-l2/p2/output/batch/starter@p8750"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef"
+  ],
+  "tokens_total": {
+    "input": 915624,
+    "output": 12013,
+    "reasoning": 9925
+  },
+  "wall_seconds": 819.0,
+  "queue_seconds_total": 17.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      4,
+      3,
+      3,
+      2,
+      4,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "First run was 6/12 and the problem text was huge; finding out why CAL at 3 s made HK 20 ms late took a while.",
+        "minutes": 10,
+        "resolved_by": "reading halo.h glossary and report check lines"
+      },
+      {
+        "what": "After fixing locks, the command script at 6.5 s still made HK 2-7 ms late.",
+        "minutes": 8,
+        "resolved_by": "report late-frame message, moved commands out of the UART ISR"
+      }
+    ],
+    "confusing_terms": [
+      "priority inheritance",
+      "semaphore vs mutex",
+      "critical section",
+      "HK",
+      "ISR",
+      "param_crc",
+      "tlm_backlog"
+    ],
+    "best_moment": "Seeing 102/102 and all 12 checks green after only three runs.",
+    "worst_moment": "Reading the giant problem statement and not knowing what half the C terms meant.",
+    "suggestions": [
+      "Put the failing check lines and a short example right at the top, and cut the long protocol text for beginners.",
+      "Show what the report means without making me open the huge HTML file."
+    ],
+    "quote": "Too much text at first, but the twin gives fast verdicts like an online judge and fixing the red lines one by one actually worked."
+  },
+  "feedback_problems": [],
+  "sus": 37.5
+}

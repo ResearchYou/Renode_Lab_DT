@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 4, 3, 4, 3, 3, 2, 4, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "First run was 6/12 and the problem text was huge; finding out why CAL at 3 s made HK 20 ms late took a while.", "minutes": 10, "resolved_by": "reading halo.h glossary and report check lines"},
+    {"what": "After fixing locks, the command script at 6.5 s still made HK 2-7 ms late.", "minutes": 8, "resolved_by": "report late-frame message, moved commands out of the UART ISR"}
+  ],
+  "confusing_terms": ["priority inheritance", "semaphore vs mutex", "critical section", "HK", "ISR", "param_crc", "tlm_backlog"],
+  "best_moment": "Seeing 102/102 and all 12 checks green after only three runs.",
+  "worst_moment": "Reading the giant problem statement and not knowing what half the C terms meant.",
+  "suggestions": [
+    "Put the failing check lines and a short example right at the top, and cut the long protocol text for beginners.",
+    "Show what the report means without making me open the huge HTML file."
+  ],
+  "quote": "Too much text at first, but the twin gives fast verdicts like an online judge and fixing the red lines one by one actually worked."
+}

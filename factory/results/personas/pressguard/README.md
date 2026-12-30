@@ -97,3 +97,23 @@ Budgets 90, 80, 100 and 90 persona minutes. All 23 finished sessions passed.
   it is the round's one floor case and the two check details are what to read first.
 - A session's context grows over its blocks (one model session for all blocks). At 310,000 tokens the wall time of
   a session is the engine's, not the persona's: a harness matter, not a PressGuard one.
+
+### 30 Dec 06:11: the 24th session ended without a pass (the round's floor case)
+
+sofia-martins, level 3, resumed at 05:00 and ended `out_of_runs` at persona minute 140 of a 100-minute budget:
+16 judged runs, 15 or 16 of 17 checks on every one, all six hints taken. Level 3 is therefore 5 of 6 passed in
+budget, and the round 23 of 24. Gate item (g) reads PASS with a floor case in it.
+
+What the session says about the scenario, in its own words:
+
+- **A two-hand start pressed during LOCKOUT or SAFE.** "I could not tell when the start should be ignored, when
+  it should be remembered, and whether a fresh release is required after RESET" (70 persona minutes, the E1 to E3
+  and X1 failures). The statement has to say it in one sentence.
+- **The detail "the ram was not closing, so channel A's reaction is not shown"** was read as a fault of the plant,
+  not as a missed recovery start. The detail should name the stroke state at the injection time (idle, stopped
+  or return).
+- **The report shows only the tail of a node's log**, so the operator events before X1 were not in it.
+- Terms: "type IIIC" is used and not defined; "OSSD" is used before its explanation; the released state of the
+  antivalent pair differs between the plant (NC = 0) and the sample test (NC = 1).
+
+These are four statement and report items for PressGuard's next tag; none of them moves a limit.

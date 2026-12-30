@@ -1,0 +1,30 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 55,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Late HKs around the command script survived the lock fix; the single-count sync_tick kept dropping wakeups", "minutes": 12, "resolved_by": "hint 4"},
+    {"what": "Command burst in the link ISR recomputed param_crc on every ACK and stalled HK by 7 ms", "minutes": 10, "resolved_by": "caching params_crc myself"}
+  ],
+  "confusing_terms": ["priority inheritance wording in the glossary", "whether the CAL table was allowed to be updated outside info_lock", "which lock order was intended between info_lock and log_lock"],
+  "best_moment": "Seeing p99 drop from 13.3 ms to 0.6 ms after three small concurrency edits and all 12 checks go green.",
+  "worst_moment": "Fixing the CAL latency only to get a brand-new 7.3 ms stall at the 6.5 s command script and having to figure out the lost semaphore wakeup.",
+  "suggestions": [
+    "Show the first few late frames for each distinct failure window in the summary line, not just the total count.",
+    "Mention in the report that the script path is also latency-sensitive, since the starter description only calls out CAL and science.",
+    "Keep the run log lines for late frames in a small table so I don't have to guess which window caused the max latency."
+  ],
+  "quote": "It's a fast loop once you see the pattern, but you need to read past the first red check and really understand the locks and wakeups or you'll chase a new stall every run."
+}

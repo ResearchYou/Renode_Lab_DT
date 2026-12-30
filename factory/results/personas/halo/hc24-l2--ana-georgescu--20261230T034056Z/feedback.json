@@ -1,0 +1,26 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["info_lock: the comments call it a lock but the starter defines it as a k_sem with no priority inheritance"],
+  "best_moment": "Seeing all 12 checks turn green on the first fix run with HK p99 and max both at 0.7 ms.",
+  "worst_moment": "The baseline report showed six cascading failures all rooted in three concurrency bugs, which made the first triage look larger than it was.",
+  "suggestions": [
+    "Have the report group cascading failures under their likely root cause so students do not chase the second science pass and CAL 8.5 separately from the 7.0 s deadlock.",
+    "Mention the UART byte-delivery granularity in renode/README.md; it explains why an unprotected snapshot copy can look atomic here."
+  ],
+  "quote": "Three textbook concurrency faults hidden in a complete firmware tree: a real priority-inversion, deadlock and ISR-offload exercise that is worth using with students."
+}

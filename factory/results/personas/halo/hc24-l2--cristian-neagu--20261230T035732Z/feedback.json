@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [{"what": "The dump-log deadlock and the late HKs during CAL were not obvious from the first red check; had to read meteo.c, logbook.c and uplink.c to spot the lock cycle and long critical section.", "minutes": 10, "resolved_by": "reading the code (hints not needed)"}],
+  "confusing_terms": ["info_lock priority inheritance", "meteo snapshot tag in logbook_format", "param_crc grace window after CAL"],
+  "best_moment": "Seeing the score jump from 24/102 to 102/102 on the first patch.",
+  "worst_moment": "Staring at the dump-log failure at 7.0 s without realizing two locks were taken in opposite order.",
+  "suggestions": ["Print the detected lock cycle or a short hint in the dump-log failure message.", "Make the first failure summary group the late HK frames by plan window so it is faster to scan."],
+  "quote": "It is a fun, quick concurrency debugging challenge, but bring patience for the deadlock and read the lock order carefully."
+}

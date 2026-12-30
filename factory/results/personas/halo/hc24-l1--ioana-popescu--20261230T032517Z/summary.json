@@ -1,0 +1,208 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc24-l1--ioana-popescu--20261230T032517Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/halo:hc24-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 32.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 212188,
+        "output": 1324,
+        "reasoning": 650
+      },
+      "wall_seconds": 145.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 628630,
+        "output": 3314,
+        "reasoning": 7226
+      },
+      "wall_seconds": 477.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T03:25:48Z",
+      "minute": 0.0,
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 82.8,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 75.757,
+      "memory_peak_bytes": 923824128,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:29:21Z",
+      "minute": 23.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 88.1,
+      "queue_seconds": 7.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 81.123,
+      "memory_peak_bytes": 921370624,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:33:58Z",
+      "minute": 32.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 86.1,
+      "queue_seconds": 8.2,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 77.944,
+      "memory_peak_bytes": 924377088,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/halo:hc24-l1",
+    "scenario": "halo",
+    "gate": {
+      "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on hc12-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1 (the persona image is now hc24-l1, hc24-l2); hc12-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now hc24-l1, hc24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/hc24/pair-l1/p2/output/batch/reference@p1250-again",
+    "starter_run": "/home/ultra/lab-runs/hc24/mx-l1/p2/output/batch/starter@p8750"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9"
+  ],
+  "tokens_total": {
+    "input": 840818,
+    "output": 4638,
+    "reasoning": 7876
+  },
+  "wall_seconds": 622.9,
+  "queue_seconds_total": 22.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "HK frames went 10-26 ms late right at the CAL requests; I did not understand why a 100 ms calibration blocked the 2 ms housekeeping until I saw the comment in params.c about building the table outside info_lock",
+        "minutes": 15,
+        "resolved_by": "reading params.c and understanding the critical section"
+      },
+      {
+        "what": "After CAL was fixed, HK frames were late during the 6.5 s command script; the evidence log showed all 16 ACKs leaving together 6.8 ms after the block arrived because the RX ISR recomputed params_crc for every NOP",
+        "minutes": 10,
+        "resolved_by": "reading bc_evidence.log and caching params_crc"
+      }
+    ],
+    "confusing_terms": [
+      "priority inheritance and why k_sem has none while k_mutex does",
+      "why the starter comment says the lock cannot be removed even though hk-consistent passes without a torn read",
+      "the difference between params_persist and params_cal_commit for the parameter CRC"
+    ],
+    "best_moment": "Seeing the CAL window latency drop from 22-26 ms to about 0.57 ms after moving the calibration computation out of the lock, and then watching all 12 checks go green on the next run.",
+    "worst_moment": "When I fixed CAL and the run still failed, now at the command script with ACKs bunched 6.8 ms late, and I had to realise the interrupt handler itself was the thing starving housekeeping.",
+    "suggestions": [
+      "Add a short note near params_crc that ACKs and HK call it often and it is recomputed bit by bit over 512 bytes.",
+      "Maybe show in the report how long the halolink ISR ran during a command block, so we can see an interrupt handler starving a thread without digging through bc_evidence.log."
+    ],
+    "quote": "It is a really good lab about locks and interrupts, but be ready to read the evidence log carefully because the first fix only moves the deadline miss to the next bottleneck."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -1,0 +1,183 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "hc24-l1--sofia-martins--20261230T032715Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/halo:hc24-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 16.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1086743,
+        "output": 7014,
+        "reasoning": 16058
+      },
+      "wall_seconds": 752.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T03:28:49Z",
+      "minute": 0.0,
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 82.8,
+      "queue_seconds": 7.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 75.327,
+      "memory_peak_bytes": 982474752,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T03:38:04Z",
+      "minute": 16.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+      "wall_seconds": 79.4,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.841,
+      "memory_peak_bytes": 923004928,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/halo:hc24-l1",
+    "scenario": "halo",
+    "gate": {
+      "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on hc12-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1 (the persona image is now hc24-l1, hc24-l2); hc12-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now hc24-l1, hc24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/hc24/pair-l1/p2/output/batch/reference@p1250-again",
+    "starter_run": "/home/ultra/lab-runs/hc24/mx-l1/p2/output/batch/starter@p8750"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9"
+  ],
+  "tokens_total": {
+    "input": 1086743,
+    "output": 7014,
+    "reasoning": 16058
+  },
+  "wall_seconds": 752.3,
+  "queue_seconds_total": 13.1,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding why HK latency stayed at 10.6 ms for every frame after the first CAL stall, and the RTOS concepts behind it (priority inversion, semaphore vs mutex, critical section).",
+        "minutes": 10,
+        "resolved_by": "report per-window metrics, incident b1-cal.txt, and the glossary in problem.md"
+      },
+      {
+        "what": "Seeing why the command burst at 6.5 s delayed an HK while every ACK still met the 50 ms limit; each ACK recomputed the 512-byte CRC inside the interrupt handler.",
+        "minutes": 5,
+        "resolved_by": "reading bc_evidence.log and the params.c/uplink.c comments"
+      }
+    ],
+    "confusing_terms": [
+      "priority inheritance",
+      "critical section",
+      "k_sem versus k_mutex",
+      "p99 (nearest-rank percentile)",
+      "torn snapshot",
+      "u24",
+      "cdeg (centidegrees Celsius)",
+      "ISR enter/exit paired",
+      "tlm_backlog",
+      "pcrc and crc=/want= in the evidence log"
+    ],
+    "best_moment": "Seeing p99 latency drop from 13.3 ms to 0.6 ms and all twelve checks turn green in the second run.",
+    "worst_moment": "Realizing the 10.6 ms latency was stuck forever because one missed SYNC left the HK task permanently one frame behind.",
+    "suggestions": [
+      "Explain semaphore vs mutex and priority inheritance briefly at the start, not only in the glossary.",
+      "Mention in the timing section that the SYNC notification semaphore has a limit of 1, so a single stall can leave the HK one frame behind.",
+      "Give a small table of the RTOS terms used in the source comments with one-line definitions.",
+      "Maybe include the per-window latency table directly in the run summary so it is easier to notice where the fault moved."
+    ],
+    "quote": "The maths was fine, but I learned a lot about real-time concurrency; once I understood the lock and the one-frame lag, the report showed the fix immediately."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

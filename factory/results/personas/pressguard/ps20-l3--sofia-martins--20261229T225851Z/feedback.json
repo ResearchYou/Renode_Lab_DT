@@ -1,0 +1,38 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": false,
+  "minutes_spent": 140,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 5,
+  "stuck_points": [
+    {"what": "Two-hand start attempted while the channel is in LOCKOUT/SAFE: I could not tell when the start should be ignored, when it should be remembered, and whether a fresh release is required after RESET. This caused the E1-E3 and X1 failures in segment E.", "minutes": 70, "resolved_by": "partially resolved with hint 6 and several twin runs; X1 still failed"},
+    {"what": "Reading which node log lines explained a failure: report.html only showed the tail of the E n2 log, so I could not see the operator events just before X1.", "minutes": 15, "resolved_by": "I inferred timestamps from the PLANT evidence lines"},
+    {"what": "The status for E2/X1 said 'the ram was not closing, so channel A's reaction is not shown', which I first read as a plant physics problem rather than a missed recovery start.", "minutes": 10, "resolved_by": "no hint, I reread the report evidence"}
+  ],
+  "confusing_terms": [
+    "type IIIC (used but not defined in the problem statement)",
+    "OSSD (defined in the glossary but used before any explanation in the text)",
+    "controller share (clear in the glossary, but the example wording 'value off' in the check detail was confusing)",
+    "passivation vs reintegration vs falling edge of RESET (the order of 'try a two-hand start before the reset' was hard to reconcile with the module contracts)",
+    "antivalent released state with NC open or closed (the plant actually sends NC=0 when released, which differs from the sample test's NC=1 resting state)"
+  ],
+  "best_moment": "Seeing the hidden native suite at 167/167 and segment P/N completely green on the first full run gave me confidence that the input-pair equations and CRC/supervision wiring were right.",
+  "worst_moment": "Running out of twin runs with only X1 still failing after changing the two-hand recovery handling many times, because each new seed changed whether E recovery or X1 failed.",
+  "suggestions": [
+    "Define 'type IIIC' and any abbreviation on first use, not only in the glossary.",
+    "State explicitly what should happen to a two-hand start pressed during LOCKOUT/SAFE and whether it survives the RESET falling edge.",
+    "In the full report, include the operator/plan events for segment E near X1 (not just the last 400 lines of n2.log), or at least the last operator/start/reset event before the failure.",
+    "Make the 'ram was not closing' failure detail say whether the stroke was IDLE, STOPPED, or RETURN at the injection time."
+  ],
+  "quote": "The lab is well organised and the maths is interesting, but the two-hand recovery rules after a locked-out fault need one more sentence in the statement."
+}

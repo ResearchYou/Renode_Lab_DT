@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "HK frames went 10-26 ms late right at the CAL requests; I did not understand why a 100 ms calibration blocked the 2 ms housekeeping until I saw the comment in params.c about building the table outside info_lock", "minutes": 15, "resolved_by": "reading params.c and understanding the critical section"},
+    {"what": "After CAL was fixed, HK frames were late during the 6.5 s command script; the evidence log showed all 16 ACKs leaving together 6.8 ms after the block arrived because the RX ISR recomputed params_crc for every NOP", "minutes": 10, "resolved_by": "reading bc_evidence.log and caching params_crc"}
+  ],
+  "confusing_terms": [
+    "priority inheritance and why k_sem has none while k_mutex does",
+    "why the starter comment says the lock cannot be removed even though hk-consistent passes without a torn read",
+    "the difference between params_persist and params_cal_commit for the parameter CRC"
+  ],
+  "best_moment": "Seeing the CAL window latency drop from 22-26 ms to about 0.57 ms after moving the calibration computation out of the lock, and then watching all 12 checks go green on the next run.",
+  "worst_moment": "When I fixed CAL and the run still failed, now at the command script with ACKs bunched 6.8 ms late, and I had to realise the interrupt handler itself was the thing starving housekeeping.",
+  "suggestions": [
+    "Add a short note near params_crc that ACKs and HK call it often and it is recomputed bit by bit over 512 bytes.",
+    "Maybe show in the report how long the halolink ISR ran during a command block, so we can see an interrupt handler starving a thread without digging through bc_evidence.log."
+  ],
+  "quote": "It is a really good lab about locks and interrupts, but be ready to read the evidence log carefully because the first fix only moves the deadline miss to the next bottleneck."
+}
