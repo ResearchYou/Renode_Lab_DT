@@ -1,0 +1,214 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pv10-l1--darius-stan--20261230T052437Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pinvault:pv10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 51.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 224466,
+        "output": 3015,
+        "reasoning": 1104
+      },
+      "wall_seconds": 196.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 110378,
+        "output": 1496,
+        "reasoning": 943
+      },
+      "wall_seconds": 175.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T05:26:58Z",
+      "minute": 35.0,
+      "image_digest": "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1",
+      "wall_seconds": 42.2,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 37.699,
+      "memory_peak_bytes": 926158848,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T05:29:34Z",
+      "minute": 51.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1",
+      "wall_seconds": 45.3,
+      "queue_seconds": 7.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 38.129,
+      "memory_peak_bytes": 925945856,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 1,
+      "at": "2026-12-30T05:26:09Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T05:25:52Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-30T05:26:48Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pinvault:pv10-l1",
+    "scenario": "pinvault",
+    "gate": {
+      "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pv10/l1-m1/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/pv10/l1-m2/output/batch/starter@strict"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1"
+  ],
+  "tokens_total": {
+    "input": 334844,
+    "output": 4511,
+    "reasoning": 2047
+  },
+  "wall_seconds": 372.4,
+  "queue_seconds_total": 11.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 55,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "lock.c was empty and I did not know how to read the six digits or unpack the PIN from HUB_PIN(slot)",
+        "minutes": 20,
+        "resolved_by": "hint 4"
+      },
+      {
+        "what": "first run had bolt and battery-pull red because I had not written HUB_BOLT or used the journal",
+        "minutes": 10,
+        "resolved_by": "reading problem.md section 4 and the report"
+      }
+    ],
+    "confusing_terms": [
+      "nibble",
+      "HUB_PIN(slot) packing",
+      "journal record wrong field",
+      "HUB_NV_PROG bits can only be cleared"
+    ],
+    "best_moment": "Second submit came back 17/17 green, way faster than a Codeforces penalty hell.",
+    "worst_moment": "The first block took 35 minutes just to get something running because all the register and journal stuff is C hardware magic I had never seen.",
+    "suggestions": [
+      "Give a tiny C example of reading a register and unpacking nibbles in the problem text",
+      "Problem statement has too much text, put the key rules in a short cheat sheet"
+    ],
+    "quote": "It's a cool sim, you submit and get a verdict like an online judge, but the C firmware part is a lot if you only know Python."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

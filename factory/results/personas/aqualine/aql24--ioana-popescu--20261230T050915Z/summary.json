@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql24--ioana-popescu--20261230T050915Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql24",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 36.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 45,
+      "minutes": 36.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 355608,
+        "output": 4781,
+        "reasoning": 2198
+      },
+      "wall_seconds": 399.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T05:13:40Z",
+      "minute": 36.0,
+      "image_digest": "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86",
+      "wall_seconds": 115.6,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.495,
+      "memory_peak_bytes": 967954432,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T05:13:11Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql24",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "a828ba13f34b779ab010889c8d617ffb114a9442",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql22: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now aql24, aql24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql24/l1-first-29152005/p2/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql24/l1-first-29152005/p1/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86"
+  ],
+  "tokens_total": {
+    "input": 355608,
+    "output": 4781,
+    "reasoning": 2198
+  },
+  "wall_seconds": 399.0,
+  "queue_seconds_total": 5.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      1,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The anti-windup condition in the PI formula took me a few careful reads to understand, especially the order of clamping and the integrator reset after an outage.",
+        "minutes": 8,
+        "resolved_by": "problem.md worked step and test_control.c sample tests"
+      }
+    ],
+    "confusing_terms": [
+      "anti-windup",
+      "integrator saturation",
+      "changeover/anti-windup wording",
+      "T3.5"
+    ],
+    "best_moment": "Seeing all 47 checks pass on my very first twin run after the host tests went green.",
+    "worst_moment": "The typing-line allowance was a surprise, so I had to squeeze statements onto single lines to stay under 50 lines in the first block.",
+    "suggestions": [
+      "Warn students about the typed-line budget and pace before they start editing, or show the remaining lines while they type."
+    ],
+    "quote": "It is a bit strict on how much code you can write per block, but the problem statement is clear and seeing the PLC run properly on the plant is really satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

@@ -1,0 +1,43 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 50,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Understanding the PIN nibble order (0x00123456 -> digits) and the exact ordering of journal write versus HUB_RESULT write for the battery-pull rule.",
+      "minutes": 10,
+      "resolved_by": "rereading problem.md section 3 and section 5"
+    }
+  ],
+  "confusing_terms": [
+    "CRC",
+    "nibble (used but not defined)",
+    "Zephyr",
+    "RTOS",
+    "vault hub",
+    "interrupt",
+    "HUB_PIN_EMPTY representation",
+    "the sentence about the lock being ready 500 ms after power comes on"
+  ],
+  "best_moment": "The first twin run passed all 9 checks with 17/17 points, including the constant-time check with 0.00 instruction difference.",
+  "worst_moment": "Before the first run I was not sure whether the emulator counted Zephyr instructions too and whether my journal-before-answer ordering was exactly what the battery test expected.",
+  "suggestions": [
+    "Define CRC, nibble, Zephyr and interrupt in the Terms table.",
+    "Give a concrete example of HUB_PIN(slot) decoding, e.g. a PIN 123456 and which bits hold the first digit.",
+    "Explain explicitly what the 500 ms after power-on means for the firmware (does lock_entry get called before it, or must we wait?).",
+    "Clarify whether LOCKED entries should be journaled or not, and that the grader's instruction count includes or excludes Zephyr code."
+  ],
+  "quote": "It is a satisfying embedded-security puzzle once you decode the jargon, and I passed all checks first try by writing the timing equations down carefully before coding."
+}

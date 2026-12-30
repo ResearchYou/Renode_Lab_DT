@@ -1,0 +1,153 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pv10-l1--ana-georgescu--20261230T052445Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/pinvault:pv10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 14.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 57,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 184488,
+        "output": 3098,
+        "reasoning": 3470
+      },
+      "wall_seconds": 320.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T05:28:47Z",
+      "minute": 14.25,
+      "image_digest": "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1",
+      "wall_seconds": 43.2,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 38.227,
+      "memory_peak_bytes": 919818240,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T05:28:16Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pinvault:pv10-l1",
+    "scenario": "pinvault",
+    "gate": {
+      "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pv10/l1-m1/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/pv10/l1-m2/output/batch/starter@strict"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1"
+  ],
+  "tokens_total": {
+    "input": 184488,
+    "output": 3098,
+    "reasoning": 3470
+  },
+  "wall_seconds": 320.3,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "ready 500 ms after the power comes on (unclear whether firmware must delay or the grader only waits)"
+    ],
+    "best_moment": "The twin came back 17/17 on the first run, with 0.00 instructions difference in the constant-time check.",
+    "worst_moment": "Pausing to double-check that the journal write had to precede HUB_RESULT for a cut at the instant of the answer.",
+    "suggestions": [
+      "Say explicitly whether the 500 ms power-on readiness is a grader wait or a firmware requirement.",
+      "Mention in the hardware notes that exposing PINs in a readable hub register is a lab simplification.",
+      "Keep the per-check report format; naming the first bad entry and its time is the most useful part."
+    ],
+    "quote": "Solid Zephyr task with a clean spec and a sharp constant-time and power-cut twist, though an experienced embedded engineer finishes it in one pass."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

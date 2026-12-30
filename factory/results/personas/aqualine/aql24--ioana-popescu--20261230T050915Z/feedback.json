@@ -1,0 +1,25 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 1, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The anti-windup condition in the PI formula took me a few careful reads to understand, especially the order of clamping and the integrator reset after an outage.", "minutes": 8, "resolved_by": "problem.md worked step and test_control.c sample tests"}
+  ],
+  "confusing_terms": ["anti-windup", "integrator saturation", "changeover/anti-windup wording", "T3.5"],
+  "best_moment": "Seeing all 47 checks pass on my very first twin run after the host tests went green.",
+  "worst_moment": "The typing-line allowance was a surprise, so I had to squeeze statements onto single lines to stay under 50 lines in the first block.",
+  "suggestions": ["Warn students about the typed-line budget and pace before they start editing, or show the remaining lines while they type."],
+  "quote": "It is a bit strict on how much code you can write per block, but the problem statement is clear and seeing the PLC run properly on the plant is really satisfying."
+}

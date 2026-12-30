@@ -1,0 +1,175 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pv10-l1--ioana-popescu--20261230T053550Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/pinvault:pv10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 53.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 160749,
+        "output": 2474,
+        "reasoning": 2612
+      },
+      "wall_seconds": 169.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 42,
+      "minutes": 33.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 125474,
+        "output": 1329,
+        "reasoning": 4248
+      },
+      "wall_seconds": 194.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T05:40:56Z",
+      "minute": 53.6,
+      "image_digest": "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1",
+      "wall_seconds": 44.3,
+      "queue_seconds": 4.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 39.476,
+      "memory_peak_bytes": 919773184,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T05:38:13Z",
+      "exit_code": 0,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/pinvault:pv10-l1",
+    "scenario": "pinvault",
+    "gate": {
+      "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pv10/l1-m1/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/pv10/l1-m2/output/batch/starter@strict"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55a7e8269ff57a9264014357f63a855ed561655be2aa0fddf6d159e0aef743f1"
+  ],
+  "tokens_total": {
+    "input": 286223,
+    "output": 3803,
+    "reasoning": 6860
+  },
+  "wall_seconds": 364.4,
+  "queue_seconds_total": 4.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 54,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "figuring out what journal_open's wrong value means and when to write the journal record relative to HUB_RESULT",
+        "minutes": 10,
+        "resolved_by": "problem.md Battery section"
+      }
+    ],
+    "confusing_terms": [
+      "nibble",
+      "volatile",
+      "bits can only be cleared (HUB_NV_PROG)"
+    ],
+    "best_moment": "The first twin run passed every check, including the constant-time and battery-pull checks, and I did not have to use any hints.",
+    "worst_moment": "I was worried while writing lock.c that my nibble shifts and journal ordering might be wrong, and I could not test that part with the native check.",
+    "suggestions": [
+      "Give a small native test for lock.c with a fake hub, so the journal ordering can be checked before waiting for the twin."
+    ],
+    "quote": "The lab was clearer than I expected, and once I understood the journal it felt like a real embedded lock problem."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

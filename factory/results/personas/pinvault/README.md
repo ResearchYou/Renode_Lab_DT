@@ -15,3 +15,32 @@ Every claim was checked by the worker against the statement, the given sources a
 rows, all true), and hint 1 of each level again by the orchestrator against the starter rows of the flight.
 The round (chain i: level 1 with 150 persona minutes, level 2 with 180, local check `firmware/tests/run.sh`)
 starts after the AquaLine round and before the token's cut-off of 30 Dec 13:00.
+
+## 30 Dec 07:24 to 07:44: the first round on `pv10-l1`, 150 persona minutes
+
+| Persona | End | Persona minute of the pass | Judged runs | Hints | Typed lines |
+|---|---|---:|---:|---:|---:|
+| ana-georgescu | passed | 14 | 1 | 0 | 57 |
+| andrei-ionescu | passed | 15 | 1 | 0 | 52 |
+| cristian-neagu | passed | 22 | 1 | 0 | 56 |
+| sofia-martins | passed | 50 | 1 | 0 | 58 |
+| darius-stan | passed | 51 | 2 | 1 | 51 |
+| ioana-popescu | passed | 54 | 1 | 0 | 54 |
+
+**6 of 6 passed (17 of 17), five on the first judged run**, in 14 to 54 of 150 persona minutes. Gate
+item (g) reads PASS on `pv10-l1`. The one session with a failed run (bolt and battery-pull red, then
+hint 4 for reading the digits out of `HUB_PIN(slot)`) is the only floor. The budget of 150 is close to
+three times the slowest pass; a smaller one is to be proposed with level 2's numbers.
+
+From the feedback, to be checked against the tree before any change:
+- "Ready 500 ms after the power comes on": two personas could not tell whether the firmware must wait
+  or the grader waits.
+- The `wrong` field of a journal record (three personas): a value the firmware chooses, or a count the
+  journal keeps? And the order of the journal write and `HUB_RESULT` for a cut at the instant of the
+  answer (three personas reread it; all got it right).
+- Terms named as not defined: nibble (three personas), "bits can only be cleared" for `HUB_NV_PROG`
+  (three), the packing of `HUB_PIN(slot)`, `HUB_PIN_EMPTY`.
+- The shifts and the journal order in `lock.c` cannot be tried with the local check (one persona).
+
+The round on `pv10-l2` started at 07:44 (180 persona minutes); its first two sessions were still
+running at 08:40.

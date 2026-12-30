@@ -154,3 +154,28 @@ Gate item (g) reads UNKNOWN for `aql24`: no persona session ran on these tags ye
 - Level 2 against `aql21-l2`: one path differs, `firmware/src/main.c`, where one given line moved up
   (`sched_due()` is read before the frame is taken). Nothing the participant writes or reads in the statement
   changed. The round on `aql21-l2` is taken to speak for `aql24-l2`; this is a judgement, not an equality.
+
+## 30 Dec 06:54 to 07:23: the round on `aql24` (level 1), 150 persona minutes
+
+| Persona | End | Persona minute of the pass | Judged runs | Hints | Typed lines |
+|---|---|---:|---:|---:|---:|
+| ana-georgescu | passed | 28 | 1 | 0 | 113 |
+| andrei-ionescu | passed | 32 | 1 | 0 | 111 |
+| cristian-neagu | passed | 37 | 1 | 0 | 93 |
+| ioana-popescu | passed | 36 | 1 | 0 | 45 |
+| sofia-martins | passed | 53 | 1 | 0 | 73 |
+| darius-stan | passed | 81 | 1 | 0 | 81 |
+
+**6 of 6 passed, all on the first judged run (47 of 47), no hint.** Gate item (g) reads PASS on `aql24`,
+because three of the six failed the local check (`firmware/tests/run.sh`) before their first judged run:
+the richer sample tests of `aql24` catch the mistakes that the judged run caught on `aql22`. The picture
+is the same as on `aql15` and `aql22`: a ceiling, and a floor only in the local check.
+
+From the feedback, to be checked against the tree before any change:
+- The anti-windup rule took a second reading for four of the six (the comparison before the clamp is not
+  the order of a textbook).
+- Terms named as not defined: `clt` and `ds` in the check descriptions, "calm timer" (a sample test's
+  name), "retry chain", T3.5, PDU, holding register, clearwell.
+- Four of the six ran into the instrument's typing allowance and deleted or squeezed code to get under
+  it. This is the persona harness, not the lab (backlog item: the allowance and the 40-line block).
+- One persona (the practising engineer) asks for a harder task, or for part of the Modbus layer to write.

@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 55,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 4, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "lock.c was empty and I did not know how to read the six digits or unpack the PIN from HUB_PIN(slot)", "minutes": 20, "resolved_by": "hint 4"},
+    {"what": "first run had bolt and battery-pull red because I had not written HUB_BOLT or used the journal", "minutes": 10, "resolved_by": "reading problem.md section 4 and the report"}
+  ],
+  "confusing_terms": ["nibble", "HUB_PIN(slot) packing", "journal record wrong field", "HUB_NV_PROG bits can only be cleared"],
+  "best_moment": "Second submit came back 17/17 green, way faster than a Codeforces penalty hell.",
+  "worst_moment": "The first block took 35 minutes just to get something running because all the register and journal stuff is C hardware magic I had never seen.",
+  "suggestions": ["Give a tiny C example of reading a register and unpacking nibbles in the problem text", "Problem statement has too much text, put the key rules in a short cheat sheet"],
+  "quote": "It's a cool sim, you submit and get a verdict like an online judge, but the C firmware part is a lot if you only know Python."
+}

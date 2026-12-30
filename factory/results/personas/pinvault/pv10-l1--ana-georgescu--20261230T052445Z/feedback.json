@@ -1,0 +1,27 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["ready 500 ms after the power comes on (unclear whether firmware must delay or the grader only waits)"],
+  "best_moment": "The twin came back 17/17 on the first run, with 0.00 instructions difference in the constant-time check.",
+  "worst_moment": "Pausing to double-check that the journal write had to precede HUB_RESULT for a cut at the instant of the answer.",
+  "suggestions": [
+    "Say explicitly whether the 500 ms power-on readiness is a grader wait or a firmware requirement.",
+    "Mention in the hardware notes that exposing PINs in a readable hub register is a lab simplification.",
+    "Keep the per-check report format; naming the first bad entry and its time is the most useful part."
+  ],
+  "quote": "Solid Zephyr task with a clean spec and a sharp constant-time and power-cut twist, though an experienced embedded engineer finishes it in one pass."
+}

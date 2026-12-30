@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "figuring out what journal_open's wrong value means and when to write the journal record relative to HUB_RESULT", "minutes": 10, "resolved_by": "problem.md Battery section"}],
+  "confusing_terms": ["nibble", "volatile", "bits can only be cleared (HUB_NV_PROG)"],
+  "best_moment": "The first twin run passed every check, including the constant-time and battery-pull checks, and I did not have to use any hints.",
+  "worst_moment": "I was worried while writing lock.c that my nibble shifts and journal ordering might be wrong, and I could not test that part with the native check.",
+  "suggestions": ["Give a small native test for lock.c with a fake hub, so the journal ordering can be checked before waiting for the twin."],
+  "quote": "The lab was clearer than I expected, and once I understood the journal it felt like a real embedded lock problem."
+}

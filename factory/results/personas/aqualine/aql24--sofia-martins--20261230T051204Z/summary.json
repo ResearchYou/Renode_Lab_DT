@@ -1,0 +1,208 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql24--sofia-martins--20261230T051204Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/aqualine:aql24",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 52.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 304671,
+        "output": 3247,
+        "reasoning": 4954
+      },
+      "wall_seconds": 326.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 32.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 166090,
+        "output": 1798,
+        "reasoning": 1105
+      },
+      "wall_seconds": 94.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 226503,
+        "output": 1177,
+        "reasoning": 588
+      },
+      "wall_seconds": 195.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T05:19:17Z",
+      "minute": 52.67,
+      "image_digest": "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86",
+      "wall_seconds": 116.5,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.501,
+      "memory_peak_bytes": 1004875776,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T05:17:06Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-30T05:18:31Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql24",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "a828ba13f34b779ab010889c8d617ffb114a9442",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql22: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now aql24, aql24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql24/l1-first-29152005/p2/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql24/l1-first-29152005/p1/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0541faadae58bf3011b00ae2eedb700b48328611773a592b0f9e6ed6c74cbc86"
+  ],
+  "tokens_total": {
+    "input": 697264,
+    "output": 6222,
+    "reasoning": 6647
+  },
+  "wall_seconds": 616.9,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 73,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The check descriptions use clt and ds without defining them; I inferred clt = true chlorine and ds = dose setpoint from context.",
+        "minutes": 5,
+        "resolved_by": "rereading problem.md and the fault table"
+      },
+      {
+        "what": "The F16 wording about the first two valid readings after the outage took a careful reread before I understood the PI must restart from 190 mL/h twice.",
+        "minutes": 5,
+        "resolved_by": "rereading problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "clt",
+      "ds",
+      "PI (not in the glossary, but I knew it from my control course)",
+      "clamp",
+      "STATUS valid bit versus turbidity valid"
+    ],
+    "best_moment": "The worked PI example matching my code (192 then 194 mL/h) and the first twin run passing every check.",
+    "worst_moment": "Trying to work out what clt and ds mean in the check list, and checking whether 1.00 and 0.50 mg/L should set alarm bit 4.",
+    "suggestions": [
+      "Add clt and ds to the glossary.",
+      "Define PI and clamp in the glossary for students who did not see them in a control course.",
+      "State explicitly in alarms_update that the band limits are inclusive."
+    ],
+    "quote": "If you write the equations down first, the code is mostly bookkeeping, but keep the glossary open because a few symbols appear only in the checks."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

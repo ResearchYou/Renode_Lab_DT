@@ -195,6 +195,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | AquaLine | `aql15` | 6 | 6 | 6 | 51.7 | 75.8 | 0 | 0 | 6 |
 | AquaLine | `aql21` | 6 | 6 | 6 | 41.5 | 73.8 | 0 | 0 | 6 |
 | AquaLine | `aql22` | 6 | 6 | 6 | 44.5 | 73.8 | 0 | 0 | 6 |
+| AquaLine | `aql24` (current) | 6 | 6 | 6 | 36.6 | 72.5 | 0 | 0 | 6 |
 | VoltChain | `bms09k` | 6 | 2 | 2 | n/a | 47.1 | 3 | n/a | 0 |
 | VoltChain | `bms16-l1` (current) | 6 | 6 | 6 | 34.9 | 72.5 | 0 | 0 | 4 |
 | VoltChain | `bms16-l2` (current) | 6 | 6 | 6 | 59.6 | 61.7 | 0 | 0 | 0 |
@@ -264,7 +265,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | `gs06-l2` | 6 | 6 | 6 | 35.4 | 68.8 | 5 | 0 | 0 |
 | GridSync | `gs07-l1` (current) | 6 | 6 | 6 | 51.8 | 65.8 | 0 | 0 | 3 |
 | GridSync | `gs07-l2` (current) | 6 | 6 | 6 | 45.1 | 70 | 0 | 0 | 5 |
-| PinVault | no round | | | | | | | | |
+| PinVault | `pv10-l1` (current) | 6 | 6 | 6 | 36.2 | 74.2 | 1 | 0 | 5 |
 | GaraVoce | `gv04-l1` | 6 | 6 | 6 | 37 | 73.8 | 0 | 0 | 2 |
 | GaraVoce | `gv04-l2` | 6 | 6 | 6 | 36.2 | 69.2 | 1 | 0 | 3 |
 | CarpatSat | `cs13-l1` | 6 | 6 | 6 | 50.4 | 76.7 | 0 | 0 | 5 |
@@ -299,7 +300,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
-| AquaLine | `aql24`, `aql24-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
+| AquaLine | `aql24`, `aql24-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
 | VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
 | GhostTag | `gt26-l1`, `gt26-l2`, `gt26` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc24-l1`, `hc24-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
@@ -310,7 +311,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | VanGate | `vg10-l1`, `vg10-l2`, `vg10-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk19-l2`, `yk19`, `yk19-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs07-l1`, `gs07-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | none |
-| PinVault | `pv10-l1`, `pv10-l2` | none | none | none | none |
+| PinVault | `pv10-l1`, `pv10-l2` | none | `pv10-l1` | none | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs15-l1`, `cs15-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2` | `cs12-l1` | none |
 | TideMark | `tm12-l1`, `tm12-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |

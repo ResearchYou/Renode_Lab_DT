@@ -136,6 +136,30 @@
      "first_run_passes_untroubled": 4,
      "judged_failures": 0,
      "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "aql24",
+     "level": "1",
+     "last_started": "20261230T051204Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 36.6,
+     "minutes_known": 6,
+     "mean_sus": 72.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 10,
+     "local_checks_failed": 4,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     }
    ],
    "error": null,
@@ -1290,7 +1314,8 @@
      "aql13c",
      "aql15",
      "aql21",
-     "aql22"
+     "aql22",
+     "aql24"
     ],
     "tree_docs": [
      "aql10",
@@ -15048,7 +15073,32 @@
     "pv10-l2"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "pv10-l1",
+     "level": "1",
+     "last_started": "20261230T053738Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 36.2,
+     "minutes_known": 6,
+     "mean_sus": 74.2,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 7,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
+    }
+   ],
    "error": null,
    "branch": "pinvault/scenario",
    "commit": "339363b5ff17265fc6103a12217a5bb41ad0e509",
@@ -15574,7 +15624,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "pv10-l1"
+    ],
     "tree_docs": [],
     "recovered_runs": []
    },

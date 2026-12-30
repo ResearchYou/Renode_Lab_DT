@@ -1,0 +1,26 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 73,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The check descriptions use clt and ds without defining them; I inferred clt = true chlorine and ds = dose setpoint from context.", "minutes": 5, "resolved_by": "rereading problem.md and the fault table"},
+    {"what": "The F16 wording about the first two valid readings after the outage took a careful reread before I understood the PI must restart from 190 mL/h twice.", "minutes": 5, "resolved_by": "rereading problem.md"}
+  ],
+  "confusing_terms": ["clt", "ds", "PI (not in the glossary, but I knew it from my control course)", "clamp", "STATUS valid bit versus turbidity valid"],
+  "best_moment": "The worked PI example matching my code (192 then 194 mL/h) and the first twin run passing every check.",
+  "worst_moment": "Trying to work out what clt and ds mean in the check list, and checking whether 1.00 and 0.50 mg/L should set alarm bit 4.",
+  "suggestions": ["Add clt and ds to the glossary.", "Define PI and clamp in the glossary for students who did not see them in a control course.", "State explicitly in alarms_update that the band limits are inclusive."],
+  "quote": "If you write the equations down first, the code is mostly bookkeeping, but keep the glossary open because a few symbols appear only in the checks."
+}
