@@ -47,6 +47,7 @@ static void spin_until_ms(int64_t abs_ms)
 }
 """
 SEEDS = (1, 2)
+MARGIN_SEEDS = (3, 977, 4242)  # the reference alone, for docs/margins.json
 ANYWAY = " TM_RUN_ANYWAY=1"
 
 
@@ -62,7 +63,7 @@ def rows(level: int) -> list[tuple[str, str, str]]:
     for name in patched(level):
         switch = "" if name.startswith("accepted_") else ANYWAY
         out += [(f"{name}@s{s}", name, f"TM_SEED={s}{switch}") for s in SEEDS]
-    return out
+    return out + [(f"reference@s{s}", "reference", f"TM_SEED={s}") for s in MARGIN_SEEDS]
 
 
 def patched(level: int) -> list[str]:

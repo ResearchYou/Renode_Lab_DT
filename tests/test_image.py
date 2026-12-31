@@ -55,7 +55,7 @@ def test_pack_rows_and_trees(tmp_path):
     sys.path.insert(0, str(ROOT / "trusted" / "tools"))
     import pack
 
-    for level, count in ((1, 79), (2, 91)):
+    for level, count in ((1, 82), (2, 94)):
         out = tmp_path / f"l{level}"
         assert pack.write_pack(level, out) == count
         rows = [line.split("\t") for line in (out / "ROWS.tsv").read_text().splitlines()[1:]]
