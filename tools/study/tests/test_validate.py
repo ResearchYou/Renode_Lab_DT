@@ -252,7 +252,7 @@ def test_one_flight_can_be_judged_alone(pair, tmp_path):
 
 
 @pytest.mark.parametrize("change,code,said", [
-    ({"cpu_exceeded": True, "exit_code": 152, "cpu_seconds": 601.0}, 1, "never sleeps"),
+    ({"cpu_exceeded": True, "exit_code": 152, "cpu_seconds": 601.0, "end_reached": False}, 3, "probably busy"),
     ({"timed_out": True, "exit_code": 124}, 3, "wall clock limit"),
     ({"exit_code": 134}, 3, "exit code 134"),
     ({"end_reached": False}, 3, "stopped before its end marker"),
@@ -265,6 +265,18 @@ def test_who_ended_the_run(run_dir, tmp_path, change, code, said):
     assert checks["takeoff"]["passed"] is None
     text = checks["run-completes"]["detail"] if code == 1 else doc["infrastructure_error"]["text"]
     assert said in text
+
+
+def test_a_budget_used_up_before_half_of_the_flight_is_the_firmwares(run_dir, tmp_path):
+    """The kit's rule since 27 December: from half of the plan on, the node may have been too busy."""
+    flight = run_dir / "flight2"
+    (flight / "renode.json").write_text(json.dumps({**ENDED, "cpu_exceeded": True, "exit_code": 152, "end_reached": False}))
+    lines = (flight / "plant.csv").read_text().splitlines(keepends=True)
+    early = [line for line in lines if not (at := line.split(",")[0]).isdigit() or int(at) < 25_000_000]
+    assert len(early) < len(lines)
+    (flight / "plant.csv").write_text("".join(early))
+    code, doc, checks = judge(run_dir, tmp_path)
+    assert code == 1 and not doc["void"] and "never sleeps" in checks["run-completes"]["detail"]
 
 
 def test_without_a_record_of_the_ending_the_run_is_void(run_dir, tmp_path):

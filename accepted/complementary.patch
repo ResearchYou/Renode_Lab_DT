@@ -1,0 +1,138 @@
+Level: 3
+Base: reference
+Why: The statement allows a complementary filter with fixed gains (problem-l3.md): four gains in place of the covariance. 200 of 200 native evaluations pass; the failsafe descent stays between 0.29 and 0.58 m/s (0.2 to 0.8 allowed). RANGE_KZ and RANGE_KV both at 0.15 are too rough on the speed: 7 of 40 evaluations fail failsafe-landing.
+
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -8,20 +8,22 @@
+ 
+ #define GRAVITY_MS2 9.81f
+ #define PA_PER_M 11.9f
+-#ifndef ACC_SIGMA_MS2
+-#define ACC_SIGMA_MS2 0.18f   /* accelerometer noise + discretisation margin */
++/* Complementary filter: fixed gains on (measurement - estimate), one pair per sensor. */
++#ifndef BARO_KZ
++#define BARO_KZ 0.012f /* altitude, per barometer sample */
+ #endif
+-#ifndef BARO_R_M2
+-#define BARO_R_M2 0.1156f     /* (4 Pa / 11.9 Pa/m)^2 ~= (0.336 m)^2 */
++#ifndef BARO_KV
++#define BARO_KV 0.0035f /* vertical speed [1/s], per barometer sample */
+ #endif
+-#ifndef RANGE_R_M2
+-#define RANGE_R_M2 0.000225f  /* (15 mm)^2 */
++#ifndef RANGE_KZ
++#define RANGE_KZ 0.25f
++#endif
++#ifndef RANGE_KV
++#define RANGE_KV 0.08f
+ #endif
+ #ifndef BARO_OFFSET_WINDOW_SAMPLES
+ #define BARO_OFFSET_WINDOW_SAMPLES 500u /* 10 s at 50 Hz: frozen offset noise ~1 cm */
+ #endif
+-#define INIT_Z_VAR (0.01f * 0.01f)
+-#define INIT_VZ_VAR (0.01f * 0.01f)
+ #define RANGE_RECENT_WINDOW_S 0.06f /* one 40 ms range period plus margin */
+ 
+ /* The fixed fusion_state_t has no field for the barometer-offset window average,
+@@ -72,9 +74,6 @@
+ 	s->z = 0.0f;
+ 	s->vz = 0.0f;
+ 	s->baro_offset = 0.0f;
+-	s->p00 = INIT_Z_VAR;
+-	s->p01 = 0.0f;
+-	s->p11 = INIT_VZ_VAR;
+ 	for (int i = 0; i < FUSION_HIST_LEN; i++) {
+ 		s->z_hist[i] = 0.0f;
+ 	}
+@@ -113,48 +112,10 @@
+ 
+ 	s->z += s->vz * dt + 0.5f * a * dt2;
+ 	s->vz += a * dt;
+-
+-	const float q = ACC_SIGMA_MS2 * ACC_SIGMA_MS2;
+-	const float qzz = q * 0.25f * dt2 * dt2;
+-	const float qzv = q * 0.5f * dt * dt2;
+-	const float qvv = q * dt2;
+-	const float p00 = s->p00 + 2.0f * dt * s->p01 + dt2 * s->p11 + qzz;
+-	const float p01 = s->p01 + dt * s->p11 + qzv;
+-	const float p11 = s->p11 + qvv;
+-
+-	s->p00 = p00;
+-	s->p01 = p01;
+-	s->p11 = p11;
+ 	s->range_recent_s += dt;
+ 	fusion_push_history(s);
+ }
+ 
+-static void fusion_update_position(fusion_state_t *s, float measured_z, float r)
+-{
+-	const float ph0 = s->p00;
+-	const float ph1 = s->p01;
+-	const float s_term = ph0 + r;
+-
+-	if (s_term <= 1.0e-12f) {
+-		return;
+-	}
+-	const float innov = measured_z - s->z;
+-	const float k0 = ph0 / s_term;
+-	const float k1 = ph1 / s_term;
+-
+-	s->z += k0 * innov;
+-	s->vz += k1 * innov;
+-	s->p00 -= k0 * ph0;
+-	s->p01 -= k0 * ph1;
+-	s->p11 -= k1 * ph1;
+-	if (s->p00 < 1.0e-9f) {
+-		s->p00 = 1.0e-9f;
+-	}
+-	if (s->p11 < 1.0e-9f) {
+-		s->p11 = 1.0e-9f;
+-	}
+-}
+-
+ void fusion_update_baro(fusion_state_t *s, uint32_t baro_raw)
+ {
+ 	if (!s->calibrated || !s->baro_enabled) {
+@@ -182,26 +143,8 @@
+ 	/* Position-only measurement, corrected for the delayed measurement time. */
+ 	const float corrected = baro_alt - s->baro_offset;
+ 	const float offset_innov = corrected - delayed_z;
+-	const float ph0 = s->p00;
+-	const float ph1 = s->p01;
+-	const float s_term = ph0 + BARO_R_M2;
+-
+-	if (s_term > 1.0e-12f) {
+-		const float k0 = ph0 / s_term;
+-		const float k1 = ph1 / s_term;
+-
+-		s->z += k0 * offset_innov;
+-		s->vz += k1 * offset_innov;
+-		s->p00 -= k0 * ph0;
+-		s->p01 -= k0 * ph1;
+-		s->p11 -= k1 * ph1;
+-		if (s->p00 < 1.0e-9f) {
+-			s->p00 = 1.0e-9f;
+-		}
+-		if (s->p11 < 1.0e-9f) {
+-			s->p11 = 1.0e-9f;
+-		}
+-	}
++	s->z += BARO_KZ * offset_innov;
++	s->vz += BARO_KV * offset_innov;
+ 	s->baro_updates++;
+ }
+ 
+@@ -215,7 +158,10 @@
+ 	}
+ 	const float z_meas = (float)range_mm * 0.001f;
+ 
+-	fusion_update_position(s, z_meas, RANGE_R_M2);
++	const float innov = z_meas - s->z;
++
++	s->z += RANGE_KZ * innov;
++	s->vz += RANGE_KV * innov;
+ 	s->range_recent_s = 0.0f;
+ 	s->range_updates++;
+ }
+\ No newline at end of file
