@@ -38,6 +38,11 @@ below holds and the evidence is in the branch.
 - `renode/`: only what helps the student understand or debug the emulated hardware
   (platform files, a README). Never trusted by the harness.
 - `docs/hints.md`: an ordered hint ladder (at least 6 hints) from gentle to specific.
+- What the statement or the host suite calls **not judged** must not decide a run check either. For every input a run can
+  produce (a torn page, a repeated frame, equal numbers), either the statement gives the rule and the host suite asks it, or
+  every answer passes the run. Play two or three designs written from the statement alone against the model before the
+  first image. (CargoLog: all five page checks written that way differed from the depot on pages cut behind their CRC,
+  passed the suite, and would have lost `image` in some seeds only.)
 
 ## 3. Harness (trusted, outside participant paths)
 
@@ -69,6 +74,11 @@ below holds and the evidence is in the branch.
   removed, one that polls the clock and one that polls an input. Each either spends the budget before half of the plan,
   or, being correct, passes with at least half as much room again (MedPanel: 48.7 s needed, budget 80 s). A budget that
   stops one of them in the second half is wrong: its runs are void every time, for no fault the statement names.
+  With labkit 1.9.0 an image built anew also sets a busy limit (0.6, or at least ten times the reference's highest share) and
+  cuts the run into about ten slices; then the budget blames nobody once a mark has shown the shares. Fly one more
+  never-sleeping row there: a loop around `k_yield()`. It is emulated so slowly that it reaches no mark (UndaVerde: 1.1 virtual
+  seconds after 230 s), so a budget stop with no mark and less than half of the plan stays a failure. `completion.judge` does this;
+  a grader with its own rule has to. Where polling is a correct design under the statement, set no busy limit (CargoLog).
   The untouched starter passes `run-completes`. A second void run of the
   same binary is a finding in `results.json` and stays void.
 - A switch that makes a run go on after a red host suite is for mutant packs only. The harness then records
