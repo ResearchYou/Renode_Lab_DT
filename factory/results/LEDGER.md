@@ -5519,4 +5519,4 @@ fallback rule); I did the rest of the queue myself.
 - 15:46: SkyPatch's margins are measured on the image of record (25 winters, `875f5088`): smallest 30.5 %, as before. Its 11 old judged runs repeat their verdict on `sp21`.
 - 15:46: **CarpatSat level 2** (`cs19-l2`, 6 sessions, all pass, 4 at the first run); with level 1's round the gate passes every item for `cs19`. Asked for by three of six: a worked example of the planner's units (0.1 W, 0.5 %, 0.1 s) and the battery's capacity in Wh near the planner's contract.
 - 15:46: **PartiSafe on labkit 1.9.0** (`pt02`, DeepSeek, 45 minutes, reviewed; `d69b9464`, 264 tests, 247 before): the table of ten kernel calls and the table of what an answer carries are in the statements; reference busy 0.45 %, polling every 100 us 1.5 %, a loop 94 to 98 %. **A supervisor that never sleeps passed until now and fails from here on**; the statement says it. Matrix `pt02` (172 rows) flies next. `cg18` (ColdGate) took the place.
-- 15:50: VanGate's matrix `vg12` started at 15:42; HALO `hc25` waits for room.
+- 15:47: VanGate's matrix `vg12` started at 15:42; HALO `hc25` waits for room.
