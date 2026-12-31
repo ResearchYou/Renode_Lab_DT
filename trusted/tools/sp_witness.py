@@ -3,7 +3,11 @@
 The stations run the participant's code, so nothing a station prints is evidence. This module reads
 the flash of the stations and watches two things no firmware can hide: the processor arriving at the
 reset handler of a slot's application, and the erase commands written to the flash controller. It also
-cuts the power, on lines of the gateway's log.
+cuts the power, on lines of the gateway's log, and ends the winter 0.3 s after the last evidence.
+
+The run is ten slices of `emulation RunFor` (gen_resc.py) and never stops the clock for an event: every RunFor
+that ends can shift one machine by a part of the quantum, and the thousand steps this module used to take made
+every other run of a seed another run. What has to happen at a moment is given to the time source (`at`).
 
 driver.log, one line per event, t in virtual microseconds:
   DRV t= CUT st= reason=download|commit|trial
@@ -20,18 +24,22 @@ import System
 from System.IO import StreamWriter
 from System.Security.Cryptography import SHA256
 import Antmicro.Renode.Peripherals.Bus as Bus
+from Antmicro.Renode.Core import EmulationManager
+from Antmicro.Renode.Time import TimeInterval, TimeStamp
 
 import sp_cfg as C
 
 MON = None
 DRV = None
-MACHINES = {}
+MACHINES = {}  # the stations by id
+EVERYONE = []
+FLASH = None
 SLOTS = {0: 0x08020000, 1: 0x08040000}
 FLASH_CR = 0x40023C10
 STRT, SER, MER = 0x10000, 0x2, 0x4
 JOURNAL, PAGE, RECORD = 0x08004000, 0x4000, 32
-state = {"cut_a": False, "cut_b": None, "cut_c": None, "near_b": False, "near_c": False, "done_b": False, "done_c": False, "bad_boot": False,
-         "back": False, "minus": set(), "erasing": {}, "last_get": {}, "now": 0, "build": {}}
+state = {"cut_a": False, "cut_b": False, "cut_c": False, "bad_boot": False, "back": False, "minus": set(), "erasing": {}, "last_get": {},
+         "build": {}, "complete": False, "ended": False}
 sha = SHA256.Create()
 
 
@@ -122,7 +130,15 @@ def on_flash_control(st):
     return hook
 
 
+def at(us, action):
+    """Do `action` between two quanta, when every machine has reached this virtual time: Renode's own list, no stop of the clock."""
+    source = EmulationManager.Instance.CurrentEmulation.MasterTimeSource
+    source.ExecuteInSyncedState(lambda _: action(), TimeStamp(TimeInterval.FromMicroseconds(System.UInt64(us)), source.Domain))
+
+
 def cut(st, reason):
+    if state["ended"]:
+        return  # asked for before the last evidence came, due after the end
     write(now_us(MACHINES[st]), "CUT st=%d reason=%s" % (st, reason))
     MON.Parse('mach set "n%d"' % (st - 1))
     MON.Parse("machine Reset")  # the reset macro of the station fills every RAM
@@ -146,38 +162,44 @@ def gateway_line(line):
                 write(t, "SESSION st=%d id=%d slot=%d blank=%d" % (st, image, slot, blank(st, slot)))
         state["last_get"][st] = (image, off)
         write(t, "GET st=%d id=%d off=%d %s" % (st, image, off, journal(st)))
-        if st == C.C and image == C.V2 and off >= C.IMAGE_SIZE - 1024:
-            state["near_c"] = True
         if st == C.A and image == C.V2 and not state["cut_a"] and off * 100 >= C.CUT_A_PCT * C.IMAGE_SIZE:
             state["cut_a"] = True
             cut(st, "download")
     elif kind in ("RESULT", "CONFIRMED"):
         write(t, "JOURNAL st=%d at=%s id=%d code=%d %s" % (st, kind, f["id"], f.get("code", 0), journal(st)))
-        if kind == "RESULT" and st == C.B and f["code"] == 0:
-            state["near_b"] = True
-        if kind == "RESULT" and st == C.C and f["code"] == 0 and state["cut_c"] is None:
-            state["cut_c"] = t + C.CUT_C_US
+        if kind == "RESULT" and st == C.C and f["code"] == 0 and not state["cut_c"]:
+            state["cut_c"] = True
+            at(t + C.CUT_C_US, lambda: cut(C.C, "commit"))
         if kind == "RESULT" and f["id"] == C.MINUS_ONE and f["code"] == 2:
             state["minus"].add(st)
         if kind == "RESULT":
             state["last_get"].pop(st, None)
     elif kind == "HELLO" and st == C.B and f["ver"] == 2:
-        if f["slot"] == 1 and state["cut_b"] is None:
-            state["cut_b"] = t + C.CUT_B_US
+        if f["slot"] == 1 and not state["cut_b"]:
+            state["cut_b"] = True
+            at(t + C.CUT_B_US, lambda: cut(C.B, "trial"))
         if f["slot"] == 0:
             state["bad_boot"] = True
         elif state["bad_boot"]:
             state["back"] = True
+    if state["back"] and len(state["minus"]) == 3 and not state["complete"]:
+        state["complete"] = True
+        at(t + 300000, lambda: end(t + 300000, "evidence"))
 
 
-def setup(monitor, path):
-    global MON, DRV
+def setup(monitor, path, flash):
+    global MON, DRV, FLASH
     MON = monitor
     DRV = StreamWriter(path, False)
     DRV.AutoFlush = True
+    FLASH = flash
+    for other in ("n3", "n4"):
+        MON.Parse('mach set "%s"' % other)
+        EVERYONE.append(MON.Machine)
     for st in (1, 2, 3):
         MON.Parse('mach set "n%d"' % (st - 1))
         machine = MACHINES[st] = MON.Machine
+        EVERYONE.append(machine)
         machine["sysbus"].AddWatchpointHook(FLASH_CR, Bus.SysbusAccessWidth.DoubleWord, Bus.Access.Write,
                                             on_flash_control(st))
         for slot, address in C.ENTRIES:
@@ -186,37 +208,21 @@ def setup(monitor, path):
             machine["sysbus.cpu"].AddHook(address, on_verify(st))
 
 
-def _run(us):
-    s, rest = divmod(int(us), 1000000)
-    MON.Parse('emulation RunFor "00:%02d:%02d.%06d"' % (s // 60, s % 60, rest))
-    state["now"] += int(us)
+def end(us, reason):
+    """The winter is over: the last line, the flash as it is now, and no processor runs on until the last slice is through."""
+    if state["ended"]:
+        return
+    state["ended"] = True
+    write(us, "END reason=%s" % reason)
+    dump(FLASH)
+    for machine in EVERYONE:
+        machine["sysbus.cpu"].IsHalted = True
+    MON.Parse('emulation SetGlobalQuantum "0.1"')  # nothing runs any more: the rest of the plan costs no time
 
 
-def run():
-    """Fine steps while a cut can come within the next step, coarse ones otherwise: a step costs real time.
-
-    Station C's cut follows its RESULT, at least a verification after its last GETs; station B's follows its
-    first HELLO as v2, at least a reset after its RESULT code 0. Ends when all evidence is in.
-    """
-    reason = "time"
-    while state["now"] < C.TOTAL_US:
-        waiting = [w for w, d in ((state["cut_b"], state["done_b"]), (state["cut_c"], state["done_c"])) if w and not d]
-        fine = (state["near_b"] and not state["done_b"]) or (state["near_c"] and not state["done_c"])
-        step = 5000 if fine else 100000
-        for due in waiting:
-            step = max(1, min(step, due - state["now"]))
-        _run(min(step, C.TOTAL_US - state["now"]))
-        if state["cut_c"] and not state["done_c"] and state["now"] >= state["cut_c"]:
-            state["done_c"] = True
-            cut(C.C, "commit")
-        if state["cut_b"] and not state["done_b"] and state["now"] >= state["cut_b"]:
-            state["done_b"] = True
-            cut(C.B, "trial")
-        if state["back"] and len(state["minus"]) == 3:
-            reason = "evidence"
-            _run(300000)
-            break
-    write(state["now"], "END reason=%s" % reason)
+def finish():
+    """After the last slice: a winter in which something is missing ends with its time."""
+    end(C.TOTAL_US, "time")
 
 
 def dump(path):

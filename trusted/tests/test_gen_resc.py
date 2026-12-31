@@ -1,4 +1,5 @@
 """What is drawn, and what the Renode script does at a power cut."""
+import re
 from pathlib import Path
 
 import gen_resc
@@ -43,3 +44,16 @@ def test_a_reset_fills_every_byte_of_ram_and_the_external_bank_is_gone(tmp_path:
     assert filled == (256 + 64) * 1024
     for name in ("fsmcBank1", "rom1", "rom2"):
         assert text.count(f"sysbus Unregister sysbus.{name}") == 3
+
+
+def test_the_clock_is_stopped_ten_times_a_winter_and_between_two_quanta(tmp_path: Path) -> None:
+    """A RunFor that ends can shift one machine's clock; a thousand of them made every other run of a seed another run."""
+    lines = make_script(tmp_path).splitlines()
+    slices = [re.fullmatch(r'emulation RunFor "(\d+):(\d+):(\d+)\.(\d{6})\d*"', line) for line in lines if "RunFor" in line]
+    assert len(slices) == gen_resc.MARKS == 10
+    lengths = [int(m[1]) * 3_600_000_000 + int(m[2]) * 60_000_000 + int(m[3]) * 1_000_000 + int(m[4]) for m in slices if m]
+    assert sum(lengths) == gen_resc.TOTAL_S * 1e6
+    assert all(length % round(gen_resc.QUANTUM_S * 1e6) == 0 for length in lengths)
+    last = max(i for i, line in enumerate(lines) if "RunFor" in line)
+    assert lines[last + 1] == 'python "sp_witness.finish()"'
+    assert "RunFor" not in Path(gen_resc.__file__).with_name("sp_witness.py").read_text().split('"""')[2]
