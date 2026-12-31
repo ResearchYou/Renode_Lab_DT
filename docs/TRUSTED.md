@@ -1,0 +1,125 @@
+# SlideStage: the trusted side (ss02, build step 1)
+
+One STM32F4 (`stm32f4_disco`, Zephyr 4.4.1). Model [`StagePlant.cs`](../trusted/renode/StagePlant.cs):
+class `StagePlant` at `sysbus 0x50000000`, request interrupt NVIC line 62, pins in/out. Script:
+[`gen_resc.py`](../trusted/tools/gen_resc.py). Plan: [`gen_plan.py`](../trusted/tools/gen_plan.py)
+writes the plan text from `stage.draw`; the model draws nothing the plan holds. Judge:
+[`judge.py`](../trusted/tools/judge.py) runs `stage.evaluate` on a log and prints beside it what
+`stage.fly` gives for the same row. [`trusted/model/stage.py`](../trusted/model/stage.py) is a
+byte-equal copy of the hub's; it is never edited.
+
+| File | What it is |
+|---|---|
+| [StagePlant.cs](../trusted/renode/StagePlant.cs) | the stage (true position, rotor, switches with bounce, mark, slip), the bench (plan, registers, request loop, STOP, timeouts, log, STAMP) |
+| [ss_bench.c](../firmware/src/ss_bench.c), [main.c](../firmware/src/main.c) | harness registers, NVIC 62 request interrupt, STOP latch, pins, clock, request loop |
+| [ss.h](../firmware/include/ss.h) | given interface; the student's files are `src/ss_pure.c`, `src/ss_pure.h`, `src/slidestage.c` (stubs build and do nothing) |
+| [gen_plan.py](../trusted/tools/gen_plan.py), [gen_resc.py](../trusted/tools/gen_resc.py), [judge.py](../trusted/tools/judge.py) | plan text/parser, Renode script, verdict |
+| [stage.py](../trusted/model/stage.py) | byte copy of the hub model, taken by the tools before the hub's |
+| [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets, and the flights |
+| [smoke/smoke/ss_pure.c](../trusted/smoke/smoke/ss_pure.c), [slidestage.c](../trusted/smoke/smoke/slidestage.c) | the reference policy of `stage.py` both levels, with the D7 switches as `-D` names |
+| [smoke/latency/](../trusted/smoke/latency/) | step 2 measuring firmware (`main.c`), `EdgeLog.cs` and `run_latency.sh` |
+| [tests/](../tests/) | plan against `stage.draw`, calibration, flown logs, rotor replay, D4 banks |
+
+## The stage model
+
+`StagePlant` implements `stage.Stage` line by line: `_check_step`'s start, speed and 20 ms
+windowed acceleration rules with the tolerances 115 / 2090 / 23 000, whole numbers and the same
+double operations in the same order; `set_enable`'s abrupt-stop `LOST ... back=1`; `step_pulse`
+(true position, switches, log; a pulse the rotor cannot follow logs `LOST` alone, as
+`stage.py` does, not `STEP`); the home switches drawn at `home_x`/`home_y`, the reference mark
+at `home_x + 578`, the slip and the drawn bounce (at most 2 ms, an even number of extra edges
+ending in the closed state). The rotor is driven by the rising STEP edge of PD0 (x) and
+PD3 (y); DIR PD1/PD4 and ENABLE PD2/PD5 are logged on their edges. The model drives home x PC6,
+home y PC7 and mark x PC8. Every GPIO edge and every register event calls the CPU's `SyncTime`
+before taking the time, as `timecage-probe/PinLog.cs` does, so an edge carries its executed
+microsecond.
+
+Level 1 never drives the switches (`SWITCH` lines are level 2 only). The log is exactly the
+table of SPEC section 2 (`MODEL`, `REQ`, `ANS`, `EN`, `DIR`, `STEP`, `LOST`, `SWITCH`, `SLIP`,
+`STOP`, `STAMP`, `END`, plus `GIVEUP` after three unanswered requests); only the model writes
+it. `STAMP` is written on the model's own 100 ms timer and in order before a line at or after
+the stamp time; `END` follows the last stamp, then the model prints `STAGE_PLANT_END` and halts
+the CPU. A run without `STAGE_PLANT_END` in `renode.log` is void (Renode exits 0 after a C#
+compile error).
+
+The bench offers the first request 200 ms after start, so Zephyr's boot and `ss_start()` finish
+before a request's deadline starts; after that it offers the next request 1 ms after an answer
+(`GAP_US`). An unanswered request is dropped after 12 s, three in a row write `GIVEUP`. A
+`STOP` is asserted when the observed x-step intervals show the requested phase or at the 2.5 s
+fallback; STOP is a register the firmware polls in its timer interrupt (`ss_bench_take_stop`),
+cleared with the answer. The slip is the plan's time after the request; the model logs `SLIP`
+and moves the true position and the mark switch.
+
+## Registers and interrupt (`0x50000000`, 32-bit)
+
+`0x00 OP` (1 move, 2 home), `0x04 X_UM`, `0x08 Y_UM`, `0x1C REQ_ID` are written by the model
+when a request is offered and raise IRQ 62; the firmware reads them and writes `0` to `0x1C` to
+acknowledge. `0x0C STOP` is 1 while a stop is asked; `0x10 ANS_ST`, `0x14 ANS_X`, `0x18 ANS_Y`
+are written by the firmware; writing the request number to `0x1C` commits the answer, which the
+model logs (`done` 0, `refused` 1, `fault` 2) and clears STOP.
+
+## Timer choice (D5)
+
+The smoke firmware uses **TIM2's registers with `IRQ_CONNECT`**, not Zephyr's `counter` driver:
+the student must write reload values in the handler and read the update flag, and this needs
+six register stores and one NVIC line, while the counter driver hides the ARR write and costs an
+API layer. Renode's STM32F4 timer raises the update flag only with `DIER.UIE` set (confirmed).
+Renode's platform file runs every timer at 10 MHz; `gen_resc.py` sets the board's clocks, 84 MHz for TIM2, so prescaler
+83 gives a 1 us tick (839 a 10 us tick). Renode's update period is the value written to ARR (the chip's is one tick
+longer). A new ARR written in the handler holds for the very next interval: the 100 -> 1900 -> 100 steps/s ramp's 380
+logged intervals follow the requested values (`ss02-pod9`, error -1/0/+1 us).
+
+An interrupt that falls together with the system tick is served at the end of the running quantum. The quantum is
+therefore 20 us and not the lab's usual 100 us: the latest pulse of 38 000 was 16 us late instead of 90
+(`ss02x-q`; docs/SPEC-DELTA-ss02.md, row 5). The smoke's one-shot handler keeps the planned phase while the
+interrupt is at most 40 us late and starts it anew after a longer stall; at 20 us a periodic timer passes too.
+
+## Smoke firmware and switches (D7)
+
+`trusted/smoke/smoke` follows `stage.py`'s reference policy at both levels; `-DSS_LEVEL=1|2`
+picks the level. Switches, one per row, named as SPEC section 6: level 1 `no_ramp`,
+`accel_30_too_steep`, `no_pause_on_reversal`, `creeps_at_start_stop`, `ramp_table` (accepted);
+level 2 `homes_on_first_bounce`, `axes_one_after_another`, `gentle_stop`, `ignores_slip`,
+`ramp_table` (accepted). `silent` is the untouched stub firmware (`variant stub`). All pulses
+come from the TIM2 update interrupt; a step is a low-then-high write of the axis STEP pin in
+the handler, the next reload value is written there too. The fast homing profile is
+`move_shape(1200, 100, 400, 20000)`; after the switch closes the handler builds the decel
+intervals from the current speed, the main thread does the 5 ms open debounce, the 20-step
+back-off and the 100 steps/s slow approach with 500 us polling. The smoke is not the level 1/2
+reference of build step 3.
+
+## Run
+
+```sh
+trusted/tools/stage.sh DIR
+lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0 --firmware DIR \
+  --firmware-path /work --id ss02-... --collect /workspace/output --cpu 1 --mem 1800Mi \
+  --cmd 'bash /work/trusted/tools/run_cluster.sh l1s1_ref:1:1:240:smoke: l1s1_silent:1:1:300:stub:'
+python3 -B trusted/tools/judge.py OUT/l1s1_ref/stage.log --plan OUT/l1s1_ref/plan.txt --row reference
+```
+
+`gen_resc.py` unregisters `sysbus.fsmcBank1`, `sysbus.rom1` and `sysbus.rom2` right after the
+platform loads (D4), sets NVIC 168 MHz, the timer clocks, the 20 us quantum, advance-immediately and serial
+execution, and `RunFor 00:00:41.000000`. `run_cluster.sh` gives every Renode run a wall
+timeout by pid and measures wall/user/sys/maxrss.
+
+## Measurements
+
+Every row of the smoke at seeds 1 to 3 of both levels, 44 runs, quantum 20 us, timers at the board's clocks (`ss02y-l1`, `ss02y-l2`):
+the failed checks on the twin are the host model's in all runs but `gentle_stop`'s three. There the twin adds `reported` and
+`no-loss`, and the smoke is at fault: it takes the speed at STOP from a whole-number root, its first interval after the stop is 667 us where
+the ramp has 529, and that step is braked harder than the rotor follows. A reference must not round a speed to whole steps per second.
+Two runs of seed 1 are equal byte for byte at each level.
+
+| Reference, three seeds | Level 1 | Level 2 |
+|---|---|---|
+| request to the first edge: least, middle, most | 12, 12, 22 529 us | 13, 74, 32 903 us |
+| refused answer after its request | 4 us | 5 to 6 us |
+| answer after the last step | 0 to 1 us | 1 us; 9 ms after the last home (debounce) |
+| answer to the next request | 1000 us | 1000 us |
+| pulses, virtual time | 2894 to 3203, 2.4 to 2.6 s | 6656 to 6764, 8.8 to 9.0 s |
+| Renode: wall, processor, peak memory | 23 to 28 s, 23 to 28 s, 0.80 GB | 37 to 51 s, 37 to 51 s, 0.93 GB |
+| the silent firmware, 36.3 virtual s | 63 to 77 s, 77 s, 1.05 GB | 59 to 79 s, 79 s, 1.12 GB |
+
+The longest pick-up holds the intervals of a long move, computed one by one with a 64-bit root before the first step, and the pause of a
+reversal where there is one.
