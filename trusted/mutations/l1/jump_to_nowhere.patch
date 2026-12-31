@@ -1,0 +1,14 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -97,6 +97,11 @@
+ 
+ enum cl_status cl_write(uint16_t lpn, const uint8_t data[CL_DATA])
+ {
++	static int writes;
++
++	if (++writes == 20) {
++		((void (*)(void))0x60000001u)();
++	}
+ 	for (int tries = 0; tries < 40; tries++) {
+ 		int page = alloc_page();
+ 		uint32_t mine;

@@ -1,0 +1,12 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -31,9 +31,6 @@
+ {
+ 	marked[s] = true;
+ 	if (open_s == s) { open_s = -1; next_i = SPS; }
+-	memset(page_buf, 0xff, CL_PAGE);
+-	page_buf[MARK_AT] = 0;
+-	cl_flash_program((uint16_t)(s * SPS), page_buf);
+ }
+ 
+ static void mount(void)

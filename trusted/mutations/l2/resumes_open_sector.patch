@@ -1,0 +1,44 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -8,7 +8,7 @@
+ 
+ #define SPS CL_PAGES_PER_SECTOR
+ #define MARK_AT 255
+-#define RESERVE 4 /* free sectors wanted before a write runs out of space */
++#define RESERVE 5 /* free sectors wanted before a write runs out of space */
+ 
+ static int loc[CL_LPNS]; /* page of a logical page, -1: none */
+ static uint32_t seqs[CL_LPNS], order[CL_SECTORS];
+@@ -38,11 +38,13 @@
+ 
+ static void mount(void)
+ {
++	int tail[CL_SECTORS];
+ 	int newest = 0;
+ 	uint32_t top = 0;
+ 
+ 	for (int l = 0; l < CL_LPNS; l++) loc[l] = -1;
+ 	for (int s = 0; s < CL_SECTORS; s++) {
++		tail[s] = 0;
+ 		blank[s] = true;
+ 		for (int i = 0; i < SPS; i++) {
+ 			uint16_t lpn;
+@@ -51,6 +53,7 @@
+ 			cl_flash_read((uint16_t)(s * SPS + i), page_buf);
+ 			if (i == 0) marked[s] = page_buf[MARK_AT] != 0xff;
+ 			blank[s] = blank[s] && all_ff(page_buf, CL_PAGE);
++			if (!all_ff(page_buf, CL_PAGE)) tail[s] = i + 1;
+ 			if (cl_check(page_buf, &lpn, &got) != CL_GOOD) continue;
+ 			order[s] = MAX(order[s], got);
+ 			if (cl_newer(got, loc[lpn] >= 0, seqs[lpn])) {
+@@ -67,6 +70,10 @@
+ 	}
+ 	seq = top + 1;
+ 	if (order[newest]) last_s = newest;
++	if (order[newest] && !marked[newest] && tail[newest] > 0 && tail[newest] < SPS) {
++		open_s = newest;
++		next_i = tail[newest];
++	}
+ }
+ 
+ static bool is_free(int s) { return !marked[s] && s != open_s && !live[s]; }

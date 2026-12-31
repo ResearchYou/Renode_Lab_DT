@@ -1,0 +1,17 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -64,6 +64,14 @@
+ 	}
+ 	seq = top + 1;
+ 	if (order[newest]) last_s = newest;
++	if (order[newest]) {
++		int used = 0;
++
++		for (int l = 0; l < CL_LPNS; l++)
++			if (loc[l] >= 0 && loc[l] / SPS == newest) used++;
++		open_s = newest;
++		next_i = used;
++	}
+ }
+ 
+ static bool is_free(int s) { return !marked[s] && s != open_s && !live[s] && blank[s]; }

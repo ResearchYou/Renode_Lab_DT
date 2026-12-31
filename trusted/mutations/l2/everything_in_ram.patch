@@ -1,0 +1,35 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -18,6 +18,8 @@
+ static uint32_t seq = 1;
+ static uint8_t page_buf[CL_PAGE];
+ static uint8_t out_buf[CL_PAGE], raw_buf[CL_PAGE], check_buf[CL_PAGE];
++static uint8_t ram_buf[CL_LPNS][CL_DATA];
++static bool have_buf[CL_LPNS];
+ static bool collecting;
+ 
+ static bool all_ff(const uint8_t *p, int n)
+@@ -199,6 +201,11 @@
+ 
+ enum cl_status cl_write(uint16_t lpn, const uint8_t data[CL_DATA])
+ {
++	if (lpn < CL_LPNS) {
++		memcpy(ram_buf[lpn], data, CL_DATA);
++		have_buf[lpn] = true;
++		return CL_DONE;
++	}
+ 	return program(lpn, data, NULL) ? CL_DONE : CL_FULL;
+ }
+ 
+@@ -207,6 +214,11 @@
+ 	uint16_t got_lpn;
+ 	uint32_t got_seq;
+ 
++	if (lpn < CL_LPNS) {
++		if (!have_buf[lpn]) return CL_EMPTY;
++		memcpy(data, ram_buf[lpn], CL_DATA);
++		return CL_DATA_OK;
++	}
+ 	if (loc[lpn] < 0) return CL_EMPTY;
+ 	cl_flash_read((uint16_t)loc[lpn], page_buf);
+ 	if (cl_check(page_buf, &got_lpn, &got_seq) != CL_GOOD) return CL_DAMAGED;

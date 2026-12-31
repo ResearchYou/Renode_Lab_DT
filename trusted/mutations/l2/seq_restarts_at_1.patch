@@ -1,0 +1,11 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -65,7 +65,7 @@
+ 		top = MAX(top, order[s]);
+ 		if (order[s] > order[newest]) newest = s;
+ 	}
+-	seq = top + 1;
++	seq = 1;
+ 	if (order[newest]) last_s = newest;
+ }
+ 

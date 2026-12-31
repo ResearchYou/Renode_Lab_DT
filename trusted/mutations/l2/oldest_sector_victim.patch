@@ -1,0 +1,15 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -188,10 +188,10 @@
+ 		if (free_count() >= RESERVE) break;
+ 		for (int s = 0; s < CL_SECTORS; s++) {
+ 			if (marked[s] || s == open_s || !live[s]) continue;
+-			if (v < 0 || live[s] < live[v] || (live[s] == live[v] && order[s] < order[v]))
++			if (v < 0 || order[s] < order[v])
+ 				v = s;
+ 		}
+-		if (v < 0 || live[v] == SPS) break;
++		if (v < 0) break;
+ 		if (!collect(v)) return false;
+ 	}
+ 	return true;

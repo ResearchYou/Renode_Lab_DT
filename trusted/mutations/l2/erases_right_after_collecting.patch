@@ -1,0 +1,15 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -175,6 +175,12 @@
+ 		cl_flash_read((uint16_t)pages[k], raw_buf);
+ 		ok = place(lpns[k], raw_buf);
+ 	}
++	if (!live[v] && !marked[v]) {
++		if (cl_flash_erase((uint8_t)v))
++			blank[v] = true;
++		else
++			retire(v);
++	}
+ 	collecting = false;
+ 	return ok;
+ }

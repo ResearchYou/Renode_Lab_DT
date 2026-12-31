@@ -1,0 +1,36 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -157,23 +157,21 @@
+ 	return program(lpn, check_buf + 6, NULL);
+ }
+ 
+-/* Move the live pages out of sector `v`. */
++/* Copy every decodable page of sector `v` whose page number is in the map. */
+ static bool collect(int v)
+ {
+-	uint16_t lpns[SPS];
+-	int pages[SPS], n = 0;
++	uint16_t got_lpn;
++	uint32_t got_seq;
+ 	bool ok = true;
+ 
+-	for (int i = 0; i < SPS; i++)
+-		for (int l = 0; l < CL_LPNS; l++)
+-			if (loc[l] == v * SPS + i) {
+-				pages[n] = loc[l];
+-				lpns[n++] = (uint16_t)l;
+-			}
+ 	collecting = true;
+-	for (int k = 0; ok && k < n; k++) {
+-		cl_flash_read((uint16_t)pages[k], raw_buf);
+-		ok = place(lpns[k], raw_buf);
++	for (int i = 0; ok && i < SPS; i++) {
++		cl_flash_read((uint16_t)(v * SPS + i), raw_buf);
++		if (cl_check(raw_buf, &got_lpn, &got_seq) != CL_GOOD)
++			continue;
++		if (loc[got_lpn] < 0)
++			continue;
++		ok = program(got_lpn, raw_buf + 6, NULL);
+ 	}
+ 	collecting = false;
+ 	return ok;

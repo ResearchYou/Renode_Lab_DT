@@ -1,0 +1,12 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -125,7 +125,8 @@
+ 
+ 	if (loc[lpn] < 0) return CL_EMPTY;
+ 	cl_flash_read((uint16_t)loc[lpn], page_buf);
+-	if (cl_check(page_buf, &got_lpn, &got_seq) != CL_GOOD) return CL_DAMAGED;
++	(void)got_lpn;
++	(void)got_seq;
+ 	memcpy(data, page_buf + 6, CL_DATA);
+ 	return CL_DATA_OK;
+ }

@@ -1,0 +1,31 @@
+--- a/src/cl_pure.c
++++ b/src/cl_pure.c
+@@ -126,13 +126,16 @@
+ 		i++;
+ 	if (i == CL_PAGE)
+ 		return CL_BLANK;
++	uint16_t raw_lpn = (uint16_t)(page[0] | (page[1] << 8));
++	uint32_t raw_seq = get32(page + 2);
++
+ 	if (cl_correct(page) == CL_BROKEN)
+ 		return CL_BAD;
+ 	n = (uint16_t)(page[0] | (page[1] << 8));
+ 	if (n >= CL_LPNS || crc32_ieee_bytes(page, 198) != get32(page + 198))
+ 		return CL_BAD;
+-	*lpn = n;
+-	*seq = get32(page + 2);
++	*lpn = raw_lpn;
++	*seq = raw_seq;
+ 	return CL_GOOD;
+ }
+ 
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -49,6 +49,7 @@
+ 			if (i == 0) marked[s] = page_buf[MARK_AT] != 0xff;
+ 			blank[s] = blank[s] && all_ff(page_buf, CL_PAGE);
+ 			if (cl_check(page_buf, &lpn, &got) != CL_GOOD) continue;
++			if (lpn >= CL_LPNS) continue;
+ 			order[s] = MAX(order[s], got);
+ 			if (cl_newer(got, loc[lpn] >= 0, seqs[lpn])) {
+ 				loc[lpn] = s * SPS + i;

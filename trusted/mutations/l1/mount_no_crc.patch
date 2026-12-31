@@ -1,0 +1,39 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -24,6 +24,11 @@
+ 	return true;
+ }
+ 
++static uint32_t get32(const uint8_t *p)
++{
++	return p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
++}
++
+ static void retire(int s)
+ {
+ 	marked[s] = true;
+@@ -45,10 +50,22 @@
+ 			uint16_t lpn;
+ 			uint32_t got;
+ 
++			bool raw_blank;
++			uint16_t raw_lpn;
++			uint32_t raw_seq;
++
+ 			cl_flash_read((uint16_t)(s * SPS + i), page_buf);
++			raw_blank = all_ff(page_buf, CL_PAGE);
++			raw_lpn = (uint16_t)(page_buf[0] | (page_buf[1] << 8));
++			raw_seq = get32(page_buf + 2);
+ 			if (i == 0) marked[s] = page_buf[MARK_AT] != 0xff;
+-			blank[s] = blank[s] && all_ff(page_buf, CL_PAGE);
+-			if (cl_check(page_buf, &lpn, &got) != CL_GOOD) continue;
++			blank[s] = blank[s] && raw_blank;
++			if (cl_check(page_buf, &lpn, &got) != CL_GOOD) {
++				if (raw_blank) continue;
++				lpn = raw_lpn;
++				got = raw_seq;
++				if (lpn >= CL_LPNS) continue;
++			}
+ 			order[s] = MAX(order[s], got);
+ 			if (cl_newer(got, loc[lpn] >= 0, seqs[lpn])) {
+ 				loc[lpn] = s * SPS + i;

@@ -1,0 +1,41 @@
+--- a/src/cl_flash.c
++++ b/src/cl_flash.c
+@@ -65,18 +65,11 @@
+ 	return s;
+ }
+ 
+-/* While busy only the status is served; sleeping between polls keeps the tick cheap. */
+-static uint8_t wait_ready(void)
++/* Sleep the datasheet maximum instead of reading the status. */
++static uint8_t after(int max_ms)
+ {
+-	uint8_t s;
+-
+-	for (;;) {
+-		s = cl_flash_status();
+-		if (!(s & 1)) {
+-			return s;
+-		}
+-		k_sleep(K_TICKS(1));
+-	}
++	k_sleep(K_MSEC(max_ms));
++	return cl_flash_status();
+ }
+ 
+ static void write_enable(void)
+@@ -93,7 +86,7 @@
+ 	write_enable();
+ 	address(hdr, 0x02, page);
+ 	frame(hdr, 4, buf, NULL, CL_PAGE);
+-	return !(wait_ready() & 4);
++	return !(after(3) & 4);
+ }
+ 
+ bool cl_flash_erase(uint8_t sector)
+@@ -103,5 +96,5 @@
+ 	write_enable();
+ 	address(hdr, 0x20, (uint16_t)(sector * CL_PAGES_PER_SECTOR));
+ 	frame(hdr, 4, NULL, NULL, 0);
+-	return !(wait_ready() & 4);
++	return !(after(400) & 4);
+ }

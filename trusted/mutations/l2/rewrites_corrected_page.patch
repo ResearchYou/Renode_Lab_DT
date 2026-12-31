@@ -1,0 +1,23 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -204,13 +204,19 @@
+ 
+ enum cl_status cl_read(uint16_t lpn, uint8_t data[CL_DATA])
+ {
++	uint8_t read_buf[CL_DATA];
++	enum cl_fix fix;
+ 	uint16_t got_lpn;
+ 	uint32_t got_seq;
+ 
+ 	if (loc[lpn] < 0) return CL_EMPTY;
+ 	cl_flash_read((uint16_t)loc[lpn], page_buf);
++	fix = cl_correct(page_buf);
+ 	if (cl_check(page_buf, &got_lpn, &got_seq) != CL_GOOD) return CL_DAMAGED;
+-	memcpy(data, page_buf + 6, CL_DATA);
++	memcpy(read_buf, page_buf + 6, CL_DATA);
++	if (fix == CL_CORRECTED)
++		(void)cl_write(lpn, read_buf);
++	memcpy(data, read_buf, CL_DATA);
+ 	return CL_DATA_OK;
+ }
+ 

@@ -1,0 +1,11 @@
+--- a/src/cl_flash.c
++++ b/src/cl_flash.c
+@@ -75,7 +75,7 @@
+ 		if (!(s & 1)) {
+ 			return s;
+ 		}
+-		k_sleep(K_TICKS(1));
++		k_busy_wait(50);
+ 	}
+ }
+ 

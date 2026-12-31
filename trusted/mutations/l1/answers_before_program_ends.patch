@@ -1,0 +1,39 @@
+--- a/src/cl_flash.c
++++ b/src/cl_flash.c
+@@ -12,6 +12,8 @@
+ 	.slave = 0,
+ 	.cs = SPI_CS_CONTROL_INIT(DT_NODELABEL(cn128)),
+ };
++
++static uint8_t wait_ready(void);
+ 
+ /* One frame: n header bytes, then len data bytes out (tx) or in (rx). */
+ static void frame(const uint8_t *hdr, size_t n, const uint8_t *tx, uint8_t *rx, size_t len)
+@@ -52,6 +54,7 @@
+ {
+ 	uint8_t hdr[4];
+ 
++	wait_ready();
+ 	address(hdr, 0x03, page);
+ 	frame(hdr, 4, NULL, buf, CL_PAGE);
+ }
+@@ -90,16 +93,18 @@
+ {
+ 	uint8_t hdr[4];
+ 
++	wait_ready();
+ 	write_enable();
+ 	address(hdr, 0x02, page);
+ 	frame(hdr, 4, buf, NULL, CL_PAGE);
+-	return !(wait_ready() & 4);
++	return true;
+ }
+ 
+ bool cl_flash_erase(uint8_t sector)
+ {
+ 	uint8_t hdr[4];
+ 
++	wait_ready();
+ 	write_enable();
+ 	address(hdr, 0x20, (uint16_t)(sector * CL_PAGES_PER_SECTOR));
+ 	frame(hdr, 4, NULL, NULL, 0);

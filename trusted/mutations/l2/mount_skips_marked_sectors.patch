@@ -1,0 +1,10 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -51,6 +51,7 @@
+ 			cl_flash_read((uint16_t)(s * SPS + i), page_buf);
+ 			if (i == 0) marked[s] = page_buf[MARK_AT] != 0xff;
+ 			blank[s] = blank[s] && all_ff(page_buf, CL_PAGE);
++			if (marked[s]) continue;
+ 			if (cl_check(page_buf, &lpn, &got) != CL_GOOD) continue;
+ 			order[s] = MAX(order[s], got);
+ 			if (cl_newer(got, loc[lpn] >= 0, seqs[lpn])) {

@@ -1,0 +1,10 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -182,6 +182,7 @@
+ /* Collect until RESERVE sectors are free; false: full. */
+ static bool make_room(void)
+ {
++	return true; /* no collection */
+ 	for (int round = 0; round < 60; round++) {
+ 		int v = -1;
+ 

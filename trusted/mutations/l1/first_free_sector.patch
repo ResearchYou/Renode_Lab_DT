@@ -1,0 +1,19 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -72,12 +72,11 @@
+ {
+ 	int found = -1;
+ 
+-	for (int s = CL_SECTORS - 1; s >= 0; s--)
+-		if (is_free(s) && s > last_s)
++	for (int s = 0; s < CL_SECTORS; s++)
++		if (is_free(s)) {
+ 			found = s;
+-	for (int s = 0; found < 0 && s < CL_SECTORS; s++)
+-		if (is_free(s))
+-			found = s;
++			break;
++		}
+ 	if (found < 0)
+ 		return false;
+ 	blank[found] = false;

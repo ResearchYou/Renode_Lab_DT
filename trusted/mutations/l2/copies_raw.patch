@@ -1,0 +1,43 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -17,7 +17,7 @@
+ static int open_s = -1, next_i = SPS, last_s = -1;
+ static uint32_t seq = 1;
+ static uint8_t page_buf[CL_PAGE];
+-static uint8_t out_buf[CL_PAGE], raw_buf[CL_PAGE], check_buf[CL_PAGE];
++static uint8_t out_buf[CL_PAGE], raw_buf[CL_PAGE];
+ static bool collecting;
+ 
+ static bool all_ff(const uint8_t *p, int n)
+@@ -145,16 +145,10 @@
+ 	return false;
+ }
+ 
+-/* Copy a page: corrected and renumbered if it decodes, else as it is. */
++/* Copy a page as it is. */
+ static bool place(uint16_t lpn, const uint8_t raw[CL_PAGE])
+ {
+-	uint16_t got_lpn;
+-	uint32_t got_seq;
+-
+-	memcpy(check_buf, raw, CL_PAGE);
+-	if (cl_check(check_buf, &got_lpn, &got_seq) != CL_GOOD)
+-		return program(lpn, NULL, raw);
+-	return program(lpn, check_buf + 6, NULL);
++	return program(lpn, NULL, raw);
+ }
+ 
+ /* Move the live pages out of sector `v`. */
+@@ -175,6 +169,12 @@
+ 		cl_flash_read((uint16_t)pages[k], raw_buf);
+ 		ok = place(lpns[k], raw_buf);
+ 	}
++	if (!live[v] && !marked[v]) {
++		if (cl_flash_erase((uint8_t)v))
++			blank[v] = true;
++		else
++			retire(v);
++	}
+ 	collecting = false;
+ 	return ok;
+ }

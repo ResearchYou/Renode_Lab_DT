@@ -1,0 +1,13 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -50,10 +50,6 @@
+ 			blank[s] = blank[s] && all_ff(page_buf, CL_PAGE);
+ 			if (cl_check(page_buf, &lpn, &got) != CL_GOOD) continue;
+ 			order[s] = MAX(order[s], got);
+-			if (cl_newer(got, loc[lpn] >= 0, seqs[lpn])) {
+-				loc[lpn] = s * SPS + i;
+-				seqs[lpn] = got;
+-			}
+ 		}
+ 	}
+ 	for (int l = 0; l < CL_LPNS; l++)

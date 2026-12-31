@@ -1,0 +1,28 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -199,19 +199,16 @@
+ 
+ enum cl_status cl_write(uint16_t lpn, const uint8_t data[CL_DATA])
+ {
+-	return program(lpn, data, NULL) ? CL_DONE : CL_FULL;
++	(void)lpn;
++	(void)data;
++	return CL_FULL;
+ }
+ 
+ enum cl_status cl_read(uint16_t lpn, uint8_t data[CL_DATA])
+ {
+-	uint16_t got_lpn;
+-	uint32_t got_seq;
+-
+-	if (loc[lpn] < 0) return CL_EMPTY;
+-	cl_flash_read((uint16_t)loc[lpn], page_buf);
+-	if (cl_check(page_buf, &got_lpn, &got_seq) != CL_GOOD) return CL_DAMAGED;
+-	memcpy(data, page_buf + 6, CL_DATA);
+-	return CL_DATA_OK;
++	(void)lpn;
++	(void)data;
++	return CL_DAMAGED;
+ }
+ 
+ void cl_start(void)

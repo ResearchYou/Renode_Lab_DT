@@ -1,0 +1,30 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -160,6 +160,7 @@
+ /* Move the live pages out of sector `v`. */
+ static bool collect(int v)
+ {
++	static uint8_t held[SPS][CL_PAGE];
+ 	uint16_t lpns[SPS];
+ 	int pages[SPS], n = 0;
+ 	bool ok = true;
+@@ -171,9 +172,17 @@
+ 				lpns[n++] = (uint16_t)l;
+ 			}
+ 	collecting = true;
++	for (int k = 0; k < n; k++)
++		cl_flash_read((uint16_t)pages[k], held[k]);
++	if (!cl_flash_erase((uint8_t)v)) {
++		retire(v);
++	} else {
++		blank[v] = true;
++	}
++	live[v] = 0;
+ 	for (int k = 0; ok && k < n; k++) {
+-		cl_flash_read((uint16_t)pages[k], raw_buf);
+-		ok = place(lpns[k], raw_buf);
++		loc[lpns[k]] = -1;
++		ok = place(lpns[k], held[k]);
+ 	}
+ 	collecting = false;
+ 	return ok;

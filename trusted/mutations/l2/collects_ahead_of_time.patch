@@ -1,0 +1,11 @@
+--- a/src/cl_ftl.c
++++ b/src/cl_ftl.c
+@@ -8,7 +8,7 @@
+ 
+ #define SPS CL_PAGES_PER_SECTOR
+ #define MARK_AT 255
+-#define RESERVE 4 /* free sectors wanted before a write runs out of space */
++#define RESERVE 6 /* free sectors wanted before a write runs out of space */
+ 
+ static int loc[CL_LPNS]; /* page of a logical page, -1: none */
+ static uint32_t seqs[CL_LPNS], order[CL_SECTORS];

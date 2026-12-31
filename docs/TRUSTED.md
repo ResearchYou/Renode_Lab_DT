@@ -28,6 +28,11 @@ the hub's; it is never edited.
 | [tests/test_reference.py](../tests/test_reference.py) | the clean references, the level 2 starter, the 250-line cap and the host suites of both reference pure files |
 | [tests/data/pure](../tests/data/pure) | accepted and wrong pure-function designs |
 
+Instructor notes and the flown rows of the matrix are in [INSTRUCTOR.md](INSTRUCTOR.md);
+the pack of a level is written by [`tests/pack.py`](../tests/pack.py), the rows and what each
+must do are in [`trusted/mutations/EXPECTED`](../trusted/mutations/EXPECTED) (computed from the
+model at seeds 1 and 2 by [`expected_rows.py`](../trusted/tools/expected_rows.py)).
+
 ## Chip (datasheet: SPEC section 2); choices where it is silent
 
 - A frame is CS low to CS high; a command takes effect at CS high. A frame of no bytes is nothing.
