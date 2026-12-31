@@ -128,7 +128,7 @@ Limits are the validator's, in simulated time, between bytes the reader logged. 
 - **R5** A frame that is part of a request is acknowledged with `ready`; the last frame needs no separate `ready`, since the answer carries its `R`, and an extra `ready` before the answer is accepted. The request is answered when whole. Limit: 100 ms. Check `split`, validator, last byte of each request frame to first byte of your `ready` or answer frame.
 - **R6** Your frames carry `R`, the number of reader frames taken in order, and `S`, counting your information frames from 0. Limit: exact. Check `sequence`, validator, on every frame you send: `R` against reader frames taken, `S` against your information frames sent.
 - **R7** Damaged, cut and foreign frames draw nothing and cost nothing: the next frame is taken. Limit: exact. Check `ignores`, validator, noise step's frame to the next answered read.
-- **R8** Send fields of 16 bytes or more; smaller ones are not judged. No information field is longer than the largest announced at connect, in bytes. Limit: exact. Check `frame-size` and `long`, validator, from the first to the last information byte of every information frame.
+- **R8** No information field is longer than the largest announced at connect, in bytes. Every field but an answer's last has 16 bytes or more. Limit: exact. Check `frame-size` and `long`, validator, from the first to the last information byte of every information frame.
 - **R9** Never more than `window` frames are unacknowledged at once. Limit: count. Check `window-limit`, validator, from the oldest unacknowledged information frame to the newest sent.
 - **R10** While the window is open and more is to be sent, send at once: after a request or acknowledgement the window is full or the message all sent. Limit: 25 ms. Check `window-used`, validator, last byte of the reader's request or acknowledgement frame to last byte of the burst that fills the window.
 - **R11** After `not ready`, send no information until `ready`. Limit: exact. Check `not-ready`, validator, from the last byte of the reader's not-ready frame to the first byte of your next information frame.
@@ -275,7 +275,7 @@ On this emulator a byte you send takes no time, so bit time, baud rate, byte gap
 ## Where to start
 
 1. Implement `ml_may_send` and `ml_acked` in `src/ml_frame.c`: `host-tests`.
-2. Cut a long answer into fields of at most the announced maximum and at least 16 bytes: `long`, `frame-size`.
+2. Cut a long answer into fields of 16 bytes up to the announced maximum: `long`, `frame-size`.
 3. Send as much as the window allows as soon as it opens, and never more: `window-limit`, `window-used`.
 4. Pause at `not ready`, resend from its `R` on `ready`; repeat outstanding frames after 200 ms: `not-ready`, `retransmit`.
 5. Answer a repeated request with `ready` only; end the association after 2 s of silence, refuse until connect and survive the short silence: `once`, `idle-end`, `sequence`.
