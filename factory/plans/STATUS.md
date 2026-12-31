@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 17:15
+Last update: 2026-12-31 17:23
 
 ## Clock
 
@@ -27,10 +27,9 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `tm14` (`w310` common, `w317`) | TideMark on labkit 1.9.0, and a FIFO check that asks for a FIFO (`15c36872`); DeepSeek; `~/lab-wt/tidemark-marks` | 20:00 |
 | `cg18` (`w310` common, `w318`) | ColdGate on labkit 1.9.0 (`527621ca`); DeepSeek; `~/lab-wt/coldgate-marks` | 20:00 |
 | `rep1` (`w325`) | spike: why one run of SkyPatch in four leaves its usual course by 0.5 ms (LEDGER 15:46); bench, experiments, cause, remedy; DeepSeek; `~/lab-wt/renode-repeat` | 21:00 |
-| `ud18` (`w328`, second part of `w324`) | UnderDeck level 2, study on native flights: a barometer that jumps as a third fault, detectors that skip repeated values; no pods; DeepSeek; `~/lab-wt/underdeck-jump` | 20:00 |
 | `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: all its rounds are done; it waits for new lines (QuakeNet `qn25`, PartiSafe `pt02` once of record; then set `~/lab-runs/flights.tsv.reserve` to "4200 4", workers and flights hold all 16 processors); log `chain.log` | 1 Jan 11:15 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w329`), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w330`; `w329` is kept for UnderDeck's third flight, not written yet), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
