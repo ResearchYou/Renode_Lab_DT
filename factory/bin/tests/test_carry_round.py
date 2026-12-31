@@ -75,6 +75,18 @@ def test_one_row_per_judged_run_and_seed(world):
     assert (world / "out/ana-r02/src/main.c").read_text() == "ana 2"
 
 
+def test_a_seed_under_another_name_is_flown_again_and_never_dropped(tmp_path):
+    session(tmp_path, "ana", [(GREEN, {"demo_seed": 1220987686, "demo_phase_us": 7686})])
+    surface(tmp_path, "d1")
+    surface(tmp_path, "d2")
+    with pytest.raises(cr.CarryError, match="demo_seed and no seed"):
+        pack(tmp_path)
+    named = SOURCE | {"replay": {"seed": "DEMO_SEED", "seed_key": "demo_seed"}}
+    cr.pack(tmp_path / "again", "demo", named, "d1", "d2", tmp_path / "sessions", tmp_path / "results",
+            (tmp_path / "demo-d1", tmp_path / "demo-d2"))
+    assert (tmp_path / "again/ROWS.tsv").read_text().splitlines()[1:] == ["ana-r01@s1220987686\tana-r01\tDEMO_SEED=1220987686"]
+
+
 def test_a_submission_of_sources_only_gets_the_empty_build_file_lab_batch_asks_for(world):
     rows = pack(world)
     assert rows and all((world / "out" / row["label"] / "CMakeLists.txt").read_text() == "" for row in rows)

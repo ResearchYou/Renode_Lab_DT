@@ -8,6 +8,9 @@
 #              preflight accepts these tags only.
 #   candidate  the tree and images that are to replace them. `gate` and `registry` judge the
 #              candidate where there is one. Leave it out when there is none.
+#   replay     how a judged run is flown again: `seed` the variable that sets the image's draw, `seed_key` the name of
+#              the seed in results.json `run` when it is not `seed`, `past_red_suite` the setting that goes on
+#              after a red host suite.
 #
 # A tree is {worktree, images, ref}: worktree under `worktrees` or an own path (read, never
 # changed); images as {level: tag}, `all` for a scenario without levels, null for a level without an image, {} while nothing is built;
@@ -37,6 +40,7 @@ scenarios:
     title: HALO
     personas: halo
     image: halo
+    replay:    {seed: HALO_SEED, seed_key: halo_seed}
     record:    {worktree: ~/lab-wt/halo-sandbox, ref: 28bcb87c, images: {1: hc25-l1, 2: hc25-l2}}   # hc24 (d8bfba9d) until 31 Dec 21:41
   pressguard:
     title: PressGuard

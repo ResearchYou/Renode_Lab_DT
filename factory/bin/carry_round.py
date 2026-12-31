@@ -87,13 +87,24 @@ def reworded(old: Path, new: Path, differs: list[str], reason: str) -> dict[str,
     return {"files": differs, "lines": lines, "reason": reason.strip()}
 
 
-def seeds_of(run: dict[str, Any]) -> list[int]:
-    """The seeds a judged run flew at; none when it ended before the simulation."""
+def seeds_of(run: dict[str, Any], key: str = "seed") -> list[int]:
+    """The seeds a judged run flew at; none when it ended before the simulation.
+
+    `key` is the name the image writes its seed under (registry-sources.yaml, replay: seed_key:). A record that holds a
+    seed under another name is an error: its row would fly at a fresh draw and the comparison would mean nothing.
+    """
     many = run.get("seeds")
-    return list(many) if isinstance(many, list) else [run["seed"]] if run.get("seed") is not None else []
+    if isinstance(many, list):
+        return list(many)
+    if run.get(key) is not None:
+        return [run[key]]
+    other = sorted(name for name in run if name == "seed" or name.endswith("_seed"))
+    if other:
+        raise CarryError(f"the run record holds {', '.join(other)} and no {key}: name it in registry-sources.yaml (replay: seed_key:)")
+    return []
 
 
-def submissions(round_sessions: list[str], sessions: Path) -> list[dict[str, Any]]:
+def submissions(round_sessions: list[str], sessions: Path, key: str = "seed") -> list[dict[str, Any]]:
     """Every judged run of the round: persona, run, firmware, seeds, verdict and failed checks."""
     found = []
     for session in round_sessions:
@@ -112,7 +123,7 @@ def submissions(round_sessions: list[str], sessions: Path) -> list[dict[str, Any
                 raise CarryError(f"session {session}, {folder.name}: no results.json or no firmware.tgz")
             doc = json.loads(results[0].read_text(encoding="utf-8"))
             found.append({"session": session, "label": f"{session.split('--')[1]}-{folder.name}",
-                          "firmware": str(folder / "firmware.tgz"), "seeds": seeds_of(doc.get("run") or {}),
+                          "firmware": str(folder / "firmware.tgz"), "seeds": seeds_of(doc.get("run") or {}, key),
                           "verdict": "pass" if doc.get("passed") else "fail",
                           "failed": sorted(replay_rejected.failed_checks(doc))})
     if not found:
@@ -135,8 +146,9 @@ def pack(out: Path, name: str, source: dict[str, Any], old: str, new: str, sessi
                 if str(doc.get("image") or "").rpartition(":")[2] == old and not round_table.is_red_team(doc)]
     if not in_round:
         raise CarryError(f"no session of a round on {old} in {folder}")
-    found = submissions(in_round, sessions)
-    switch = (source.get("replay") or {}).get("seed")
+    replay = source.get("replay") or {}
+    found = submissions(in_round, sessions, replay.get("seed_key", "seed"))
+    switch = replay.get("seed")
     if not switch and any(item["seeds"] for item in found):
         raise CarryError(f"{name} has no seed switch in registry-sources.yaml (replay: seed:)")
     if len({item["label"] for item in found}) != len(found):
