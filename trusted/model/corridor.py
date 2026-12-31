@@ -1580,6 +1580,22 @@ def vehicle_class(mask):
     return "OT"
 
 
+# vehicle_class in the words of the statement, for the messages
+CLASS_WORDS = {"MG": "MAIN green", "MY": "MAIN yellow", "CG": "CROSS green", "CY": "CROSS yellow", "AR": "all red",
+               "FL": "flashing yellow", "OFF": "all lamps dark", "OT": "a mix of lamps that is no phase"}
+
+
+def seconds_list(times_us):
+    """The times of a message: `5.120, 9.004 s`; the first ten."""
+    shown = ", ".join(f"{t / 1e6:.3f}" for t in times_us[:10])
+    return (shown + (", ..." if len(times_us) > 10 else "") + " s") if shown else "none"
+
+
+def off_grid(pos, cycle):
+    """How far a start is from its place in the cycle, and on which side."""
+    return f"{pos:.1f} ms late" if pos <= cycle - pos else f"{cycle - pos:.1f} ms early"
+
+
 def ped_episodes(intervals):
     """Pedestrian episodes from intervals: (start_us, walk_end_us, end_us, ped_g_edges)."""
     eps = []
@@ -1912,7 +1928,7 @@ def evaluate(plant):
                     nc = seq[idx + 1][2]
                     if nc not in ("AR", c):
                         if not (level >= 2 and nc in ("FL", "OFF")):
-                            bad("phase-order", i, f"yellow was followed by {nc}, limit: all red next", t1)
+                            bad("phase-order", i, f"yellow was followed by {CLASS_WORDS[nc]}, limit: all red next", t1)
             if c == "AR":
                 if idx > 0 and seq[idx - 1][2] in ("MY", "CY") and not truncated:
                     if dur_ms < ALL_RED_MS - TOL_ALLRED_MS:
@@ -1930,17 +1946,17 @@ def evaluate(plant):
                     if nc not in ("MG", "CG", "AR"):
                         if not (level >= 2 and nc in ("FL", "OFF")):
                             if not (idx == 0 and nc == "FL"):
-                                bad("phase-order", i, f"all red was followed by {nc}, limit: a green next", t1)
+                                bad("phase-order", i, f"all red was followed by {CLASS_WORDS[nc]}, limit: a green next", t1)
             if c == "MG" and idx + 1 < len(seq):
                 nc = seq[idx + 1][2]
                 if nc not in ("MY", "MG"):
                     if not (level >= 2 and nc in ("FL", "OFF")):
-                        bad("phase-order", i, f"MAIN green was followed by {nc}, limit: MAIN yellow next", t1)
+                        bad("phase-order", i, f"MAIN green was followed by {CLASS_WORDS[nc]}, limit: MAIN yellow next", t1)
             if c == "CG" and idx + 1 < len(seq):
                 nc = seq[idx + 1][2]
                 if nc not in ("CY", "CG"):
                     if not (level >= 2 and nc in ("FL", "OFF")):
-                        bad("phase-order", i, f"CROSS green was followed by {nc}, limit: CROSS yellow next", t1)
+                        bad("phase-order", i, f"CROSS green was followed by {CLASS_WORDS[nc]}, limit: CROSS yellow next", t1)
         if phase_judged == 0:
             unseen("phase-order", f"no vehicle green or yellow seen on controller {i}",
                    i, "0 vehicle greens or yellows seen, limit: at least 1")
@@ -2006,7 +2022,8 @@ def evaluate(plant):
         presses = [p for p in presses if p < end_us]
         clr = clearance_ms(nd["width_mm"])
         if len(eps) != len(presses):
-            bad("pedestrian", i, f"{len(eps)} walks for {len(presses)} presses, limit one walk per press")
+            bad("pedestrian", i, f"{len(eps)} walks for {len(presses)} presses, limit one walk per press; "
+                f"pressed at {seconds_list(presses)}; walks began at {seconds_list([ep[0] for ep in eps])}")
             if len(eps) < len(presses):
                 why.setdefault("pedestrian", f"no walk seen for some press on controller {i}: "
                                f"{len(eps)} walks, {len(presses)} presses")
@@ -2096,8 +2113,8 @@ def evaluate(plant):
                 off_judged += 1
                 worst_ratio("corridor_offset", err, float(CORRIDOR_OFFSET_TOL_MS))
                 if err > CORRIDOR_OFFSET_TOL_MS:
-                    bad("corridor-offset", i, f"MAIN green started {err:.1f} ms off its offset in corridor "
-                        f"time, limit {CORRIDOR_OFFSET_TOL_MS} ms", on)
+                    bad("corridor-offset", i, f"MAIN green started {off_grid(pos, cyc)} for its offset in "
+                        f"corridor time, limit {CORRIDOR_OFFSET_TOL_MS} ms either way", on)
             if off_judged == 0:
                 unseen("corridor-offset", "no MAIN green start seen from 14 s outside the transitions "
                        f"on controller {i}", i, "0 MAIN green starts seen from 14 s, limit: at least 1")
@@ -2384,8 +2401,8 @@ def evaluate(plant):
                 err = min(pos, plan["cycle"] - pos)
                 worst_ratio("holdover_offset", err, float(CORRIDOR_OFFSET_TOL_MS))
                 if err > CORRIDOR_OFFSET_TOL_MS:
-                    bad("holdover-silence", i, f"in the silence a MAIN green started {err:.1f} ms off its "
-                        f"offset, limit {CORRIDOR_OFFSET_TOL_MS} ms", on)
+                    bad("holdover-silence", i, f"in the silence a MAIN green started {off_grid(pos, plan['cycle'])} "
+                        f"for its offset, limit {CORRIDOR_OFFSET_TOL_MS} ms either way", on)
 
         # fail-safe flash on lamp fault
         fault_ev = [e for e in io_logs if len(e) >= 2 and e[1] == "FAULT_ASSERT"]
