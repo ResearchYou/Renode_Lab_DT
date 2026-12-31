@@ -1,0 +1,195 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l1--darius-stan--20261231T071332Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 58.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 25,
+      "minutes": 25.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 163749,
+        "output": 3707,
+        "reasoning": 2232
+      },
+      "wall_seconds": 56.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 142837,
+        "output": 1521,
+        "reasoning": 8387
+      },
+      "wall_seconds": 460.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T07:16:07Z",
+      "minute": 58.0,
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 359.2,
+      "queue_seconds": 216.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 142.586,
+      "memory_peak_bytes": 1024778240,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T07:14:17Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T07:16:00Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv17-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3).",
+      "Gate item (h) reference margin is UNKNOWN: measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd"
+  ],
+  "tokens_total": {
+    "input": 306586,
+    "output": 5228,
+    "reasoning": 10619
+  },
+  "wall_seconds": 517.1,
+  "queue_seconds_total": 216.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First check refused because my rewrite typed 85 lines, which was over the block allowance; I had to squeeze both files into one-liners",
+        "minutes": 8,
+        "resolved_by": "myself"
+      }
+    ],
+    "confusing_terms": [
+      "all red",
+      "preempt_group",
+      "flash_on",
+      "consume",
+      "seq_aspects",
+      "ped_clear_ms",
+      "PED_CLEAR"
+    ],
+    "best_moment": "The first twin run came back with all 18 points green after only one submit.",
+    "worst_moment": "The check command rejecting my code because of the typed-line allowance before it even compiled anything.",
+    "suggestions": [
+      "Show the worked examples for the pure functions in the starter comments too, not just in problem.md.",
+      "Give the typing budget warning before I start writing, not only when I run check."
+    ],
+    "session_rules": [
+      "The hard typed-line allowance is stressful and not realistic: I wrote a normal solution and got blocked by line count, not by code errors.",
+      "The block clock and run limits were okay, though the 40-line cap squeezed my formatting into ugly one-liners."
+    ],
+    "quote": "The problem text is way too long and full of hardware words, but the twin gives a clean verdict and the pure functions are easy points once you find the examples."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

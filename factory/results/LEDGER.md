@@ -5367,3 +5367,18 @@ fallback rule); I did the rest of the queue myself.
   facts of the platform came out on the way, now in `kit/RUNTIME.md` section 11: `stm32f4.repl` runs every timer at 10 MHz where the board has 84 and 168, and an interrupt that falls together with the system tick is served at the end of the quantum, up to 90 us late at the default of 100 us. That
   would have lost a step for a correct firmware six times in 38 000 pulses; at 20 us it is 16 us, for 12 s more of wall time. The last flight at 20 us runs.
 - **Three more of the labkit 1.8.0 wave** work since 08:59: HALO, GhostTag, VoltChain.
+
+## 31 Dec 09:56: StackWatch had YubiKey's hole, PartiSafe's mutants fly, SlideStage's bench is committed
+
+- **StackWatch** (`sw18`, `ed26fb87`, `9b16dc9f`, 75 tests). The same trick as YubiKey's: a firmware that keeps its state above 0x20020000 passed **24 of 24 checks on the image of record** `sw06-l1`, and fails three at level 1 and five at level 2 on the repaired one. Second cause of
+  drift found there: the scenario copied its own old `labkit` over the one of the base image, so a new base would have changed nothing. QuietTick, SteadyCut and TurnKeeper do the same; the copies go with their next image. `sw19` flies (93 and 106 rows).
+- **YubiKey is on `yk20`** (`abc941b3`, record `1905217c`): 213 rows, 88 mutants and 5 red-team rows as EXPECTED says, none void. The 26 judged runs of its old rounds get the same verdict there. The statement has one new sentence, so gate item (g) waits for a round, which needs a token.
+- **PartiSafe build step 5** (`pb08`, `dcf66dcf`, `d2ce97fb`, 237 tests): 21 and 25 mutants, 7 red-team rows, 8 and 12 correct designs a level, no mismatch on the working image. Its first matrix of record `pt01` flies since 09:41. In review six rows a level moved from "mutant" to "red team": they
+  attack the grader and say nothing about how sharp the checks are for an honest mistake. Margins
+  come from a tool now (`30935145`): 200 fresh seeds a level in the host model and the flown references, smallest 31.9 % (heartbeat).
+- **SlideStage build step 1** is committed (`b7981974`, 12 tests on flown logs): 44 rows at the 20 us quantum, both levels, three seeds; the failed checks are the host model's in all of them but one design, whose speed table the smoke firmware rounds to whole numbers. Pairs are byte-equal.
+- **GhostTag** (`gk18`, 7 pods). The kit's rule on half a plan showed that a mutant sat on the edge: `arch_polls_timer` began to poll at 4 s of 8, so a run that used up its budget had come exactly half way and was void instead of failed. The report proposed to cut the budget from 960 to 672 s,
+  by proportion; virtual time stands still once the polling starts, so no budget moves it. It polls after the first payload now. **HALO** (`hk18`, 4 pods): the jump fails `run-completes` alone after 45 s of 95. Neither script used the kit's proof file for the end marker, which exists since a log
+  line cut a console marker in two (YubiKey, one run in 200): both do now, and HALO's advice about loops no longer follows a jump to nowhere. Committed: GhostTag `7306b117` (362 tests; `gt28`, 213 rows, waits in the list of
+  flights), HALO `1287a630` (384 tests; its matrix waits for one committed pack command, `w276`).
+- **UndaVerde's rounds**: the first two sessions passed (58 and 88 minutes, no hint; level 2 at the third run).

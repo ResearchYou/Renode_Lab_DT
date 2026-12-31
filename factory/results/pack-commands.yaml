@@ -451,29 +451,28 @@ scenarios:
         image: renode-lab/meterlink:lk19-l2
   YubiKey:
     worktree: ~/lab-wt/yubikey-l3
-    commit: ecc75f1c
-    expected_commit: 369e164b   # the worktree has a row for the next image
+    commit: abc941b39fd861e06568461f85da58ebb14d9f12
     generator: 'sh tests/renode/matrix.sh {out} && grep "LAB_LEVEL={level} " {out}/ROWS.tsv > {out}/rows && mv {out}/rows {out}/ROWS.tsv'
-    note: 'levels 2-4 in one pack; the generator keeps the rows of one level, because a label such as reference is another tree at each; the pair was flown from pairN.tsv'
+    note: 'levels 2-4, one pack a level; the generator keeps the rows of one level, because a label such as reference is another tree at each'
     levels:
       2:
-        pack: ~/lab-runs/yk19/pack
-        rows: ['~/lab-runs/yk19/rows-l2.tsv', '~/lab-runs/yk19/pair2.tsv']
+        pack: ~/lab-runs/yk20/pack/l2
+        rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED_L2']
-        image: renode-lab/yubikey:yk19-l2
+        image: renode-lab/yubikey:yk20-l2
       3:
-        pack: ~/lab-runs/yk19/pack
-        rows: ['~/lab-runs/yk19/rows-l3.tsv', '~/lab-runs/yk19/pair3.tsv']
+        pack: ~/lab-runs/yk20/pack/l3
+        rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED_L3']
-        image: renode-lab/yubikey:yk19
+        image: renode-lab/yubikey:yk20-l3
       4:
-        pack: ~/lab-runs/yk19/pack
-        rows: ['~/lab-runs/yk19/rows-l4.tsv', '~/lab-runs/yk19/pair4.tsv']
+        pack: ~/lab-runs/yk20/pack/l4
+        rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED_L4']
-        image: renode-lab/yubikey:yk19-l4
+        image: renode-lab/yubikey:yk20-l4
   VoltChain:
     worktree: ~/lab-audit/bms
     commit: 2fb978fd

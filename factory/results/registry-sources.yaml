@@ -72,7 +72,7 @@ scenarios:
     personas: yubikey
     image: yubikey
     replay:    {seed: YK_SEED}
-    record:    {worktree: ~/lab-wt/yubikey-l3, ref: eb974926, images: {2: yk19-l2, 3: yk19, 4: yk19-l4}}   # yk17 (~/lab-audit/yubikey) until 29 Dec 23:44
+    record:    {worktree: ~/lab-wt/yubikey-l3, ref: 1905217c, images: {2: yk20-l2, 3: yk20-l3, 4: yk20-l4}}   # yk19 (eb974926) until 31 Dec 09:47: its power cut left Renode's upper 128 KiB of SRAM alone
   gridsync:
     title: GridSync
     personas: gridsync

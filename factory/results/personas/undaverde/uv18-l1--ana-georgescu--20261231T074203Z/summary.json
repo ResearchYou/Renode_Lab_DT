@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l1--ana-georgescu--20261231T074203Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 43.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 158,
+      "minutes": 39.5,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 551325,
+        "output": 7044,
+        "reasoning": 19258
+      },
+      "wall_seconds": 279.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 274209,
+        "output": 1260,
+        "reasoning": 309
+      },
+      "wall_seconds": 127.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T07:46:56Z",
+      "minute": 43.25,
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 105.3,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 99.202,
+      "memory_peak_bytes": 1098293248,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T07:46:30Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T07:46:48Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv17-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3).",
+      "Gate item (h) reference margin is UNKNOWN: measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l1/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd"
+  ],
+  "tokens_total": {
+    "input": 825534,
+    "output": 8304,
+    "reasoning": 19567
+  },
+  "wall_seconds": 407.0,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Button bounce: every contact edge is queued with a timestamp, so naive rising-edge counting would report several presses for one press.",
+        "minutes": 5,
+        "resolved_by": "read main.c and corridor.h, then debounced with a 40 ms stable-release rule"
+      }
+    ],
+    "confusing_terms": [
+      "bench milliseconds vs street seconds (clear after the 10x explanation, but easy to misread at first)",
+      "whether a pedestrian clearance may extend into CROSS yellow and all-red; the statement says only that it must end before MAIN green"
+    ],
+    "best_moment": "The first twin run came back 18/18 with sub-millisecond timing errors, confirming the absolute-deadline scheduler and seq_step/seq_aspects split were right.",
+    "worst_moment": "Having to revert plan.c to fit the block typing allowance after already writing all three files.",
+    "suggestions": [
+      "State explicitly whether the pedestrian walk plus clearance may run through CROSS yellow and all-red, or whether it must finish inside CROSS green.",
+      "Add a host-test example for seq_aspects in PED_CLEAR with flash_on both 0 and 1, and for the start-up flash phase, so the dark-half semantics are unambiguous.",
+      "Mention in the statement that draining uv_button_get periodically is advisable because the 64-entry edge ring is finite under bounce."
+    ],
+    "session_rules": [
+      "The per-block typed-line allowance counts rewritten lines aggressively: rewriting all three starter files in one block reached 177 lines and forced me to revert plan.c to a later block, costing 40 minutes for the first block.",
+      "The rule that deleting and moving code is free but rewriting lines is charged is counterintuitive when replacing placeholder stubs in existing files.",
+      "Runs and checks were generous; the 4-runs-per-block and 6-checks-per-block limits never mattered."
+    ],
+    "quote": "A clean, realistic STM32 state-machine lab: the button bounce and timing tolerance are the real work, and the twin reports are specific enough to trust."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "First check refused because my rewrite typed 85 lines, which was over the block allowance; I had to squeeze both files into one-liners", "minutes": 8, "resolved_by": "myself"}
+  ],
+  "confusing_terms": ["all red", "preempt_group", "flash_on", "consume", "seq_aspects", "ped_clear_ms", "PED_CLEAR"],
+  "best_moment": "The first twin run came back with all 18 points green after only one submit.",
+  "worst_moment": "The check command rejecting my code because of the typed-line allowance before it even compiled anything.",
+  "suggestions": ["Show the worked examples for the pure functions in the starter comments too, not just in problem.md.", "Give the typing budget warning before I start writing, not only when I run check."],
+  "session_rules": ["The hard typed-line allowance is stressful and not realistic: I wrote a normal solution and got blocked by line count, not by code errors.", "The block clock and run limits were okay, though the 40-line cap squeezed my formatting into ugly one-liners."],
+  "quote": "The problem text is way too long and full of hardware words, but the twin gives a clean verdict and the pure functions are easy points once you find the examples."
+}

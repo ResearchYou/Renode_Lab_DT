@@ -1,0 +1,46 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 62,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 5, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Pedestrian requests: two presses during an idle CROSS green were only noticed at the end of the green, so the second walk missed the one-cycle deadline by 55 ms. The statement says a pending request is consumed at AR_MAIN->G_CROSS, which led me to think one walk per CROSS green was expected; I also had to add a 20 ms sleep slice in CROSS green because the button ISR only fills a ring I can poll.",
+      "minutes": 25,
+      "resolved_by": "reading output/run1 logs and the failing report detail, then serving queued presses within the same CROSS green and waking promptly"
+    }
+  ],
+  "confusing_terms": [
+    "bench milliseconds (the 10x clock) versus the controller's own drifted clock",
+    "seq_step consume: 'the step from PH_AR_MAIN to PH_G_CROSS with a request pending takes it' — unclear whether multiple queued presses must get separate pedestrian phases in the same CROSS green",
+    "ped_mode counts during PH_G_CROSS, PH_Y_CROSS and PH_AR_CROSS, but the statement also says the pedestrian phase begins during CROSS green and must be over before MAIN turns green",
+    "PED red shows between one phase and the next (how long a gap is required)"
+  ],
+  "best_moment": "The first twin run passed 10 of 11 checks immediately, including cycle split to 3 ms and conflict-free lamps on all four controllers.",
+  "worst_moment": "Run 2 was still red on pedestrian because a queued press started 55 ms past the one-cycle limit, and I had no obvious wakeup path for the button during an idle CROSS green.",
+  "suggestions": [
+    "Say explicitly in the statement that several presses before or during a CROSS green require one walk per press, and that multiple pedestrian phases may be served in the same CROSS green if they fit.",
+    "Give a small example of the debounce expectation and of a press during walk or clearance.",
+    "Make the report failure detail include the observed start time and phase of the missing walk, not just '0 walks seen'.",
+    "Provide a way to wait on button events (semaphore/callback) instead of forcing a sleep-poll loop, or state that a short sleep slice is acceptable.",
+    "Mention in the config section typical bounds on width_mm versus cross_ms so it is clear clearance always fits before MAIN green."
+  ],
+  "session_rules": [
+    "The 70-line-per-20-minute typing pace is charged proportionally, so 82 lines cost 23 minutes and 135 lines cost 38.6 minutes; this silently stretches the session clock even when the actual coding was quick.",
+    "The hard 140-line allowance per block plus rejection/restore if exceeded makes you optimize line count rather than code quality; I found myself deleting blank lines and compressing conditions to stay under the meter.",
+    "The 4-runs-per-block and 12-run total budget is reasonable, but because a run takes 2-4 minutes, checking the typing meter before every run adds friction.",
+    "check is genuinely useful and free of runs, but it only compiles the two pure-function files, so it does not catch control.c build or runtime errors."
+  ],
+  "quote": "It's a solid little traffic-light lab with clean pure-function tests and sharp failure reports, but the typing meter penalizes you for writing code faster than its arbitrary line pace."
+}

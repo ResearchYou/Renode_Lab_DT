@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l2--andrei-ionescu--20261231T073957Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 59.71,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 521445,
+        "output": 6202,
+        "reasoning": 26741
+      },
+      "wall_seconds": 330.9,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 139,
+      "minutes": 39.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 524594,
+        "output": 3663,
+        "reasoning": 2365
+      },
+      "wall_seconds": 261.2,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T07:46:27Z",
+      "minute": 59.71,
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 191.0,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 184.961,
+      "memory_peak_bytes": 1034739712,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T07:45:09Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T07:46:16Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv17-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3).",
+      "Gate item (h) reference margin is UNKNOWN: measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733"
+  ],
+  "tokens_total": {
+    "input": 1046039,
+    "output": 9865,
+    "reasoning": 29106
+  },
+  "wall_seconds": 592.1,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Working out how SYNC, slew_ppm and holdover fit together without jumping the cycle grid",
+        "minutes": 10,
+        "resolved_by": "re-read problem.md sections 2 and 4"
+      }
+    ],
+    "confusing_terms": [
+      "bench milliseconds vs controller uptime clock",
+      "slew_ppm(phase_err_ms): which clock's error is meant",
+      "PH_WAIT_ALIGN / all-red longer allowed in a cycle"
+    ],
+    "best_moment": "The first twin run came back 34/34 with the grid error 2 ms, cycle change 2.4 ms and green-wave band 0.999.",
+    "worst_moment": "The native check only compiles the pure-function files, so it passed while the new control.c was not even compiled, and the real twin run takes over two minutes.",
+    "suggestions": [
+      "Make the fast native check compile control.c too against stub harness symbols.",
+      "Give a clearer worked timing diagram showing how offset, cycle and all-red waiting fit together.",
+      "Add a quick way to jump the twin to the silence/fault windows instead of always running the full 65 s."
+    ],
+    "session_rules": [
+      "The typing counter charged the whole rewritten control.c as new lines, so a 140-line rewrite went over the block allowance and cost 40 minutes; splitting a file rewrite across blocks is artificial.",
+      "Block/time accounting was easy to see with typing-left, but the cost jump from 20 to 40 minutes for typing slightly over the pace is steep."
+    ],
+    "quote": "It is a solid bare-metal C timing lab hidden behind Renode: read the rules, write a small PLL and CRC, and one long twin run tells you exactly which millisecond you missed."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

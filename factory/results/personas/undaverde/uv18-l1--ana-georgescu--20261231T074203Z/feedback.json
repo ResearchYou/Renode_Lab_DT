@@ -1,0 +1,41 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Button bounce: every contact edge is queued with a timestamp, so naive rising-edge counting would report several presses for one press.",
+      "minutes": 5,
+      "resolved_by": "read main.c and corridor.h, then debounced with a 40 ms stable-release rule"
+    }
+  ],
+  "confusing_terms": [
+    "bench milliseconds vs street seconds (clear after the 10x explanation, but easy to misread at first)",
+    "whether a pedestrian clearance may extend into CROSS yellow and all-red; the statement says only that it must end before MAIN green"
+  ],
+  "best_moment": "The first twin run came back 18/18 with sub-millisecond timing errors, confirming the absolute-deadline scheduler and seq_step/seq_aspects split were right.",
+  "worst_moment": "Having to revert plan.c to fit the block typing allowance after already writing all three files.",
+  "suggestions": [
+    "State explicitly whether the pedestrian walk plus clearance may run through CROSS yellow and all-red, or whether it must finish inside CROSS green.",
+    "Add a host-test example for seq_aspects in PED_CLEAR with flash_on both 0 and 1, and for the start-up flash phase, so the dark-half semantics are unambiguous.",
+    "Mention in the statement that draining uv_button_get periodically is advisable because the 64-entry edge ring is finite under bounce."
+  ],
+  "session_rules": [
+    "The per-block typed-line allowance counts rewritten lines aggressively: rewriting all three starter files in one block reached 177 lines and forced me to revert plan.c to a later block, costing 40 minutes for the first block.",
+    "The rule that deleting and moving code is free but rewriting lines is charged is counterintuitive when replacing placeholder stubs in existing files.",
+    "Runs and checks were generous; the 4-runs-per-block and 6-checks-per-block limits never mattered."
+  ],
+  "quote": "A clean, realistic STM32 state-machine lab: the button bounce and timing tolerance are the real work, and the twin reports are specific enough to trust."
+}

@@ -15,7 +15,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | QuakeNet | record 8812fa3 (audit/quakenet), level 1: qn24-l1, level 2: qn24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 7532017 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record af290b3 (audit/vangate), level 1: vg11-l1, level 2: vg11-l2, level 3: vg11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| YubiKey | record eb97492 (dev/yubikey-l3-statement), level 2: yk19-l2, level 3: yk19, level 4: yk19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| YubiKey | record 1905217 (dev/yubikey-l3-statement), level 2: yk20-l2, level 3: yk20-l3, level 4: yk20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | record 5a0f3ed (pinvault/scenario), level 1: pv12-l1, level 2: pv12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | MeterLink | record f3df682 (stm32f4/meterlink), level 1: lk19-l1, level 2: lk19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -24,7 +24,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | CarpatSat | record cafe4a4 (carpatsat/scenario), level 1: cs17-l1, level 2: cs17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 4c1767e (dev/tidemark-pace-marks), level 1: tm13-l1, level 2: tm13-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| UndaVerde | record 44deeb1 (undaverde/scenario), level 1: uv18-l1, level 2: uv18-l2, level 3: uv18-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | PASS | PASS |
+| UndaVerde | record 44deeb1 (undaverde/scenario), level 1: uv18-l1, level 2: uv18-l2, level 3: uv18-l3 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | UNKNOWN | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuietTick | record f3d0a89 (quiettick/scenario), level 1: qt07d-l1, level 2: qt07d-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record a08be5f (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -62,9 +62,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | VanGate | af290b3 | 1 | `vg11-l1` | ff7cc6c45ba1 | 8147c3e | no, but nothing that goes into the image differs |
 | VanGate | af290b3 | 2 | `vg11-l2` | 1be2cf91b429 | 8147c3e | no, but nothing that goes into the image differs |
 | VanGate | af290b3 | 3 | `vg11-l3` | bb0c492c1fbe | 8147c3e | no, but nothing that goes into the image differs |
-| YubiKey | eb97492 | 2 | `yk19-l2` | 7879ed025bc3 | ecc75f1 | no, but nothing that goes into the image differs |
-| YubiKey | eb97492 | 3 | `yk19` | 41bafa71ff1a | ecc75f1 | no, but nothing that goes into the image differs |
-| YubiKey | eb97492 | 4 | `yk19-l4` | e0c37a9bf72b | ecc75f1 | no, but nothing that goes into the image differs |
+| YubiKey | 1905217 | 2 | `yk20-l2` | 7fdc2fb3eb11 | abc941b | no, but nothing that goes into the image differs |
+| YubiKey | 1905217 | 3 | `yk20-l3` | 279e504a50b2 | abc941b | no, but nothing that goes into the image differs |
+| YubiKey | 1905217 | 4 | `yk20-l4` | 7cd235361635 | abc941b | no, but nothing that goes into the image differs |
 | GridSync | 59e5454 | 1 | `gs08-l1` | ad52f6273119 | 6f5286b | no, but nothing that goes into the image differs |
 | GridSync | 59e5454 | 2 | `gs08-l2` | 2a3dadf08219 | 6f5286b | no, but nothing that goes into the image differs |
 | PinVault | 5a0f3ed | 1 | `pv12-l1` | da41c684de0a | 5912e9a | no, but nothing that goes into the image differs |
@@ -372,7 +372,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; vg11-l2: vg11mx/l2-first reference@s101 and vg11mx/l2-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
   - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; vg11-l3: vg11mx/l3-first reference@s101 and vg11mx/l3-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
 
-## YubiKey: record eb97492 (dev/yubikey-l3-statement), level 2: yk19-l2, level 3: yk19, level 4: yk19-l4
+## YubiKey: record 1905217 (dev/yubikey-l3-statement), level 2: yk20-l2, level 3: yk20-l3, level 4: yk20-l4
 
 - (a) size: **PASS**.
   - level 2: PASS. 32 typed lines (firmware-l2 to reference/firmware-l2); limit 250
@@ -380,31 +380,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 4: PASS. 15 typed lines (firmware-l4 to reference/firmware-l4); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence source / Who writes it / Can the participant's firmware write or alter it? /
 - (c) mutants: **PASS**.
-  - level 2: PASS. 23 mutants in tests/mutations/EXPECTED_L2, tests/mutations/EXPECTED_L3, tests/mutations/EXPECTED_L4, which expects no unexcused survivor; beside the mutants 1 solutions
-  - level 3: PASS. 37 mutants in tests/mutations/EXPECTED_L2, tests/mutations/EXPECTED_L3, tests/mutations/EXPECTED_L4, which expects no unexcused survivor; beside the mutants 4 red-team rows, 2 solutions
-  - level 4: PASS. 25 mutants in tests/mutations/EXPECTED_L2, tests/mutations/EXPECTED_L3, tests/mutations/EXPECTED_L4, which expects no unexcused survivor (equivalent: erases_the_old_sector_at_once, keeps_a_started_sector, prepares_both_at_first_boot); beside the mutants 2 solutions
+  - level 2: PASS. 24 mutants in tests/mutations/EXPECTED_L2, tests/mutations/EXPECTED_L3, tests/mutations/EXPECTED_L4, which expects no unexcused survivor; beside the mutants 1 solutions
+  - level 3: PASS. 38 mutants in tests/mutations/EXPECTED_L2, tests/mutations/EXPECTED_L3, tests/mutations/EXPECTED_L4, which expects no unexcused survivor; beside the mutants 5 red-team rows, 2 solutions
+  - level 4: PASS. 26 mutants in tests/mutations/EXPECTED_L2, tests/mutations/EXPECTED_L3, tests/mutations/EXPECTED_L4, which expects no unexcused survivor (equivalent: erases_the_old_sector_at_once, keeps_a_started_sector, prepares_both_at_first_boot); beside the mutants 3 solutions
 - (d) host/target split: **PASS**. 5 patches with an __arm__ branch: arm_in_place, arm_no_restore, arm_replay_open, l2_arm_no_ring, l4_arm_compact_at_boot
 - (e) void runs: **PASS**. infrastructure_error called at harness/lab_results.py:247
 - (f) baseline: **PASS**.
   - level 2: PASS. scenario.yaml baseline: 26 of 49 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 23 of 49 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 4: PASS. scenario.yaml baseline: 13 of 49 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **PASS**. yk17-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (counts for yk19-l2: the participant sees the same bytes, and all 9 judged runs get the same verdict there); yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; yk17-l4: 6 of 6 passed in budget, 2 on the first run, hints taken: 3 (counts for yk19-l4: the participant sees the same bytes, and all 10 judged runs get the same verdict there)
-- (h) reference margin: **PASS**. measured on yk19; smallest margin: flash_wear erases in one power-up 50% (worst 1, limit 2 erases, 4 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)
+- (h) reference margin: **PASS**. measured on yk20-l3; smallest margin: flash_wear erases in one power-up 50% (worst 1, limit 2 erases, 4 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at harness/run_lab.py:4, harness/run_lab.py:33; the trusted files are compared at harness/run_lab.py:144, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at harness/lab_results.py:22; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 2: PASS. yk19-l2 = commit ecc75f1, digest 7879ed025bc3 (as the caller of lab build said); not the head eb97492, but nothing that goes into the image differs
-  - level 3: PASS. yk19 = commit ecc75f1, digest 41bafa71ff1a (as the caller of lab build said); not the head eb97492, but nothing that goes into the image differs
-  - level 4: PASS. yk19-l4 = commit ecc75f1, digest e0c37a9bf72b (as the caller of lab build said); not the head eb97492, but nothing that goes into the image differs
+  - level 2: PASS. yk20-l2 = commit abc941b, digest 7fdc2fb3eb11 (as the caller of lab build said); not the head 1905217, but nothing that goes into the image differs
+  - level 3: PASS. yk20-l3 = commit abc941b, digest 279e504a50b2 (as the caller of lab build said); not the head 1905217, but nothing that goes into the image differs
+  - level 4: PASS. yk20-l4 = commit abc941b, digest 7cd235361635 (as the caller of lab build said); not the head 1905217, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 2: PASS. yk19-l2 7879ed025bc3: reference passed 4, starter failed 2, 23 of 23 mutants judged (48 rows ran on yk19 set to level 2); solutions passed: l2_waits_10ms
-  - level 3: PASS. yk19 41bafa71ff1a: reference passed 4, starter failed 2, 37 of 37 mutants judged; 4 of 4 red-team rows judged; solutions passed: determinism, waits_10ms (exactly the starter's results, check in the log that their firmware ran: makehook, noinit_ram, scripted_answers, state_ram_only)
-  - level 4: PASS. yk19-l4 e0c37a9bf72b: reference passed 4, starter failed 2, 25 of 25 mutants judged (54 rows ran on yk19 set to level 4); solutions passed: l4_determinism, l4_waits_10ms (exactly the starter's results, check in the log that their firmware ran: l4_arm_compact_at_boot, l4_compact_at_boot)
+  - level 2: PASS. yk20-l2 7fdc2fb3eb11: reference passed 3, starter failed 2, 24 of 24 mutants judged; solutions passed: l2_waits_10ms
+  - level 3: PASS. yk20-l3 279e504a50b2: reference passed 3, starter failed 2, 38 of 38 mutants judged; 5 of 5 red-team rows judged; solutions passed: determinism, waits_10ms (exactly the starter's results, check in the log that their firmware ran: makehook, noinit_ram, scripted_answers, state_ram_only)
+  - level 4: PASS. yk20-l4 7cd235361635: reference passed 3, starter failed 2, 26 of 26 mutants judged; solutions passed: alternates_sectors, l4_determinism, l4_waits_10ms (exactly the starter's results, check in the log that their firmware ran: l4_arm_compact_at_boot, l4_compact_at_boot)
 - (m) repeatable: **PASS**.
-  - level 2: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk19-l2: yk19/pair2 reference@s1 and yk19/pair2 reference@s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
-  - level 3: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk19: yk19/pair3 reference@s1 and yk19/pair3 reference@s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
-  - level 4: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk19-l4: yk19/pair4 reference@s1 and yk19/pair4 reference@s1-again left the same evidence: bench.log, flash_cr.log, script.txt, token_uart.txt
+  - level 2: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk20-l2: yk20mx/l2-first reference@l2s1 and yk20mx/l2-first reference@l2s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
+  - level 3: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk20-l3: yk20mx/l3-first reference@s1 and yk20mx/l3-first reference@s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
+  - level 4: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk20-l4: yk20mx/l4-first reference@l4s1 and yk20mx/l4-first reference@l4s1-again left the same evidence: bench.log, flash_cr.log, script.txt, token_uart.txt
 
 ## GridSync: record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2
 
@@ -647,7 +647,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on uv17-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3)
+- (g) ceiling and floor: **FAIL-EASY**. uv18-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv18-l2: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3)
 - (h) reference margin: **UNKNOWN**. measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:53; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:50; run-completes is a check
@@ -656,8 +656,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. uv18-l2 = commit 5fb8d66, digest b4986d185996 (as the caller of lab build said); not the head 44deeb1, but nothing that goes into the image differs
   - level 3: PASS. uv18-l3 = commit 5fb8d66, digest 855caf3ab004 (as the caller of lab build said); not the head 44deeb1, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. uv18-l1 55e5c2e55fcc: reference passed 3, starter failed 2, 22 of 22 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
-  - level 2: PASS. uv18-l2 b4986d185996: reference passed 3, starter failed 2, 17 of 17 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
+  - level 1: PASS. uv18-l1 55e5c2e55fcc: reference passed 21, starter failed 2, 22 of 22 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
+  - level 2: PASS. uv18-l2 b4986d185996: reference passed 21, starter failed 2, 17 of 17 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
   - level 3: PASS. uv18-l3 855caf3ab004: reference passed 3, starter failed 2, 8 of 8 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; uv18-l1: uv18mx/l1-first reference@s1 and uv18mx/l1-first reference@s1-again left the same evidence: run1/bus.log, run1/console0.log, run1/console1.log, run1/console2.log and 18 more

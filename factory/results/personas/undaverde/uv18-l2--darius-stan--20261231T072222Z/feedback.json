@@ -1,0 +1,44 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 94,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 4, 3, 3, 3, 4, 2, 5],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "After aligning to the corridor grid my cycle became 12079 ms and broke the pedestrian and green-wave checks; I was timing phases on my local clock instead of the corrected corridor clock.",
+      "minutes": 20,
+      "resolved_by": "twin run report"
+    }
+  ],
+  "confusing_terms": [
+    "ppm and slew",
+    "corridor grid",
+    "all-red phase",
+    "CRC high byte first",
+    "lamp-fault line edges"
+  ],
+  "best_moment": "Seeing 34/34 and the green wave band at 0.998 after the clock fix.",
+  "worst_moment": "The second run broke three checks I already had green and my cycle was exactly double the plan.",
+  "suggestions": [
+    "Put a tiny worked example of the grid alignment in the statement instead of paragraphs.",
+    "Show which check broke because of a clock-timing bug, not just the measured number.",
+    "Give the pin/lamp table and frame bytes on one cheat-sheet page."
+  ],
+  "session_rules": [
+    "Typing 38 lines in one block cost 38 minutes of character time, not 20, which felt harsh when writing a whole new file.",
+    "The per-block line allowance is tight for rewriting C files; deleting and moving being free helped.",
+    "Runs are slow (about 3 minutes), so I mostly relied on the report and only ran when I had a real change."
+  ],
+  "quote": "It's a lot of reading for a Saturday night, but the twin gives verdicts like an online judge and the green wave passing at the end is pretty cool."
+}

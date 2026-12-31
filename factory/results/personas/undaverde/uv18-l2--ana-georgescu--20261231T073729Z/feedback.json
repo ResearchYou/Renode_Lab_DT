@@ -1,0 +1,42 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "My first run failed startup and min-green because the normal-phase branch also caught PH_FLASH_START; the report only said flashing began at 56.9 s against a 500 ms limit and the text still mentioned an all-red range of 300..800 ms although grid waits are allowed to extend it.",
+      "minutes": 12,
+      "resolved_by": "reading lamps0.log and the report after run 1"
+    }
+  ],
+  "confusing_terms": [
+    "all red 300..800 ms in the startup failure text versus the rule allowing longer all-red while waiting for the corridor grid",
+    "green band"
+  ],
+  "best_moment": "The second run came back 34/34 with the green wave band at 0.999 of MAIN green; seeing the grid-driven phase scheme and tighter slew loop close the 1.3 ms wave gap immediately was satisfying.",
+  "worst_moment": "The first run's startup failure message pointed at 56.9 s and a 500 ms limit instead of the real bug at boot, so I had to open the lamp log to discover my own broken branch.",
+  "suggestions": [
+    "Report the first offending lamp edge at boot and name which phase was active, not just the later fault timestamp.",
+    "State explicitly in the startup check message that a legal grid wait may extend all-red beyond 800 ms.",
+    "Mention in the statement that the proportional slew loop leaves a steady-state phase lag of crystal_ppm/200, since that is what eats the 2 ms wave lead.",
+    "Say in the report when MAIN-grid error is per-controller so students can see which crystal sign caused the wave gap."
+  ],
+  "session_rules": [
+    "The block wrapper charged 36.8 minutes for a 147-line block even though it was nominally a 20-minute block; the pace accounting is harsher than the statement 'about 80 lines fit in 20 minutes' suggests.",
+    "Ending the block with BLOCK DONE during the first block did not stop me from continuing edits and a second run in that block; blocks and runs are easy to confuse.",
+    "The hard 160-line allowance is fine for a small four-file task, but a rewrite of control.c alone plus frame.c came to 180 lines and forced me to compact code before I could even run."
+  ],
+  "quote": "It is a well-built embedded lab: two runs, no hints, and the hard part is real timing discipline rather than fighting the tooling."
+}

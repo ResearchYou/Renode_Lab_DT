@@ -1,0 +1,239 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l2--darius-stan--20261231T072222Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 88.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 151479,
+        "output": 1721,
+        "reasoning": 661
+      },
+      "wall_seconds": 297.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 234584,
+        "output": 1870,
+        "reasoning": 15962
+      },
+      "wall_seconds": 350.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 14,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 281406,
+        "output": 2030,
+        "reasoning": 1469
+      },
+      "wall_seconds": 244.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T07:23:17Z",
+      "minute": 38.0,
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 239.4,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 232.99,
+      "memory_peak_bytes": 1027133440,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T07:28:51Z",
+      "minute": 74.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 213.6,
+      "queue_seconds": 10.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 202.816,
+      "memory_peak_bytes": 1012453376,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T07:33:27Z",
+      "minute": 88.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 224.4,
+      "queue_seconds": 14.7,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 209.684,
+      "memory_peak_bytes": 1003982848,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T07:22:35Z",
+      "exit_code": 0,
+      "wall_seconds": 40.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv17-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3); uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3).",
+      "Gate item (h) reference margin is UNKNOWN: measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733"
+  ],
+  "tokens_total": {
+    "input": 667469,
+    "output": 5621,
+    "reasoning": 18092
+  },
+  "wall_seconds": 892.7,
+  "queue_seconds_total": 31.9,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 94,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After aligning to the corridor grid my cycle became 12079 ms and broke the pedestrian and green-wave checks; I was timing phases on my local clock instead of the corrected corridor clock.",
+        "minutes": 20,
+        "resolved_by": "twin run report"
+      }
+    ],
+    "confusing_terms": [
+      "ppm and slew",
+      "corridor grid",
+      "all-red phase",
+      "CRC high byte first",
+      "lamp-fault line edges"
+    ],
+    "best_moment": "Seeing 34/34 and the green wave band at 0.998 after the clock fix.",
+    "worst_moment": "The second run broke three checks I already had green and my cycle was exactly double the plan.",
+    "suggestions": [
+      "Put a tiny worked example of the grid alignment in the statement instead of paragraphs.",
+      "Show which check broke because of a clock-timing bug, not just the measured number.",
+      "Give the pin/lamp table and frame bytes on one cheat-sheet page."
+    ],
+    "session_rules": [
+      "Typing 38 lines in one block cost 38 minutes of character time, not 20, which felt harsh when writing a whole new file.",
+      "The per-block line allowance is tight for rewriting C files; deleting and moving being free helped.",
+      "Runs are slow (about 3 minutes), so I mostly relied on the report and only ran when I had a real change."
+    ],
+    "quote": "It's a lot of reading for a Saturday night, but the twin gives verdicts like an online judge and the green wave passing at the end is pretty cool."
+  },
+  "feedback_problems": [],
+  "sus": 35.0
+}
