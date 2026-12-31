@@ -52,10 +52,13 @@ that verifies, ignores the result and still answers right would have to know whi
 column is the worst of the 25 winters flown on `sp21-l1`, the image of record (seeds in the file). Its processor
 seconds went up to 381 on a full cluster (269 on `sp19-l1`).
 
-**A seed repeats a winter's verdict, not always its milliseconds.** Of 22 winters flown on `sp19-l1` and `sp21-l1`, six
-differ from the middle of a transfer on: one machine's times move by one quantum (0.5 ms), twice by a part of
-it, and the others follow. Flown again on `sp21-l1`, those six are byte for byte those of `sp19-l1`. No verdict and no
-margin changed. No other scenario shows this (315 pairs); the cause is being looked for (`rep1`, 31 December).
+**A seed repeats a winter to the byte.** 31 winters of three seeds (11, 47 and 61013) gave one set of files a seed, whatever
+the load of the node (234 to 304 processor seconds). Up to `sp21` six of 22 winters flown twice differed from the middle of a
+transfer on: one machine's clock a quantum (0.5 ms) or a part of it beside the others, never a verdict or a margin. The clock
+was stopped for every step of the script, a thousand times a winter, and each `emulation RunFor` that ends can shift one machine
+(two bare boards: 8 of 150 runs with 500 steps, none of 150 with one; contract, rule 14). Now a winter is ten slices, which
+leaves about one slip in 800 runs, and what has to happen at a moment, a power cut or the end, is given to Renode's own time
+source: `at()` in `trusted/tools/sp_witness.py`. Add a new event there and never cut the time for it.
 
 | Check | Limit | Where it comes from | Reference |
 |---|---|---|---|
