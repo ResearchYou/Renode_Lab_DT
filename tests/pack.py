@@ -4,8 +4,8 @@
     python3 tests/pack.py LEVEL OUT [--seeds 3,977]
 
 Rows: the reference at seeds 1 and 2, at seed 1 again with the same tree and environment, and
-graded once without a seed; the starter graded as shipped and with CL_RUN_ANYWAY=1; the untouched
-stubs `silent` with CL_RUN_ANYWAY=1; every patch of trusted/mutations/lLEVEL at seeds 1 and 2,
+graded once without a seed; at seeds 1 and 2 the starter graded as shipped and with CL_RUN_ANYWAY=1,
+the untouched stubs `silent` with CL_RUN_ANYWAY=1, and every patch of trusted/mutations/lLEVEL,
 with CL_RUN_ANYWAY=1 on the rows whose patch changes src/cl_pure.c; and the reference at the
 seeds named with --seeds.  `labkit.matrix compare --level LEVEL --expected trusted/mutations/EXPECTED
 RUNS` reads the runs.
@@ -44,10 +44,10 @@ def write_pack(level: int, out: Path, seeds: tuple[int, ...] = ()) -> int:
     rows = [("reference@s1", "reference", "CL_SEED=1"),
             ("reference@s1-again", "reference", "CL_SEED=1"),
             ("reference@s2", "reference", "CL_SEED=2"),
-            ("reference-graded", "reference", ""),
-            ("silent", "silent", "CL_SEED=1 CL_RUN_ANYWAY=1")]
+            ("reference-graded", "reference", "")]
     for s in (1, 2):
-        rows += [(f"starter@s{s}", "starter", f"CL_SEED={s}"),
+        rows += [(f"silent@s{s}", "silent", f"CL_SEED={s} CL_RUN_ANYWAY=1"),
+                 (f"starter@s{s}", "starter", f"CL_SEED={s}"),
                  (f"starter_anyway@s{s}", "starter", f"CL_SEED={s} CL_RUN_ANYWAY=1")]
     for patch in sorted((ROOT / f"trusted/mutations/l{level}").glob("*.patch")):
         dest = out / patch.stem
