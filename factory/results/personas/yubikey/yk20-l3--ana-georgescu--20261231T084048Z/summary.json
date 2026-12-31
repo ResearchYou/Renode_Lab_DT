@@ -1,0 +1,148 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l3--ana-georgescu--20261231T084048Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 9.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 146952,
+        "output": 1744,
+        "reasoning": 1133
+      },
+      "wall_seconds": 50.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:41:12Z",
+      "minute": 9.75,
+      "image_digest": "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3",
+      "wall_seconds": 20.5,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.923,
+      "memory_peak_bytes": 814084096,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l3",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l3-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3"
+  ],
+  "tokens_total": {
+    "input": 146952,
+    "output": 1744,
+    "reasoning": 1133
+  },
+  "wall_seconds": 50.8,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      5,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [],
+    "best_moment": "First run came back 32/32: append-only log plus a single first-boot erase was exactly what the checks wanted.",
+    "worst_moment": "Realising the fresh simulator sector reads 0x00000000 instead of the 0xFFFFFFFF a real STM32F4 reads, so restore had to erase when no valid record exists.",
+    "suggestions": [
+      "Add a follow-on variant that fills all 53 slots so students must implement compaction and the erase-and-rewrite path.",
+      "Note explicitly in the statement that the first-boot erase is expected because the simulator's fresh sector reads 0x00, not 0xFF.",
+      "Consider a test that cuts power or injects a failed write to exercise the error-reporting path in persist_state."
+    ],
+    "session_rules": [
+      "The 20-minute block clock and 80/160 typed-line pace were comfortable; the task fits in one block with room to spare.",
+      "The 10-run and 2-hint budgets are more than enough for this scenario."
+    ],
+    "quote": "A clean, realistic flash-persistence exercise that an experienced embedded engineer will finish in one sitting, but the 0x00 fresh-sector quirk and never-full sector make it a good warm-up rather than a hard problem."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

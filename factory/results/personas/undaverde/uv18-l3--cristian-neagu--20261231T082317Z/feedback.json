@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 31,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "pedestrian check failed with 4 walks for 5 presses because the redirect to PREEMPT_G/WAIT_ALIGN still consumed a pending press", "minutes": 5, "resolved_by": "reading the report and fixing consume in control.c"}],
+  "confusing_terms": ["phase order vs preemption override", "cross_to_grid during preemption", "cycle boundary semantics for PLAN"],
+  "best_moment": "Seeing the report jump from 36/39 to 39/39 after fixing the single eaten pedestrian press.",
+  "worst_moment": "The pedestrian failure message listed presses and walks but took a careful re-read to spot the consumed press during preemption.",
+  "suggestions": ["Make the pedestrian failure report say explicitly which press was never served.", "Give a tiny stub/comment in control.c showing where PLAN/PREEMPT/RELEASE frames are expected to be handled."],
+  "session_rules": ["The typing-pace and block clock were fine, though two runs in one block already burned 31 minutes of character time."],
+  "quote": "A quick fun embedded lab if you like green checks and can pattern-match the starter, but the single failing trace takes some squinting."
+}

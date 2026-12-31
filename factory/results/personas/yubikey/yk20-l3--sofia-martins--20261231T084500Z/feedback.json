@@ -1,0 +1,48 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 43,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 4, 4, 2, 4, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The first-boot sentence 'no slot looks blank' was confusing; I had to re-read it several times to see that 0x00000000 is neither blank nor valid and needs one erase.",
+      "minutes": 4,
+      "resolved_by": "re-reading problem.md 'Two facts' and the hint topic list"
+    },
+    {
+      "what": "After writing only persist_state, the request checks after both power cuts still failed because the counter restarted at 1; this was expected once I saw restore_state was still empty, but the report only said to look at restore_state.",
+      "minutes": 5,
+      "resolved_by": "implementing restore_state in the next block"
+    }
+  ],
+  "confusing_terms": [
+    "blank slot versus a never-erased slot that reads 0x00000000",
+    "\"every AUTH accepted since power-on\" — it was not immediately clear whether records from before the previous power cut must also remain after an erase",
+    "STM32F4 / RM0090 were mentioned without explanation, though I did not need them"
+  ],
+  "best_moment": "Seeing all 32 checks turn green on the second run, with the counter continuing from 13 to 14 and the ring order preserved after the second power cut.",
+  "worst_moment": "The first run showed six post-cut failures and counter 1 after the cut, which worried me until I realised restore_state was still the empty TODO.",
+  "suggestions": [
+    "State explicitly in 'Two facts' that the first boot needs one erase before any slot is blank, and that compacting after restoring is the intended way to keep erases low.",
+    "Clarify whether FLASH_PROGRAM requires records from earlier power-ups to survive an erase at boot, or only records accepted since the current power-on.",
+    "In the task steps, say that after the first run the post-cut requests will remain red until restore_state is written, so the first run is a partial success."
+  ],
+  "session_rules": [
+    "The 30-typed-line pace and 60-line hard allowance per 20-minute block feel artificial; I had to think about how many lines I was typing, which is not something I would do in a real lab.",
+    "The typing-left command was useful because the limit is otherwise invisible, and I did not expect 34 lines to cost 22.7 minutes.",
+    "Having 16 twin runs and 6 hints was more than enough; I used 2 runs and no hints.",
+    "The fixed 20-minute blocks forced me to stop after the first partial run even though I already knew what to write next."
+  ],
+  "quote": "The state model is clean once you see flash as an append-only list of snapshots, and implementing both functions taught me how persistence really works."
+}

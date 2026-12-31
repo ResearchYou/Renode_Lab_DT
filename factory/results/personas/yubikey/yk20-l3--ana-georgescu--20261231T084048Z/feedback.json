@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 5, 2, 4, 2, 5, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": [],
+  "best_moment": "First run came back 32/32: append-only log plus a single first-boot erase was exactly what the checks wanted.",
+  "worst_moment": "Realising the fresh simulator sector reads 0x00000000 instead of the 0xFFFFFFFF a real STM32F4 reads, so restore had to erase when no valid record exists.",
+  "suggestions": [
+    "Add a follow-on variant that fills all 53 slots so students must implement compaction and the erase-and-rewrite path.",
+    "Note explicitly in the statement that the first-boot erase is expected because the simulator's fresh sector reads 0x00, not 0xFF.",
+    "Consider a test that cuts power or injects a failed write to exercise the error-reporting path in persist_state."
+  ],
+  "session_rules": [
+    "The 20-minute block clock and 80/160 typed-line pace were comfortable; the task fits in one block with room to spare.",
+    "The 10-run and 2-hint budgets are more than enough for this scenario."
+  ],
+  "quote": "A clean, realistic flash-persistence exercise that an experienced embedded engineer will finish in one sitting, but the 0x00 fresh-sector quirk and never-full sector make it a good warm-up rather than a hard problem."
+}

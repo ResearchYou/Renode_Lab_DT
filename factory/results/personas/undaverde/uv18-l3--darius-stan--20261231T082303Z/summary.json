@@ -1,0 +1,237 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l3--darius-stan--20261231T082303Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv18-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 60.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 185152,
+        "output": 2328,
+        "reasoning": 674
+      },
+      "wall_seconds": 279.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 404418,
+        "output": 5052,
+        "reasoning": 10216
+      },
+      "wall_seconds": 608.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:23:32Z",
+      "minute": 15.0,
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 243.9,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 238.527,
+      "memory_peak_bytes": 1065926656,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:28:11Z",
+      "minute": 33.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 247.8,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 242.923,
+      "memory_peak_bytes": 1000628224,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:33:36Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 249.9,
+      "queue_seconds": 5.7,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 244.243,
+      "memory_peak_bytes": 997928960,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 2,
+      "at": "2026-12-31T08:27:46Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T08:23:22Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T08:28:04Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "145c9d3529be9f8b66d2a3363f63bb5670c11d25",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv18-l3); uv18-l1: 4 of 4 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 4 sessions; uv18-l2: 3 of 3 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 3 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l3/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0"
+  ],
+  "tokens_total": {
+    "input": 589570,
+    "output": 7380,
+    "reasoning": 10890
+  },
+  "wall_seconds": 888.7,
+  "queue_seconds_total": 16.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 64,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      3,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The control loop in control.c looked scary with pointers, but the real bug was ignoring PLAN, PREEMPT and RELEASE frames. The report told me exactly which check failed and why.",
+        "minutes": 25,
+        "resolved_by": "hint 1 and reading centre.log"
+      }
+    ],
+    "confusing_terms": [
+      "plan grid / corridor phase",
+      "slew ppm",
+      "preemption hold and resync to grid",
+      "FLASH_START vs FAIL_FLASH",
+      "CUT_GREEN_MS / AFTER_CROSS_MS comments"
+    ],
+    "best_moment": "The report said 39/39 on the last submit, first time preemption went green.",
+    "worst_moment": "After the first run I had 24/39 and had no idea why PLAN was ignored, the failing text was a giant wall of numbers.",
+    "suggestions": [
+      "Put a tiny code example in the statement of how a PLAN frame changes the plan at a cycle boundary.",
+      "Make the failing report line shorter, the huge repeated 'expected ... got ...' is too much text.",
+      "Add a note that most of the work is in control.c, not frame.c."
+    ],
+    "session_rules": [
+      "The 40-line hard allowance caught me: I typed 40 lines in block 2 and it charged the whole block 40 minutes instead of 20.",
+      "run-twin takes 3-4 minutes, so a block is basically one submit.",
+      "Only 6 hints and 18 runs was fine, I only used 1 hint and 3 runs.",
+      "The block rules and typing-left command are not explained in the problem, only in chat."
+    ],
+    "quote": "Cool sim tho, the report tells you what broke, just way too much text and C pointers."
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}

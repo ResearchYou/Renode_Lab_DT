@@ -1,0 +1,24 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "After the power cut my counter restarted at 1 because restore_state was still empty; I had not really understood what survive a reset meant in C", "minutes": 10, "resolved_by": "report hint pointing at restore_state"}],
+  "confusing_terms": ["sector 1", "record slot", "blank slot vs valid slot", "CRC-8", "magic word", "stale rule", "replay ring"],
+  "best_moment": "I wrote restore_state once and boom, 32/32 green, like an accepted Codeforces submission.",
+  "worst_moment": "Reading the long story about YubiKeys and flash wear before I even found the two TODO functions.",
+  "suggestions": ["Put the two functions to edit at the top of the statement", "Show a tiny example of a valid record slot in the statement", "Less story text, more input/output examples"],
+  "session_rules": ["The 20-line typing allowance per block was fine but the timer on how many lines I type feels weird for a code lab", "Passed in 30 minutes out of 120, the 20-minute blocks were pretty fast for me"],
+  "quote": "It is like Codeforces but the judge is a fake USB key and you edit one C file, pretty cool."
+}

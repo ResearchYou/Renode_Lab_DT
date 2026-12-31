@@ -1,0 +1,30 @@
+[FAIL] Your three files build: /run/labkit-b3u61oo6/work/app/src/control.c:144:35: error: conflicting types for 'pending'; have 'int'
+       expected west build of src/seq.c, src/plan.c and src/control.c with the given files ends with an ELF, got /run/labkit-b3u61oo6/work/app/src/control.c:144:35: error: conflicting types for 'pending'; have 'int'
+[PASS] The grader's own files are unchanged after your build: 104854 trusted files unchanged
+[NOT RUN] 17 checks not run because the build failed
+LAB_RESULT scenario=stm32f4-undaverde variant=level-3 passed=0 score=1/39 checks=1/19 task=0/17 verdict=fail
+wall seconds: {'build': 9.3, 'total': 10.6}
+LAB_RESULT scenario=stm32f4-undaverde variant=level-3 passed=0 score=1/39 checks=1/19 task=0/17 verdict=fail
+=== Report ===
+1 of 39 points; build failed; 1 required check failed; 17 checks not run because the build failed; task progress 0 of 17 checks beyond the starter; 1 check the starter passed now fails
+[FAIL] Your three files build: /run/labkit-b3u61oo6/work/app/src/control.c:144:35: error: conflicting types for 'pending'; have 'int'
+[PASS] The grader's own files are unchanged after your build
+[NOT JUDGED] The pure functions return the stated values: not run because the build failed
+[NOT JUDGED] Flashing yellow, all red, then MAIN green: not run because the build failed
+[NOT JUDGED] No conflicting lamps at any instant: not run because the build failed
+[NOT JUDGED] Phase order, yellow and all red: not run because the build failed
+[NOT JUDGED] Minimum green: not run because the build failed
+[NOT JUDGED] The plan's cycle and MAIN green: not run because the build failed
+[NOT JUDGED] Pedestrian phase on request: not run because the build failed
+[NOT JUDGED] No lamp group dark: not run because the build failed
+[NOT JUDGED] The simulation runs to the end on the given tick: not run because the build failed
+[NOT JUDGED] Bad and foreign frames have no effect: not run because the build failed
+[NOT JUDGED] MAIN green on the corridor grid: not run because the build failed
+[NOT JUDGED] Corrections are gradual: not run because the build failed
+[NOT JUDGED] The green wave: not run because the build failed
+[NOT JUDGED] Carry on when the centre is silent: not run because the build failed
+[NOT JUDGED] Fail-safe flash and RESET: not run because the build failed
+[NOT JUDGED] A new plan at a cycle boundary: not run because the build failed
+[NOT JUDGED] Emergency preemption: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html

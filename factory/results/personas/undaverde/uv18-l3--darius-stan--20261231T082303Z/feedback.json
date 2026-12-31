@@ -1,0 +1,41 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 64,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 4, 3, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The control loop in control.c looked scary with pointers, but the real bug was ignoring PLAN, PREEMPT and RELEASE frames. The report told me exactly which check failed and why.", "minutes": 25, "resolved_by": "hint 1 and reading centre.log"}
+  ],
+  "confusing_terms": [
+    "plan grid / corridor phase",
+    "slew ppm",
+    "preemption hold and resync to grid",
+    "FLASH_START vs FAIL_FLASH",
+    "CUT_GREEN_MS / AFTER_CROSS_MS comments"
+  ],
+  "best_moment": "The report said 39/39 on the last submit, first time preemption went green.",
+  "worst_moment": "After the first run I had 24/39 and had no idea why PLAN was ignored, the failing text was a giant wall of numbers.",
+  "suggestions": [
+    "Put a tiny code example in the statement of how a PLAN frame changes the plan at a cycle boundary.",
+    "Make the failing report line shorter, the huge repeated 'expected ... got ...' is too much text.",
+    "Add a note that most of the work is in control.c, not frame.c."
+  ],
+  "session_rules": [
+    "The 40-line hard allowance caught me: I typed 40 lines in block 2 and it charged the whole block 40 minutes instead of 20.",
+    "run-twin takes 3-4 minutes, so a block is basically one submit.",
+    "Only 6 hints and 18 runs was fine, I only used 1 hint and 3 runs.",
+    "The block rules and typing-left command are not explained in the problem, only in chat."
+  ],
+  "quote": "Cool sim tho, the report tells you what broke, just way too much text and C pointers."
+}

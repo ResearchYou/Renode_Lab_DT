@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 1, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["stale rule", "slot neither blank nor valid", "compaction"],
+  "best_moment": "Writing both TODO functions in one shot and seeing 32/32 green on the first run.",
+  "worst_moment": "Reading the first-boot flash reads 0x00000000 note and worrying my first write would fail.",
+  "suggestions": ["Say upfront that the first boot needs an erase because the simulator reads zeros, not just in the facts section.", "Show the record helper signatures right next to the TODO stubs."],
+  "session_rules": ["The 100-line allowance in a block was plenty and the typing counter before the run was handy.", "The block clock charging a full 20 minutes even when the run finishes in two feels odd when you pass on run 1."],
+  "quote": "Skim the helpers, write two loops, first run green — my kind of lab."
+}

@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 50,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "My control.c change did not build because I named the new plan variable pending, which clashed with the existing pedestrian pending integer.", "minutes": 5, "resolved_by": "compiler error from run-twin, fixed by renaming to pending_plan"}
+  ],
+  "confusing_terms": ["preemption", "all red", "slew limit", "plan grid", "holdover during silence"],
+  "best_moment": "Seeing the second twin run pass all 39 points, including plan-change and preemption, after fixing the compile error.",
+  "worst_moment": "The first twin build failed with a conflicting type for 'pending' because I reused a variable name from the starter loop.",
+  "suggestions": [
+    "Add a small timing diagram or example for how PREEMPT and RELEASE interact with yellow, all red and a running pedestrian phase.",
+    "Show one or two more invalid PLAN examples in the statement so plan_decode rejection cases are clearer."
+  ],
+  "session_rules": [
+    "The block clock and the typing pace/allowance were strict: in block 1 I wrote all of control.c at once and was at 103 typed lines against the 50-line allowance, so I had to revert control.c and rewrite it compactly in block 2.",
+    "The 50 typed lines per block counts rewritten lines too, which made me think twice about editing a whole function at once.",
+    "Six checks per block and 18 runs were plenty; I only needed three twin runs and no hints."
+  ],
+  "quote": "It was a bit stressful with the typing limit, but once it passed all 39 checks I felt I understood plan changes and preemption much better."
+}

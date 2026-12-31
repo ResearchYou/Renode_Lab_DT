@@ -1,0 +1,42 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "After the first run the counter restarted at 1 after each power cut because restore_state was still empty; it took me a little while to be sure I only needed to pick the valid record with the highest counter and erase/rewrite it at boot.",
+      "minutes": 10,
+      "resolved_by": "problem.md and report hints"
+    }
+  ],
+  "confusing_terms": [
+    "compact at boot / compaction",
+    "a slot that is neither blank nor valid",
+    "CRC-8",
+    "flash wear per power-up"
+  ],
+  "best_moment": "Seeing all 32 checks green on the second run, especially RING_ORDER and FLASH_WEAR.",
+  "worst_moment": "Seeing the first run fail all six post-power-cut checks and worrying I had broken the flash before I wrote restore_state.",
+  "suggestions": [
+    "Add a short note in the starter next to record_write about erasing and compacting at boot, similar to the first-boot blank-slot warning.",
+    "Explain in simpler words what 'compaction' means in hint 6."
+  ],
+  "session_rules": [
+    "The 20-minute blocks and the typed-lines allowance were a bit stressful; I wrote persist_state and restore_state over two blocks so I stayed within the pace, but I was constantly checking how many lines I had written.",
+    "The limit of 4 runs per block was fine for me, since I passed on run 2 and did not need hints.",
+    "I missed being able to run a quick native check or compile from the terminal; I had to wait for the full run to see simple mistakes."
+  ],
+  "quote": "It was a really interesting lab once I understood the record helpers, and seeing the token survive the power cuts felt great."
+}

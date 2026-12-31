@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l3--ana-georgescu--20261231T080946Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv18-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 24.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 96,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 640819,
+        "output": 5847,
+        "reasoning": 25391
+      },
+      "wall_seconds": 603.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:15:35Z",
+      "minute": 24.0,
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 246.7,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 242.18,
+      "memory_peak_bytes": 1026797568,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T08:15:22Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "145c9d3529be9f8b66d2a3363f63bb5670c11d25",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv18-l3); uv18-l1: 4 of 4 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 4 sessions; uv18-l2: 3 of 3 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 3 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l3/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0"
+  ],
+  "tokens_total": {
+    "input": 640819,
+    "output": 5847,
+    "reasoning": 25391
+  },
+  "wall_seconds": 603.9,
+  "queue_seconds_total": 4.5,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 24,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "cycle boundary for R11 when the old cycle is longer than the new one",
+      "a pedestrian phase still clearing during CROSS yellow/all-red before a preempted MAIN green"
+    ],
+    "best_moment": "The first twin run came back 39/39 with preemption at 1037 ms and plan change at 0.367 of the two-cycle limit.",
+    "worst_moment": "Deciding how to hold a preempted green without breaking seq_step or the pedestrian clearance, since seq_step has no hold input.",
+    "suggestions": [
+      "Give seq_step an explicit preemption/hold state or helper instead of forcing students to fake it with huge durations.",
+      "Say explicitly that a green may be shortened to the minimum during preemption and plan changes, and that all-red may be extended to wait for a new grid.",
+      "Document RESET handling outside the fault case or make mid-run valid RESETs consistent with the brief.",
+      "Use a less crisp timing model, or widen the grid tolerance, so students see realistic tick jitter."
+    ],
+    "session_rules": [
+      "My 96 typed lines exceeded the 80-line pace, so block 1 was charged 24 minutes rather than the planned 20 even though I ended it after one check and one run.",
+      "The session gave me 10 runs, 2 hints and 6 checks per block; I used 1 run, 0 hints and 1 check."
+    ],
+    "quote": "A sharp level-3 embedded timing exercise, though the twin is kinder to a polling loop than real hardware will be."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

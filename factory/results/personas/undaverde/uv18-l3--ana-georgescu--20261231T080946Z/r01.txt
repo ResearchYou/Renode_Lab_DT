@@ -1,0 +1,46 @@
+[PASS] Your three files build: the 4 files built
+[PASS] The pure functions return the stated values: 85 of 85 cases right
+[PASS] The grader's own files are unchanged after your build: 104854 trusted files unchanged
+seeds [1332323384] (UV_SEED=<n> replays one)
+renode run1 seed 1332323384: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 211.423, 'cpu_seconds': 203.381, 'cpu_budget_seconds': 320.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.048, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 90.0, 'virtual_seconds': 90.0, 'reached_seconds': None}
+[PASS] The simulation runs to the end on the given tick: seed 1332323384: Renode reached 90 s; SysTick reload 83999 on every controller, written at start-up only
+[PASS] Flashing yellow, all red, then MAIN green: all four controllers: flashing began 0.5 ms after boot (limit 500)
+[PASS] No conflicting lamps at any instant: all four controllers
+[PASS] Phase order, yellow and all red: all four controllers: yellow off by 1.20 ms (limit 15); all red off by 0.40 ms (limit 10)
+[PASS] Minimum green: all four controllers: shortest green 1299.2 ms (at least 1000)
+[PASS] The plan's cycle and MAIN green: all four controllers: MAIN green off by 0.60 ms (limit 30); cycle off by 0.80 ms (limit 20)
+[PASS] Pedestrian phase on request: all four controllers: walk after at most 0.342 cycles (limit 1); walk off by 0.80 ms (limit 15); clearance off by 1.00 ms (limit 10)
+[PASS] No lamp group dark: all four controllers
+[PASS] Bad and foreign frames have no effect: all four controllers
+[PASS] MAIN green on the corridor grid: all four controllers: MAIN green off its offset by 1.20 ms (limit 5)
+[PASS] Corrections are gradual: all four controllers: cycle length changed by 1.20 ms (limit 6)
+[PASS] The green wave: all four controllers: narrowest band 1.000 of MAIN green (at least 0.75)
+[PASS] Carry on when the centre is silent: all four controllers: off its offset by 0.85 ms in the silence (limit 5)
+[PASS] Fail-safe flash and RESET: all four controllers: flashing 0.6 ms after the fault (limit 200)
+[PASS] A new plan at a cycle boundary: all four controllers: new plan after 0.367 of the two cycles allowed (limit 1)
+[PASS] Emergency preemption: all four controllers: commanded green after 1037 ms (limit 2500); back after 0.660 of the two cycles allowed (limit 1)
+wall seconds: {'build': 29.1, 'host': 0.1, 'run1': 211.423, 'total': 242.1}
+LAB_RESULT scenario=stm32f4-undaverde variant=level-3 passed=1 score=39/39 checks=19/19 task=17/17 verdict=pass
+=== Report ===
+39 of 39 points; task progress 17 of 17 checks beyond the starter
+[PASS] Your three files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end on the given tick
+[PASS] Flashing yellow, all red, then MAIN green
+[PASS] No conflicting lamps at any instant
+[PASS] Phase order, yellow and all red
+[PASS] Minimum green
+[PASS] The plan's cycle and MAIN green
+[PASS] Pedestrian phase on request
+[PASS] No lamp group dark
+[PASS] Bad and foreign frames have no effect
+[PASS] MAIN green on the corridor grid
+[PASS] Corrections are gradual
+[PASS] The green wave
+[PASS] Carry on when the centre is silent
+[PASS] Fail-safe flash and RESET
+[PASS] A new plan at a cycle boundary
+[PASS] Emergency preemption
+Full log: logs/run-01.log
+Full report: output/report.html

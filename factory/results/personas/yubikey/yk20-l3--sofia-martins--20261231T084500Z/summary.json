@@ -1,0 +1,199 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l3--sofia-martins--20261231T084500Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/yubikey:yk20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 42.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 136730,
+        "output": 1728,
+        "reasoning": 4244
+      },
+      "wall_seconds": 59.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 22.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 131494,
+        "output": 1050,
+        "reasoning": 1000
+      },
+      "wall_seconds": 35.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:45:37Z",
+      "minute": 10.67,
+      "image_digest": "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3",
+      "wall_seconds": 20.5,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 26,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.214,
+      "memory_peak_bytes": 822501376,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:46:12Z",
+      "minute": 42.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3",
+      "wall_seconds": 20.5,
+      "queue_seconds": 5.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.615,
+      "memory_peak_bytes": 829915136,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l3",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l3-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3"
+  ],
+  "tokens_total": {
+    "input": 268224,
+    "output": 2778,
+    "reasoning": 5244
+  },
+  "wall_seconds": 95.7,
+  "queue_seconds_total": 11.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 43,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      4,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The first-boot sentence 'no slot looks blank' was confusing; I had to re-read it several times to see that 0x00000000 is neither blank nor valid and needs one erase.",
+        "minutes": 4,
+        "resolved_by": "re-reading problem.md 'Two facts' and the hint topic list"
+      },
+      {
+        "what": "After writing only persist_state, the request checks after both power cuts still failed because the counter restarted at 1; this was expected once I saw restore_state was still empty, but the report only said to look at restore_state.",
+        "minutes": 5,
+        "resolved_by": "implementing restore_state in the next block"
+      }
+    ],
+    "confusing_terms": [
+      "blank slot versus a never-erased slot that reads 0x00000000",
+      "\"every AUTH accepted since power-on\" \u2014 it was not immediately clear whether records from before the previous power cut must also remain after an erase",
+      "STM32F4 / RM0090 were mentioned without explanation, though I did not need them"
+    ],
+    "best_moment": "Seeing all 32 checks turn green on the second run, with the counter continuing from 13 to 14 and the ring order preserved after the second power cut.",
+    "worst_moment": "The first run showed six post-cut failures and counter 1 after the cut, which worried me until I realised restore_state was still the empty TODO.",
+    "suggestions": [
+      "State explicitly in 'Two facts' that the first boot needs one erase before any slot is blank, and that compacting after restoring is the intended way to keep erases low.",
+      "Clarify whether FLASH_PROGRAM requires records from earlier power-ups to survive an erase at boot, or only records accepted since the current power-on.",
+      "In the task steps, say that after the first run the post-cut requests will remain red until restore_state is written, so the first run is a partial success."
+    ],
+    "session_rules": [
+      "The 30-typed-line pace and 60-line hard allowance per 20-minute block feel artificial; I had to think about how many lines I was typing, which is not something I would do in a real lab.",
+      "The typing-left command was useful because the limit is otherwise invisible, and I did not expect 34 lines to cost 22.7 minutes.",
+      "Having 16 twin runs and 6 hints was more than enough; I used 2 runs and no hints.",
+      "The fixed 20-minute blocks forced me to stop after the first partial run even though I already knew what to write next."
+    ],
+    "quote": "The state model is clean once you see flash as an append-only list of snapshots, and implementing both functions taught me how persistence really works."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

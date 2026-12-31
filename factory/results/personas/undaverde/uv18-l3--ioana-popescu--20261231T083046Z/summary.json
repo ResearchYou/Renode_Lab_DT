@@ -1,0 +1,219 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l3--ioana-popescu--20261231T083046Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv18-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 50.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 318519,
+        "output": 5653,
+        "reasoning": 9684
+      },
+      "wall_seconds": 98.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 30.4,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 494640,
+        "output": 3879,
+        "reasoning": 3433
+      },
+      "wall_seconds": 322.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:33:04Z",
+      "minute": 50.4,
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 15.3,
+      "queue_seconds": 4.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 10.747,
+      "memory_peak_bytes": 617676800,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:33:33Z",
+      "minute": 50.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 245.8,
+      "queue_seconds": 4.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 241.017,
+      "memory_peak_bytes": 1113210880,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T08:31:43Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T08:32:50Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-31T08:33:24Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "145c9d3529be9f8b66d2a3363f63bb5670c11d25",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv18-l3); uv18-l1: 4 of 4 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 4 sessions; uv18-l2: 3 of 3 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 3 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l3/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0"
+  ],
+  "tokens_total": {
+    "input": 813159,
+    "output": 9532,
+    "reasoning": 13117
+  },
+  "wall_seconds": 421.3,
+  "queue_seconds_total": 9.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 50,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "My control.c change did not build because I named the new plan variable pending, which clashed with the existing pedestrian pending integer.",
+        "minutes": 5,
+        "resolved_by": "compiler error from run-twin, fixed by renaming to pending_plan"
+      }
+    ],
+    "confusing_terms": [
+      "preemption",
+      "all red",
+      "slew limit",
+      "plan grid",
+      "holdover during silence"
+    ],
+    "best_moment": "Seeing the second twin run pass all 39 points, including plan-change and preemption, after fixing the compile error.",
+    "worst_moment": "The first twin build failed with a conflicting type for 'pending' because I reused a variable name from the starter loop.",
+    "suggestions": [
+      "Add a small timing diagram or example for how PREEMPT and RELEASE interact with yellow, all red and a running pedestrian phase.",
+      "Show one or two more invalid PLAN examples in the statement so plan_decode rejection cases are clearer."
+    ],
+    "session_rules": [
+      "The block clock and the typing pace/allowance were strict: in block 1 I wrote all of control.c at once and was at 103 typed lines against the 50-line allowance, so I had to revert control.c and rewrite it compactly in block 2.",
+      "The 50 typed lines per block counts rewritten lines too, which made me think twice about editing a whole function at once.",
+      "Six checks per block and 18 runs were plenty; I only needed three twin runs and no hints."
+    ],
+    "quote": "It was a bit stressful with the typing limit, but once it passed all 39 checks I felt I understood plan changes and preemption much better."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

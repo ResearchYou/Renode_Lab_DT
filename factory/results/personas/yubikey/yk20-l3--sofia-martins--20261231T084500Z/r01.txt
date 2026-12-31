@@ -1,0 +1,141 @@
+=== Building the firmware (level 3) ===
+make: Entering directory '/run/labkit-f2r_3_9h/work/app'
+mkdir -p build
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o build/main.o
+main.c:316:13: warning: 'record_to_state' defined but not used [-Wunused-function]
+  316 | static void record_to_state(const struct token_record *rec)
+      |             ^~~~~~~~~~~~~~~
+main.c:284:13: warning: 'record_read' defined but not used [-Wunused-function]
+  284 | static void record_read(uint32_t slot, struct token_record *rec)
+      |             ^~~~~~~~~~~
+main.c:277:12: warning: 'record_valid' defined but not used [-Wunused-function]
+  277 | static int record_valid(uint32_t slot)
+      |            ^~~~~~~~~~~~
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o build/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -T./linker.ld -Wl,--gc-sections -Wl,-Map=build/token.map -nostdlib -ffreestanding build/main.o build/startup.o -o build/token.elf
+arm-none-eabi-size build/token.elf
+   text	   data	    bss	    dec	    hex	filename
+   3144	      0	    300	   3444	    d74	build/token.elf
+make: Leaving directory '/run/labkit-f2r_3_9h/work/app'
+
+=== Running the token in Renode (seed 2974333408) ===
+renode exit code 0, 14.972 s, 14.829 s of processor time
+
+=== Token UART output (what your firmware printed; not graded) ===
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: GET_INFO seq=180 status=OK
+uart| TOKEN: AUTH seq=181 touch=1 nonce=0x453CF536 status=OK counter=1
+uart| TOKEN: AUTH seq=182 touch=1 nonce=0x453CF536 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=183 touch=1 nonce=0x453CF537 status=OK counter=2
+uart| TOKEN: AUTH seq=184 touch=1 nonce=0x453CF538 status=OK counter=3
+uart| TOKEN: AUTH seq=185 touch=1 nonce=0x453CF539 status=OK counter=4
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=186 touch=1 nonce=0x453CF535 status=OK counter=1
+uart| TOKEN: AUTH seq=187 touch=1 nonce=0x453CF537 status=OK counter=2
+uart| TOKEN: AUTH seq=184 touch=1 nonce=0x453CF538 status=OK counter=3
+uart| TOKEN: AUTH seq=188 touch=0 nonce=0x453CF539 status=ERR_TOUCH
+uart| TOKEN: BAD_CRC
+uart| TOKEN: UNKNOWN_CMD
+uart| TOKEN: AUTH seq=191 touch=1 nonce=0x453CF539 status=OK counter=4
+uart| TOKEN: AUTH seq=192 touch=1 nonce=0x453CF539 status=OK counter=5
+uart| TOKEN: AUTH seq=193 touch=1 nonce=0x453CF53A status=OK counter=6
+uart| TOKEN: AUTH seq=194 touch=1 nonce=0x453CF53B status=OK counter=7
+uart| TOKEN: AUTH seq=195 touch=1 nonce=0x453CF53C status=OK counter=8
+uart| TOKEN: AUTH seq=196 touch=1 nonce=0x453CF53D status=OK counter=9
+uart| TOKEN: AUTH seq=197 touch=1 nonce=0x453CF53E status=OK counter=10
+uart| TOKEN: AUTH seq=198 touch=1 nonce=0x453CF53F status=OK counter=11
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=199 touch=1 nonce=0x453CF538 status=OK counter=1
+uart| TOKEN: AUTH seq=200 touch=1 nonce=0x453CF539 status=OK counter=2
+uart| TOKEN: AUTH seq=201 touch=1 nonce=0x453CF53A status=OK counter=3
+uart| TOKEN: AUTH seq=202 touch=1 nonce=0x453CF540 status=OK counter=4
+uart| TOKEN: BAD_CRC
+uart| TOKEN: AUTH seq=204 touch=1 nonce=0x453CF53A status=ERR_REPLAY
+uart| TOKEN: AUTH seq=205 touch=1 nonce=0x453CF53F status=OK counter=5
+uart| TOKEN: BAD_CRC
+uart| TOKEN: SCRIPT COMPLETE
+[PASS] The simulation runs to the end of its plan: Renode reached 0.6 s
+[PASS] GET_INFO: OK counter 0
+[PASS] AUTH_FIRST: OK counter 1
+[PASS] REPLAY_NEXT_SEQ: ERR_REPLAY counter 1
+[PASS] AUTH_101: OK counter 2
+[PASS] AUTH_102: OK counter 3
+[PASS] AUTH_103: OK counter 4
+[FAIL] LOW_NONCE_NOT_FULL: expected OK counter 5, got OK counter 1 mac=OK
+       expected OK counter 5, got OK counter 1 mac=OK
+[FAIL] REPLAY_DISTANCE_2: expected ERR_REPLAY counter 1, got OK counter 2 mac=NONZERO
+       expected ERR_REPLAY counter 1, got OK counter 2 mac=NONZERO
+[FAIL] REPLAY_SAME_SEQ: expected ERR_REPLAY counter 2, got OK counter 3 mac=NONZERO
+       expected ERR_REPLAY counter 2, got OK counter 3 mac=NONZERO
+[PASS] REPLAY_NO_TOUCH: ERR_TOUCH counter 3
+[PASS] BAD_CRC_REPLAY: ERR_CRC counter 3
+[PASS] UNKNOWN_CMD: ERR_CMD counter 3
+[PASS] NONCE_NEW_CHALLENGE: OK counter 4
+[PASS] NONCE_LAST_BYTE: OK counter 5
+[PASS] AUTH_104: OK counter 6
+[PASS] AUTH_105: OK counter 7
+[PASS] AUTH_106: OK counter 8
+[PASS] AUTH_107: OK counter 9
+[PASS] AUTH_108: OK counter 10
+[PASS] AUTH_109: OK counter 11
+[FAIL] REPLAY_STALE: expected ERR_REPLAY counter 11, got OK counter 1 mac=NONZERO
+       expected ERR_REPLAY counter 11, got OK counter 1 mac=NONZERO
+[PASS] STALE_BOUNDARY: OK counter 2
+[FAIL] REPLAY_IN_WINDOW: expected ERR_REPLAY counter 2, got OK counter 3 mac=NONZERO
+       expected ERR_REPLAY counter 2, got OK counter 3 mac=NONZERO
+[PASS] AUTH_FRESH: OK counter 4
+[PASS] BAD_CRC_UNKNOWN_CMD: ERR_CRC counter 4
+[PASS] RING_HOLDS_EIGHT: ERR_REPLAY counter 4
+[FAIL] RING_ORDER: expected ERR_REPLAY counter 4, got OK counter 5 mac=NONZERO
+       expected ERR_REPLAY counter 4, got OK counter 5 mac=NONZERO
+[PASS] BAD_GUARD: ERR_CRC counter 5
+[PASS] STATE_IN_FLASH: sector 1 held every remembered pair at both cuts and at the end
+[PASS] FLASH_PROGRAM: every word was programmed once per erase
+[PASS] FLASH_WEAR: erases per power-up 1, 0, 0; at most 2 each
+LAB_RESULT scenario=yubikey variant=level3 passed=0 score=26/32 checks=26/32 task=3/9 verdict=fail
+>>> SOME CHECKS FAILED <<<
+=== Report ===
+26 of 32 points; 6 required checks failed; task progress 3 of 9 checks beyond the starter
+[PASS] The simulation runs to the end of its plan
+[PASS] GET_INFO
+[PASS] AUTH_FIRST
+[PASS] REPLAY_NEXT_SEQ
+[PASS] AUTH_101
+[PASS] AUTH_102
+[PASS] AUTH_103
+[FAIL] LOW_NONCE_NOT_FULL: expected OK counter 5, got OK counter 1 mac=OK
+    hint: This is the first request after the first power cut: its counter follows the one before the cut, and the ring is known to hold only 4 pairs. The state was in flash, so look at restore_state() (docs/hints.md, hints 5 and 6).
+[FAIL] REPLAY_DISTANCE_2: expected ERR_REPLAY counter 1, got OK counter 2 mac=NONZERO
+    hint: This is a replay of a pair accepted before the first power cut. The state was in flash, so look at restore_state() (docs/hints.md, hints 5 and 6).
+[FAIL] REPLAY_SAME_SEQ: expected ERR_REPLAY counter 2, got OK counter 3 mac=NONZERO
+    hint: This is a replay of a pair accepted before the first power cut, under the same sequence number. The state was in flash, so look at restore_state() (docs/hints.md, hints 5 and 6).
+[PASS] REPLAY_NO_TOUCH
+[PASS] BAD_CRC_REPLAY
+[PASS] UNKNOWN_CMD
+[PASS] NONCE_NEW_CHALLENGE
+[PASS] NONCE_LAST_BYTE
+[PASS] AUTH_104
+[PASS] AUTH_105
+[PASS] AUTH_106
+[PASS] AUTH_107
+[PASS] AUTH_108
+[PASS] AUTH_109
+[FAIL] REPLAY_STALE: expected ERR_REPLAY counter 11, got OK counter 1 mac=NONZERO
+    hint: This is the first request after the second power cut: older than all 8 pairs from before it. The state was in flash, so look at restore_state() (docs/hints.md, hints 5 and 6).
+[PASS] STALE_BOUNDARY
+[FAIL] REPLAY_IN_WINDOW: expected ERR_REPLAY counter 2, got OK counter 3 mac=NONZERO
+    hint: This is a replay of a pair accepted before the second power cut. The state was in flash, so look at restore_state() (docs/hints.md, hints 5 and 6).
+[PASS] AUTH_FRESH
+[PASS] BAD_CRC_UNKNOWN_CMD
+[PASS] RING_HOLDS_EIGHT
+[FAIL] RING_ORDER: expected ERR_REPLAY counter 4, got OK counter 5 mac=NONZERO
+    hint: This is a replay of a pair from before the second power cut that is still among the last 8; after a restore, the oldest pair has to be the next one replaced. The state was in flash, so look at restore_state() (docs/hints.md, hints 5 and 6).
+[PASS] BAD_GUARD
+[PASS] STATE_IN_FLASH
+[PASS] FLASH_PROGRAM
+[PASS] FLASH_WEAR
+Full log: logs/run-01.log
+Full report: output/report.html

@@ -1,0 +1,183 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l3--cristian-neagu--20261231T082317Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv18-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 31.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 78,
+      "minutes": 31.2,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 475000,
+        "output": 3974,
+        "reasoning": 7475
+      },
+      "wall_seconds": 587.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:24:41Z",
+      "minute": 30.0,
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 243.7,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 237.469,
+      "memory_peak_bytes": 1031262208,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:28:57Z",
+      "minute": 31.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 245.8,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 240.855,
+      "memory_peak_bytes": 1064685568,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T08:24:32Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "145c9d3529be9f8b66d2a3363f63bb5670c11d25",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv18-l3); uv18-l1: 4 of 4 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 4 sessions; uv18-l2: 3 of 3 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 3 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l3/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0"
+  ],
+  "tokens_total": {
+    "input": 475000,
+    "output": 3974,
+    "reasoning": 7475
+  },
+  "wall_seconds": 587.9,
+  "queue_seconds_total": 11.1,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "pedestrian check failed with 4 walks for 5 presses because the redirect to PREEMPT_G/WAIT_ALIGN still consumed a pending press",
+        "minutes": 5,
+        "resolved_by": "reading the report and fixing consume in control.c"
+      }
+    ],
+    "confusing_terms": [
+      "phase order vs preemption override",
+      "cross_to_grid during preemption",
+      "cycle boundary semantics for PLAN"
+    ],
+    "best_moment": "Seeing the report jump from 36/39 to 39/39 after fixing the single eaten pedestrian press.",
+    "worst_moment": "The pedestrian failure message listed presses and walks but took a careful re-read to spot the consumed press during preemption.",
+    "suggestions": [
+      "Make the pedestrian failure report say explicitly which press was never served.",
+      "Give a tiny stub/comment in control.c showing where PLAN/PREEMPT/RELEASE frames are expected to be handled."
+    ],
+    "session_rules": [
+      "The typing-pace and block clock were fine, though two runs in one block already burned 31 minutes of character time."
+    ],
+    "quote": "A quick fun embedded lab if you like green checks and can pattern-match the starter, but the single failing trace takes some squinting."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

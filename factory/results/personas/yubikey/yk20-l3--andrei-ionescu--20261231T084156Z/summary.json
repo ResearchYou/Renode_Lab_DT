@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l3--andrei-ionescu--20261231T084156Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 14.57,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 51,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 179664,
+        "output": 1904,
+        "reasoning": 2023
+      },
+      "wall_seconds": 49.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:42:23Z",
+      "minute": 14.57,
+      "image_digest": "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3",
+      "wall_seconds": 19.4,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.527,
+      "memory_peak_bytes": 811098112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l3",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l3-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3"
+  ],
+  "tokens_total": {
+    "input": 179664,
+    "output": 1904,
+    "reasoning": 2023
+  },
+  "wall_seconds": 49.5,
+  "queue_seconds_total": 4.9,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the statement calls the emulator a digital twin and the report mentions Renode, but the workspace has no hardware notes or register manual for it"
+    ],
+    "best_moment": "All 32 checks went green on the very first run after writing both flash functions in one shot.",
+    "worst_moment": "Realizing the first boot sector reads 0x00000000 instead of blank and that I had to handle the erase path, though the statement did warn about it.",
+    "suggestions": [
+      "Provide a CMake or CubeIDE-style project file and the real registers in headers instead of a hand-rolled mock header.",
+      "Add a second level with genuine Zephyr devicetree/Kconfig and a flash partition so the lab teaches something I can put on my CV.",
+      "Have the sample run include a simulated interrupted write so persistence is not just append-to-a-slot."
+    ],
+    "session_rules": [
+      "The 70-line typing pace and the 140-line hard allowance per 20-minute block are artificial for a task where the reference is about 45 lines and deleting/moving code is free; real code is rewritten in place constantly.",
+      "The harness charged the full 20 minutes because 51 typed lines exceeded the 50-line pace for a block, even though the actual session was about 12 minutes of work.",
+      "Treating my own run of the twin as free while hinting is bounded by a count feels backwards for debugging."
+    ],
+    "quote": "Solid little flash-persistence exercise, but for an STM32 guy with HAL habits it is mostly a record-slot bookkeeping problem rather than the Zephyr lab I was hoping for."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

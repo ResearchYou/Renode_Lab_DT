@@ -1,0 +1,54 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 51,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Understanding exactly what PREEMPT requires: whether the commanded green may replace the current green directly when it is the same group, and how the 2500 ms limit interacts with a running pedestrian clearance and the minimum green.",
+      "minutes": 15,
+      "resolved_by": "Re-reading R12 and the sentence about where 2500 ms comes from, then reasoning from yellow + all-red + clearance durations"
+    },
+    {
+      "what": "The phrase 'never in the middle of a green that would then break R4 or the sequence' for plan changes; I was not sure whether switching only at the MAIN-green cycle boundary was allowed or required.",
+      "minutes": 10,
+      "resolved_by": "Trying it in run-twin and seeing the plan-change check pass with 0.562 of the two cycles allowed"
+    }
+  ],
+  "confusing_terms": [
+    "preemption (used in the title and R12 without a definition)",
+    "CRC / CRC-16/CCITT-FALSE (defined only implicitly by the given code)",
+    "u16 and u32 in the frame table",
+    "grid / corridor grid (I inferred it means corridor_phase == 0, but it is not stated in words)",
+    "slew (in slew_ppm and R9 'changes by at most 6 ms')",
+    "offsets of controllers 0..3 (the relation to travel time is only in plan.c)",
+    "high byte first (big endian) - clear once I mapped it to the worked example",
+    "send high byte first vs the CRC in the worked examples"
+  ],
+  "best_moment": "Seeing the preemption result 1676 ms, almost exactly my hand-calculated worst case of 1300 + 300 + 100 ms, and then 39/39 points.",
+  "worst_moment": "The first run report showing all preemption controllers thousands of milliseconds late, especially controller 3's green turning yellow 299.9 ms before RELEASE, because I had not yet understood the order of a preemption exit.",
+  "suggestions": [
+    "Define 'preemption' and 'grid' explicitly in the statement, and spell out that offsets are modulo the cycle.",
+    "State the PLAN payload field sizes and the exact cross_ms formula (cycle - main - 800) next to plan_decode, not only in section 3.",
+    "In the run report, show the computed worst-case preemption deadline and which phase was active when PREEMPT arrived, so a student can see which part of yellow/all-red/clearance consumed the time.",
+    "List the abbreviations (CRC, u16, u32, ppm, SYNC/PLAN/PREEMPT/RELEASE/RESET) in a small glossary at the top of the problem."
+  ],
+  "session_rules": [
+    "The typing pace of 30 lines per 20-minute block was reasonable, though counting rewritten lines made me nervous when editing the control loop; the hard 60-line allowance was clear from typing-left.",
+    "Knowing the block time is charged proportionally between 30 and 60 lines would have helped me decide whether to start preemption in block 1 or wait for block 2.",
+    "Four twin runs per block and 16 total felt generous; I only needed two runs.",
+    "Check being free and available 6 times per block was useful for the host tests, though the sample tests only cover the pure functions and not the control loop."
+  ],
+  "quote": "The mathematics of the corridor grid and preemption are satisfying once you decode the abbreviations, but bring a dictionary for the statement."
+}

@@ -1,0 +1,230 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l3--sofia-martins--20261231T083314Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv18-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 50.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 289104,
+        "output": 3822,
+        "reasoning": 13350
+      },
+      "wall_seconds": 371.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 358745,
+        "output": 2825,
+        "reasoning": 2856
+      },
+      "wall_seconds": 302.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:35:53Z",
+      "minute": 22.0,
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 200.2,
+      "queue_seconds": 7.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker2",
+      "cmd_seconds": 193.04,
+      "memory_peak_bytes": 1032011776,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:40:09Z",
+      "minute": 50.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+      "wall_seconds": 248.9,
+      "queue_seconds": 6.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 242.27,
+      "memory_peak_bytes": 1063206912,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T08:33:55Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T08:35:41Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-31T08:40:02Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "145c9d3529be9f8b66d2a3363f63bb5670c11d25",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv18-l3); uv18-l1: 4 of 4 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 4 sessions; uv18-l2: 3 of 3 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 3 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l3/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0"
+  ],
+  "tokens_total": {
+    "input": 647849,
+    "output": 6647,
+    "reasoning": 16206
+  },
+  "wall_seconds": 673.8,
+  "queue_seconds_total": 13.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 51,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding exactly what PREEMPT requires: whether the commanded green may replace the current green directly when it is the same group, and how the 2500 ms limit interacts with a running pedestrian clearance and the minimum green.",
+        "minutes": 15,
+        "resolved_by": "Re-reading R12 and the sentence about where 2500 ms comes from, then reasoning from yellow + all-red + clearance durations"
+      },
+      {
+        "what": "The phrase 'never in the middle of a green that would then break R4 or the sequence' for plan changes; I was not sure whether switching only at the MAIN-green cycle boundary was allowed or required.",
+        "minutes": 10,
+        "resolved_by": "Trying it in run-twin and seeing the plan-change check pass with 0.562 of the two cycles allowed"
+      }
+    ],
+    "confusing_terms": [
+      "preemption (used in the title and R12 without a definition)",
+      "CRC / CRC-16/CCITT-FALSE (defined only implicitly by the given code)",
+      "u16 and u32 in the frame table",
+      "grid / corridor grid (I inferred it means corridor_phase == 0, but it is not stated in words)",
+      "slew (in slew_ppm and R9 'changes by at most 6 ms')",
+      "offsets of controllers 0..3 (the relation to travel time is only in plan.c)",
+      "high byte first (big endian) - clear once I mapped it to the worked example",
+      "send high byte first vs the CRC in the worked examples"
+    ],
+    "best_moment": "Seeing the preemption result 1676 ms, almost exactly my hand-calculated worst case of 1300 + 300 + 100 ms, and then 39/39 points.",
+    "worst_moment": "The first run report showing all preemption controllers thousands of milliseconds late, especially controller 3's green turning yellow 299.9 ms before RELEASE, because I had not yet understood the order of a preemption exit.",
+    "suggestions": [
+      "Define 'preemption' and 'grid' explicitly in the statement, and spell out that offsets are modulo the cycle.",
+      "State the PLAN payload field sizes and the exact cross_ms formula (cycle - main - 800) next to plan_decode, not only in section 3.",
+      "In the run report, show the computed worst-case preemption deadline and which phase was active when PREEMPT arrived, so a student can see which part of yellow/all-red/clearance consumed the time.",
+      "List the abbreviations (CRC, u16, u32, ppm, SYNC/PLAN/PREEMPT/RELEASE/RESET) in a small glossary at the top of the problem."
+    ],
+    "session_rules": [
+      "The typing pace of 30 lines per 20-minute block was reasonable, though counting rewritten lines made me nervous when editing the control loop; the hard 60-line allowance was clear from typing-left.",
+      "Knowing the block time is charged proportionally between 30 and 60 lines would have helped me decide whether to start preemption in block 1 or wait for block 2.",
+      "Four twin runs per block and 16 total felt generous; I only needed two runs.",
+      "Check being free and available 6 times per block was useful for the host tests, though the sample tests only cover the pure functions and not the control loop."
+    ],
+    "quote": "The mathematics of the corridor grid and preemption are satisfying once you decode the abbreviations, but bring a dictionary for the statement."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}
