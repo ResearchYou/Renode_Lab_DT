@@ -18,6 +18,29 @@ seeds 1 and 2 and reference rows at other seeds. `tests/test_mutants.py` checks 
 names, the pack and the host suite of every row. Rows whose patch changes `src/ss_pure.c` fail
 host-tests and are flown with `SS_RUN_ANYWAY=1`.
 
+## Where each check's evidence comes from
+
+`stage.log` is written by the C# model `StagePlant` alone, stamped with its own virtual clock; the
+firmware reaches it only through nine pins and the bench's registers.
+
+| Check | Evidence | Who writes it | Can the participant write it? |
+|---|---|---|---|
+| `build` | exit status and `build.log` of the grader's own tree plus the three files | the compiler, as the sandbox user | no: only the three files are taken |
+| `host-tests` | what the pure functions return for cases drawn anew | the participant's code answers; the grader, on the root side, holds the right values | the answers only; a case names no right value |
+| `trusted-inputs` | hashes of the harness and the toolchain before and after the build | the grader | no |
+| `run-completes` | `STAMP` and `END` in `stage.log`, Renode's exit, the end marker of the script | the model, Renode, labkit | no |
+| `answers` | `REQ` and `ANS` lines | the model | the status of an answer, not its time nor the request |
+| `reported` | `ANS` against the position the model holds | the model | the reported number only: it has to be the true one |
+| `position` | the model's own count of steps the rotor followed, at each `ANS` | the model | no: only a pulse the rotor can follow moves it |
+| `no-loss` | `LOST` lines | the model, from its rotor's limits | no |
+| `enable`, `soft-limit`, `pause` | `STEP`, `DIR` and `EN` lines with their times | the model, at each edge of a pin | the edges, not their record |
+| `deadline` | the times of `REQ` and `ANS` | the model | no |
+| `home`, `slip` | `SWITCH`, `SLIP`, `STEP` and `ANS` lines; where the switch and the mark sit is drawn | the model | no |
+| `path`, `stop` | `STEP` lines between two axes, and after the `STOP` line | the model | the edges, not their record |
+
+A firmware can answer without moving; `position`, `reported` and `enable` then fail (rows
+`reports_target`, `always_refused`, `pulses_without_enable`).
+
 ## Rows and what they did
 
 These are the seed 1 rows of the proof flights `ss08-l1` and `ss08-l2` (images

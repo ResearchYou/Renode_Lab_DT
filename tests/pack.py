@@ -4,11 +4,11 @@
     python3 tests/pack.py LEVEL OUT [--seeds 3,977]
 
 Rows: the reference at seeds 1 and 2, at seed 1 again with the same tree and environment, and
-graded once without a seed; the starter graded as shipped, at level 1 also with SS_RUN_ANYWAY=1; the untouched
-level 1 stubs `silent` with SS_RUN_ANYWAY=1; every patch of trusted/mutations/lLEVEL at seeds 1
-and 2, with SS_RUN_ANYWAY=1 on the rows that the host suite fails; and the reference at the seeds
-named with --seeds (the matrix flies 3, 977 and 4242, for the margins).  `labkit.matrix compare --level LEVEL --expected
-trusted/mutations/EXPECTED RUNS` reads the runs.
+graded once without a seed; the starter graded as shipped, at level 1 also with SS_RUN_ANYWAY=1; the
+untouched level 1 stubs `silent` at seeds 1 and 2 with SS_RUN_ANYWAY=1; every patch of
+trusted/mutations/lLEVEL at seeds 1 and 2, with SS_RUN_ANYWAY=1 on the rows that the host suite fails;
+and the reference at the seeds named with --seeds (the matrix flies 3, 977 and 4242, for the margins).
+`labkit.matrix compare --level LEVEL --expected trusted/mutations/EXPECTED RUNS` reads the runs.
 """
 from __future__ import annotations
 
@@ -46,9 +46,9 @@ def write_pack(level: int, out: Path, seeds: tuple[int, ...] = ()) -> int:
     rows = [("reference@s1", "reference", "SS_SEED=1"),
             ("reference@s1-again", "reference", "SS_SEED=1"),
             ("reference@s2", "reference", "SS_SEED=2"),
-            ("reference-graded", "reference", ""),
-            ("silent", "silent", "SS_SEED=1 SS_RUN_ANYWAY=1")]
+            ("reference-graded", "reference", "")]
     for s in (1, 2):
+        rows.append((f"silent@s{s}", "silent", f"SS_SEED={s} SS_RUN_ANYWAY=1"))
         rows.append((f"starter@s{s}", "starter", f"SS_SEED={s}"))
         if level == 1:    # level 2's starter passes the host suite: the switch would change nothing
             rows.append((f"starter_anyway@s{s}", "starter", f"SS_SEED={s} SS_RUN_ANYWAY=1"))
