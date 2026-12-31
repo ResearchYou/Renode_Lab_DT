@@ -82,6 +82,10 @@ below holds and the evidence is in the branch.
   never-sleeping row there: a loop around `k_yield()`. It is emulated so slowly that it reaches no mark (UndaVerde: 1.1 virtual
   seconds after 230 s), so a budget stop with no mark and less than half of the plan stays a failure. `completion.judge` does this;
   a grader with its own rule has to. Where polling is a correct design under the statement, set no busy limit (CargoLog).
+  Without a limit the shares still tell who used the budget: a firmware that was awake for more than half of the time has failed
+  wherever the budget stops it, because the budget is three times the dearest accepted design and a loaded node costs a factor of
+  two at most. Until labkit 1.10.0 does this, pass `pace=1.0` for such a run (TideMark: `uart_flood` came to 6 of 10 s in 4 of 4
+  runs of `tm14` and was told "run it again" each time).
   Nor where a level's central fault is a busy processor that a named check explains better (TimeCage level 3: a stuck job that
   is never cut): fly the untouched starter with the limit before keeping it, and compare which checks tell the student what is wrong.
   The untouched starter passes `run-completes`. A second void run of the
