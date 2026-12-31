@@ -85,3 +85,13 @@ def test_level_starters_are_what_the_images_must_seed():
                    for p in (ROOT / "firmware").rglob("*") if p.is_file())
     assert (ROOT / "levels" / "1" / "LEVEL").read_text(encoding="ascii").strip() == "1"
     assert (ROOT / "levels" / "2" / "LEVEL").read_text(encoding="ascii").strip() == "2"
+
+
+def test_the_ide_serves_the_level_it_is_built_for():
+    """The level 2 starter solves level 1: only the pick stage may see it, and compose names the level twice."""
+    pick, final = (ROOT / "docker/Dockerfile.ide").read_text().split("FROM codercom/code-server:4.95.3\n")
+    assert "ARG LEVEL=1" in pick and "COPY levels/ /tmp/pick/levels/" in pick
+    assert "COPY levels" not in final and "firmware/ /opt" not in final.replace("/level/ /opt/challenge-seed/firmware/", "")
+    assert "--from=pick /level/ /opt/challenge-seed/firmware/" in final
+    assert "--from=pick /statement/ /opt/challenge-seed/problem/" in final
+    assert (ROOT / "docker-compose.yml").read_text().count("LEVEL: ${LEVEL:-1}") == 2
