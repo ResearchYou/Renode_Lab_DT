@@ -124,8 +124,9 @@ virtual time so far (looked at every tenth of the run). Firmware that sleeps bet
 far below that: the reference is busy about 1 % of the time.
 A run may use 230 s of processor time of the emulator (the reference has needed up to 152 s).
 A run stopped at this limit before the first of those looks fails: some loops that never sleep slow
-the emulation that much. Stopped later, it is not judged: the grading machine was probably busy, so
-run it again; if that happens every time, your firmware keeps the processor busy somewhere.
+the emulation that much. Stopped later, it fails when a controller's processor was found busy and less
+than half of the run was done; otherwise it is not judged: the grading machine was probably busy, so
+run it again. If that happens every time, your firmware keeps the processor busy somewhere.
 A run also ends at once, and fails, when a controller's code jumps to an address where the chip has
 neither RAM nor flash; the report names the address.
 
