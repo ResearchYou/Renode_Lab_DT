@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "c7206cc6",
+ "commit": "2ac7fe43",
  "image": [
-  "carpatsat:cs17-l1",
-  "carpatsat:cs17-l2"
+  "renode-lab/carpatsat:cs19-l1",
+  "renode-lab/carpatsat:cs19-l2"
  ],
  "failed_checks": {
   "1": 0,
