@@ -52,7 +52,7 @@ After `AUTH_103` the ring holds four pairs, written (nonce, challenge):
 | (N-1, y) | no | lower than every nonce in the ring, but the ring is not full |
 
 Four more accepted pairs fill the ring. The next one, the ninth, takes the place of (N, a). From then
-on a nonce lower than all eight in the ring is stale.
+on a nonce strictly lower than all eight in the ring is stale.
 
 ## The protocol
 
@@ -107,8 +107,11 @@ An AUTH is a **replay** when one of these is true:
 
 - its pair (nonce, challenge) is in the **ring**, the token's memory of the last 8 accepted
   pairs. When the ring is full, a new pair replaces the oldest one;
-- the ring is full and the nonce is lower than every nonce in it (the **stale rule**: the
-  request is older than anything the token remembers).
+- the ring holds all 8 pairs and the nonce is strictly lower than every nonce in it (the
+  **stale rule**: the request is older than anything the token remembers). With fewer than 8
+  pairs in the ring, the stale rule does not apply.
+
+Lower is strict: a nonce equal to the lowest nonce in the ring is not stale.
 
 So a known nonce with a new challenge is not a replay, and the sequence number never matters.
 A rejected request changes neither the counter nor the ring.
@@ -190,6 +193,9 @@ and `uart_uint` is for you and is not graded.
   frame arrived complete.
 - **Touch** - a bit in the host's status register that says a finger is on the token. It
   stays set until the request has been answered.
+- **Ring** - the token's memory of the last 8 accepted pairs; a new pair replaces the oldest.
+- **Pair** - one accepted AUTH's nonce and 32-byte challenge, `(nonce, challenge)`.
+- **Stale** - an AUTH with a nonce strictly lower than every nonce in a full ring.
 - **YubiKey** - a real hardware security token. `YK-MOCK` (boot line) and `YKMOCK1`
   (`GET_INFO`) are the names of this mock.
 

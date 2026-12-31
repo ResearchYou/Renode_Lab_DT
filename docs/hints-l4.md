@@ -13,8 +13,8 @@ the two, nothing is left. A copy in RAM does not help: the RAM is lost.
 ## Hint 3: do not tidy up at boot
 restore_state erases the sector and writes the newest record back, so that the sector does not
 fill up. Is that needed? The log can go on where it stopped. A boot that only reads cannot lose
-anything. `FLASH_WEAR` asks for the same: an erase is for a full sector. Slots with a torn record
-stay unused until then.
+anything. `FLASH_WEAR` checks the same rule. A sector may be erased only when it has no blank
+slot left, or when the other sector has none. Slots with a torn record stay unused until then.
 
 ## Hint 4: two sectors, one of them safe
 You need room for the new record before you give up the old one. When one sector is full, erase the

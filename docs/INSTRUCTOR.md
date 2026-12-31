@@ -191,7 +191,7 @@ run on image yk13 (Renode 1.15.3).
 | counter = previous + 1 | "the counter raised by one" | exact rule | no margin applies | - |
 | programmed words = words in use | "A word can be programmed once after an erase" | equal | no margin applies | - |
 | level 4: the whole session within 2.5 s | "The whole session has 2.5 s of simulated time"; the same wait | 169.0 ms (yk16) | 93 % | see below |
-| level 4: no early erase (`flash_wear`) | "Erase a sector only when it is full or when the other one is" | exact rule | no margin applies | nearest wrong value: one slot left blank, mutant `l4_one_slot_unused` |
+| level 4: no early erase (`flash_wear`) | "A sector may be erased only when it has no blank slot left, or when the other sector has none" | exact rule | no margin applies | nearest wrong value: one slot left blank, mutant `l4_one_slot_unused` |
 
 **What the time limits reject.** No rule of the statements says how fast an answer has to come, so
 the limits only end a run whose token hangs, and they have to admit every design the statements do not

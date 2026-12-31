@@ -42,7 +42,7 @@ values, here as in a real chip.
 Two facts that cost time if you do not know them:
 
 - In this simulator a sector that was never erased reads `0x00000000`, so on the very first
-  boot no slot looks blank, in neither sector. (A new real chip reads `0xFFFFFFFF`.)
+  boot no slot is blank, in neither sector. (A new real chip reads `0xFFFFFFFF`.)
 - `record_is_blank` looks at the first word of a slot only.
 
 ## The task
@@ -59,9 +59,9 @@ Rules for the flash (they are checked):
 
 - Keep records in the given format and in the given slots. Which slot you use when is up to you.
 - Write them with the given driver. A word written past it does not arrive.
-- Erase a sector only when it is full or when the other one is. Allowed besides: the first
-  erase of each sector, and the repetition of an erase that was interrupted. **Full** means that
-  no slot of the sector is blank; a torn record uses up its slot.
+- A sector may be erased only when it has no blank slot left, or when the other sector has none.
+  Allowed besides: the first erase of each sector, and the repetition of an erase that was
+  interrupted. A torn record uses up its slot, so the slot is not blank.
 
 ### After a cut, the host asks again
 
@@ -76,8 +76,13 @@ You do not need to do anything for this. It follows from a correct state.
 ### The record helpers
 
 A **record** is one snapshot of the token's state: a magic number, the counter, the ring and
-a CRC-8, 77 words. Each sector holds `SECTOR_SLOTS` (53) of them: slots 0 to 52 are in sector 1,
-slots 53 to 105 in sector 2. `RECORD_SLOTS` is 106.
+a CRC-8, 77 words. Each sector holds `SECTOR_SLOTS` (53) of them, `RECORD_SLOTS` is 106 in all:
+
+```
+sector 1  0x08004000  slots 0..52    (53 slots)
+sector 2  0x08008000  slots 53..105  (53 slots)
+newest record: the valid record with the highest counter, in either sector
+```
 
 | Helper | What it does |
 |---|---|
@@ -219,7 +224,8 @@ against you.
 Press Run in the IDE. The console shows one line per check, and `output/report.html` shows them
 with hints and with the power cuts on a time line. Every run prints the seed its requests and
 cuts were drawn from. What you print with `uart_puts` and `uart_uint` is for you and is not
-graded.
+graded. `TOKEN: FLASH WRITE FAILED` right after a power cut is expected: the simulated core runs on
+for a moment without supply. Without a cut it says that the slot was not blank.
 
 ## Glossary
 

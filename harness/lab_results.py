@@ -94,7 +94,8 @@ HINTS_4 = {
                       "find it? (docs/hints-l4.md, hint 5)",
     "ALWAYS_A_COPY": "Write the new record before you give up the old one (docs/hints-l4.md, hint 4).",
     "FLASH_PROGRAM": "Write each record to a blank slot, with record_write().",
-    "FLASH_WEAR": "Erase a sector only when it is full or when the other one is (docs/hints-l4.md, hint 3).",
+    "FLASH_WEAR": "A sector may be erased only when it has no blank slot left, or when the other sector has none "
+                  "(docs/hints-l4.md, hint 3).",
 }
 
 

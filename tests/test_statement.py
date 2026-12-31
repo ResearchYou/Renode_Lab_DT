@@ -161,3 +161,43 @@ def test_the_reset_macro_fills_all_the_ram_renode_has(script):
     macro = (ROOT / "harness/renode" / script).read_text().split("macro reset")[1].split('"""')[1]
     for address in ("ram_a5_128k.bin 0x20000000", "ram_a5_128k.bin 0x20020000", "ccm_a5_64k.bin 0x10000000"):
         assert macro.count(f"sysbus LoadBinary @/tmp/yk-run/{address}") == 1
+
+
+RULE = ("A sector may be erased only when it has no blank slot left, or when the other sector "
+        "has none")
+
+
+def test_the_rule_of_erasing_is_the_same_in_the_statement_grader_and_hints():
+    hints = (ROOT / "docs/hints-l4.md").read_text(encoding="utf-8")
+    lab = (ROOT / "harness/lab_results.py").read_text(encoding="utf-8")
+    instructor = (ROOT / "docs/INSTRUCTOR.md").read_text(encoding="utf-8")
+    for name, text in (("level 4 statement", LEVEL_4), ("harness/lab_results.py", lab),
+                       ("docs/INSTRUCTOR.md", instructor), ("docs/hints-l4.md", hints)):
+        assert RULE in " ".join(text.split()), name
+
+
+def test_the_diagram_of_the_flash_is_the_layout_of_the_firmware():
+    main = (ROOT / "firmware-l4/main.c").read_text(encoding="utf-8")
+    header = (ROOT / "firmware-l4/stm32f4.h").read_text(encoding="utf-8")
+    protocol = (ROOT / "firmware-l4/token_protocol.h").read_text(encoding="utf-8")
+
+    def number(pattern: str, text: str) -> int:
+        found = re.search(pattern, text)
+        assert found, pattern
+        return int(found.group(1), 0)
+
+    sector_1 = number(r"#define FLASH_SECTOR_1_ADDR\s+(0x[0-9A-Fa-f]+)UL", header)
+    sector_2 = number(r"#define FLASH_SECTOR_2_ADDR\s+(0x[0-9A-Fa-f]+)UL", header)
+    sector_size = number(r"#define FLASH_SECTOR_SIZE\s+(0x[0-9A-Fa-f]+)UL", header)
+    window = number(r"#define TOKEN_REPLAY_WINDOW\s+(\d+)u", protocol)
+    pair_words = number(r"#define RECORD_PAIR_WORDS\s+(\d+)U", main)
+    record = re.search(r"#define RECORD_WORDS\s+\((\d+)U \+ \(TOKEN_REPLAY_WINDOW \* "
+                       r"RECORD_PAIR_WORDS\) \+ (\d+)U\)", main)
+    assert record, "RECORD_WORDS"
+    record_words = int(record.group(1)) + window * pair_words + int(record.group(2))
+    slots = sector_size // (record_words * 4)
+    assert f", {record_words} words." in " ".join(LEVEL_4.split())
+    assert f"`RECORD_SLOTS` is {2 * slots} in all" in " ".join(LEVEL_4.split())
+    diagram = " ".join(LEVEL_4.split())
+    assert f"sector 1 0x{sector_1:08X} slots 0..{slots - 1} ({slots} slots)" in diagram
+    assert f"sector 2 0x{sector_2:08X} slots {slots}..{2 * slots - 1} ({slots} slots)" in diagram
