@@ -94,7 +94,11 @@ does not pass stops it) and compares with EXPECTED. The pack comes from the scen
 
 ```bash
 python3 tests/pack.py 1 ~/lab-runs/uv17/pack/l1            # one directory per level
-(setsid nohup factory/bin/fly-matrix --worktree ~/lab-wt/undaverde-scn --commit HEAD --name undaverde --tag uv17 \
-    --arg LAB_LEVEL --levels "1 2 3" --pack ~/lab-runs/uv17/pack --out ~/lab-runs/uv17 --cpu 2 > ~/lab-runs/uv17/orch.out 2>&1 < /dev/null &)
+factory/bin/keep uv17 ~/lab-runs/uv17/orch.out $PWD/factory/bin/fly-matrix --worktree ~/lab-wt/undaverde-scn --commit HEAD \
+    --name undaverde --tag uv17 --arg LAB_LEVEL --levels "1 2 3" --pack ~/lab-runs/uv17/pack --out ~/lab-runs/uv17 --cpu 2
 tail ~/lab-runs/uv17/orch.log                              # compare l1 rc=0: MATRIX ... mismatch=0 OK
 ```
+
+`keep NAME LOG COMMAND...` starts the command as its own systemd user unit `factory-NAME`: a flight, a chain or a queue then
+outlives the session that started it. `setsid nohup` does not do that, the process stays in the session's unit and is killed with
+it. The command needs absolute paths (it starts in the home directory).

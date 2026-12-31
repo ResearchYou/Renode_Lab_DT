@@ -1,0 +1,14 @@
+#!/bin/bash
+# keep NAME LOG COMMAND...: runs a long script (a flight, a persona chain, a queue) as its own systemd user unit factory-NAME,
+# so that it outlives the agent session that starts it. A process started with setsid or nohup stays in the session's unit and
+# dies with it. The unit stays in the agents' memory slice; an out-of-memory kill of one process does not end the others.
+# A unit ends with its main script: a script that starts children in the background has to `wait` for them.
+# List: systemctl --user list-units 'factory-*'      Stop: systemctl --user stop factory-NAME
+set -eu
+[ $# -ge 3 ] || { sed -n '2,7s/^# //p' "$0" >&2; exit 2; }
+name=$1 log=$2
+shift 2
+case $log in /*) ;; *) log=$PWD/$log ;; esac
+exec systemd-run --user --quiet --collect --unit="factory-$name" --slice="${KEEP_SLICE:-app-t3code-agents.slice}" \
+  -p OOMPolicy=continue -p StandardOutput="append:$log" -p StandardError="append:$log" -p WorkingDirectory="$HOME" \
+  --setenv=PATH="$PATH" --setenv=HOME="$HOME" --setenv=LANG="${LANG:-C.UTF-8}" "$@"
