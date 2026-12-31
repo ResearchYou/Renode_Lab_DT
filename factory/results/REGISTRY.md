@@ -9,7 +9,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 
 | Scenario | Judged | Branch | HEAD | Checks | Baseline | Typed lines, starter to reference | Hints | Mutants (from EXPECTED) |
 |---|---|---|---|---|---|---|---|---|
-| AquaLine | record | `dev/aqualine-sched` | `2b7e080` | 30 | L1: 18, L2: 19 | L1: 131, L2: 250 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 5 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
+| AquaLine | record | `dev/aqualine-sched` | `14e3b87` | 30 | L1: 18, L2: 19 | L1: 131, L2: 250 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 8 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
 | VoltChain | record | `audit/bms` | `2fb978f` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 58 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 58 killed, 2 red_team, 6 solution) |
 | GhostTag | record | `audit/ghosttag` | `7571d48` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
 | HALO | record | `dev/halo-sandbox` | `d8bfba9` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
@@ -48,8 +48,8 @@ judged tree, from its own copy or from the name of the base image.
 
 | Scenario | Level | Tag | Commit | Digest | Kit | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | 1 | `aql26-l1` | 61e1e18 | 9299010259ae | 1.7.1 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
-| AquaLine | 2 | `aql26-l2` | 61e1e18 | b428f97f5ed3 | 1.7.1 | 4 of 4 | 2 of 2 | 74 of 74 | 0 | 0 |
+| AquaLine | 1 | `aql27-l1` | e9c6399 | f5343b4298bc | 1.7.2 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
+| AquaLine | 2 | `aql27-l2` | e9c6399 | bca1d5a575e6 | 1.7.2 | 4 of 4 | 2 of 2 | 74 of 74 | 0 | 0 |
 | VoltChain | 1 | `bms16-l1` | 28ebaed | 2bcf066303c2 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
 | VoltChain | 2 | `bms16-l2` | 28ebaed | 08cf6396a295 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
 | VoltChain | 3 | `bms16-l3` | 28ebaed | a013a6a80602 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
@@ -66,7 +66,7 @@ judged tree, from its own copy or from the name of the base image.
 | UnderDeck | 2 | `o15-l2` | d4b8a32 | 210be3370560 | 1.5.0 | 5 of 5 | 3 of 3 | 16 of 16 | 0 | 0 |
 | UnderDeck | 3 | `o15-l3` | d4b8a32 | 158dcf9617fc | 1.5.0 | 5 of 5 | 3 of 3 | 10 of 10 | 0 | 0 |
 | QuakeNet | 1 | `qn24-l1` | b226150 | f2d448cbec0c | 1.7.1 | 5 of 5 | 2 of 2 | 53 of 53 | 0 | 0 |
-| QuakeNet | 2 | `qn24-l2` | b226150 | a7d14280600f | 1.7.1 | 4 of 4 | 2 of 2 | 39 of 39 | 0 | 0 |
+| QuakeNet | 2 | `qn24-l2` | b226150 | a7d14280600f | 1.7.1 | 7 of 7 | 2 of 2 | 39 of 39 | 0 | 0 |
 | SkyPatch | 1 | `sp19-l1` | f4bbb42 | eb6b2354a2e2 | 1.6.0 | 26 of 26 | 2 of 2 | 25 of 25 | 0 | 0 |
 | VanGate | 1 | `vg11-l1` | 8147c3e | ff7cc6c45ba1 | 1.7.1 | 3 of 3 | 2 of 2 | 54 of 54 | 0 | 0 |
 | VanGate | 2 | `vg11-l2` | 8147c3e | 1be2cf91b429 | 1.7.1 | 3 of 3 | 2 of 2 | 64 of 64 | 0 | 0 |
@@ -209,7 +209,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | AquaLine | `aql21` | 6 | 6 | 6 | 41.5 | 73.8 | 0 | 0 | 6 |
 | AquaLine | `aql22` | 6 | 6 | 6 | 44.5 | 73.8 | 0 | 0 | 6 |
 | AquaLine | `aql24` | 6 | 6 | 6 | 36.6 | 72.5 | 0 | 0 | 6 |
-| AquaLine | `aql26-l1` (current) | 6 | 6 | 6 | 32.4 | 74.2 | 0 | 0 | 6 |
+| AquaLine | `aql26-l1` | 6 | 6 | 6 | 32.4 | 74.2 | 0 | 0 | 6 |
 | VoltChain | `bms09k` | 6 | 2 | 2 | n/a | 47.1 | 3 | n/a | 0 |
 | VoltChain | `bms16-l1` (current) | 6 | 6 | 6 | 34.9 | 72.5 | 0 | 0 | 4 |
 | VoltChain | `bms16-l2` (current) | 6 | 6 | 6 | 59.6 | 61.7 | 0 | 0 | 0 |
@@ -330,7 +330,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
-| AquaLine | `aql26-l1`, `aql26-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24`, `aql26-l1` | `aql10`, `aql11`, `aql13`, `aql14` | `r1`, `r2` |
+| AquaLine | `aql27-l1`, `aql27-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24`, `aql26-l1` | `aql10`, `aql11`, `aql13`, `aql14` | `r1`, `r2` |
 | VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
 | GhostTag | `gt26-l1`, `gt26-l2`, `gt26` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc24-l1`, `hc24-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |

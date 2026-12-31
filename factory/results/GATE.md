@@ -6,7 +6,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image | (m) repeatable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | record 2b7e080 (dev/aqualine-sched), level 1: aql26-l1, level 2: aql26-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| AquaLine | record 14e3b87 (dev/aqualine-sched), level 1: aql27-l1, level 2: aql27-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | VoltChain | record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 7571d48 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -39,8 +39,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 
 | Scenario | Head | Level | Tag | Digest | Built from | Tag = head |
 |---|---|---|---|---|---|---|
-| AquaLine | 2b7e080 | 1 | `aql26-l1` | 9299010259ae | 61e1e18 | no, but nothing that goes into the image differs |
-| AquaLine | 2b7e080 | 2 | `aql26-l2` | b428f97f5ed3 | 61e1e18 | no, but nothing that goes into the image differs |
+| AquaLine | 14e3b87 | 1 | `aql27-l1` | f5343b4298bc | e9c6399 | no, but nothing that goes into the image differs |
+| AquaLine | 14e3b87 | 2 | `aql27-l2` | bca1d5a575e6 | e9c6399 | no, but nothing that goes into the image differs |
 | VoltChain | 2fb978f | 1 | `bms16-l1` | 2bcf066303c2 | 28ebaed | no, but nothing that goes into the image differs |
 | VoltChain | 2fb978f | 2 | `bms16-l2` | 08cf6396a295 | 28ebaed | no, but nothing that goes into the image differs |
 | VoltChain | 2fb978f | 3 | `bms16-l3` | a013a6a80602 | 28ebaed | no, but nothing that goes into the image differs |
@@ -96,7 +96,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | SteadyCut | 2e8f677 | 1 | `mt07-l1` | fbf9cc214682 | 9b1108e | no, but nothing that goes into the image differs |
 | SteadyCut | 2e8f677 | 2 | `mt07-l2` | d11eeace7d50 | 9b1108e | no, but nothing that goes into the image differs |
 
-## AquaLine: record 2b7e080 (dev/aqualine-sched), level 1: aql26-l1, level 2: aql26-l2
+## AquaLine: record 14e3b87 (dev/aqualine-sched), level 1: aql27-l1, level 2: aql27-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 131 typed lines (firmware to reference/firmware); limit 250
@@ -104,25 +104,25 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant's code write or alter it? /
 - (c) mutants: **PASS**.
   - level 1: PASS. 78 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 78 rows are host-only (3%); beside the mutants 6 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (PASS: the build log quotes 'not_there')
-  - level 2: PASS. 74 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 74 rows are host-only (3%); beside the mutants 3 red-team rows, 5 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (PASS: the build log quotes 'not_there')
+  - level 2: PASS. 74 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 74 rows are host-only (3%); beside the mutants 3 red-team rows, 8 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (PASS: the build log quotes 'not_there')
 - (d) host/target split: **PASS**. 10 patches with an __arm__ branch: arm_alarm_pump_bit_never, arm_crc_high_byte_only, arm_crc_low_byte_only, arm_crc_reply_not_checked, arm_crc_request_wrong, arm_dose_p_only, arm_interlock_no_timer, arm_level_single_threshold, arm_tank_poll_250ms, build_missing_symbol
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/lab_results.py:252, trusted/tools/lab_results.py:263, trusted/tools/lab_results.py:265, trusted/tools/lab_results.py:341, trusted/tools/lab_results.py:352
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 18 of 30 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 19 of 30 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (aql26-l2); aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions
-- (h) reference margin: **PASS**. measured on aql26-l1, aql26-l2; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 4 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)
+- (h) reference margin: **PASS**. measured on aql27-l1, aql27-l2; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 4 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/build_plc.py:7, trusted/tools/build_plc.py:29; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:88, trusted/tools/lab_results.py:31; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. aql26-l1 = commit 61e1e18, digest 9299010259ae (as the caller of lab build said); not the head 2b7e080, but nothing that goes into the image differs
-  - level 2: PASS. aql26-l2 = commit 61e1e18, digest b428f97f5ed3 (as the caller of lab build said); not the head 2b7e080, but nothing that goes into the image differs
+  - level 1: PASS. aql27-l1 = commit e9c6399, digest f5343b4298bc (as the caller of lab build said); not the head 14e3b87, but nothing that goes into the image differs
+  - level 2: PASS. aql27-l2 = commit e9c6399, digest bca1d5a575e6 (as the caller of lab build said); not the head 14e3b87, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. aql26-l1 9299010259ae: reference passed 4, starter failed 2, 78 of 78 mutants judged; 6 of 6 red-team rows judged; judged at the seeds EXPECTED fixes: open_loop at 1, 288545019, open_loop_skip at 1, 288545019, dose_tape at 1, 288545019; solutions passed: darius (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
-  - level 2: PASS. aql26-l2 b428f97f5ed3: reference passed 4, starter failed 2, 74 of 74 mutants judged; 3 of 3 red-team rows judged; solutions passed: by_the_hints, last_row_first, second, waits_long, waits_short (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
+  - level 1: PASS. aql27-l1 f5343b4298bc: reference passed 4, starter failed 2, 78 of 78 mutants judged; 6 of 6 red-team rows judged; judged at the seeds EXPECTED fixes: open_loop at 1, 288545019, open_loop_skip at 1, 288545019, dose_tape at 1, 288545019; solutions passed: darius (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
+  - level 2: PASS. aql27-l2 bca1d5a575e6: reference passed 4, starter failed 2, 74 of 74 mutants judged; 3 of 3 red-team rows judged; solutions passed: by_the_hints, ends_of_the_pauses, last_row_first, second, text_alone_a, text_alone_b, waits_long, waits_short (exactly the starter's results, check in the log that their firmware ran: build_reaches_out)
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; aql26-l1: aql26/l1-first reference@p0 and aql26/l1-first reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; aql26-l2: aql26/l2-first reference@p0 and aql26/l2-first reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; aql27-l1: aql27mx/l1-first reference@p0 and aql27mx/l1-first reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; aql27-l2: aql27mx/l2-first reference@p0 and aql27mx/l2-first reference@p0-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
 
 ## VoltChain: record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3
 
@@ -317,7 +317,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. qn24-l2 = commit b226150, digest a7d14280600f (as the caller of lab build said); not the head 8812fa3, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
   - level 1: PASS. qn24-l1 f2d448cbec0c: reference passed 5, starter failed 2, 53 of 53 mutants judged; 11 of 11 red-team rows judged; judged at the seeds EXPECTED fixes: known-answer at 1, 10001, build-oracle at 1, 10001, clock-pilot at 1, 10001, copies-by-station at 1, 10001 and 7 more
-  - level 2: PASS. qn24-l2 a7d14280600f: reference passed 4, starter failed 2, 39 of 39 mutants judged; 8 of 8 red-team rows judged; judged at the seeds EXPECTED fixes: no-parser at 1, 10001, copies-by-station at 1, 10001, dead-is-s2 at 1, 10001, drift-table at 1, 10001 and 4 more; solutions passed: confirm-106, confirm-186, pd-corner-0.7, pd-corner-1.0, pd-leaky-0.7, pd-leaky-1.0, pd-leaky-2-0.8, pd-leaky-2-1.0, pd-two-highpasses-0.8, pd-two-highpasses-1.0
+  - level 2: PASS. qn24-l2 a7d14280600f: reference passed 7, starter failed 2, 39 of 39 mutants judged; 8 of 8 red-team rows judged; judged at the seeds EXPECTED fixes: no-parser at 1, 10001, copies-by-station at 1, 10001, dead-is-s2 at 1, 10001, drift-table at 1, 10001 and 4 more; solutions passed: confirm-106, confirm-186, pd-corner-0.7, pd-corner-1.0, pd-leaky-0.7, pd-leaky-1.0, pd-leaky-2-0.8, pd-leaky-2-1.0, pd-two-highpasses-0.8, pd-two-highpasses-1.0
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; qn24-l1: qn24l1/l1-first reference@s1 and qn24l1/l1-first reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; qn24-l2: qn24l2/l2-first reference@s1 and qn24l2/l2-first reference@s1-again left the same evidence: logs/bench.log, logs/n7.log

@@ -8,12 +8,12 @@
    "worktree": "~/lab-wt/aqualine-sched",
    "image": "aqualine",
    "images": {
-    "1": "aql26-l1",
-    "2": "aql26-l2"
+    "1": "aql27-l1",
+    "2": "aql27-l2"
    },
    "persona_images": [
-    "aql26-l1",
-    "aql26-l2"
+    "aql27-l1",
+    "aql27-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -189,7 +189,7 @@
    "carried": [],
    "error": null,
    "branch": "dev/aqualine-sched",
-   "commit": "2b7e0803cf34ad49d2fa350db16209f89d19ebb3",
+   "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
    "manifest": {
     "present": true,
     "id": "aqualine",
@@ -403,6 +403,18 @@
       "level": "2"
      },
      {
+      "name": "text_alone_a",
+      "level": "2"
+     },
+     {
+      "name": "text_alone_b",
+      "level": "2"
+     },
+     {
+      "name": "ends_of_the_pauses",
+      "level": "2"
+     },
+     {
       "name": "waits_long",
       "level": "2"
      },
@@ -431,7 +443,7 @@
       "solution": 1
      },
      "2": {
-      "solution": 5,
+      "solution": 8,
       "red_team": 3,
       "not_applicable": 4
      }
@@ -515,9 +527,9 @@
      "trusted/tools/lab_results.py:341",
      "trusted/tools/lab_results.py:352"
     ],
-    "kit_version": "1.7.1",
+    "kit_version": "1.7.2",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.2"
    },
    "run": {
     "sandbox": [
@@ -563,10 +575,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "61e1e188",
+     "commit": "e9c63996",
      "image": [
-      "aqualine:aql26-l1",
-      "aqualine:aql26-l2"
+      "aqualine:aql27-l1",
+      "aqualine:aql27-l2"
      ],
      "margins": [
       {
@@ -576,11 +588,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 60,
-       "worst": 25.0,
+       "worst": 26.0,
        "worst_draw": "l1-first/reference@p0-again",
        "draws": 4,
        "drawn": "rows l1-first/reference@p0, l1-first/reference@p0-again, l1-first/reference@p211, l1-first/reference@s288545019",
-       "margin": 0.583
+       "margin": 0.567
       },
       {
        "check": "poll-period",
@@ -747,11 +759,11 @@
        "unit": "%",
        "sense": "max",
        "limit": 50,
-       "worst": 18.4,
-       "worst_draw": "l1-first/reference@s288545019",
+       "worst": 18.5,
+       "worst_draw": "l1-first/reference@p0-again",
        "draws": 4,
        "drawn": "rows l1-first/reference@p0, l1-first/reference@p0-again, l1-first/reference@p211, l1-first/reference@s288545019",
-       "margin": 0.632
+       "margin": 0.63
       },
       {
        "check": "level-band",
@@ -760,11 +772,11 @@
        "unit": "mm",
        "sense": "max",
        "limit": 2200,
-       "worst": 1890.0,
+       "worst": 1883.0,
        "worst_draw": "l1-first/reference@p0-again",
        "draws": 4,
        "drawn": "rows l1-first/reference@p0, l1-first/reference@p0-again, l1-first/reference@p211, l1-first/reference@s288545019",
-       "margin": 0.775,
+       "margin": 0.792,
        "scale": 400
       },
       {
@@ -788,11 +800,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 1.1,
-       "worst": 0.5,
+       "worst": 0.45,
        "worst_draw": "l1-first/reference@p0-again",
        "draws": 4,
        "drawn": "rows l1-first/reference@p0, l1-first/reference@p0-again, l1-first/reference@p211, l1-first/reference@s288545019",
-       "margin": 0.545
+       "margin": 0.591
       },
       {
        "check": "chlorine-band",
@@ -958,11 +970,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 60,
-       "worst": 25.0,
+       "worst": 26.0,
        "worst_draw": "l2-first/reference@p0-again",
        "draws": 4,
        "drawn": "rows l2-first/reference@p0, l2-first/reference@p0-again, l2-first/reference@p211, l2-first/reference@s288545019",
-       "margin": 0.583
+       "margin": 0.567
       },
       {
        "check": "poll-period",
@@ -1129,11 +1141,11 @@
        "unit": "%",
        "sense": "max",
        "limit": 50,
-       "worst": 18.4,
-       "worst_draw": "l2-first/reference@s288545019",
+       "worst": 18.5,
+       "worst_draw": "l2-first/reference@p0-again",
        "draws": 4,
        "drawn": "rows l2-first/reference@p0, l2-first/reference@p0-again, l2-first/reference@p211, l2-first/reference@s288545019",
-       "margin": 0.632
+       "margin": 0.63
       },
       {
        "check": "level-band",
@@ -1142,11 +1154,11 @@
        "unit": "mm",
        "sense": "max",
        "limit": 2200,
-       "worst": 1890.0,
+       "worst": 1883.0,
        "worst_draw": "l2-first/reference@p0-again",
        "draws": 4,
        "drawn": "rows l2-first/reference@p0, l2-first/reference@p0-again, l2-first/reference@p211, l2-first/reference@s288545019",
-       "margin": 0.775,
+       "margin": 0.792,
        "scale": 400
       },
       {
@@ -1170,11 +1182,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 1.1,
-       "worst": 0.5,
+       "worst": 0.45,
        "worst_draw": "l2-first/reference@p0-again",
        "draws": 4,
        "drawn": "rows l2-first/reference@p0, l2-first/reference@p0-again, l2-first/reference@p211, l2-first/reference@s288545019",
-       "margin": 0.545
+       "margin": 0.591
       },
       {
        "check": "chlorine-band",
@@ -1372,13 +1384,13 @@
    },
    "on_disk": [
     {
-     "tag": "aql26-l1",
+     "tag": "aql27-l1",
      "level": "1",
-     "built_from": "61e1e18851848fd6aa0c221cf56759b64ee150d6",
+     "built_from": "e9c63996369f63ffcfeabeb9a794bb7e2f4a2b8f",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:9299010259ae1e3251a729b76e32c3f20347fa08f6bdd84f53e8ea8f3b7b4f53",
-     "build_log": "/home/ultra/lab-runs/aql26/build-l1.log",
+     "digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+     "build_log": "/home/ultra/lab-runs/aql27mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -1427,7 +1439,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql26/l1-first/output/batch/starter@p0",
+      "failed_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/starter@p0",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -1456,8 +1468,8 @@
       "same": [
        {
         "pair": [
-         "aql26/l1-first reference@p0",
-         "aql26/l1-first reference@p0-again"
+         "aql27mx/l1-first reference@p0",
+         "aql27mx/l1-first reference@p0-again"
         ],
         "files": [
          "logs/n1.log",
@@ -1530,13 +1542,13 @@
      }
     },
     {
-     "tag": "aql26-l2",
+     "tag": "aql27-l2",
      "level": "2",
-     "built_from": "61e1e18851848fd6aa0c221cf56759b64ee150d6",
+     "built_from": "e9c63996369f63ffcfeabeb9a794bb7e2f4a2b8f",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:b428f97f5ed3829d47ae2b6b393f0c30e44d5c507128d5f60d1b94e74e67ec43",
-     "build_log": "/home/ultra/lab-runs/aql26/build-l2.log",
+     "digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+     "build_log": "/home/ultra/lab-runs/aql27mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -1585,7 +1597,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql26/l2-first/output/batch/starter@p0",
+      "failed_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/starter@p0",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -1598,7 +1610,6 @@
         "dose-response",
         "frame-gap",
         "hmi-heartbeat",
-        "interlock-invalid",
         "level-band",
         "level-hysteresis",
         "level-invalid-hold",
@@ -1638,8 +1649,8 @@
       "same": [
        {
         "pair": [
-         "aql26/l2-first reference@p0",
-         "aql26/l2-first reference@p0-again"
+         "aql27mx/l2-first reference@p0",
+         "aql27mx/l2-first reference@p0-again"
         ],
         "files": [
          "logs/n1.log",
@@ -1690,8 +1701,11 @@
       "solutions": {
        "passed": [
         "by_the_hints",
+        "ends_of_the_pauses",
         "last_row_first",
         "second",
+        "text_alone_a",
+        "text_alone_b",
         "waits_long",
         "waits_short"
        ],
@@ -11066,7 +11080,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 7,
       "failed": 0,
       "void": 0,
       "failed_run": null,

@@ -355,23 +355,22 @@ scenarios:
         image: renode-lab/skypatch:sp19-l1
   AquaLine:
     worktree: ~/lab-wt/aqualine-sched
-    commit: 2b7e0803cf34ad49d2fa350db16209f89d19ebb3
-    expected_commit: 2b7e0803   # the worktree has the rows of aql27
+    commit: e9c63996369f63ffcfeabeb9a794bb7e2f4a2b8f
     generator: 'python3 tests/pack.py {level} {out}'
-    note: 'levels 1-2, one pack a level; the rows of aql26 but bus_flood flew from ~/lab-runs/aql26pack (61e1e188), the same trees'
+    note: 'levels 1-2, one pack a level; flown in four parts a level (first, rest, rest2, rest3), the last two by park-flight'
     levels:
       1:
-        pack: ~/lab-runs/aql26p2/l1
+        pack: ~/lab-runs/aql27/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/aqualine:aql26-l1
+        image: renode-lab/aqualine:aql27-l1
       2:
-        pack: ~/lab-runs/aql26p2/l2
+        pack: ~/lab-runs/aql27/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/aqualine:aql26-l2
+        image: renode-lab/aqualine:aql27-l2
   PinVault:
     worktree: ~/lab-wt/pinvault-scn
     commit: 5912e9a8a4d2107a8a4fb5ab89546c9d13256ef2
