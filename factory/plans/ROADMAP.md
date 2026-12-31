@@ -361,6 +361,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > the clear thresholds in the table of conditions; one numeric example each for hover-on and hover-off; the comment PB0/PB1 in `mp_io.c` is wrong (PB5/PB6); no `SPEC section 7` in the headers.
 > MeterLink 2, text (31 Dec 05:42): a repeated frame carries the current R with its old S; the long answer that stops says which send was never repeated and that the later reads fail with it; HDLC, CRC-16/X-25 and "validator" in the table of terms;
 > an example of not ready and ready again, as E6 is for the lost frame; whether `check` compiles `meterlink.c`.
-> Persona harness (31 Dec 05:42): the typing allowance is a means against a persona that writes 200 lines in one breath. The opening brief states it and `typing-left` counts, yet half the personas meet it as a wall after the work is done, and then
-> squash lines to get under it. `pace.changed_lines` should count a statement that is only wrapped or joined once, and a block over the allowance could be split and charged as two instead of refused. Then compare SUS and "worst moment" of one scenario
-> before and after: the numbers of both kinds of round are not one series.
+> Persona harness (31 Dec 05:47): the typing allowance was the worst moment of 213 of 666 sessions. The rule stays (it keeps the rounds one series, only 4 blocks were ever rejected and SUS differs by 3 points or less a persona); remarks about it have
+> their own field in the feedback now. If they stay loud: count a statement that is only wrapped or joined once (`pace.changed_lines`), and charge a block over the allowance as two instead of refusing it.

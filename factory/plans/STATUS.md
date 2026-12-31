@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 05:45
+Last update: 2026-12-31 05:47
 
 ## Clock
 
@@ -31,6 +31,7 @@ Long scripts are user units now: `systemctl --user list-units 'factory-*'`, star
 | `factory-carry-qn24l1` | QuakeNet 1: the nine judged runs of `qn21`'s round again on `qn24-l1`; the participant sees the same bytes, so the round may carry over | |
 | `ss01` (`w279`) | SlideStage, spec and host model, `~/lab-wt/slidestage-spec`; task `...ff20c21f-1654-4551-978c-3b47f3d402a5` | 09:30 |
 | `pb07` (`w275`) | PartiSafe's two statements, `~/lab-wt/partisafe-scn`, no pods; task `...60baf7cb-67bf-44da-b147-f07902902458` | 07:45 |
+| `kt02` (`w280`) | labkit 1.8.0: a bad jump fails at once instead of a void run after 15 minutes, `~/lab-wt/kit-abort`, 3 pods; task `...95dab43a-9e44-4b75-8310-fbc2a7a9c2cc` | 08:30 |
 | `cl06` (`w281`) | CargoLog build step 3: reference, starters, typed lines, margins, `~/lab-wt/cargolog-scn`, 8 pods; task `...1eb700a5-ea64-4af9-b7b5-849fdbf6e892` | 10:30 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w282`), reports `~/lab-reports/20261226/<id>.md`. Relay memory: a persona session costs
@@ -39,8 +40,7 @@ Briefs `~/lab-reports/20261226/briefs/` (next number `w282`), reports `~/lab-rep
 
 ## Next, in this order
 
-1. `w280-kt02` (labkit 1.8.0: a bad jump fails at once instead of a void run after 15 minutes) as soon as a stream is free. Then `w277-pk-five`,
-   `w276-pk-halo`, `w278-pk-gara` (pack commands and entries, no pods). What is not out by 09:00 goes to Sonnet after 11:24.
+1. As streams free up: `w277-pk-five`, `w276-pk-halo`, `w278-pk-gara` (pack commands and entries, no pods). What is not out by 09:00 goes to Sonnet after 11:24.
 2. AquaLine `aql27` clean -> margins, INSTRUCTOR and MEASUREMENTS, registry, pack-commands (drop `expected_commit`), old sessions flown again,
    registry and gate rebuilt, **and only then** `touch ~/lab-runs/aql27mx/PROMOTED`, before 09:00.
 3. The gate's open items are all (g), one persona round each: QuakeNet 2 and MeterLink 1 run, AquaLine 2 waits for `aql27`. GhostTag's was a fault of the gate, repaired.

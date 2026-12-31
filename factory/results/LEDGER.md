@@ -5261,3 +5261,7 @@ fallback rule); I did the rest of the queue myself.
   `setsid nohup`, the way until today, never did that.
 - Two smaller ones: preflight refused AquaLine 2 because a starter check passes at one phase and fails at another; it compares what passes at every phase now, as the gate does (`04f1f513`). And I released QuakeNet's round while the
   registry was still being rebuilt: three personas refused at 05:35, started again at 05:41. A round is released after the registry's last line, not before.
+- 05:47: **the typing rule counted over all sessions**: 213 of 666 feedback files (six personas) name it as the worst moment, 22 of 110 for Ana, 49 of 109 for Cristian. The ratings hardly move with it (SUS of those who name it against
+  those who do not: -1.0, +2.1, +2.1, +1.9, -0.3, -2.9 points for the six), so earlier ratings stand; what was lost is a third of the sentences about the lab. Such remarks have a field of their own from here on (`session_rules`, 223 tests).
+- Gate: GhostTag 2 stood open because a later pilot on an image that was never promoted (`gt27-l2`) hid the round on the image of record; repaired (`e83bebbc`). After that every open item of the gate is a persona round that runs or is queued.
+- Workers out: `kt02` (labkit 1.8.0) since 05:45, `cl06` (CargoLog's reference and starters) since 05:42, with `ss01` and `pb07`.
