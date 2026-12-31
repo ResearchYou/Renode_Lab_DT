@@ -49,13 +49,13 @@ def test_a_wrong_block_is_named(tmp_path):
     assert any(re.search(r"outputs are wrong, the first is out\[\d+\] = 0, exact -?\d+\.\d\d", line) for line in lines)
 
 
-@pytest.mark.parametrize("name", ["ok_in_interrupt", "ok_truncates", "claims", "done_early", "arm_fir", "output_12_bit", "whine_24_db", "history_61", "guard_8", "q14_coeff"])
+@pytest.mark.parametrize("name", ["ok_in_interrupt", "ok_truncates", "ok_polls_status", "poll_yield", "jump_to_nowhere", "claims", "done_early", "arm_fir", "output_12_bit", "whine_24_db", "history_61", "guard_8", "q14_coeff"])
 def test_a_row_does_what_expected_says(name):
     done = subprocess.run([sys.executable, ROOT / "tests/mutations/predict.py", "--seeds", "11", name], capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-@pytest.mark.parametrize("name", ["l2_ok_ramp_late", "l2_ok_keeps_filters", "l2_ok_coarse", "l2_guesses_gain", "ramp_64", "stale_tx",
+@pytest.mark.parametrize("name", ["l2_ok_ramp_late", "l2_ok_keeps_filters", "l2_ok_coarse", "l2_ok_atomic_flags", "ok_polls_status", "poll_yield", "jump_to_nowhere", "l2_guesses_gain", "ramp_64", "stale_tx",
                                   "clear_in_interrupt", "toggle_half", "clip_before_gain", "guard_8"])
 def test_a_row_of_level_2_does_what_expected_says(name):
     done = subprocess.run([sys.executable, ROOT / "tests/mutations/predict.py", "--level", "2", "--seeds", "11", name], capture_output=True, text=True)

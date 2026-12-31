@@ -41,3 +41,10 @@ def test_only_src_is_built_and_the_given_files_win(tmp_path, monkeypatch):
     assert not (app / "Kconfig").exists() and (app / "src/extra.c").is_file()
     for name in ("CMakeLists.txt", "prj.conf", "src/main.c", "include/gara_audio.h"):
         assert not (app / name).is_symlink() and (app / name).read_bytes() == (given / name).read_bytes()
+
+
+def test_the_budget_is_three_times_the_dearest_design_and_below_the_wall_limit():
+    # dearest accepted design on labkit 1.9.0: poll_yield at level 2, 90.104 s (gv07-meas-l2)
+    assert grade.CPU_BUDGET_S == 280.0 and grade.WALL_LIMIT_S == 500.0
+    assert 3 * 90.104 <= grade.CPU_BUDGET_S < 3 * 90.104 + 10
+    assert grade.WALL_LIMIT_S > grade.CPU_BUDGET_S

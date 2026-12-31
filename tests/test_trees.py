@@ -8,6 +8,7 @@ from pathlib import Path
 
 import checks
 import gen_resc
+import grade
 import predict
 import pytest
 from gv_plan import Plan
@@ -109,3 +110,12 @@ def test_ide_has_the_compiler_of_the_sample_tests():
     for script in ("firmware/tests/run.sh", "levels/2/firmware/tests/run.sh"):
         compiler = next(line.split()[0] for line in (ROOT / script).read_text().splitlines() if " -std=" in line)
         assert compiler in installed, f"{script} calls {compiler}, the IDE image does not install it"
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_statement_names_the_budget_the_half_rule_and_the_jump(level):
+    text = (ROOT / TEXTS[level]).read_text()
+    assert f"{grade.CPU_BUDGET_S:.0f} s of processor time" in text
+    assert "before half of its virtual time fails" in text and "not judged" in text
+    assert "neither RAM nor flash" in text and "report names the address" in text
+    assert "60 %" not in text and "busy_limit" not in text

@@ -41,8 +41,10 @@ OUT = Path("/workspace/output")
 WORK = Path("/tmp/garavoce")
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 BOARD = "stm32f4_disco"
-# Processor seconds of Renode; docs/MEASUREMENTS.md has what the reference needs.
-CPU_BUDGET_S, WALL_LIMIT_S = 160.0, 500.0
+# Processor seconds of Renode; docs/MEASUREMENTS.md has what the reference and the polling designs need.
+# 280 s is three times the dearest accepted design (poll_yield, 90.104 s at level 2, gv07-meas-l2) rounded
+# up to the next 10 s; the wall limit stays above it.
+CPU_BUDGET_S, WALL_LIMIT_S = 280.0, 500.0
 LEVEL = 1       # read_level() sets it
 
 HINTS = {
@@ -175,7 +177,8 @@ def emulate(results: Results, seed: int) -> int | None:
     results.log("what your firmware printed", OUT / "uart.log")
     results.log("Renode", OUT / "renode.log", tail_lines=60)
     results.run_info(seed=seed, level=LEVEL, virtual_seconds=plan.samples / FS, renode_exit=run["exit_code"],
-                     renode_wall_seconds=run["wall_seconds"], renode_cpu_seconds=run["cpu_seconds"])
+                     renode_wall_seconds=run["wall_seconds"], renode_cpu_seconds=run["cpu_seconds"],
+                     renode_busy=run.get("busy"), renode_busy_last=run.get("busy_last"))
     print(f"renode: {run}")
     # The codec has a clock of its own and logs END whatever the firmware does.
     log = completion.TrustedLog("codec", WORK / "events.log", boot=r"BOOT ", end=r"END \d+$")

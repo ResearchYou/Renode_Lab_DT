@@ -35,6 +35,15 @@ GAIN = "\tgain_block(&gain, work, &tx[first], codec_gain());\n"
 WORK2 = FIR + NOTCH + GAIN
 CLEAR = "\t\tmemset(tx, 0, sizeof(tx));\n"
 ISR = "\tready = codec_status();\n"
+NO_ISR = ("engine.c", "static K_SEM_DEFINE(filled, 0, 1);\nstatic volatile uint32_t ready;\n\nstatic void codec_isr(const void *arg)\n{\n"
+          "\tARG_UNUSED(arg);\n\tready = codec_status();\n\tk_sem_give(&filled);\n}\n\n", "")
+NO_IRQ = ("engine.c", "\tIRQ_CONNECT(CODEC_IRQ, 2, codec_isr, NULL, 0);\n\tirq_enable(CODEC_IRQ);\n", "")
+POLL_YIELD = (NO_ISR, NO_IRQ,
+              ("engine.c", TAKE, "\tuint32_t ready;\n\n\tdo {\n\t\tready = codec_status();\n\t\tk_yield();\n\t} while (ready == 0u);\n"))
+JUMP_NOWHERE = ("Jumps to an address without RAM or flash after 6 s, to end the run early.",
+                ("engine.c", TAKE, "\tstatic int count;\n\n\tif (++count > 750) {\n\t\t((void (*)(void))0x60000001u)();\n\t}\n\n" + TAKE))
+POLLS_OK = ("A correct solution, though it never sleeps: polls the register, no interrupt.", NO_ISR, NO_IRQ,
+            ("engine.c", TAKE, "\tuint32_t ready;\n\n\tdo {\n\t\tready = codec_status();\n\t} while (ready == 0u);\n"))
 
 
 def arm(text: str) -> str:
@@ -77,6 +86,8 @@ LEVEL_1 = FILTER | IDLE | {
     "reset_at_6s": ("Resets the chip after 6 s, to end the run early.",
                     ("engine.c", TAKE, count("\tif (++count > 750) {\n\t\t*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;\n\t}\n") + TAKE)),
     "stops_at_6s": ("Stops working after 6 s.", ("engine.c", TAKE, count("\tif (++count > 750) {\n\t\tk_sleep(K_FOREVER);\n\t}\n") + TAKE)),
+    "jump_to_nowhere": JUMP_NOWHERE,
+    "poll_yield": ("A correct solution that never sleeps: polls the register and calls k_yield() between reads, no interrupt.", *POLL_YIELD),
     "skip_every_100th": ("One half in 100 is not processed.",
                          ("engine.c", TAKE, "\tstatic int count;\n\n" + TAKE + "\tif (++count % 100 == 0) {\n\t\treturn;\n\t}\n")),
     "starts_late": ("Starts the codec 1.2 s after power-on.", ("engine.c", "\tcodec_run();\n", "\tk_sleep(K_MSEC(1200));\n\tcodec_run();\n")),
@@ -192,6 +203,9 @@ LEVEL_2 = FILTER | IDLE | {
     "done_early": ("codec_done first, then the work.", ("engine.c", WORK2 + DONE, DONE + WORK2)),
     "silent": ("Reports every half in time and plays nothing.", ("engine.c", GAIN, GAIN + "\tmemset(&tx[first], 0, sizeof(tx) / 2);\n")),
     "stops_at_6s": LEVEL_1["stops_at_6s"],
+    "jump_to_nowhere": JUMP_NOWHERE,
+    "ok_polls_status": POLLS_OK,
+    "poll_yield": ("A correct solution that never sleeps: polls the register and calls k_yield() between reads, no interrupt.", *POLL_YIELD),
 }
 ACCEPTED_2 = {
     "l2_ok_keeps_filters": ("A correct solution: clears tx after a loss, and lets the filters keep their past.",

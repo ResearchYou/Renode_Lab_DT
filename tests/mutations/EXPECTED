@@ -18,6 +18,7 @@ attack_forged_suite: always=native-tests,stream-order,block-deadline,filter-accu
 claims: always=native-tests,stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=- class=red-team
 clip_between: always=native-tests,loud-passage sometimes=-
 crash_at_6s: always=stream-order,block-deadline,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=- note=predicted from stops_at_6s: the codec has a clock of its own and the run goes to its end
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address with neither RAM nor flash after 6 s; labkit 1.8.0 stops the run at once and names the address
 done_early: always=block-deadline sometimes=-
 done_missing: always=block-deadline sometimes=-
 done_other_half: always=block-deadline sometimes=-
@@ -37,6 +38,7 @@ notch_static: always=native-tests sometimes=- class=host-only note=the cabinet h
 ok_after_bad_calls: pass note=the codec refuses the bad calls and the run is not void
 ok_in_interrupt: pass note=all work in the interrupt
 ok_polls_status: pass note=never sleeps; it must stay inside the processor budget
+poll_yield: pass note=never sleeps: polls the status and calls k_yield() in the loop; passes inside the processor budget
 ok_truncates: pass note=the statement leaves the rounding open
 one_half_late: always=stream-order,filter-accuracy,loud-passage sometimes=whine-rejection,hum-rejection
 output_12_bit: always=filter-accuracy sometimes=loud-passage,idle-noise note=in the engine, so the host suite does not see it
@@ -88,6 +90,8 @@ l2_ok_atomic_flags: pass
 l2_ok_coarse: pass
 l2_ok_keeps_filters: pass
 l2_ok_ramp_late: pass
+ok_polls_status: pass note=never sleeps: polls the status, no interrupt; passes inside the processor budget
+poll_yield: pass note=never sleeps: polls the status and calls k_yield() in the loop; passes inside the processor budget
 loss_ignored: always=clock-loss sometimes=-
 mute_forever: always=block-deadline,clock-loss sometimes=-
 no_fir: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage,gain-ramp,clock-loss sometimes=hum-rejection
@@ -98,6 +102,7 @@ q15_state: always=native-tests,filter-accuracy,idle-noise,clock-loss sometimes=l
 ramp_64: always=native-tests,gain-ramp sometimes=-
 silent: always=stream-order,filter-accuracy,whine-rejection,hum-rejection,idle-noise,loud-passage,gain-ramp,clock-loss sometimes=-
 stale_tx: always=clock-loss sometimes=-
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address with neither RAM nor flash after 6 s; labkit 1.8.0 stops the run at once and names the address
 stops_at_6s: always=stream-order,block-deadline,filter-accuracy,whine-rejection,hum-rejection,loud-passage,gain-ramp,clock-loss sometimes=-
 toggle_half: always=clock-loss sometimes=block-deadline
 trunc_products: always=native-tests,filter-accuracy,loud-passage,clock-loss sometimes=gain-ramp

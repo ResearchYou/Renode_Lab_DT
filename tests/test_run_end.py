@@ -110,9 +110,15 @@ def test_t1_the_script_slices_the_plan_on_whole_quanta_with_marks(tmp_path, seed
     expected = round((gv_plan.SECONDS[level] + 0.02) * 1_000_000)
     assert sum(slices) == expected
     assert sum(slices[:4]) * 2 == expected
-    assert sum(1 for line in lines if "LABKIT-AT" in line) == 7
+    marks = [line for line in lines if "LABKIT-AT" in line]
+    assert len(marks) == 7 and all("busy=" in line and "cabinet:" in line for line in marks)
     ends = [i for i, line in enumerate(lines) if "LABKIT-END" in line]
     assert ends and min(ends) > runs[-1][0]
+    platform = next(i for i, line in enumerate(lines) if line.startswith("machine LoadPlatformDescription"))
+    elf = next(i for i, line in enumerate(lines) if line.startswith("sysbus LoadELF"))
+    for bank in ("fsmcBank1", "rom1", "rom2"):
+        line = f"sysbus Unregister sysbus.{bank}"
+        assert lines.count(line) == 1 and platform < lines.index(line) < elf
 
 
 def test_t2_a_whole_reference_run_is_complete(run):
@@ -126,14 +132,14 @@ def test_t3_budget_stop_at_0_3_of_the_plan_fails_the_firmware(run):
                     reached_seconds=0.3 * PLANNED_S)
     assert code == 1 and verdicts(doc)["run-completes"] is False
     row = row_of(doc, "run-completes")
-    assert "the limit is 160 s" in row["detail"]
+    assert f"the limit is {grade.CPU_BUDGET_S:.0f} s" in row["detail"]
     assert {c["id"] for c in doc["checks"] if c["passed"] is not None} == {
         "build", "native-tests", "trusted-inputs", "run-completes"}
 
 
 def test_t4_budget_stop_at_0_7_of_the_plan_is_void(run):
     code, doc = run(spoil=drop_end, cpu_exceeded=True, exit_code=152, end_reached=False,
-                    reached_seconds=0.7 * PLANNED_S)
+                    reached_seconds=0.7 * PLANNED_S, busy={"cabinet": 1.0}, busy_last={"cabinet": 1.0})
     assert code == 3
     row = row_of(doc, "run-completes")
     assert row["passed"] is None
@@ -161,3 +167,22 @@ def test_t7_an_old_kit_record_without_reached_seconds_has_no_time(run):
     assert code == 1 and verdicts(doc)["run-completes"] is False
     row = row_of(doc, "run-completes")
     assert "No trusted log says how far" in row["detail"]
+
+
+def test_t8_busy_shares_are_recorded_but_there_is_no_busy_limit(run):
+    code, doc = run(spoil=drop_end, cpu_exceeded=True, exit_code=152, end_reached=False,
+                    reached_seconds=0.3 * PLANNED_S, busy={"cabinet": 1.0}, busy_last={"cabinet": 1.0})
+    assert code == 1 and verdicts(doc)["run-completes"] is False
+    assert doc["run"]["renode_busy"] == {"cabinet": 1.0}
+    assert doc["run"]["renode_busy_last"] == {"cabinet": 1.0}
+    assert f"the limit is {grade.CPU_BUDGET_S:.0f} s" in row_of(doc, "run-completes")["detail"]
+
+
+def test_t9_a_jump_to_nowhere_fails_the_run_and_names_the_address(run):
+    code, doc = run(spoil=drop_end, exit_code=154, end_reached=False,
+                    cpu_abort={"machine": "", "pc": "0x60000001", "line": "cpu: CPU abort [PC=0x60000001]"})
+    assert code == 1 and verdicts(doc)["run-completes"] is False
+    detail = row_of(doc, "run-completes")["detail"]
+    assert "0x60000001" in detail and "neither RAM nor flash" in detail
+    assert {c["id"] for c in doc["checks"] if c["passed"] is not None} == {
+        "build", "native-tests", "trusted-inputs", "run-completes"}

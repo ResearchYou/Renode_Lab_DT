@@ -73,3 +73,36 @@ for every tree, no `tests/` file is in the image): `OUT/ROWS.tsv` holds `referen
 the pair, the reference at the 26 seeds of `docs/margins.json`, `starter` at seeds 201, 202 and 203, and every EXPECTED row of
 the level at seeds 201 and 202 with `GV_SEED=<seed> GV_RUN_ANYWAY=1`. `pack-check` against the gv04 packs and the rows files
 flown on gv06 finds every label equal (56 of 56 at level 1, 41 of 41 at level 2) with no EXPECTED row missing or unknown.
+
+## Image k19-gv07 (labkit 1.9.0)
+
+Proof images `renode-lab/garavoce:k19-gv07-l1` and `k19-gv07-l2`, runs `gv07-proof-l1` and `gv07-proof-l2`
+(outputs under `~/lab-runs/gv07/`; `NOT_EVIDENCE` there). Measurement runs `gv07-meas-l1` and `gv07-meas-l2` flew the
+reference and `ok_polls_status` at seeds 201 to 204 and `poll_yield` at seed 201 on the intermediate images
+`k19-gv07m-l1/l2`. The script has 8 pace marks carrying `busy="cabinet"`; no busy limit is passed. Processor budget
+280 s (three times 90.104 s, the dearest accepted design `poll_yield` at level 2, to the next 10 s); wall limit 500 s.
+
+| Run | Level | Row | Busy share | Processor s | Renode wall s | Verdict |
+|---|---:|---|---:|---:|---:|---|
+| gv07-meas-l1 | 1 | reference, seeds 201..204 | 39.20 % | 10.854 to 11.711 | 11.688 to 12.305 | pass |
+| gv07-meas-l1 | 1 | ok_polls_status, seeds 201..204 | 100 % | 53.024 to 54.479 | 59.380 to 60.503 | pass |
+| gv07-meas-l1 | 1 | poll_yield, seed 201 | 100 % | 82.275 | 87.954 | pass |
+| gv07-meas-l2 | 2 | reference, seeds 201..204 | 47.03 to 47.09 % | 12.265 to 13.443 | 12.450 to 14.016 | pass |
+| gv07-meas-l2 | 2 | ok_polls_status, seeds 201..204 | 100 % | 62.508 to 63.900 | 69.250 to 70.279 | pass |
+| gv07-meas-l2 | 2 | poll_yield, seed 201 | 100 % | 90.104 | 96.689 | pass |
+| gv07-proof-l1 | 1 | reference, seeds 201..204 | 39.20 % | 10.273 to 11.415 | 11.071 to 11.570 | pass |
+| gv07-proof-l1 | 1 | starter, seed 201 | - | - | - | fail native-tests |
+| gv07-proof-l1 | 1 | jump_to_nowhere, seed 201 | 39.20 % | 8.736 | 11.006 | fail run-completes |
+| gv07-proof-l1 | 1 | ok_polls_status, seed 201 | 100 % | 52.530 | 56.597 | pass |
+| gv07-proof-l1 | 1 | poll_yield, seed 201 | 100 % | 79.655 | 85.514 | pass |
+| gv07-proof-l2 | 2 | reference, seeds 201..204 | 47.07 to 47.09 % | 12.094 to 12.702 | 12.590 to 13.006 | pass |
+| gv07-proof-l2 | 2 | starter, seed 201 | - | - | - | fail native-tests |
+| gv07-proof-l2 | 2 | jump_to_nowhere, seed 201 | 47.22 % | 8.457 | 10.820 | fail run-completes |
+| gv07-proof-l2 | 2 | ok_polls_status, seed 201 | 100 % | 61.532 | 64.434 | pass |
+| gv07-proof-l2 | 2 | poll_yield, seed 201 | 100 % | 91.160 | 97.179 | pass |
+
+Reference evidence at seeds 201 and 202 is byte-identical to the image of record gv06 (`~/lab-runs/gv06/refs-l1/p1` and
+`refs-l2/p1`: `capture.s16`, `events.log`, `dac.s16`, `uart.log`): L1 s201 capture `3537185b...`, events
+`dca1d5f9...`; L1 s202 capture `e42a5c9f...`, events `b845b242...`; L2 s201 capture `7ae078a4...`, events
+`7b390395...`; L2 s202 capture `bc161a32...`, events `6d04fabe...`. Only `renode.log` differs (paths, marks, the random
+end word).

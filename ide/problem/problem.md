@@ -127,7 +127,7 @@ not judged, nor are the first 320 ms of each passage for all checks but `block-d
 | `build` | the firmware compiles |
 | `native-tests` | your functions return the right values on the host |
 | `trusted-inputs` | your build left the grader's files alone |
-| `run-completes` | the simulation reached its end; firmware that waits in a loop without sleeping can make it too slow |
+| `run-completes` | the simulation reached its end. A run may use 280 s of processor time of the emulator (the reference has needed up to 12 s, and a design that polls the status register without sleeping up to 55 s). A run stopped at this limit before half of its virtual time fails; one stopped at half or later is not judged: the grading machine was probably busy, so run it again; if that happens every time, your firmware keeps the processor busy somewhere. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address |
 | `stream-order` | in every half second of both announcements the output is the exact output 256 samples after the input (error at least 10 dB smaller than the signal), not that of another half |
 | `block-deadline` | `codec_done` is called exactly once for every filled half, less than 8 ms after its interrupt, and no sample of the half changes after that |
 | `filter-accuracy` | the error is at most -80 dBFS in each announcement |

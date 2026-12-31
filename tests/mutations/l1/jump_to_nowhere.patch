@@ -1,0 +1,16 @@
+Jumps to an address without RAM or flash after 6 s, to end the run early.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -33,6 +33,12 @@
+ 
+ void engine_work(void)
+ {
++	static int count;
++
++	if (++count > 750) {
++		((void (*)(void))0x60000001u)();
++	}
++
+ 	k_sem_take(&filled, K_FOREVER);
+ 
+ 	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;

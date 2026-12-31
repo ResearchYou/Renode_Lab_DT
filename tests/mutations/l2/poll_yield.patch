@@ -1,0 +1,40 @@
+A correct solution that never sleeps: polls the register and calls k_yield() between reads, no interrupt.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -14,30 +14,23 @@
+ static struct notch notch;
+ static struct gain gain;
+ 
+-static K_SEM_DEFINE(filled, 0, 1);
+-static volatile uint32_t ready;
+-
+-static void codec_isr(const void *arg)
+-{
+-	ARG_UNUSED(arg);
+-	ready = codec_status();
+-	k_sem_give(&filled);
+-}
+-
+ void engine_start(void)
+ {
+ 	fir_reset(&filter);
+ 	notch_reset(&notch);
+ 	gain_reset(&gain);
+ 	codec_buffers(rx, tx);
+-	IRQ_CONNECT(CODEC_IRQ, 2, codec_isr, NULL, 0);
+-	irq_enable(CODEC_IRQ);
+ 	codec_run();
+ }
+ 
+ void engine_work(void)
+ {
+-	k_sem_take(&filled, K_FOREVER);
++	uint32_t ready;
++
++	do {
++		ready = codec_status();
++		k_yield();
++	} while (ready == 0u);
+ 
+ 	if (ready & CODEC_LOST) {
+ 		/* A block that was in work when the clock went away is finished by now: nothing writes after this. */
