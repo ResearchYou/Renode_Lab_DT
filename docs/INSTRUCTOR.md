@@ -60,10 +60,10 @@ The change: `QnAccel` divides its period by 1 + ppm / 1e6, and draw, sweep and s
 [margins.json](margins.json) has the numbers of the reference on Renode, per limit, with the image and the
 seeds; `tests/margins/margins_json.py` writes it from the runs. The table below is older and adds the reasons.
 
-**Image of record `qn24`** (`b2261507`, 31 Dec): the matrix of both levels, every row at two seeds, is what the EXPECTED files say (53 and 39
-mutants, 11 and 8 red-team rows, 10 other solutions at level 2, mismatch 0). The smallest margins are 26 % at level 1 (pick against the P arrival)
-and 27 % at level 2 (the status bit after the sensor died). Where a table of this page gives a pass share "of 200", it was counted on the draws
-of qn18 to qn21; qn22 to qn24 redraw some events (see the notes of each), so such a share is not a measurement of qn24.
+**Image of record `qn25`** (`c9089549`, 31 Dec): the matrix of both levels, every row at two seeds (267 rows with the extra draws of the
+reference), is what the EXPECTED files say (54 and 40 mutants, 11 and 8 red-team rows, 10 other solutions at level 2, mismatch 0). The smallest
+margins are 26 % at both levels: the pick against the P arrival at level 1, the peak displacement Pd at level 2. Where a table of this page gives a pass share "of 200", it was counted on the draws
+of qn18 to qn21; qn22 to qn24 redraw some events (see the notes of each) and qn25 draws like qn24, so such a share is not a measurement of qn25.
 
 "Runs on disk" are 18 logs of the reference (`qn05`, `qn07`), byte-identical: **one draw** (seed 1).
 "Simulated" is `tests/sim`, seeds 1 to 12; "replay" is `tests/margins/sweep.py`, 60 seeds. On
