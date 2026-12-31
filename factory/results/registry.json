@@ -18044,12 +18044,12 @@
    "worktree": "~/lab-wt/partisafe-scn",
    "image": "partisafe",
    "images": {
-    "1": "pt02-l1",
-    "2": "pt02-l2"
+    "1": "pt05-l1",
+    "2": "pt05-l2"
    },
    "persona_images": [
-    "pt02-l1",
-    "pt02-l2"
+    "pt05-l1",
+    "pt05-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -18153,7 +18153,7 @@
    "carried": [],
    "error": null,
    "branch": "stm32f4/partisafe",
-   "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+   "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
    "manifest": {
     "present": true,
     "id": "partisafe",
@@ -18217,10 +18217,10 @@
     },
     {
      "level": "2",
-     "typed": 46,
+     "typed": 49,
      "files": {
       "src/ps_pure.c": 15,
-      "src/supervisor.c": 31
+      "src/supervisor.c": 34
      },
      "test_lines": 0,
      "starter": "firmware with levels/2/firmware",
@@ -18228,13 +18228,13 @@
      "note": null
     }
    ],
-   "hints": 8,
+   "hints": 10,
    "mutants": {
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 64,
-    "mutants": 43,
+    "patches": 68,
+    "mutants": 47,
     "red_team": [
      {
       "name": "sum_in_supervisor",
@@ -18355,6 +18355,10 @@
       "level": "2"
      },
      {
+      "name": "clears_all_before_every_run",
+      "level": "2"
+     },
+     {
       "name": "A2",
       "level": "2"
      },
@@ -18375,8 +18379,8 @@
       "red_team": 6
      },
      "2": {
-      "killed": 27,
-      "solution": 12,
+      "killed": 31,
+      "solution": 13,
       "red_team": 6
      }
     },
@@ -18427,7 +18431,7 @@
      "trusted/tools/run_cluster.sh:40"
     ],
     "trusted_record": [
-     "trusted/model/parti.py:583",
+     "trusted/model/parti.py:672",
      "trusted/tools/checks.py:21",
      "trusted/tools/grade.py:305"
     ],
@@ -18460,10 +18464,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "d69b9464b57df425e438f30a4701e09c11ddb134",
+     "commit": "34595e025b1d655591e3898f560762238c7aa1ed",
      "image": [
-      "renode-lab/partisafe:pt02-l1",
-      "renode-lab/partisafe:pt02-l2"
+      "partisafe:pt05-l1",
+      "partisafe:pt05-l2"
      ],
      "margins": [
       {
@@ -18476,7 +18480,7 @@
        "worst": 250,
        "worst_draw": "model seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.99
       },
       {
@@ -18489,7 +18493,7 @@
        "worst": 250,
        "worst_draw": "model seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.99
       },
       {
@@ -18502,7 +18506,7 @@
        "worst": 478,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.9809
       },
       {
@@ -18512,11 +18516,11 @@
        "unit": "us",
        "sense": "max",
        "limit": 25000,
-       "worst": 528,
-       "worst_draw": "Renode seed 1",
+       "worst": 8968,
+       "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
-       "margin": 0.9789
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
+       "margin": 0.6413
       },
       {
        "check": "report",
@@ -18528,7 +18532,7 @@
        "worst": 100,
        "worst_draw": "model seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.996
       },
       {
@@ -18541,7 +18545,7 @@
        "worst": 100,
        "worst_draw": "model seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.996
       },
       {
@@ -18554,7 +18558,7 @@
        "worst": 100,
        "worst_draw": "model seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.996
       },
       {
@@ -18567,7 +18571,7 @@
        "worst": 9480,
        "worst_draw": "model seed 2199",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.368
       },
       {
@@ -18577,11 +18581,11 @@
        "unit": "us",
        "sense": "max",
        "limit": 15000,
-       "worst": 9962,
+       "worst": 9970,
        "worst_draw": "Renode seed 1",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
-       "margin": 0.3359
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
+       "margin": 0.3353
       },
       {
        "check": "restart",
@@ -18593,7 +18597,7 @@
        "worst": 10750,
        "worst_draw": "model seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.8976
       },
       {
@@ -18603,11 +18607,11 @@
        "unit": "us",
        "sense": "min",
        "limit": 38000,
-       "worst": 80332,
+       "worst": 80359,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
-       "margin": 1.114
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
+       "margin": 1.1147
       },
       {
        "check": "backoff",
@@ -18619,7 +18623,7 @@
        "worst": 81030,
        "worst_draw": "model seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.6047
       },
       {
@@ -18632,7 +18636,7 @@
        "worst": 70026,
        "worst_draw": "Renode seed 1",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.4589
       },
       {
@@ -18645,7 +18649,7 @@
        "worst": 70870,
        "worst_draw": "model seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.325
       },
       {
@@ -18658,7 +18662,7 @@
        "worst": 10207,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.3195
       },
       {
@@ -18671,7 +18675,7 @@
        "worst": 10207,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt02mx/l1-first, ~/lab-runs/pt02mx/l1-rest, ~/lab-runs/pt02mx/l2-first, ~/lab-runs/pt02mx/l2-rest",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/pt05mx/l1-first, ~/lab-runs/pt05mx/l1-rest, ~/lab-runs/pt05mx/l2-first, ~/lab-runs/pt05mx/l2-rest",
        "margin": 0.3195
       }
      ],
@@ -18701,41 +18705,52 @@
     "tree_docs": [
      "k19-pt02-l1",
      "k19-pt02-l2",
+     "k19-pt03-l1",
      "pb06a-l1",
      "pb06a-l2",
      "pb06b-l1",
      "pb06b-l2",
      "pb06c-l1",
      "pb06c-l2",
-     "pt02-l1"
+     "pt02-l1",
+     "pt05-l1"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "pt02-l1",
+     "tag": "pt05-l1",
      "level": "1",
-     "built_from": "d69b9464b57df425e438f30a4701e09c11ddb134",
+     "built_from": "34595e025b1d655591e3898f560762238c7aa1ed",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
-     "build_log": "/home/ultra/lab-runs/pt02mx/build-l1.log",
+     "digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+     "build_log": "/home/ultra/lab-runs/pt05mx/build-l1.log",
      "older_digests": 0,
-     "by_digest": {},
+     "by_digest": {
+      "k19-pt03-l1": [
+       "pt03-l1"
+      ],
+      "pt04-l1": [
+       "pt04mx/l1-first",
+       "pt04mx/l1-rest/p1",
+       "pt04mx/l1-rest/p2"
+      ]
+     },
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 8,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 3,
+      "matrix_only": 8,
       "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/pt04mx/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -18748,8 +18763,17 @@
       "same": [
        {
         "pair": [
-         "pt02mx/l1-first reference@s1",
-         "pt02mx/l1-first reference@s1-again"
+         "pt04mx/l1-first reference@s1",
+         "pt04mx/l1-first reference@s1-again"
+        ],
+        "files": [
+         "bench.log"
+        ]
+       },
+       {
+        "pair": [
+         "pt05mx/l1-first reference@s1",
+         "pt05mx/l1-first reference@s1-again"
         ],
         "files": [
          "bench.log"
@@ -18812,29 +18836,35 @@
      }
     },
     {
-     "tag": "pt02-l2",
+     "tag": "pt05-l2",
      "level": "2",
-     "built_from": "d69b9464b57df425e438f30a4701e09c11ddb134",
+     "built_from": "34595e025b1d655591e3898f560762238c7aa1ed",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
-     "build_log": "/home/ultra/lab-runs/pt02mx/build-l2.log",
+     "digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+     "build_log": "/home/ultra/lab-runs/pt05mx/build-l2.log",
      "older_digests": 0,
-     "by_digest": {},
+     "by_digest": {
+      "pt04-l2": [
+       "pt04mx/l2-first",
+       "pt04mx/l2-rest/p1",
+       "pt04mx/l2-rest/p2"
+      ]
+     },
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 6,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 3,
+      "matrix_only": 6,
       "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/pt04mx/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -18847,8 +18877,17 @@
       "same": [
        {
         "pair": [
-         "pt02mx/l2-first reference@s1",
-         "pt02mx/l2-first reference@s1-again"
+         "pt04mx/l2-first reference@s1",
+         "pt04mx/l2-first reference@s1-again"
+        ],
+        "files": [
+         "bench.log"
+        ]
+       },
+       {
+        "pair": [
+         "pt05mx/l2-first reference@s1",
+         "pt05mx/l2-first reference@s1-again"
         ],
         "files": [
          "bench.log"
@@ -18860,8 +18899,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 27,
-      "judged": 27,
+      "expected": 31,
+      "judged": 31,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -18892,6 +18931,7 @@
         "back_off_200ms",
         "back_off_40ms",
         "back_off_doubling",
+        "clears_all_before_every_run",
         "deadline_100ms",
         "deadline_50ms",
         "ends2",
@@ -18923,12 +18963,12 @@
    "worktree": "~/lab-wt/garavoce-marks",
    "image": "garavoce",
    "images": {
-    "1": "gv06-l1",
-    "2": "gv06-l2"
+    "1": "gv08-l1",
+    "2": "gv08-l2"
    },
    "persona_images": [
-    "gv06-l1",
-    "gv06-l2"
+    "gv08-l1",
+    "gv08-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -18999,7 +19039,7 @@
    ],
    "error": null,
    "branch": "dev/garavoce-pace-marks",
-   "commit": "779542d913e6376fd5ed3f06ce30534980b3caf3",
+   "commit": "16ec51490e1f92630b55123267fe5e0d480c5642",
    "manifest": {
     "present": true,
     "id": "garavoce",
@@ -19089,8 +19129,8 @@
     "expected_files": [
      "tests/mutations/EXPECTED"
     ],
-    "patches": 77,
-    "mutants": 65,
+    "patches": 82,
+    "mutants": 66,
     "red_team": [
      {
       "name": "aliased",
@@ -19139,6 +19179,10 @@
       "level": "1"
      },
      {
+      "name": "poll_yield",
+      "level": "1"
+     },
+     {
       "name": "ok_truncates",
       "level": "1"
      },
@@ -19157,21 +19201,29 @@
      {
       "name": "l2_ok_ramp_late",
       "level": "2"
+     },
+     {
+      "name": "ok_polls_status",
+      "level": "2"
+     },
+     {
+      "name": "poll_yield",
+      "level": "2"
      }
     ],
     "harness": [],
     "counts": {
      "1": {
       "red_team": 4,
-      "killed": 42,
+      "killed": 43,
       "host_only": 4,
-      "solution": 4
+      "solution": 5
      },
      "2": {
-      "killed": 29,
+      "killed": 30,
       "red_team": 4,
       "host_only": 2,
-      "solution": 4
+      "solution": 6
      }
     },
     "classes": {
@@ -19246,11 +19298,11 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:230"
+     "trusted/tools/grade.py:233"
     ],
-    "kit_version": "1.7.0",
+    "kit_version": "1.9.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0"
    },
    "run": {
     "sandbox": [
@@ -19258,22 +19310,22 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:103"
+     "trusted/tools/grade.py:105"
     ],
     "trusted_record": [
      "trusted/tools/checks.py:37",
      "trusted/tools/checks.py:54",
-     "trusted/tools/grade.py:215"
+     "trusted/tools/grade.py:218"
     ],
     "mutants_in_image": [],
     "completion": [
      "trusted/tools/grade.py:33"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:165"
+     "trusted/tools/grade.py:167"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:210"
+     "trusted/tools/grade.py:213"
     ]
    },
    "machines": [
@@ -19571,73 +19623,46 @@
     ],
     "tree_docs": [
      "gv01-l1",
-     "gv02-l1"
+     "gv02-l1",
+     "gv08-l1",
+     "k19-gv07-l1"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "gv06-l1",
+     "tag": "gv08-l1",
      "level": "1",
-     "built_from": "8f154c16100e1b29136e0792f08808397a4258f3",
+     "built_from": "8938277395dc6ea6577d7538d971f58caceb0456",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:3ccec023c9937380744b419a8fb900e41d6f6356a6f62a36f545cb19c8e9fff5",
-     "build_log": "/home/ultra/lab-runs/_builds/garavoce-gv06-l1-20261229T181639Z.json",
+     "digest": "sha256:c079028c837333257f0e5da1f5cf3f04baf437bb7860e0aa13b0fc69dc1a36ec",
+     "build_log": "/home/ultra/lab-runs/gv08mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 29,
+      "passed": 27,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "block-deadline",
-        "build",
-        "filter-accuracy",
-        "hum-rejection",
-        "idle-noise",
-        "loud-passage",
-        "native-tests",
-        "run-completes",
-        "stream-order",
-        "trusted-inputs",
-        "whine-rejection"
-       ]
-      ]
+      "matrix_only": 27,
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gv06/starter-l1",
-      "matrix_only": 2,
-      "passed_ids": [
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
+      "failed_run": "/home/ultra/lab-runs/gv08mx/l1-first/output/batch/starter@s201",
+      "matrix_only": 3,
+      "passed_ids": []
      },
      "repeats": {
       "same": [
        {
         "pair": [
-         "gv06/pair-l1 reference@s201",
-         "gv06/pair-l1 reference@s201-again"
-        ],
-        "files": [
-         "dac.s16",
-         "events.log"
-        ]
-       },
-       {
-        "pair": [
-         "gv06/refs-l1/p1 reference@s201",
-         "gv06/refs-l1/p2 reference@s201-again"
+         "gv08mx/l1-first reference@s201",
+         "gv08mx/l1-first reference@s201-again"
         ],
         "files": [
          "dac.s16",
@@ -19650,8 +19675,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 46,
-      "judged": 46,
+      "expected": 47,
+      "judged": 47,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -19680,7 +19705,8 @@
         "ok_after_bad_calls",
         "ok_in_interrupt",
         "ok_polls_status",
-        "ok_truncates"
+        "ok_truncates",
+        "poll_yield"
        ],
        "failed": [],
        "not_run": []
@@ -19699,69 +19725,38 @@
      }
     },
     {
-     "tag": "gv06-l2",
+     "tag": "gv08-l2",
      "level": "2",
-     "built_from": "8f154c16100e1b29136e0792f08808397a4258f3",
+     "built_from": "8938277395dc6ea6577d7538d971f58caceb0456",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:98e10c73be7eb120b2c7d6b9df56723935329c07f75186b68376ae393066f548",
-     "build_log": "/home/ultra/lab-runs/_builds/garavoce-gv06-l2-20261229T182219Z.json",
+     "digest": "sha256:8d6a59cc3298ada76867522f69b193a1bba8c1c9629f51641b8633307c934607",
+     "build_log": "/home/ultra/lab-runs/gv08mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 31,
+      "passed": 27,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 2,
-      "passed_ids": [
-       [
-        "block-deadline",
-        "build",
-        "clock-loss",
-        "filter-accuracy",
-        "gain-ramp",
-        "hum-rejection",
-        "idle-noise",
-        "loud-passage",
-        "native-tests",
-        "run-completes",
-        "stream-order",
-        "trusted-inputs",
-        "whine-rejection"
-       ]
-      ]
+      "matrix_only": 27,
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gv06/starter-l2",
-      "matrix_only": 2,
-      "passed_ids": [
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
+      "failed_run": "/home/ultra/lab-runs/gv08mx/l2-first/output/batch/starter@s201",
+      "matrix_only": 3,
+      "passed_ids": []
      },
      "repeats": {
       "same": [
        {
         "pair": [
-         "gv06/pair-l2 reference@s201",
-         "gv06/pair-l2 reference@s201-again"
-        ],
-        "files": [
-         "dac.s16",
-         "events.log"
-        ]
-       },
-       {
-        "pair": [
-         "gv06/refs-l2/p1 reference@s201",
-         "gv06/refs-l2/p2 reference@s201-again"
+         "gv08mx/l2-first reference@s201",
+         "gv08mx/l2-first reference@s201-again"
         ],
         "files": [
          "dac.s16",
@@ -19774,8 +19769,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 31,
-      "judged": 31,
+      "expected": 32,
+      "judged": 32,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -19804,7 +19799,9 @@
         "l2_ok_atomic_flags",
         "l2_ok_coarse",
         "l2_ok_keeps_filters",
-        "l2_ok_ramp_late"
+        "l2_ok_ramp_late",
+        "ok_polls_status",
+        "poll_yield"
        ],
        "failed": [],
        "not_run": []
@@ -21068,12 +21065,12 @@
    "worktree": "~/lab-wt/tidemark-marks",
    "image": "tidemark",
    "images": {
-    "1": "tm13-l1",
-    "2": "tm13-l2"
+    "1": "tm15-l1",
+    "2": "tm15-l2"
    },
    "persona_images": [
-    "tm13-l1",
-    "tm13-l2"
+    "tm15-l1",
+    "tm15-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -21144,7 +21141,7 @@
    ],
    "error": null,
    "branch": "dev/tidemark-pace-marks",
-   "commit": "4c1767e22f9fd34bc8157981e8a8ecd3f4d65a51",
+   "commit": "870c179be9284bffc9dc0f9b46ea0a75db9f1ce6",
    "manifest": {
     "present": true,
     "id": "stm32f4-tidemark",
@@ -21239,8 +21236,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 70,
-    "mutants": 48,
+    "patches": 74,
+    "mutants": 50,
     "red_team": [
      {
       "name": "starter_l1",
@@ -21292,12 +21289,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 29,
+      "killed": 31,
       "red_team": 3,
       "solution": 3
      },
      "2": {
-      "killed": 35,
+      "killed": 37,
       "host_only": 1,
       "red_team": 3,
       "solution": 2
@@ -21320,7 +21317,9 @@
     "patches_without_row": [],
     "split_patches": [
      "comp32_on_target",
-     "fifo_times_on_target"
+     "fifo_times_on_target",
+     "poll_yield",
+     "poll_yield"
     ],
     "host_suite": [
      "host-tests"
@@ -21353,14 +21352,14 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:101",
-     "trusted/tools/grade.py:221",
-     "trusted/tools/grade.py:282",
-     "trusted/tools/grade.py:287"
+     "trusted/tools/grade.py:102",
+     "trusted/tools/grade.py:227",
+     "trusted/tools/grade.py:288",
+     "trusted/tools/grade.py:293"
     ],
-    "kit_version": "1.7.0",
+    "kit_version": "1.9.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0"
    },
    "run": {
     "sandbox": [
@@ -21370,16 +21369,16 @@
     "other_user": [],
     "builds": [
      "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/grade.py:153",
+     "trusted/tools/grade.py:154",
      "trusted/tools/run_cluster.sh:20",
      "trusted/tools/run_tm06_ref.sh:22",
      "trusted/tools/run_tm06_variants.sh:30",
      "trusted/tools/table.py:33"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:127",
-     "trusted/tools/grade.py:129",
-     "trusted/tools/grade.py:259",
+     "trusted/tools/grade.py:128",
+     "trusted/tools/grade.py:130",
+     "trusted/tools/grade.py:265",
      "trusted/tools/table.py:36",
      "trusted/tools/table.py:72"
     ],
@@ -21390,14 +21389,14 @@
     "renode_starts": [
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:203",
+     "trusted/tools/grade.py:204",
      "trusted/tools/run_cluster.sh:41",
      "trusted/tools/run_tm06_ref.sh:55",
      "trusted/tools/run_tm06_variants.sh:52"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:138",
-     "trusted/tools/grade.py:240"
+     "trusted/tools/grade.py:139",
+     "trusted/tools/grade.py:246"
     ]
    },
    "machines": [
@@ -21411,10 +21410,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "2f1a2766",
+     "commit": "89c1dce3",
      "image": [
-      "tidemark:tm13-l1",
-      "tidemark:tm13-l2"
+      "tidemark:tm15-l1",
+      "tidemark:tm15-l2"
      ],
      "margins": [
       {
@@ -21477,7 +21476,7 @@
        "sense": "max",
        "limit": 5000,
        "worst": 35,
-       "worst_draw": "seed 977",
+       "worst_draw": "seed 4242",
        "draws": 6,
        "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
        "margin": 0.993
@@ -21632,6 +21631,7 @@
      "tm10-l2"
     ],
     "tree_docs": [
+     "k19-tm14-l1",
      "tm08-l1",
      "tm10-l1"
     ],
@@ -21639,13 +21639,13 @@
    },
    "on_disk": [
     {
-     "tag": "tm13-l1",
+     "tag": "tm15-l1",
      "level": "1",
-     "built_from": "2f1a27663ca031a428c6cc1f1256f177f0f77c88",
+     "built_from": "89c1dce31ca4d827d2b1e5660f86a5617ec5f497",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:ddb2f327cc8bf8e053b7abba022af7d7fa35e6cfc92f97f724a7cfe7f3cac61a",
-     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm13-l1-20261230T123911Z.json",
+     "digest": "sha256:c37e9cb0d389d1191f44868ec737a8d77ea6f4a8022966f0ccf86ed322a69f0c",
+     "build_log": "/home/ultra/lab-runs/tm15mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -21676,7 +21676,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tm13/rows-l1/p1/output/batch/starter@s2",
+      "failed_run": "/home/ultra/lab-runs/tm15mx/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -21689,8 +21689,8 @@
       "same": [
        {
         "pair": [
-         "tm13/rows-l1/p1 reference@s1",
-         "tm13/rows-l1/p1 reference@s1-again"
+         "tm15mx/l1-first reference@s1",
+         "tm15mx/l1-first reference@s1-again"
         ],
         "files": [
          "tm24-a.log",
@@ -21705,8 +21705,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 29,
-      "judged": 29,
+      "expected": 31,
+      "judged": 31,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -21753,13 +21753,13 @@
      }
     },
     {
-     "tag": "tm13-l2",
+     "tag": "tm15-l2",
      "level": "2",
-     "built_from": "2f1a27663ca031a428c6cc1f1256f177f0f77c88",
+     "built_from": "89c1dce31ca4d827d2b1e5660f86a5617ec5f497",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:9733183cd80e54d6146b0fdc530249a27a533aaf2868a2ec7bcc846d8e99d39c",
-     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm13-l2-20261230T123938Z.json",
+     "digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+     "build_log": "/home/ultra/lab-runs/tm15mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -21792,7 +21792,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tm13/rows-l2/p1/output/batch/starter@s2",
+      "failed_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -21805,8 +21805,8 @@
       "same": [
        {
         "pair": [
-         "tm13/rows-l2/p1 reference@s1",
-         "tm13/rows-l2/p1 reference@s1-again"
+         "tm15mx/l2-first reference@s1",
+         "tm15mx/l2-first reference@s1-again"
         ],
         "files": [
          "tm24-a.log",
@@ -21821,8 +21821,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 36,
-      "judged": 36,
+      "expected": 38,
+      "judged": 38,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -30073,7 +30073,32 @@
     "cl10-l2"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "cl10-l1",
+     "level": "1",
+     "last_started": "20261231T223341Z",
+     "sessions": 1,
+     "personas": 1,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": 141.0,
+     "minutes_known": 1,
+     "mean_sus": 55.0,
+     "hints_taken": 2,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 1,
+     "local_checks": 3,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
+    }
+   ],
    "carried": [],
    "error": null,
    "branch": "stm32f4/cargolog",
@@ -30531,7 +30556,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "cl10-l1"
+    ],
     "tree_docs": [
      "cl10-l1"
     ],

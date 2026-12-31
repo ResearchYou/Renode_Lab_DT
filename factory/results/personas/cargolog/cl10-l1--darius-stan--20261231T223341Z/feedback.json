@@ -1,0 +1,31 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 110,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Forgot to include cl_pure.h in cl_ftl.c and got 'enum cl_kind incomplete type'", "minutes": 5, "resolved_by": "compiler error"},
+    {"what": "Didn't know how to correct the flipped bit with the code word", "minutes": 10, "resolved_by": "hint 3"}
+  ],
+  "confusing_terms": ["code word", "protected bits", "cl_correct vs cl_check", "spi_transceive/frame arguments", "int32_t subtraction overflow"],
+  "best_moment": "The first twin run after adding the header include came back 24/24 all green.",
+  "worst_moment": "The build failed with a C type error about enum cl_kind and I had no idea it was a missing include.",
+  "suggestions": [
+    "Put the needed include in the starter cl_ftl.c",
+    "Cut the statement down or put the page format and examples closer to the top",
+    "Say clearly that cl_check should repair the page it is given"
+  ],
+  "session_rules": ["The block typing limit of 40 lines is stressful; I had to stop coding mid-function to stay under it, which does not feel like real lab time."],
+  "quote": "The start was scary C stuff, but the report tells you exactly what is red and the hints basically hand you the code word, so I got 24/24."
+}

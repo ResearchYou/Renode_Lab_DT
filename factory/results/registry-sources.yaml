@@ -110,13 +110,13 @@ scenarios:
     image: partisafe
     replay:    {past_red_suite: PS_RUN_ANYWAY=1, seed: PS_SEED}
     # 31 Dec 17:40: pt02, labkit 1.9.0 with busy limit 60 %: both matrices clean (172 rows), least margin 31.9 %.
-    record:    {worktree: ~/lab-wt/partisafe-scn, ref: b123c476, images: {1: pt02-l1, 2: pt02-l2}}   # pt01 (5cd3bdc9) until 31 Dec 17:40
+    record:    {worktree: ~/lab-wt/partisafe-scn, ref: 60f4525d, images: {1: pt05-l1, 2: pt05-l2}}   # pt02 (b123c476) until 1 Jan 00:46
   garavoce:
     title: GaraVoce
     personas: garavoce
     image: garavoce
     replay:    {past_red_suite: GV_RUN_ANYWAY=1, seed: GV_SEED}
-    record:    {worktree: ~/lab-wt/garavoce-marks, ref: 779542d9, images: {1: gv06-l1, 2: gv06-l2}}   # gv04 (b7470ec) until 29 Dec 23:15
+    record:    {worktree: ~/lab-wt/garavoce-marks, ref: 260bca91, images: {1: gv08-l1, 2: gv08-l2}}   # gv06 (779542d9) until 1 Jan 00:47
   carpatsat:
     title: CarpatSat
     personas: carpatsat
@@ -135,7 +135,7 @@ scenarios:
     image: tidemark
     replay:    {past_red_suite: TM_RUN_ANYWAY=1, seed: TM_SEED}
     # Candidate since 27 Dec 07:10 (tm09): grader, statements, datasheet, hints, rows on tm09; the mutant matrix (step 5) is not flown.
-    record:    {worktree: ~/lab-wt/tidemark-marks, ref: 4c1767e2, images: {1: tm13-l1, 2: tm13-l2}}   # tm12 (8bc25be0) until 30 Dec 15:50
+    record:    {worktree: ~/lab-wt/tidemark-marks, ref: 870c179b, images: {1: tm15-l1, 2: tm15-l2}}   # tm13 (4c1767e2) until 1 Jan 00:44
   coldgate:
     title: ColdGate
     personas: coldgate

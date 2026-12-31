@@ -236,22 +236,22 @@ scenarios:
         image: renode-lab/quakenet:qn25-l2
   TideMark:
     worktree: ~/lab-wt/tidemark-marks
-    commit: 4c1767e22f9fd34bc8157981e8a8ecd3f4d65a51
+    commit: 89c1dce31ca4d827d2b1e5660f86a5617ec5f497
     generator: 'python3 trusted/tools/pack.py {level} {out}'
-    note: 'levels 1-2, one pack a level'
+    note: 'levels 1-2, one pack a level; labkit 1.9.0'
     levels:
       1:
-        pack: ~/lab-runs/tm13/pack/l1
+        pack: ~/lab-runs/tm15mxp/pack-89c1dce3/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/tidemark:tm13-l1
+        image: renode-lab/tidemark:tm15-l1
       2:
-        pack: ~/lab-runs/tm13/pack/l2
+        pack: ~/lab-runs/tm15mxp/pack-89c1dce3/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/tidemark:tm13-l2
+        image: renode-lab/tidemark:tm15-l2
   ColdGate:
     worktree: ~/lab-wt/coldgate-scn
     commit: b5cda795e54708d00069aadc2385aae01f2e5df4
@@ -382,40 +382,40 @@ scenarios:
         image: renode-lab/medpanel:mp16-l2
   GaraVoce:
     worktree: ~/lab-wt/garavoce-marks
-    commit: afefc8f4fe9bfc1dddac1006ca1e6362acbf5afa
+    commit: 8938277395dc6ea6577d7538d971f58caceb0456
     generator: 'python3 tests/mutations/pack.py {level} {out}'
-    note: 'levels 1-2, one pack a level; the images are of 8f154c16, which differs in docs, tests/mutations/pack.py and tests/test_pack.py only'
+    note: 'levels 1-2, one pack a level; labkit 1.9.0'
     levels:
       1:
-        pack: ~/lab-reports/20261225/B2-packs/l1-gv04
-        rows: ['~/lab-runs/gv06/pair-l1/ROWS.tsv', '~/lab-runs/gv06/refs-l1/ROWS.tsv', '~/lab-runs/gv06/mx-l1/ROWS.tsv']
+        pack: ~/lab-runs/gv08mxp/pack/l1
+        rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED']
-        image: renode-lab/garavoce:gv06-l1
+        image: renode-lab/garavoce:gv08-l1
       2:
-        pack: ~/lab-reports/20261225/B2-packs/l2-gv04
-        rows: ['~/lab-runs/gv06/pair-l2/ROWS.tsv', '~/lab-runs/gv06/refs-l2/ROWS.tsv', '~/lab-runs/gv06/mx-l2/ROWS.tsv']
+        pack: ~/lab-runs/gv08mxp/pack/l2
+        rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED']
-        image: renode-lab/garavoce:gv06-l2
+        image: renode-lab/garavoce:gv08-l2
   PartiSafe:
     worktree: ~/lab-wt/partisafe-scn
-    commit: d69b9464b57df425e438f30a4701e09c11ddb134
+    commit: 34595e025b1d655591e3898f560762238c7aa1ed
     generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
-    note: 'levels 1-2, one pack a level'
+    note: 'levels 1-2, one pack a level; level 2 with version 2 of the plugin'
     levels:
       1:
-        pack: ~/lab-runs/pt02/pack/l1
+        pack: ~/lab-runs/pt05mxp/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/partisafe:pt02-l1
+        image: renode-lab/partisafe:pt05-l1
       2:
-        pack: ~/lab-runs/pt02/pack/l2
+        pack: ~/lab-runs/pt05mxp/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/partisafe:pt02-l2
+        image: renode-lab/partisafe:pt05-l2
   MeterLink:
     worktree: ~/lab-wt/meterlink-scn
     commit: b1831cfe94f7edf8e2532df00e60180b486f648e

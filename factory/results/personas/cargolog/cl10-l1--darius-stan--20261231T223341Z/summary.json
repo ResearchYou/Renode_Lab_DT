@@ -1,0 +1,282 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cl10-l1--darius-stan--20261231T223341Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/cargolog:cl10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 141.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 21,
+      "minutes": 21.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 143466,
+        "output": 1643,
+        "reasoning": 1043
+      },
+      "wall_seconds": 191.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 130322,
+        "output": 1373,
+        "reasoning": 2045
+      },
+      "wall_seconds": 180.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 14,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 155025,
+        "output": 1300,
+        "reasoning": 1043
+      },
+      "wall_seconds": 51.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 114698,
+        "output": 1041,
+        "reasoning": 1021
+      },
+      "wall_seconds": 169.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 266221,
+        "output": 1932,
+        "reasoning": 1984
+      },
+      "wall_seconds": 161.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T22:44:26Z",
+      "minute": 140.0,
+      "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+      "wall_seconds": 18.5,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.456,
+      "memory_peak_bytes": 651821056,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T22:44:49Z",
+      "minute": 141.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+      "wall_seconds": 50.7,
+      "queue_seconds": 5.1,
+      "n": 2,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 45.57,
+      "memory_peak_bytes": 980316160,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 2,
+      "block": 1,
+      "at": "2026-12-31T22:35:09Z"
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "at": "2026-12-31T22:37:04Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T22:35:36Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T22:38:36Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-31T22:40:19Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/cargolog:cl10-l1",
+    "scenario": "cargolog",
+    "gate": {
+      "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cl10mx/l1-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/cl10mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c"
+  ],
+  "tokens_total": {
+    "input": 809732,
+    "output": 7289,
+    "reasoning": 7136
+  },
+  "wall_seconds": 754.5,
+  "queue_seconds_total": 11.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 110,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Forgot to include cl_pure.h in cl_ftl.c and got 'enum cl_kind incomplete type'",
+        "minutes": 5,
+        "resolved_by": "compiler error"
+      },
+      {
+        "what": "Didn't know how to correct the flipped bit with the code word",
+        "minutes": 10,
+        "resolved_by": "hint 3"
+      }
+    ],
+    "confusing_terms": [
+      "code word",
+      "protected bits",
+      "cl_correct vs cl_check",
+      "spi_transceive/frame arguments",
+      "int32_t subtraction overflow"
+    ],
+    "best_moment": "The first twin run after adding the header include came back 24/24 all green.",
+    "worst_moment": "The build failed with a C type error about enum cl_kind and I had no idea it was a missing include.",
+    "suggestions": [
+      "Put the needed include in the starter cl_ftl.c",
+      "Cut the statement down or put the page format and examples closer to the top",
+      "Say clearly that cl_check should repair the page it is given"
+    ],
+    "session_rules": [
+      "The block typing limit of 40 lines is stressful; I had to stop coding mid-function to stay under it, which does not feel like real lab time."
+    ],
+    "quote": "The start was scary C stuff, but the report tells you exactly what is red and the hints basically hand you the code word, so I got 24/24."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

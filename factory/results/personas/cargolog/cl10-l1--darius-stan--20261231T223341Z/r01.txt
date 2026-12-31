@@ -1,0 +1,23 @@
+sandbox: participant code runs as uid 33628, own network: True
+[FAIL] The firmware builds: /run/labkit-zzldkgx6/work/app/src/cl_ftl.c:24:22: error: variable 'k' has initializer but incomplete type
+[PASS] The grader's own files are unchanged after your code was built and tested: 104844 trusted files unchanged
+[NOT RUN] 10 checks not run because the build failed
+LAB_RESULT scenario=cargolog variant=level-1 passed=0 score=1/24 checks=1/12 verdict=fail
+=== Report ===
+1 of 24 points; build failed; 1 required check failed; 10 checks not run because the build failed
+[FAIL] The firmware builds: /run/labkit-zzldkgx6/work/app/src/cl_ftl.c:24:22: error: variable 'k' has initializer but incomplete type
+    hint: Only src/cl_pure.c, src/cl_flash.c, src/cl_flash.h and src/cl_ftl.c of your tree are built, with the harness's own other files.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] R9: the pure functions return the right values on the host: not run because the build failed
+[NOT JUDGED] The run reaches its end and the simulation closes properly: not run because the build failed
+[NOT JUDGED] R1: every write is answered done: not run because the build failed
+[NOT JUDGED] R2: when done is answered the chip holds the page: not run because the build failed
+[NOT JUDGED] R6: no program of a page that is not blank: not run because the build failed
+[NOT JUDGED] R7: a marked sector is neither programmed nor erased: not run because the build failed
+[NOT JUDGED] R3: a read returns the last acknowledged write after cuts: not run because the build failed
+[NOT JUDGED] R4: a write cut reads old or new, whole: not run because the build failed
+[NOT JUDGED] R5: one flipped bit is put right: not run because the build failed
+[NOT JUDGED] R8: the depot reads the last acknowledged writes: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html
