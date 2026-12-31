@@ -23,7 +23,7 @@ from labkit import hostjudge  # noqa: E402
 from labkit.matrix import parse_expected  # noqa: E402
 
 STUDENT = {"src/cl_pure.c", "src/cl_flash.c", "src/cl_flash.h", "src/cl_ftl.c"}
-SPECIAL = ["jump_to_nowhere", "poll_status", "spin_wait", "poll_yield"]
+SPECIAL = ["jump_to_nowhere", "poll_status", "spin_wait", "poll_yield", "arm_keeps_first_copy"]
 PACK_ONLY = {"reference-graded", "starter", "starter_anyway", "silent"}
 PATCHES = sorted((ROOT / "trusted/mutations").glob("l*/*.patch"))
 EXPECTED = ROOT / "trusted/mutations/EXPECTED"
@@ -106,8 +106,7 @@ def test_the_pack_holds_every_row_of_expected(level, tmp_path):
     expected = parse_expected(EXPECTED.read_text(), str(level))
     assert {label.split("@")[0] for label, _, _ in rows} == set(expected.mutants) | {"reference"}
     for name in patch_names(level):
-        pure = "+++ b/src/cl_pure.c" in (
-            ROOT / f"trusted/mutations/l{level}" / f"{name}.patch").read_text()
+        pure = pack.pure_patch(ROOT / f"trusted/mutations/l{level}" / f"{name}.patch")
         for s in (1, 2):
             env = by_label[f"{name}@s{s}"][1]
             assert f"CL_SEED={s}" in env.split()
@@ -130,8 +129,8 @@ def test_every_pure_function_row_fails_the_host_suite_and_the_others_pass(tmp_pa
         level = int(patch.parent.name[1:])
         tree = applied(patch, tmp_path / f"{level}-{patch.stem}")
         pure = tree / "src" / "cl_pure.c"
-        touched = "+++ b/src/cl_pure.c" in patch.read_text()
-        if not touched:
+        touched = pack.pure_patch(patch)
+        if "+++ b/src/cl_pure.c" not in patch.read_text():
             assert pure.read_bytes() == (
                 ROOT / f"reference/firmware-l{level}/src/cl_pure.c").read_bytes()
         built = tmp_path / f"{level}-{patch.stem}" / "producer"
@@ -148,5 +147,5 @@ def test_every_pure_function_row_fails_the_host_suite_and_the_others_pass(tmp_pa
             failed += list(hostjudge.judge(NoBox(built.parent), cases).failed)
         if touched:
             assert failed, f"{patch.parent.name}/{patch.stem} changes cl_pure.c and passes the host suite"
-        else:
+        else:       # a target-only fault among them: the host compiler does not define __arm__
             assert not failed, [(patch.stem, r.id, r.detail) for r in failed[:5]]

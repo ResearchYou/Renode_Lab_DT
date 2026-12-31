@@ -1,0 +1,12 @@
+--- a/src/cl_pure.c
++++ b/src/cl_pure.c
+@@ -138,5 +138,9 @@
+ 
+ bool cl_newer(uint32_t seq, bool have, uint32_t have_seq)
+ {
++#if defined(__arm__)
++	return !have;
++#else
+ 	return !have || seq > have_seq;
++#endif
+ }

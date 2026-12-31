@@ -17,6 +17,27 @@ level: the reference, the starter, the untouched stubs (`silent`), the patches a
 and reference rows at other seeds. `tests/test_mutants.py` checks the patches, the names, the
 pack and the host suite of every row.
 
+## What each check reads, and who writes it
+
+`cargo.log` and `image.bin` come from the chip and bench model inside Renode; the firmware reaches the
+model only through the chip's SPI frames and the bench's answer registers.
+
+| Check | Evidence | Who writes it | Can the participant write it? |
+|---|---|---|---|
+| `build` | exit status and `build.log` of the grader's own tree plus the four files | the compiler, as the sandbox user | no: only the four files are taken |
+| `host-tests` | what the five functions return for cases drawn anew | the participant's code answers; the grader, on the root side, holds the right values | the answers only; a case names no right value |
+| `trusted-inputs` | hashes of the harness and the toolchain before and after the build | the grader | no |
+| `run-completes` | `STAMP` and `END` in `cargo.log`, Renode's exit, the end marker of the script | the model, Renode, labkit | no |
+| `answers`, `answer-time` | `REQ` and `ANS` lines | the model, at its own clock | the status and data of an answer, not its time nor the request |
+| `stored` | `stored=` of an `ANS` line: a page of the array decodes to this number and data | the model, from its array | no |
+| `program-once`, `marks`, `erases` | `PROG` and `ERASE` lines | the model, at each command | no: a command that has an effect has a line |
+| `retire` | `PDONE`/`EDONE fail=1`, the mark's `PROG`, the next `ANS` | the model | no |
+| `durable`, `torn`, `correct`, `double` | the CRC of a read's `ANS` against the last acknowledged write, after `CUT` and `FLIP` | the model, from the bytes in the answer registers | the data only: they have to be the right ones |
+| `image` | `image.bin` at `END`, read by the depot's rule | the model; the judge decodes it | no |
+
+What a firmware could still do is keep the pages elsewhere than on the chip. A cut overwrites all RAM, the
+processor's flash and the backup registers (rows `everything_in_ram`, `data_kept_in_processor_flash`).
+
 ## Rows and what they did
 
 The first full matrix, `cl10` (images `renode-lab/cargolog:cl10-l1` and `cl10-l2`, commit
@@ -94,7 +115,8 @@ Accepted, all checks passed (processor seconds): `reference` 52, `first_free_sec
 | `starter` | `answers`, `double` | 20 |
 | `starter_anyway` | `answers`, `double` | 20 |
 
-Two rows differ from the twin's prediction and the row notes say so. `data_kept_in_processor_flash`
+`arm_keeps_first_copy` is `mount_keeps_first_copy` under `#if defined(__arm__)`: the host suite is
+green and only the run tells (`cl10a`). Two rows differ from the twin's prediction and the row notes say so. `data_kept_in_processor_flash`
 also fails `durable`: the model's internal store survives a cut, while Renode's reset fills the
 processor's flash with FF, so reads after a cut answer `empty` (`read 197 of page 0: empty, not
 the last acknowledged page` at level 1). `answers_before_program_ends` at level 2 also fails

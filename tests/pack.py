@@ -26,7 +26,9 @@ SKIP = shutil.ignore_patterns("build", "__pycache__", ".git*")
 
 
 def pure_patch(patch: Path) -> bool:
-    return "+++ b/src/cl_pure.c" in patch.read_text(encoding="ascii")
+    """The patch makes the host suite red: it changes a pure function, and not for the target only."""
+    text = patch.read_text(encoding="ascii")
+    return "+++ b/src/cl_pure.c" in text and "defined(__arm__)" not in text
 
 
 def write_pack(level: int, out: Path, seeds: tuple[int, ...] = ()) -> int:
