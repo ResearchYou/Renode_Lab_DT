@@ -401,22 +401,22 @@ scenarios:
         image: renode-lab/garavoce:gv06-l2
   PartiSafe:
     worktree: ~/lab-wt/partisafe-scn
-    commit: d2ce97fb9e2da26d8ffd7e4f622d6804ff42d521
+    commit: d69b9464b57df425e438f30a4701e09c11ddb134
     generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
     note: 'levels 1-2, one pack a level'
     levels:
       1:
-        pack: ~/lab-runs/pt01/pack/l1
+        pack: ~/lab-runs/pt02/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/partisafe:pt01-l1
+        image: renode-lab/partisafe:pt02-l1
       2:
-        pack: ~/lab-runs/pt01/pack/l2
+        pack: ~/lab-runs/pt02/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/partisafe:pt01-l2
+        image: renode-lab/partisafe:pt02-l2
   MeterLink:
     worktree: ~/lab-wt/meterlink-scn
     commit: b1831cfe94f7edf8e2532df00e60180b486f648e
