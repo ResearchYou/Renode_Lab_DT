@@ -25,6 +25,7 @@ l4_torn_slot_reused: always=flash_program sometimes=-
 l4_trusts_first_slot: always=flash_program sometimes=-
 l4_busy_after_done: always=run-completes sometimes=-
 # tests/designs: other correct solutions.
+alternates_sectors: pass note=writes to the other sector after every power-on, erases it only when it is full (au04, yk19-l4, 12 seeds)
 erases_the_old_sector_at_once: always=- sometimes=- class=equivalent
 keeps_a_started_sector: always=- sometimes=- class=equivalent
 prepares_both_at_first_boot: always=- sometimes=- class=equivalent
