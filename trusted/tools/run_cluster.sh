@@ -1,9 +1,11 @@
 #!/bin/bash
 # Inside the pod: build each firmware variant once, then fly each run.
 #   run_cluster.sh "label:seed:limit_s:variant:defs" ...
-# variant: "stub" (firmware/ as it is) or "smoke" (trusted/smoke/smoke laid over firmware/src);
-# defs: CL_ macros joined by "+" (CL_LEVEL=2 also picks the level 2 plan); limit_s: wall seconds
-# Renode may take (timeout by pid).
+# variant: "stub" (firmware/ as it is), "smoke" (trusted/smoke/smoke laid over firmware/src),
+# "ref1"/"ref2" (the four files of reference/firmware-lN/src over firmware/src), "start1" or
+# "start2" (the four starter files of level 1 and 2); the last four take no -D and build with
+# -Wall -Wextra at their level; defs: CL_ macros joined by "+" (CL_LEVEL=2 also picks the level 2
+# plan); limit_s: wall seconds Renode may take (timeout by pid).
 set -u
 WORK=${CL_WORK:-/work}
 OUT=/workspace/output
@@ -20,8 +22,16 @@ for spec in "$@"; do
     tree="$BUILD/tree_$key"
     rm -rf "$tree"
     cp -r "$WORK/firmware" "$tree"
-    [ "$variant" = smoke ] && cp "$WORK"/trusted/smoke/smoke/*.[ch] "$tree/src/"
+    two=""
+    case "$variant" in
+      smoke) cp "$WORK"/trusted/smoke/smoke/*.[ch] "$tree/src/" ;;
+      ref1|ref2) two="$WORK/reference/firmware-l${variant#ref}/src" ;;
+      start1) two="$WORK/firmware/src" ;;
+      start2) two="$WORK/levels/2/firmware/src" ;;
+    esac
+    [ -n "$two" ] && cp "$two"/cl_pure.c "$two"/cl_flash.c "$two"/cl_flash.h "$two"/cl_ftl.c "$tree/src/"
     flags=""
+    case "$variant" in ref[12]|start[12]) flags="-Wall -Wextra" ;; esac
     for d in ${defs//+/ }; do flags="$flags -D$d"; done
     if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- "-DEXTRA_CFLAGS=$flags" \
          > "$OUT/build_$key.log" 2>&1; then
@@ -35,7 +45,8 @@ for spec in "$@"; do
   d="$OUT/$label"
   mkdir -p "$d"
   level=1
-  [[ "+$defs+" == *+CL_LEVEL=2+* ]] && level=2
+  case "$variant" in ref2|start2) level=2 ;; esac
+  [[ "$variant" = smoke || "$variant" = measure ]] && [[ "+$defs+" == *+CL_LEVEL=2+* ]] && level=2
   cp "$WORK/plans/l${level}s$seed.txt" "$d/plan.txt"
   python3 -B "$WORK/trusted/tools/gen_resc.py" --elf "$dir/zephyr/zephyr.elf" \
       --plan "$d/plan.txt" --out "$d" || continue
