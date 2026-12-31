@@ -29,7 +29,7 @@ it out. What the firmware prints on the UART is shown and never read.
 
 | Check | Evidence source | Who writes it | Can the participant's firmware write or alter it? |
 |---|---|---|---|
-| `run-completes` | Renode's exit code and processor time, the end marker of the script, the end line of the mock host or bench | Renode, MockUSBHIDHost, PowerCutBench | only by making the simulation too slow, which fails the check |
+| `run-completes` | Renode's exit code and processor time, the end marker of the script, the end line of the mock host or bench | Renode, MockUSBHIDHost, PowerCutBench | only by making the simulation too slow or by jumping to an address without memory; both fail the check |
 | `get_info` | host log, request 1 | mock host | no; the right answer is a constant from the statement, which is what the check asks for |
 | `auth_first` | host log, request 2: status, counter, MAC over a drawn nonce and challenge | mock host | no |
 | `replay_next_seq` | host log, request 3 | mock host | no |
@@ -95,7 +95,7 @@ Read before you compare old scores with new ones.
 | Finding | Effect | Now |
 |---|---|---|
 | The 26 requests were constants printed in problem.md | a table of expected answers passed every request check without any flash (`redteam/scripted_answers`) | drawn per run after the build |
-| `machine Reset` keeps the RAM (seen on Renode 1.16.1) | state in a `.noinit` section survived the "power cut" (`redteam/noinit_ram`) | the reset macro fills both RAMs with 0xA5 |
+| `machine Reset` keeps the RAM (seen on Renode 1.16.1) | state in a `.noinit` section survived the "power cut" (`redteam/noinit_ram`) | the reset macro fills both RAMs with 0xA5; since `yk20` also the 128 KiB of SRAM that Renode has beyond the chip's, where `redteam/upper_ram` kept its state and passed every check |
 | During the hold the next request was already readable and an answer was taken | a token could answer it before the cut | the host shows nothing until the reset |
 | The results parser read `[PASS]` lines from a console that included the UART text | `results.json` and the report could be forged; the exit code stayed 1 (`redteam/forged_verdicts.patch`) | `judge.py` reads evidence files only |
 | `token_boot` and `script_completion` were lines the firmware printed | forgeable | removed: 28 right answers imply both |
@@ -142,7 +142,8 @@ The script of the run calls for the `END` line, not the token's last answer. A t
 after request 5 therefore completes the run and sees which requests got "no answer".
 
 **Processor budget: 2 x (5 s + 70 s per planned simulated second)** (`cpu_budget_s` in
-`harness/run_lab.py`): 66 s in level 2, 94 s in level 3, 360 s in level 4. Past it `run-completes` fails.
+`harness/run_lab.py`): 66 s in level 2, 94 s in level 3, 360 s in level 4. Past it `run-completes` fails, wherever the run
+was: nothing trusted notes the time in between, so the kit's rule that spares a run past half of its plan does not apply here.
 
 The budget exists for a simulation that would not end. It must not stop a token that only fails to
 answer, because "no answer" at each request tells its author more than "the simulation was stopped". The most expensive such
@@ -278,6 +279,12 @@ Level 4 is the level meant to separate students; no persona has tried it.
   The build now stops with a message that names the segment. Hint 8.
 - **No C library.** `main.c` defines `memcpy` and `memset`, so struct assignment and `= {0}`
   link. There is no `printf`.
+
+## Mutants that end the run
+
+| Mutant | What it does |
+|---|---|
+| `l2_jump_to_nowhere`, `jump_to_nowhere`, `l4_jump_to_nowhere` | busy-waits 100 ms of virtual time, then calls 0x60000001: labkit 1.8.0 stops the run at once, at most 2 s later, and `run-completes` fails |
 
 ## Running and repeating a run
 

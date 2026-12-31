@@ -24,6 +24,7 @@ l2_stale_one_late: always=replay_stale,ring_holds_eight sometimes=-
 l2_touch_ignored: always=replay_no_touch sometimes=-
 l2_unknown_cmd_ok: always=unknown_cmd sometimes=-
 l2_busy_after_done: always=run-completes sometimes=-
+l2_jump_to_nowhere: always=run-completes sometimes=- note=jumps to 0x60000001 after 100 ms of virtual time, before half of the plan; labkit 1.8.0 stops the run at once
 # The clock (docs/INSTRUCTOR.md, "What the time limits reject"): too slow, and mute. Written before the runs on yk17,
 # which matched (~/lab-runs/yk17, both seeds).
 l2_waits_13ms: always=bad_guard sometimes=-

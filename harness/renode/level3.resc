@@ -13,13 +13,21 @@ logFile @/workspace/output/renode.log true
 mach create "token"
 machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
 machine LoadPlatformDescriptionFromString "mockUsb: Miscellaneous.MockUSBHIDHost @ sysbus 0x50000000"
+# Renode's board file maps 256 MiB of writable, executable memory at 0x60000000
+# (fsmcBank1) and two ROM banks the board does not have. A jump to 0x60000001 must
+# abort at once, so they are taken away before the program runs.
+sysbus Unregister sysbus.fsmcBank1
+sysbus Unregister sysbus.rom1
+sysbus Unregister sysbus.rom2
 
 # A power cut keeps flash and loses RAM. `machine Reset` alone keeps both, so the reset macro
 # fills the RAMs with 0xA5 after the ELF is loaded again.
+# Renode's SRAM is 256 KiB, the chip's is 128: the upper half is filled too, or it would survive.
 macro reset
 """
     sysbus LoadELF @/tmp/yk-run/token.elf
     sysbus LoadBinary @/tmp/yk-run/ram_a5_128k.bin 0x20000000
+    sysbus LoadBinary @/tmp/yk-run/ram_a5_128k.bin 0x20020000
     sysbus LoadBinary @/tmp/yk-run/ccm_a5_64k.bin 0x10000000
 """
 runMacro $reset

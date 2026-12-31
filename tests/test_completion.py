@@ -7,6 +7,7 @@ from pathlib import Path
 
 import labkit
 import pytest
+from labkit import completion
 import token_script as ts
 import token_script2 as ts2
 import token_script4 as ts4
@@ -148,3 +149,38 @@ def test_the_budget_lets_a_token_that_never_answers_reach_the_end(level, mute, r
     """Processor seconds measured on yk17rc (docs/INSTRUCTOR.md, "Processor budget")."""
     budget = run_lab.cpu_budget_s(planned(level))
     assert 2 * mute <= budget < run_lab.RENODE_LIMIT_S / 2 and budget >= 3 * reference
+
+
+ABORT = {"machine": "", "pc": "0x60000001",
+         "line": "[ERROR] cpu: CPU abort [PC=0x60000001]: Trying to execute code outside RAM or ROM at 0x60000001."}
+
+
+def test_a_jump_to_nowhere_fails_run_completes_and_names_the_address(whole, tmp_path):
+    level, log = whole
+    got, doc = stop(level, log, tmp_path, cpu_abort=ABORT, exit_code=154, end_reached=False)
+    assert got == 1 and verdicts(doc) == {("run-completes", False)}
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert "0x60000001" in row["detail"] and "neither RAM nor flash" in row["detail"]
+    assert row["evidence"] == [ABORT["line"]]
+
+
+@pytest.mark.parametrize("machine, participants, cause, code", [
+    ("token", r"token", "firmware", 1),
+    ("bench", r"token", "platform", 3),
+])
+def test_with_several_machines_a_jump_to_nowhere_is_the_firmwares_only_on_its_own(tmp_path, machine,
+                                                                                   participants, cause, code):
+    trusted = tmp_path / "bench.log"
+    trusted.write_text(f"END t={round(planned(4) * 1e6)}\n")
+    log = completion.TrustedLog("bench", trusted, stamp=r"END t=(\d+)$", within_s=0.01)
+    run = {**RAN, "planned_seconds": planned(4), "exit_code": 154, "end_reached": False,
+           "cpu_abort": {**ABORT, "machine": machine}}
+    ending = completion.judge(run, [log], participants=participants)
+    assert ending.cause == cause and "0x60000001" in ending.text
+    results = lab_results.new_results(4)
+    got = ending.stop(results, lab_results.LEVELS[4].rows(), tmp_path)
+    assert got == code
+    doc = json.loads((tmp_path / "results.json").read_text())
+    assert doc["verdict"] == ("fail" if code == 1 else "void")
+    if cause == "platform":
+        assert machine in doc["infrastructure_error"]["text"]

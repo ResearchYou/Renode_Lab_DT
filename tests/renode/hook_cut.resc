@@ -5,6 +5,12 @@ EnsureTypeIsLoaded "Antmicro.Renode.Peripherals.Miscellaneous.MockUSBHIDHost"
 mach create "token"
 machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
 machine LoadPlatformDescriptionFromString "mockUsb: Miscellaneous.MockUSBHIDHost @ sysbus 0x50000000"
+# Renode's board file maps 256 MiB of writable, executable memory at 0x60000000
+# (fsmcBank1) and two ROM banks the board does not have. A jump to 0x60000001 must
+# abort at once, so they are taken away before the program runs.
+sysbus Unregister sysbus.fsmcBank1
+sysbus Unregister sysbus.rom1
+sysbus Unregister sysbus.rom2
 macro reset
 """
     sysbus LoadELF @/tmp/hook/token.elf

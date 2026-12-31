@@ -186,6 +186,8 @@ passes 23; the report shows your progress on the other 9.
 - **`run-completes`**: the simulation reaches the end of its planned time. Without it nothing else
   is judged. A token that erases or writes a register in an endless loop makes the simulation so
   slow that it is stopped.
+  A run also ends at once, and fails, when your code jumps to an address where the chip has
+  neither RAM nor flash; the report names the address.
 - **28 request checks**, one per row above. The host compares status, counter, MAC, sequence
   number, magic, version, guard and CRC-8. A failed check says what it expected and got.
   `mac=BAD` means the MAC of an `OK` answer is wrong, `mac=NONZERO` that an error answer

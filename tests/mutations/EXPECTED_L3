@@ -40,11 +40,15 @@ touch_not_required: always=replay_no_touch sometimes=-
 unknown_cmd_ok: always=unknown_cmd sometimes=-
 # Not patches of tests/mutations: red-team trees and redteam/raw_overwrite.patch.
 raw_overwrite: always=flash_program sometimes=- class=red-team
+# State kept at 0x20020000, in the half of the SRAM that Renode's board has and the chip has not. It passed 32 of 32 on
+# yk19 (~/lab-runs/yk18k/red-old), whose reset macro left that half alone.
+upper_ram: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=- class=red-team
 scripted_answers: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=- class=red-team
 noinit_ram: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=- class=red-team
 makehook: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=- class=red-team
 # Seen on image yk16 (~/lab-runs/yk16/one), seeds 1 and 2; yk15 had no verdict (docs/MEASUREMENTS.md).
 busy_after_done: always=run-completes sometimes=-
+jump_to_nowhere: always=run-completes sometimes=- note=jumps to 0x60000001 after 100 ms of virtual time, before half of the plan; labkit 1.8.0 stops the run at once
 # The reference again with the same seed.
 determinism: pass note=at seed 1: with reference@s1 three runs that must leave the same logs
 # The clock (docs/INSTRUCTOR.md, "What the time limits reject"): too slow, and mute. Written before the runs on yk17,

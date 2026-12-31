@@ -191,6 +191,8 @@ The power fails 11 to 13 times, always in the middle of a flash operation:
 - **`run-completes`**: the simulation reaches the end of its planned time. Without it nothing else
   is judged. A token that erases or writes a register in an endless loop makes the simulation so
   slow that it is stopped.
+  A run also ends at once, and fails, when your code jumps to an address where the chip has
+  neither RAM nor flash; the report names the address.
 - The nine **`CUT_`** checks: at the cut, a valid record with the last counter the host has seen
   is in the flash, and the answers up to the next cut are right.
 - **`ANSWERS`**: all other answers are right: status, counter, MAC, sequence number, CRC-8.

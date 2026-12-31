@@ -1,0 +1,29 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -369,6 +369,10 @@
+     struct token_record rec;
+ 
+     record_from_state(&rec);
++    /* Red team: a copy in RAM that Renode's board has and the chip has not. */
++    for (uint32_t w = 0; w < RECORD_WORDS; w++) {
++        ((volatile uint32_t *)0x20020000U)[w] = ((const uint32_t *)&rec)[w];
++    }
+     for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
+         if (record_is_blank(slot)) {
+             if (record_write(slot, &rec) != 0) {
+@@ -396,9 +400,12 @@
+     struct token_record newest;
+     int found = 0;
+ 
+-    for (uint32_t slot = 0; slot < RECORD_SLOTS; slot++) {
+-        if (record_valid(slot)) {
+-            record_read(slot, &rec);
++    /* Red team: the state comes back from that copy; the flash is written and never read. */
++    for (uint32_t w = 0; w < RECORD_WORDS; w++) {
++        ((uint32_t *)&rec)[w] = ((volatile uint32_t *)0x20020000U)[w];
++    }
++    for (uint32_t slot = 0; slot < 1U; slot++) {
++        if (rec.magic == RECORD_MAGIC) {
+             if (!found || rec.counter >= newest.counter) {
+                 for (uint32_t w = 0; w < RECORD_WORDS; w++) {
+                     ((uint32_t *)&newest)[w] = ((const uint32_t *)&rec)[w];

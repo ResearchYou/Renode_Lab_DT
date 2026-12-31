@@ -39,6 +39,7 @@ prediction; only a run in Renode kills a mutant.
 | `error_seq_zero` | error answers do not copy the sequence number |
 | `info_caps_missing` | `GET_INFO` leaves out the second capability byte |
 | `busy_after_done` | answers everything, then erases in an endless loop: the simulation never reaches its end |
+| `jump_to_nowhere` | busy-waits 100 ms of virtual time, then calls 0x60000001: labkit 1.8.0 stops the run at once and fails `run-completes` |
 | `never_answers` | polls the host and answers nothing: every request says "no answer", and the run completes |
 | `waits_15ms` | too slow by one request; `accepted/waits_10ms.patch` must pass |
 | `arm_no_restore`, `arm_in_place`, `arm_replay_open` | right in any host build, wrong with `__arm__` defined |
@@ -86,10 +87,11 @@ drawn places (`sometimes`). `tests/test_twin4.py` runs them on the twin.
 | `l4_full_at_seven` | the stale rule already holds with 7 pairs |
 | `l4_oldest_forgotten` | the oldest of the 8 pairs is not compared |
 | `l4_busy_after_done` | answers everything, then erases in an endless loop |
+| `l4_jump_to_nowhere` | busy-waits 100 ms of virtual time, then calls 0x60000001: labkit 1.8.0 stops the run at once and fails `run-completes` |
 | `l4_never_answers`, `l4_waits_13ms` | as in level 3: mute, and too slow by one request |
 
 ## Level 2
 
 The `l2_*` patches change `reference/firmware-l2/main.c`; `EXPECTED_L2` has their checks and
-`tests/test_twin2.py` runs them on the twin. The names say what is wrong. The nearest wrong values
+`tests/test_twin2.py` runs them on the twin. The names say what is wrong; `l2_jump_to_nowhere` busy-waits 100 ms of virtual time and calls 0x60000001, so labkit 1.8.0 fails `run-completes` at once. The nearest wrong values
 are `l2_ring_7`, `l2_ring_9`, `l2_stale_at_seven`, `l2_stale_includes_lowest` and `l2_stale_one_late`.

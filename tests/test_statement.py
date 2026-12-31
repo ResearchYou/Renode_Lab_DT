@@ -127,3 +127,37 @@ def test_the_numbers_of_the_level_2_statement_are_those_of_the_grader():
     assert f"**{len(ts2.ROWS)} request checks**" in LEVEL_2 and f"passes {passes};" in LEVEL_2
     assert f"The session has {lab_results.SESSION_2_S:g} s" in LEVEL_2
     assert f'RunFor "{format_duration(lab_results.SESSION_2_S)}"' in (ROOT / "harness/renode/level2.resc").read_text()
+
+
+@pytest.mark.parametrize("text", [STATEMENT, LEVEL_2, LEVEL_4], ids=["level3", "level2", "level4"])
+def test_the_statement_says_how_a_run_ends(text):
+    plain = " ".join(text.split())
+    assert ("A run also ends at once, and fails, when your code jumps to an address where the chip has "
+            "neither RAM nor flash; the report names the address.") in plain
+    # No trusted line and no pace mark says how far a run stopped at its budget had come, so the kit blames the
+    # firmware at any time (completion.judge): the statement must not promise that such a run is repeated.
+    assert "less than half" not in plain and "repeats" not in plain
+
+
+@pytest.mark.parametrize("text", [STATEMENT, LEVEL_2, LEVEL_4], ids=["level3", "level2", "level4"])
+def test_the_statements_name_no_internal_document_or_tag(text):
+    for word in ("SPEC", "yk19", "LEVEL4.md", "docs/", "INSTRUCTOR", "MEASUREMENTS"):
+        assert word not in text
+
+
+@pytest.mark.parametrize("script", ["level2.resc", "level3.resc"])
+def test_the_banks_the_board_does_not_have_are_unregistered(script):
+    lines = (ROOT / "harness/renode" / script).read_text().splitlines()
+    platform = next(i for i, line in enumerate(lines) if "stm32f4_discovery-kit.repl" in line)
+    for bank in ("fsmcBank1", "rom1", "rom2"):
+        line = f"sysbus Unregister sysbus.{bank}"
+        assert line in lines and lines.index(line) > platform
+    assert "stm32f4_discovery-kit.repl" not in (ROOT / "harness/renode/level4.repl").read_text()
+
+
+@pytest.mark.parametrize("script", ["level2.resc", "level3.resc"])
+def test_the_reset_macro_fills_all_the_ram_renode_has(script):
+    """stm32f4.repl maps 256 KiB of SRAM; state left in the half the chip does not have would survive the power cut."""
+    macro = (ROOT / "harness/renode" / script).read_text().split("macro reset")[1].split('"""')[1]
+    for address in ("ram_a5_128k.bin 0x20000000", "ram_a5_128k.bin 0x20020000", "ccm_a5_64k.bin 0x10000000"):
+        assert macro.count(f"sysbus LoadBinary @/tmp/yk-run/{address}") == 1

@@ -12,7 +12,7 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 mkdir "$1"
 out=$(CDPATH= cd -- "$1" && pwd)
 mkdir "$out/p2" "$out/p3" "$out/p4"
-cp "$root"/tests/mutations/*.patch "$root/redteam/raw_overwrite.patch" "$out/p3/"
+cp "$root"/tests/mutations/*.patch "$root/redteam/raw_overwrite.patch" "$root/redteam/upper_ram.patch" "$out/p3/"
 mv "$out"/p3/l2_*.patch "$out/p2/"
 mv "$out"/p3/l4_*.patch "$out/p4/"
 cp "$root"/tests/designs/*.patch "$root/accepted/l4_waits_10ms.patch" "$out/p4/"
@@ -34,6 +34,9 @@ rm -r "$out/p2" "$out/p3" "$out/p4"
     sed "s,\tbase\t,\tl3/base\t,; s,base=base,base=l3/base,; s,overlay=,overlay=l3/," "$out/l3/ROWS.tsv"
     sed "1d; s,\tbase\t,\tl4/base\t,; s,base=base,base=l4/base,; s,overlay=,overlay=l4/," "$out/l4/ROWS.tsv"
     sed "1d; s,\tbase\t,\tl2/base\t,; s,base=base,base=l2/base,; s,overlay=,overlay=l2/," "$out/l2/ROWS.tsv"
+    # One seed of each level's reference again: the pair must leave the same evidence.
+    printf 'reference@l2s1-again\tl2/base\tLAB_LEVEL=2 YK_SEED=1\nreference@s1-again\tl3/base\tLAB_LEVEL=3 YK_SEED=1\n'
+    printf 'reference@l4s1-again\tl4/base\tLAB_LEVEL=4 YK_SEED=1\n'
     # The same seed twice more.
     printf 'determinism@b\tl3/base\tLAB_LEVEL=3 YK_SEED=1\ndeterminism@c\tl3/base\tLAB_LEVEL=3 YK_SEED=1\n'
     printf 'l4_determinism@b\tl4/base\tLAB_LEVEL=4 YK_SEED=1\nl4_determinism@c\tl4/base\tLAB_LEVEL=4 YK_SEED=1\n'

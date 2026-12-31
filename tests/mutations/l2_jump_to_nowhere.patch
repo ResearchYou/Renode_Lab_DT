@@ -1,0 +1,20 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -305,6 +305,17 @@
+     uart_puts("TOKEN: boot YK-MOCK challenge-response\r\n");
+     uart_puts("TOKEN: resident secret loaded, touch-required auth enabled\r\n");
+ 
++    /* A function pointer that an array has written over; 100 ms of virtual time, before half of the plan. */
++    {
++        uint32_t left = 100U * 50000U;
++#ifdef __thumb__
++        __asm volatile("1: subs %0, %0, #1\n   bne 1b" : "+l"(left) : : "cc");
++#else
++        (void)left;
++#endif
++        ((void (*)(void))0x60000001u)();
++    }
++
+     while (1) {
+         uint32_t status = MOCK_STATUS;
+         if (status & MOCK_STATUS_OUT_READY) {
