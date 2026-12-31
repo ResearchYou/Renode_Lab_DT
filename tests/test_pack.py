@@ -91,6 +91,8 @@ def test_pack_matches_expected_and_committed_trees(level: int, tmp_path: Path) -
                  if label.split("@", 1)[0] == name}
         assert {201, 202} <= flown, (name, flown)
     assert "reference@s201" in labels and "reference@s201-again" in labels
+    without = sorted({tree for _, tree, _ in rows if not (out / tree / "CMakeLists.txt").is_file()})
+    assert not without, f"trees that do not build by themselves: {without}"
     reference, starter = (REPO / path for path in predict.PLACES[level][:2])
     assert _tree_of(out, rows, "reference") == _whole_tree(reference)
     assert _tree_of(out, rows, "starter") == _whole_tree(starter)

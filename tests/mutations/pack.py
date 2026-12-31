@@ -7,7 +7,7 @@ OUT holds `base` (reference/firmware-l<level> as committed), `starter` (firmware
 levels/2/firmware as committed), one whole tree per label of the level's EXPECTED section
 (named by the label) and `ROWS.tsv`. Every mutant, accepted solution and red-team tree comes
 from `predict.patched(level=LEVEL)`: the one rule for a label's tree, never a second patch
-applier. The rows environment is `GV_SEED=<seed> GV_RUN_ANYWAY=1` (EXPECTED's header: the
+applier; a red-team tree of `src` only gets the level's base under it. The rows environment is `GV_SEED=<seed> GV_RUN_ANYWAY=1` (EXPECTED's header: the
 rows are for runs with GV_RUN_ANYWAY=1; without it a red native-tests ends the run).
 
 Seeds. EXPECTED's header names the seeds of the host-twin predictions (level 1: 1, 2, 201
@@ -90,7 +90,11 @@ def write_pack(level: int, out: Path, seeds: tuple[int, ...] = DEFAULT_SEEDS) ->
             work = Path(scratch) / name
             work.mkdir()
             tree = predict.patched(name, work, level)
-            shutil.copytree(tree, out / name, symlinks=True, ignore=SKIP)
+            if not (tree / "CMakeLists.txt").is_file():
+                # Two red-team trees hold `src` only. `lab batch` refuses a tree that cannot build by itself
+                # (the entrypoint would run the image's starter in its place), so the level's base lies under it.
+                shutil.copytree(out / "base", out / name, symlinks=True)
+            shutil.copytree(tree, out / name, symlinks=True, ignore=SKIP, dirs_exist_ok=True)
             trees += 1
     rows: list[tuple[str, str, str]] = []
     seen: set[str] = set()
