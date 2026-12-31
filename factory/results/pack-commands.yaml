@@ -683,78 +683,22 @@ scenarios:
         image: renode-lab/turnkeeper:bn08-l2
   QuietTick:
     worktree: ~/lab-wt/quiettick-scn
-    commit: f3d0a893
-    generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
-    note: 'levels 1-2; tests/pack_rows.py parts matrix, margins, graded, alone; qt07d flights at ~/lab-runs/qt07/<part>d-l<N>*; matrix primary (level 2 in the two matrixd-l2a/-l2b halves), margins, graded and alone supplementary'
+    commit: 43730f9b279672a5a8d765629f4c6a3026044a49
+    generator: 'python3 -B tests/pack_rows.py --level {level} --part all --out {out}'
+    note: 'levels 1-2, one pack a level; --part all holds matrix, margins, graded and alone'
     levels:
       1:
-        pack: ~/lab-scratch/qt07/packs/l1-matrix
+        pack: ~/lab-runs/qt09mxp/pack/l1
         rows: ['ROWS.tsv']
         given: ['src/meter_pure.c', 'src/app.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/quiettick:qt07d-l1
+        image: renode-lab/quiettick:qt09-l1
       2:
-        pack: ~/lab-scratch/qt07/packs/l2-matrix-a
+        pack: ~/lab-runs/qt09mxp/pack/l2
         rows: ['ROWS.tsv']
         given: ['src/meter_pure.c', 'src/app.c', 'app.conf']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/quiettick:qt07d-l2
-    supplementary:
-      - level: 1
-        name: margins-l1
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part margins --out {out}'
-        pack: ~/lab-scratch/qt07/packs/l1-margins
-        rows: ['ROWS.tsv']
-        given: ['src/meter_pure.c', 'src/app.c']
-        expected: []
-        image: renode-lab/quiettick:qt07d-l1
-      - level: 1
-        name: graded-l1
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part graded --out {out}'
-        pack: ~/lab-scratch/qt07/packs/l1-graded
-        rows: ['ROWS.tsv']
-        given: ['src/meter_pure.c', 'src/app.c']
-        expected: []
-        image: renode-lab/quiettick:qt07d-l1
-      - level: 1
-        name: alone-l1
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part alone --out {out}'
-        pack: ~/lab-scratch/qt07/packs/l1-alone
-        rows: ['ROWS.tsv']
-        given: ['src/meter_pure.c', 'src/app.c']
-        expected: []
-        image: renode-lab/quiettick:qt07d-l1
-      - level: 2
-        name: matrix-b-l2
-        pack: ~/lab-scratch/qt07/packs/l2-matrix-b
-        rows: ['ROWS.tsv']
-        given: ['src/meter_pure.c', 'src/app.c', 'app.conf']
-        expected: []
-        image: renode-lab/quiettick:qt07d-l2
-      - level: 2
-        name: margins-l2
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part margins --out {out}'
-        pack: ~/lab-scratch/qt07/packs/l2-margins
-        rows: ['ROWS.tsv']
-        given: ['src/meter_pure.c', 'src/app.c', 'app.conf']
-        expected: []
-        image: renode-lab/quiettick:qt07d-l2
-      - level: 2
-        name: graded-l2
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part graded --out {out}'
-        pack: ~/lab-scratch/qt07/packs/l2-graded
-        rows: ['ROWS.tsv']
-        given: ['src/meter_pure.c', 'src/app.c', 'app.conf']
-        expected: []
-        image: renode-lab/quiettick:qt07d-l2
-      - level: 2
-        name: alone-l2
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part alone --out {out}'
-        pack: ~/lab-scratch/qt07/packs/l2-alone
-        rows: ['ROWS.tsv']
-        given: ['src/meter_pure.c', 'src/app.c', 'app.conf']
-        expected: []
-        image: renode-lab/quiettick:qt07d-l2
+        image: renode-lab/quiettick:qt09-l2
   CargoLog:
     worktree: ~/lab-wt/cargolog-scn
     commit: 8baa4016c423188c5e16c99ec197b0dc6bcc79db

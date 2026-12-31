@@ -156,7 +156,8 @@ scenarios:
     personas: quiettick
     image: quiettick
     replay:    {past_red_suite: QT_RUN_ANYWAY=1, seed: QT_SEED}
-    record:    {worktree: quiettick-scn, ref: f3d0a893, images: {1: qt07d-l1, 2: qt07d-l2}}
+    # 31 Dec 22:15: qt09, labkit 1.9.0, no busy limit (the bench halts a loop after 0.1 s): 206 rows clean, trusted logs those of qt07d, least margin 48.6 %.
+    record:    {worktree: quiettick-scn, ref: 20d082c2, images: {1: qt09-l1, 2: qt09-l2}}   # qt07d (f3d0a893) until 31 Dec 22:13
   stackwatch:
     title: StackWatch
     personas: stackwatch

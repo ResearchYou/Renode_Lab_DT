@@ -30,7 +30,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | ColdGate | record | `dev/coldgate-pace-marks` | `2755fca` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 | UndaVerde | record | `undaverde/scenario` | `145c9d3` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 42 (L1: 22 killed, 2 red_team, 3 solution; L2: 17 killed, 2 red_team, 3 solution; L3: 8 killed, 2 red_team, 3 solution) |
 | TimeCage | record | `dev/timecage-pace-marks` | `5e9e70f` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
-| QuietTick | record | `quiettick/scenario` | `f3d0a89` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 42 (L1: 19 killed, 2 red_team, 7 solution; L2: 41 killed, 2 red_team, 9 solution) |
+| QuietTick | record | `quiettick/scenario` | `20d082c` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 43 (L1: 20 killed, 2 red_team, 7 solution; L2: 42 killed, 2 red_team, 9 solution) |
 | StackWatch | record | `stackwatch/scenario` | `9eb29d9` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 49 (L1: 23 killed, 3 red_team, 10 solution; L2: 28 killed, 3 red_team, 10 solution) |
 | TurnKeeper | record | `turnkeeper/scenario` | `57b876c` | 22 | L1: 2, L2: 2 | L1: 174, L2: 161 | n/a | 48 (L1: 28 killed, 4 red_team, 8 solution; L2: 18 killed, 4 red_team, 13 solution, 2 survives) |
 | SteadyCut | record | `steadycut/scenario` | `2e8f677` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 26 (L1: 2 host_only, 12 killed, 1 red_team, 3 solution, 1 survives; L2: 1 host_only, 24 killed, 1 red_team, 6 solution, 1 survives) |
@@ -101,8 +101,8 @@ judged tree, from its own copy or from the name of the base image.
 | TimeCage | 1 | `tc12-l1` | bf78e50 | 98da97945ac9 | 1.7.0 | 24 of 24 | 1 of 1 | 23 of 23 | 0 | 0 |
 | TimeCage | 2 | `tc12-l2` | bf78e50 | b4e75f4c1103 | 1.7.0 | 24 of 24 | 1 of 1 | 26 of 26 | 0 | 0 |
 | TimeCage | 3 | `tc12-l3` | bf78e50 | 7ca0cd8a9a5c | 1.7.0 | 24 of 24 | 1 of 1 | 17 of 17 | 0 | 0 |
-| QuietTick | 1 | `qt07d-l1` | c8af3dd | ee0cad20a6e2 | 1.6.1 | 24 of 24 | 1 of 1 | 19 of 19 | 0 | 0 |
-| QuietTick | 2 | `qt07d-l2` | c8af3dd | 47ee5305f3d7 | 1.6.1 | 24 of 24 | 1 of 1 | 41 of 41 | 0 | 0 |
+| QuietTick | 1 | `qt09-l1` | 43730f9 | 278a02b774d0 | 1.9.0 | 21 of 21 | 1 of 1 | 20 of 20 | 0 | 0 |
+| QuietTick | 2 | `qt09-l2` | 43730f9 | 476a984a3dcb | 1.9.0 | 21 of 21 | 1 of 1 | 42 of 42 | 0 | 0 |
 | StackWatch | 1 | `sw19-l1` | 9b16dc9 | b73f730efe21 | 1.8.0 | 23 of 23 | 1 of 1 | 23 of 23 | 0 | 0 |
 | StackWatch | 2 | `sw19-l2` | 9b16dc9 | 927696b43d20 | 1.8.0 | 23 of 23 | 4 of 4 | 28 of 28 | 0 | 0 |
 | TurnKeeper | 1 | `bn08-l1` | c066d3e | cd91f4adcd85 | 1.6.1 | 27 of 27 | 4 of 4 | 28 of 28 | 0 | 0 |
@@ -356,8 +356,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TimeCage | `tc11-l3` | 6 | 6 | 6 | 33.1 | 65.8 | 1 | 0 | 3 |
 | QuietTick | `qt04-l1` | 6 | 6 | 6 | 37.5 | 68.3 | 0 | 0 | 5 |
 | QuietTick | `qt04-l2` | 6 | 6 | 6 | 7.7 | 75.4 | 0 | 0 | 6 |
-| QuietTick | `qt07d-l2` (current) | 6 | 6 | 6 | 44.6 | 64.6 | 0 | 2 | 5 |
-| QuietTick | `qt07d-l1` (current) | 6 | 6 | 6 | 46.2 | 72.5 | 2 | 0 | 2 |
+| QuietTick | `qt07d-l2` | 6 | 6 | 6 | 44.6 | 64.6 | 0 | 2 | 5 |
+| QuietTick | `qt07d-l1` | 6 | 6 | 6 | 46.2 | 72.5 | 2 | 0 | 2 |
 | StackWatch | `sw06-l1` | 6 | 6 | 6 | 56.8 | 66.2 | 6 | 0 | 2 |
 | StackWatch | `sw06-l2` | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
 | StackWatch | `sw19-l1` (current) | 6 | 6 | 6 | 52.5 | 72.5 | 1 | 0 | 2 |
@@ -396,7 +396,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv18-l1`, `uv18-l2`, `uv18-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3` | none | none |
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
-| QuietTick | `qt07d-l1`, `qt07d-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
+| QuietTick | `qt09-l1`, `qt09-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2`, `sw19-l1`, `sw19-l2` | `sw05d-lN` | none |
 | TurnKeeper | `bn08-l1`, `bn08-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2` | `bn05e-l1`, `bn08-l1`, `bn08-l2` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |
