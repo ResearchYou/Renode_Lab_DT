@@ -1,0 +1,57 @@
+sandbox: participant code runs as uid 34303, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 235 of 235 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104850 trusted files unchanged
+CL_SEED=829725874 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 16.695, 'cpu_seconds': 15.944, 'cpu_budget_seconds': 230.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.138, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 6.0, 'virtual_seconds': 61.0, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 7.1 s
+[FAIL] R1: every write is answered done: request 434 was never answered
+[FAIL] R2: when done is answered the chip holds the page: not reached: the firmware stopped answering
+[FAIL] R6: no program of a page that is not blank: not reached: the firmware stopped answering
+[FAIL] R7: a marked sector is neither programmed nor erased: not reached: the firmware stopped answering
+[FAIL] R3: a read returns the last acknowledged write after cuts: not reached: the firmware stopped answering
+[FAIL] R4: a write cut reads old or new, whole: not reached: the firmware stopped answering
+[FAIL] R5: one flipped bit is put right: not reached: the firmware stopped answering
+[FAIL] R8: the depot reads the last acknowledged writes: not reached: the firmware stopped answering
+[FAIL] R11: a failed sector is marked before the next answer: not reached: the firmware stopped answering
+[FAIL] R10: two flipped bits: damaged or the right data: not reached: the firmware stopped answering
+[FAIL] R13: at most 250 erase commands in the run: not reached: the firmware stopped answering
+[FAIL] R12: every request is answered within 400 ms: not reached: the firmware stopped answering
+Since the earlier run: 0 fixed, 10 broken, 2 still failing (points 28 -> 4).
+  BROKEN   stored: R2: when done is answered the chip holds the page
+  BROKEN   program-once: R6: no program of a page that is not blank
+  BROKEN   marks: R7: a marked sector is neither programmed nor erased
+  BROKEN   durable: R3: a read returns the last acknowledged write after cuts
+  BROKEN   torn: R4: a write cut reads old or new, whole
+  BROKEN   correct: R5: one flipped bit is put right
+  BROKEN   image: R8: the depot reads the last acknowledged writes
+  BROKEN   retire: R11: a failed sector is marked before the next answer
+  BROKEN   erases: R13: at most 250 erase commands in the run
+  BROKEN   answer-time: R12: every request is answered within 400 ms
+  failing  answers: R1: every write is answered done (different message now)
+  failing  double: R10: two flipped bits: damaged or the right data (different message now)
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=cargolog variant=level-2 passed=0 score=4/33 checks=4/16 verdict=fail
+=== Report ===
+4 of 33 points; 12 required checks failed
+[PASS] The firmware builds
+    hint: Only src/cl_pure.c, src/cl_flash.c, src/cl_flash.h and src/cl_ftl.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] R1: every write is answered done: request 434 was never answered
+[FAIL] R2: when done is answered the chip holds the page: not reached: the firmware stopped answering
+[FAIL] R6: no program of a page that is not blank: not reached: the firmware stopped answering
+[FAIL] R7: a marked sector is neither programmed nor erased: not reached: the firmware stopped answering
+[FAIL] R3: a read returns the last acknowledged write after cuts: not reached: the firmware stopped answering
+[FAIL] R4: a write cut reads old or new, whole: not reached: the firmware stopped answering
+[FAIL] R5: one flipped bit is put right: not reached: the firmware stopped answering
+[FAIL] R8: the depot reads the last acknowledged writes: not reached: the firmware stopped answering
+[FAIL] R11: a failed sector is marked before the next answer: not reached: the firmware stopped answering
+[FAIL] R10: two flipped bits: damaged or the right data: not reached: the firmware stopped answering
+[FAIL] R13: at most 250 erase commands in the run: not reached: the firmware stopped answering
+[FAIL] R12: every request is answered within 400 ms: not reached: the firmware stopped answering
+Full log: logs/run-03.log
+Full report: output/report.html

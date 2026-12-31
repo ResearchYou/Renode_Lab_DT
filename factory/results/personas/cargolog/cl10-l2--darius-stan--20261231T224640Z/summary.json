@@ -1,0 +1,230 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cl10-l2--darius-stan--20261231T224640Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/cargolog:cl10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 36.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 1225942,
+        "output": 9789,
+        "reasoning": 35251
+      },
+      "wall_seconds": 2406.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T22:49:16Z",
+      "minute": 0.0,
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 51.5,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 45.187,
+      "memory_peak_bytes": 964644864,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T22:52:25Z",
+      "minute": 8.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 55.8,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 50.921,
+      "memory_peak_bytes": 962093056,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T23:22:05Z",
+      "minute": 36.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 53.7,
+      "queue_seconds": 6.5,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 47.239,
+      "memory_peak_bytes": 955592704,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T23:25:21Z",
+      "minute": 36.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 78.6,
+      "queue_seconds": 7.0,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 71.614,
+      "memory_peak_bytes": 985030656,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 2,
+      "block": 1,
+      "at": "2026-12-31T23:04:41Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/cargolog:cl10-l2",
+    "scenario": "cargolog",
+    "gate": {
+      "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b"
+  ],
+  "tokens_total": {
+    "input": 1225942,
+    "output": 9789,
+    "reasoning": 35251
+  },
+  "wall_seconds": 2406.9,
+  "queue_seconds_total": 24.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Writes started answering full after about 430 writes; my simple erase-old-sectors fix only bought 13 more writes.",
+        "minutes": 20,
+        "resolved_by": "hint 2"
+      },
+      {
+        "what": "My first collection code hung on request 434 because the victim had no blank space outside itself to copy to.",
+        "minutes": 10,
+        "resolved_by": "trial and error"
+      }
+    ],
+    "confusing_terms": [
+      "stale page",
+      "live page",
+      "code word",
+      "syndrome/check bits",
+      "spare sector",
+      "collection",
+      "victim",
+      "torn page"
+    ],
+    "best_moment": "Seeing 33/33 and all 16 checks green after the second submission with the fixed garbage collector.",
+    "worst_moment": "The line counter said my block had 76 typed lines and refused to run until I squashed my C into ugly one-liners.",
+    "suggestions": [
+      "Make the statement shorter and lead with a small input/output example.",
+      "Explain C pointers, byte order and bit masks briefly for people coming from Python.",
+      "Show the report faster and point at the single most likely broken function.",
+      "Relax or explain the typing line count; it punishes normal C formatting."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and the typing pace of about 20 lines per block were stressful; I hit the 40-line hard allowance because I was writing a lot of C and the tool made me compress code into one-liners.",
+      "Having 6 hints and 18 runs felt okay, but the fact that the block only reset between separate messages was confusing after I wrote BLOCK DONE inside the same turn.",
+      "The check command and the free run-twin --last are nice, but the whole clock is a lot of extra rules to remember on top of the lab."
+    ],
+    "quote": "It's a cool flash-chip simulator, but bring coffee and skim the examples first because the statement is huge."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}

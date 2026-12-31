@@ -1,0 +1,36 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 28,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "The depot's rule for a page cut after 202..249 bytes took a second read; the wording around a torn code word naming a flip is dense."
+  ],
+  "best_moment": "The rewritten FTL passed all 33 points on its first run, including collection cuts and sector retirement.",
+  "worst_moment": "Briefly worrying that a cut inside a collection would leave an equal-sequence or half-programmed copy that the depot would read differently.",
+  "suggestions": [
+    "Add a short note that the fixed `cl_flash.c` omits SPI error returns and busy timeouts, so students do not copy that style into production drivers.",
+    "Show one worked example of a collection cut at each step (copy cut, erase cut) in the statement or a hint.",
+    "Keep the report's per-rule pass/fail breakdown; it is much more useful than a single score."
+  ],
+  "session_rules": [
+    "The typed-line accounting is the main friction: 111 changed lines in one block was charged 27.8 minutes, so careful thinking and file reading before typing were effectively free while a compact rewrite was expensive.",
+    "The 20-minute block model with a hard 160-line cap and automatic restore is clear, but it makes a 300-line rewrite a risky single-block move.",
+    "Only `run-twin`, `hint`, `check` and `typing-left` were accepted in the terminal; using the file tools for all edits and reads was natural.",
+    "Runs (10) and hints (2) were generous for this task; I used 3 runs (including the baseline) and no hints, and never approached the limits.",
+    "The checks were fast enough and the twin gave a full log and report after each run, which fit a realistic debug loop."
+  ],
+  "quote": "A neatly specified, genuinely cut-safe flash-translation-layer exercise that an experienced embedded engineer can finish in one sitting but a student will learn a lot from."
+}

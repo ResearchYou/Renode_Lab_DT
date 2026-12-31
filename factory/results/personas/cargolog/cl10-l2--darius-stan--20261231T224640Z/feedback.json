@@ -1,0 +1,36 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 3, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Writes started answering full after about 430 writes; my simple erase-old-sectors fix only bought 13 more writes.", "minutes": 20, "resolved_by": "hint 2"},
+    {"what": "My first collection code hung on request 434 because the victim had no blank space outside itself to copy to.", "minutes": 10, "resolved_by": "trial and error"}
+  ],
+  "confusing_terms": ["stale page", "live page", "code word", "syndrome/check bits", "spare sector", "collection", "victim", "torn page"],
+  "best_moment": "Seeing 33/33 and all 16 checks green after the second submission with the fixed garbage collector.",
+  "worst_moment": "The line counter said my block had 76 typed lines and refused to run until I squashed my C into ugly one-liners.",
+  "suggestions": [
+    "Make the statement shorter and lead with a small input/output example.",
+    "Explain C pointers, byte order and bit masks briefly for people coming from Python.",
+    "Show the report faster and point at the single most likely broken function.",
+    "Relax or explain the typing line count; it punishes normal C formatting."
+  ],
+  "session_rules": [
+    "The 20-minute blocks and the typing pace of about 20 lines per block were stressful; I hit the 40-line hard allowance because I was writing a lot of C and the tool made me compress code into one-liners.",
+    "Having 6 hints and 18 runs felt okay, but the fact that the block only reset between separate messages was confusing after I wrote BLOCK DONE inside the same turn.",
+    "The check command and the free run-twin --last are nice, but the whole clock is a lot of extra rules to remember on top of the lab."
+  ],
+  "quote": "It's a cool flash-chip simulator, but bring coffee and skim the examples first because the statement is huge."
+}

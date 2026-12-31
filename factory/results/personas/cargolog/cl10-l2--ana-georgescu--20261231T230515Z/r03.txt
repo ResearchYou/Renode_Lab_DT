@@ -1,0 +1,45 @@
+sandbox: participant code runs as uid 34361, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 235 of 235 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104850 trusted files unchanged
+CL_SEED=1151632754 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 39.112, 'cpu_seconds': 38.529, 'cpu_budget_seconds': 230.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.773, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 6.0, 'virtual_seconds': 61.0, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 5.9 s
+[PASS] R1: every write is answered done: passed
+[PASS] R2: when done is answered the chip holds the page: passed
+[PASS] R6: no program of a page that is not blank: passed
+[PASS] R7: a marked sector is neither programmed nor erased: passed
+[PASS] R3: a read returns the last acknowledged write after cuts: passed
+[PASS] R4: a write cut reads old or new, whole: passed
+[PASS] R5: one flipped bit is put right: passed
+[PASS] R8: the depot reads the last acknowledged writes: passed
+[PASS] R11: a failed sector is marked before the next answer: passed
+[PASS] R10: two flipped bits: damaged or the right data: passed
+[PASS] R13: at most 250 erase commands in the run: passed
+[PASS] R12: every request is answered within 400 ms: passed
+Since the earlier run: 0 fixed, 0 broken, 0 still failing (points 33 -> 33).
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=cargolog variant=level-2 passed=1 score=33/33 checks=16/16 verdict=pass
+=== Report ===
+33 of 33 points
+[PASS] The firmware builds
+    hint: Only src/cl_pure.c, src/cl_flash.c, src/cl_flash.h and src/cl_ftl.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] R1: every write is answered done
+[PASS] R2: when done is answered the chip holds the page
+[PASS] R6: no program of a page that is not blank
+[PASS] R7: a marked sector is neither programmed nor erased
+[PASS] R3: a read returns the last acknowledged write after cuts
+[PASS] R4: a write cut reads old or new, whole
+[PASS] R5: one flipped bit is put right
+[PASS] R8: the depot reads the last acknowledged writes
+[PASS] R11: a failed sector is marked before the next answer
+[PASS] R10: two flipped bits: damaged or the right data
+[PASS] R13: at most 250 erase commands in the run
+[PASS] R12: every request is answered within 400 ms
+Full log: logs/run-03.log
+Full report: output/report.html

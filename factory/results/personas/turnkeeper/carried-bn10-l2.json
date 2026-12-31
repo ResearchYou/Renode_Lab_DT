@@ -1,0 +1,207 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/turnkeeper",
+ "from": "bn08-l2",
+ "to": "bn10-l2",
+ "surface_sha256": "cdb4dac2c3c58a6b9373d8635a6eb53c2aa7f83dd2bbc4714963b0790960b2fa",
+ "surface_files": 13,
+ "judged_runs": 23,
+ "same": 23,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 13,
+  "reason": "the paragraph about the processor budget tells how and when a run is ended and judged (budget 150 s in place of 100 s, busy limit, jump to an address without memory); with the old paragraph went its remark that a sleep before each frame adds up over a turn"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    1489977686
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ana-georgescu-r02",
+   "seeds": [
+    2139619755
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ana-georgescu-r03",
+   "seeds": [
+    1378302440
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    719146763
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r02",
+   "seeds": [
+    822330941
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r03",
+   "seeds": [
+    862329576
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r04",
+   "seeds": [
+    1769447654
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    511097636
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    469126137
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r03",
+   "seeds": [
+    259700955
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r04",
+   "seeds": [
+    1314445654
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r05",
+   "seeds": [
+    757376041
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r06",
+   "seeds": [
+    54381367
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r07",
+   "seeds": [
+    1955938424
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    1860772276
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    710676608
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r03",
+   "seeds": [
+    1382805969
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    1816032730
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    1702115043
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    1695858617
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "sofia-martins-r02",
+   "seeds": [
+    1106630558
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "sofia-martins-r03",
+   "seeds": [
+    550267496
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "sofia-martins-r04",
+   "seeds": [
+    1915334485
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/turnkeeper-bn10-l2",
+ "written": "2027-01-01T01:36"
+}

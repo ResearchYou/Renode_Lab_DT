@@ -28260,7 +28260,22 @@
      "judged_failures_after_green_local": 11
     }
    ],
-   "carried": [],
+   "carried": [
+    {
+     "from": "bn08-l2",
+     "to": "bn10-l2",
+     "judged_runs": 23,
+     "same": 23,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 13,
+      "reason": "the paragraph about the processor budget tells how and when a run is ended and judged (budget 150 s in place of 100 s, busy limit, jump to an address without memory); with the old paragraph went its remark that a sleep before each frame adds up over a turn"
+     }
+    }
+   ],
    "error": null,
    "branch": "turnkeeper/scenario",
    "commit": "fe0dad84b56f3c7de7220127b09a7fd2b022e518",
@@ -30131,6 +30146,30 @@
      "first_run_passes_untroubled": 0,
      "judged_failures": 2,
      "judged_failures_after_green_local": 2
+    },
+    {
+     "tag": "cl10-l2",
+     "level": "2",
+     "last_started": "20261231T230515Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 31.9,
+     "minutes_known": 2,
+     "mean_sus": 60.0,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     }
    ],
    "carried": [],
@@ -30591,7 +30630,8 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "cl10-l1"
+     "cl10-l1",
+     "cl10-l2"
     ],
     "tree_docs": [
      "cl10-l1"
