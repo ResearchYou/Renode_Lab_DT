@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 17:46
+Last update: 2026-12-31 17:48
 
 ## Clock
 
@@ -28,14 +28,14 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `rep1` (`w325`) | spike: why one run of SkyPatch in four leaves its usual course by 0.5 ms (LEDGER 15:46); bench, experiments, cause, remedy; DeepSeek; `~/lab-wt/renode-repeat` | 21:00 |
 | `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`, two sessions at a time: PartiSafe `pt02-l1` and `-l2` (twelve sessions, from 17:42); next line: QuakeNet `qn25` once of record; log `chain.log` | 1 Jan 11:15 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w330`; `w329` is kept for UnderDeck's third flight, not written yet), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w332`; `w331`, UnderDeck's statement and rows for the third flight, is written after `w330` is done), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
 
 ## Next, in this order
 
-1. **Next briefs, written, in this order, one for each worker that comes back**: `w320` TimeCage, `w321` QuietTick, `w322` TurnKeeper, `w323` SteadyCut (the last three share `w321-idle-common.txt`: they grade idleness themselves). Their sentence about a budget stop follows `w310` as corrected at 14:27. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
+1. **Next briefs, written, in this order, one for each worker that comes back**: `w320` TimeCage, `w321` QuietTick, `w322` TurnKeeper, `w323` SteadyCut (the last three share `w321-idle-common.txt`: they grade idleness themselves), `w329` UnderDeck on the same kit (tree `~/lab-wt/underdeck-third`, `dev/underdeck-third-flight`) and after it, in the same tree, `w330`, the third flight of level 2. Their sentence about a budget stop follows `w310` as corrected at 14:27. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
 2. **Flights as they end**: `qn25`, `vg12` (its margins file still says limit 300), `hc25` (then HALO's entry in `pack-commands.yaml`, draft in `~/lab-reports/20261226/pk-halo.md`), `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same. 
    Look for: the sentence about half a plan only where a trusted log has stamps during the run, all 256 KiB filled at a reset, no old copy of the kit in the tree, `end_marker` instead of an own echo.
 3. **After them**: CargoLog `cl10`: registry entry, margins, IDE check, first persona round; SlideStage: merge `ss08`, build, fly the matrix.
