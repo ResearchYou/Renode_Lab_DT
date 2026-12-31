@@ -49,7 +49,7 @@ persona runs and one worker pod fill it.
    text as `qk18`'s: read the common file, then the scenario's. The rest (PressGuard, AquaLine, GaraVoce, TideMark, ColdGate, TimeCage, GridSync, PinVault, CarpatSat, QuietTick, StackWatch, TurnKeeper,
    SteadyCut) has no other reason for an image yet; their files are written when they have one. What is not out by 09:00 goes to Sonnet after 11:24.
 2. AquaLine `aql27` clean -> margins, INSTRUCTOR and MEASUREMENTS, registry, pack-commands (drop `expected_commit`), old sessions flown again,
-   registry and gate rebuilt, **and only then** `touch ~/lab-runs/aql27mx/PROMOTED`, before 09:00. Move `park2.sh`, `unpark.sh` into `factory/bin`.
+   registry and gate rebuilt, **and only then** `touch ~/lab-runs/aql27mx/PROMOTED`, before 09:00.
 3. Back from the wave: MedPanel (`mp16` flies; when clean: counts in INSTRUCTOR.md 19 and 35 -> 20 and 36, registry, pack entry, two rounds) and MeterLink (`lk19` flies, 156 rows; when clean: registry, pack entry, two rounds).
 4. `uv18` clean -> registry, pack entry, rounds on three levels (owed again: every statement changed). `ps23` the same, on four levels, with its node-log pairs.
 5. SlideStage build step 1 (`w295-ss02`, ready): the next free stream before 08:00, else a Sonnet delegate after 11:24. Read `cl06` and `pb08`; commit and push; PartiSafe's image and matrix from the commit.

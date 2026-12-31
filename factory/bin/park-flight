@@ -1,0 +1,44 @@
+#!/bin/bash
+# park-flight FLIGHTDIR TAG "LEVELS" [SUFFIX]: gives a flight's pods back and keeps its finished rows (SUFFIX: rest, rest2, ...).
+# 1. copies the finished rows out of every pod of <tag>-l<n>-<suffix> (reading only), 2. ends the `lab batch` client, or cancels the runs
+# with lab-remote where the client is dead, 3. merges the tables as `lab batch` would, 4. writes left-l<n>.tsv, the rows still to fly.
+R=$1 TAG=$2 LEVELS=$3 SUF=${4:-rest}; F=$HOME/Renode_Lab_DT-factory/factory
+export PATH=$HOME/lab-sessions/venv/bin:$F/bin:$PATH
+log() { echo "$(date '+%Y-%m-%d %H:%M') park: $*" >> "$R/orch.log"; }
+[ -d "$R" ] || exit 2
+parked=""
+for n in $LEVELS; do
+  D=$R/l$n-$SUF; [ -d "$D" ] || continue
+  [ -s "$D/table.tsv" ] && { log "l$n-$SUF has its table: left alone"; continue; }
+  ok=1 ids=""
+  for p in $(ssh cloud_s1 "kubectl -n lab-factory get pods --no-headers -o custom-columns=N:.metadata.name" < /dev/null | grep "^lab-run-$TAG-l$n-$SUF-p"); do
+    k=$(echo "$p" | sed "s/^lab-run-$TAG-l$n-$SUF-\(p[0-9]*\)-.*/\1/"); B=$D/$k/output/batch; mkdir -p "$B"; ids="$ids $TAG-l$n-$SUF-$k"
+    ssh cloud_s1 'bash -s' > "$R/park-$SUF-$k-l$n.tgz" 2>> "$R/park.err" <<X
+kubectl -n lab-factory exec $p -c run -- sh -c 'cd /workspace/output/batch && cp table.tsv /tmp/park.tsv && cut -f1 /tmp/park.tsv | tail -n +2 | tr "\n" "\0" | tar czf - --null -T - -C /tmp park.tsv'
+X
+    if tar xzf "$R/park-$SUF-$k-l$n.tgz" -C "$B" && mv "$B/park.tsv" "$B/table.tsv"; then log "l$n-$SUF $k: $(($(wc -l < "$B/table.tsv") - 1)) rows kept"; else ok=0; log "l$n-$SUF $k: copy FAILED, left running"; fi
+  done
+  [ $ok = 1 ] || continue
+  c=$(pgrep -f "bin/lab batch .*--id $TAG-l$n-$SUF " | while read -r q; do [ "$(ps -o args= -p "$q" | cut -d' ' -f3)" = batch ] && echo "$q"; done | head -1)
+  if [ -n "$c" ]; then
+    kill -TERM "$c"; log "l$n-$SUF: client $c ended"
+    for i in $(seq 40); do kill -0 "$c" 2> /dev/null || break; sleep 3; done
+  else
+    for id in $ids; do ssh cloud_s1 "/srv/lab/bin/lab-remote cancel --run-id $id" < /dev/null >> "$R/park.err" 2>&1; done; log "l$n-$SUF: no client, runs cancelled:$ids"
+  fi
+  parked="$parked $n"
+done
+for n in $parked; do
+  D=$R/l$n-$SUF
+  python3 "$F/remote/lab-batch-runner.py" --merge "$D" --rows "$D/ROWS.tsv" > "$R/park-merge-l$n-$SUF.txt" 2>&1
+  python3 - "$D" "$R/left-l$n.tsv" <<'X'
+import sys
+from pathlib import Path
+d = Path(sys.argv[1])
+left = {l.split("\t")[0] for l in (d / "table.tsv").read_text().splitlines()[1:] if l.split("\t")[2] == "not-run"}
+rows = [l for l in (d / "ROWS.tsv").read_text().splitlines() if l.strip() and not l.startswith("#") and l.split("\t")[0] in left]
+Path(sys.argv[2]).write_text("".join(r + "\n" for r in rows))
+X
+  log "l$n-$SUF: $(grep -c . "$R/left-l$n.tsv") rows left of $(grep -c '^[^#]' "$D/ROWS.tsv")"
+done
+exit

@@ -1,0 +1,21 @@
+#!/bin/bash
+# unpark-flight FLIGHTDIR NAME TAG "LEVELS" PACK EXPECTED MEM PODS ROWTIMEOUT: flies the rows left-l<n>.tsv, then compares all directories.
+R=$1 NAME=$2 TAG=$3 LEVELS=$4 P=$5 E=$6 MEM=$7 PODS=$8 ROW=$9; F=$HOME/Renode_Lab_DT-factory/factory
+export PATH=$HOME/lab-sessions/venv/bin:${LAB_BIN:-$F/bin}:$PATH PYTHONPATH=$F/kit PYTHONDONTWRITEBYTECODE=1
+log() { echo "$(date '+%Y-%m-%d %H:%M') $*" >> "$R/orch.log"; }
+k=2; while ls -d "$R"/l*-rest$k > /dev/null 2>&1; do k=$((k + 1)); done
+for n in $LEVELS; do
+  [ -s "$R/left-l$n.tsv" ] || continue
+  ( rc=0; log "start l$n-rest$k $(grep -c . "$R/left-l$n.tsv") rows, $PODS pods"
+  lab batch --image "renode-lab/$NAME:$TAG-l$n" --rows "$R/left-l$n.tsv" --pack "$P/l$n" --id "$TAG-l$n-rest$k" --out "$R/l$n-rest$k" --cpu 1 \
+    --mem "$MEM" --row-timeout "$ROW" --timeout 43200 --parallel "$PODS" --full-output > "$R/l$n-rest$k.client.log" 2>&1 || rc=$?
+  log "end l$n-rest$k rc=$rc" ) &
+done
+wait
+for n in $LEVELS; do
+  dirs=(); for d in "$R/l$n-first" "$R"/l$n-rest*; do [ -d "$d" ] && dirs+=("$d"); done
+  lv=(--level "$n"); grep -q '^\[level ' "$R/src/$E" || lv=()
+  rc=0; python3 -B -m labkit.matrix compare "${lv[@]}" --expected "$R/src/$E" "${dirs[@]}" > "$R/compare-l$n.txt" 2>&1 || rc=$?
+  log "compare l$n rc=$rc: $(tail -n 1 "$R/compare-l$n.txt")"
+done
+log "done"

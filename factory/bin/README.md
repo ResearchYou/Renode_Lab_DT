@@ -99,6 +99,10 @@ factory/bin/keep uv17 ~/lab-runs/uv17/orch.out $PWD/factory/bin/fly-matrix --wor
 tail ~/lab-runs/uv17/orch.log                              # compare l1 rc=0: MATRIX ... mismatch=0 OK
 ```
 
+`park-flight DIR TAG "LEVELS" [SUFFIX]` gives a running flight's pods back and keeps the rows that are done: it copies them out of the pods, ends the client, merges
+the tables and writes the rows still to fly to `left-l<n>.tsv`. `unpark-flight DIR NAME TAG "LEVELS" PACK EXPECTED MEM PODS ROWTIMEOUT` flies those rows into the next `l<n>-rest<k>` and
+compares all directories of a level together. Used for AquaLine `aql27`, parked twice in the night of 31 December for flights that could not wait.
+
 `keep NAME LOG COMMAND...` starts the command as its own systemd user unit `factory-NAME`: a flight, a chain or a queue then
 outlives the session that started it. `setsid nohup` does not do that, the process stays in the session's unit and is killed with
 it. The command needs absolute paths (it starts in the home directory).
