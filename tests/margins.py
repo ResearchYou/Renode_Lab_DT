@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Write docs/margins.json (lab.margins/1) from the reference rows flown through each image.
 
-    python3 -B tests/margins.py ~/lab-runs/bn08 COMMIT      # holds margins-l1, margins-l2
+    python3 -B tests/margins.py ~/lab-runs/bn09mx COMMIT bn09
+
+The directory is what factory/bin/fly-matrix wrote for the images TAG-l1 and TAG-l2: batches
+l<level>-first and l<level>-rest with the reference at SEEDS.
 
 Every value is read from the runs' results.json: the measures bus.evaluate took from bus.log, the
 load of `idle` and the processor seconds of Renode.
@@ -18,7 +21,6 @@ import grade  # noqa: E402
 import judge  # noqa: E402
 
 SEEDS = (*range(1, 11), *range(50001, 50011))
-TAGS = {1: "bn08-l1", 2: "bn08-l2"}
 TEXT = {(name, sense): (limit, text) for name, sense, limit, text in bus.LIMITS}
 # check, measure, sense, lowest level.  `use` is the first byte after a token or a poll, `token_use`
 # after a token alone; `reply` holds the Reply Postponed of a slow point too.
@@ -42,15 +44,16 @@ def row(check, level, quantity, unit, sense, limit, values, drawn, scale=None):
     return out
 
 
-def main(runs: Path, commit: str):
+def main(runs: Path, commit: str, tag: str):
     margins, cpus, loads = [], {}, {}
     for level in (1, 2):
-        # `lab batch --parallel N` writes p1..pN beside each other, one pod each; without it, no part
-        docs = {s: json.loads(next((runs / f"margins-l{level}").glob(
-                    f"**/output/batch/reference@s{s}/results.json")).read_text()) for s in SEEDS}
+        docs = {}
+        for s in SEEDS:
+            path, = runs.glob(f"l{level}-*/**/output/batch/reference@s{s}/results.json")
+            docs[s] = json.loads(path.read_text())
         for seed, doc in docs.items():
             assert doc["run"]["seed"] == seed and all(c["passed"] for c in doc["checks"]), (level, seed)
-        drawn = f"bn08-margins-l{level}, image turnkeeper:{TAGS[level]}, seeds 1..10 and 50001..50010"
+        drawn = f"{runs.name}, image turnkeeper:{tag}-l{level}, seeds 1..10 and 50001..50010"
         load = {s: d["run"]["load"] for s, d in docs.items()}
         cpu = {s: d["run"]["renode_cpu_seconds"] for s, d in docs.items()}
         loads[level] = (min(load.values()), max(load.values()))
@@ -69,7 +72,7 @@ def main(runs: Path, commit: str):
                            judge.LOAD_LIMIT, load, drawn))
         margins.append(row("run-completes", level, "processor seconds of a run", "s", "max",
                            grade.CPU_BUDGET_S[level], cpu, drawn))
-    doc = {"schema": "lab.margins/1", "commit": commit, "image": [f"turnkeeper:{TAGS[lv]}" for lv in (1, 2)],
+    doc = {"schema": "lab.margins/1", "commit": commit, "image": [f"turnkeeper:{tag}-l{lv}" for lv in (1, 2)],
            "margins": margins,
            "not_numeric": ["build", "host-tests", "trusted-inputs", "frame-check", "ignores", "turn", "one-frame",
                            "frame-gap"]}
@@ -83,4 +86,4 @@ def main(runs: Path, commit: str):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).expanduser(), sys.argv[2])
+    main(Path(sys.argv[1]).expanduser(), *sys.argv[2:4])
