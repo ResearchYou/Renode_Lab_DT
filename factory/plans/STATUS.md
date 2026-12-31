@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 10:25
+Last update: 2026-12-31 10:21
 
 ## Clock
 
@@ -28,7 +28,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each when the quota has room; `.reserve` is "5000 3" (memory, CPU), to be lowered after 11:24. Running: PartiSafe `pt01` (`d2ce97fb`), StackWatch `sw19` (`9b16dc9f`), UnderDeck `ud16` (`d950737e`). Waiting, in this order: QuakeNet `qn25` level 2 (`c9089549`), CarpatSat `cs19` (`2ac7fe43`, 133 rows), VanGate `vg12` (`cb817b8c`), SkyPatch `sp21` (`2b1ee8b3`), `qn25` level 1, HALO `hc25` (`1fddf450`, 222 rows), GhostTag `gt28` (`7306b117`, 213 rows, about 20 pod hours), VoltChain `bms17` (`fd08f3f5`, 432 rows, 36 pod hours), PressGuard `ps23` (`31162ad4`, 100 pod hours) | |
 | `pk-gara` (`w278`) | GaraVoce's pack from one committed command, `~/lab-wt/garavoce-marks`, no pods; proof with `pack-check` | 11:12 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w305`), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w306`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
@@ -39,7 +39,7 @@ persona runs and one worker pod fill it.
 2. **Flights as they end**: `pt01` (first images of record: PartiSafe is not in `registry-sources.yaml` or `pack-commands.yaml` yet; margins are written, `30935145`) and `sw19` (pack generator is `--part all`, margins again).
    StackWatch's and CarpatSat's old sessions are judged again on the new images (`carry_round.py pack --changed`, `~/lab-runs/carry/go.sh`). `ud16`, `qn25`, `cs19`, `vg12` (its margins file still says limit 300), `sp21`, `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same, then their rounds (these need a token).
 3. **After 11:24, Sonnet, two at a time, in this order**: `w304-kt19` (labkit 1.9.0: a busy limit in executed instructions; worktree `~/lab-wt/kit-busy`, branch `dev/kit-busy`; before the rest of the 1.8.0 wave gets its images), `w303-pb09` (PartiSafe: design document, evidence table, hints), `w296-cl07` then `w297-cl08` (CargoLog step 4), `w301-ss03` then `w302-ss04` (SlideStage step 2: host suites, then the grader),
-   `w298-qa28` (AquaLine, six sentences), `w278-pk-gara` if it is not finished. UndaVerde's next image (`uv19`: two sentences and two failure texts, LEDGER 10:25, plus the busy limit) follows `kt19`.
+   `w298-qa28` (AquaLine, six sentences), `w278-pk-gara` if it is not finished. UndaVerde's next image (`w305-uv19`: two sentences and two failure texts, LEDGER 10:20, plus the busy limit) follows `kt19`.
    The rest of the 1.8.0 wave (GaraVoce, TideMark, ColdGate, TimeCage, GridSync, PinVault, QuietTick, TurnKeeper, SteadyCut) has no other reason for an image yet; the last three carry an old copy of the kit (common brief).
 4. **YubiKey `yk20` lacks only a round** (the statement has one new sentence; the 26 judged runs of the old rounds are judged again on it). It goes on the list behind UnderDeck, with a new token.
 5. Sentences for the next images: UndaVerde's void text quotes the reference at 129 to 214 s, it took up to 282 (`grade.py` `REFERENCE_CPU_S`); MedPanel's glossary defines "gross edge" and "settle", which the firmware never needs; MeterLink's R8 should say that a final short fragment is allowed; MeterLink's documents still name uid 61234.

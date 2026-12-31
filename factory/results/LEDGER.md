@@ -5406,7 +5406,7 @@ fallback rule); I did the rest of the queue myself.
   or have no reset are not concerned. The matrix `cs19` (133 rows) goes before VanGate's in the list, because its image of record has a known hole.
 - The old sessions of the three scenarios are not in doubt: YubiKey's 26 judged runs got the same verdicts on the repaired image; StackWatch's and CarpatSat's are flown again once their matrices are clean.
 
-## 31 Dec 10:25: UndaVerde's levels 1 and 2 with people, HALO's pack
+## 31 Dec 10:20: UndaVerde's levels 1 and 2 with people, HALO's pack
 
 - **UndaVerde, rounds `uv18-l1` and `uv18-l2`: 12 of 12 sessions passed**, no hint, no void. Passed at the first judged run: 2 of 6 (level 1), 1 of 6 (level 2). Minutes: level 1 43 to 147, level 2 37 to 98; SUS level 1 65 to 82, level 2 35 to 78. Level 3 runs.
 - **Level 1: four of six lost a run, some two, to one sentence.** Two presses before the same CROSS green are two walks in that green; everyone who failed served one a cycle. R6 says "exactly one for each press", but a real crossing serves both presses with one walk, so the rule
