@@ -12,7 +12,7 @@ Last update: 2026-12-31 13:30
 | What | When |
 |---|---|
 | FEP owner token | valid until **1 Jan 12:17** (`factory/bin/fep-probe.py` prints it); rounds stop starting sessions at 11:15 |
-| Workers now | DeepSeek on opencode again (`delegate_task`, `isolation: worktree`), at most six streams with the persona sessions, probe before adding one. The two Sonnet delegates still running may finish; no new ones |
+| Workers now | DeepSeek on opencode again (`delegate_task`, `isolation: worktree`), at most six streams with the persona sessions, probe before adding one |
 | Daily restart of the FEP engine | 04:00; no launch in hours 03 and 04, a worker ends before 03:00 |
 
 ## Running
@@ -21,9 +21,8 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2" (memory, CPU, beside what the workers hold already; "5400 3" when they hold nothing). Running: SkyPatch `sp21` (`2b1ee8b3`). Waiting, in this order: QuakeNet `qn25` level 1 (level 2 is clean), VanGate `vg12` (`cb817b8c`), HALO `hc25` (`1fddf450`, 222 rows), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), UndaVerde `uv20` (`86d4399d`, 142 rows), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`) | |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2" (memory, CPU, beside what the workers hold already; "5400 3" when they hold nothing). Running: SkyPatch `sp21` (`2b1ee8b3`). Waiting, in this order: QuakeNet `qn25` level 1 (level 2 is clean), VanGate `vg12` (`cb817b8c`), HALO `hc25` (`1fddf450`, 222 rows), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), UndaVerde `uv20` (`c0f46ef1`, 142 rows), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`), AquaLine `aql29` (`306d0fda`, 383 rows) | |
 | `cl09` (`w314`) | CargoLog step 5, first half: every row of SPEC section 6 as a C patch, pack, EXPECTED, two proof pods (from `66a03cb5`); DeepSeek; `~/lab-wt/cargolog-scn` | 19:30 |
-| `qa29` (`w310` common, `w311`) | AquaLine on labkit 1.9.0 (from `e5e3e278`); `~/lab-wt/aqualine-sched` | 16:45 |
 | `gs09` (`w310` common, `w312`) | GridSync on labkit 1.9.0, from 1.6.0 (`59e54542`); DeepSeek; `~/lab-wt/gridsync-scn` | 18:00 |
 | `pv13` (`w310` common, `w313`) | PinVault on labkit 1.9.0, from 1.6.0 (`5a0f3eda`); DeepSeek; `~/lab-wt/pinvault-scn` | 18:00 |
 | `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: PartiSafe `pt01-l1`, `-l2`, UnderDeck `ud16-l1..3`, CarpatSat `cs19-l1`, `-l2`; three sessions at a time; log `chain.log` | 1 Jan 11:15 |
