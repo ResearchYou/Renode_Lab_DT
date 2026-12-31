@@ -19,7 +19,7 @@ TABLE: dict[str, tuple[str, int, str]] = {
     "build": ("build", 1, "The firmware builds"),
     "host-tests": ("build", 1, "R9: the pure functions return the right values on the host"),
     "trusted-inputs": ("build", 1, "The harness's files are unchanged"),
-    "run-completes": ("robustness", 1, "STAMP, END, Renode's exit, script marker"),
+    "run-completes": ("robustness", 1, "The run reaches its end and the simulation closes properly"),
     "answers": ("functional", 3, "R1: every write is answered done"),
     "stored": ("functional", 3, "R2: when done is answered the chip holds the page"),
     "program-once": ("functional", 2, "R6: no program of a page that is not blank"),

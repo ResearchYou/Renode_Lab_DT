@@ -72,7 +72,7 @@ def test_participant_surface_is_the_new_harness_not_the_old_blueprint():
     assert "0x50000000" in readme and "cargo.log" in readme
     for path in (ROOT / "ide" / "problem" / "problem.md", ROOT / "levels" / "2" / "problem" / "problem.md"):
         statement = path.read_text(encoding="ascii")
-        assert statement.strip() == "statement: next build step"
+        assert statement.startswith("# CargoLog, level ")
 
 
 def test_level_starters_are_what_the_images_must_seed():
