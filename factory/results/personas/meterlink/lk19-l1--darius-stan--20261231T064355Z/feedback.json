@@ -1,0 +1,34 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 78,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "C structs and pointers in ml_rx_byte and keeping the code under the line limit", "minutes": 20, "resolved_by": "myself using the examples"}
+  ],
+  "confusing_terms": ["FCS", "R and S modulo 8", "supervisory frames / RNR", "cut frame", "outstanding / window"],
+  "best_moment": "First run-twin came back with 27/27, like getting AC on the first submit.",
+  "worst_moment": "The check refused to run because I had typed 2 lines over the block allowance, so I had to squash my C code.",
+  "suggestions": [
+    "Put the byte examples for split requests and repeated requests in the first screen of the problem.",
+    "The statement is too long; a short protocol table with input/output examples would be enough.",
+    "Show the compile error for meterlink.c in check too, not only in run-twin."
+  ],
+  "session_rules": [
+    "Counting typed lines is weird for C where I want to format braces on separate lines; 20 lines per block is tight.",
+    "Block 1 costing 40 minutes just because I wrote 40 lines felt harsh.",
+    "Good that check is free and run-twin is limited like submissions."
+  ],
+  "quote": "The text is too long bro, but the examples make it doable and the simulator verdict is cool."
+}

@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 5, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["quarter step vs detent", "gross edge", "settle window"],
+  "best_moment": "Wrote the whole thing in one pass and watched every check go green on the first run.",
+  "worst_moment": "Skimming the huge display column table and hoping my snprintf widths were right.",
+  "suggestions": ["Show the two example display rows right next to the column table so I can copy the format string without counting columns."],
+  "session_rules": ["Typing pace counted my blank lines and braces, which made a one-shot solution feel like it ate more clock than it should; the 100-line hard cap is fine but 29.6 minutes for 74 lines is a weird conversion."],
+  "quote": "Fast loop, clear checks, all green in one run, would hack on it again."
+}

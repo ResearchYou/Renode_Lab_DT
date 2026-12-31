@@ -1,0 +1,187 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk19-l1--ana-georgescu--20261231T064403Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/meterlink:lk19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 50.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 82,
+      "minutes": 20.5,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 179078,
+        "output": 3244,
+        "reasoning": 8019
+      },
+      "wall_seconds": 132.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 119,
+      "minutes": 29.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 146119,
+        "output": 2935,
+        "reasoning": 3165
+      },
+      "wall_seconds": 137.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:46:52Z",
+      "minute": 50.25,
+      "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+      "wall_seconds": 45.3,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 38.774,
+      "memory_peak_bytes": 925163520,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:45:55Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk19-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "f3df68235b8b74d50ea1d4cbba57df09a1cfd905",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk18-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk19mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk19mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620"
+  ],
+  "tokens_total": {
+    "input": 325197,
+    "output": 6179,
+    "reasoning": 11184
+  },
+  "wall_seconds": 269.7,
+  "queue_seconds_total": 6.5,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 50,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Trailing 7D before a closing flag and shared flag boundaries in ml_rx_byte; had to re-read the frame rules closely",
+        "minutes": 5,
+        "resolved_by": "problem.md frame rules"
+      }
+    ],
+    "confusing_terms": [
+      "accepted/refused fixed control bytes vs R6 'every frame carries R and S'",
+      "noise step",
+      "ready frame vs accepted when a connection is still open"
+    ],
+    "best_moment": "The first twin run came back 27/27 with all twelve checks green, which tells me the spec and the validator agree.",
+    "worst_moment": "Realising the host suite only tests LEVEL 1, so ml_may_send and ml_acked were never exercised, and the twin report only appears after a multi-minute run.",
+    "suggestions": [
+      "Say explicitly whether R6 applies to accepted and refused, or change their control bytes to carry R/S.",
+      "Enable LEVEL=2 in the shipped host suite so ml_may_send and ml_acked are actually tested.",
+      "Add a plan step that exercises RNR during a transfer, or say that level 1 one-frame answers make RNR a no-op.",
+      "State in the statement that byte time is zero in Renode, so students do not assume ml_send's irq_lock-held polling is realistic at 38400 baud.",
+      "Compile meterlink.c in the host check (syntax only) so build errors show before a twin run."
+    ],
+    "session_rules": [
+      "Typing is charged by rewritten lines and the block price scales past 80: 82 lines cost 20.5 minutes and 119 lines cost 29.8 minutes. For a clean one-pass implementation that is more clock than the work really takes and makes me split one coherent file write.",
+      "The 160-line hard allowance is generous for this lab, so the danger is low, but the per-block charge is surprising until you read the brief.",
+      "Four runs per block and ten total were more than enough for level 1; one run sufficed.",
+      "The harness asks for BLOCK DONE every block even when the task is finished in the first run, which interrupts the flow slightly."
+    ],
+    "quote": "A compact, well-specified HDLC-style lab that I solved in one pass; good for teaching framing and sequence numbers, but the emulator's zero byte time hides the UART timing issues students will hit on real hardware."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

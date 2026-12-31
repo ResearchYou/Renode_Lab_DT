@@ -1,0 +1,183 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp16-l1--ioana-popescu--20261231T063918Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 56.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 25.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 145350,
+        "output": 1877,
+        "reasoning": 3325
+      },
+      "wall_seconds": 58.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 30.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 125754,
+        "output": 1276,
+        "reasoning": 1739
+      },
+      "wall_seconds": 78.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:40:35Z",
+      "minute": 56.0,
+      "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+      "wall_seconds": 56.7,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 50.829,
+      "memory_peak_bytes": 911458304,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:40:07Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp16-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp16-l1, mp16-l2); mp15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now mp16-l1, mp16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp16mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp16mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850"
+  ],
+  "tokens_total": {
+    "input": 271104,
+    "output": 3153,
+    "reasoning": 5064
+  },
+  "wall_seconds": 137.0,
+  "queue_seconds_total": 5.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding exactly when the 30 ms debounce window starts in mp_debounce_step",
+        "minutes": 10,
+        "resolved_by": "re-reading the pure function contract and the E2 example in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "gross edge",
+      "detent vs quarter step wording in the terms table",
+      "trip threshold direction for low conditions"
+    ],
+    "best_moment": "Seeing all 21 host test cases pass on the first check after writing the five pure functions.",
+    "worst_moment": "The anxious wait before the first digital twin run, wondering whether polling every 10 ms would miss encoder bounce.",
+    "suggestions": [
+      "Give one small worked example of formatting the 24-column display rows without the trailing string terminator.",
+      "Mention in the starter comment which input bits are encoder A and B so students do not have to search the statement.",
+      "The report could show which exact events caused a failed check instead of only pass/fail."
+    ],
+    "session_rules": [
+      "The typing pace of about 25 lines per block felt tight when writing two whole source files; splitting the work across blocks helped.",
+      "The blocks and allowance were explained clearly at the start, though the 50-line hard limit was a bit stressful."
+    ],
+    "quote": "It was actually a very clear embedded lab: the pure functions give quick feedback, and seeing the panel come alive on the twin was satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

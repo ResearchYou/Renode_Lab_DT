@@ -1,0 +1,50 @@
+[PASS] The firmware builds: the firmware built
+[PASS] The pure functions return the right values on the host: 229 of 229 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104853 trusted files unchanged
+MP_SEED=1816735203 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 11.669, 'cpu_seconds': 11.492, 'cpu_budget_seconds': 80, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.01, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.71, 'virtual_seconds': 20.71, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 20.7 s
+[PASS] R1: the set rate follows the decoded quarter steps: passed
+[PASS] R15: the push switch toggles the rate step: passed
+[PASS] R2: row 0 shows the set rate and the measured flow: passed
+[PASS] R5: each condition's onset is shown and sounded: passed
+[PASS] R3, R6: the highest-priority condition is shown: passed
+[PASS] R7: hysteresis keeps the alarm line steady in the band: passed
+[PASS] R7: a spike shorter than 100 ms raises nothing: passed
+[PASS] R8: a cleared condition stays annunciated until acknowledged: passed
+[PASS] R9: acknowledge clears latches and keeps active conditions: passed
+[PASS] R10: silence mutes the buzzer but not the display or lamp: passed
+[PASS] R11: the buzzer sounds again when silence expires: passed
+[PASS] R12: the buzzer follows the priority's pattern: passed
+[PASS] R13: the lamp is on while anything is annunciated: passed
+Since the earlier run: 5 fixed, 0 broken, 0 still failing (points 23 -> 36).
+  fixed    onset: R5: each condition's onset is shown and sounded
+  fixed    latch: R8: a cleared condition stays annunciated until acknowledged
+  fixed    ack: R9: acknowledge clears latches and keeps active conditions
+  fixed    resound: R11: the buzzer sounds again when silence expires
+  fixed    buzzer: R12: the buzzer follows the priority's pattern
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=medpanel variant=level-2 passed=1 score=36/36 checks=17/17 verdict=pass
+=== Report ===
+36 of 36 points
+[PASS] The firmware builds
+[PASS] The pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] R1: the set rate follows the decoded quarter steps
+[PASS] R15: the push switch toggles the rate step
+[PASS] R2: row 0 shows the set rate and the measured flow
+[PASS] R5: each condition's onset is shown and sounded
+[PASS] R3, R6: the highest-priority condition is shown
+[PASS] R7: hysteresis keeps the alarm line steady in the band
+[PASS] R7: a spike shorter than 100 ms raises nothing
+[PASS] R8: a cleared condition stays annunciated until acknowledged
+[PASS] R9: acknowledge clears latches and keeps active conditions
+[PASS] R10: silence mutes the buzzer but not the display or lamp
+[PASS] R11: the buzzer sounds again when silence expires
+[PASS] R12: the buzzer follows the priority's pattern
+[PASS] R13: the lamp is on while anything is annunciated
+Full log: logs/run-02.log
+Full report: output/report.html

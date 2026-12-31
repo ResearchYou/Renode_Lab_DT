@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp16-l2--sofia-martins--20261231T063934Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/medpanel:mp16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 57.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 192741,
+        "output": 2400,
+        "reasoning": 4130
+      },
+      "wall_seconds": 109.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 262809,
+        "output": 2996,
+        "reasoning": 3236
+      },
+      "wall_seconds": 86.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:40:31Z",
+      "minute": 16.0,
+      "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+      "wall_seconds": 47.3,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 41.638,
+      "memory_peak_bytes": 920461312,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T06:41:57Z",
+      "minute": 57.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+      "wall_seconds": 46.4,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 41.518,
+      "memory_peak_bytes": 961642496,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp16-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp16-l1, mp16-l2); mp15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now mp16-l1, mp16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3"
+  ],
+  "tokens_total": {
+    "input": 455550,
+    "output": 5396,
+    "reasoning": 7366
+  },
+  "wall_seconds": 195.5,
+  "queue_seconds_total": 10.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 57,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The first twin run showed onset, latch, ack, silence, resound, buzzer and lamp all red, which was expected since I had only implemented qualification, but the long failure list was a bit discouraging until I matched each failure to the TODO items.",
+        "minutes": 5,
+        "resolved_by": "rereading problem.md and the check names"
+      }
+    ],
+    "confusing_terms": [
+      "uL",
+      "mmHg",
+      "settle (defined but not obviously used at level 2)"
+    ],
+    "best_moment": "Seeing all 17 checks turn green in run 2 after working out the hysteresis timer, latch and buzzer half-periods on paper.",
+    "worst_moment": "Run 2 being refused because my edit was 3 typed lines over the block allowance, so I had to compress lines before testing.",
+    "suggestions": [
+      "Put the clear thresholds next to the trip thresholds in the statement table or header so they are not easy to miss.",
+      "State explicitly whether clearing a latch on acknowledge can re-latch an active condition (it should not, and that took a careful reread).",
+      "Explain the units uL and mmHg briefly for students coming from other fields."
+    ],
+    "session_rules": [
+      "The typing pace was fair but counting rewritten lines made me compress code just to fit the allowance; being told the block would cost 37.3 minutes after editing was surprising.",
+      "Four runs per block and six hints were plenty for this lab."
+    ],
+    "quote": "Read the table of terms carefully, write the thresholds and timers on paper first, and the state machine becomes much simpler than the long statement suggests."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

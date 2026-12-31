@@ -1,0 +1,35 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 50,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "Trailing 7D before a closing flag and shared flag boundaries in ml_rx_byte; had to re-read the frame rules closely", "minutes": 5, "resolved_by": "problem.md frame rules"}],
+  "confusing_terms": ["accepted/refused fixed control bytes vs R6 'every frame carries R and S'", "noise step", "ready frame vs accepted when a connection is still open"],
+  "best_moment": "The first twin run came back 27/27 with all twelve checks green, which tells me the spec and the validator agree.",
+  "worst_moment": "Realising the host suite only tests LEVEL 1, so ml_may_send and ml_acked were never exercised, and the twin report only appears after a multi-minute run.",
+  "suggestions": [
+    "Say explicitly whether R6 applies to accepted and refused, or change their control bytes to carry R/S.",
+    "Enable LEVEL=2 in the shipped host suite so ml_may_send and ml_acked are actually tested.",
+    "Add a plan step that exercises RNR during a transfer, or say that level 1 one-frame answers make RNR a no-op.",
+    "State in the statement that byte time is zero in Renode, so students do not assume ml_send's irq_lock-held polling is realistic at 38400 baud.",
+    "Compile meterlink.c in the host check (syntax only) so build errors show before a twin run."
+  ],
+  "session_rules": [
+    "Typing is charged by rewritten lines and the block price scales past 80: 82 lines cost 20.5 minutes and 119 lines cost 29.8 minutes. For a clean one-pass implementation that is more clock than the work really takes and makes me split one coherent file write.",
+    "The 160-line hard allowance is generous for this lab, so the danger is low, but the per-block charge is surprising until you read the brief.",
+    "Four runs per block and ten total were more than enough for level 1; one run sufficed.",
+    "The harness asks for BLOCK DONE every block even when the task is finished in the first run, which interrupts the flow slightly."
+  ],
+  "quote": "A compact, well-specified HDLC-style lab that I solved in one pass; good for teaching framing and sequence numbers, but the emulator's zero byte time hides the UART timing issues students will hit on real hardware."
+}

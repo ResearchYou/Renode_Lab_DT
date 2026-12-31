@@ -1,0 +1,24 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 34,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "long C statement with lots of hardware words, had to find the TODO list and just fill it in", "minutes": 8, "resolved_by": "problem.md 'Where to start' list"}],
+  "confusing_terms": ["annunciated", "latch", "hysteresis", "half-period", "quarter step", "held for 100 ms vs raw crossing"],
+  "best_moment": "Submitted once and got 36/36, all 17 checks green first try.",
+  "worst_moment": "Skimming the statement felt huge, lots of tables and terms before any example.",
+  "suggestions": ["Put the where-to-start TODO list at the top, before the big terms table.", "More input/output examples and fewer definitions up front."],
+  "session_rules": ["Typing limit was fine, 34 of 40 lines used, but counting typed lines is weird for a real lab.", "One run was enough, didn't need the hint quota or the block timer."],
+  "quote": "Dude, it looked like a huge hardware problem but I just filled the TODOs and got full points on the first submit."
+}

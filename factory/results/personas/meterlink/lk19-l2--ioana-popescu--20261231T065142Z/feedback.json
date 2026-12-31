@@ -1,0 +1,39 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 105,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "I forgot to call send_more() after a normal RR acknowledgement, so long answers stopped after filling the window and later reads failed", "minutes": 10, "resolved_by": "run report showing N(S) never sent"},
+    {"what": "frame_off was uint8_t, so retransmitted frames past offset 255 pointed at wrong data and the long read was wrong", "minutes": 8, "resolved_by": "reading the TODO about offsets wider than 8 bits and my own code"}
+  ],
+  "confusing_terms": [
+    "FCS / CRC-16/X-25",
+    "RNR versus RR 'ready' wording",
+    "cumulative acknowledgement",
+    "reflected CRC polynomial"
+  ],
+  "best_moment": "Seeing the final report say 44 of 44 points and all 18 checks passed after fixing the 16-bit offset.",
+  "worst_moment": "The first twin run failed seven checks at once and I did not know whether my whole window logic was wrong.",
+  "suggestions": [
+    "Explain the control byte bits and RR/RNR with one small table focused on how N(R) and N(S) move.",
+    "Put a short note in the starter near frame_off that offsets in long answers need more than 8 bits.",
+    "Make the report error message mention if an acknowledgement arrived but more frames were still pending."
+  ],
+  "session_rules": [
+    "The 50 typed-line block allowance and 25-line pace were a bit stressful; I had to delete helpers I had already written and retype them in the next block.",
+    "It was not clear how run time affected the block's minutes, only typing-left showed the cost."
+  ],
+  "quote": "It was hard and the modulo-8 window made my head spin, but when the long answer finally went through whole it felt really good."
+}

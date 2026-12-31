@@ -1,0 +1,243 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk19-l1--ioana-popescu--20261231T065228Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 101.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 26.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 139371,
+        "output": 1500,
+        "reasoning": 3773
+      },
+      "wall_seconds": 63.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 227803,
+        "output": 2494,
+        "reasoning": 1108
+      },
+      "wall_seconds": 39.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 42,
+      "minutes": 33.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 110507,
+        "output": 1166,
+        "reasoning": 8109
+      },
+      "wall_seconds": 122.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 27,
+      "minutes": 21.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 169889,
+        "output": 1326,
+        "reasoning": 1087
+      },
+      "wall_seconds": 67.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:55:24Z",
+      "minute": 80.0,
+      "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+      "wall_seconds": 45.3,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 38.767,
+      "memory_peak_bytes": 919379968,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T06:56:27Z",
+      "minute": 101.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+      "wall_seconds": 50.4,
+      "queue_seconds": 11.1,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 39.288,
+      "memory_peak_bytes": 928333824,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:53:18Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T06:53:55Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk19-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "f3df68235b8b74d50ea1d4cbba57df09a1cfd905",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk18-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk19mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk19mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620"
+  ],
+  "tokens_total": {
+    "input": 647570,
+    "output": 6486,
+    "reasoning": 14077
+  },
+  "wall_seconds": 293.9,
+  "queue_seconds_total": 17.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 102,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      3,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Figuring out the R and S numbering and what to do when a repeated request frame arrives with an old send number",
+        "minutes": 20,
+        "resolved_by": "re-reading the statement's frame control table and examples"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-16/X-25 and reflected polynomial",
+      "FCS (frame check sequence)",
+      "N(R) and N(S) numbering",
+      "RNR (not ready)",
+      "Integrated framing / cut frame wording"
+    ],
+    "best_moment": "Seeing all 27 points turn green and the report list every check as passed after the second run.",
+    "worst_moment": "The first twin run said six checks failed with short messages like request not answered in time, and I had not written the information-frame code yet.",
+    "suggestions": [
+      "Give one worked example of a split request with the final answer frame and its R and S values.",
+      "Make the first failing run mention which source file or function is still a stub.",
+      "Clarify in one sentence whether R counts information frames only or all reader frames."
+    ],
+    "session_rules": [
+      "The typing pace and the 50-line hard allowance were a bit stressful; it made me stop mid-file to stay under the limit.",
+      "Only 4 runs per block seems fine for this small lab, but I would have liked to test the frame code and the protocol code separately without spending a twin run."
+    ],
+    "quote": "It is a good exercise once the frame format clicks, but read the control-byte table carefully before coding."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

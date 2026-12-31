@@ -1,0 +1,41 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 63,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [3, 3, 4, 2, 3, 2, 3, 2, 3, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The build failed with \"storage size of 'push' isn't known\" because medpanel.c did not include mp_pure.h; check had passed because it only compiled the host pure-function suite, so the compiler error was the first sign and did not directly say which header was missing.", "minutes": 5, "resolved_by": "compiler error in run-twin"}
+  ],
+  "confusing_terms": [
+    "gross edge and settle (the definitions are in the table, but the 500 ms wording still took rereading)",
+    "IRQ context and interrupt safety",
+    "void (defined as a run the platform could not judge, but the reason for void runs was hard to picture)",
+    "STAMP in the panel.log example",
+    "bit numbering wording for state A + 2*B"
+  ],
+  "best_moment": "All 21 sample host cases passed on my first try after writing the five pure functions with the quadrature lookup tables.",
+  "worst_moment": "The first run-twin failed on a missing include after check had already printed 21 passed, which felt like the tool had misled me.",
+  "suggestions": [
+    "Make the native check compile medpanel.c as well, or say clearly that it only builds the pure functions.",
+    "Include a minimal worked example of the full panel loop wiring inputs, debounce, display and alarms together.",
+    "Explain void runs with a concrete example of what triggers one."
+  ],
+  "session_rules": [
+    "The typing pace was surprising: writing 55 lines made a nominally 20-minute block cost 36.7 minutes, it was not clear before typing that going over pace would extend the block clock.",
+    "Having only 60 typed lines of hard allowance per block made me count lines while coding, which is not how I normally work.",
+    "The 16-run budget and 6-check budget were fine for this task, but I did not use hints so I cannot judge the hint ladder.",
+    "I was not sure whether the 2-4 minutes of waiting for each run-twin counted inside the block time or separately."
+  ],
+  "quote": "It is a good lab for linking the encoder and alarm maths to real C code, but check should compile the same files as the build so you do not lose a run on a missing header."
+}

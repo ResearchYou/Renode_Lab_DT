@@ -1,0 +1,37 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 68,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "remembering which bits of the control byte are R and which are S, and the answer control value for R=1 S=0", "minutes": 5, "resolved_by": "problem.md control byte table and example E4"}
+  ],
+  "confusing_terms": [
+    "CRC-16/X-25 reflected polynomial and final XOR",
+    "cut frame versus damaged frame wording",
+    "send number vs receive number when both are called numbering in the table"
+  ],
+  "best_moment": "The first twin run came back 27/27 after only the host check was green, which felt great at 2 a.m.",
+  "worst_moment": "Getting told to trim five lines after I had already written the whole state machine, just to fit the block's typing allowance.",
+  "suggestions": [
+    "Put the receive-number/send-number bit positions right next to the control-byte examples so I do not have to scroll the table.",
+    "Let the report show a short expected-vs-got frame snippet for framing failures rather than just pass/fail."
+  ],
+  "session_rules": [
+    "The typing pace/allowance is weird for a hackathon: I wrote the code I needed in one go and got charged 40 minutes for 100 lines, and had to delete blank-ish lines to squeeze under the 100-line cap before running.",
+    "The 20-minute block boundaries interrupt a quick coding session; 68 minutes of character time for a 2-run solve felt inflated by the typing charge.",
+    "22 runs and 5 hints were plenty; I did not need a hint."
+  ],
+  "quote": "It is a neat protocol puzzle and the twin gives fast feedback, but the typing budget is more stressful than the CRC."
+}

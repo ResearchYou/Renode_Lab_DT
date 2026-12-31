@@ -1,0 +1,213 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp16-l1--sofia-martins--20261231T063926Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/medpanel:mp16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 62.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 164772,
+        "output": 2559,
+        "reasoning": 2624
+      },
+      "wall_seconds": 62.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 244159,
+        "output": 2109,
+        "reasoning": 4461
+      },
+      "wall_seconds": 115.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:41:07Z",
+      "minute": 62.0,
+      "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+      "wall_seconds": 16.4,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 11.199,
+      "memory_peak_bytes": 641253376,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T06:41:27Z",
+      "minute": 62.66,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+      "wall_seconds": 49.5,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.282,
+      "memory_peak_bytes": 919990272,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:40:13Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T06:40:56Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp16-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp16-l1, mp16-l2); mp15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now mp16-l1, mp16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp16mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp16mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850"
+  ],
+  "tokens_total": {
+    "input": 408931,
+    "output": 4668,
+    "reasoning": 7085
+  },
+  "wall_seconds": 178.2,
+  "queue_seconds_total": 11.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 63,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The build failed with \"storage size of 'push' isn't known\" because medpanel.c did not include mp_pure.h; check had passed because it only compiled the host pure-function suite, so the compiler error was the first sign and did not directly say which header was missing.",
+        "minutes": 5,
+        "resolved_by": "compiler error in run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "gross edge and settle (the definitions are in the table, but the 500 ms wording still took rereading)",
+      "IRQ context and interrupt safety",
+      "void (defined as a run the platform could not judge, but the reason for void runs was hard to picture)",
+      "STAMP in the panel.log example",
+      "bit numbering wording for state A + 2*B"
+    ],
+    "best_moment": "All 21 sample host cases passed on my first try after writing the five pure functions with the quadrature lookup tables.",
+    "worst_moment": "The first run-twin failed on a missing include after check had already printed 21 passed, which felt like the tool had misled me.",
+    "suggestions": [
+      "Make the native check compile medpanel.c as well, or say clearly that it only builds the pure functions.",
+      "Include a minimal worked example of the full panel loop wiring inputs, debounce, display and alarms together.",
+      "Explain void runs with a concrete example of what triggers one."
+    ],
+    "session_rules": [
+      "The typing pace was surprising: writing 55 lines made a nominally 20-minute block cost 36.7 minutes, it was not clear before typing that going over pace would extend the block clock.",
+      "Having only 60 typed lines of hard allowance per block made me count lines while coding, which is not how I normally work.",
+      "The 16-run budget and 6-check budget were fine for this task, but I did not use hints so I cannot judge the hint ladder.",
+      "I was not sure whether the 2-4 minutes of waiting for each run-twin counted inside the block time or separately."
+    ],
+    "quote": "It is a good lab for linking the encoder and alarm maths to real C code, but check should compile the same files as the build so you do not lose a run on a missing header."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

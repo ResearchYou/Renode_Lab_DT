@@ -1,0 +1,39 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 102,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 3, 4, 2, 4, 2, 3, 2, 3, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Figuring out the R and S numbering and what to do when a repeated request frame arrives with an old send number", "minutes": 20, "resolved_by": "re-reading the statement's frame control table and examples"}
+  ],
+  "confusing_terms": [
+    "CRC-16/X-25 and reflected polynomial",
+    "FCS (frame check sequence)",
+    "N(R) and N(S) numbering",
+    "RNR (not ready)",
+    "Integrated framing / cut frame wording"
+  ],
+  "best_moment": "Seeing all 27 points turn green and the report list every check as passed after the second run.",
+  "worst_moment": "The first twin run said six checks failed with short messages like request not answered in time, and I had not written the information-frame code yet.",
+  "suggestions": [
+    "Give one worked example of a split request with the final answer frame and its R and S values.",
+    "Make the first failing run mention which source file or function is still a stub.",
+    "Clarify in one sentence whether R counts information frames only or all reader frames."
+  ],
+  "session_rules": [
+    "The typing pace and the 50-line hard allowance were a bit stressful; it made me stop mid-file to stay under the limit.",
+    "Only 4 runs per block seems fine for this small lab, but I would have liked to test the frame code and the protocol code separately without spending a twin run."
+  ],
+  "quote": "It is a good exercise once the frame format clicks, but read the control-byte table carefully before coding."
+}

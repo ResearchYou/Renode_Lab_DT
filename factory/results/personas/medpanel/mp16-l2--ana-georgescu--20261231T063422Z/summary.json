@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp16-l2--ana-georgescu--20261231T063422Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/medpanel:mp16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 31.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 126,
+      "minutes": 31.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 439946,
+        "output": 5554,
+        "reasoning": 4121
+      },
+      "wall_seconds": 134.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:35:37Z",
+      "minute": 31.5,
+      "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+      "wall_seconds": 50.5,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 44.741,
+      "memory_peak_bytes": 1009266688,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:35:26Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp16-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp16-l1, mp16-l2); mp15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now mp16-l1, mp16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3"
+  ],
+  "tokens_total": {
+    "input": 439946,
+    "output": 5554,
+    "reasoning": 4121
+  },
+  "wall_seconds": 134.3,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "gross edge and settle are defined in the terms table but never needed by the firmware",
+      "clear is used both as a threshold and as a state"
+    ],
+    "best_moment": "The straight state machine mapped one-to-one onto R5 to R13 and scored 36/36 on the first twin run.",
+    "worst_moment": "Discovering that my single-block implementation was charged 31.5 minutes because it exceeded the typing pace, even though it passed immediately.",
+    "suggestions": [
+      "State explicitly that the plant drives encoder detents slowly enough for a 30 ms level debouncer, since on real hardware a fast turn would lose quarter steps.",
+      "Add one worked timing example for the priority-change buzzer phase, which is the easiest place to get edge spacing wrong.",
+      "Remove or use the unused gross-edge/settle terminology from the terms table."
+    ],
+    "session_rules": [
+      "A 126-line rewrite of one file in a single block costs 31.5 minutes under the 80-line pace, which feels harsh for an expert doing the whole task in one sitting; batching the work across blocks would cost more wall time than it saves.",
+      "The 160-line hard allowance and 10-run budget are ample; I used one run, one check and no hints."
+    ],
+    "quote": "A clean, well-specified alarm state-machine exercise, though the simulated hardware is more forgiving than the real STM32 and nRF I work with."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp16-l2--darius-stan--20261231T063412Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 34.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 161882,
+        "output": 2816,
+        "reasoning": 4801
+      },
+      "wall_seconds": 115.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:35:16Z",
+      "minute": 34.0,
+      "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+      "wall_seconds": 49.4,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 44.067,
+      "memory_peak_bytes": 928149504,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp16-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp16-l1, mp16-l2); mp15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now mp16-l1, mp16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3"
+  ],
+  "tokens_total": {
+    "input": 161882,
+    "output": 2816,
+    "reasoning": 4801
+  },
+  "wall_seconds": 115.5,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "long C statement with lots of hardware words, had to find the TODO list and just fill it in",
+        "minutes": 8,
+        "resolved_by": "problem.md 'Where to start' list"
+      }
+    ],
+    "confusing_terms": [
+      "annunciated",
+      "latch",
+      "hysteresis",
+      "half-period",
+      "quarter step",
+      "held for 100 ms vs raw crossing"
+    ],
+    "best_moment": "Submitted once and got 36/36, all 17 checks green first try.",
+    "worst_moment": "Skimming the statement felt huge, lots of tables and terms before any example.",
+    "suggestions": [
+      "Put the where-to-start TODO list at the top, before the big terms table.",
+      "More input/output examples and fewer definitions up front."
+    ],
+    "session_rules": [
+      "Typing limit was fine, 34 of 40 lines used, but counting typed lines is weird for a real lab.",
+      "One run was enough, didn't need the hint quota or the block timer."
+    ],
+    "quote": "Dude, it looked like a huge hardware problem but I just filled the TODOs and got full points on the first submit."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

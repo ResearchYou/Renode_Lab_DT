@@ -1,0 +1,35 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 118,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "C globals, arrays and the pointer syntax in ml_build/ml_frame.c; coming from Python it all looked weird", "minutes": 20, "resolved_by": "reading the starter code and examples"},
+    {"what": "figuring out how to remember sent frames and retransmit them without overwriting the answer buffer", "minutes": 15, "resolved_by": "reading the TODO comments and problem statement"}
+  ],
+  "confusing_terms": ["HDLC", "FCS / CRC-16/X-25", "N(S) and N(R)", "cumulative acknowledgement", "window in flight"],
+  "best_moment": "The first version with the window and timer passed 44/44 on the twin - first submit and all green, felt like an accepted Codeforces solution.",
+  "worst_moment": "Rewriting meterlink.c in tiny chunks because of the block typing limit, with the code not compiling for three blocks.",
+  "suggestions": [
+    "Explain N(S)/N(R) and the window with a small Python-like pseudocode example",
+    "Let people replace a whole file instead of counting every rewritten line",
+    "Show which line of C failed at compile time more plainly"
+  ],
+  "session_rules": [
+    "The typing pace and per-block line allowance were annoying when I had to rewrite most of meterlink.c; it took me 3-4 blocks just to type the solution.",
+    "Block clock jumped in odd amounts (20 then 35 then 40 minutes) depending on how much I typed.",
+    "Runs and hints budgets were fine; I only used one run and zero hints."
+  ],
+  "quote": "It's basically a modulo-8 queue problem with C syntax, the twin gives you the verdict like an online judge, and the first all-green submit feels great."
+}

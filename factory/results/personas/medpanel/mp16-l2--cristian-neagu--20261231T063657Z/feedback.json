@@ -1,0 +1,44 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 32,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The level 2 statement is very long with a lot of terminology; I skimmed the TODOs and rules first instead of reading it all.",
+      "minutes": 8,
+      "resolved_by": "the TODO comments and the Where to start list"
+    }
+  ],
+  "confusing_terms": [
+    "annunciated",
+    "gross edge",
+    "hover-off / hover-on",
+    "set rate vs measured flow wording"
+  ],
+  "best_moment": "Writing the whole alarm state machine in one go and watching all 36 points go green on the first twin run.",
+  "worst_moment": "Getting told my 126 typed lines were over the 100-line block allowance before I could even press Run the first time.",
+  "suggestions": [
+    "Make the statement shorter or put a quick cheatsheet of state/timer rules at the top.",
+    "Show the typing allowance before I start editing, not only when run-twin refuses to start.",
+    "Let run-twin show a compile-only check without spending a run or the typing refusal."
+  ],
+  "session_rules": [
+    "The typing pace and 100-line allowance were annoying: my first edit was 126 lines and the run refused to start, so I had to compact code before even testing.",
+    "81 typed lines still cost 32.4 minutes of the 20-minute block, which feels steep for one clean pass.",
+    "Simulated blocks and 20-minute accounting don't really match how fast the run tool responds; I passed in one run and one block.",
+    "Keeping runs to 4 per block and 22 total was fine for this task, especially since the first run passed."
+  ],
+  "quote": "Pretty fun hackathon-style embedded task: I wrote the whole state machine once and got 36/36, just wish the typing budget didn't fight me before the first run."
+}

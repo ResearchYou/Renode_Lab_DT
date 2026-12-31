@@ -1,0 +1,55 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 86,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "R12 and Example E7: 'send again at once everything from its R' was ambiguous about whether R on the ready frame is a new acknowledgement and why the repeated frame's control byte was 0x6c; I worked out the bit fields and re-read R6 and R13 before typing.",
+      "minutes": 15,
+      "resolved_by": "re-reading the statement and checking the bit layout of 0xc1/0xc5/0x6c"
+    },
+    {
+      "what": "R10/R13 timing wording ('timer restarted on a send or when an acknowledgement moves forward', 'stopped while not ready') and whether a plain RR should trigger an immediate resend or only fill the window; Example E6 showed the meter waits for the 200 ms timer on a normal RR.",
+      "minutes": 10,
+      "resolved_by": "re-reading Example E6 and the rules"
+    },
+    {
+      "what": "The starter-level wording 'The grader replaces the given files with its own copy' and which checks the untouched starter fails was long; I had to read it twice to know what to touch.",
+      "minutes": 5,
+      "resolved_by": "re-reading problem.md"
+    }
+  ],
+  "confusing_terms": [
+    "HDLC style / 'the lab claims no conformance' (what is actually graded?)",
+    "CRC-16/X-25 'reflected in and out' (not clear from the prose; the starter code made it concrete)",
+    "N(S)/N(R) notation appears in the Terms table only after the control-byte table",
+    "RNR and RR abbreviations appear in the control table before the parenthetical names are explained",
+    "'void' run and 'noise' step are only defined in the Terms table, not in the checks list",
+    "R8 'smaller ones are not judged' is easy to misread as 'do not send fields under 16 bytes'"
+  ],
+  "best_moment": "Seeing 44 of 44 points on the very first twin run after working out the modulo-8 window arithmetic on paper first.",
+  "worst_moment": "Staring at R12/R13 and the E6/E7 logs trying to decide when a ready frame means 'resend now' versus just 'take the ack and fill the window'.",
+  "suggestions": [
+    "Mark the receive-number bits explicitly in the E7 control bytes (0xc1, 0xc5, 0x6c) so readers do not have to decode them.",
+    "Add one short sentence to R12 contrasting a ready after not-ready (resend outstanding immediately) with a normal ready in E6 (wait for the timer).",
+    "Say early in the statement that offsets into a long answer need 16-bit or wider types, since the length fields are two bytes."
+  ],
+  "session_rules": [
+    "The block clock and typing allowance were clear, and typing-left told me the cost, but the jump from 30 to 60 lines costing 40 minutes instead of 20 surprised me at first.",
+    "The per-block hard allowance of 60 typed lines forced me to split one C function across two blocks; it would be easier if deleting and rewriting whole functions were free or if the allowance were larger.",
+    "Having 6 hints available was reassuring, but I never needed one because the statement and examples were enough."
+  ],
+  "quote": "The statement is dense and full of jargon, but if you decode the bit fields and do the modulo-8 maths first, the lab is very satisfying."
+}

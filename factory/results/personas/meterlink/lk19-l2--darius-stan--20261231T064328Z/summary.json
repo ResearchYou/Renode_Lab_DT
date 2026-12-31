@@ -1,0 +1,223 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk19-l2--darius-stan--20261231T064328Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 113.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 5,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 205105,
+        "output": 1973,
+        "reasoning": 713
+      },
+      "wall_seconds": 40.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 205904,
+        "output": 1861,
+        "reasoning": 6621
+      },
+      "wall_seconds": 100.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 475131,
+        "output": 3040,
+        "reasoning": 1502
+      },
+      "wall_seconds": 44.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 267954,
+        "output": 1903,
+        "reasoning": 1701
+      },
+      "wall_seconds": 98.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:47:01Z",
+      "minute": 113.0,
+      "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+      "wall_seconds": 48.4,
+      "queue_seconds": 4.6,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.833,
+      "memory_peak_bytes": 927944704,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:43:48Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk19-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "f3df68235b8b74d50ea1d4cbba57df09a1cfd905",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk18-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea"
+  ],
+  "tokens_total": {
+    "input": 1154094,
+    "output": 8777,
+    "reasoning": 10537
+  },
+  "wall_seconds": 284.2,
+  "queue_seconds_total": 4.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 118,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "C globals, arrays and the pointer syntax in ml_build/ml_frame.c; coming from Python it all looked weird",
+        "minutes": 20,
+        "resolved_by": "reading the starter code and examples"
+      },
+      {
+        "what": "figuring out how to remember sent frames and retransmit them without overwriting the answer buffer",
+        "minutes": 15,
+        "resolved_by": "reading the TODO comments and problem statement"
+      }
+    ],
+    "confusing_terms": [
+      "HDLC",
+      "FCS / CRC-16/X-25",
+      "N(S) and N(R)",
+      "cumulative acknowledgement",
+      "window in flight"
+    ],
+    "best_moment": "The first version with the window and timer passed 44/44 on the twin - first submit and all green, felt like an accepted Codeforces solution.",
+    "worst_moment": "Rewriting meterlink.c in tiny chunks because of the block typing limit, with the code not compiling for three blocks.",
+    "suggestions": [
+      "Explain N(S)/N(R) and the window with a small Python-like pseudocode example",
+      "Let people replace a whole file instead of counting every rewritten line",
+      "Show which line of C failed at compile time more plainly"
+    ],
+    "session_rules": [
+      "The typing pace and per-block line allowance were annoying when I had to rewrite most of meterlink.c; it took me 3-4 blocks just to type the solution.",
+      "Block clock jumped in odd amounts (20 then 35 then 40 minutes) depending on how much I typed.",
+      "Runs and hints budgets were fine; I only used one run and zero hints."
+    ],
+    "quote": "It's basically a modulo-8 queue problem with C syntax, the twin gives you the verdict like an online judge, and the first all-green submit feels great."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}

@@ -1,0 +1,24 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 71,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "understanding how the buzzer pattern, silence and re-sound interact in the rules", "minutes": 15, "resolved_by": "rereading rules R10-R12 in problem.md"}],
+  "confusing_terms": ["annunciated", "latched", "gross edge", "half-period"],
+  "best_moment": "Seeing 36/36 and all checks green on the second run after the buzzer code compiled with no errors.",
+  "worst_moment": "The first run scored 23/36 with five buzzer-related checks red and I was not sure I had understood the silence rules correctly.",
+  "suggestions": ["Add one more worked log example showing a priority change while the buzzer is toggling, so the pattern rule is easier to picture."],
+  "session_rules": ["The 25-lines-per-block pace was a bit strict for this task; typing 43 lines in block 1 cost 34 minutes. The 50-line hard allowance was clear, but I had to re-check typing-left before running so I would not exceed it. Having 18 runs felt generous, and the block boundaries stopped me mid-task even when I was making progress."],
+  "quote": "It is a long but fair lab: the starter already works, and once the buzzer and latch rules click the whole panel behaves."
+}

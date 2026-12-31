@@ -1,0 +1,257 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk19-l2--ioana-popescu--20261231T065142Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 104.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 230529,
+        "output": 2055,
+        "reasoning": 1017
+      },
+      "wall_seconds": 37.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 30.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 227146,
+        "output": 1894,
+        "reasoning": 4501
+      },
+      "wall_seconds": 71.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 307550,
+        "output": 1569,
+        "reasoning": 1707
+      },
+      "wall_seconds": 35.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 311362,
+        "output": 2487,
+        "reasoning": 2310
+      },
+      "wall_seconds": 210.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:54:31Z",
+      "minute": 99.2,
+      "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+      "wall_seconds": 48.4,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.89,
+      "memory_peak_bytes": 926121984,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T06:55:34Z",
+      "minute": 101.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+      "wall_seconds": 54.7,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 48.548,
+      "memory_peak_bytes": 879370240,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T06:56:33Z",
+      "minute": 104.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+      "wall_seconds": 59.7,
+      "queue_seconds": 10.0,
+      "n": 3,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 49.708,
+      "memory_peak_bytes": 960335872,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:52:05Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk19-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "f3df68235b8b74d50ea1d4cbba57df09a1cfd905",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk18-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea"
+  ],
+  "tokens_total": {
+    "input": 1076587,
+    "output": 8005,
+    "reasoning": 9535
+  },
+  "wall_seconds": 354.8,
+  "queue_seconds_total": 20.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 105,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "I forgot to call send_more() after a normal RR acknowledgement, so long answers stopped after filling the window and later reads failed",
+        "minutes": 10,
+        "resolved_by": "run report showing N(S) never sent"
+      },
+      {
+        "what": "frame_off was uint8_t, so retransmitted frames past offset 255 pointed at wrong data and the long read was wrong",
+        "minutes": 8,
+        "resolved_by": "reading the TODO about offsets wider than 8 bits and my own code"
+      }
+    ],
+    "confusing_terms": [
+      "FCS / CRC-16/X-25",
+      "RNR versus RR 'ready' wording",
+      "cumulative acknowledgement",
+      "reflected CRC polynomial"
+    ],
+    "best_moment": "Seeing the final report say 44 of 44 points and all 18 checks passed after fixing the 16-bit offset.",
+    "worst_moment": "The first twin run failed seven checks at once and I did not know whether my whole window logic was wrong.",
+    "suggestions": [
+      "Explain the control byte bits and RR/RNR with one small table focused on how N(R) and N(S) move.",
+      "Put a short note in the starter near frame_off that offsets in long answers need more than 8 bits.",
+      "Make the report error message mention if an acknowledgement arrived but more frames were still pending."
+    ],
+    "session_rules": [
+      "The 50 typed-line block allowance and 25-line pace were a bit stressful; I had to delete helpers I had already written and retype them in the next block.",
+      "It was not clear how run time affected the block's minutes, only typing-left showed the cost."
+    ],
+    "quote": "It was hard and the modulo-8 window made my head spin, but when the long answer finally went through whole it felt really good."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

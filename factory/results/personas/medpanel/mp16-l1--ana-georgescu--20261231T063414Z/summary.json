@@ -1,0 +1,164 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp16-l1--ana-georgescu--20261231T063414Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/medpanel:mp16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 29.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 117,
+      "minutes": 29.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 189838,
+        "output": 3557,
+        "reasoning": 4689
+      },
+      "wall_seconds": 130.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:35:23Z",
+      "minute": 29.25,
+      "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+      "wall_seconds": 53.6,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 48.564,
+      "memory_peak_bytes": 949530624,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:35:16Z",
+      "exit_code": 0,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp16-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp16-l1, mp16-l2); mp15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now mp16-l1, mp16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp16mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp16mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850"
+  ],
+  "tokens_total": {
+    "input": 189838,
+    "output": 3557,
+    "reasoning": 4689
+  },
+  "wall_seconds": 130.5,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 33,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "deciding whether to decode quadrature in the 10 ms poll loop (fast turns could alias into a both-lines-changed state) or on the input edge callback; chose the callback",
+        "minutes": 3,
+        "resolved_by": "own analysis, no hint"
+      }
+    ],
+    "confusing_terms": [],
+    "best_moment": "The host suite went 21/21 on the first check and the twin then returned 17/17 in a single clean run.",
+    "worst_moment": "There was no real failure, only a short hesitation over whether the level-1 encoder needs debounce or edge-callback sampling to survive bounces and fast turns.",
+    "suggestions": [
+      "Add a short note or sample test showing that a 10-20 ms poll can miss quarter steps faster than the loop, so edge-callback decoding is the safer default.",
+      "Add a sample test or explicit statement on whether row 1 must be space-padded to all 24 columns when clearing a longer alarm name, and whether showing only ALARM NONE in columns 0-9 is enough.",
+      "A sample test for battery below 15 and a simultaneous occlusion+air overlap would make the priority and trip-boundary cases fully self-checking on the host."
+    ],
+    "session_rules": [
+      "The typing-pace accounting was surprising: 117 typed lines in one block was under the 160-line hard allowance but was charged as 29.2 minutes of session time, which is not obvious when you start writing.",
+      "The 20.7 s simulated run is short relative to the real-world panel behavior being modeled, though adequate for the rules being graded.",
+      "Having both check (free, host tests) and run-twin (limited runs) split the feedback loop cleanly."
+    ],
+    "quote": "A precise, well-specified level-1 embedded exercise that I solved in one block; students will mainly trip over the encoder debounce/aliasing choice and the push-toggle debounce."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

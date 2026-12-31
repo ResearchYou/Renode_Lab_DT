@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk19-l2--cristian-neagu--20261231T064837Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 27.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 68,
+      "minutes": 27.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 326863,
+        "output": 4711,
+        "reasoning": 9804
+      },
+      "wall_seconds": 208.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:51:11Z",
+      "minute": 27.2,
+      "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+      "wall_seconds": 50.5,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 45.164,
+      "memory_peak_bytes": 908484608,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:50:59Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk19-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "f3df68235b8b74d50ea1d4cbba57df09a1cfd905",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk18-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea"
+  ],
+  "tokens_total": {
+    "input": 326863,
+    "output": 4711,
+    "reasoning": 9804
+  },
+  "wall_seconds": 208.2,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 27,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "FCS / CRC-16/X-25 wording",
+      "N(R) and N(S) bit layout",
+      "cumulative acknowledgement",
+      "not ready vs ready frame kinds"
+    ],
+    "best_moment": "Seeing 44/44 on the first twin run after wiring up the window and resend logic.",
+    "worst_moment": "Scanning the long rules wall to figure out where the level 2 TODOs fit together without rereading the whole statement.",
+    "suggestions": [
+      "Put the six or seven level-2 TODO changes in a short checklist at the end of the statement.",
+      "Add a tiny worked example of ml_acked and ml_may_send next to their declarations."
+    ],
+    "session_rules": [
+      "The 50-line pace and 100-line hard allowance per block are a bit odd; my first edit was charged 27 minutes of session time for 68 typed lines.",
+      "The run/check budget was generous enough that I could iterate without worrying."
+    ],
+    "quote": "Dense spec, but once the window and resend state machine clicked it was a clean 44/44 in one run."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

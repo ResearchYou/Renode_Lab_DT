@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 27,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["FCS / CRC-16/X-25 wording", "N(R) and N(S) bit layout", "cumulative acknowledgement", "not ready vs ready frame kinds"],
+  "best_moment": "Seeing 44/44 on the first twin run after wiring up the window and resend logic.",
+  "worst_moment": "Scanning the long rules wall to figure out where the level 2 TODOs fit together without rereading the whole statement.",
+  "suggestions": ["Put the six or seven level-2 TODO changes in a short checklist at the end of the statement.", "Add a tiny worked example of ml_acked and ml_may_send next to their declarations."],
+  "session_rules": ["The 50-line pace and 100-line hard allowance per block are a bit odd; my first edit was charged 27 minutes of session time for 68 typed lines.", "The run/check budget was generous enough that I could iterate without worrying."],
+  "quote": "Dense spec, but once the window and resend state machine clicked it was a clean 44/44 in one run."
+}

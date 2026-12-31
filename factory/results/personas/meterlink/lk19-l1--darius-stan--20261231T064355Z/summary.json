@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk19-l1--darius-stan--20261231T064355Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 78.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 200278,
+        "output": 3518,
+        "reasoning": 1214
+      },
+      "wall_seconds": 57.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 382311,
+        "output": 3754,
+        "reasoning": 5154
+      },
+      "wall_seconds": 144.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:46:25Z",
+      "minute": 78.0,
+      "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+      "wall_seconds": 46.4,
+      "queue_seconds": 4.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 41.811,
+      "memory_peak_bytes": 925970432,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:44:42Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk19-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "f3df68235b8b74d50ea1d4cbba57df09a1cfd905",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk18-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk19mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk19mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620"
+  ],
+  "tokens_total": {
+    "input": 582589,
+    "output": 7272,
+    "reasoning": 6368
+  },
+  "wall_seconds": 201.8,
+  "queue_seconds_total": 4.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 78,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "C structs and pointers in ml_rx_byte and keeping the code under the line limit",
+        "minutes": 20,
+        "resolved_by": "myself using the examples"
+      }
+    ],
+    "confusing_terms": [
+      "FCS",
+      "R and S modulo 8",
+      "supervisory frames / RNR",
+      "cut frame",
+      "outstanding / window"
+    ],
+    "best_moment": "First run-twin came back with 27/27, like getting AC on the first submit.",
+    "worst_moment": "The check refused to run because I had typed 2 lines over the block allowance, so I had to squash my C code.",
+    "suggestions": [
+      "Put the byte examples for split requests and repeated requests in the first screen of the problem.",
+      "The statement is too long; a short protocol table with input/output examples would be enough.",
+      "Show the compile error for meterlink.c in check too, not only in run-twin."
+    ],
+    "session_rules": [
+      "Counting typed lines is weird for C where I want to format braces on separate lines; 20 lines per block is tight.",
+      "Block 1 costing 40 minutes just because I wrote 40 lines felt harsh.",
+      "Good that check is free and run-twin is limited like submissions."
+    ],
+    "quote": "The text is too long bro, but the examples make it doable and the simulator verdict is cool."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

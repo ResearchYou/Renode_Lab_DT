@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk19-l2--ana-georgescu--20261231T064336Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/meterlink:lk19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 27.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 110,
+      "minutes": 27.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 324419,
+        "output": 4875,
+        "reasoning": 7630
+      },
+      "wall_seconds": 195.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:45:51Z",
+      "minute": 27.5,
+      "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+      "wall_seconds": 49.4,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.496,
+      "memory_peak_bytes": 926519296,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:45:37Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk19-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "f3df68235b8b74d50ea1d4cbba57df09a1cfd905",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk18-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea"
+  ],
+  "tokens_total": {
+    "input": 324419,
+    "output": 4875,
+    "reasoning": 7630
+  },
+  "wall_seconds": 195.9,
+  "queue_seconds_total": 5.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 28,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Confirming the modulo-8 arithmetic for ml_acked when nr wraps past va (e.g. 3,6,2 -> 0) and whether a duplicate N(R) should restart the retransmit timer",
+        "minutes": 5,
+        "resolved_by": "problem.md examples and R6/R13 wording"
+      }
+    ],
+    "confusing_terms": [
+      "R8 wording 'Send fields of 16 bytes or more; smaller ones are not judged' \u2014 it should say explicitly that a final short fragment is allowed"
+    ],
+    "best_moment": "The single twin run came back 44/44 with every check green, exactly as the state machine predicted.",
+    "worst_moment": "Deciding whether a duplicate N(R) should restart the 200 ms timer, since R13 only restarts it on a send or an acknowledgement that moves forward.",
+    "suggestions": [
+      "Fix the realism gap in ml_send: holding irq_lock across uart_poll_out of a whole 68-byte frame would mask the RX interrupt for ~18 ms at 38400 baud on real hardware; use uart_tx or a shorter critical section.",
+      "State that the twin treats TX bytes as zero-time, so students know R10/R12's 25 ms burst limits are not exercised like on a real 38400-baud port.",
+      "Clarify in R8 that the last information frame of an answer may be shorter than 16 bytes.",
+      "In the report, keep the per-check note on which seed failed so students can replay the exact failure."
+    ],
+    "session_rules": [
+      "The 20-minute block clock and the typing-pace charge (110 lines cost 27.5 minutes) are artificial: I finished the implementation well inside one sitting, and the line count penalised rewriting a file comfortably rather than measuring effort.",
+      "The hard allowance of 160 typed lines per block could reject a legitimate full rewrite of meterlink.c, which is about 180 lines in the starter.",
+      "Runs are capped per block and total; with one run needed it was never binding, but the 2-4 minute run latency and the block accounting make quick iterative debugging awkward.",
+      "Checks were available but the block budget makes you ration them even though they cost no twin runs."
+    ],
+    "quote": "A clean, well-specified HDLC-style windowing lab that a Zephyr engineer will enjoy, with a few twin-vs-real-hardware gaps worth fixing before students hit them."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

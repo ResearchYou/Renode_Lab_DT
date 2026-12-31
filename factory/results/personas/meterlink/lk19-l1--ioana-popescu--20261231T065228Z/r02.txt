@@ -1,0 +1,41 @@
+[PASS] The firmware builds: the firmware built
+[PASS] The pure functions return the right values on the host: 258 of 258 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104848 trusted files unchanged
+ML_SEED=1284877626 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 8.839, 'cpu_seconds': 8.715, 'cpu_budget_seconds': 80, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.01, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 13.61, 'virtual_seconds': 13.61, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 13.6 s
+[PASS] R1: frames have the right flag, stuffing, check and address: passed
+[PASS] R2, R3: connect, disconnect and refusal: passed
+[PASS] R4: short register reads return the requested value: passed
+[PASS] R5: split requests are reassembled and acknowledged: passed
+[PASS] R6: sequence numbers are modulo 8 and in order: passed
+[PASS] R7: damaged and foreign frames are ignored: passed
+[PASS] R14: a repeated request is answered without reading the register again: passed
+[PASS] R15: silence gives the association up; short silence does not: passed
+Since the earlier run: 6 fixed, 0 broken, 0 still failing (points 10 -> 27).
+  fixed    reads: R4: short register reads return the requested value
+  fixed    split: R5: split requests are reassembled and acknowledged
+  fixed    sequence: R6: sequence numbers are modulo 8 and in order
+  fixed    ignores: R7: damaged and foreign frames are ignored
+  fixed    once: R14: a repeated request is answered without reading the register again
+  fixed    idle-end: R15: silence gives the association up; short silence does not
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=meterlink variant=level-1 passed=1 score=27/27 checks=12/12 verdict=pass
+=== Report ===
+27 of 27 points
+[PASS] The firmware builds
+[PASS] The pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] R1: frames have the right flag, stuffing, check and address
+[PASS] R2, R3: connect, disconnect and refusal
+[PASS] R4: short register reads return the requested value
+[PASS] R5: split requests are reassembled and acknowledged
+[PASS] R6: sequence numbers are modulo 8 and in order
+[PASS] R7: damaged and foreign frames are ignored
+[PASS] R14: a repeated request is answered without reading the register again
+[PASS] R15: silence gives the association up; short silence does not
+Full log: logs/run-02.log
+Full report: output/report.html

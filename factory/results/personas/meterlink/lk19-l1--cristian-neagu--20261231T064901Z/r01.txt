@@ -1,0 +1,23 @@
+[PASS] The firmware builds: the firmware built
+[FAIL] The pure functions return the right values on the host: 331 of 396 cases right; fcs-worked-313233343536373839: ml_fcs returned 0; fcs-worked-00: ml_fcs returned 0; build-worked-connect: ml_build returned 0, , expected 7e21930430c85f7e; build-worked-accept: ml_build returned 0, , expected 7e2173043069567e; build-worked-ready: ml_build returned 0, , expected 7e212127057e; and 60 more, in all: build 26 of 26, fcs 22 of 22, rx 17 of 348
+[PASS] The grader's own files are unchanged after your code was built and tested: 104848 trusted files unchanged
+[NOT RUN] 9 checks not run because the host suite failed
+LAB_RESULT scenario=meterlink variant=level-1 passed=0 score=2/27 checks=2/12 verdict=fail
+=== Report ===
+2 of 27 points; 1 required check failed; 9 checks not run because the host suite failed
+[PASS] The firmware builds
+[FAIL] The pure functions return the right values on the host: 331 of 396 cases right; fcs-worked-313233343536373839: ml_fcs returned 0; fcs-worked-00: ml_fcs returned 0; build-worked-connect: ml_build returned 0, , expected 7e21930430c85f7e; build-worked-accept: ml_build returned 0, , expected 7e2173043069567e; build-worked-ready: ml_build returned 0, , expected 7e212127057e; and 60 more, in all: build 26 of 26, fcs 22 of 22, rx 17 of 348
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] R1: frames have the right flag, stuffing, check and address: not run because the host suite failed
+[NOT JUDGED] R2, R3: connect, disconnect and refusal: not run because the host suite failed
+[NOT JUDGED] R4: short register reads return the requested value: not run because the host suite failed
+[NOT JUDGED] R5: split requests are reassembled and acknowledged: not run because the host suite failed
+[NOT JUDGED] R6: sequence numbers are modulo 8 and in order: not run because the host suite failed
+[NOT JUDGED] R7: damaged and foreign frames are ignored: not run because the host suite failed
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] R14: a repeated request is answered without reading the register again: not run because the host suite failed
+[NOT JUDGED] R15: silence gives the association up; short silence does not: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html

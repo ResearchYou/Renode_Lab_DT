@@ -1,0 +1,213 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk19-l2--sofia-martins--20261231T065229Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/meterlink:lk19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 86.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 268220,
+        "output": 3107,
+        "reasoning": 8153
+      },
+      "wall_seconds": 134.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 32.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 113365,
+        "output": 1081,
+        "reasoning": 2507
+      },
+      "wall_seconds": 30.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 50,
+      "minutes": 33.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 311270,
+        "output": 2926,
+        "reasoning": 2519
+      },
+      "wall_seconds": 95.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:55:48Z",
+      "minute": 86.0,
+      "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+      "wall_seconds": 53.5,
+      "queue_seconds": 7.2,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 46.304,
+      "memory_peak_bytes": 918876160,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:53:00Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk19-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "f3df68235b8b74d50ea1d4cbba57df09a1cfd905",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk18-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk19mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea"
+  ],
+  "tokens_total": {
+    "input": 692855,
+    "output": 7114,
+    "reasoning": 13179
+  },
+  "wall_seconds": 259.9,
+  "queue_seconds_total": 7.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 86,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "R12 and Example E7: 'send again at once everything from its R' was ambiguous about whether R on the ready frame is a new acknowledgement and why the repeated frame's control byte was 0x6c; I worked out the bit fields and re-read R6 and R13 before typing.",
+        "minutes": 15,
+        "resolved_by": "re-reading the statement and checking the bit layout of 0xc1/0xc5/0x6c"
+      },
+      {
+        "what": "R10/R13 timing wording ('timer restarted on a send or when an acknowledgement moves forward', 'stopped while not ready') and whether a plain RR should trigger an immediate resend or only fill the window; Example E6 showed the meter waits for the 200 ms timer on a normal RR.",
+        "minutes": 10,
+        "resolved_by": "re-reading Example E6 and the rules"
+      },
+      {
+        "what": "The starter-level wording 'The grader replaces the given files with its own copy' and which checks the untouched starter fails was long; I had to read it twice to know what to touch.",
+        "minutes": 5,
+        "resolved_by": "re-reading problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "HDLC style / 'the lab claims no conformance' (what is actually graded?)",
+      "CRC-16/X-25 'reflected in and out' (not clear from the prose; the starter code made it concrete)",
+      "N(S)/N(R) notation appears in the Terms table only after the control-byte table",
+      "RNR and RR abbreviations appear in the control table before the parenthetical names are explained",
+      "'void' run and 'noise' step are only defined in the Terms table, not in the checks list",
+      "R8 'smaller ones are not judged' is easy to misread as 'do not send fields under 16 bytes'"
+    ],
+    "best_moment": "Seeing 44 of 44 points on the very first twin run after working out the modulo-8 window arithmetic on paper first.",
+    "worst_moment": "Staring at R12/R13 and the E6/E7 logs trying to decide when a ready frame means 'resend now' versus just 'take the ack and fill the window'.",
+    "suggestions": [
+      "Mark the receive-number bits explicitly in the E7 control bytes (0xc1, 0xc5, 0x6c) so readers do not have to decode them.",
+      "Add one short sentence to R12 contrasting a ready after not-ready (resend outstanding immediately) with a normal ready in E6 (wait for the timer).",
+      "Say early in the statement that offsets into a long answer need 16-bit or wider types, since the length fields are two bytes."
+    ],
+    "session_rules": [
+      "The block clock and typing allowance were clear, and typing-left told me the cost, but the jump from 30 to 60 lines costing 40 minutes instead of 20 surprised me at first.",
+      "The per-block hard allowance of 60 typed lines forced me to split one C function across two blocks; it would be easier if deleting and rewriting whole functions were free or if the allowance were larger.",
+      "Having 6 hints available was reassuring, but I never needed one because the statement and examples were enough."
+    ],
+    "quote": "The statement is dense and full of jargon, but if you decode the bit fields and do the modulo-8 maths first, the lab is very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

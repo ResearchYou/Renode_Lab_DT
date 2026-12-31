@@ -1,0 +1,209 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk19-l1--cristian-neagu--20261231T064901Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 67.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 69,
+      "minutes": 27.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 163584,
+        "output": 2436,
+        "reasoning": 4100
+      },
+      "wall_seconds": 117.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 100,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 369275,
+        "output": 3388,
+        "reasoning": 2839
+      },
+      "wall_seconds": 109.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:49:16Z",
+      "minute": 0.0,
+      "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+      "wall_seconds": 34.0,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 29.509,
+      "memory_peak_bytes": 681762816,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T06:51:54Z",
+      "minute": 67.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+      "wall_seconds": 47.4,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 41.923,
+      "memory_peak_bytes": 927875072,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:50:47Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T06:51:45Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk19-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "f3df68235b8b74d50ea1d4cbba57df09a1cfd905",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk18-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk19-l1, lk19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk19mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk19mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620"
+  ],
+  "tokens_total": {
+    "input": 532859,
+    "output": 5824,
+    "reasoning": 6939
+  },
+  "wall_seconds": 226.2,
+  "queue_seconds_total": 10.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 68,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "remembering which bits of the control byte are R and which are S, and the answer control value for R=1 S=0",
+        "minutes": 5,
+        "resolved_by": "problem.md control byte table and example E4"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-16/X-25 reflected polynomial and final XOR",
+      "cut frame versus damaged frame wording",
+      "send number vs receive number when both are called numbering in the table"
+    ],
+    "best_moment": "The first twin run came back 27/27 after only the host check was green, which felt great at 2 a.m.",
+    "worst_moment": "Getting told to trim five lines after I had already written the whole state machine, just to fit the block's typing allowance.",
+    "suggestions": [
+      "Put the receive-number/send-number bit positions right next to the control-byte examples so I do not have to scroll the table.",
+      "Let the report show a short expected-vs-got frame snippet for framing failures rather than just pass/fail."
+    ],
+    "session_rules": [
+      "The typing pace/allowance is weird for a hackathon: I wrote the code I needed in one go and got charged 40 minutes for 100 lines, and had to delete blank-ish lines to squeeze under the 100-line cap before running.",
+      "The 20-minute block boundaries interrupt a quick coding session; 68 minutes of character time for a 2-run solve felt inflated by the typing charge.",
+      "22 runs and 5 hints were plenty; I did not need a hint."
+    ],
+    "quote": "It is a neat protocol puzzle and the twin gives fast feedback, but the typing budget is more stressful than the CRC."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,24 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 32,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["gross edge and settle are defined in the terms table but never needed by the firmware", "clear is used both as a threshold and as a state"],
+  "best_moment": "The straight state machine mapped one-to-one onto R5 to R13 and scored 36/36 on the first twin run.",
+  "worst_moment": "Discovering that my single-block implementation was charged 31.5 minutes because it exceeded the typing pace, even though it passed immediately.",
+  "suggestions": ["State explicitly that the plant drives encoder detents slowly enough for a 30 ms level debouncer, since on real hardware a fast turn would lose quarter steps.", "Add one worked timing example for the priority-change buzzer phase, which is the easiest place to get edge spacing wrong.", "Remove or use the unused gross-edge/settle terminology from the terms table."],
+  "session_rules": ["A 126-line rewrite of one file in a single block costs 31.5 minutes under the 80-line pace, which feels harsh for an expert doing the whole task in one sitting; batching the work across blocks would cost more wall time than it saves.", "The 160-line hard allowance and 10-run budget are ample; I used one run, one check and no hints."],
+  "quote": "A clean, well-specified alarm state-machine exercise, though the simulated hardware is more forgiving than the real STM32 and nRF I work with."
+}

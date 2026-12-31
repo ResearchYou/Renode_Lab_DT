@@ -1,0 +1,52 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 130,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 3, 4, 3, 3, 2, 4, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "The answer byte layout ('81 reg_hi reg_lo len_hi len_lo' plus value) did not match the general 'op, length, body' message wording; I was not sure whether there was an extra length byte after 0x81 until I read example E4.", "minutes": 10, "resolved_by": "example E4 in problem.md"},
+    {"what": "The rule for a repeated request only says 'send ready for it' without saying what to do for an out-of-order frame or whether R has already advanced; I had to reason from the sequence rule and E5.", "minutes": 10, "resolved_by": "re-reading problem.md rules R6 and R14"}
+  ],
+  "confusing_terms": [
+    "HDLC",
+    "CRC-16/X-25 reflected polynomial",
+    "FCS / frame check sequence",
+    "byte stuffing",
+    "validator",
+    "RR / RNR / ready / not ready",
+    "N(S) / N(R) / send number / receive number",
+    "modulo 8",
+    "cumulative acknowledgement",
+    "noise step",
+    "void",
+    "'one-frame answers' versus multi-frame message wording",
+    "json/plan names like 'noise' and 'ready' mixed into prose rules"
+  ],
+  "best_moment": "Seeing all 27 of 27 points go green on the very first twin run after the CRC and frame code worked on the first host check.",
+  "worst_moment": "The harness warning that I had typed 84 lines in one block and was over the 60-line allowance, forcing me to delete working code and rewrite it in the next block.",
+  "suggestions": [
+    "Give an explicit table or example for every message type whose layout differs from 'op, length, body', especially the answer frame.",
+    "Say explicitly in R14 whether any frame with an old send number gets only RR, including when a split message is repeated.",
+    "Spell out what 'reflected in and out' means for the CRC with the bit loop written in words, since many students have never implemented a CRC.",
+    "Define RR and RNR in the rules text, not only in the terms table.",
+    "Explain whether large register values can require a split answer at level 1."
+  ],
+  "session_rules": [
+    "The block typing limit was surprising: writing 84 lines in one block made it over the 60-line allowance, and I had to delete code to fit; a warning before saving would help.",
+    "Typing 30-59 lines cost 25-39 minutes even though a block is called 20 minutes; the relationship between typed lines and session minutes was not obvious at the start.",
+    "Deleting and moving code being free was useful but only clear after trying it.",
+    "One twin run and no hints were enough; 6 checks per block was plenty."
+  ],
+  "quote": "It is a tough but fair lab: the CRC binary-arithmetic part is learnable, but read the examples carefully because the wording of the protocol rules has a few gaps."
+}

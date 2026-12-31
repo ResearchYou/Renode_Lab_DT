@@ -1,0 +1,230 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp16-l1--darius-stan--20261231T063406Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 75.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 140533,
+        "output": 2054,
+        "reasoning": 1252
+      },
+      "wall_seconds": 37.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 108279,
+        "output": 1015,
+        "reasoning": 1573
+      },
+      "wall_seconds": 73.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 173852,
+        "output": 1393,
+        "reasoning": 406
+      },
+      "wall_seconds": 61.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:34:59Z",
+      "minute": 60.0,
+      "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+      "wall_seconds": 50.5,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 45.596,
+      "memory_peak_bytes": 923918336,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T06:36:04Z",
+      "minute": 75.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+      "wall_seconds": 49.5,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 44.149,
+      "memory_peak_bytes": 936628224,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:34:29Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp16-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp16-l1, mp16-l2); mp15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now mp16-l1, mp16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp16mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp16mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850"
+  ],
+  "tokens_total": {
+    "input": 422664,
+    "output": 4462,
+    "reasoning": 3231
+  },
+  "wall_seconds": 172.3,
+  "queue_seconds_total": 10.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Staring at medpanel.c and the Zephyr include, not knowing how C files are supposed to be structured",
+        "minutes": 4,
+        "resolved_by": "problem.md 'Where to start' steps"
+      },
+      {
+        "what": "Counting the 24 display columns and spaces by hand",
+        "minutes": 5,
+        "resolved_by": "problem.md examples E3/E4"
+      },
+      {
+        "what": "Mixed up two hex cases in the quadrature decode switch",
+        "minutes": 2,
+        "resolved_by": "check output and re-reading example E1"
+      }
+    ],
+    "confusing_terms": [
+      "quadrature",
+      "gross edge",
+      "settle",
+      "raw condition",
+      "detent",
+      "quarter step"
+    ],
+    "best_moment": "The second twin run went 17/17 and both red checks turned green at once.",
+    "worst_moment": "Opening medpanel.c and seeing an empty mp_app with k_sleep(K_FOREVER) and no idea what C expects there.",
+    "suggestions": [
+      "Cut the problem statement, the tables and examples are enough.",
+      "Give a tiny commented C skeleton for mp_app so C beginners see the loop shape.",
+      "Show a concrete before/after row 1 string for the alarm clear case."
+    ],
+    "session_rules": [
+      "Blocks of 20 minutes and the typed-lines meter were fine, though charging a block by typed lines is weird when deleting is free.",
+      "Two twin runs for a full pass felt generous; fewer runs would still be ok."
+    ],
+    "quote": "Dude, it's just a state machine with a screen, the twin is cool, but skip the 200 lines of text and look at the examples."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

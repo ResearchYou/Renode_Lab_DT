@@ -1,0 +1,177 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp16-l2--andrei-ionescu--20261231T063629Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/medpanel:mp16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 31.43,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 110,
+      "minutes": 31.4,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 351530,
+        "output": 5418,
+        "reasoning": 4033
+      },
+      "wall_seconds": 171.3,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:36:43Z",
+      "minute": 0.0,
+      "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+      "wall_seconds": 47.7,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 41.693,
+      "memory_peak_bytes": 919117824,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T06:38:20Z",
+      "minute": 31.43,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+      "wall_seconds": 49.4,
+      "queue_seconds": 5.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.515,
+      "memory_peak_bytes": 934608896,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp16-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp16-l1, mp16-l2); mp15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now mp16-l1, mp16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3"
+  ],
+  "tokens_total": {
+    "input": 351530,
+    "output": 5418,
+    "reasoning": 4033
+  },
+  "wall_seconds": 171.3,
+  "queue_seconds_total": 11.9,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Briefly orienting myself in the Zephyr devicetree and overlay files before realizing medpanel.c only needed the provided C API; no HAL-style names exist here",
+        "minutes": 5,
+        "resolved_by": "reading the starter code and medpanel.h"
+      }
+    ],
+    "confusing_terms": [
+      "annunciated",
+      "hover-on / hover-off",
+      "gross edge",
+      "settle"
+    ],
+    "best_moment": "The second run came back 36/36 with all nine level-2 checks fixed in one pass.",
+    "worst_moment": "Typing 110 lines in one go got billed as 31 minutes of my session because the typing pace was 70 lines.",
+    "suggestions": [
+      "Put the clear thresholds next to the trip thresholds in mp_pure.c/h instead of only in the statement table.",
+      "Drop or explain the unused-looking mp_on_input IRQ API since 10 ms polling is clearly sufficient.",
+      "Show the graded rule list before the first run so I don't have to read the whole checks table up front."
+    ],
+    "session_rules": [
+      "The time accounting is weird: 110 typed lines in a 20-minute block with a 70-line pace cost 31.4 minutes of session time, almost two blocks, even though the actual coding felt like 10 minutes.",
+      "Wasting a run on the untouched starter just to see the baseline was on me, but the statement already spoiling the 14/36 baseline made me skip that step next time."
+    ],
+    "quote": "Solid bare-metal polling exercise \u2014 I did it in one shot, though I barely touched Zephyr itself and the line-paced clock is strange."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

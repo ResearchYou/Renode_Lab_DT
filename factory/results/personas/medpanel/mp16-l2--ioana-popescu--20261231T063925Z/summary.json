@@ -1,0 +1,190 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp16-l2--ioana-popescu--20261231T063925Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 71.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 177712,
+        "output": 2653,
+        "reasoning": 2649
+      },
+      "wall_seconds": 101.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 46,
+      "minutes": 36.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 266903,
+        "output": 2302,
+        "reasoning": 1842
+      },
+      "wall_seconds": 76.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:40:15Z",
+      "minute": 34.4,
+      "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+      "wall_seconds": 47.4,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 42.199,
+      "memory_peak_bytes": 965177344,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T06:41:29Z",
+      "minute": 71.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+      "wall_seconds": 47.6,
+      "queue_seconds": 5.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 42.391,
+      "memory_peak_bytes": 922988544,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp16-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp16-l1, mp16-l2); mp15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now mp16-l1, mp16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3"
+  ],
+  "tokens_total": {
+    "input": 444615,
+    "output": 4955,
+    "reasoning": 4491
+  },
+  "wall_seconds": 178.1,
+  "queue_seconds_total": 10.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 71,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "understanding how the buzzer pattern, silence and re-sound interact in the rules",
+        "minutes": 15,
+        "resolved_by": "rereading rules R10-R12 in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "annunciated",
+      "latched",
+      "gross edge",
+      "half-period"
+    ],
+    "best_moment": "Seeing 36/36 and all checks green on the second run after the buzzer code compiled with no errors.",
+    "worst_moment": "The first run scored 23/36 with five buzzer-related checks red and I was not sure I had understood the silence rules correctly.",
+    "suggestions": [
+      "Add one more worked log example showing a priority change while the buzzer is toggling, so the pattern rule is easier to picture."
+    ],
+    "session_rules": [
+      "The 25-lines-per-block pace was a bit strict for this task; typing 43 lines in block 1 cost 34 minutes. The 50-line hard allowance was clear, but I had to re-check typing-left before running so I would not exceed it. Having 18 runs felt generous, and the block boundaries stopped me mid-task even when I was making progress."
+    ],
+    "quote": "It is a long but fair lab: the starter already works, and once the buzzer and latch rules click the whole panel behaves."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

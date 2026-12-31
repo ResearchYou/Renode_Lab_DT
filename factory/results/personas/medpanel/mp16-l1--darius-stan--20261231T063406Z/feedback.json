@@ -1,0 +1,32 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Staring at medpanel.c and the Zephyr include, not knowing how C files are supposed to be structured", "minutes": 4, "resolved_by": "problem.md 'Where to start' steps"},
+    {"what": "Counting the 24 display columns and spaces by hand", "minutes": 5, "resolved_by": "problem.md examples E3/E4"},
+    {"what": "Mixed up two hex cases in the quadrature decode switch", "minutes": 2, "resolved_by": "check output and re-reading example E1"}
+  ],
+  "confusing_terms": ["quadrature", "gross edge", "settle", "raw condition", "detent", "quarter step"],
+  "best_moment": "The second twin run went 17/17 and both red checks turned green at once.",
+  "worst_moment": "Opening medpanel.c and seeing an empty mp_app with k_sleep(K_FOREVER) and no idea what C expects there.",
+  "suggestions": [
+    "Cut the problem statement, the tables and examples are enough.",
+    "Give a tiny commented C skeleton for mp_app so C beginners see the loop shape.",
+    "Show a concrete before/after row 1 string for the alarm clear case."
+  ],
+  "session_rules": ["Blocks of 20 minutes and the typed-lines meter were fine, though charging a block by typed lines is weird when deleting is free.", "Two twin runs for a full pass felt generous; fewer runs would still be ok."],
+  "quote": "Dude, it's just a state machine with a screen, the twin is cool, but skip the 200 lines of text and look at the examples."
+}

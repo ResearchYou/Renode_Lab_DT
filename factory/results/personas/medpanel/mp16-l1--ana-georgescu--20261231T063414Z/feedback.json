@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 33,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "deciding whether to decode quadrature in the 10 ms poll loop (fast turns could alias into a both-lines-changed state) or on the input edge callback; chose the callback", "minutes": 3, "resolved_by": "own analysis, no hint"}
+  ],
+  "confusing_terms": [],
+  "best_moment": "The host suite went 21/21 on the first check and the twin then returned 17/17 in a single clean run.",
+  "worst_moment": "There was no real failure, only a short hesitation over whether the level-1 encoder needs debounce or edge-callback sampling to survive bounces and fast turns.",
+  "suggestions": [
+    "Add a short note or sample test showing that a 10-20 ms poll can miss quarter steps faster than the loop, so edge-callback decoding is the safer default.",
+    "Add a sample test or explicit statement on whether row 1 must be space-padded to all 24 columns when clearing a longer alarm name, and whether showing only ALARM NONE in columns 0-9 is enough.",
+    "A sample test for battery below 15 and a simultaneous occlusion+air overlap would make the priority and trip-boundary cases fully self-checking on the host."
+  ],
+  "session_rules": [
+    "The typing-pace accounting was surprising: 117 typed lines in one block was under the 160-line hard allowance but was charged as 29.2 minutes of session time, which is not obvious when you start writing.",
+    "The 20.7 s simulated run is short relative to the real-world panel behavior being modeled, though adequate for the rules being graded.",
+    "Having both check (free, host tests) and run-twin (limited runs) split the feedback loop cleanly."
+  ],
+  "quote": "A precise, well-specified level-1 embedded exercise that I solved in one block; students will mainly trip over the encoder debounce/aliasing choice and the push-toggle debounce."
+}

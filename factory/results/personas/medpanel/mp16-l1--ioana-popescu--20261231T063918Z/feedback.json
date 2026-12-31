@@ -1,0 +1,41 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Understanding exactly when the 30 ms debounce window starts in mp_debounce_step",
+      "minutes": 10,
+      "resolved_by": "re-reading the pure function contract and the E2 example in problem.md"
+    }
+  ],
+  "confusing_terms": [
+    "gross edge",
+    "detent vs quarter step wording in the terms table",
+    "trip threshold direction for low conditions"
+  ],
+  "best_moment": "Seeing all 21 host test cases pass on the first check after writing the five pure functions.",
+  "worst_moment": "The anxious wait before the first digital twin run, wondering whether polling every 10 ms would miss encoder bounce.",
+  "suggestions": [
+    "Give one small worked example of formatting the 24-column display rows without the trailing string terminator.",
+    "Mention in the starter comment which input bits are encoder A and B so students do not have to search the statement.",
+    "The report could show which exact events caused a failed check instead of only pass/fail."
+  ],
+  "session_rules": [
+    "The typing pace of about 25 lines per block felt tight when writing two whole source files; splitting the work across blocks helped.",
+    "The blocks and allowance were explained clearly at the start, though the 50-line hard limit was a bit stressful."
+  ],
+  "quote": "It was actually a very clear embedded lab: the pure functions give quick feedback, and seeing the panel come alive on the twin was satisfying."
+}
