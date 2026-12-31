@@ -388,7 +388,9 @@ KERNEL_CALLS = {
     "k_mem_domain_init": ("struct k_mem_partition *parts[]", "array of pointers"),
     "k_mem_domain_add_partition": ("int k_mem_domain_add_partition(struct k_mem_domain *domain, struct k_mem_partition *part);", ""),
     "k_mem_domain_add_thread": ("int k_mem_domain_add_thread(struct k_mem_domain *domain, k_tid_t thread);", ""),
-    "K_MEM_PARTITION_DEFINE": ("#define K_MEM_PARTITION_DEFINE(name, start, size, attr)", "K_MEM_PARTITION_P_RW_U_RW"),
+    # Three of five persona sessions of pt02-l1 lost a run to the macro (static assertion on a linker symbol).
+    "struct k_mem_partition": ("struct k_mem_partition { uintptr_t start; size_t size; k_mem_partition_attr_t attr; };",
+                               "`K_MEM_PARTITION_DEFINE` does not compile here"),
     "z_libc_partition": ("extern struct k_mem_partition z_libc_partition;", "zephyr/sys/libc-hooks.h"),
     "k_thread_create": ("k_timeout_t delay);", "K_USER | K_INHERIT_PERMS"),
     "k_thread_start": ("static inline void k_thread_start(k_tid_t thread)", ""),
