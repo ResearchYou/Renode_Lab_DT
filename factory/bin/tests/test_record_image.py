@@ -68,3 +68,17 @@ def test_only_the_scenario_changes(tmp_path):
     assert other == before[1].split("  Other:")[1]
     assert f"commit: {head}\n" in demo and "expected_commit" not in demo and "note: 'two packs'" in demo
     assert "pack: ~/lab-runs/d02/pack/l2\n" in demo and "image: renode-lab/demo:d02-l2" in demo and "d01" not in demo and "supplementary" not in demo
+
+
+def test_a_short_worktree_name_lies_under_worktrees(tmp_path):
+    tree = tmp_path / "wts" / "demo-scn"
+    git = ["git", "-C", str(tree), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", str(tree)], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+    head = subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    (tmp_path / "registry-sources.yaml").write_text(f"worktrees: {tmp_path}/wts\n" + SOURCES.format(tree="demo-scn"))
+    (tmp_path / "pack-commands.yaml").write_text(COMMANDS.format(tree=tree))
+    done = subprocess.run([sys.executable, str(TOOL), "demo", "d02", head[:8], "--commit", head[:8], "--packs", "/p",
+                           "--results", str(tmp_path)], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert "{worktree: demo-scn, " in (tmp_path / "registry-sources.yaml").read_text()
