@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 03:35
+Last update: 2026-12-31 03:40
 
 ## Clock
 
@@ -49,8 +49,9 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
 4. AquaLine `aql27` clean -> margins, registry, pack-commands entry (drop `expected_commit`), old sessions carried. Its level 2 round starts by itself in chain D.
-5. `au04` is closed (LEDGER 03:35). **At 05:00** dispatch `w274-cl05` (CargoLog's `grade.py`, 6 pods, limit 07:30) and
-   `w275-pb07` (PartiSafe's two statements, no pods). When they end, `w277-pk-five` (five missing pack entries) and `w276-pk-halo` (HALO's pack command), both without pods, limit at most 10:50. To write: GaraVoce, VoltChain.
+5. `au04` is closed (LEDGER 03:35). Workers, two at a time beside the four persona sessions. **At 05:00** `w274-cl05` (CargoLog's `grade.py`, 6 pods, limit 07:30) and `w279-ss01`
+   (new scenario SlideStage: spec and host model in `~/lab-wt/slidestage-spec`, no pods, limit 09:30). When `cl05` ends `w275-pb07` (PartiSafe's two statements), then `w277-pk-five`, `w276-pk-halo`,
+   `w278-pk-gara` (missing pack commands and entries), all without pods, last dispatch about 09:00, limit at most 10:50. After the token's end they go to Sonnet, two at a time. VoltChain's entry is written.
 6. Rounds after chains C and D: GhostTag 2, UndaVerde 1 to 3 on `uv18`, PressGuard 1 to 4 on `ps22`;
    at most six streams with the workers; pass `TOKEN_GUARD`, `TOKEN_END` and `WALL_MIN`.
 7. `ps22` clean -> registry entry, `pack-commands.yaml` entry, pairs with node logs, new rounds on four levels

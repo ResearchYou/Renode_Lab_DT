@@ -496,3 +496,27 @@ scenarios:
         given: []
         expected: ['tests/mutations/EXPECTED_L4']
         image: renode-lab/yubikey:yk19-l4
+  VoltChain:
+    worktree: ~/lab-audit/bms
+    commit: 2fb978fd
+    generator: 'LABKIT_PATH=$HOME/Renode_Lab_DT-factory/factory/kit sh trusted/tools/run_mutations.sh prepare {level} {out}'
+    note: 'levels 1-3, one pack a level; the images are 28ebaed0'
+    levels:
+      1:
+        pack: ~/lab-runs/bms16/packs/bms16-l1
+        rows: ['~/lab-runs/bms16/l1-fix-260123/ROWS.tsv', '~/lab-runs/bms16/l1-flood-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx1-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx2-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx3-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx4-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx5-260123/ROWS.tsv', '~/lab-runs/bms16/l1-pair-260123/ROWS.tsv', '~/lab-runs/bms16/l1-probes-260123/ROWS.tsv', '~/lab-runs/bms16/l1-red-260123/ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/bms:bms16-l1
+      2:
+        pack: ~/lab-runs/bms16/packs/bms16-l2
+        rows: ['~/lab-runs/bms16/l2-fix-260123/ROWS.tsv', '~/lab-runs/bms16/l2-flood-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx1-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx2-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx3-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx4-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx5-260123/ROWS.tsv', '~/lab-runs/bms16/l2-pair-260123/ROWS.tsv', '~/lab-runs/bms16/l2-probes-260123/ROWS.tsv', '~/lab-runs/bms16/l2-red-260123/ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/bms:bms16-l2
+      3:
+        pack: ~/lab-runs/bms16/packs/bms16-l3
+        rows: ['~/lab-runs/bms16/l3-fix-260123/ROWS.tsv', '~/lab-runs/bms16/l3-flood-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx1-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx2-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx3-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx4-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx5-260123/ROWS.tsv', '~/lab-runs/bms16/l3-pair-260123/ROWS.tsv', '~/lab-runs/bms16/l3-probes-260123/ROWS.tsv', '~/lab-runs/bms16/l3-red-260123/ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/bms:bms16-l3
