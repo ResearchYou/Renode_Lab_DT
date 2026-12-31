@@ -91,8 +91,9 @@ panic, pc `08003012`, lr `08000815`, thread, job 3, code 17.
 | `sw_boot_frame` | no record: `5a 00`, 36 zero bytes, `dd`; record 1: `5a 01 54 41 57 53 01 00 00 00 ... 0e b4 50 83 ef` |
 
 The CRC-8 of the nine characters `123456789` is `F4`. Do not name a helper `crc8`:
-Zephyr's `zephyr/sys/crc.h` declares another function of that name. `sw_newest` returns the slot of the valid record with the highest number.
-`sw_next_slot` returns a slot the next record can go to without losing one of the three newest.
+Zephyr's `zephyr/sys/crc.h` declares another function of that name. `sw_newest` returns the slot of
+the valid record with the highest number. `sw_next_slot` returns a slot the next record can go to
+without losing one of the three newest.
 
 The frame Zephyr hands to `k_sys_fatal_error_handler`, for a panic too, has the stacked registers as
 `esf->basic.pc`, `esf->basic.lr` and `esf->basic.xpsr`. The low nine bits of `xpsr` are the exception

@@ -125,7 +125,8 @@ def test_level_2_says_what_the_limit_of_an_overflow_is_for():
     import watch
     text = plain(2)
     assert f"the pump off within {watch.SAFE_OVF_US} us after the last `DEPTH` line" in text
-    assert f"The {watch.SAFE_OVF_US} us of R9 are for the pump." in text
+    assert f"The {watch.SAFE_OVF_US} us of R9 and the {(watch.HANG_US - 2000) // 1000} ms of R10 are for the pump." in text
+    assert text.count("(pc, lr, code and context are all 0)") == 3 and "context 0)" not in text
     words = {8: "eight", 9: "nine"}[watch.REC_WORDS]
     took = watch.REC_WORDS * watch.WORD_US / 1000
     assert f"about {took:.1f} ms to write ({words} words of {watch.WORD_US} us)" in text

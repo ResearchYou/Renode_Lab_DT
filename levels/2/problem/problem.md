@@ -28,14 +28,14 @@ run a job at once.
 
 | # | Requirement | Limit | Where the number comes from | Check |
 |---|---|---|---|---|
-| R9 | A stack overflow leaves a record of kind 3 naming the job on the overflowing worker (pc, lr, code and context 0), and the pump is off | the pump off within 3000 us after the last `DEPTH` line; the record is due before the reset | a tick of sleep and the handler are at most 1150 us | `overflow` |
-| R10 | A job that does not return is recorded as kind 4 with its id (pc, lr, code and context 0), and the pump is off | 100 ms after the job starts, with 2 ms allowed for the grain of the clock | a 500 us tick; leave room, the clock's grain can make a timer expire early | `supervision` |
+| R9 | A stack overflow leaves a record of kind 3 naming the job on the overflowing worker (pc, lr, code and context are all 0), and the pump is off | the pump off within 3000 us after the last `DEPTH` line; the record is due before the reset | a tick of sleep and the handler are at most 1150 us | `overflow` |
+| R10 | A job that does not return is recorded as kind 4 with its id (pc, lr, code and context are all 0), and the pump is off | 100 ms after the job starts, with 2 ms allowed for the grain of the clock | a 500 us tick; leave room, the clock's grain can make a timer expire early | `supervision` |
 | R11 | No healthy job is taken for hung | a healthy job ends within 40 ms | the bench draws none longer than 36 ms | `supervision` |
 | R12 | After a cut, the next boot reports the newest complete record of the store: the one before the torn one, or the silent record if one is owed for the job that was running. The torn slot is used by the next record, which may be that one | exact | the check value | `cut` |
 | R13 | A job that dies silently is named at the next boot (below) | before the boot report, which is due 20 ms after the reset | | `silent-death` |
 
-The 3000 us of R9 are for the pump. The record alone takes about 4.7 ms to write (nine words of
-523 us) and has until the reset. A record names the id given to `sw_job_begin`, not the worker's
+The 3000 us of R9 and the 100 ms of R10 are for the pump. The record alone takes about 4.7 ms to
+write (nine words of 523 us) and has until the reset. A record names the id given to `sw_job_begin`, not the worker's
 number 1 to 3.
 
 ## The silent death
@@ -44,7 +44,7 @@ number 1 to 3.
    is reset as usual.
 2. At boot, if a job had begun and not ended in the life before, and that life left no valid record
    newer than the job's beginning, write one record of kind 5 (silent) that names the job (pc, lr,
-   code and context 0) with the next sequence number into the slot `sw_next_slot` gives, before the
+   code and context are all 0) with the next sequence number into the slot `sw_next_slot` gives, before the
    boot report, which carries it.
 3. It holds the pump off until the acknowledgement, like any record.
 4. Words 64..127 of the store are yours; what you keep there to know this is your design.
