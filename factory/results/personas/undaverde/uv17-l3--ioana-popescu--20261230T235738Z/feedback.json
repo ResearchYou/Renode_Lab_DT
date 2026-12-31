@@ -1,0 +1,31 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 70,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding what PREEMPT/RELEASE should do to the state machine and how to keep yellow/all-red and the pedestrian clearance safe while holding a group green", "minutes": 20, "resolved_by": "reading the R12 wording and experimenting in control.c"},
+    {"what": "After adding PH_PREEMPT_G, the run showed CROSS green followed by MG and commanded green off for 5045 ms; I had not noticed seq_aspects was still called with preempt_group hardcoded to 0", "minutes": 15, "resolved_by": "reading the failed report and checking the uv_lamps call"}
+  ],
+  "confusing_terms": ["MG abbreviation in the phase-order report", "PH_PREEMPT_G preempt_group argument", "slew / ppm wording", "preemption vs plan-change wording about cycles not judged"],
+  "best_moment": "Seeing 39/39 points and 19/19 checks pass after fixing the single held_group argument in the lamp call.",
+  "worst_moment": "The run after my first preemption attempt broke phase-order, minimum green and pedestrian checks, and the report only said CROSS green was followed by MG, which took me a while to decode.",
+  "suggestions": [
+    "Spell out lamp group names in failure messages instead of MG/CG abbreviations.",
+    "Mention in the header/comment that seq_aspects takes the preempt_group from held state, since the hardcoded 0 in control.c is easy to miss.",
+    "Show the typed-line cost earlier while editing so it is harder to go over the block allowance.",
+    "Maybe add one hint about the state-machine approach to holding a green through PREEMPT."
+  ],
+  "quote": "It was scary when all the level 2 checks turned red, but once preemption worked the wave and plan change all fit together and I actually understand the state machine now."
+}

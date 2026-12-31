@@ -1,0 +1,194 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l3--sofia-martins--20261231T003208Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv17-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 58.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 239441,
+        "output": 3074,
+        "reasoning": 9141
+      },
+      "wall_seconds": 150.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 57,
+      "minutes": 38.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 567198,
+        "output": 4151,
+        "reasoning": 8921
+      },
+      "wall_seconds": 488.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T00:36:19Z",
+      "minute": 58.0,
+      "image_digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+      "wall_seconds": 375.7,
+      "queue_seconds": 86.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker2",
+      "cmd_seconds": 289.272,
+      "memory_peak_bytes": 1075245056,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T00:32:54Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l3-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406"
+  ],
+  "tokens_total": {
+    "input": 806639,
+    "output": 7225,
+    "reasoning": 18062
+  },
+  "wall_seconds": 638.8,
+  "queue_seconds_total": 86.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The statement refers to rules R1..R10, R13 and R14 from levels 1 and 2 without giving their text, so I had to infer them from the summary and the existing control.c code.",
+        "minutes": 6,
+        "resolved_by": "reading the level 2 code and its comments"
+      },
+      {
+        "what": "Deciding when a new plan may be applied without breaking a green or a running pedestrian clearance.",
+        "minutes": 5,
+        "resolved_by": "worked out from R11 and the 'two cycles' explanation"
+      },
+      {
+        "what": "Deciding whether RESET restores the boot plan and whether the preempted green must last 1000 ms before RELEASE leads to yellow.",
+        "minutes": 4,
+        "resolved_by": "interpreted the statement literally and reused CUT_GREEN_MS"
+      }
+    ],
+    "confusing_terms": [
+      "CRC / CRC-16/CCITT-FALSE",
+      "R1..R10, R13, R14 (referenced but not included in the level 3 statement)",
+      "u32, u16, u8",
+      "payload",
+      "MAIN / CROSS (clear from the code but not explicitly defined)",
+      "preemption",
+      "holdover",
+      "slew"
+    ],
+    "best_moment": "Seeing the first twin run pass all 39 of 39 points, including plan-change and preemption, after expecting at least one timing bug.",
+    "worst_moment": "Typing-left told me my edit was 62 lines and 2 lines over the 60-line block allowance, so I had to compress two statements onto one line to continue.",
+    "suggestions": [
+      "Briefly define CRC or point to the given crc16_ccitt_false implementation.",
+      "Include the full text of R1..R10, R13 and R14 or state explicitly that only the summary is needed.",
+      "Define u32/u16/u8 and MAIN/CROSS once in the statement.",
+      "Mention the plan_decode edge case when cycle is smaller than main + 800.",
+      "The 60-line typing allowance is tight for editing control.c coherently; consider a slightly higher allowance for level 3."
+    ],
+    "quote": "The level 3 state machine is challenging but the worked examples and clear report make it very learnable, if you are ready to read the existing code carefully for the rules the statement only summarises."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 53,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "pedestrian check kept losing exactly one walk per controller after preemption; the report only said '3 walks for 4 presses' with no times, so I had to reason through the phase transitions myself", "minutes": 13, "resolved_by": "found it by reading my own WAIT_ALIGN transition; hint 1 pointed to centre.log which was not in the workspace"}
+  ],
+  "confusing_terms": ["clearance finish first during preemption", "return to the grid within two cycles", "slew"],
+  "best_moment": "Seeing 39/39 go green with everything passing after one tiny consume=0 fix.",
+  "worst_moment": "Three runs in a row failing the pedestrian check with the same off-by-one-walk symptom and no per-event timing in the report.",
+  "suggestions": [
+    "Make the hint 1 reference to centre.log actually exist in the workspace or point to the run log instead.",
+    "In the pedestrian failure, print the timestamp of the press and the nearest walk so I can see which one was dropped.",
+    "Keep the run-twins fast; the 4-minute loop is fine but wall-clock timeouts wasted a run."
+  ],
+  "quote": "Cool traffic-lab sim, but the tick-level ped failure messages could tell you which press got dropped instead of making you re-derive the whole state machine."
+}

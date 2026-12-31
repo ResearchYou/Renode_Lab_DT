@@ -1,0 +1,42 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 3, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The statement refers to rules R1..R10, R13 and R14 from levels 1 and 2 without giving their text, so I had to infer them from the summary and the existing control.c code.", "minutes": 6, "resolved_by": "reading the level 2 code and its comments"},
+    {"what": "Deciding when a new plan may be applied without breaking a green or a running pedestrian clearance.", "minutes": 5, "resolved_by": "worked out from R11 and the 'two cycles' explanation"},
+    {"what": "Deciding whether RESET restores the boot plan and whether the preempted green must last 1000 ms before RELEASE leads to yellow.", "minutes": 4, "resolved_by": "interpreted the statement literally and reused CUT_GREEN_MS"}
+  ],
+  "confusing_terms": [
+    "CRC / CRC-16/CCITT-FALSE",
+    "R1..R10, R13, R14 (referenced but not included in the level 3 statement)",
+    "u32, u16, u8",
+    "payload",
+    "MAIN / CROSS (clear from the code but not explicitly defined)",
+    "preemption",
+    "holdover",
+    "slew"
+  ],
+  "best_moment": "Seeing the first twin run pass all 39 of 39 points, including plan-change and preemption, after expecting at least one timing bug.",
+  "worst_moment": "Typing-left told me my edit was 62 lines and 2 lines over the 60-line block allowance, so I had to compress two statements onto one line to continue.",
+  "suggestions": [
+    "Briefly define CRC or point to the given crc16_ccitt_false implementation.",
+    "Include the full text of R1..R10, R13 and R14 or state explicitly that only the summary is needed.",
+    "Define u32/u16/u8 and MAIN/CROSS once in the statement.",
+    "Mention the plan_decode edge case when cycle is smaller than main + 800.",
+    "The 60-line typing allowance is tight for editing control.c coherently; consider a slightly higher allowance for level 3."
+  ],
+  "quote": "The level 3 state machine is challenging but the worked examples and clear report make it very learnable, if you are ready to read the existing code carefully for the rules the statement only summarises."
+}

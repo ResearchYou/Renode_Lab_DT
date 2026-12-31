@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 84,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "After my first run, controller 1 had a cycle of 18934 ms instead of 9469 ms and the green wave failed; I measured the phase durations on my local clock while the corridor clock was being corrected by slew_ppm, so the phase could overshoot 0 and wait a whole extra cycle. I resolved it by reasoning from the report and switching the phase timings to corridor time.",
+      "minutes": 24,
+      "resolved_by": "own reasoning from the run report"
+    }
+  ],
+  "confusing_terms": [
+    "CRC-16/CCITT-FALSE reflection and final XOR wording",
+    "slew_ppm and gradual cycle correction (600 ppm over a cycle)",
+    "holdover / rejoin without a jump",
+    "corridor_phase and offset meaning at first"
+  ],
+  "best_moment": "Seeing all 17 checks pass with 34/34 points, especially the green wave band at 0.999 after I understood the corridor clock timing.",
+  "worst_moment": "The first run failing cycle-split with 18934 ms exactly twice the plan cycle while I thought my alignment code was correct.",
+  "suggestions": [
+    "In the report, say briefly why a cycle was too long (for example whether a wait-align state held for an extra cycle), so students can connect it to their code.",
+    "The problem statement could include one small worked example of how SYNC error maps to slew_ppm and cycle length.",
+    "The frame parser could mention whether malformed length bytes or multiple frames in one tick need handling."
+  ],
+  "quote": "It was hard and the timing part made my head spin, but once the corridor clock clicked it felt really good to see the green wave pass."
+}

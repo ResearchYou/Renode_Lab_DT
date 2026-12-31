@@ -1,0 +1,212 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l2--ioana-popescu--20261231T002342Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 70.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 198937,
+        "output": 1833,
+        "reasoning": 1529
+      },
+      "wall_seconds": 309.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 415559,
+        "output": 2447,
+        "reasoning": 20799
+      },
+      "wall_seconds": 482.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 13,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 476492,
+        "output": 2274,
+        "reasoning": 435
+      },
+      "wall_seconds": 353.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T00:32:03Z",
+      "minute": 60.0,
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 210.4,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 203.467,
+      "memory_peak_bytes": 1091870720,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T00:38:18Z",
+      "minute": 70.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 266.7,
+      "queue_seconds": 61.1,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 205.645,
+      "memory_peak_bytes": 1073242112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T00:24:01Z",
+      "exit_code": 0,
+      "wall_seconds": 284.8,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l2-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00"
+  ],
+  "tokens_total": {
+    "input": 1090988,
+    "output": 6554,
+    "reasoning": 22763
+  },
+  "wall_seconds": 1145.9,
+  "queue_seconds_total": 68.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 84,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "After my first run, controller 1 had a cycle of 18934 ms instead of 9469 ms and the green wave failed; I measured the phase durations on my local clock while the corridor clock was being corrected by slew_ppm, so the phase could overshoot 0 and wait a whole extra cycle. I resolved it by reasoning from the report and switching the phase timings to corridor time.",
+        "minutes": 24,
+        "resolved_by": "own reasoning from the run report"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-16/CCITT-FALSE reflection and final XOR wording",
+      "slew_ppm and gradual cycle correction (600 ppm over a cycle)",
+      "holdover / rejoin without a jump",
+      "corridor_phase and offset meaning at first"
+    ],
+    "best_moment": "Seeing all 17 checks pass with 34/34 points, especially the green wave band at 0.999 after I understood the corridor clock timing.",
+    "worst_moment": "The first run failing cycle-split with 18934 ms exactly twice the plan cycle while I thought my alignment code was correct.",
+    "suggestions": [
+      "In the report, say briefly why a cycle was too long (for example whether a wait-align state held for an extra cycle), so students can connect it to their code.",
+      "The problem statement could include one small worked example of how SYNC error maps to slew_ppm and cycle length.",
+      "The frame parser could mention whether malformed length bytes or multiple frames in one tick need handling."
+    ],
+    "quote": "It was hard and the timing part made my head spin, but once the corridor clock clicked it felt really good to see the green wave pass."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

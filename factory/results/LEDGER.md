@@ -5198,3 +5198,7 @@ fallback rule); I did the rest of the queue myself.
   Both are repaired in `dev/aqualine-sched`, not flown yet. AquaLine 2's persona round waits for that image (`aql27`).
 - **UndaVerde 1 (`uv17-l1`)**: 6 of 6, none at the first run, minutes 43 to 85, hints for one. All six failed on the same consequence of R6 (two presses before one CROSS green need two walks) and found it in a failed run. Write-up in
   `factory/results/personas/undaverde/README.md`.
+- 02:43: the pause that `busy-retry` refused was measured with full logs (`~/lab-runs/so03v`): 49.936 ms where 50 is the limit, 64 us short. The slack of 1 ms covers it. `text_alone_b` is void at seed 1 again on `aql26-l2`, so its row
+  in the matrix of `aql27` will show the repair of the burst.
+- 02:43: **UndaVerde 3 (`uv17-l3`)**: 6 of 6, three at the first judged run, minutes 28 to 70, one void run of 16. Right firmware took up to 236 s of the 250 s: the wider limits of `d5d0bce1` were needed. The statement of level 3 gives the rules of
+  levels 1 and 2 only "in short"; `uv18` will carry them in full.

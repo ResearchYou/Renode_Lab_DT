@@ -36,3 +36,33 @@ Six of six passed in their budget, none on the first judged run. The replay of t
 
 The typed-line allowance of the harness was complained about by four of six (it refuses `check` after the fact); that is the persona
 harness and not the scenario.
+
+## `uv17-l3`, 31 Dec 2026, 01:39 to 02:43
+
+Six of six passed in their budget of 120 minutes, three on the first judged run. Level 3 starts from a working level 2 solution, so the task is the
+preemption, the plan change and the holdover.
+
+| Persona | Minute of the pass | Judged runs | Void | Hints | Typed lines | SUS |
+|---|---:|---:|---:|---:|---:|---:|
+| Ana | 28 | 1 | 0 | 0 | 111 | 80 |
+| Andrei | 40 | 1 | 0 | 0 | 139 | 60 |
+| Cristian | 35 | 5 | 1 | 1 | 87 | 75 |
+| Darius | 51 | 3 | 0 | 3 | 44 | 42.5 |
+| Ioana | 70 | 4 | 0 | 0 | 88 | 75 |
+| Sofia | 58 | 1 | 0 | 0 | 72 | 65 |
+
+### What the round says
+
+1. **The two halves differ by care, not by knowledge.** Three read the given `seq_aspects` before they wrote and passed at once; the three others lost
+   runs to preemption (a walk dropped when the green was cut, `preempt_group` still 0 at the call, a full green waited for).
+2. **The limits of `uv17` were as tight as feared.** Right firmware took 204 to 236 s of processor time where 250 s was the budget and the evaluation had 290 s;
+   one run of 16 was void. `uv18` has 320 s and a wall limit of 480 s.
+3. **`pedestrian` fails without a time.** Cristian lost three runs to "3 walks for 4 presses", the same complaint as at level 1.
+
+### For the text of `uv18`
+
+- The statement names R1 to R10, R13 and R14 by number and gives them "in short": a level's statement has to be complete on its own (Sofia).
+- The three hints speak of `centre.log`, which is not in the workspace (Cristian).
+- The report says `MG` and `CG`: MAIN green, CROSS green (Ioana).
+- `control.c` hands `seq_aspects` a constant 0 as `preempt_group`: name it in the statement's list of what is left to do (Ioana, Ana).
+- When the time of a preemption begins and ends for the cycles that are not judged (Ana, Ioana); an example of PREEMPT and RELEASE with times (Darius).

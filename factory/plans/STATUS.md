@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 02:24
+Last update: 2026-12-31 02:44
 
 ## Clock
 
@@ -23,7 +23,6 @@ Last update: 2026-12-31 02:24
 | Id | What | Where | Limit |
 |---|---|---|---|
 | (`pb06`) | ended 02:22, partial; its last two pods (PartiSafe level 2: reference, never-sleeping rows, 20 starters) fly on, then I commit its work with kit 1.7.2 | `~/lab-runs/pb06/c-l2-*`, `~/lab-wt/partisafe-scn` | 02:45 |
-| `DAY31A` | persona rounds; `aql26-l1`, `cs17-l1`, `cs17-l2` done, now `uv17-l3` (last of this chain), two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
 | `DAY31B` | persona rounds; `gs08-l2`, `uv17-l1` done, now `uv17-l2`, two sessions at a time | `chain-day31b.sh` | the same |
 | `DAY31C` | after B: `mp15-l1`, `mp15-l2` (MedPanel's first rounds), then `qn24-l2` once `~/lab-runs/qn24l2/PROMOTED` exists | `chain-day31c.sh` | the same |
 | `au04` | five right designs nobody has flown: SkyPatch, UnderDeck 3, YubiKey 4, VanGate, PressGuard (brief `w268`, 10 pods) | `~/lab-runs/au04` (marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
@@ -34,7 +33,6 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 |---|---|---|
 | `~/lab-runs/qn24l1/` | QuakeNet `qn24` level 1, last 132 rows at 5 pods since 02:08, to about 06:00; level 2 is clean (mismatch 0 over its three directories, margins in `~/lab-scratch/qn24-l2-margins.json`). Then docs, registry, pack command, `touch ~/lab-runs/qn24l2/PROMOTED` | `b2261507` |
 | `~/lab-runs/ps22mx/` | PressGuard `ps22`, 542 rows on four levels since 02:16, about 12 h | `f95c0cdd` |
-| `~/lab-runs/so03v/` | two designs of `so03` with full logs on `aql26-l2`: how far beside 50 ms the refused pause was stamped (under 0.5 ms, by the report) | - |
 | `~/lab-scratch/lk18-carry.log` | surfaces of `lk18`, then eight old submissions of MeterLink 2 on `lk18-l2` (regression) | - |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs

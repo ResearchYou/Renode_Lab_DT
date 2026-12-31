@@ -1,0 +1,264 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l3--ioana-popescu--20261230T235738Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv17-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 70.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 621997,
+        "output": 6510,
+        "reasoning": 22434
+      },
+      "wall_seconds": 956.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 735836,
+        "output": 3005,
+        "reasoning": 3921
+      },
+      "wall_seconds": 1086.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T00:00:25Z",
+      "minute": 10.4,
+      "image_digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+      "wall_seconds": 266.3,
+      "queue_seconds": 6.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 259.542,
+      "memory_peak_bytes": 1100029952,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T00:05:19Z",
+      "minute": 24.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+      "wall_seconds": 294.7,
+      "queue_seconds": 35.7,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 258.957,
+      "memory_peak_bytes": 1089585152,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T00:14:05Z",
+      "minute": 69.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+      "wall_seconds": 353.2,
+      "queue_seconds": 72.0,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 281.205,
+      "memory_peak_bytes": 1060749312,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T00:20:30Z",
+      "minute": 70.4,
+      "retried": true,
+      "void_attempts": [
+        {
+          "firmware": "d36a4376821440dca9aa3b7918ec11b09b6c6dee94498d9415b12a413f82bfdc",
+          "tree": "5bb6833af1ee8ab60f4030ffb52a59005665085a660eb9ed8dcd8d100672b6f8",
+          "text": "seed 263358842: Renode was stopped by the wall clock limit after 255.99 s, with 218.722 s of processor time used. The wall limit of this run was 256 s; a wall limit is the platform's, not the firmware's. The evaluation was not judged and may be run again."
+        }
+      ],
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+      "wall_seconds": 664.8,
+      "queue_seconds": 396.6,
+      "n": 4,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 268.161,
+      "memory_peak_bytes": 1057095680,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T23:57:53Z",
+      "exit_code": 0,
+      "wall_seconds": 58.3,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T00:05:10Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-31T00:13:55Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (uv17-l2), level 3 (uv17-l3); uv17-l1: 4 of 4 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 4 sessions; uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l3-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406"
+  ],
+  "tokens_total": {
+    "input": 1357833,
+    "output": 9515,
+    "reasoning": 26355
+  },
+  "wall_seconds": 2042.7,
+  "queue_seconds_total": 511.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 70,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding what PREEMPT/RELEASE should do to the state machine and how to keep yellow/all-red and the pedestrian clearance safe while holding a group green",
+        "minutes": 20,
+        "resolved_by": "reading the R12 wording and experimenting in control.c"
+      },
+      {
+        "what": "After adding PH_PREEMPT_G, the run showed CROSS green followed by MG and commanded green off for 5045 ms; I had not noticed seq_aspects was still called with preempt_group hardcoded to 0",
+        "minutes": 15,
+        "resolved_by": "reading the failed report and checking the uv_lamps call"
+      }
+    ],
+    "confusing_terms": [
+      "MG abbreviation in the phase-order report",
+      "PH_PREEMPT_G preempt_group argument",
+      "slew / ppm wording",
+      "preemption vs plan-change wording about cycles not judged"
+    ],
+    "best_moment": "Seeing 39/39 points and 19/19 checks pass after fixing the single held_group argument in the lamp call.",
+    "worst_moment": "The run after my first preemption attempt broke phase-order, minimum green and pedestrian checks, and the report only said CROSS green was followed by MG, which took me a while to decode.",
+    "suggestions": [
+      "Spell out lamp group names in failure messages instead of MG/CG abbreviations.",
+      "Mention in the header/comment that seq_aspects takes the preempt_group from held state, since the hardcoded 0 in control.c is easy to miss.",
+      "Show the typed-line cost earlier while editing so it is harder to go over the block allowance.",
+      "Maybe add one hint about the state-machine approach to holding a green through PREEMPT."
+    ],
+    "quote": "It was scary when all the level 2 checks turned red, but once preemption worked the wave and plan change all fit together and I actually understand the state machine now."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}
