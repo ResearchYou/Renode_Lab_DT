@@ -15,7 +15,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | HALO | record | `dev/halo-sandbox` | `d8bfba9` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | record | `dev/pressguard-wire` | `00c84b7` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | record | `audit/underdeck` | `5c33cd9` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 57 (L1: 6 host_only, 25 killed, 1 red_team; L2: 1 host_only, 15 killed, 3 red_team; L3: 2 host_only, 7 killed, 1 survives; 1 solution) |
-| QuakeNet | record | `audit/quakenet` | `6978183` | 13 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 11 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
+| QuakeNet | record | `audit/quakenet` | `8812fa3` | 13 | 1 | L1: 173, L2: 136 | 10 | 92 (L1: 1 harness, 8 host_only, 45 killed, 11 red_team; L2: 8 host_only, 31 killed, 8 red_team, 10 solution) |
 | SkyPatch | record | `audit/skypatch` | `7532017` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
 | VanGate | record | `audit/vangate` | `af290b3` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 82 (L1: 54 killed, 28 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team, 1 solution; L3: 80 killed, 3 red_team, 1 solution) |
 | YubiKey | record | `dev/yubikey-l3-statement` | `eb97492` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 45, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
@@ -65,8 +65,8 @@ judged tree, from its own copy or from the name of the base image.
 | UnderDeck | 1 | `o15-l1` | d4b8a32 | 0fe0551e4bc1 | 1.5.0 | 7 of 7 | 3 of 3 | 31 of 31 | 0 | 0 |
 | UnderDeck | 2 | `o15-l2` | d4b8a32 | 210be3370560 | 1.5.0 | 5 of 5 | 3 of 3 | 16 of 16 | 0 | 0 |
 | UnderDeck | 3 | `o15-l3` | d4b8a32 | 158dcf9617fc | 1.5.0 | 5 of 5 | 3 of 3 | 10 of 10 | 0 | 0 |
-| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 1.6.0 | 12 of 12 | 2 of 2 | 53 of 53 | 0 | 0 |
-| QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 1.6.0 | 10 of 10 | 2 of 2 | 38 of 38 | 0 | 0 |
+| QuakeNet | 1 | `qn24-l1` | b226150 | f2d448cbec0c | 1.7.1 | 5 of 5 | 2 of 2 | 53 of 53 | 0 | 0 |
+| QuakeNet | 2 | `qn24-l2` | b226150 | a7d14280600f | 1.7.1 | 4 of 4 | 2 of 2 | 39 of 39 | 0 | 0 |
 | SkyPatch | 1 | `sp19-l1` | f4bbb42 | eb6b2354a2e2 | 1.6.0 | 26 of 26 | 2 of 2 | 25 of 25 | 0 | 0 |
 | VanGate | 1 | `vg11-l1` | 8147c3e | ff7cc6c45ba1 | 1.7.1 | 3 of 3 | 2 of 2 | 54 of 54 | 0 | 0 |
 | VanGate | 2 | `vg11-l2` | 8147c3e | 1be2cf91b429 | 1.7.1 | 3 of 3 | 2 of 2 | 64 of 64 | 0 | 0 |
@@ -252,8 +252,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UnderDeck | `o15-l3` (current) | 6 | 6 | 6 | 50.2 | 72.1 | 0 | 0 | 3 |
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
-| QuakeNet | `qn21` (current) | 6 | 6 | 6 | 98.8 | 65.8 | 1 | 0 | 4 |
-| QuakeNet | `qn21-l2` (current) | 6 | 6 | 6 | 94.8 | 64.2 | 0 | 0 | 4 |
+| QuakeNet | `qn21` | 6 | 6 | 6 | 98.8 | 65.8 | 1 | 0 | 4 |
+| QuakeNet | `qn21-l2` | 6 | 6 | 6 | 94.8 | 64.2 | 0 | 0 | 4 |
 | SkyPatch | `sp19-l1` (current) | 6 | 6 | 6 | 71.7 | 68.8 | 0 | 0 | 3 |
 | VanGate | `vg09-l1` | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
 | VanGate | `vg09-l2` | 6 | 6 | 5 | 52.6 | 74.6 | 0 | 1 | 4 |
@@ -285,7 +285,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PinVault | `pv11-l2` | 6 | 6 | 6 | 68.1 | 57.1 | 1 | 0 | 2 |
 | MeterLink | `lk12-l1` | 6 | 6 | 6 | 58.1 | 75.8 | 0 | 0 | 6 |
 | MeterLink | `lk12-l2` | 6 | 6 | 6 | 57.6 | 72.1 | 0 | 0 | 4 |
-| MedPanel | no round | | | | | | | | |
+| MeterLink | `lk18-l2` (current) | 6 | 6 | 6 | 59.9 | 70 | 0 | 0 | 5 |
+| MedPanel | `mp15-l1` (current) | 6 | 6 | 6 | 53.4 | 75 | 0 | 0 | 3 |
+| MedPanel | `mp15-l2` (current) | 6 | 6 | 6 | 35 | 72.5 | 0 | 0 | 5 |
 | GaraVoce | `gv04-l1` | 6 | 6 | 6 | 37 | 73.8 | 0 | 0 | 2 |
 | GaraVoce | `gv04-l2` | 6 | 6 | 6 | 36.2 | 69.2 | 1 | 0 | 3 |
 | CarpatSat | `cs13-l1` | 6 | 6 | 6 | 50.4 | 76.7 | 0 | 0 | 5 |
@@ -304,8 +306,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | `uv15-l2` | 6 | 6 | 6 | 71.9 | 61.7 | 0 | 0 | 3 |
 | UndaVerde | `uv15-l3` | 6 | 6 | 6 | 43.8 | 65 | 0 | 0 | 3 |
 | UndaVerde | `uv17-l1` (current) | 6 | 6 | 6 | 70.2 | 65.8 | 6 | 0 | 0 |
-| UndaVerde | `uv17-l3` (current) | 3 | 3 | 3 | 39.7 | 60.8 | 3 | 0 | 2 |
-| UndaVerde | `uv17-l2` (current) | 3 | 3 | 3 | 44.8 | 50.8 | 4 | 0 | 1 |
+| UndaVerde | `uv17-l3` (current) | 6 | 6 | 6 | 45.4 | 66.2 | 4 | 0 | 3 |
+| UndaVerde | `uv17-l2` (current) | 6 | 6 | 6 | 66.2 | 61.7 | 4 | 0 | 2 |
 | TimeCage | `tc11-l1` | 6 | 6 | 6 | 47.9 | 72.9 | 0 | 0 | 5 |
 | TimeCage | `tc11-l2` | 6 | 6 | 6 | 47.8 | 56.7 | 8 | 0 | 2 |
 | TimeCage | `tc11-l3` | 6 | 6 | 6 | 33.1 | 65.8 | 1 | 0 | 3 |
@@ -332,14 +334,14 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | HALO | `hc24-l1`, `hc24-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
 | PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
 | UnderDeck | `o15-l1`, `o15-l2`, `o15-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
-| QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
+| QuakeNet | `qn24-l1`, `qn24-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp19-l1` | none | `sp19-l1` | `sp16-l1` | none |
 | VanGate | `vg11-l1`, `vg11-l2`, `vg11-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk19-l2`, `yk19`, `yk19-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs08-l1`, `gs08-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l1`, `gs08-l2` | none |
 | PinVault | `pv12-l1`, `pv12-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
-| MeterLink | `lk18-l1`, `lk18-l2` | none | `lk12-l1`, `lk12-l2` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2`, `lk18-l1`, `lk18-l2` | none |
-| MedPanel | `mp15-l1`, `mp15-l2` | none | none | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp15-l1`, `mp15-l2` | none |
+| MeterLink | `lk18-l1`, `lk18-l2` | none | `lk12-l1`, `lk12-l2`, `lk18-l2` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2`, `lk18-l1`, `lk18-l2` | none |
+| MedPanel | `mp15-l1`, `mp15-l2` | none | `mp15-l1`, `mp15-l2` | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp15-l1`, `mp15-l2` | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs17-l1`, `cs17-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1`, `cs17-l2` | `cs12-l1` | none |
 | TideMark | `tm13-l1`, `tm13-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |

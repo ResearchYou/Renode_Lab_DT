@@ -266,43 +266,22 @@ scenarios:
         image: renode-lab/gridsync:gs08-l2
   QuakeNet:
     worktree: ~/lab-audit/quakenet
-    commit: 780bf1995cc41e82185169f41744354eb7bffaed
-    generator: 'python3 tests/mutations/pack.py {level} {out}'
-    note: 'levels 1-2, no given files; images qn21 and qn21-l2 are de6538a9, nothing that goes
-      into the image differs; the seed 1 packs are ~/lab-runs/qn21/pack/l<N> (rows files in
-      the batch directories), the second setting is ~/lab-scratch/qn23/pack-s2/l<N> made with
-      --seeds 2 (27 Dec: 67 and 52 labels, 0 differ; one EXPECTED-SETTINGS line at level 1:
-      bench-detect-2 flies its own fixed seed 10003, the other red-team rows 10001)'
+    commit: b2261507
+    generator: 'python3 tests/mutations/pack.py {level} {out} --seeds 1,2'
+    note: 'levels 1-2, one pack a level, both seeds in it; level 2 has its own EXPECTED file'
     levels:
       1:
-        pack: ~/lab-runs/qn21/pack/l1
-        rows: ['~/lab-runs/qn21/batch-l1-1346/ROWS.tsv', '~/lab-runs/qn21/l1-cheap-1555/ROWS.tsv', '~/lab-runs/qn21/l1-rest-1555/ROWS.tsv']
+        pack: ~/lab-runs/qn24/pack/l1
+        rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED']
-        image: renode-lab/quakenet:qn21
+        image: renode-lab/quakenet:qn24-l1
       2:
-        pack: ~/lab-runs/qn21/pack/l2
-        rows: ['~/lab-runs/qn21/batch-l2-1418/ROWS.tsv', '~/lab-runs/qn21/batch-l2m-1456/ROWS.tsv', '~/lab-runs/qn21/batch-l2ma-1506/ROWS.tsv', '~/lab-runs/qn21/l2-cheap-1555/ROWS.tsv', '~/lab-runs/qn21/l2-rest-1555/ROWS.tsv']
+        pack: ~/lab-runs/qn24/pack/l2
+        rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations_l2/EXPECTED']
-        image: renode-lab/quakenet:qn21-l2
-    supplementary:
-      - level: 1
-        name: pack-s2
-        pack: ~/lab-scratch/qn23/pack-s2/l1
-        rows: ['CHEAP.tsv', 'REST.tsv']
-        generator: 'python3 tests/mutations/pack.py {level} {out} --seeds 2'
-        given: []
-        expected: []
-        image: renode-lab/quakenet:qn21
-      - level: 2
-        name: pack-s2
-        pack: ~/lab-scratch/qn23/pack-s2/l2
-        rows: ['CHEAP.tsv', 'REST.tsv']
-        generator: 'python3 tests/mutations/pack.py {level} {out} --seeds 2'
-        given: []
-        expected: []
-        image: renode-lab/quakenet:qn21-l2
+        image: renode-lab/quakenet:qn24-l2
   TideMark:
     worktree: ~/lab-wt/tidemark-marks
     commit: 4c1767e22f9fd34bc8157981e8a8ecd3f4d65a51

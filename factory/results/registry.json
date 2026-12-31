@@ -9962,12 +9962,12 @@
    "worktree": "~/lab-audit/quakenet",
    "image": "quakenet",
    "images": {
-    "1": "qn21",
-    "2": "qn21-l2"
+    "1": "qn24-l1",
+    "2": "qn24-l2"
    },
    "persona_images": [
-    "qn21",
-    "qn21-l2"
+    "qn24-l1",
+    "qn24-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -10021,7 +10021,7 @@
     },
     {
      "tag": "qn21",
-     "level": "1",
+     "level": null,
      "last_started": "20261228T212810Z",
      "sessions": 6,
      "personas": 6,
@@ -10071,7 +10071,7 @@
    "carried": [],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "6978183f2fed84df8943b0771ac8d0c6243b1411",
+   "commit": "8812fa3c1d186481f72c6e688f291843333c072d",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -10147,8 +10147,8 @@
      "tests/mutations/EXPECTED",
      "tests/mutations_l2/EXPECTED"
     ],
-    "patches": 92,
-    "mutants": 91,
+    "patches": 93,
+    "mutants": 92,
     "red_team": [
      {
       "name": "known-answer",
@@ -10229,6 +10229,14 @@
     ],
     "solutions": [
      {
+      "name": "confirm-106",
+      "level": "2"
+     },
+     {
+      "name": "confirm-186",
+      "level": "2"
+     },
+     {
       "name": "pd-corner-0.7",
       "level": "2"
      },
@@ -10237,11 +10245,27 @@
       "level": "2"
      },
      {
+      "name": "pd-leaky-2-0.8",
+      "level": "2"
+     },
+     {
+      "name": "pd-leaky-2-1.0",
+      "level": "2"
+     },
+     {
       "name": "pd-leaky-0.7",
       "level": "2"
      },
      {
       "name": "pd-leaky-1.0",
+      "level": "2"
+     },
+     {
+      "name": "pd-two-highpasses-0.8",
+      "level": "2"
+     },
+     {
+      "name": "pd-two-highpasses-1.0",
       "level": "2"
      }
     ],
@@ -10261,14 +10285,15 @@
      },
      "2": {
       "killed": 31,
-      "host_only": 7,
+      "host_only": 8,
       "red_team": 8,
-      "solution": 4
+      "solution": 10
      }
     },
     "classes": {
      "host_only": [
       "compare-from-500",
+      "confirm-200",
       "confirm-49",
       "group-delay-24",
       "health-limit-0.04",
@@ -10333,6 +10358,11 @@
      },
      {
       "name": "parser-any-sender",
+      "level": "2",
+      "class": "host_only"
+     },
+     {
+      "name": "confirm-200",
       "level": "2",
       "class": "host_only"
      },
@@ -10412,9 +10442,9 @@
      "trusted/tools/grade.py:455",
      "trusted/tools/grade.py:571"
     ],
-    "kit_version": "1.6.0",
+    "kit_version": "1.7.1",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1"
    },
    "run": {
     "sandbox": [
@@ -10466,10 +10496,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "15a274cdbc9382ea0ef85f71e797cee395c8eda0",
+     "commit": "b2261507",
      "image": [
-      "quakenet:qn21",
-      "quakenet:qn21-l2"
+      "quakenet:qn24-l1",
+      "quakenet:qn24-l2"
      ],
      "margins": [
       {
@@ -10482,7 +10512,7 @@
        "worst": 0.0,
        "worst_draw": "seed 1",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
        "margin": 1.0
       },
       {
@@ -10495,7 +10525,7 @@
        "worst": 1.9029,
        "worst_draw": "seed 1",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
        "margin": 0.536
       },
       {
@@ -10505,11 +10535,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 0.98,
-       "worst_draw": "seed 8",
+       "worst": 0.92,
+       "worst_draw": "seed 10001",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.99
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
+       "margin": 0.991
       },
       {
        "check": "no-false-pick",
@@ -10518,11 +10548,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 62.0176,
-       "worst_draw": "seed 2",
+       "worst": 63.6879,
+       "worst_draw": "seed 10003",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.38
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
+       "margin": 0.363
       },
       {
        "check": "pick-accuracy",
@@ -10531,11 +10561,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 2.0,
-       "worst": 1.1228,
-       "worst_draw": "seed 8",
+       "worst": 1.12,
+       "worst_draw": "seed 1",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.439
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
+       "margin": 0.44
       },
       {
        "check": "pick-accuracy",
@@ -10544,11 +10574,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 73.8398,
-       "worst_draw": "seed 8",
+       "worst": 73.641,
+       "worst_draw": "seed 1",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.262
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
+       "margin": 0.264
       },
       {
        "check": "sensor-health",
@@ -10557,10 +10587,10 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0011,
-       "worst_draw": "seed 8",
+       "worst": 0.0009,
+       "worst_draw": "seed 10001",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
        "margin": 0.995
       },
       {
@@ -10573,7 +10603,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
        "margin": 1.0
       },
       {
@@ -10586,7 +10616,7 @@
        "worst": 5.1031,
        "worst_draw": "seed 2",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
        "margin": 0.271
       },
       {
@@ -10597,9 +10627,9 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0,
-       "worst_draw": "seed 2",
+       "worst_draw": "seed 10001",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
        "margin": 1.0
       },
       {
@@ -10610,9 +10640,9 @@
        "sense": "max",
        "limit": 2.0,
        "worst": 0.362,
-       "worst_draw": "seed 8",
+       "worst_draw": "seed 10003",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
        "margin": 0.819
       },
       {
@@ -10625,7 +10655,7 @@
        "worst": 3.421,
        "worst_draw": "seed 1",
        "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "drawn": "Renode, seeds 1, 2, 10001, 10003",
        "margin": 0.366
       },
       {
@@ -10637,8 +10667,8 @@
        "limit": 100.0,
        "worst": 0.0,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
        "margin": 1.0
       },
       {
@@ -10648,10 +10678,10 @@
        "unit": "s",
        "sense": "max",
        "limit": 4.1,
-       "worst": 1.9032,
-       "worst_draw": "seed 7",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
+       "worst": 1.9031,
+       "worst_draw": "seed 2",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
        "margin": 0.536
       },
       {
@@ -10661,11 +10691,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 0.92,
-       "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.991
+       "worst": 1.08,
+       "worst_draw": "seed 10001",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.989
       },
       {
        "check": "no-false-pick",
@@ -10674,11 +10704,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 74.3814,
-       "worst_draw": "seed 5",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.256
+       "worst": 66.2878,
+       "worst_draw": "seed 1",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.337
       },
       {
        "check": "pd-accuracy",
@@ -10687,11 +10717,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 5.0,
-       "worst": 3.3927,
-       "worst_draw": "seed 7",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.321
+       "worst": 3.3264,
+       "worst_draw": "seed 2",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.335
       },
       {
        "check": "pd-accuracy",
@@ -10700,11 +10730,11 @@
        "unit": "ln",
        "sense": "max",
        "limit": 0.4055,
-       "worst": 0.2742,
-       "worst_draw": "seed 7",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.324
+       "worst": 0.2647,
+       "worst_draw": "seed 10001",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.347
       },
       {
        "check": "peak-accuracy",
@@ -10713,11 +10743,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.02,
-       "worst_draw": "seed 5",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.9
+       "worst": 0.0171,
+       "worst_draw": "seed 2",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.914
       },
       {
        "check": "pick-accuracy",
@@ -10726,11 +10756,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 3.0,
-       "worst": 2.0546,
+       "worst": 2.0287,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.315
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.324
       },
       {
        "check": "pick-accuracy",
@@ -10739,11 +10769,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 74.3814,
-       "worst_draw": "seed 5",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.256
+       "worst": 66.2878,
+       "worst_draw": "seed 1",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.337
       },
       {
        "check": "sensor-health",
@@ -10752,11 +10782,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0027,
-       "worst_draw": "seed 5",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.986
+       "worst": 0.0023,
+       "worst_draw": "seed 10001",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.989
       },
       {
        "check": "sensor-health",
@@ -10767,8 +10797,8 @@
        "limit": 50,
        "worst": 0,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
        "margin": 1.0
       },
       {
@@ -10778,11 +10808,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 7.0,
-       "worst": 4.9228,
-       "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.297
+       "worst": 5.1325,
+       "worst_draw": "seed 10001",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.267
       },
       {
        "check": "station-audit",
@@ -10792,9 +10822,9 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0,
-       "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
+       "worst_draw": "seed 10001",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
        "margin": 1.0
       },
       {
@@ -10804,11 +10834,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 2.0,
-       "worst": 0.37,
-       "worst_draw": "seed 7",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.815
+       "worst": 0.362,
+       "worst_draw": "seed 1",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
+       "margin": 0.819
       },
       {
        "check": "tdma-discipline",
@@ -10819,8 +10849,8 @@
        "limit": 5.4,
        "worst": 3.44,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 2, 5, 7",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 2, 10001",
        "margin": 0.363
       }
      ],
@@ -10853,18 +10883,18 @@
    },
    "on_disk": [
     {
-     "tag": "qn21",
+     "tag": "qn24-l1",
      "level": "1",
-     "built_from": "de6538a923f56009f2ca59bdb6caf674e7f344af",
+     "built_from": "b22615079136390e421e9c9d05cc19a7cae423a3",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
-     "build_log": "/home/ultra/lab-runs/qn21/build-qn21.log",
+     "digest": "sha256:f2d448cbec0c476aa0e607229c2c239dcb85ef384ef257a6011258f0294f4362",
+     "build_log": "/home/ultra/lab-runs/qn24l1/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 12,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -10905,7 +10935,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn21s2/l1-cheap/output/batch/starter@s2",
+      "failed_run": "/home/ultra/lab-runs/qn24l1/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -10917,8 +10947,8 @@
       "same": [
        {
         "pair": [
-         "qn21/batch-l1-1346/p1 reference@s1",
-         "qn21/batch-l1-1346/p2 reference@s1-again"
+         "qn24l1/l1-first reference@s1",
+         "qn24l1/l1-first reference@s1-again"
         ],
         "files": [
          "logs/bench.log",
@@ -10992,18 +11022,18 @@
      }
     },
     {
-     "tag": "qn21-l2",
+     "tag": "qn24-l2",
      "level": "2",
-     "built_from": "de6538a923f56009f2ca59bdb6caf674e7f344af",
+     "built_from": "b22615079136390e421e9c9d05cc19a7cae423a3",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
-     "build_log": "/home/ultra/lab-runs/qn21/build-qn21-l2.log",
+     "digest": "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29",
+     "build_log": "/home/ultra/lab-runs/qn24l2/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 10,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -11050,7 +11080,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn21s2/l2-cheap/output/batch/starter@s2",
+      "failed_run": "/home/ultra/lab-runs/qn24l2/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -11062,8 +11092,8 @@
       "same": [
        {
         "pair": [
-         "qn21/batch-l2-1418/p2 reference@s1-again",
-         "qn21/batch-l2-1418/p1 reference@s1"
+         "qn24l2/l2-first reference@s1",
+         "qn24l2/l2-first reference@s1-again"
         ],
         "files": [
          "logs/bench.log",
@@ -11076,8 +11106,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 38,
-      "judged": 38,
+      "expected": 39,
+      "judged": 39,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -11112,10 +11142,16 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "confirm-106",
+        "confirm-186",
         "pd-corner-0.7",
         "pd-corner-1.0",
         "pd-leaky-0.7",
-        "pd-leaky-1.0"
+        "pd-leaky-1.0",
+        "pd-leaky-2-0.8",
+        "pd-leaky-2-1.0",
+        "pd-two-highpasses-0.8",
+        "pd-two-highpasses-1.0"
        ],
        "failed": [],
        "not_run": []
@@ -16032,6 +16068,30 @@
      "first_run_passes_untroubled": 4,
      "judged_failures": 2,
      "judged_failures_after_green_local": 2
+    },
+    {
+     "tag": "lk18-l2",
+     "level": "2",
+     "last_started": "20261231T032813Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 59.9,
+     "minutes_known": 6,
+     "mean_sus": 70.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 9,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 2
     }
    ],
    "carried": [],
@@ -16509,7 +16569,8 @@
    "image_tags": {
     "persona_rounds": [
      "lk12-l1",
-     "lk12-l2"
+     "lk12-l2",
+     "lk18-l2"
     ],
     "tree_docs": [
      "lk07-l1",
@@ -16752,7 +16813,56 @@
     "mp15-l2"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "mp15-l1",
+     "level": "1",
+     "last_started": "20261231T030628Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 53.4,
+     "minutes_known": 6,
+     "mean_sus": 75.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 5,
+     "local_checks": 5,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 2
+    },
+    {
+     "tag": "mp15-l2",
+     "level": "2",
+     "last_started": "20261231T033032Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 35.0,
+     "minutes_known": 6,
+     "mean_sus": 72.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
+    }
+   ],
    "carried": [],
    "error": null,
    "branch": "stm32f4/medpanel",
@@ -17231,7 +17341,10 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "mp15-l1",
+     "mp15-l2"
+    ],
     "tree_docs": [
      "mp08c-l1",
      "mp08c-l2",
@@ -21435,50 +21548,50 @@
     {
      "tag": "uv17-l3",
      "level": "3",
-     "last_started": "20261230T234921Z",
-     "sessions": 3,
-     "personas": 3,
-     "passed": 3,
-     "passed_in_budget": 3,
-     "median_minutes_at_pass": 39.7,
-     "minutes_known": 3,
-     "mean_sus": 60.8,
-     "hints_taken": 3,
-     "sessions_with_hints": 1,
+     "last_started": "20261231T003208Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 45.4,
+     "minutes_known": 6,
+     "mean_sus": 66.2,
+     "hints_taken": 4,
+     "sessions_with_hints": 2,
      "blocks_rejected": 0,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2,
-     "sessions_with_local_checks": 3,
-     "local_checks": 5,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 6,
+     "local_checks": 10,
      "local_checks_failed": 0,
      "sessions_failed_local_first": 0,
-     "first_run_passes_untroubled": 2,
-     "judged_failures": 2,
-     "judged_failures_after_green_local": 2
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 9,
+     "judged_failures_after_green_local": 9
     },
     {
      "tag": "uv17-l2",
      "level": "2",
-     "last_started": "20261231T000825Z",
-     "sessions": 3,
-     "personas": 3,
-     "passed": 3,
-     "passed_in_budget": 3,
-     "median_minutes_at_pass": 44.8,
-     "minutes_known": 3,
-     "mean_sus": 50.8,
+     "last_started": "20261231T004312Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 66.2,
+     "minutes_known": 6,
+     "mean_sus": 61.7,
      "hints_taken": 4,
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1,
-     "sessions_with_local_checks": 2,
-     "local_checks": 5,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 5,
+     "local_checks": 8,
      "local_checks_failed": 0,
      "sessions_failed_local_first": 0,
-     "first_run_passes_untroubled": 1,
-     "judged_failures": 6,
-     "judged_failures_after_green_local": 6
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 14,
+     "judged_failures_after_green_local": 14
     }
    ],
    "carried": [],

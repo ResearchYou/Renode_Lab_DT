@@ -55,7 +55,7 @@ scenarios:
     personas: quakenet
     image: quakenet
     replay:    {past_red_suite: QN_MATRIX=1, seed: QN_SEED}
-    record:    {worktree: ~/lab-audit/quakenet, ref: 6978183f, images: {1: qn21, 2: qn21-l2}}
+    record:    {worktree: ~/lab-audit/quakenet, ref: 8812fa3c, images: {1: qn24-l1, 2: qn24-l2}}   # qn21 (6978183f) until 31 Dec 05:36
   skypatch:
     title: SkyPatch
     personas: skypatch
