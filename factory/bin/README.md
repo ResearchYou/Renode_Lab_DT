@@ -38,6 +38,9 @@ A candidate becomes the record by an edit of the sources file, never by a tool. 
 3. a reference run that passed, a starter run that failed exactly as `baseline` says, and the
    mutant matrix, all of that build: item (l) is PASS;
 4. `gate <scenario>` without FAIL, and a sentence in the round's README for each UNKNOWN.
+5. what a student opens: `session.py extract` for each new tag, then `ide-check --all` without a line for the scenario. It works out
+   without docker what the IDE image of each level holds and compares it byte for byte with what the runtime image gives; no
+   persona session looks at the IDE.
 
 The commands and pod minutes of the runs that are still missing: [`../results/NEXT-RUNS.md`](../results/NEXT-RUNS.md)
 (for the heads it names; `registry` does not refresh it). `missing_rows.py IMAGE:TAG ROWS.tsv` lists the rows of a pack

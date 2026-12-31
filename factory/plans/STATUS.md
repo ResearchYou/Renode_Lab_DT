@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 13:03
+Last update: 2026-12-31 13:20
 
 ## Clock
 
@@ -21,9 +21,9 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2" (memory, CPU, beside what the workers hold already; "5400 3" when they hold nothing). Running: QuakeNet `qn25` level 2 (`c9089549`), CarpatSat `cs19` (`2ac7fe43`, 133 rows). Waiting, in this order: SkyPatch `sp21` (`2b1ee8b3`), VanGate `vg12` (`cb817b8c`), `qn25` level 1, HALO `hc25` (`1fddf450`, 222 rows), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`) | |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2" (memory, CPU, beside what the workers hold already; "5400 3" when they hold nothing). Running: QuakeNet `qn25` level 2 (`c9089549`, end about 13:55), CarpatSat `cs19` (`2ac7fe43`, about 13:50), SkyPatch `sp21` (`2b1ee8b3`). Waiting, in this order: VanGate `vg12` (`cb817b8c`), `qn25` level 1, HALO `hc25` (`1fddf450`, 222 rows), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`) | |
 | `ss05` (`w308`) | SlideStage step 3: references in C, starters, typed lines, margins (from `12caeffd`); `~/lab-wt/slidestage-scn` | 16:30 |
-| `ide01` (`w309`) | the IDE shows the level it is built for: checker `factory/bin/ide-check` and two files in each of 15 trees | 15:45 |
+| (free slot) | `w298-qa28`, AquaLine's kit step, is next | |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w310`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
@@ -32,7 +32,7 @@ persona runs and one worker pod fill it.
 
 ## Next, in this order
 
-1. **Review `ss05`, `ide01`** as they come back: diff, tests, commit, push. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
+1. **Review `ss05`** when it comes back: diff, tests, commit, push. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
 2. **Flights as they end**: `qn25`, `cs19`, `vg12` (its margins file still says limit 300), `sp21`, `hc25` (then HALO's entry in `pack-commands.yaml`, draft in `~/lab-reports/20261226/pk-halo.md`), `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same. CarpatSat's old sessions are judged again on `cs19` (`carry_round.py pack --changed`, `~/lab-runs/carry/go.sh`).
    Look for: the sentence about half a plan only where a trusted log has stamps during the run, all 256 KiB filled at a reset, no old copy of the kit in the tree, `end_marker` instead of an own echo.
 3. **Sonnet, two at a time, after those two**: `w298-qa28` (AquaLine: only the kit step is left); CargoLog step 5 (images with the statements `66a03cb5`, on `kit1.9.0`, level 2 budget 230 s; pack, matrix, EXPECTED); UndaVerde's final images on `91e620cf` and their matrix; SlideStage step 4.

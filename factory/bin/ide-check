@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""ide-check: what the IDE image of a level would hold, worked out without docker.
+
+    ide-check TREE [--level N] [--surface DIR] [--other M=DIR ...]
+    ide-check --all [--sources registry-sources.yaml] [--surfaces DIR]
+
+Reads docker/Dockerfile.ide stage by stage.  RUN lines of a stage that COPY --from reads are run by bash in
+a temporary directory; in the final stage only COPY counts, and a RUN line that names /opt/challenge-seed or
+a file copied under a level's name is run the same way.  --surface compares /opt/challenge-seed with what the
+runtime image of the level gives a student.  Foreign files: files in a layer of the final stage that belong
+to a higher level (by name, or because only that level's surface holds these bytes), or are a reference
+solution the level does not give.  Lower levels under a higher one are not counted.
+--all takes every scenario's tree at the commit of its images (registry-sources.yaml), with docker-compose.yml and
+docker/Dockerfile.ide as they are in the worktree now: a statement changed since the image is no difference.
+Exit 0 fine, 1 a difference, 2 cannot tell.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+SEED = "/opt/challenge-seed"
+LEVEL_PATH = re.compile(r"(?:^|[/_-])(?:levels?[/_-]?|l)(\d)(?=[/_.-]|$)", re.I)
+ALLOWED = ("cp", "mkdir", "mv", "rm", "ln", "find", "chmod", "sed")  # and shell builtins (test, echo, printf)
+
+
+class CannotTell(Exception):
+    pass
+
+
+def instructions(path: Path) -> list[tuple[str, str]]:
+    out, buffer = [], ""
+    for line in path.read_text().splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        if line.rstrip().endswith("\\"):
+            buffer += line.rstrip()[:-1]
+            continue
+        line, buffer = (buffer + line).strip(), ""
+        if line:
+            word, _, rest = line.partition(" ")
+            out.append((word.upper(), rest.strip()))
+    return out
+
+
+def expand(text: str, env: dict[str, str]) -> str:
+    def value(m: re.Match) -> str:
+        return env.get(m[1] or m[3]) or (m[2] or "")
+    return re.sub(r"\$(?:\{(\w+)(?::-([^}]*))?\}|(\w+))", value, text)
+
+
+def ignored(tree: Path):
+    path, rules = tree / ".dockerignore", []
+    for line in path.read_text().splitlines() if path.exists() else []:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        negated, line = line.startswith("!"), line.lstrip("!").strip("/")
+        regex = re.escape(line).replace(r"\*\*/", "(?:.*/)?").replace(r"\*\*", ".*")
+        rules.append((negated, re.compile(regex.replace(r"\*", "[^/]*").replace(r"\?", "[^/]"))))
+
+    def check(rel: str) -> bool:
+        parts, result = rel.split("/"), False
+        for negated, regex in rules:
+            if any(regex.fullmatch("/".join(parts[:i])) for i in range(1, len(parts) + 1)):
+                result = not negated
+        return result
+    return check
+
+
+def files_under(root: Path) -> dict[str, bytes]:
+    found = {}
+    for base, dirs, names in os.walk(root):
+        for name in names + [d for d in dirs if os.path.islink(os.path.join(base, d))]:
+            p = Path(base, name)
+            data = b"-> " + os.readlink(p).encode() if p.is_symlink() else p.read_bytes()
+            found[str(p.relative_to(root))] = data
+    return found
+
+
+class Build:
+    def __init__(self, tree: Path, args: dict[str, str], tmp: Path):
+        self.tree, self.args, self.tmp, self.skip = tree, args, tmp, ignored(tree)
+        self.layers: list[tuple[str, bytes, str | None]] = []  # (path in image, bytes, context source)
+        self.stages: list[dict] = []
+        global_env: dict[str, str] = {}
+        for word, rest in instructions(tree / "docker/Dockerfile.ide"):
+            if word == "FROM":
+                parts = [p for p in rest.split() if not p.startswith("--")]
+                name = parts[2].lower() if len(parts) > 2 and parts[1].upper() == "AS" else str(len(self.stages))
+                self.stages.append({"name": name, "base": expand(parts[0], global_env).lower(), "steps": []})
+            elif self.stages:
+                self.stages[-1]["steps"].append((word, rest))
+            elif word == "ARG":
+                key, _, default = rest.partition("=")
+                global_env[key] = args.get(key, default.strip("\"'"))
+        self.global_env = global_env
+        if not self.stages:
+            raise CannotTell("docker/Dockerfile.ide has no FROM")
+
+    def stage(self, name: str) -> dict | None:
+        found = [s for i, s in enumerate(self.stages) if name in (s["name"], str(i))]
+        return found[0] if found else None
+
+    def run_stage(self, stage: dict, final: bool) -> tuple[Path, dict, set]:
+        """(file system, env, level-named destinations) of a stage, with its ancestors."""
+        parent = self.stage(stage["base"])
+        root = Path(tempfile.mkdtemp(dir=self.tmp))
+        env, named, workdir = {}, set(), "/"
+        if parent:
+            old, env, named = self.run_stage(parent, final)
+            shutil.copytree(old, root, symlinks=True, dirs_exist_ok=True)
+            env, named, workdir = dict(env), set(named), env.get("PWD", "/")
+        for word, rest in stage["steps"]:
+            if word in ("ARG", "ENV"):
+                pairs = [rest.split(None, 1)] if word == "ENV" and "=" not in rest.split()[0] else \
+                    [t.split("=", 1) for t in shlex.split(rest)]
+                for pair in pairs:
+                    default = expand(pair[1], env) if len(pair) > 1 else self.global_env.get(pair[0], "")
+                    env[pair[0]] = self.args.get(pair[0], default) if word == "ARG" else default
+            elif word == "WORKDIR":
+                workdir = os.path.join(workdir, expand(rest, env))
+                (root / workdir.lstrip("/")).mkdir(parents=True, exist_ok=True)
+            elif word == "COPY":
+                self.copy(expand(rest, env), root, workdir, named, final)
+            elif word == "RUN":
+                if not final or SEED in rest or any(n in rest for n in named):
+                    before = files_under(root) if final else {}
+                    self.run(rest, root, workdir, env)
+                    if final:
+                        self.layers += [("/" + k, v, None) for k, v in files_under(root).items() if before.get(k) != v]
+            elif word == "ADD":
+                raise CannotTell(f"ADD {rest}: not supported")
+        env["PWD"] = workdir
+        return root, env, named
+
+    def copy(self, rest: str, root: Path, workdir: str, named: set, final: bool) -> None:
+        words = shlex.split(rest)
+        origin = next((w[7:] for w in words if w.startswith("--from=")), None)
+        words = [w for w in words if not w.startswith("--")]
+        sources, target = words[:-1], os.path.normpath(os.path.join(workdir, words[-1]))
+        into_dir = words[-1].endswith("/") or len(sources) > 1 or (root / target.lstrip("/")).is_dir()
+        if origin is None:
+            base = self.tree
+        elif self.stage(origin.lower()):
+            base = self.run_stage(self.stage(origin.lower()), False)[0]
+        elif target.startswith(SEED):
+            raise CannotTell(f"COPY --from={origin} into {target}: not a stage of this file")
+        else:
+            return
+        for source in sources:
+            matches = sorted(glob.glob(str(base / source.strip("/")))) if source.strip("/.") else [str(base)]
+            if not matches:
+                raise CannotTell(f"COPY {rest}: {source} is not there")
+            for match in map(Path, matches):
+                one_file = not match.is_dir()
+                pairs = [(match, Path(target) / match.name if into_dir else Path(target))] if one_file else \
+                    [(Path(b, n), Path(target) / Path(b, n).relative_to(match))
+                     for b, _, names in os.walk(match) for n in names]
+                if not one_file:
+                    (root / target.lstrip("/")).mkdir(parents=True, exist_ok=True)
+                for src, dst in pairs:
+                    rel = os.path.relpath(src, base)
+                    if origin is None and self.skip(rel):
+                        continue
+                    real = root / str(dst).lstrip("/")
+                    real.parent.mkdir(parents=True, exist_ok=True)
+                    real.unlink(missing_ok=True)
+                    shutil.copy(src, real, follow_symlinks=False)
+                    if LEVEL_PATH.search(rel) or LEVEL_PATH.search(str(dst)):
+                        named.add(target.rstrip("/"))
+                    if final:
+                        data = b"-> " + os.readlink(src).encode() if src.is_symlink() else src.read_bytes()
+                        self.layers.append((str(dst), data, rel if origin is None else None))
+
+    def run(self, command: str, root: Path, workdir: str, env: dict) -> None:
+        def inside(text: str) -> str:
+            return re.sub(r"(?<![\w.$}/)\]*-])/(?=[\w.])(?!dev/null)", lambda _: f"{root}/", text)
+        if re.search(r"(^|[\s/=\"'])\.\.($|[\s/\"'])", command) or "<<" in command:
+            raise CannotTell(f"RUN {command}: not run (.. or a here-document)")
+        tools, marker = self.tmp / "tools", self.tmp / "unknown"
+        if not tools.exists():
+            tools.mkdir()
+            for name in ALLOWED:
+                (tools / name).symlink_to(shutil.which(name))
+            (tools / "chown").symlink_to(shutil.which("true"))
+        # bash and python3 run only a script that lies in the stage (it came from the build context)
+        prelude = f"""set +H
+command_not_found_handle() {{ echo "$1" > {marker}; exit 127; }}
+inside() {{ case "$1" in {root}/*) test -f "$1" && return 0;; esac; echo "$2 $1" > {marker}; exit 127; }}
+bash() {{ inside "$1" bash; local s="$1"; shift; {shutil.which('sed')} -E 's#(^|[ ="])/(opt|tmp|workspace|home)/#\\1{root}/\\2/#g' "$s" > {self.tmp}/script
+  {shutil.which('bash')} -c 'PATH={tools}; . {self.tmp}/script' script "$@"; }}
+python3() {{ inside "$1" python3; {sys.executable} -B -E -s "$@"; }}
+"""
+        variables = {k: inside(v) if v.startswith("/") else v for k, v in env.items() if k not in ("PATH", "PWD")}
+        done = subprocess.run([shutil.which("bash"), "-c", prelude + inside(command)], capture_output=True, text=True,
+                              cwd=root / workdir.lstrip("/"), env={**variables, "PATH": str(tools)}, timeout=120)
+        if marker.exists():
+            raise CannotTell(f"RUN {command}: command not on the list: {marker.read_text().strip()}")
+        if done.returncode:
+            raise CannotTell(f"RUN {command}: exit {done.returncode}: {done.stderr.strip()[-200:]}")
+        for path in root.rglob("*"):  # text written by the line keeps the image's paths
+            if path.is_file() and not path.is_symlink() and str(root).encode() in (data := path.read_bytes()):
+                path.write_bytes(data.replace(str(root).encode(), b""))
+
+
+def build(tree: Path, level: int, name: str | None) -> tuple[dict[str, dict[str, bytes]], list]:
+    """({"firmware": {path: bytes}, "problem": ...}, layers of the final stage)."""
+    with tempfile.TemporaryDirectory(prefix="ide-check-") as tmp:
+        try:
+            image = Build(tree, {name: str(level)} if name else {}, Path(tmp))
+            root = image.run_stage(image.stages[-1], True)[0]
+            seed = {part: files_under(root / SEED.lstrip("/") / part) for part in ("firmware", "problem")}
+            return seed, image.layers
+        finally:
+            subprocess.run(["chmod", "-R", "u+rwX", tmp], check=False)
+
+
+def level_arg(tree: Path) -> str | None:
+    text = (tree / "docker/Dockerfile").read_text() if (tree / "docker/Dockerfile").exists() else ""
+    found = re.findall(r"^ARG\s+(\w*LEVEL)\b", text, re.M)
+    return found[0] if found else None
+
+
+def compose_problems(tree: Path, name: str | None) -> list[str]:
+    if not name:
+        return []
+    out, defaults = [], {}
+    for service, spec in yaml.safe_load((tree / "docker-compose.yml").read_text())["services"].items():
+        if "build" not in spec:
+            continue
+        args = spec["build"].get("args", {}) if isinstance(spec["build"], dict) else {}
+        if isinstance(args, list):
+            args = dict(a.split("=", 1) for a in args if "=" in a)
+        found = re.fullmatch(r"\$\{%s:-(\d)\}" % name, str(args.get(name, "")))
+        if found:
+            defaults[service] = found[1]
+        else:
+            out.append(f"compose: service {service} does not pass {name}: ${{{name}:-N}} (has {args.get(name)!r})")
+    if len(set(defaults.values())) > 1:
+        out.append(f"compose: services differ in the default level: {defaults}")
+    if not re.search(rf"^\s*ARG\s+{name}\b", (tree / "docker/Dockerfile.ide").read_text(), re.M):
+        out.append(f"docker/Dockerfile.ide: does not declare ARG {name}")
+    return out
+
+
+def surface_files(directory: Path) -> dict[str, dict[str, bytes]]:
+    if not directory.is_dir():
+        raise CannotTell(f"no surface {directory}")
+    return {part: files_under(directory / part) for part in ("firmware", "problem")}
+
+
+def check(tree: Path, level: int, surface: Path | None, others: dict[int, Path], single: bool = False) -> dict[str, list[str]]:
+    name = level_arg(tree)
+    seed, layers = build(tree, level, name)
+    result = {"compose": [] if single else compose_problems(tree, name), "firmware": [], "problem": [], "foreign": []}
+    mine: set[bytes] = set()
+    if surface:
+        wanted = surface_files(surface)
+        for part in ("firmware", "problem"):
+            want, have = wanted[part], seed[part]
+            for path in sorted(want.keys() | have.keys()):
+                if want.get(path) != have.get(path):
+                    how = "missing in IDE" if path not in have else "only in IDE" if path not in want else "differs"
+                    result[part].append(f"{part}/{path}: {how}")
+        mine = {d for part in surface_files(surface).values() for d in part.values()}
+        if (surface / "renode").is_dir():
+            mine |= set(files_under(surface / "renode").values())
+    theirs = {data: m for m, d in others.items() if m > level and d.is_dir()
+              for part in surface_files(d).values() for data in part.values() if data}
+    found = {}
+    for where, data, source in layers:
+        named = [int(m) for m in LEVEL_PATH.findall(source or "") if int(m) > level]
+        if data in mine:
+            continue
+        if named:
+            found[source] = f"of level {max(named)} by its name, in a layer at {where}"
+        elif data in theirs:
+            found[source or where] = f"only level {theirs[data]} gives these bytes, in a layer at {where}"
+        elif surface and source and source.startswith("reference/"):
+            found[source] = f"reference file not given at this level, in a layer at {where}"
+    result["foreign"] = [f"foreign {k}: {v}" for k, v in sorted(found.items())]
+    return result
+
+
+def tree_at(worktree: Path, ref: str, target: Path) -> Path:
+    """The worktree's files at ref (never .git-credentials), with the two IDE files of today."""
+    archive = subprocess.run(["git", "-C", worktree, "archive", ref, "--", ".", ":(exclude).git-credentials"],
+                             capture_output=True, check=False)
+    if archive.returncode:
+        raise CannotTell(f"git archive {ref}: {archive.stderr.decode().strip()}")
+    target.mkdir()
+    subprocess.run(["tar", "-x", "-C", target], input=archive.stdout, check=True)
+    for name in ("docker-compose.yml", "docker/Dockerfile.ide"):
+        shutil.copy(worktree / name, target / name)
+    return target
+
+
+def check_all(sources: Path, surfaces: Path, verbose: bool) -> int:
+    config = yaml.safe_load(sources.read_text())
+    bad, details = False, []
+    print(f"{'scenario':<12}{'level':<6}{'compose':<9}{'firmware':<10}{'problem':<10}foreign")
+    for scenario, entry in config["scenarios"].items():
+        chosen = entry.get("candidate") or entry["record"]
+        tree = Path(chosen["worktree"]).expanduser()
+        if not tree.is_absolute():
+            tree = Path(config["worktrees"]).expanduser() / tree
+        images = {1 if k == "all" else int(k): v for k, v in (chosen.get("images") or {}).items() if v}
+        dirs = {level: surfaces / f"{entry['image']}-{tag}" for level, tag in images.items()}
+        with tempfile.TemporaryDirectory(prefix="ide-check-") as tmp:
+            for level, surface in sorted(dirs.items()):
+                try:
+                    old = Path(tmp) / "tree"
+                    old = old if old.exists() else tree_at(tree, str(chosen.get("ref") or "HEAD"), old)
+                    result = check(old, level, surface, {m: d for m, d in dirs.items() if m != level}, len(dirs) == 1)
+                    cells = [("ok" if not result[k] else f"DIFF {len(result[k])}")
+                             for k in ("compose", "firmware", "problem", "foreign")]
+                    lines = [line for found in result.values() for line in found]
+                except (CannotTell, OSError, ValueError, yaml.YAMLError) as error:
+                    cells, lines = ["?"] * 4, [f"cannot tell: {error}"]
+                bad = bad or bool(lines)
+                print(f"{scenario:<12}{level:<6}{cells[0]:<9}{cells[1]:<10}{cells[2]:<10}{cells[3]}")
+                details += [f"{scenario} l{level}: {line}" for line in lines]
+    if verbose and details:
+        print("\n" + "\n".join(details))
+    return 1 if bad else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("tree", nargs="?", type=Path)
+    parser.add_argument("--level", type=int, default=1)
+    parser.add_argument("--surface", type=Path)
+    parser.add_argument("--other", action="append", default=[], metavar="M=DIR", help="surface of another level")
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("-v", "--verbose", action="store_true", help="with --all: the difference lines")
+    parser.add_argument("--sources", type=Path,
+                        default=Path(__file__).resolve().parents[1] / "results/registry-sources.yaml")
+    parser.add_argument("--surfaces", type=Path, default=Path("~/lab-sessions/surfaces").expanduser())
+    a = parser.parse_args(argv)
+    if a.all:
+        return check_all(a.sources, a.surfaces, a.verbose)
+    if not a.tree:
+        parser.error("TREE or --all")
+    try:
+        others = {int(m): Path(d) for m, _, d in (o.partition("=") for o in a.other)}
+        result = check(a.tree, a.level, a.surface, others)
+    except (CannotTell, OSError, ValueError, yaml.YAMLError) as error:
+        print(f"cannot tell: {error}", file=sys.stderr)
+        return 2
+    lines = [line for found in result.values() for line in found]
+    print("\n".join(lines) if lines else f"ok: level {a.level}")
+    return 1 if lines else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
