@@ -677,6 +677,9 @@ def carried(old: str, new: str, same: int = 9) -> dict:
     ([round_of("e2-l1", "1"), round_of("e1-l2", "2")], [carried("e1-l2", "e2-l2", 8)], "UNKNOWN", "1 of 9 judged runs do not"),
     ([round_of("e2-l1", "1"), round_of("e1-l2", "2", 2)], [carried("e1-l2", "e2-l2")], "FAIL", "counts for e2-l2"),
     ([round_of("e1-l1", "1", 2), round_of("e1-l2", "2")], [carried("e0-l1", "e2-l1")], "UNKNOWN", "no persona round on"),
+    # e3-l2 is a pilot on an image that was not promoted (GhostTag's gt27-l2 hid gt26-l2, 31 December)
+    ([round_of("e2-l1", "1"), round_of("e2-l2", "2"), round_of("e3-l2", "2", 2)], [], "PASS", "e2-l2: 2 of 2"),
+    ([round_of("e2-l1", "1"), round_of("e1-l2", "2"), round_of("e3-l2", "2")], [carried("e1-l2", "e2-l2")], "PASS", "counts for e2-l2"),
 ])
 def test_every_level_needs_a_round_that_counts(rounds: list, carry: list, status: str, words: str) -> None:
     entry = {"rounds": rounds, "carried": carry, "persona_images": ["e2-l1", "e2-l2"], "images": {"1": "e2-l1", "2": "e2-l2"}}

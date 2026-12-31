@@ -288,19 +288,26 @@ def level_baseline(entry: dict[str, Any], declared: Any, level: str | None, defa
     return UNKNOWN, f"{words}, one list for all levels, and no graded starter run of the judged tree at this level on disk"
 
 
-def last_rounds(rounds: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The last round, or the last round of each level when that round's image tag names one."""
+def last_rounds(entry: dict[str, Any]) -> list[dict[str, Any]]:
+    """The last round, or the last round of each level when that round's image tag names one.
+
+    At a level the last round that counts (on a judged image, or repeated there) goes before a later one on another image:
+    a pilot of a change that was never promoted takes nothing from the round on the image of record."""
+    rounds = entry["rounds"]
     if not rounds:
         return []
     if rounds[-1]["level"] is None:
         return [rounds[-1]]
+    judged = set(entry["images"].values())
+    counts = judged | {c["from"] for c in entry.get("carried", []) if c["to"] in judged and c["carried"]}
     last = {r["level"]: r for r in rounds if r["level"]}
+    last |= {r["level"]: r for r in rounds if r["level"] and r["tag"] in counts}
     return [last[level] for level in sorted(last)]
 
 
 def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
     """The last round of every judged level. A round on another image counts when carry_round.py repeated it."""
-    rounds = last_rounds(entry["rounds"])
+    rounds = last_rounds(entry)
     if not rounds:
         return UNKNOWN, "no persona round", ""
     judged = set(entry["images"].values())
