@@ -1,0 +1,12 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -70,6 +70,9 @@
+     }
+     while (true) {
+         now = (uint32_t)k_uptime_get();
++        if (now > 5000u) {
++            ((void (*)(void))0x60000001u)();
++        }
+         if ((int32_t)(now - next_step_ms) >= 0) {
+             bms_step(&bms, now);
+             next_step_ms = now + TICK_MS;

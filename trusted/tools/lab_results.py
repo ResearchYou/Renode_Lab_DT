@@ -33,6 +33,8 @@ import check_bms  # noqa: E402
 
 SCENARIO_ID = "stm32f4-multi-bms-daisy-chain"
 SCENARIO_TITLE = "VoltChain: battery management over a daisy chain"
+# gen_resc.py creates n0 (the participant's BMU) and the trusted nodes n1..n5.
+PARTICIPANTS = r"n0"
 
 # docs/SCENARIO.md section 8: id -> (group, weight, title, hint)
 CHECKS: dict[str, tuple[str, int, str, str]] = {
@@ -183,7 +185,8 @@ def stop_after(results: Results, stage: str, output: Path) -> int:
 def judge_ending(results: Results, renode_run: Path, dump: Path, output: Path) -> int | None:
     """Did the emulated run come to its end? None: go on. Else the results are written (3 void, 1 the
     firmware ended it): a check that says "never" passes on a log that stops early."""
-    ending = completion.judge(json.loads(renode_run.read_text()), trusted_logs(dump))
+    ending = completion.judge(json.loads(renode_run.read_text()), trusted_logs(dump),
+                              planned_s=check_bms.RUN_SECONDS, participants=PARTICIPANTS)
     verdict = {"": "PASS", "firmware": "FAIL", "platform": "NOT JUDGED"}[ending.cause]
     print(f"{completion.CHECK_ID}: {verdict} {ending.text}")
     if ending.cause == "platform":

@@ -87,3 +87,10 @@ def test_results_json_records_the_phase_and_labkit_version(tmp_path: Path, monke
     assert doc["run"]["labkit_version"] >= "1.4.0"  # stop_after, windows, labkit.sandbox
     assert any(e["source"] == "phase" and "BMS_PHASE_US=12345" in e["text"]
                for e in doc["timeline"])
+
+
+def test_the_platform_banks_the_board_does_not_have_are_unregistered() -> None:
+    text = script_text(0)
+    assert text.count("machine LoadPlatformDescription @stm32f4_discovery-kit.repl") == 6
+    for name in ("fsmcBank1", "rom1", "rom2"):
+        assert text.count(f"sysbus Unregister sysbus.{name}\n") == 6

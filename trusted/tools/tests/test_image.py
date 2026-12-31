@@ -1,4 +1,4 @@
-"""What the image gives a participant's build (uid 65534) to read, from the files that make it,
+"""What the image gives a participant's build (a uid of its own) to read, from the files that make it,
 and that a void run never counts as a killed mutant."""
 
 from __future__ import annotations

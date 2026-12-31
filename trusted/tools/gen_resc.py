@@ -26,6 +26,10 @@ import stimulus  # noqa: E402
 from labkit.resc import Resc  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
+# Memories the STM32F4 board does not have: the 256 MiB writable/executable FSMC bank at
+# 0x60000000 and two writable ROM banks. A jump into 0x60000000 would slide through zeros
+# instead of aborting, so take them away from every machine.
+UNREGISTER = ("fsmcBank1", "rom1", "rom2")
 MAX_PHASE_US = 99_999
 ROLE_ADDRESS = 0x080FC000
 BMU, FIRST_CMU, PDU = 0, 1, 5
@@ -49,6 +53,8 @@ def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, se
         script.mach_create(f"n{index}")
         script.mach_set(f"n{index}")
         script.platform(PLATFORM)
+        for name in UNREGISTER:
+            script.raw(f"sysbus Unregister sysbus.{name}")
         script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
         script.load_elf(str(elf))
         script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDRESS:08X} {index}")

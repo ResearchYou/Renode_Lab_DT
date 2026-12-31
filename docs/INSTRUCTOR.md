@@ -116,8 +116,8 @@ Seed 0, which only a repeated run uses, also lacks two values that every drawn s
 `BMS_SEED` is drawn after the participant's build and decides the pack, the fault times and the start
 phase ([SCENARIO.md](SCENARIO.md), section 6; `trusted/common/stimulus.py`). `redteam/replay_table`, an
 earlier run played back, passed at a repeated phase. With a seed it fails `limits-table` on each of 24
-drawn seeds and passes only the one it recorded. Of the 58
-mutants 57 fail at seeds 7 and 8 as `trusted/mutations/EXPECTED` says; the twin cannot run `early_end_flood`. These numbers are the
+drawn seeds and passes only the one it recorded. Of the 59
+mutants 57 fail at seeds 7 and 8 as `trusted/mutations/EXPECTED` says; the twin cannot run `early_end_flood` and `jump_to_nowhere`. These numbers are the
 host twin's; the rows of the image are named in `EXPECTED`.
 
 What each draw leaves of the limits, reference at seeds 1 to 40 (all pass 17 of 17):
@@ -185,6 +185,16 @@ are the ones the open module decides, and the starter fails:
 the same files in the three images; only the starter in `/workspace/firmware_seed` and the number in `/workspace/level` differ, and
 the number chooses the baseline the report shows. So a mutant row says the same at every level. The starter and the three
 sandbox probes are built on the level's own starter and run per level.
+
+**Mutants that end the run.** The run checks of the two mutants whose effect is on Renode itself:
+
+| Mutant | Patch | Failed check | Note |
+|---|---|---|---|
+| `early_end_flood` | `trusted/mutations/early_end_flood.patch` | `run-completes` | floods the chain from 10 s of the 41 s plan, before half of it |
+| `jump_to_nowhere` | `trusted/mutations/jump_to_nowhere.patch` | `run-completes` | calls an address without RAM or flash at 5 s; labkit 1.8.0 stops the run and names the address |
+
+`gen_resc.py` takes `fsmcBank1`, `rom1` and `rom2`, which Renode maps and the board does not have, off every machine;
+with them the jump would run through zeros instead.
 
 ## 6. A graded run draws its own seed
 

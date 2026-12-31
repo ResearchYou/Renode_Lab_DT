@@ -129,8 +129,44 @@ def test_a_node_that_went_silent_in_a_whole_run_fails_the_firmware(whole_run: Pa
 
 def test_a_simulation_the_firmware_slows_down_fails_the_firmware(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
     run = renode_run(tmp_path, exit_code=152, cpu_exceeded=True, cpu_seconds=1200.4, end_reached=False)
-    code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.5)), "--renode-run", run)
+    code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.45)), "--renode-run", run)
     assert code == 1 and [c["id"] for c in doc["checks"] if c["passed"] is False] == ["run-completes"]
+
+
+@pytest.mark.parametrize("share, code", [(0.45, 1), (0.55, 3)])
+def test_a_budget_stop_is_blamed_only_before_half_of_the_plan(whole_run: Path, tmp_path: Path, monkeypatch,
+                                                               share: float, code: int) -> None:
+    """The call passes planned_s=RUN_SECONDS, also when the record carries no planned time."""
+    run = renode_run(tmp_path, exit_code=152, cpu_exceeded=True, cpu_seconds=1200.4, end_reached=False,
+                     planned_seconds=None)
+    got, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(share)), "--renode-run", run)
+    assert got == code
+    if code == 1:
+        assert [c["id"] for c in doc["checks"] if c["passed"] is False] == ["run-completes"]
+    else:
+        assert_void(got, doc, "used 1200 s of processor time")
+
+
+@pytest.mark.parametrize("machine, code, text", [
+    ("n0", 1, "0x60000000"),
+    ("n1", 3, "the trusted machine n1 stopped"),
+])
+def test_a_jump_to_nowhere_is_the_firmwares_only_on_n0(whole_run: Path, tmp_path: Path, monkeypatch,
+                                                        machine: str, code: int, text: str) -> None:
+    run = renode_run(tmp_path, exit_code=154, end_reached=False,
+                     cpu_abort={"machine": machine, "pc": "0x60000000",
+                                "line": f"{machine}/cpu: CPU abort [PC=0x60000000]"})
+    got, doc = judge(tmp_path, monkeypatch, whole_run, "--renode-run", run)
+    assert got == code
+    if code == 1:
+        failed = [c for c in doc["checks"] if c["passed"] is False]
+        assert [c["id"] for c in failed] == ["run-completes"]
+        assert text in failed[0]["detail"] and "neither RAM nor flash" in failed[0]["detail"]
+        assert failed[0]["evidence"] == [f"{machine}/cpu: CPU abort [PC=0x60000000]"]
+        assert sum(c.get("not_run", False) for c in doc["checks"]) == 17
+    else:
+        assert_void(got, doc, text)
+        assert "0x60000000" in doc["infrastructure_error"]["text"] and machine in doc["infrastructure_error"]["text"]
 
 
 @pytest.mark.parametrize("unit", [1, 5])

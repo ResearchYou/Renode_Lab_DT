@@ -65,6 +65,10 @@ def test_the_pack_builds_the_sandbox_probes_on_the_starter(tmp_path: Path, level
     assert done.returncode == 0, done.stdout + done.stderr
     rows = (tmp_path / "pack/ROWS.tsv").read_text()
     assert "leave_process@s7" in rows and "replay_table@s8\t" in rows and "BMS_SEED=8 BMS_MATRIX=1" in rows
+    refs = [line.split("\t") for line in rows.splitlines() if line.startswith("reference@")]
+    assert ["reference@s7-again", refs[0][1], refs[0][2]] in refs, "nothing shows that two runs leave the same evidence"
+    assert [r[0] for r in refs if r[0].startswith("reference@s10")] == [f"reference@s{n}" for n in range(101, 107)]
+    assert all(r[2] == f"BMS_SEED={r[0].split('@s')[1].split('-')[0]} BMS_MATRIX=1" for r in refs)
     probe = next(line for line in rows.splitlines() if line.startswith("read_harness@s7"))
     base = tmp_path / "pack" / re.search(r"base=(\w+) ", probe)[1]
     assert base.name != "base" and any("The starter" in f.read_text() for f in base.glob("src/*.c"))

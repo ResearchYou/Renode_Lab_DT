@@ -1,14 +1,14 @@
 # --build-arg LAB_LEVEL: 1 the decisions (TODOs 5-7), 2 the wire (TODOs 1-3), 3 the cycle (TODOs 4, 8); see
 # reference/tools/make_level.py. The reference is read in the stage below only; it is in no layer of the image.
 ARG LAB_LEVEL=1
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0 AS starter
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0 AS starter
 ARG LAB_LEVEL
 COPY firmware/ /starter/firmware/
 COPY reference/ /starter/reference/
 RUN python3 /starter/reference/tools/make_level.py "${LAB_LEVEL}" \
     /starter/firmware /starter/reference/firmware /starter/out
 
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 

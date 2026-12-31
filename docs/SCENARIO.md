@@ -267,8 +267,9 @@ faults, retries and protection states.
 **The end of the run.** Before any check, `labkit.completion` decides whether the run came to its end:
 Renode ended by itself, its script printed the end marker, and every trusted node logged its physics
 tick to within 0.5 s of the planned end (`trusted_logs` in `lab_results.py`). `run-completes` (weight 1)
-fails, and no other check is judged, when the firmware used up the processor budget or a node that
-booted went silent although Renode finished. Everything else is void. The budget is 1200 s: the reference
+fails, and no other check is judged, when the firmware used up the processor budget before half of the plan,
+wrote more than 64 MiB of logs, jumped to an address with neither RAM nor flash, or when a node that
+booted went silent although Renode finished. Everything else is void, a budget used up later too. The budget is 1200 s: the reference
 needs 341 to 399 s (bms11, 20 phases), the slowest persona 386 s, the slowest mutant 449 s.
 
 **Void runs.** A failure of the trusted side is never the firmware's: Renode did not end by itself,

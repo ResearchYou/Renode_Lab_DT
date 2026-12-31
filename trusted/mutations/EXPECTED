@@ -77,10 +77,11 @@ only_precharge_no_flag: always=precharge sometimes=-
 only_status_soc: always=status-report sometimes=-
 silent_after_f4: always=measure-rate,contactor-under-load,limits-table,thermal,soc-accuracy sometimes=comms-loss,undervoltage
 #
-# -- ends the run early: from 24 s on it sends SNAPSHOT without a pause. Predicted by reading, not by the
-# twin (which has no processor time): the processor budget is used up or a CMU goes silent. A run
-# that comes to its end all the same is judged and fails measure-rate and more; it never passes.
-early_end_flood: always=run-completes sometimes=-
+# -- ends the run early. The twin has no processor time and no addresses, so these two are seen on Renode only.
+# early_end_flood sends SNAPSHOT without a pause from 10 s on (24 s up to bms16: past half of the plan, where the
+# budget no longer blames the firmware); bk18-l1 came to 11.6 s of 41 before the budget ended it.
+early_end_flood: always=run-completes sometimes=- note=floods the chain from 10 s of the 41 s plan, so the half-plan rule blames it
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash at 5 s; labkit 1.8.0 stops the run and names the address
 #
 # -- killed by what only a drawn seed offers (cell 10 at +10 mV in the rest, 51.4 A for 0.4 s in F7):
 # seed 0 has neither, so run them with BMS_SEED, never with BMS_PHASE_US alone.

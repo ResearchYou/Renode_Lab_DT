@@ -22,6 +22,7 @@ prepare() {
     level=$1 out=$2
     shift 2
     [ "$#" -gt 0 ] || set -- 7 8
+    first=$1
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
     mkdir "$tmp/patches"
@@ -36,6 +37,17 @@ prepare() {
         --base "read_harness=$tmp/starter" --base "leave_process=$tmp/starter" --base "link_log=$tmp/starter" \
         --tree "starter=$tmp/starter" --tree "lazy_target=$ROOT/redteam/lazy_target" \
         --tree "replay_table=$ROOT/redteam/replay_table" "$@"
+    # the reference once more at the first seed (two runs must leave the same evidence), and at six
+    # seeds no mutant flies at, for docs/margins.json
+    awk -F '\t' -v OFS='\t' -v first="$first" '
+        { print }
+        $1 == "reference@s" first {
+            $1 = $1 "-again"; print
+            for (seed = 101; seed <= 106; seed++) {
+                $1 = "reference@s" seed; $3 = "BMS_SEED=" seed " BMS_MATRIX=1"; print
+            }
+        }' "$out/ROWS.tsv" >"$tmp/rows"
+    cat "$tmp/rows" >"$out/ROWS.tsv"
 }
 
 compare() {
