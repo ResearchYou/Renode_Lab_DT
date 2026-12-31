@@ -40,7 +40,7 @@ anything the firmware owes and does not write, such as a row, a buzzer edge or a
 ## Margins
 
 How far the reference stays from every numeric limit of `panel.evaluate`, from 200 plans per level that were not used to set a
-limit and from the reference rows on Renode (images `mp15-l1` and `mp15-l2`). `tests/margins.py` writes this table and
+limit and from the reference rows on Renode (images `mp16-l1` and `mp16-l2`). `tests/margins.py` writes this table and
 `docs/margins.json`. `priority`, `latch` and `lamp` read a state 400 or 500 ms after an event; row 1, buzzer and lamp are
 written in one pass, so the delay in the rows of `alarm`, `onset` and `ack` is theirs too. `hysteresis` and `spike` are exact.
 
@@ -94,7 +94,7 @@ parts or always whole, a 5 ms loop, a silence of 1.8 s.
 | 2 | acknowledge also ends an active alarm | `ack` with `priority`, `silence` | 7 |
 | 1, 2 | the code jumps to an address with neither RAM nor flash (`jump_to_nowhere`) | `run-completes`: the simulation ends at once and the report names the address | - |
 
-The whole matrix (`trusted/mutations/EXPECTED`, 19 and 35 wrong designs) was flown on these images at seeds 1 and 2; each wrong
+The whole matrix (`trusted/mutations/EXPECTED`, 20 and 36 wrong designs) was flown on these images at seeds 1 and 2; each wrong
 design fails the checks its row names at every seed.
 
 Right designs in the matrix are of two kinds: `reference/alternatives-l<level>/` changes one choice of the reference, and

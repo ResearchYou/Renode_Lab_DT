@@ -162,7 +162,7 @@ lines in `medpanel.c` (0 in `mp_pure.c`); `harness/level` holds `LEVEL` and
 `git status --short` is in the report. No `__pycache__`, `.pyc`, `.o` or compiled files in the
 tree.
 
-## Images of record `mp15-l1` and `mp15-l2`, built from commit `6ee17279`
+## Images `mp15-l1` and `mp15-l2`, built from commit `6ee17279`
 
 | Level | Tag | Digest | Rows flown |
 |---:|---|---|---|
@@ -175,3 +175,15 @@ every plan of these images, and the statement's silence and acknowledge sentence
 Every design was flown at seeds 1 and 2 (`~/lab-runs/mp15mx/`): no row differs from `EXPECTED`, no run was void. The
 reference's `panel.log` of seed 1 is the same byte for byte in two runs at each level. A row took 59 s at the most, on one
 CPU with the cluster loaded, and 960 MiB. The level 2 starter, whose host suite is green, fails the nine checks that hint 1 names.
+
+## Images of record `mp16-l1` and `mp16-l2`, built from commit `c5a4e9a7`
+
+| Level | Tag | Digest | Rows flown |
+|---:|---|---|---|
+| 1 | `renode-lab/medpanel:mp16-l1` | `sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850` | 66: 20 wrong firmwares fail a check of the run, 12 accepted designs and the reference pass |
+| 2 | `renode-lab/medpanel:mp16-l2` | `sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3` | 100: 36 wrong firmwares fail a check of the run, 13 accepted designs and the reference pass |
+
+They replace `mp15-l1` and `mp15-l2`: labkit 1.8.0, the memory the board does not have is gone from the machine, a jump to an address with
+neither RAM nor flash fails `run-completes` at once (`jump_to_nowhere`), and both statements say what twelve sessions had asked.
+Every design flew at seeds 1 and 2 (`~/lab-runs/mp16mx/`): no row differs from `EXPECTED`, none was void. A row took 52 s at
+the most, on one CPU with the cluster loaded, and 927 MiB.
