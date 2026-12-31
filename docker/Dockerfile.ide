@@ -1,3 +1,15 @@
+# The starter and statement of one level: --build-arg LAB_LEVEL=1 (default) or 2.  The pick stage keeps
+# the other levels' files out of the image's layers.
+FROM codercom/code-server:4.95.3 AS pick
+ARG LAB_LEVEL=1
+USER root
+COPY firmware/ /tmp/pick/firmware/
+COPY ide/problem/ /tmp/pick/problem/
+COPY levels/${LAB_LEVEL}/ /tmp/pick/level/
+RUN cp -a /tmp/pick/firmware /level && cp -a /tmp/pick/problem /statement \
+    && if [ -d /tmp/pick/level/firmware ]; then rm -rf /level && cp -a /tmp/pick/level/firmware /level; fi \
+    && if [ -d /tmp/pick/level/problem ]; then rm -rf /statement && cp -a /tmp/pick/level/problem /statement; fi
+
 FROM codercom/code-server:4.95.3
 
 USER root
@@ -38,8 +50,8 @@ COPY ide/runner.py                /usr/local/bin/runner.py
 RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py
 
 COPY docker-compose.yml /home/coder/docker-compose.yml
-COPY --chown=coder:coder firmware/ /opt/challenge-seed/firmware/
-COPY --chown=coder:coder ide/problem/ /opt/challenge-seed/problem/
+COPY --chown=coder:coder --from=pick /level/ /opt/challenge-seed/firmware/
+COPY --chown=coder:coder --from=pick /statement/ /opt/challenge-seed/problem/
 RUN mkdir -p /home/coder/challenge/output \
     && chown -R coder:coder /home/coder/challenge /home/coder/docker-compose.yml /opt/challenge-seed
 
