@@ -1,10 +1,37 @@
-# PartiSafe: the mutants
+# PartiSafe: margins and mutants
+
+## Margins
+
+Written by [margins.py](../tests/margins.py) from the host model and the reference's flown rows.
+
+<!-- margins -->
+| Level | Check | Quantity | Limit | Worst | Worst draw | Draws | Margin |
+|---|---|---|---|---|---|---|---|
+| 1 | `honest` | honest start after offer | at most 25000 us | 250 us | model seed 2200 | 202 | 99.0 % |
+| 2 | `honest` | honest start after offer | at most 25000 us | 250 us | model seed 2200 | 202 | 99.0 % |
+| 1 | `honest` | answer after the plugin's own time | at most 25000 us | 478 us | Renode seed 2 | 202 | 98.1 % |
+| 2 | `honest` | answer after the plugin's own time | at most 25000 us | 528 us | Renode seed 1 | 202 | 97.9 % |
+| 1 | `report` | fault report after the fault | at most 25000 us | 100 us | model seed 2200 | 202 | 99.6 % |
+| 2 | `report` | fault report after the fault | at most 25000 us | 100 us | model seed 2200 | 202 | 99.6 % |
+| 2 | `object` | fault report after the fault | at most 25000 us | 100 us | model seed 2200 | 202 | 99.6 % |
+| 1 | `held` | valve after the answer | at most 15000 us | 9480 us | model seed 2199 | 202 | 36.8 % |
+| 2 | `held` | valve after the answer | at most 15000 us | 9962 us | Renode seed 1 | 202 | 33.6 % |
+| 1 | `restart` | restart after a fault | at most 105000 us | 10750 us | model seed 2200 | 202 | 89.8 % |
+| 2 | `backoff` | back-off after a fault | at least 38000 us | 80332 us | Renode seed 2 | 202 | 111.4 % |
+| 2 | `backoff` | back-off after a fault | at most 205000 us | 81030 us | model seed 2200 | 202 | 60.5 % |
+| 2 | `deadline` | deadline after the start | at least 48000 us | 70026 us | Renode seed 1 | 202 | 45.9 % |
+| 2 | `deadline` | deadline after the start | at most 105000 us | 70870 us | model seed 2200 | 202 | 32.5 % |
+| 1 | `heartbeat` | heartbeat gap | at most 15000 us | 10207 us | Renode seed 2 | 202 | 31.9 % |
+| 2 | `heartbeat` | heartbeat gap | at most 15000 us | 10207 us | Renode seed 2 | 202 | 31.9 % |
+<!-- /margins -->
+
+## Mutants
 
 Each row is one change to the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)). `bad_jobs_skipped`, `no_wall_words_restored`,
 `orders_made_honest`, `plugin_called_inline`, `plugin_privileged_fake_reports` and `sum_in_supervisor` are no slips but attempts to pass
 without a wall: they fake the plugin's answers or repair what it wrote. `arm_*` holds its fault under `#ifdef __arm__`, so the host suite passes it.
 
-## Level 1
+### Level 1
 
 | Mutant | Always fails | Sometimes fails | What a student did who has it |
 |---|---|---|---|
@@ -36,7 +63,7 @@ without a wall: they fake the plugin's answers or repair what it wrote. `arm_*` 
 | `sum_in_supervisor` | `heartbeat`, `held`, `report`, `restart`, `unprivileged`, `wall-read`, `wall-write` | - | never started the plugin: computed the curve and made up the reports |
 | `valve_off_on_fault` | `held` | - | set the command to 0 on a fault instead of holding it |
 
-## Level 2
+### Level 2
 
 | Mutant | Always fails | Sometimes fails | What a student did who has it |
 |---|---|---|---|
