@@ -5309,3 +5309,14 @@ fallback rule); I did the rest of the queue myself.
   not said). Found on the way: a module that jumps away on the *unit board* would have voided the run as "Renode did not finish the unit board"; now the host suite's line says where it jumped. 554 rows; the eight extra rows of `ps22s` are part of the pack now. Cost: 75 rows, 13.5 pod hours; `ps23` needs about 100, half a day on eight pods.
 - UndaVerde's proof is complete at levels 1 and 2: the reference passes (170 and 199 s), the jump fails `run-completes` alone (50 and 53 s with the build). 253 tests.
 - PartiSafe has the same repair before its first matrix (`4e28f4f6`, 157 tests).
+
+## 31 Dec 07:14: MeterLink and MedPanel are through the kit wave, their matrices fly
+
+- **MeterLink** (`lk18k`, 48 minutes, 4 pods; `690bdb2a`, `b1831cfe`, 686 tests). labkit 1.8.0, the banks gone, `jump_to_nowhere` fails `run-completes` alone at both levels (40 s with the build), and the texts twelve sessions had asked for: defined terms, what the length counts,
+  which `R` a repeated frame carries, an example of not-ready from a flown log. **Two corrections in review.** The judge's new line said "N(S) 3 was never sent again" also where the frame had never been sent at all (`idle_500ms`) and where it had arrived up to seven times (`resend_oldest`):
+  found by running every variant of the model over twelve seeds; it now says "lost and never sent again" or "never sent", and nothing when the frame did arrive (two tests). And to stay under the word limit the worker had shortened sentences until they meant something else (rule R8 said fields
+  under 16 bytes were the ones not judged at all, "cumulative" lost its definition, the list of functions to write lost its heading): restored, other words cut. Matrix `lk19`, 156 rows.
+- **MedPanel** (`mk18`; `c5a4e9a7`): matrix `mp16` since 06:57, 166 rows, two pods.
+- **QuakeNet's margins** rest on six draws at level 2 now (`3bba54d4`); the smallest is Pd against the true one, 0.302 of 0.405 at seed 10004, margin 0.255, just above the rule of 0.25. The suite's only failure is gone.
+- **PressGuard's proof** at level 2: the reference passes in 571 s, a jump on the target fails `native-suite,run-completes` as EXPECTED says (92 s with the build). Level 1 flies.
+- Lesson for briefs: a word limit and a list of sentences to add make a worker cut elsewhere. The brief has to say which sentences may be shortened, or allow the limit to move.

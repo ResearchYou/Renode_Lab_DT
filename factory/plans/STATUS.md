@@ -5,13 +5,13 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 06:52
+Last update: 2026-12-31 07:16
 
 ## Clock
 
 | What | When |
 |---|---|
-| FEP engine | healthy (first token 1.0 s with five streams at 06:16) |
+| FEP engine | healthy (first token 0.5 s with five streams at 07:05) |
 | FEP owner token expires | **31 Dec 11:24**; only the owner can mint one |
 | Last persona launch (`TOKEN_GUARD`) | 31 Dec 09:45 |
 | Last FEP worker dispatch | 31 Dec about 09:00; a worker's limit is at most 10:50 |
@@ -24,17 +24,18 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-qn24margins` | three more reference seeds of QuakeNet 2, then `docs/margins.json` again (`tests/margins/margins_json.py`), `~/lab-runs/qn24l2/l2-margins` | |
 | `factory-chain-f` | AquaLine 2 (`aql27-l2`) once `~/lab-runs/aql27mx/PROMOTED` exists | last launch 09:45 |
 | `factory-aql27` | AquaLine `aql27` (`e9c63996`), the last 243 rows of both levels on 8 pods since 05:27, to about 07:30; result `~/lab-runs/aql27mx/compare-l<n>.txt` | |
+| `factory-lk19` | MeterLink `lk19` (`b1831cfe`, 156 rows, one pod a level, out `~/lab-runs/lk19mx`), to about 08:15 | |
 | `factory-queue` | `~/lab-runs/queue-day31e.sh` (`.stop` beside it): when AquaLine ends UndaVerde `uv18` (`5fb8d66a`, 136 rows, out `~/lab-runs/uv18mx`); when the chain ends, 11:00 at the latest, PressGuard `ps23` (`31162ad4`, 554 rows, 8 pods, out `~/lab-runs/ps23mx`), which replaces `ps22` | |
-| `factory-psk` | proof of `ps23`'s commit: reference and jump at levels 2 and 1, `~/lab-runs/psk` | |
+| `factory-psk` | proof of `ps23`'s commit: level 2 as predicted (reference passes in 571 s, the jump fails `native-suite,run-completes`), level 1 still flying, `~/lab-runs/psk` | |
+| `factory-mp16` | MedPanel `mp16` (`c5a4e9a7`, 166 rows, one pod a level, out `~/lab-runs/mp16mx`), to about 08:20 | |
 | `ss01` (`w279`) | SlideStage, spec and host model, `~/lab-wt/slidestage-spec`; task `...ff20c21f-1654-4551-978c-3b47f3d402a5` | 09:30 |
 | `cl06` (`w281`) | CargoLog build step 3: reference, starters, typed lines, margins, `~/lab-wt/cargolog-scn`, 8 pods; task `...1eb700a5-ea64-4af9-b7b5-849fdbf6e892` | 10:30 |
 | `so04` (`w282`) | PartiSafe solved from the statement alone, designs in `~/lab-scratch/so04`, runs `~/lab-runs/so04`; task `...dbf5b071-f3ee-4d84-987f-b79642f216c8` | 10:00 |
 | `qk18` (`w284`) | QuakeNet on labkit 1.8.0, level 2's test files in the starter, `~/lab-audit/quakenet`; task `...3e74a668-4526-478f-aa98-2648f974fe58` | 09:30 |
-| `mk18` (`w285`) | MedPanel on labkit 1.8.0 and seven text items, `~/lab-wt/medpanel-scn`; task `...626e2d43-eb54-457b-bff3-5d6fbc2dee58` | 09:15 |
-| `lk18k` (`w286`) | MeterLink on labkit 1.8.0 and six text items, `~/lab-wt/meterlink-scn`; task `...8179406d-cf89-410c-8062-053167f400ac` | 09:20 |
+| `vk18` (`w289`) | VanGate on labkit 1.8.0, `~/lab-audit/vangate`; task `...839e8acf-9a80-4a24-a296-cb3ac9f752a5` | 09:45 |
+| `sk18` (`w287`) | SkyPatch on labkit 1.8.0, `~/lab-audit/skypatch`; task `...73f710d0-6403-4152-a956-09f48adc95a4` | 09:10 |
 
 That is six FEP streams, the limit. Briefs `~/lab-reports/20261226/briefs/` (next number `w294`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
@@ -44,12 +45,12 @@ persona runs and one worker pod fill it.
 ## Next, in this order
 
 1. **The labkit 1.8.0 wave.** Common brief `w283-kit180-common.txt`, one file a scenario, ready to dispatch as streams free up, in this order:
-   `w289-vk18` (VanGate), `w287-sk18` (SkyPatch), `w288-uk18` (UnderDeck), `w290-yk18k` (YubiKey), `w291-hk18` (HALO), `w292-gk18` (GhostTag), `w293-bk18` (VoltChain). Task
+   `w288-uk18` (UnderDeck), `w290-yk18k` (YubiKey), `w291-hk18` (HALO), `w292-gk18` (GhostTag), `w293-bk18` (VoltChain). Task
    text as `qk18`'s: read the common file, then the scenario's. The rest (PressGuard, AquaLine, GaraVoce, TideMark, ColdGate, TimeCage, GridSync, PinVault, CarpatSat, QuietTick, StackWatch, TurnKeeper,
    SteadyCut) has no other reason for an image yet; their files are written when they have one. What is not out by 09:00 goes to Sonnet after 11:24.
 2. AquaLine `aql27` clean -> margins, INSTRUCTOR and MEASUREMENTS, registry, pack-commands (drop `expected_commit`), old sessions flown again,
    registry and gate rebuilt, **and only then** `touch ~/lab-runs/aql27mx/PROMOTED`, before 09:00. Move `park2.sh`, `unpark.sh` into `factory/bin`.
-3. QuakeNet passes the gate. Its margins of level 2 need the three seeds that fly now (test wants four draws).
+3. Back from the wave: MedPanel (`mp16` flies; when clean: counts in INSTRUCTOR.md 19 and 35 -> 20 and 36, registry, pack entry, two rounds) and MeterLink (`lk19` flies, 156 rows; when clean: registry, pack entry, two rounds).
 4. `uv18` clean -> registry, pack entry, rounds on three levels (owed again: every statement changed). `ps23` the same, on four levels, with its node-log pairs.
 5. Read `ss01` (rerun `stage.py --runs`, tests), `cl06`, `so04`; commit and push. PartiSafe next: findings of `so04` into the statement, mutants, then the matrix.
 6. Each scenario back from the wave: read the diff, rerun the tests, commit, push, matrix from the pushed commit, then its round (needs a token).
