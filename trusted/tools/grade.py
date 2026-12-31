@@ -70,8 +70,8 @@ RUNS_PER_EVALUATION = {1: 1, 2: 1, 3: 1}
 # sleeps must stop before half of its plan, and on an idle node it had come 0.38 of it after 200 s
 # at level 1, 0.33 after 200 s at level 2 and 0.31 after 250 s at level 3 (uv15).
 CPU_BUDGET_S = {1: 220.0, 2: 270.0, 3: 320.0}
-# What the reference took in uv17's runs, for the text of a void at the budget.
-REFERENCE_CPU_S = {1: (129, 147), 2: (134, 180), 3: (189, 214)}
+# What the reference took in the uv18 and uv18s runs, for the text of a void at the budget.
+REFERENCE_CPU_S = {1: (121, 152), 2: (141, 207), 3: (192, 282)}
 # The wall limit of a run is this many times its budget, or what is left of the evaluation.  Up to
 # uv17 it was what was left of 290 s: about 255 s at level 3, where right firmware takes 205 to
 # 235 s on a loaded node, and 2 of 11 old submissions were void for it on 31 Dec 2026.

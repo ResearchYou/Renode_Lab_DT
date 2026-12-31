@@ -86,8 +86,8 @@ when it holds on **every** controller.
 | R2 | Never light two conflicting lamps, not even for an instant: no green or yellow of MAIN together with a green or yellow of CROSS, never green and yellow of one street together, and the PED green never with a MAIN green or yellow. The two yellows of the start-up flash are not a conflict. |
 | R3 | Run MAIN green, MAIN yellow, all red, CROSS green, CROSS yellow, all red, and again. Yellow lasts 300 ms (+/-15), all red 100 ms (+/-10). |
 | R4 | Keep every vehicle green for at least 1000 ms. |
-| R5 | Keep the plan's cycle, from one MAIN green start to the next, within 20 ms, and its MAIN green within 30 ms, for the whole run. |
-| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It must be over before MAIN turns green. PED red shows between one phase and the next. |
+| R5 | Keep the plan's cycle, from one MAIN green start to the next, within 20 ms, and its MAIN green within 30 ms, for the whole run. MAIN green, both yellows, both all reds and CROSS green add up to `cycle_ms` exactly: there is no spare time in a cycle. |
+| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. Two presses before the same CROSS green are two requests and get two phases in that green, with PED red between them: at the next CROSS green the second press is more than one cycle old. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It must be over before MAIN turns green. PED red shows between one phase and the next. |
 | R7 | Show exactly one lamp of each of the three groups at every instant, except during the start-up flashing and in the dark halves of the pedestrian clearance. |
 
 The button contact bounces for up to 20 ms when it closes and stays closed for 120 ms.
@@ -135,3 +135,7 @@ clock: the emulation then runs very slowly and is stopped. Sleep.
 The starter builds, leaves the lamps all red and prints one line. Write `clearance_ms` and
 `seq_aspects` first and run the quick check. Then `seq_step`. Then make `uv_control` show the
 start-up sequence, then the cycle, and only then the button.
+
+## Glossary
+
+- `AR`: all red (the names `PH_AR_MAIN` and `PH_AR_CROSS`).

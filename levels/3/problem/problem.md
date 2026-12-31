@@ -50,8 +50,8 @@ them. The bench allows 5 ms beyond either end of the ranges in R1 and R14.
 | R2 | Never light two conflicting lamps, not even for an instant: no green or yellow of MAIN together with a green or yellow of CROSS, never green and yellow of one street together, and the PED green never with a MAIN green or yellow. The two yellows of a flashing mode are not a conflict. |
 | R3 | Run MAIN green, MAIN yellow, all red, CROSS green, CROSS yellow, all red, and again. Yellow lasts 300 ms (+/-15), all red at least 90 ms. |
 | R4 | Keep every vehicle green for at least 1000 ms. |
-| R5 | Keep the plan's cycle, from one MAIN green start to the next, within 20 ms, and its MAIN green within 30 ms. |
-| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It must be over before MAIN turns green. |
+| R5 | Keep the plan's cycle, from one MAIN green start to the next, within 20 ms, and its MAIN green within 30 ms. MAIN green, both yellows, both all reds and CROSS green add up to `cycle_ms` exactly: there is no spare time in a cycle. A controller that is a few ms late to the grid and waits for the next start loses a whole cycle. |
+| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. Two presses before the same CROSS green are two requests and get two phases in that green, with PED red between them: at the next CROSS green the second press is more than one cycle old. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It must be over before MAIN turns green. |
 | R7 | Show exactly one lamp of each of the three groups at every instant, except in the flashing modes and in the dark halves of the pedestrian clearance. |
 | R8 | Give a frame with a bad CRC, or addressed to another controller (not `0x0F` and not `0x10 + node`), **no effect**. |
 | R9 | Start every MAIN green where `corridor_phase(corridor time, offset_ms[node], cycle_ms)` is 0, within 5 ms. This holds from the 14th second of the run on. From one cycle to the next the length of your cycle changes by at most 6 ms. Before the first MAIN green you may set your clock at once. |
@@ -118,3 +118,9 @@ A run also ends at once, and fails, when a controller's code jumps to an address
 neither RAM nor flash; the report names the address.
 
 Do not wait in a loop that polls the clock: the run is stopped and fails.
+
+## Glossary
+
+- `AR`: all red (the names `PH_AR_MAIN` and `PH_AR_CROSS`).
+- `ppm`: parts per million.
+- `RS-485`: the two-wire bus the controllers share.

@@ -2007,7 +2007,12 @@ def evaluate(plant):
                 cdev = abs(cyc_meas - plan["cycle"])
                 worst_ratio("cycle_dev", cdev, float(TOL_CYCLE_MS))
                 if cdev > TOL_CYCLE_MS:
-                    bad("cycle-split", i, f"cycle lasted {cyc_meas:.1f} ms, limit {plan['cycle']} +/- {TOL_CYCLE_MS} ms", on)
+                    n = round(cyc_meas / plan["cycle"])
+                    skipped = ""
+                    if n >= 2 and abs(cyc_meas - n * plan["cycle"]) <= TOL_CYCLE_MS:
+                        skipped = (" (2 cycles: one MAIN green was skipped)" if n == 2
+                                   else f" ({n} cycles: {n - 1} MAIN greens were skipped)")
+                    bad("cycle-split", i, f"cycle lasted {cyc_meas:.1f} ms, limit {plan['cycle']} +/- {TOL_CYCLE_MS} ms{skipped}", on)
         if split_judged == 0:
             unseen("cycle-split", f"no complete MAIN green seen outside the transitions on controller {i}",
                    i, "0 complete MAIN greens seen, limit: at least 1")
@@ -2060,8 +2065,12 @@ def evaluate(plant):
                     best = k
                     break
             if best is None:
-                unseen("pedestrian", f"no walk seen for the press at {p} us on controller {i}",
-                       i, f"0 walks seen for the press at {p / 1e6:.3f} s, limit one within {base['cycle']} ms")
+                # The late walk may be another press's, so the text says "left for it", not "its walk".
+                later = [ep[0] for k, ep in enumerate(eps) if not used[k] and ep[0] >= p]
+                detail = f"no walk for the press at {p / 1e6:.3f} s, limit one within {max_delay_us / 1000:.0f} ms"
+                if later:
+                    detail += f"; the first one left for it began {(min(later) - p) / 1000:.0f} ms after the press"
+                unseen("pedestrian", f"no walk seen for the press at {p} us on controller {i}", i, detail)
                 continue
             used[best] = True
             delay_ms = (eps[best][0] - p) / 1000.0
