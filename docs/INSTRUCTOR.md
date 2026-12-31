@@ -90,7 +90,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 2: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv17-l2` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv18-l2` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -115,7 +115,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 3: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv17-l3` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv18-l3` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -183,7 +183,7 @@ the first run, at levels 2 and 3 three of six did.
 
 ## Margins of the reference
 [margins.json](margins.json), written by `tests/margins.py` from the image's reference runs.
-20 seeds, 1..10 and 50001..50010, through `uv17-l1`. Every worst value and its draw are those of `uv15`.
+20 seeds, 1..10 and 50001..50010, through `uv18-l1`. Every worst value and its draw are those of `uv17` and `uv15`.
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -209,4 +209,6 @@ the first run, at levels 2 and 3 three of six did.
   `spin-graded` reached 16.8 to 18.7 of 60, 21.7 to 27.0 of 65 and 25.5 to 26.5 of 90 virtual seconds; half is 30, 32.5
   and 45. Level 2 is the nearest. A firmware that polls less than `spin` does would void instead of failing.
 - The statements and the void text quote the most processor seconds the reference took in the uv17 runs
-  (146.9, 179.2, 213.3 s, on a busy cluster); uv15 saw up to 122.8, 132.8 and 179.4 s.
+  (146.9, 179.2, 213.3 s, on a busy cluster); uv15 saw up to 122.8, 132.8 and 179.4 s. With six pods of `uv18` starting at once
+  the same reference took up to 152.3, 207.5 and 281.7 s: 69, 77 and 88 % of the budget. None was stopped; a slower right design
+  could be, and the run is then void, not failed. Fly level 3 with room on the cluster.

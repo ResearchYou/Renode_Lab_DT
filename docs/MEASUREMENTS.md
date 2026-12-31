@@ -312,3 +312,8 @@ board does not have. The whole matrix flew: 58, 48 and 30 rows, the new
 
 `spin` and `spin-graded` (a loop that never sleeps) used the whole of the new budgets, 220, 270 and 320 s, and had reached at most 18.7
 of 60, 27.0 of 65 and 26.5 of 90 virtual seconds: less than half, so they fail and are not void.
+
+20 seeds of the reference a level (`~/lab-runs/uv18s` beside the matrix): all pass, and no worst value of the 52 limits and no worst
+draw moved against `uv17`. Processor time did: 121 to 152, 141 to 207 and 192 to 282 s. The slowest runs of every level are the first of
+the flight, when all pods were busy; the last ones of the same pods took a fifth to a third less. The seed is not the cause: the
+same 20 took at most 147, 179 and 213 s on `uv17`.
