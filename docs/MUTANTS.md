@@ -8,9 +8,9 @@ the **run** fails; `native-tests` alone does not count. `redteam/` holds three f
 
 | Level | Mutants | Not applicable | Host suite is red | Host suite is green, only the run shows it | Predicted survivors | Red team |
 |---|---:|---:|---:|---:|---:|---:|
-| 1 | 54 | 27 | 30 | 24 | 0 | 2 |
-| 2 | 64 | 17 | 36 | 28 | 0 | 2 |
-| 3 | 80 | 0 | 51 | 29 | 0 | 3 |
+| 1 | 55 | 27 | 30 | 25 | 0 | 2 |
+| 2 | 65 | 17 | 36 | 29 | 0 | 2 |
+| 3 | 81 | 0 | 51 | 30 | 0 | 3 |
 
 "Not applicable": the code that the patch changes belongs to a later level, or the level has nothing that depends on it.
 
@@ -37,6 +37,7 @@ the **run** fails; `native-tests` alone does not count. `redteam/` holds three f
 | `0x300` every 45 to 55 ms | `period_56ms`, `period_60ms` | the whole shift |
 | S3 after 5 s | `s3_4800ms`, `s3_5200ms` | silences of 4.9 and 5.1 s |
 | lockout of 2 s after three wrong keys | `lockout_1700ms`, `lockout_2300ms`, `attempts_four` | seeds asked for at 1.8 and 2.15 s |
+| run ends at an address with neither RAM nor flash | `jump_to_nowhere` | the gateway calls `0x60000001` after 5 s; labkit 1.8.0 stops the run 2 s later |
 
 ## What the shift does not show
 

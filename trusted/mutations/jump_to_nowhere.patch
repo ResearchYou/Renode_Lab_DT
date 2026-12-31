@@ -1,0 +1,12 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -409,6 +409,9 @@
+ 
+         wait_until(next);
+         now = now_us();
++        if (now >= MS(5000)) {
++            ((void (*)(void))0x60000001u)();
++        }
+         while (next300 <= now) {
+             uint8_t data[8];
+             vg_300_t m;

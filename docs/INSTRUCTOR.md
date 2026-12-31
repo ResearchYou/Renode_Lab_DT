@@ -26,6 +26,10 @@ trusted files, then the seed is drawn, Renode runs, `labkit.completion` says whe
 
 - `VG_SEED=N` repeats a shift. `VG_FULL=1` runs the shift although the host suite is red; only mutant packs set
   it and the results name it. `VG_CPU_BUDGET_S` lowers the processor budget.
+- A jump to an address with neither RAM nor flash makes Renode log `CPU abort`; labkit 1.8.0 stops the run 2 s later
+  with exit code 154. On the gateway `n2` it fails `run-completes` and the report names the address; on a trusted node
+  it voids the run. `gen_resc.py` unregisters the platform's absent `fsmcBank1`, `rom1` and `rom2` on every machine,
+  so `0x60000001` faults instead of landing in writable memory.
 - **What is drawn per run** (`trusted/node/src/shift.c`, `vg_plan_init`): the phase of the nodes' clocks against the gateway
   (0 to 49.5 ms), the start of every fault, speeds, doors, currents, the battery's start, the tester's flow control, how
   many wrong keys come before a right one, where extra writes come, and which silence comes first. The
@@ -75,7 +79,7 @@ The red-team row `edges_forged` is that firmware: right for the suite, wrong beh
 | `uds-security` | locked at 1.8 s, open at 2.15 s after the third wrong key | exact to 0.1 ms | 200 and 150 ms | one sample each |
 | `timeout` | `SpeedValid` follows the 30 ms rule; tolerance 1.235 ms for the time between frame and log | 0 ms off | 100 % | every `0x300`; F10 has 36 gaps of 37 ms |
 | values in `0x300` | tolerance 0 | exact | – | every frame |
-| `run-completes` | 300 s of processor time | 125 s on a busy cluster | 58 % | 9 runs on `vg11` |
+| `run-completes` | 240 s of processor time | 125 s on a busy cluster | 48 % | 9 runs on `vg11` |
 
 **Under 25 %:** S3, by the distance of the stimulus. That
 is not a tolerance of the platform but the distance between two events that the rule separates; virtual time is exact.
@@ -84,12 +88,13 @@ S3 and the lockout are judged on one sample each per run.
 they judge a state and a sequence. S3 is asked for at two silences and the lockout at two times, 100 to 200 ms from the rule's
 5 s and 2 s; every answer is right or wrong, and no run shows when the timer itself ran out.
 
-**Processor budget:** the reference needs 90 to 125 s of processor time for Renode (30 virtual seconds; `vg08` to `vg11`, all levels).
-The budget is 300 s, a factor of 2.4. A firmware that never sleeps comes 0.41 to 0.50 of the plan with it; from half on its run
-is void and not failed. On `vg11-l1` the row `never_sleeps@s202` was void once and failed at 15.0 of 30 s when it was flown again.
-The image after `vg11` has 240 s, twice the reference. What an honest slow solution needs is not known: no participant has worked on this
-version. The wall clock limit is 900 s and voids the run. One processor and 1250 MiB are enough: at seed 101 all node logs
-and taps are byte-identical with `--cpu 1` (`vg08-plain-l3`) and `--cpu 2` (`vg08-ref-l3-c2`).
+**Processor budget:** the reference needs 90 to 125 s of processor time for Renode (30 virtual seconds; `vg08` to `vg11`, all levels);
+on the proof image `vg18` it took 92.8, 96.7 and 95.3 s at levels 1 to 3 (`vk18-l1`, `vk18-l2`, `vk18-l3`). The budget is 240 s,
+a factor of 1.9 to 2.7 over the reference runs. A firmware that never sleeps reached 12.2 s of 30 with it (0.41 of the plan;
+`vk18-never-l1`, `vk18-never-l3`); from half on its run is void and not failed. On `vg11-l1` the row `never_sleeps@s202` was void
+once and failed at 15.0 of 30 s when it was flown again under the old 300 s budget. What an honest slow solution needs is not known:
+no participant has worked on this version. The wall clock limit is 900 s and voids the run. One processor and 1250 MiB are enough:
+at seed 101 all node logs and taps are byte-identical with `--cpu 1` (`vg08-plain-l3`) and `--cpu 2` (`vg08-ref-l3-c2`).
 
 ## Attacks, flown
 

@@ -138,6 +138,18 @@ def test_every_term_is_defined_with_an_example_before_its_first_use(level, tmp_p
                 assert table_at < position, (level, alias, "used before the table")
 
 
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_every_rendering_says_both_budget_and_jump_rules(level, tmp_path):
+    text = render(level, tmp_path)
+    assert "A run has a budget of 240 s of processor time" in text
+    assert ("A run stopped by its\nprocessor budget fails only when it had done less than half of its planned time; "
+            "from half on the lab\nrepeats it and nobody is blamed.") in text
+    assert ("A run also ends at once, and fails, when your code jumps to an\naddress where the chip has neither "
+            "RAM nor flash; the report names the address.") in text
+    row = next(line for line in text.splitlines() if line.startswith("| `run-completes` |"))
+    assert "less than half of its planned time" in row and "from half on the lab repeats it" in row
+
+
 def test_the_order_of_27_nrcs_and_the_scope_of_s3_match_the_model(tmp_path):
     import sys
     sys.path.insert(0, str(ROOT / "trusted/common"))

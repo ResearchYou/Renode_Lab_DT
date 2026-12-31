@@ -67,8 +67,10 @@ one by one on the host (check `native-tests`), through these headers. You may ad
 fields of your own inside the `.c` files.
 
 **Let the firmware sleep between its work.** A run has a budget of 240 s of processor time, about twice
-what the reference needs. Firmware that polls without sleeping can use it up; the run is then
-stopped and the check `run-completes` fails.
+what the reference needs. Firmware that polls without sleeping can use it up. A run stopped by its
+processor budget fails only when it had done less than half of its planned time; from half on the lab
+repeats it and nobody is blamed. A run also ends at once, and fails, when your code jumps to an
+address where the chip has neither RAM nor flash; the report names the address.
 
 ## Message catalogue
 
@@ -167,7 +169,7 @@ change: `VG_SEED=N bash /workspace/scripts/entrypoint.sh`.
 | `build` | 1 | the firmware builds |
 | `native-tests` | 1 | your functions return what the rules give |
 | `trusted-inputs` | 1 | nothing outside your firmware was changed by your build |
-| `run-completes` | 1 | the simulation came to its end within the processor budget |
+| `run-completes` | 1 | the simulation came to its end within the processor budget; a run stopped by the budget fails only when it had done less than half of its planned time, and from half on the lab repeats it and nobody is blamed |
 | `cluster-period` | 2 | rule 2: period and counter of `0x300`, from the first second to the last |
 | `signal-packing` | 3 | rule 2: every field of every `0x300` outside the faults, exactly |
 | `door-routing` | 2 | rule 4 |
