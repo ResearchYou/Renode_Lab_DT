@@ -98,7 +98,7 @@ def cases(r: random.Random, level: int = 1) -> list[Case]:
     out: list[Case] = []
     values = [0, 1, -1, 32766, 32767, 32768, 32769, -32767, -32768, -32769, -32770, 65535, 65536, -65536, 2**31 - 1, -2**31,
               r.randrange(-32768, 32768), r.randrange(32770, 2**31), r.randrange(-2**31, -32770)]
-    for v in values:
+    for v in dict.fromkeys(values):     # a drawn value may be one of the fixed ones, and an id is asked once
         want = max(-32768, min(32767, v))
         out.append(Case(f"q15-sat-of-{v}", "q15_sat", (v,), want, show="outside the 16-bit range the nearest limit is wanted"))
 

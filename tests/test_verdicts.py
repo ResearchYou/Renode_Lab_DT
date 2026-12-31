@@ -1,5 +1,6 @@
 """Reference, starter, correct variants, red team and a sample of mutants on the host twin; all of them: predict.py."""
 
+import random
 import re
 import subprocess
 import sys
@@ -10,6 +11,7 @@ import gv_plan
 import host_twin
 import local_suite
 import pytest
+import suite
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = {1: ROOT / "reference/firmware-l1", 2: ROOT / "reference/firmware-l2"}
@@ -41,6 +43,18 @@ def test_the_starter_passes_nothing_but_the_baseline(tmp_path):
 def test_the_sample_tests_of_the_participant(level):
     assert subprocess.run([REFERENCE[level] / "tests/run.sh"], capture_output=True).returncode == 0
     assert subprocess.run([STARTER[level] / "tests/run.sh"], capture_output=True).returncode == 1
+
+
+@LEVELS
+@pytest.mark.parametrize("end", [0, -1])
+def test_no_case_is_asked_twice(level, end):
+    """A drawn value may be one of the fixed ones; the kit refuses two equal ids and the run would be void."""
+    class Edge(random.Random):
+        def randrange(self, *bounds):
+            return range(*bounds)[end]
+
+    ids = [case.id for case in suite.cases(Edge(1), level)]
+    assert len(ids) == len(set(ids))
 
 
 def test_a_wrong_block_is_named(tmp_path):
