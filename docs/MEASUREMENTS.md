@@ -195,3 +195,9 @@ are byte for byte those of the image of record `pt01` (`pt01mx/l1-first`, `l2-fi
 `reference@s1`, `reference@s2`): 24,579 / 24,225 / 90,607 / 92,900 bytes of `bench.log`, 577 / 1,861
 bytes of `plan.txt`, 1,600 / 4,075 bytes of `console.log`. Only `renode.log` differs (temporary
 path, the mark lines, the end marker's random word).
+
+## The matrix of pt02
+
+`~/lab-runs/pt02mx`, images `partisafe:pt02-l1`/`-l2` from commit d69b9464, 31 December: 172 rows, no mismatch
+against `trusted/mutations/EXPECTED` (level 1: 23 mutants, 7 attacks, 9 accepted designs; level 2: 27, 7 and 13).
+The least margin of the reference is 31.9 % (heartbeat gap); `docs/margins.json` has all of them.
