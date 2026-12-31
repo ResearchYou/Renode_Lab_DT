@@ -56,7 +56,8 @@ You work only inside the workspace directory:
   **Run** button in the IDE. Type `run-twin` alone (no `./`, no pipes, no other commands). It prints the build output, the run log and the check results.
   A long log shows its first and last lines; the whole log is saved as `logs/run-NN.log`
   (and `logs/check-NN.log` for `check`), like scrolling back in the IDE terminal.
-  The full report is then in `output/report.html` (and `output/results.json` if present).
+  The full report is then in `output/report.html` (and `output/results.json` if present); some labs
+  also leave the logs of the run in subdirectories such as `output/run1/`.
 - `hint`: shows the next hint from the TA's hint ladder; `hint N` asks for hint N (the brief
   lists the topics), like asking the TA about one thing. Hints are counted; asking again for a
   hint you already have is free.

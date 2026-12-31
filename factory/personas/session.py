@@ -159,7 +159,8 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         "- `firmware/`: your code.",
         "- `problem/`: the task statement."
         + (" `renode/`: notes about the emulated hardware." if renode else ""),
-        "- `output/`: the last run's report (`report.html`, and `results.json` if present).",
+        "- `output/`: what the last run left: the report (`report.html`, and `results.json` if present) and, in "
+        "some labs, the logs of the run in subdirectories such as `output/run1/`.",
         "- `logs/`: the whole log of every run (`run-01.log`, ...) and check (`check-01.log`, ...); a long "
         "log is shortened on screen, so read the file with your file tools.",
         "- `journal.md`: your think-aloud notes. `hints-seen.md`: the hints you took.",

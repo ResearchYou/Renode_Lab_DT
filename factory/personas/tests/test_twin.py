@@ -173,6 +173,42 @@ def test_output_dir_replaced_with_collected_files(session: Path) -> None:
     assert (output / "report.html").read_text() == "<html>report</html>"
 
 
+def test_output_keeps_the_run_directories(tmp_path: Path, monkeypatch) -> None:
+    """The statements send participants to files such as output/run1/centre.log (UndaVerde)."""
+    source = tmp_path / "r01" / "output" / "output"
+    (source / "run1" / "plan").mkdir(parents=True)
+    (source / "report.html").write_text("report")
+    (source / "run1" / "centre.log").write_text("centre")
+    (source / "run1" / "plan" / "plan.csv").write_text("plan")
+    (source / "run1" / "huge.log").write_text("x" * 101)
+    (tmp_path / "elsewhere.txt").write_text("not of this run")
+    (source / "run1" / "link.log").symlink_to(tmp_path / "elsewhere.txt")
+    (source / "run2").symlink_to(source / "run1")
+    monkeypatch.setattr(twin, "MAX_OUTPUT_BYTES", 100)
+    output = tmp_path / "workspace-output"
+
+    twin.collect_output(tmp_path / "r01", output)
+
+    files = sorted(str(p.relative_to(output)) for p in output.rglob("*") if p.is_file())
+    assert files == ["LEFT_OUT.txt", "report.html", "run1/centre.log", "run1/plan/plan.csv"]
+    assert (output / "LEFT_OUT.txt").read_text() == "Too large to copy here:\nrun1/huge.log (101 bytes)\n"
+
+
+def test_output_total_is_limited_and_the_report_comes_first(tmp_path: Path, monkeypatch) -> None:
+    source = tmp_path / "r01" / "output" / "output"
+    (source / "a").mkdir(parents=True)
+    (source / "a" / "long.log").write_text("x" * 90)
+    (source / "report.html").write_text("y" * 20)
+    monkeypatch.setattr(twin, "MAX_OUTPUT_TOTAL", 100)
+    output = tmp_path / "workspace-output"
+
+    twin.collect_output(tmp_path / "r01", output)
+
+    assert (output / "report.html").is_file()
+    assert not (output / "a" / "long.log").exists()
+    assert "a/long.log (90 bytes)" in (output / "LEFT_OUT.txt").read_text()
+
+
 
 def test_last_shows_previous_run_without_cost(session: Path) -> None:
     first = run_twin(session, session)

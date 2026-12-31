@@ -98,7 +98,9 @@ restart) and only then ends the session with `launcher_error`. Such a session go
   A run is a cluster job (`factory/bin/lab run`) with the scenario image; the agent sees the
   log without lab markers (whole up to 300 lines, else the first 60 and last 200; every log is
   saved whole in the workspace as `logs/run-NN.log` or `logs/check-NN.log`), the check list
-  and `output/report.html`. Platform failures are
+  and the run's whole `output/`, subdirectories included (`report.html`, `run1/*.log` ...; files over 8 MB
+  are named in `output/LEFT_OUT.txt`; until 31 December only the files of the top directory were copied).
+  Platform failures are
   refunded. From the second run on, `lab run --previous` takes along the session's last judged results (cut to what the
   kit compares, `private/runs/rNN/previous-results.json`), read from the harness's archive and never from the
   workspace; the report then says what changed. If the runner refuses the file, the run is tried again without it.

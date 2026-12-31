@@ -47,7 +47,11 @@ LOG_TAIL_LINES = 200
 # So the [FAIL] lines (and their indented detail) of the hidden middle are lifted into the
 # view: run r14 of GhostTag round 5 hid an endurance failure's detail behind 930 build lines.
 LOG_LIFTED_LINES = 40
-MAX_OUTPUT_BYTES = 2 * 1024 * 1024
+# What a run leaves below output/ is handed over like in the lab, with its subdirectories. The
+# largest file of the scenarios so far is a 4.7 MB oven log (TimeCage); a file above the limit is
+# left out and named in output/LEFT_OUT.txt, so nobody looks for it.
+MAX_OUTPUT_BYTES = 8 * 1024 * 1024
+MAX_OUTPUT_TOTAL = 32 * 1024 * 1024
 INFRA_STATUSES = ("completed", "completed-uncollected")
 # Two digits by convention; a refunded run can push the count past 99.
 MAX_RUN_DIR = 99
@@ -290,17 +294,33 @@ def participant_view(log: str, results: dict[str, Any] | None, saved_as: str = "
 
 
 def collect_output(run_dir: Path, output: Path) -> None:
-    """Replace the workspace output with this run's collected files (no subdirectories, size limit)."""
+    """Replace the workspace output with this run's collected files, subdirectories included.
+
+    Links are not followed, and a file over the size limits is named in LEFT_OUT.txt instead.
+    """
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
     source = run_dir / "output" / "output"
     if not source.is_dir():
         return
-    for path in sorted(source.iterdir()):
-        if not path.is_file() or path.stat().st_size > MAX_OUTPUT_BYTES:
+    left_out: list[str] = []
+    total = 0
+    # Files of the top directory first: the report never loses its place to a long log.
+    for path in sorted(source.rglob("*"), key=lambda p: (len(p.relative_to(source).parts), p)):
+        if path.is_symlink() or not path.is_file():
             continue
-        shutil.copyfile(path, output / path.name)
+        name = path.relative_to(source)
+        size = path.stat().st_size
+        if size > MAX_OUTPUT_BYTES or total + size > MAX_OUTPUT_TOTAL:
+            left_out.append(f"{name} ({size} bytes)")
+            continue
+        total += size
+        (output / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, output / name)
+    if left_out:
+        (output / "LEFT_OUT.txt").write_text("Too large to copy here:\n" + "\n".join(left_out) + "\n",
+                                             encoding="utf-8")
 
 
 def save_firmware_tgz(firmware: Path, target: Path) -> None:
