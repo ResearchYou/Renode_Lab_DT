@@ -1,6 +1,7 @@
 /* SlideStage: the pure functions. Yours to write; this stub builds and returns zeros. */
 #include "ss_pure.h"
 
+/* Missing: both conversions, the ramp's length, the shape of a move, the interval of a step. */
 int32_t ss_um_to_steps(int32_t um)
 {
 	(void)um;

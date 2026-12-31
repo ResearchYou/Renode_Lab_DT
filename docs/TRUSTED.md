@@ -21,6 +21,8 @@ byte-equal copy of the hub's; it is never edited.
 | [native/driver.c](../trusted/native/driver.c), [native/suite.py](../trusted/native/suite.py) | host suite: the driver returns raw values only; the cases and expectations (stage.py for the integer functions, exact Decimal for the interval within 10 us, D3) live in suite.py; cases are drawn with `random.SystemRandom` |
 | [tools/checks.py](../trusted/tools/checks.py) | the check table of SPEC section 5 (weights 23 and 35) and a thin wrapper turning `judge.judge` into rows |
 | [tools/grade.py](../trusted/tools/grade.py) | one graded run: given/ plus the three participant files, build and host suite in a Sandbox, manifest, plan, Renode, `labkit.completion`, `checks`, `results.json` |
+| [typed_lines.py](../trusted/tools/typed_lines.py), [flown_margins.py](../trusted/tools/flown_margins.py) | typed lines of a reference against its starter; margins of flown runs from `stage.evaluate` |
+| [reference/](../reference/), [levels/](../levels/) | references and starters, see [REFERENCE.md](REFERENCE.md) |
 | [firmware/tests/run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: 24 known answers from SPEC section 7 and the calibration example, no solution in it |
 | [tests/data/pure/](../tests/data/pure/) | five accepted `right_*.c` designs, the 14 single-change `wrong_*.c` designs and the stub they are tested against on 20 suite draws each |
 | [tests/](../tests/) | plan against `stage.draw`, calibration, flown logs, rotor replay, D4 banks |
@@ -112,6 +114,11 @@ lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0 --firmware DIR
   --cmd 'bash /work/trusted/tools/run_cluster.sh l1s1_ref:1:1:240:smoke: l1s1_silent:1:1:300:stub:'
 python3 -B trusted/tools/judge.py OUT/l1s1_ref/stage.log --plan OUT/l1s1_ref/plan.txt --row reference
 ```
+
+The references and starters (image `...-kit1.9.0`) are the variants `ref1`, `ref2`, `start1`,
+`start2` of `run_cluster.sh`, built without `-D`, with `-Wextra`; rows end in an empty `defs`:
+`s1:1:1:300:ref1:`. `stage.sh DIR --level 1 --seeds 1-40` writes one level's plans.
+`python3 -B trusted/tools/flown_margins.py LEVEL OUTDIR` reads the flown runs.
 
 `gen_resc.py` unregisters `sysbus.fsmcBank1`, `sysbus.rom1` and `sysbus.rom2` right after the
 platform loads (D4), sets NVIC 168 MHz, the timer clocks, the 20 us quantum, advance-immediately and serial

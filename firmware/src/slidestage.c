@@ -1,6 +1,8 @@
 /* SlideStage: the target side. Yours to write; this stub builds and does nothing. */
 #include "ss.h"
 
+/* Missing: the timer and its interrupt, the step pulses with DIR and ENABLE, the soft limits,
+ * the pause after a change of direction and the answer. */
 void ss_start(void)
 {
 }
