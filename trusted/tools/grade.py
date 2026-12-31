@@ -53,16 +53,20 @@ LEVEL_FILE = HARNESS / "level" / "LEVEL"
 LEVEL = int(os.environ.get("SS_LEVEL") or (LEVEL_FILE.read_text().strip() if LEVEL_FILE.is_file() else "1"))
 GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
-# Step 4 measures both limits (the wall limit and the processor budget). For now the wall limit is
-# 900 s and there is no processor budget unless SS_CPU_BUDGET_S is set.
-CPU_BUDGET_S = {1: None, 2: None}
-WALL_LIMIT_S = {1: 900.0, 2: 900.0}
+# Processor budget: three times the most cpu_seconds of the level's dearest accepted design,
+# references and never-sleeping rows together, up to the next 10 s: at level 1 the yielding poller
+# (135.3 s; the clock poller 58.4 s, the reference 15.4 s), at level 2 the clock poller (140.1 s;
+# the yielding poller 135.0 s, the reference 22.6 s). The same firmware took up to a third less on
+# a quieter node, so the dearest of two flights counts. The wall limit is above twice the budget.
+# docs/MEASUREMENTS.md has the runs.
+CPU_BUDGET_S = {1: 410.0, 2: 430.0}
+WALL_LIMIT_S = {1: 930.0, 2: 1080.0}
 # The virtual length of a normal run of each level (ss02y references l1s1_ref and l2s1_ref), used
 # as the planned end only when stage.log has no END line (a cut or stopped run).
 NORMAL_S = {1: 2.4, 2: 8.8}
 
 
-def cpu_budget(level: int) -> float | None:
+def cpu_budget(level: int) -> float:
     return float(os.environ["SS_CPU_BUDGET_S"]) if os.environ.get("SS_CPU_BUDGET_S") else CPU_BUDGET_S[level]
 
 

@@ -18,8 +18,8 @@
 #define BENCH_IRQ 62
 
 #define RCC_AHB1ENR 0x40023830u
-#define GPIOC 0x40020800u
-#define GPIOD 0x40020C00u
+#define BENCH_GPIOC 0x40020800u
+#define BENCH_GPIOD 0x40020C00u
 #define MODER 0x00
 #define IDR   0x10
 
@@ -55,15 +55,15 @@ void ss_bench_init(void)
 
 	cyc_last = k_cycle_get_32();
 	cyc_acc = 0;
-	sys_write32((1u << 3) | (1u << 2), RCC_AHB1ENR);  /* GPIOD, GPIOC */
-	m = sys_read32(GPIOD + MODER);
+	sys_write32((1u << 3) | (1u << 2), RCC_AHB1ENR);  /* BENCH_GPIOD, BENCH_GPIOC */
+	m = sys_read32(BENCH_GPIOD + MODER);
 	for (int i = 0; i < 6; i++) {
 		m = (m & ~(3u << (2 * i))) | (1u << (2 * i));
 	}
-	sys_write32(m, GPIOD + MODER);
-	m = sys_read32(GPIOC + MODER) & ~((3u << 12) | (3u << 14) | (3u << 16));
-	sys_write32(m, GPIOC + MODER);
-	sys_write32(0, GPIOD + 0x14);
+	sys_write32(m, BENCH_GPIOD + MODER);
+	m = sys_read32(BENCH_GPIOC + MODER) & ~((3u << 12) | (3u << 14) | (3u << 16));
+	sys_write32(m, BENCH_GPIOC + MODER);
+	sys_write32(0, BENCH_GPIOD + 0x14);
 	IRQ_CONNECT(BENCH_IRQ, 2, bench_isr, NULL, 0);
 	irq_enable(BENCH_IRQ);
 }
@@ -109,9 +109,9 @@ void ss_pin_step(int axis, int val)
 	int bit = axis == 0 ? 0 : 3;
 
 	if (val) {
-		sys_write32(1u << bit, GPIOD + 0x18);
+		sys_write32(1u << bit, BENCH_GPIOD + 0x18);
 	} else {
-		sys_write32(1u << (bit + 16), GPIOD + 0x18);
+		sys_write32(1u << (bit + 16), BENCH_GPIOD + 0x18);
 	}
 }
 
@@ -120,9 +120,9 @@ void ss_pin_dir(int axis, int val)
 	int bit = axis == 0 ? 1 : 4;
 
 	if (val) {
-		sys_write32(1u << bit, GPIOD + 0x18);
+		sys_write32(1u << bit, BENCH_GPIOD + 0x18);
 	} else {
-		sys_write32(1u << (bit + 16), GPIOD + 0x18);
+		sys_write32(1u << (bit + 16), BENCH_GPIOD + 0x18);
 	}
 }
 
@@ -131,15 +131,15 @@ void ss_pin_enable(int axis, int val)
 	int bit = axis == 0 ? 2 : 5;
 
 	if (val) {
-		sys_write32(1u << bit, GPIOD + 0x18);
+		sys_write32(1u << bit, BENCH_GPIOD + 0x18);
 	} else {
-		sys_write32(1u << (bit + 16), GPIOD + 0x18);
+		sys_write32(1u << (bit + 16), BENCH_GPIOD + 0x18);
 	}
 }
 
 int ss_pin_home(int axis)
 {
-	uint32_t v = sys_read32(GPIOC + IDR);
+	uint32_t v = sys_read32(BENCH_GPIOC + IDR);
 	int bit = axis == 0 ? 6 : 7;
 
 	return (int)((v >> bit) & 1u);
@@ -147,5 +147,5 @@ int ss_pin_home(int axis)
 
 int ss_pin_mark(void)
 {
-	return (int)((sys_read32(GPIOC + IDR) >> 8) & 1u);
+	return (int)((sys_read32(BENCH_GPIOC + IDR) >> 8) & 1u);
 }

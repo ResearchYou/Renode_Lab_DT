@@ -1,0 +1,45 @@
+id: slidestage
+title: "SlideStage: a stepper sample stage that loses no step"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F) under Renode with the participant's firmware
+  - StagePlant, a trusted C# model of the stepper stage, its bouncing home switches, reference mark, drawn slip and request bench
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes: {novice: 180, intermediate: 120, expert: 60}
+learning_goals:
+  - Convert micrometres to steps with the stated rounding, without accumulating error over many small moves.
+  - Build a move's shape: steps up the ramp, at the top speed and down, including the short move that never reaches full speed, and the interval of its n-th step in integer arithmetic.
+  - Time steps from a timer interrupt: start-stop speed, highest speed and highest acceleration, with the quantisation of a 1 to 10 us timer in the arithmetic.
+  - Respect the soft limits, refuse a target outside them in both directions, and pause after a reversal.
+  - Home on a switch that bounces: fast approach, leave, slow approach, stable debounce.
+  - Move two axes together on a straight line, stop in a move and catch a drawn slip with the reference mark, then fault and home again on request.
+prerequisites:
+  - C with fixed-width integers, structs, bit operations and integer arithmetic.
+  - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery.
+  - Timer interrupts and stepper-motor or motion-control concepts.
+levels:
+  1: "a stage that moves to the right place without losing a step: rounding micrometres to steps, the shape of a move and the interval of its steps, the soft limits, the pause after a reversal and the deadline"
+  2: "a stage that knows where it is: homing on a bouncing switch, a straight two-axis line, a stop in a move, a drawn slip caught by the reference mark and a fault answered with the true position"
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - answers
+  - position
+  - reported
+  - no-loss
+  - enable
+  - soft-limit
+  - pause
+  - deadline
+  - home
+  - path
+  - stop
+  - slip
+# measured in ss06 step 6: runs ss06-final-l1 and ss06-final-l2, the same at seeds 1 to 20
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, host-tests, trusted-inputs, run-completes, no-loss, enable]
+# What the trusted bench wrote in virtual time: two runs of the same seed must leave it byte for byte.
+evidence_files: [stage.log]

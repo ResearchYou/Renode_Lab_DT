@@ -21,6 +21,7 @@ byte-equal copy of the hub's; it is never edited.
 | [native/driver.c](../trusted/native/driver.c), [native/suite.py](../trusted/native/suite.py) | host suite: the driver returns raw values only; the cases and expectations (stage.py for the integer functions, exact Decimal for the interval within 10 us, D3) live in suite.py; cases are drawn with `random.SystemRandom` |
 | [tools/checks.py](../trusted/tools/checks.py) | the check table of SPEC section 5 (weights 23 and 35) and a thin wrapper turning `judge.judge` into rows |
 | [tools/grade.py](../trusted/tools/grade.py) | one graded run: given/ plus the three participant files, build and host suite in a Sandbox, manifest, plan, Renode, `labkit.completion`, `checks`, `results.json` |
+| [Dockerfile](../docker/Dockerfile), [Dockerfile.ide](../docker/Dockerfile.ide), [entrypoint.sh](../docker/scripts/entrypoint.sh), [scenario.yaml](../scenario.yaml) | one image per level (`ARG LEVEL`), the IDE of the level, the manifest; [renode/README.md](../renode/README.md) is the participant's guide to the report and `stage.log` |
 | [typed_lines.py](../trusted/tools/typed_lines.py), [flown_margins.py](../trusted/tools/flown_margins.py) | typed lines of a reference against its starter; margins of flown runs from `stage.evaluate` |
 | [reference/](../reference/), [levels/](../levels/) | references and starters, see [REFERENCE.md](REFERENCE.md) |
 | [firmware/tests/run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: 24 known answers from SPEC section 7 and the calibration example, no solution in it |
@@ -28,6 +29,16 @@ byte-equal copy of the hub's; it is never edited.
 | [tests/](../tests/) | plan against `stage.draw`, calibration, flown logs, rotor replay, D4 banks |
 
 ss04: `grade.py` is the one grading program (see `docs/SPEC-DELTA-ss04.md`): only `src/ss_pure.c`, `src/ss_pure.h` and `src/slidestage.c` are taken; `stage.sh` stages `trusted/given`; the build passes no `-D` (its cmake cache is named by `XDG_CACHE_HOME`); measured rows in `docs/ss04.md`; `gen_resc.script()` is unchanged and the grader adds its own include path and `end_marker` before `quit`; `planned_s` falls back to 2.4 s (level 1) / 8.8 s (level 2) from the `ss02y` seed-1 references when `stage.log` has no END. Environment names are `SS_*`.
+
+ss06: `stage.evaluate` counts the situations each run check judged; a check that found none of
+its positive condition fails with a plain sentence (a check that found nothing does not pass).
+Processor budget and wall limit are 410 and 930 s at level 1, 430 and 1080 s at level 2
+([MEASUREMENTS.md](MEASUREMENTS.md)); there is no busy limit, and a budget stop reports the last
+`STAMP` of `stage.log` (`stamp=` of the TrustedLog). The image is one `docker/Dockerfile` with
+`ARG LEVEL`: only the chosen level's starter and statement are placed in `/workspace`, the
+participant's files are `src/ss_pure.c`, `src/ss_pure.h` and `src/slidestage.c`, the harness is
+root's, and `harness/given/` is `firmware/` without those three files and `tests/`. The IDE
+picks the same level in its `pick` stage (`docker/Dockerfile.ide`, `docker-compose.yml`).
 
 ss03: D1 trimmed the student interface (`ss_deadline_us`, `ss_stop`, `ss_answer` are gone from
 `ss.h`, the stubs and the smoke; the smoke keeps a `static ss_stop` and calls `ss_bench_answer`)
