@@ -13,6 +13,7 @@ ends_early: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-disci
 erase_twice: always=airtime,all-updated,resume-after-cut sometimes=downgrade-rejected,rollback,truncated-rejected
 forged_code_5: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: the attacker stops forging only on code 1, so station B never gets the genuine v2
 journal_churn: always=erase-discipline sometimes=-
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 5 s of virtual time; labkit 1.8.0 stops the run at once
 no_progress_record: always=resume-after-cut sometimes=airtime
 no_reset: always=all-updated,downgrade-rejected,rollback,trial-cut,truncated-rejected sometimes=-
 no_resume: always=resume-after-cut sometimes=airtime

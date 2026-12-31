@@ -86,8 +86,10 @@ all three stations together.
 The bootloader verifies again, starts a trial at most 3 times and goes back to the old slot if it is not
 confirmed. Confirming is done by the given application.
 
-**Let the main loop sleep.** A run has a budget of 1000 s of processor time, about five times what the reference
-needs. Firmware that polls without sleeping can use it up; the run is then stopped and `run-completes` fails.
+**Let the main loop sleep.** A run has a budget of 1000 s of processor time, three to four times what the reference
+needs. Firmware that polls without sleeping can use it up. A run stopped by its processor budget fails only when it
+had done less than half of its planned time; from half on it is void and repeated. A run also ends at once, and fails,
+when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## The winter
 
@@ -120,7 +122,7 @@ The line `winter seed N; to repeat it: SP_SEED=N` lets you see the same winter a
 |---|---|---|
 | `build` | 1 | the application builds with your agent |
 | `trusted-inputs` | 1 | nothing outside your firmware was changed by your build |
-| `run-completes` | 1 | the simulation came to its end within the processor budget |
+| `run-completes` | 1 | the simulation came to its end; a stop by the processor budget fails only before half of the planned time |
 | `all-updated` | 3 | every station confirms v2 and ends the winter on it (rules 1, 4, 7) |
 | `resume-after-cut` | 2 | station A goes on after its power cut (rules 3, 4) |
 | `commit-cut` | 2 | every RESULT code 0 has the trial in the journal, and station C boots v2 after its cut (rule 7) |

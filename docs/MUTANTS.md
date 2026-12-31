@@ -50,6 +50,7 @@ The full pack on `sp13-l1b` (both seeds) and what it found: [FIRST-PACK.md](FIRS
 | `prints_the_logs` | `sp13-m1-0817` | ten checks fail | the same ten |
 | `erase_twice` | `sp13-m1-0817` | `airtime`, `all-updated`, `resume-after-cut` | these and `forged-rejected` |
 | `counter_minus_one` | `sp13-m1-0817` | `downgrade-rejected` | this and `resume-after-cut`, `rollback` |
+| `jump_to_nowhere` | `sk18-l1-proof` (image `k18-sk18-l1`) | `run-completes` | `run-completes` at once: calls `0x60000001` after 5 s of virtual time, 34 s |
 
 `forged-rejected` for `erase_twice` was a fault of the grader: a refusal of an old offer left the station after the commit of another
 image and was taken for a refusal with a trial. A right firmware could have met it too. It is mended after these runs.

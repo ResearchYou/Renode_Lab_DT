@@ -27,7 +27,7 @@ Witness = `trusted/tools/sp_witness.py`, inside Renode. n3 and n4 run trusted fi
 |---|---|---|---|
 | `build` | exit code of `ninja`, binaries fetched from the sandbox | grader | no |
 | `trusted-inputs` | hashes of the grader's files before and after the build | grader | no |
-| `run-completes` | end marker, time stamps of n3 and n4, end line of the witness | Renode, n3, n4, witness | no; it can make a run slow, which fails this check |
+| `run-completes` | end marker, time stamps of n3 and n4, end line of the witness | Renode, n3, n4, witness | no; it can fail the check: a jump to nowhere, or the processor budget used up before half of the plan (later: void) |
 | `all-updated` | image hash and journal at each start of an application; CONFIRMED and HELLO at n3 | witness, n3 | no: a frame that claims v2 is worth nothing without the start of v2 that the witness saw |
 | `resume-after-cut` | journal at each GET; offsets of GET; DATA that n3 sent | witness, n3 | no: the journal is the work itself, and a false progress in it leads to a broken image |
 | `commit-cut` | journal at RESULT code 0; first application after the cut | witness | no |
@@ -59,7 +59,7 @@ column is the worst of the 25 winters flown on `sp19-l1` (seeds in the file).
 | `no-silence` | 25 s between two frames | five HELLO periods | at most 5.5 s |
 | `erase-discipline` | 4 erases of the journal | 511 records a page; 73 blocks an image, 3 images | 0 |
 | `rollback` | 3 starts | counted by the given bootloader | 3 |
-| `run-completes` | 1000 s of processor time | about 4 times the reference | at most 269 s |
+| `run-completes` | 1000 s of processor time | 3.3 to 4.7 times the reference | 214 to 307 s, by the load of the cluster |
 
 The airtime limit is 1.75 (57344 B for one image, 116480 B for two), moved from 1.6 by the
 reviewer's decision on measurements only. On the 33 reference rows flown on `sp16-l1` (the 25
