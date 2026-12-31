@@ -10186,6 +10186,20 @@
      "judged_runs": 9,
      "same": 9,
      "carried": true
+    },
+    {
+     "from": "qn21",
+     "to": "qn25-l1",
+     "judged_runs": 9,
+     "same": 9,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 5,
+      "reason": "the run rules say who is blamed for a stopped run and that a jump to nowhere ends it"
+     }
     }
    ],
    "error": null,
