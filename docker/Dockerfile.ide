@@ -8,7 +8,7 @@ COPY ide/problem/ /tmp/pick/problem/
 COPY levels/ /tmp/pick/levels/
 RUN cp -a /tmp/pick/firmware /level && cp -a /tmp/pick/problem /statement \
     && if [ -d /tmp/pick/levels/${LEVEL}/firmware ]; then cp -a /tmp/pick/levels/${LEVEL}/firmware/. /level/; fi \
-    && if [ -d /tmp/pick/levels/${LEVEL}/problem ]; then cp -a /tmp/pick/levels/${LEVEL}/problem/. /statement/; fi
+    && if [ -d /tmp/pick/levels/${LEVEL}/problem ]; then cp -a /tmp/pick/levels/${LEVEL}/problem/. /statement/ && rm -f /statement/.gitkeep; fi
 
 FROM codercom/code-server:4.95.3
 
