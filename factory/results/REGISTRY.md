@@ -24,7 +24,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | MeterLink | record | `stm32f4/meterlink` | `f3df682` | 18 | L1: 2, L2: 2 | L1: 206, L2: 137 | 8 | 43 (L1: 25 killed, 9 solution; L2: 24 killed, 1 red_team, 15 solution) |
 | MedPanel | record | `stm32f4/medpanel` | `541cca1` | 18 | L1: 2, L2: 8 | L1: 157, L2: 96 | 8 | 40 (L1: 20 killed, 11 solution; L2: 36 killed, 12 solution) |
 | PartiSafe | record | `stm32f4/partisafe` | `60f4525` | 19 | L1: 2, L2: 2 | L1: 134, L2: 49 | 10 | 47 (L1: 23 killed, 6 red_team, 8 solution; L2: 31 killed, 6 red_team, 13 solution) |
-| GaraVoce | record | `dev/garavoce-pace-marks` | `16ec514` | 13 | 2 | L1: 54, L2: 40 | 23 | 66 (L1: 4 host_only, 43 killed, 4 red_team, 5 solution; L2: 2 host_only, 30 killed, 4 red_team, 6 solution) |
+| GaraVoce | record | `dev/garavoce-pace-marks` | `260bca9` | 13 | 2 | L1: 54, L2: 40 | 23 | 66 (L1: 4 host_only, 43 killed, 4 red_team, 5 solution; L2: 2 host_only, 30 killed, 4 red_team, 6 solution) |
 | CarpatSat | record | `carpatsat/scenario` | `0c45cc6` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 27 (L1: 9 killed, 6 solution; L2: 19 killed, 1 red_team, 10 solution) |
 | TideMark | record | `dev/tidemark-pace-marks` | `870c179` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 50 (L1: 31 killed, 3 red_team, 3 solution; L2: 1 host_only, 37 killed, 3 red_team, 2 solution) |
 | ColdGate | record | `dev/coldgate-pace-marks` | `2755fca` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
@@ -87,8 +87,8 @@ judged tree, from its own copy or from the name of the base image.
 | MedPanel | 2 | `mp16-l2` | c5a4e9a | 858c716daf02 | 1.8.0 | 3 of 3 | 1 of 1 | 36 of 36 | 0 | 0 |
 | PartiSafe | 1 | `pt05-l1` | 34595e0 | 533b91a1d718 | 1.9.0 | 8 of 8 | 2 of 2 | 23 of 23 | 0 | 0 |
 | PartiSafe | 2 | `pt05-l2` | 34595e0 | 060aac99eb87 | 1.9.0 | 6 of 6 | 2 of 2 | 31 of 31 | 0 | 0 |
-| GaraVoce | 1 | `gv08-l1` | 8938277 | c079028c8373 | 1.9.0 | 27 of 27 | 3 of 3 | 47 of 47 | 0 | 0 |
-| GaraVoce | 2 | `gv08-l2` | 8938277 | 8d6a59cc3298 | 1.9.0 | 27 of 27 | 3 of 3 | 32 of 32 | 0 | 0 |
+| GaraVoce | 1 | `gv08-l1` | 8938277 | c079028c8373 | 1.9.0 | 27 of 27 | 4 of 4 | 47 of 47 | 0 | 0 |
+| GaraVoce | 2 | `gv08-l2` | 8938277 | 8d6a59cc3298 | 1.9.0 | 27 of 27 | 4 of 4 | 32 of 32 | 0 | 0 |
 | CarpatSat | 1 | `cs19-l1` | 2ac7fe4 | c7b99fa960de | 1.8.0 | 3 of 3 | 3 of 3 | 9 of 9 | 0 | 0 |
 | CarpatSat | 2 | `cs19-l2` | 2ac7fe4 | d3b29301dc19 | 1.8.0 | 4 of 4 | 3 of 3 | 19 of 19 | 0 | 0 |
 | TideMark | 1 | `tm15-l1` | 89c1dce | c37e9cb0d389 | 1.9.0 | 6 of 6 | 4 of 4 | 31 of 31 | 0 | 0 |
@@ -368,7 +368,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn08-l2` (current) | 6 | 6 | 6 | 63 | 67.9 | 3 | 0 | 0 |
 | SteadyCut | `mt07-l1` (current) | 6 | 6 | 6 | 45.8 | 65.8 | 0 | 0 | 0 |
 | SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
-| CargoLog | `cl10-l1` (current) | 1 | 1 | 1 | 141 | 55 | 2 | 0 | 0 |
+| CargoLog | `cl10-l1` (current) | 2 | 2 | 2 | 102.2 | 63.8 | 2 | 0 | 0 |
 | SlideStage | no round | | | | | | | | |
 
 ## Image tags seen

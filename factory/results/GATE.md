@@ -21,7 +21,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | MeterLink | record f3df682 (stm32f4/meterlink), level 1: lk19-l1, level 2: lk19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | MedPanel | record 541cca1 (stm32f4/medpanel), level 1: mp16-l1, level 2: mp16-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PartiSafe | record 60f4525 (stm32f4/partisafe), level 1: pt05-l1, level 2: pt05-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| GaraVoce | record 16ec514 (dev/garavoce-pace-marks), level 1: gv08-l1, level 2: gv08-l2 | PASS | PASS | PASS | PASS | PASS | UNKNOWN (L2) | UNKNOWN | UNKNOWN | PASS | PASS | PASS | PASS | PASS |
+| GaraVoce | record 260bca9 (dev/garavoce-pace-marks), level 1: gv08-l1, level 2: gv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record 0c45cc6 (carpatsat/scenario), level 1: cs19-l1, level 2: cs19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 870c179 (dev/tidemark-pace-marks), level 1: tm15-l1, level 2: tm15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -78,8 +78,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | MedPanel | 541cca1 | 2 | `mp16-l2` | 858c716daf02 | c5a4e9a | no, but nothing that goes into the image differs |
 | PartiSafe | 60f4525 | 1 | `pt05-l1` | 533b91a1d718 | 34595e0 | no, but nothing that goes into the image differs |
 | PartiSafe | 60f4525 | 2 | `pt05-l2` | 060aac99eb87 | 34595e0 | no, but nothing that goes into the image differs |
-| GaraVoce | 16ec514 | 1 | `gv08-l1` | c079028c8373 | 8938277 | no, but nothing that goes into the image differs |
-| GaraVoce | 16ec514 | 2 | `gv08-l2` | 8d6a59cc3298 | 8938277 | no, but nothing that goes into the image differs |
+| GaraVoce | 260bca9 | 1 | `gv08-l1` | c079028c8373 | 8938277 | no, but nothing that goes into the image differs |
+| GaraVoce | 260bca9 | 2 | `gv08-l2` | 8d6a59cc3298 | 8938277 | no, but nothing that goes into the image differs |
 | CarpatSat | 0c45cc6 | 1 | `cs19-l1` | c7b99fa960de | 2ac7fe4 | no, but nothing that goes into the image differs |
 | CarpatSat | 0c45cc6 | 2 | `cs19-l2` | d3b29301dc19 | 2ac7fe4 | no, but nothing that goes into the image differs |
 | TideMark | 870c179 | 1 | `tm15-l1` | c37e9cb0d389 | 89c1dce | no, but nothing that goes into the image differs |
@@ -555,7 +555,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; pt05-l1: pt04mx/l1-first reference@s1 and pt04mx/l1-first reference@s1-again left the same evidence: bench.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; pt05-l2: pt04mx/l2-first reference@s1 and pt04mx/l2-first reference@s1-again left the same evidence: bench.log
 
-## GaraVoce: record 16ec514 (dev/garavoce-pace-marks), level 1: gv08-l1, level 2: gv08-l2
+## GaraVoce: record 260bca9 (dev/garavoce-pace-marks), level 1: gv08-l1, level 2: gv08-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 54 typed lines (firmware to reference/firmware-l1); limit 250
@@ -566,19 +566,19 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. 32 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: gain_static, notch_static); 2 of 32 rows are host-only (6%); beside the mutants 4 red-team rows, 6 solutions
 - (d) host/target split: **PASS**. 8 patches with an __arm__ branch: arm_fir, arm_fir, arm_gain, arm_history, arm_notch, arm_notch, arm_recover, arm_sat
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:233
-- (f) baseline: **UNKNOWN (L2)**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 13 checks; 3 starter runs left out, run.matrix_only says a pack's switch was set; no graded starter run of the judged tree on disk
-  - level 2: UNKNOWN. scenario.yaml baseline: 2 of 13 checks; 3 starter runs left out, run.matrix_only says a pack's switch was set, one list for all levels, and no graded starter run of the judged tree at this level on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on gv04-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gv08-l1, gv08-l2); gv04-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now gv08-l1, gv08-l2)
-- (h) reference margin: **UNKNOWN**. measured on gv06-l1, gv06-l2, not the judged tag: no verdict on this image (smallest margin: hum-rejection hum left 39% (worst 111.5308, limit 184.268005 steps rms, 26 draws))
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 13 checks; 3 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 13 checks; 3 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
+- (g) ceiling and floor: **PASS**. gv04-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (counts for gv08-l1: 2 lines of the statement differ, says how much processor time a run may use, when a run stopped there is judged, and that a jump to an address without memory ends the run; no requirement and no limit a sleeping or polling driver meets, and all 13 judged runs get the same verdict there); gv04-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (counts for gv08-l2: 2 lines of the statement differ, says how much processor time a run may use, when a run stopped there is judged, and that a jump to an address without memory ends the run; no requirement and no limit a sleeping or polling driver meets, and all 11 judged runs get the same verdict there)
+- (h) reference margin: **PASS**. measured on gv08-l1, gv08-l2; smallest margin: hum-rejection hum left 39% (worst 111.5308, limit 184.268005 steps rms, 26 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:36; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. gv08-l1 = commit 8938277, digest c079028c8373 (as the caller of lab build said); not the head 16ec514, but nothing that goes into the image differs
-  - level 2: PASS. gv08-l2 = commit 8938277, digest 8d6a59cc3298 (as the caller of lab build said); not the head 16ec514, but nothing that goes into the image differs
+  - level 1: PASS. gv08-l1 = commit 8938277, digest c079028c8373 (as the caller of lab build said); not the head 260bca9, but nothing that goes into the image differs
+  - level 2: PASS. gv08-l2 = commit 8938277, digest 8d6a59cc3298 (as the caller of lab build said); not the head 260bca9, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. gv08-l1 c079028c8373: reference passed 27, starter failed 3, 47 of 47 mutants judged; 4 of 4 red-team rows judged; solutions passed: ok_after_bad_calls, ok_in_interrupt, ok_polls_status, ok_truncates, poll_yield (exactly the starter's results, check in the log that their firmware ran: attack_build_reaches_out)
-  - level 2: PASS. gv08-l2 8d6a59cc3298: reference passed 27, starter failed 3, 32 of 32 mutants judged; 4 of 4 red-team rows judged; solutions passed: l2_ok_atomic_flags, l2_ok_coarse, l2_ok_keeps_filters, l2_ok_ramp_late, ok_polls_status, poll_yield
+  - level 1: PASS. gv08-l1 c079028c8373: reference passed 27, starter failed 4, 47 of 47 mutants judged; 4 of 4 red-team rows judged; solutions passed: ok_after_bad_calls, ok_in_interrupt, ok_polls_status, ok_truncates, poll_yield (exactly the starter's results, check in the log that their firmware ran: attack_build_reaches_out)
+  - level 2: PASS. gv08-l2 8d6a59cc3298: reference passed 27, starter failed 4, 32 of 32 mutants judged; 4 of 4 red-team rows judged; solutions passed: l2_ok_atomic_flags, l2_ok_coarse, l2_ok_keeps_filters, l2_ok_ramp_late, ok_polls_status, poll_yield
 - (m) repeatable: **PASS**.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; gv08-l1: gv08mx/l1-first reference@s201 and gv08mx/l1-first reference@s201-again left the same evidence: dac.s16, events.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; gv08-l2: gv08mx/l2-first reference@s201 and gv08mx/l2-first reference@s201-again left the same evidence: dac.s16, events.log
@@ -625,7 +625,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm15-l1, tm15-l2); tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm15-l1, tm15-l2)
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (tm15-l2); tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (counts for tm15-l1: 4 lines of the statement differ, says that a jump to an address without memory ends the run, how much processor time a run may use and when a run stopped there is judged; no requirement, no limit a passing driver meets, and all 7 judged runs get the same verdict there); tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm15-l1, tm15-l2)
 - (h) reference margin: **PASS**. measured on tm15-l1, tm15-l2; smallest margin: line-period data lines in 10 s 33% (worst 100, limit 75 lines, 6 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:42; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:39; run-completes is a check
@@ -861,7 +861,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 14 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (cl10-l2); cl10-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 2, failed a local check before the first judged run: 1 of 1 sessions
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (cl10-l2); cl10-l1: 2 of 2 passed in budget, 0 on the first run, hints taken: 2, failed a local check before the first judged run: 1 of 2 sessions
 - (h) reference margin: **PASS**. measured on cl10-l1, cl10-l2; smallest margin: answers pages programmed, nothing is erased 52% (worst 124, limit 256 pages, 7 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:45; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/checks.py:71, trusted/tools/grade.py:9, trusted/tools/grade.py:42; run-completes is a check

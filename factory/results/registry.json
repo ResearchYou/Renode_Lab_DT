@@ -19035,11 +19035,39 @@
      "judged_runs": 11,
      "same": 11,
      "carried": true
+    },
+    {
+     "from": "gv04-l1",
+     "to": "gv08-l1",
+     "judged_runs": 13,
+     "same": 13,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 2,
+      "reason": "says how much processor time a run may use, when a run stopped there is judged, and that a jump to an address without memory ends the run; no requirement and no limit a sleeping or polling driver meets"
+     }
+    },
+    {
+     "from": "gv04-l2",
+     "to": "gv08-l2",
+     "judged_runs": 11,
+     "same": 11,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 2,
+      "reason": "says how much processor time a run may use, when a run stopped there is judged, and that a jump to an address without memory ends the run; no requirement and no limit a sleeping or polling driver meets"
+     }
     }
    ],
    "error": null,
    "branch": "dev/garavoce-pace-marks",
-   "commit": "16ec51490e1f92630b55123267fe5e0d480c5642",
+   "commit": "260bca91bcb4b226801bba1eb52bb0dd15aa2667",
    "manifest": {
     "present": true,
     "id": "garavoce",
@@ -19339,10 +19367,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "8f154c1",
+     "commit": "89382773",
      "image": [
-      "garavoce:gv06-l1",
-      "garavoce:gv06-l2"
+      "garavoce:gv08-l1",
+      "garavoce:gv08-l2"
      ],
      "failed_checks": 0,
      "margins": [
@@ -19651,11 +19679,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 4,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gv08mx/l1-first/output/batch/starter@s201",
       "matrix_only": 3,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -19745,11 +19778,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 4,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gv08mx/l2-first/output/batch/starter@s201",
       "matrix_only": 3,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -21137,6 +21175,20 @@
      "judged_runs": 8,
      "same": 8,
      "carried": true
+    },
+    {
+     "from": "tm10-l1",
+     "to": "tm15-l1",
+     "judged_runs": 7,
+     "same": 7,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 4,
+      "reason": "says that a jump to an address without memory ends the run, how much processor time a run may use and when a run stopped there is judged; no requirement, no limit a passing driver meets"
+     }
     }
    ],
    "error": null,
@@ -30077,26 +30129,26 @@
     {
      "tag": "cl10-l1",
      "level": "1",
-     "last_started": "20261231T223341Z",
-     "sessions": 1,
-     "personas": 1,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": 141.0,
-     "minutes_known": 1,
-     "mean_sus": 55.0,
+     "last_started": "20261231T224946Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 102.2,
+     "minutes_known": 2,
+     "mean_sus": 63.8,
      "hints_taken": 2,
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 0,
      "first_run_passes_no_hint": 0,
-     "sessions_with_local_checks": 1,
-     "local_checks": 3,
+     "sessions_with_local_checks": 2,
+     "local_checks": 4,
      "local_checks_failed": 2,
      "sessions_failed_local_first": 1,
      "first_run_passes_untroubled": 0,
-     "judged_failures": 1,
-     "judged_failures_after_green_local": 1
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 2
     }
    ],
    "carried": [],

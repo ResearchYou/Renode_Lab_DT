@@ -1,0 +1,39 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 70,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [5, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Forgot to include cl_pure.h in cl_ftl.c; build failed with implicit cl_check declaration", "minutes": 3, "resolved_by": "compiler error"}
+  ],
+  "confusing_terms": [
+    "place (as in 'one of bits 0..11 of the code word')",
+    "the phrase 'marked sectors included' in the depot's rule, which at first looked like it contradicted the marked-sector prohibition"
+  ],
+  "best_moment": "Seeing all 24/24 checks go green on the first real twin run, including the flip and torn-write checks.",
+  "worst_moment": "The build failing on my own missing include after I had already written the full FTL.",
+  "suggestions": [
+    "State explicitly in the problem statement that a torn page left by a cut is non-blank and therefore cannot be reprogrammed without an erase.",
+    "Add one sentence explaining why marked sectors still contribute pages to the depot's view, e.g. a factory-bad sector can still hold readable old pages.",
+    "In the report, show the seed prominently at the top next to the score so a run can be replayed quickly.",
+    "Consider mentioning that reset clears RAM, since on nRF52/STM32 with retained RAM or battery-backed registers the mount logic would differ."
+  ],
+  "session_rules": [
+    "The typing-pace mechanism charges extra session time when an expert writes more than 80 lines in a block; I typed 127 lines in block 1 and was charged 32 minutes. It felt artificial for a fast engineer and discouraged simply finishing the pure functions in one sitting.",
+    "The block boundaries are fine, but a hard 160-line allowance per block is generous only if you know the pace in advance.",
+    "Two twin runs out of ten were enough, and the free --last replay is useful.",
+    "The hint budget of two was never used; the hint topics looked well aligned with the real traps."
+  ],
+  "quote": "A tight, realistic little persistent-storage lab: the Hamming code and torn-page rules are exactly the traps that bite in real flash work."
+}
