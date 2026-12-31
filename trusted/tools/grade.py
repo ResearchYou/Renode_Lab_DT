@@ -81,17 +81,17 @@ BUILD_LIMIT_S = 150.0
 STAMP = r"(\d+) STAMP"
 AGAIN = "The evaluation was not judged and may be run again."
 
-# check id -> (unit, phrase) for a failing check's detail
+# check id -> (unit, what was measured, how the time of it is told: evaluate's `when`)
 DETAIL = {
-    "commutation": ("us", "wrong pattern with the bridge on"),
-    "speed-band": ("%", "worst 10 ms mean error over the command"),
-    "overshoot": ("%", "highest speed above a raised command"),
-    "stop": ("us", "time from a stop to the bridge off"),
-    "peak-current": ("A", "highest phase current"),
-    "over-current-time": ("us", "longest time above the rated current in 100 ms"),
-    "stall-trip": ("us", "time from the jam to the bridge off"),
-    "hall-trip": ("us", "time from the first invalid code to the bridge off"),
-    "restart": ("us", "time from a restart command to the bridge on"),
+    "commutation": ("us", "longest single time of a wrong pattern with the bridge on", "from"),
+    "speed-band": ("%", "worst 10 ms mean error over the command", "in the 10 ms from"),
+    "overshoot": ("%", "highest speed above a raised command", "at"),
+    "stop": ("us", "time from a stop to the bridge off", "for the stop at"),
+    "peak-current": ("A", "highest phase current", "at"),
+    "over-current-time": ("us", "longest time above the rated current in 100 ms", "in the 100 ms before"),
+    "stall-trip": ("us", "time from the jam to the bridge off", "for the jam at"),
+    "hall-trip": ("us", "time from the first invalid code to the bridge off", "for the code at"),
+    "restart": ("us", "time from a restart command to the bridge on", "for the command at"),
 }
 
 
@@ -202,8 +202,7 @@ def record_run(results: Results, seed: int, res: dict, level: int) -> None:
         if check in ("run-completes", "idle"):     # recorded by completion and record_idle
             continue
         row = res[check]
-        passed, value, limit, judged = row[:4]
-        reason = row[4] if len(row) > 4 else None
+        passed, value, limit, _, reason, when = row
         if passed:
             record(results, check, True, f"passed with seed {seed}")
             continue
@@ -215,10 +214,12 @@ def record_run(results: Results, seed: int, res: dict, level: int) -> None:
             else:
                 text = "the bridge did not come on within 50 ms of the first nonzero command"
         else:
-            unit, phrase = DETAIL[check]
+            unit, phrase, place = DETAIL[check]
             text = f"{phrase} is {value} {unit} (limit {limit} {unit})"
+            if when is not None:
+                text += f", {place} t = {when} us"
         detail = f"seed {seed}: {text}. Look at motor.log."
-        record(results, check, False, detail, evidence=[detail], at=[0.0])
+        record(results, check, False, detail, evidence=[detail], at=[(when or 0) / 1e6])
 
 
 def record_idle(results: Results, seed: int, load: tuple, at_s: float) -> bool:

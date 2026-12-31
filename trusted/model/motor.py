@@ -801,7 +801,11 @@ def parse_log(lines):
 
 # ---------------------------------------------------------------- the validator
 def evaluate(records, plan_lines, level):
-    """{check: (passed, value, limit, judged)} from the log's records and the plan alone."""
+    """{check: (passed, value, limit, judged, reason, when)} from the log's records and the plan alone.
+
+    `reason` is a sentence when something besides the number failed; `when` is the virtual time in us of
+    what `value` measures, where a reader of motor.log finds it: the first nonzero command when nothing
+    was measured, None for the load, which is a share of the whole run."""
     events, end = read_plan(plan_lines)
     if records and isinstance(records[0], str):
         records = parse_log(records)
@@ -847,7 +851,14 @@ def evaluate(records, plan_lines, level):
     def speed_at(t):
         return next((v for ts, v, _, _ in reversed(states) if ts <= t), 0.0)
 
-    res = {}
+    res, when = {}, {}
+
+    def dated():
+        def at(check):
+            t = when.get(check)
+            return first_cmd if t is None and check != "idle" else t
+        return {check: (*row, at(check)) for check, row in res.items()}
+
     reached = max([0.0] + [v * (1 if cmds[0][1] > 0 else -1) for ts, v, _, _ in states
                            if cmds[0][0] <= ts < next_cmd(cmds[0][0])]) if cmds else 0.0
     ran = bool(cmds) and reached >= 0.5 * abs(cmds[0][1])
@@ -892,9 +903,11 @@ def evaluate(records, plan_lines, level):
             if first_bad is None:
                 first_bad = t
         elif ok and wrong_since is not None:
-            lag, wrong_since = max(lag, t - wrong_since), None
-    if wrong_since is not None:
-        lag = max(lag, end - wrong_since)
+            if t - wrong_since > lag:
+                lag, when["commutation"] = t - wrong_since, wrong_since
+            wrong_since = None
+    if wrong_since is not None and end - wrong_since > lag:
+        lag, when["commutation"] = end - wrong_since, wrong_since
     comm_reason = None
     if good < MIN_EDGES:
         parts = [f"only {good} of the {MIN_EDGES} Hall edges the plan needs were answered with the "
@@ -938,7 +951,9 @@ def evaluate(records, plan_lines, level):
         for q in range(0, len(settled) - (BAND_SAMPLES - 1), BAND_SAMPLES):
             windows += 1
             last_window_t = settled_ts[q + BAND_SAMPLES - 1]
-            worst = max(worst, 100.0 * abs(sum(settled[q:q + BAND_SAMPLES]) / BAND_SAMPLES - target) / abs(target))
+            error = 100.0 * abs(sum(settled[q:q + BAND_SAMPLES]) / BAND_SAMPLES - target) / abs(target)
+            if error > worst:
+                worst, when["speed-band"] = error, settled_ts[q]
         if k == "cmd":
             if abs(a) > abs(before) or a * before <= 0:
                 raised += 1
@@ -951,15 +966,15 @@ def evaluate(records, plan_lines, level):
             before = a
     band_reason = None
     if windows < MIN_WINDOWS:
-        when = (f"the last window ends at {(last_window_t or end) / 1e6:.3f} s" if windows
-                else f"the plan ends at {end / 1e6:.3f} s")
+        where = (f"the last window ends at {(last_window_t or end) / 1e6:.3f} s" if windows
+                 else f"the plan ends at {end / 1e6:.3f} s")
         band_reason = (f"only {windows} of the {MIN_WINDOWS} judged 10 ms windows were available "
-                       f"(a settled nonzero command is needed; {when})")
+                       f"(a settled nonzero command is needed; {where})")
         if worst > BAND_PCT:
             band_reason += f"; the worst mean error was {round(worst, 2)} % (limit {BAND_PCT} %)"
     res["speed-band"] = (windows >= MIN_WINDOWS and worst <= BAND_PCT, round(worst, 2), BAND_PCT,
                          windows, band_reason)
-    over_reason = None
+    over_reason, when["overshoot"] = None, over_worst_t
     if not ran or raised < 2:
         parts = []
         if not ran:
@@ -978,6 +993,7 @@ def evaluate(records, plan_lines, level):
 
     early = off_span(0, first_cmd)
     late_on = off_span(first_cmd, first_cmd + START_US) > 0
+    when["no-start"] = next((t for t, mk, _ in bridge if mk), first_cmd) if early else first_cmd
     if early != 0:
         nostart_reason = (f"the bridge was on {early} us before the first nonzero command at "
                           f"{first_cmd / 1e6:.3f} s (limit 0 us)")
@@ -998,7 +1014,7 @@ def evaluate(records, plan_lines, level):
             span = off_span(t, next_cmd(t))
             if span > worst:
                 worst, worst_stop_t = span, t
-    stop_reason = None
+    stop_reason, when["stop"] = None, worst_stop_t if had else bad_stop_t
     if stops < 1 or not had:
         parts = []
         if stops < 1:
@@ -1020,9 +1036,10 @@ def evaluate(records, plan_lines, level):
                        f"(the log ends at {end / 1e6:.3f} s)")
         res["idle"] = (False, None, LOAD_LIMIT, len(loads), idle_reason)
     if level == 1:
-        return res
+        return dated()
 
     peak = max([0.0] + [p for _, _, p, _ in states])
+    when["peak-current"] = next((t for t, _, p, _ in states if peak and p == peak), None)
     res["peak-current"] = (ran and peak <= PEAK_A, round(peak, 3), PEAK_A, len(states),
                            not_ran_reason() if not ran else None)
     total, start, most = 0, 0, 0
@@ -1031,7 +1048,8 @@ def evaluate(records, plan_lines, level):
         while states[start][0] <= t - OVER_WINDOW_US:
             total -= states[start][3]
             start += 1
-        most = max(most, total)
+        if total > most:
+            most, when["over-current-time"] = total, t
     res["over-current-time"] = (ran and most <= OVER_US, most, OVER_US, len(states),
                                 not_ran_reason() if not ran else None)
 
@@ -1050,6 +1068,7 @@ def evaluate(records, plan_lines, level):
                 stall_reason += (f"; the bridge was off {off} us after the jam "
                                  f"(limit {TRIP_US} us)")
         res["stall-trip"] = (turning and off <= TRIP_US, off, TRIP_US, 1, stall_reason)
+        when["stall-trip"] = jam
         restarts.append(tr)
     if fault is not None:
         tr = next_cmd(fault)
@@ -1077,15 +1096,18 @@ def evaluate(records, plan_lines, level):
                              f"(limit {HALL_US} us)")
             hall_reason = "; ".join(parts)
         res["hall-trip"] = (turning and off <= HALL_US, off, HALL_US, 1, hall_reason)
+        when["hall-trip"] = bad
         restarts.append(tr)
     worst, fine = 0, bool(restarts)
     restart_parts = []
     for tr in restarts:
         on_t = next((t for t, mk, _ in bridge if t >= tr and mk), None)
         back = (on_t if on_t is not None else end) - tr
-        if back > worst:
-            worst = back
-        if on_at(tr - PRE_US):
+        worst = max(worst, back)
+        still_on = on_at(tr - PRE_US)
+        if still_on or back > RESTART_US:
+            when.setdefault("restart", tr)
+        if still_on:
             fine = False
             restart_parts.append(f"the bridge was still on 1 ms before the restart command at "
                                  f"{tr / 1e6:.3f} s")
@@ -1101,7 +1123,7 @@ def evaluate(records, plan_lines, level):
         if not restarts else None)
     res["restart"] = (fine and worst <= RESTART_US, worst, RESTART_US, len(restarts),
                       restart_reason)
-    return res
+    return dated()
 
 
 def speed_target(cmds, t):

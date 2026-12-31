@@ -246,9 +246,11 @@ def test_a_missing_planned_event_voids(fly):
 
 def test_a_failing_check_names_the_log(fly):
     lines, plan = excerpt(1, "l1s1-commands_read_every_100ms")
-    code, checks, _, _ = fly(1, log=lines, plan=plan)
+    code, checks, doc, _ = fly(1, log=lines, plan=plan)
     assert code == 1 and checks["stop"]["passed"] is False
-    assert "Look at motor.log." in checks["stop"]["detail"]
+    stop = next(int(line.split()[0]) for line in plan.splitlines() if line.endswith(" cmd 0"))
+    assert f"for the stop at t = {stop} us. Look at motor.log." in checks["stop"]["detail"]
+    assert next(c for c in doc["checks"] if c["id"] == "stop")["at"] == [stop / 1e6]
 
 
 @pytest.mark.parametrize("level", [1, 2])
