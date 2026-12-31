@@ -60,6 +60,7 @@ scenarios:
     title: SkyPatch
     personas: skypatch
     image: skypatch
+    replay:    {seed: SP_SEED}
     record:    {worktree: ~/lab-audit/skypatch, ref: da963153, images: {1: sp21-l1}}   # sp19 (7532017f) until 31 Dec 14:36
   vangate:
     title: VanGate
