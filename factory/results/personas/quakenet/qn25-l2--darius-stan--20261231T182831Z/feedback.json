@@ -1,0 +1,27 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 96,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "host suite refused to link because the new functions were missing", "minutes": 5, "resolved_by": "wrote stubs then filled them in"},
+    {"what": "typing budget was already over the allowance after the first edit, had to cut code back", "minutes": 5, "resolved_by": "reverted part myself"}
+  ],
+  "confusing_terms": ["Pd", "second-order high-pass", "leaky integrators", "biquad z1/z2", "re-arm ratio", "confirmation rule", "STA group delay"],
+  "best_moment": "The first network run went green everywhere, 28/28, including Pd within factor 1.5 on every station.",
+  "worst_moment": "The first check said the parser and all new stuff just would not link, and I had no idea what an undefined reference wanted from me.",
+  "suggestions": ["Put the frame format and the examples at the top, the physics text is too much", "Give one small working example of a function using the struct fields"],
+  "session_rules": ["The block typing limit counts lines across all files at once and is easy to blow past with one edit; it felt like a surprise tax.", "Twin runs are slow (minutes) but the verdict is worth it; four runs per block was fine, I only needed one."],
+  "quote": "It looked like too much text and scary C, but the parser is just a sliding window and the filters are copied from the statement, so it is actually doable."
+}

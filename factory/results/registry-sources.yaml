@@ -175,3 +175,10 @@ scenarios:
     image: steadycut
     replay:    {past_red_suite: SC_RUN_ANYWAY=1, seed: SC_SEED}
     record:    {worktree: steadycut-scn, ref: 2e8f6779, images: {1: mt07-l1, 2: mt07-l2}}
+  cargolog:
+    title: CargoLog
+    personas: cargolog
+    image: cargolog
+    replay:    {past_red_suite: CL_RUN_ANYWAY=1, seed: CL_SEED}
+    # 31 Dec: cl10, the first images of record: both matrices clean (146 rows), least margin 52 %.
+    record:    {worktree: ~/lab-wt/cargolog-scn, ref: 8baa4016, images: {1: cl10-l1, 2: cl10-l2}}

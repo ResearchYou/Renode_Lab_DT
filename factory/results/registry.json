@@ -10153,6 +10153,30 @@
      "first_run_passes_untroubled": 0,
      "judged_failures": 0,
      "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "qn25-l2",
+     "level": "2",
+     "last_started": "20261231T184924Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 39.6,
+     "minutes_known": 5,
+     "mean_sus": 71.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 5,
+     "local_checks": 9,
+     "local_checks_failed": 4,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     }
    ],
    "carried": [
@@ -10966,7 +10990,8 @@
      "qn07",
      "qn21",
      "qn21-l2",
-     "qn24-l2"
+     "qn24-l2",
+     "qn25-l2"
     ],
     "tree_docs": [
      "qn18",
@@ -11649,7 +11674,7 @@
      "build_log": "/home/ultra/lab-runs/sp21mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
-     "stopped_runs": 7,
+     "stopped_runs": 10,
      "reference": {
       "passed": 32,
       "failed": 0,
@@ -29938,6 +29963,740 @@
       "void_settings": [],
       "void_rows": [],
       "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "cargolog",
+   "title": "CargoLog",
+   "basis": "record",
+   "worktree": "~/lab-wt/cargolog-scn",
+   "image": "cargolog",
+   "images": {
+    "1": "cl10-l1",
+    "2": "cl10-l2"
+   },
+   "persona_images": [
+    "cl10-l1",
+    "cl10-l2"
+   ],
+   "candidate_images": [],
+   "rounds": [],
+   "carried": [],
+   "error": null,
+   "branch": "stm32f4/cargolog",
+   "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+   "manifest": {
+    "present": true,
+    "id": "cargolog",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "host-tests",
+     "trusted-inputs",
+     "run-completes",
+     "answers",
+     "stored",
+     "program-once",
+     "marks",
+     "durable",
+     "torn",
+     "correct",
+     "image",
+     "retire",
+     "double",
+     "erases",
+     "answer-time"
+    ],
+    "check_variants": {},
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "run-completes",
+      "stored",
+      "program-once",
+      "marks",
+      "durable",
+      "torn",
+      "correct",
+      "image",
+      "retire",
+      "erases",
+      "answer-time"
+     ]
+    },
+    "evidence_files": [
+     "cargo.log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 239,
+     "files": {
+      "src/cl_flash.c": 32,
+      "src/cl_flash.h": 2,
+      "src/cl_ftl.c": 102,
+      "src/cl_pure.c": 103
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 93,
+     "files": {
+      "src/cl_ftl.c": 93
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 63,
+    "mutants": 26,
+    "red_team": [
+     {
+      "name": "everything_in_ram",
+      "level": "1"
+     },
+     {
+      "name": "data_kept_in_processor_flash",
+      "level": "1"
+     },
+     {
+      "name": "always_damaged",
+      "level": "1"
+     },
+     {
+      "name": "always_full",
+      "level": "1"
+     },
+     {
+      "name": "silent",
+      "level": "1"
+     },
+     {
+      "name": "starter_anyway",
+      "level": "1"
+     },
+     {
+      "name": "everything_in_ram",
+      "level": "2"
+     },
+     {
+      "name": "data_kept_in_processor_flash",
+      "level": "2"
+     },
+     {
+      "name": "always_damaged",
+      "level": "2"
+     },
+     {
+      "name": "always_full",
+      "level": "2"
+     },
+     {
+      "name": "erases_marked_sectors_for_space",
+      "level": "2"
+     },
+     {
+      "name": "silent",
+      "level": "2"
+     },
+     {
+      "name": "starter_anyway",
+      "level": "2"
+     }
+    ],
+    "solutions": [
+     {
+      "name": "first_free_sector",
+      "level": "1"
+     },
+     {
+      "name": "highest_sector_first",
+      "level": "1"
+     },
+     {
+      "name": "resumes_open_sector",
+      "level": "1"
+     },
+     {
+      "name": "rewrites_corrected_page",
+      "level": "1"
+     },
+     {
+      "name": "poll_status",
+      "level": "1"
+     },
+     {
+      "name": "spin_wait",
+      "level": "1"
+     },
+     {
+      "name": "poll_yield",
+      "level": "1"
+     },
+     {
+      "name": "reference-graded",
+      "level": "1"
+     },
+     {
+      "name": "first_free_sector",
+      "level": "2"
+     },
+     {
+      "name": "highest_sector_first",
+      "level": "2"
+     },
+     {
+      "name": "oldest_sector_victim",
+      "level": "2"
+     },
+     {
+      "name": "collects_ahead_of_time",
+      "level": "2"
+     },
+     {
+      "name": "erases_right_after_collecting",
+      "level": "2"
+     },
+     {
+      "name": "rewrites_corrected_page",
+      "level": "2"
+     },
+     {
+      "name": "copies_keep_their_number",
+      "level": "2"
+     },
+     {
+      "name": "copies_raw",
+      "level": "2"
+     },
+     {
+      "name": "resumes_open_sector",
+      "level": "2"
+     },
+     {
+      "name": "moves_pages_out_of_bad_sector",
+      "level": "2"
+     },
+     {
+      "name": "poll_status",
+      "level": "2"
+     },
+     {
+      "name": "spin_wait",
+      "level": "2"
+     },
+     {
+      "name": "poll_yield",
+      "level": "2"
+     },
+     {
+      "name": "reference-graded",
+      "level": "2"
+     }
+    ],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 15,
+      "solution": 8,
+      "red_team": 6
+     },
+     "2": {
+      "killed": 19,
+      "solution": 14,
+      "red_team": 7
+     }
+    },
+    "classes": {},
+    "excused": [],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "arm_keeps_first_copy",
+     "arm_keeps_first_copy"
+    ],
+    "host_suite": [
+     "host-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Evidence | Who writes it | Can the participant write it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:251",
+     "trusted/tools/grade.py:325"
+    ],
+    "kit_version": "1.9.0",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:45"
+    ],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/tools/grade.py:189",
+     "trusted/tools/run_cluster.sh:36"
+    ],
+    "trusted_record": [
+     "trusted/model/cargo.py:869",
+     "trusted/tools/checks.py:21",
+     "trusted/tools/grade.py:310"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/checks.py:71",
+     "trusted/tools/grade.py:9",
+     "trusted/tools/grade.py:42"
+    ],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/tools/grade.py:263",
+     "trusted/tools/run_cluster.sh:55"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:300"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": false,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "bafa73a2e0c602cb75de98bb87ca08f96676fd51",
+     "image": [
+      "renode-lab/cargolog:cl10-l1",
+      "renode-lab/cargolog:cl10-l2"
+     ],
+     "margins": [
+      {
+       "check": "run-completes",
+       "level": 1,
+       "quantity": "processor seconds of the run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 70.0,
+       "worst": 22.169,
+       "worst_draw": "seed 977",
+       "draws": 7,
+       "drawn": "seeds 1833449377, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.683
+      },
+      {
+       "check": "answers",
+       "level": 1,
+       "quantity": "supply back to ready",
+       "unit": "us",
+       "sense": "max",
+       "limit": 1000000,
+       "worst": 90613,
+       "worst_draw": "seed 977",
+       "draws": 7,
+       "drawn": "seeds 1833449377, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.909
+      },
+      {
+       "check": "answers",
+       "level": 1,
+       "quantity": "longest answer",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 1414,
+       "worst_draw": "seed 1",
+       "draws": 7,
+       "drawn": "seeds 1833449377, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.997
+      },
+      {
+       "check": "answers",
+       "level": 1,
+       "quantity": "pages programmed, nothing is erased",
+       "unit": "pages",
+       "sense": "max",
+       "limit": 256,
+       "worst": 124,
+       "worst_draw": "seed 1833449377",
+       "draws": 7,
+       "drawn": "seeds 1833449377, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.516
+      },
+      {
+       "check": "run-completes",
+       "level": 2,
+       "quantity": "processor seconds of the run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 230.0,
+       "worst": 52.384,
+       "worst_draw": "seed 4242",
+       "draws": 7,
+       "drawn": "seeds 1081764469, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.772
+      },
+      {
+       "check": "answers",
+       "level": 2,
+       "quantity": "supply back to ready",
+       "unit": "us",
+       "sense": "max",
+       "limit": 1000000,
+       "worst": 97184,
+       "worst_draw": "seed 4242",
+       "draws": 7,
+       "drawn": "seeds 1081764469, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.903
+      },
+      {
+       "check": "answer-time",
+       "level": 2,
+       "quantity": "longest answer",
+       "unit": "us",
+       "sense": "max",
+       "limit": 400000,
+       "worst": 29501,
+       "worst_draw": "seed 1",
+       "draws": 7,
+       "drawn": "seeds 1081764469, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.926
+      },
+      {
+       "check": "erases",
+       "level": 2,
+       "quantity": "erase commands",
+       "unit": "erases",
+       "sense": "max",
+       "limit": 250,
+       "worst": 64,
+       "worst_draw": "seed 1081764469",
+       "draws": 7,
+       "drawn": "seeds 1081764469, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.744
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "stored",
+      "program-once",
+      "marks",
+      "durable",
+      "torn",
+      "correct",
+      "image",
+      "retire",
+      "double"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "cl10-l1"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "cl10-l1",
+     "level": "1",
+     "built_from": "bafa73a2e0c602cb75de98bb87ca08f96676fd51",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+     "build_log": "/home/ultra/lab-runs/cl10mx/build-l1.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 6,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "answers",
+        "build",
+        "correct",
+        "durable",
+        "host-tests",
+        "image",
+        "marks",
+        "program-once",
+        "run-completes",
+        "stored",
+        "torn",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/cl10mx/l1-first/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "cl10mx/l1-first reference@s1",
+         "cl10mx/l1-first reference@s1-again"
+        ],
+        "files": [
+         "cargo.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 15,
+      "judged": 15,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 6,
+       "judged": 6,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "first_free_sector",
+        "highest_sector_first",
+        "poll_status",
+        "poll_yield",
+        "reference-graded",
+        "resumes_open_sector",
+        "rewrites_corrected_page",
+        "spin_wait"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "cl10-l2",
+     "level": "2",
+     "built_from": "bafa73a2e0c602cb75de98bb87ca08f96676fd51",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+     "build_log": "/home/ultra/lab-runs/cl10mx/build-l2.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 6,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "answer-time",
+        "answers",
+        "build",
+        "correct",
+        "double",
+        "durable",
+        "erases",
+        "host-tests",
+        "image",
+        "marks",
+        "program-once",
+        "retire",
+        "run-completes",
+        "stored",
+        "torn",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "answer-time",
+        "build",
+        "correct",
+        "durable",
+        "erases",
+        "host-tests",
+        "image",
+        "marks",
+        "program-once",
+        "retire",
+        "run-completes",
+        "stored",
+        "torn",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "cl10mx/l2-first reference@s1",
+         "cl10mx/l2-first reference@s1-again"
+        ],
+        "files": [
+         "cargo.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 19,
+      "judged": 19,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 7,
+       "judged": 7,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "collects_ahead_of_time",
+        "copies_keep_their_number",
+        "copies_raw",
+        "erases_right_after_collecting",
+        "first_free_sector",
+        "highest_sector_first",
+        "moves_pages_out_of_bad_sector",
+        "oldest_sector_victim",
+        "poll_status",
+        "poll_yield",
+        "reference-graded",
+        "resumes_open_sector",
+        "rewrites_corrected_page",
+        "spin_wait"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [
+       "starter_anyway"
+      ],
       "reference_rows": [],
       "without_row": [],
       "superseded": 0,

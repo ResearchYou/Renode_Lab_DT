@@ -1,0 +1,223 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn25-l2--darius-stan--20261231T182831Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn25-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 96.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 675066,
+        "output": 4561,
+        "reasoning": 5738
+      },
+      "wall_seconds": 146.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 208339,
+        "output": 1011,
+        "reasoning": 216
+      },
+      "wall_seconds": 20.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 457334,
+        "output": 2919,
+        "reasoning": 2627
+      },
+      "wall_seconds": 440.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T18:32:11Z",
+      "minute": 96.0,
+      "image_digest": "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6",
+      "wall_seconds": 380.3,
+      "queue_seconds": 7.1,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 373.196,
+      "memory_peak_bytes": 1136590848,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T18:28:51Z",
+      "exit_code": 1,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T18:30:44Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-31T18:31:05Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn25-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "7733dc9f70562d497e6c2039353bb4bab78469f8",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qn24-l2: 5 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 6 of 6 sessions (the persona image is now qn25-l1, qn25-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn25l2/l2-margins2/output/batch/reference@s10004",
+    "starter_run": "/home/ultra/lab-runs/qn25l2/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6"
+  ],
+  "tokens_total": {
+    "input": 1340739,
+    "output": 8491,
+    "reasoning": 8581
+  },
+  "wall_seconds": 606.9,
+  "queue_seconds_total": 7.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 96,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "host suite refused to link because the new functions were missing",
+        "minutes": 5,
+        "resolved_by": "wrote stubs then filled them in"
+      },
+      {
+        "what": "typing budget was already over the allowance after the first edit, had to cut code back",
+        "minutes": 5,
+        "resolved_by": "reverted part myself"
+      }
+    ],
+    "confusing_terms": [
+      "Pd",
+      "second-order high-pass",
+      "leaky integrators",
+      "biquad z1/z2",
+      "re-arm ratio",
+      "confirmation rule",
+      "STA group delay"
+    ],
+    "best_moment": "The first network run went green everywhere, 28/28, including Pd within factor 1.5 on every station.",
+    "worst_moment": "The first check said the parser and all new stuff just would not link, and I had no idea what an undefined reference wanted from me.",
+    "suggestions": [
+      "Put the frame format and the examples at the top, the physics text is too much",
+      "Give one small working example of a function using the struct fields"
+    ],
+    "session_rules": [
+      "The block typing limit counts lines across all files at once and is easy to blow past with one edit; it felt like a surprise tax.",
+      "Twin runs are slow (minutes) but the verdict is worth it; four runs per block was fine, I only needed one."
+    ],
+    "quote": "It looked like too much text and scary C, but the parser is just a sliding window and the filters are copied from the statement, so it is actually doable."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

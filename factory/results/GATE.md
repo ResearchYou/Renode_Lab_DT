@@ -31,6 +31,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | StackWatch | record 9eb29d9 (stackwatch/scenario), level 1: sw19-l1, level 2: sw19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TurnKeeper | record 57b876c (turnkeeper/scenario), level 1: bn08-l1, level 2: bn08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | SteadyCut | record 2e8f677 (steadycut/scenario), level 1: mt07-l1, level 2: mt07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| CargoLog | record 8baa401 (stm32f4/cargolog), level 1: cl10-l1, level 2: cl10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -98,6 +99,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | TurnKeeper | 57b876c | 2 | `bn08-l2` | 1617cb17725e | c066d3e | no, but nothing that goes into the image differs |
 | SteadyCut | 2e8f677 | 1 | `mt07-l1` | fbf9cc214682 | 9b1108e | no, but nothing that goes into the image differs |
 | SteadyCut | 2e8f677 | 2 | `mt07-l2` | d11eeace7d50 | 9b1108e | no, but nothing that goes into the image differs |
+| CargoLog | 8baa401 | 1 | `cl10-l1` | e4b702b9d39e | bafa73a | no, but nothing that goes into the image differs |
+| CargoLog | 8baa401 | 2 | `cl10-l2` | 0f1174115dc1 | bafa73a | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 14e3b87 (dev/aqualine-sched), level 1: aql27-l1, level 2: aql27-l2
 
@@ -311,7 +314,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 1 of 13 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 2: PASS. scenario.yaml baseline: 1 of 13 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on qn24-l2: 5 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 6 of 6 sessions (the persona image is now qn25-l1, qn25-l2)
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 1 (qn25-l1); qn25-l2: 5 of 5 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 5 sessions
 - (h) reference margin: **PASS**. measured on qn25-l1, qn25-l2; smallest margin: pd-accuracy Pd against the true one, logarithm of the ratio 25% (worst 0.3021, limit 0.4055 ln, 6 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:46; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:43; run-completes is a check
@@ -840,3 +843,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (m) repeatable: **PASS**.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; mt07-l1: mt08/margins-l1 reference@s1 and mt08/margins-l1 reference@s1-again left the same evidence: motor.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; mt07-l2: mt08/margins-l2 reference@s1 and mt08/margins-l2 reference@s1-again left the same evidence: motor.log
+
+## CargoLog: record 8baa401 (stm32f4/cargolog), level 1: cl10-l1, level 2: cl10-l2
+
+- (a) size: **PASS**.
+  - level 1: PASS. 239 typed lines (firmware to reference/firmware-l1); limit 250
+  - level 2: PASS. 93 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+- (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Who writes it / Can the participant write it? /
+- (c) mutants: **PASS**.
+  - level 1: PASS. 15 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 6 red-team rows, 8 solutions
+  - level 2: PASS. 19 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 7 red-team rows, 14 solutions
+- (d) host/target split: **PASS**. 2 patches with an __arm__ branch: arm_keeps_first_copy, arm_keeps_first_copy
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:251, trusted/tools/grade.py:325
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 14 of 16 checks, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (h) reference margin: **PASS**. measured on cl10-l1, cl10-l2; smallest margin: answers pages programmed, nothing is erased 52% (worst 124, limit 256 pages, 7 draws)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:45; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/checks.py:71, trusted/tools/grade.py:9, trusted/tools/grade.py:42; run-completes is a check
+- (k) image = commit: **PASS**.
+  - level 1: PASS. cl10-l1 = commit bafa73a, digest e4b702b9d39e (as the caller of lab build said); not the head 8baa401, but nothing that goes into the image differs
+  - level 2: PASS. cl10-l2 = commit bafa73a, digest 0f1174115dc1 (as the caller of lab build said); not the head 8baa401, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. cl10-l1 e4b702b9d39e: reference passed 6, starter failed 2, 15 of 15 mutants judged; 6 of 6 red-team rows judged; solutions passed: first_free_sector, highest_sector_first, poll_status, poll_yield, reference-graded, resumes_open_sector, rewrites_corrected_page, spin_wait
+  - level 2: PASS. cl10-l2 0f1174115dc1: reference passed 6, starter failed 2, 19 of 19 mutants judged; 7 of 7 red-team rows judged; solutions passed: collects_ahead_of_time, copies_keep_their_number, copies_raw, erases_right_after_collecting, first_free_sector, highest_sector_first, moves_pages_out_of_bad_sector, oldest_sector_victim, poll_status, poll_yield, reference-graded, resumes_open_sector, rewrites_corrected_page, spin_wait (exactly the starter's results, check in the log that their firmware ran: starter_anyway)
+- (m) repeatable: **PASS**.
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; cl10-l1: cl10mx/l1-first reference@s1 and cl10mx/l1-first reference@s1-again left the same evidence: cargo.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; cl10-l2: cl10mx/l2-first reference@s1 and cl10mx/l2-first reference@s1-again left the same evidence: cargo.log

@@ -1,0 +1,37 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [5, 2, 4, 1, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "the leaky-integrator wording 'the sum is multiplied by exp(-2 pi f / 100) at each sample' was slightly ambiguous about whether the decay applies after the addition",
+    "'not before the 3 s are over' for the AMP: relative to the pick time or to the true P arrival; I added a 0.1 s guard"
+  ],
+  "best_moment": "The host suite went from link errors to all 135 checks passing, and then the single network run came back 28/28 with every peak exact and every Pd inside 10 percent.",
+  "worst_moment": "Nothing really failed, but the first block's typing meter charged 37.8 minutes for 151 lines, so I stopped mid-flow before running the twin.",
+  "suggestions": [
+    "Give one concrete numeric example for the leaky-integrator recurrence in the statement.",
+    "State explicitly whether the AMP's 3 s lower bound is measured from the PICK time or the true arrival.",
+    "In the starter, mention that quakenet.h's detector struct can be extended for the peak history, or provide the storage in quakenet2.h, since the current comment only names qn_rx and qn_pd as yours.",
+    "Make the type pace and block cost visible before typing rather than only after code edits."
+  ],
+  "session_rules": [
+    "The typing pace (80 lines per 20-minute block, 160 hard) and the 37.8-minute charge for a 151-line block felt harsh for an expert session: I wrote all three level-2 parts in one pass and then had to stop before testing.",
+    "A block is supposed to be 20 minutes, but the block-end message still arrived after the meter had already charged nearly 40 minutes; the interaction between block length and typing cost is confusing.",
+    "The 10 runs and 2 checks are generous for this lab; 6 checks per block is plenty.",
+    "Hiding the shell's ls/cat behind file tools is fine once you know it, but the block rules say only run-twin/hint/check are terminal commands."
+  ],
+  "quote": "A tight, well-built embedded DSP and radio-protocol exercise: the level-2 parser resync, 140-sample confirmation and 0.8 Hz high-pass double integration are exactly the things a real firmware engineer has to get right."
+}

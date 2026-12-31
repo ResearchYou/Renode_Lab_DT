@@ -1,0 +1,42 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Confirming whether a fixed 14-byte sliding window would report a beacon hidden behind a start byte with a wrong length; checked with the host parser tests before running the network",
+      "minutes": 10,
+      "resolved_by": "native host tests"
+    }
+  ],
+  "confusing_terms": [
+    "'confirmation of 140 samples' — ambiguous whether that is 140 or 141 consecutive samples at or above 4.0 (the 100 ms tolerance hides the off-by-one in the pick index)",
+    "'the fields of struct qn_rx and struct qn_pd are yours' while struct qn_detector stays fixed in quakenet.h"
+  ],
+  "best_moment": "The first twin run came back 28/28 with every working station's PICK within 100 ms, exact peaks, Pd inside 1.5, and S1's ACK understood behind junk on the first try.",
+  "worst_moment": "The native check only exercises quakenet.c, so the main.c parser and AMP/PICK glue had no fast feedback and I had to wait for the full Renode run to see whether they worked.",
+  "suggestions": [
+    "Make `check` also compile main.c against the Zephyr headers or at least compile the non-Zephyr glue paths, so integration mistakes show up in a minute instead of after Renode.",
+    "State explicitly whether the confirmation rule is 140 or 141 consecutive samples at or above 4.0.",
+    "Add a host test that exercises qn_pick_peak and qn_pd_um at the latest allowed call sample (100 samples after the window), not only immediately after it."
+  ],
+  "session_rules": [
+    "Charging 39 minutes for 138 typed lines in a 20-minute block makes a clean one-shot implementation look like a time sink; the quota should count only lines that survive into the final solution or warn before the check, not bill a whole second block.",
+    "Counting rewritten lines as typed punishes rewriting the parser in place even when nothing was added to the logic; moving code should be free as the rules say, but replacing a block is not.",
+    "The 12-run budget with 2-4 minute runs was plenty; the hard 140-line allowance was the only real pressure and I hit 138 of 140 without noticing.",
+    "The split between `check` (fast, host-only) and `run-twin` (slow, network) is clear, but `check` left the main.c integration completely unverified."
+  ],
+  "quote": "Solid embedded protocol lab with a good grader—just don't rewrite your parser in one go, because the line counter will bill you for a whole extra block."
+}

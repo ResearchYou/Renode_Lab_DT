@@ -1,0 +1,27 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 114,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding that the beacon parser had to keep 0x7E bytes inside a valid payload while still resyncing after junk; I re-read the parser tests and the frame format until the last-24-bytes approach made sense.", "minutes": 15, "resolved_by": "reading problem.md and test_level2.c"},
+    {"what": "Choosing the detector confirmation length between the 0.5 s burst limit and the 1.86 s promise; the bench reference's 140 samples was the key detail.", "minutes": 10, "resolved_by": "problem.md detector bench description"}
+  ],
+  "confusing_terms": ["the wording 'two integrations make of the noise' and the high-pass corner choice took a careful re-read", "the difference between the PICK's pick time and the first crossing minus 25 samples"],
+  "best_moment": "The first network run passing every check with 28/28 points was a huge relief.",
+  "worst_moment": "Seeing check fail at the link with undefined references to the new functions before anything ran.",
+  "suggestions": ["Give a small worked example of the beacon resync requirement with a 0x7E byte in the payload.", "Show the expected confirmation length in the statement or make clear that any value in the range passes the bench."],
+  "session_rules": ["The 20-minute blocks with a typing allowance took some getting used to; the first block's typing was charged more session time than I expected.", "The run-twin limit of 4 per block was fine for me because I only needed one network run."],
+  "quote": "It looks scary at first with the filters and CRC, but the host tests guide you and seeing the network run go green feels great."
+}

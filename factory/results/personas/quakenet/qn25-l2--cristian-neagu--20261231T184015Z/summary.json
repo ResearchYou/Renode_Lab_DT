@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn25-l2--cristian-neagu--20261231T184015Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn25-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 39.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 39.6,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 1420824,
+        "output": 10364,
+        "reasoning": 14578
+      },
+      "wall_seconds": 708.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T18:43:22Z",
+      "minute": 39.6,
+      "image_digest": "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6",
+      "wall_seconds": 516.6,
+      "queue_seconds": 149.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 367.648,
+      "memory_peak_bytes": 1120382976,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T18:42:25Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T18:43:10Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn25-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "7733dc9f70562d497e6c2039353bb4bab78469f8",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qn24-l2: 5 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 6 of 6 sessions (the persona image is now qn25-l1, qn25-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn25l2/l2-margins2/output/batch/reference@s10004",
+    "starter_run": "/home/ultra/lab-runs/qn25l2/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6"
+  ],
+  "tokens_total": {
+    "input": 1420824,
+    "output": 10364,
+    "reasoning": 14578
+  },
+  "wall_seconds": 708.1,
+  "queue_seconds_total": 149.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Pd came out around 7400 um in every displacement test because my second high-pass replaced the velocity accumulator instead of filtering it into a separate value",
+        "minutes": 10,
+        "resolved_by": "check output (test printed Pd values, I spotted the filter/state mix-up)"
+      }
+    ],
+    "confusing_terms": [
+      "STA group delay and why pick_n is first crossing minus 25 samples",
+      "confirmation count wording (first crossing plus N more vs N consecutive samples)",
+      "Pd definition as largest distance from zero and the warning about subtracting the pick value"
+    ],
+    "best_moment": "Hitting ALL PASS on the host suite right before the twin run, then seeing every network check go green on the first try.",
+    "worst_moment": "The typing meter said one edit session was 99 lines and charged it like 40 minutes, which felt like being punished for just pasting the solution together.",
+    "suggestions": [
+      "Make the host-test failure for Pd print a short hint about integrator state vs filter output instead of just the giant um value.",
+      "State the bench confirmation count (140 samples) in the task statement next to the P-wave 1.86 s promise, since the clue was buried in the detector-bench paragraph.",
+      "Show the typing pace allowance before the first edit, not only after the fact."
+    ],
+    "session_rules": [
+      "The typing meter charged 39.6 minutes for a 99-line block because it was over the 50-line pace, so one coding pass ate two blocks of the character's time.",
+      "Capping checks at 6 per block was fine, but the 100-line hard allowance made me compress code formatting just to stay under the limit.",
+      "Only one twin run was needed; the run count and hints were not a constraint at all."
+    ],
+    "quote": "It's basically a checklist lab: write the missing functions, run the free native check, fix the red ones, and the twin goes green first try."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

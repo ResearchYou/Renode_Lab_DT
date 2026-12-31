@@ -755,3 +755,21 @@ scenarios:
         given: ['src/meter_pure.c', 'src/app.c', 'app.conf']
         expected: []
         image: renode-lab/quiettick:qt07d-l2
+  CargoLog:
+    worktree: ~/lab-wt/cargolog-scn
+    commit: 8baa4016c423188c5e16c99ec197b0dc6bcc79db
+    generator: 'python3 -B tests/pack.py {level} {out} --seeds 3,977,4242'
+    note: 'levels 1-2, one pack a level; the images are of bafa73a2; flown in three parts: cl10mx, cl10s (the stubs at both seeds), cl10a (the target-only fault)'
+    levels:
+      1:
+        pack: ~/lab-runs/cl10a/pack/l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/cargolog:cl10-l1
+      2:
+        pack: ~/lab-runs/cl10a/pack/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/cargolog:cl10-l2
