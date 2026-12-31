@@ -75,7 +75,7 @@ The red-team row `edges_forged` is that firmware: right for the suite, wrong beh
 | `uds-security` | locked at 1.8 s, open at 2.15 s after the third wrong key | exact to 0.1 ms | 200 and 150 ms | one sample each |
 | `timeout` | `SpeedValid` follows the 30 ms rule; tolerance 1.235 ms for the time between frame and log | 0 ms off | 100 % | every `0x300`; F10 has 36 gaps of 37 ms |
 | values in `0x300` | tolerance 0 | exact | – | every frame |
-| `run-completes` | 300 s of processor time | 110 s | 63 % | 8 runs |
+| `run-completes` | 300 s of processor time | 125 s on a busy cluster | 58 % | 9 runs on `vg11` |
 
 **Under 25 %:** S3, by the distance of the stimulus. That
 is not a tolerance of the platform but the distance between two events that the rule separates; virtual time is exact.
@@ -84,8 +84,9 @@ S3 and the lockout are judged on one sample each per run.
 they judge a state and a sequence. S3 is asked for at two silences and the lockout at two times, 100 to 200 ms from the rule's
 5 s and 2 s; every answer is right or wrong, and no run shows when the timer itself ran out.
 
-**Processor budget:** the reference needs 90 to 110 s of processor time for Renode (30 virtual seconds; eight runs, all levels).
-The budget is 300 s, a factor of 2.7. What an honest slow solution needs is not known: no participant has worked on this
+**Processor budget:** the reference needs 90 to 125 s of processor time for Renode (30 virtual seconds; `vg08` to `vg11`, all levels).
+The budget is 300 s, a factor of 2.4. A firmware that never sleeps comes 0.41 to 0.50 of the plan with it; from half on its run
+is void and not failed. On `vg11-l1` the row `never_sleeps@s202` was void once and failed at 15.0 of 30 s when it was flown again. What an honest slow solution needs is not known: no participant has worked on this
 version. The wall clock limit is 900 s and voids the run. One processor and 1250 MiB are enough: at seed 101 all node logs
 and taps are byte-identical with `--cpu 1` (`vg08-plain-l3`) and `--cpu 2` (`vg08-ref-l3-c2`).
 

@@ -47,7 +47,12 @@ the **run** fails; `native-tests` alone does not count. `redteam/` holds three f
 
 ## Runs
 
-No mutant row has run on `vg09`, the first tag with F14, `D002` and OVERFLOW. What follows is `vg08`.
+**`vg11-l1`, `vg11-l2`, `vg11-l3`** (30 and 31 December, commit `8147c3e8`, labkit 1.7.1, the sixth repair of the CAN model), every row at
+seeds 101 and 202, 430 runs in `~/lab-runs/vg11mx`: `labkit.matrix compare` finds no mismatch at any level. A check of the run kills
+55, 65 and 81 mutants, none survives; the red team's 2, 2 and 3 firmwares fail; the accepted designs pass. One row was void:
+`never_sleeps@s202` at level 1, stopped at exactly half of its plan; flown again (`l1-refly`) it failed as EXPECTED says.
+
+What follows is `vg08`, the last tag before F14, `D002` and OVERFLOW.
 
 On the images `vg08-l1`, `vg08-l2`, `vg08-l3` (25 December), seeds 101 and 202. Every row that ran does what EXPECTED says, after one correction:
 `never_sleeps` fails `run-completes` and not the checks predicted by reading, because it uses up the processor budget.

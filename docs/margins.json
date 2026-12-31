@@ -1,10 +1,10 @@
 {
  "schema": "lab.margins/1",
- "commit": "36e6529",
+ "commit": "8147c3e8",
  "image": [
-  "renode-lab/vangate:vg10-l1",
-  "renode-lab/vangate:vg10-l2",
-  "renode-lab/vangate:vg10-l3"
+  "renode-lab/vangate:vg11-l1",
+  "renode-lab/vangate:vg11-l2",
+  "renode-lab/vangate:vg11-l3"
  ],
  "margins": [
   {
@@ -248,11 +248,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 300,
-   "worst": 83.413,
+   "worst": 124.663,
    "worst_draw": "seed 101",
    "draws": 3,
    "drawn": "whole shifts on Renode",
-   "margin": 0.722
+   "margin": 0.584
   },
   {
    "check": "run-completes",
@@ -261,11 +261,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 300,
-   "worst": 83.762,
+   "worst": 118.935,
    "worst_draw": "seed 101",
    "draws": 3,
    "drawn": "whole shifts on Renode",
-   "margin": 0.721
+   "margin": 0.604
   },
   {
    "check": "run-completes",
@@ -274,11 +274,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 300,
-   "worst": 90.112,
+   "worst": 119.298,
    "worst_draw": "seed 101",
    "draws": 3,
    "drawn": "whole shifts on Renode",
-   "margin": 0.7
+   "margin": 0.602
   },
   {
    "check": "timeout",
