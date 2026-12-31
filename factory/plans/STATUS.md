@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 07:47
+Last update: 2026-12-31 08:02
 
 ## Clock
 
@@ -24,19 +24,16 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-chain-f` | persona round `aql27-l2` since 07:45, one session at a time until workers end | last launch 09:45 |
-| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231.tsv` (MedPanel 1, 2, MeterLink 2, 1, then AquaLine 1 once `~/lab-runs/aql27mx/ROUND-L1` exists), each once its matrix is `PROMOTED`; add a line for the next ones. **`~/lab-sessions/logs/sessions.max` is 1 with five workers: raise it by one for every worker that ends** | last launch 10:20 |
+| `factory-chain-f` | persona round `aql27-l2` since 07:45 | last launch 09:45 |
+| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231.tsv` (MedPanel 1, 2, MeterLink 2, 1, UndaVerde 1 to 3, UnderDeck 1 to 3, each once its `PROMOTED` file exists; AquaLine 1 runs). **`~/lab-sessions/logs/sessions.max` is 4 with two workers: raise it by one for every worker that ends** | last launch 10:20 |
 | `factory-lk19` | MeterLink `lk19` (`b1831cfe`, 156 rows, one pod a level, out `~/lab-runs/lk19mx`), to about 08:15 | |
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each when the quota has room; `.reserve` keeps 6 GB and 4 CPU for workers and personas, to be lowered after 11:24. In it: QuakeNet `qn25` (`c9089549`) level 2, level 1, PressGuard `ps23` (`31162ad4`, 100 pod hours) last. To be put before `qn25l1`: VanGate `vg12`; before `ps23`: SkyPatch, UnderDeck, PartiSafe as they are committed | |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each when the quota has room; `.reserve` keeps 6 GB and 4 CPU for workers and personas, to be lowered after 11:24. Waiting: UnderDeck `ud16` (`d950737e`), QuakeNet `qn25` level 2 (`c9089549`), VanGate `vg12` (`cb817b8c`), SkyPatch `sp21` (`2b1ee8b3`), `qn25` level 1, PressGuard `ps23` (`31162ad4`, 100 pod hours). PartiSafe goes before `ps23` once committed | |
 | `factory-uv18` | UndaVerde `uv18` (`5fb8d66a`, 136 rows, two pods a level, out `~/lab-runs/uv18mx`), since 07:26, to about 08:50 | |
 | `factory-mp16` | MedPanel `mp16` (`c5a4e9a7`, 166 rows, one pod a level, out `~/lab-runs/mp16mx`), to about 08:20 | |
-| `uk18` (`w288`) | UnderDeck on labkit 1.8.0, `~/lab-audit/underdeck`; task `...21691497-f8fa-4924-931c-51dba9866603` | 09:15 |
 | `pb08` (`w294`) | PartiSafe build step 5, the mutants, flown; `~/lab-wt/partisafe-scn`, 16 pods at most; task `...45c4f28a-b086-4334-924d-1e840eee5630` | 10:35 |
 | `ss02` (`w295`) | SlideStage build step 1, `~/lab-wt/slidestage-scn`, 9 pods at most; task `...dc09a38a-62fd-42a7-8b3e-072aed5b058f` | 10:40 |
-| `vk18` (`w289`) | VanGate on labkit 1.8.0, `~/lab-audit/vangate`; task `...839e8acf-9a80-4a24-a296-cb3ac9f752a5` | 09:45 |
-| `sk18` (`w287`) | SkyPatch on labkit 1.8.0, `~/lab-audit/skypatch`; task `...73f710d0-6403-4152-a956-09f48adc95a4` | 09:10 |
 
-Five workers and one persona session: six FEP streams, the limit. Briefs `~/lab-reports/20261226/briefs/` (next number `w297`), reports `~/lab-reports/20261226/<id>.md`.
+Two workers and up to four persona sessions: six FEP streams, the limit. Briefs `~/lab-reports/20261226/briefs/` (next number `w298`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
@@ -47,12 +44,11 @@ persona runs and one worker pod fill it.
    `w290-yk18k` (YubiKey), `w291-hk18` (HALO), `w292-gk18` (GhostTag), `w293-bk18` (VoltChain). Task
    text as `qk18`'s: read the common file, then the scenario's. The rest (PressGuard, AquaLine, GaraVoce, TideMark, ColdGate, TimeCage, GridSync, PinVault, CarpatSat, QuietTick, StackWatch, TurnKeeper,
    SteadyCut) has no other reason for an image yet; their files are written when they have one. What is not out by 09:00 goes to Sonnet after 11:24.
-2. AquaLine is on `aql27`; open: its rounds, three rows at the common seed (`factory-aql27seed`, `~/lab-runs/aql27mx/l2-seed`; then `rows: ['ROWS.tsv', 'ROWS-seed.tsv']` for level 2 in pack-commands), six old
-   level 1 submissions again (`~/lab-runs/carry/aqualine-aql27-l1`), then `touch ~/lab-runs/aql27mx/ROUND-L1`.
+2. AquaLine is on `aql27`; open: its two rounds, which run.
 3. Back from the wave: MedPanel (`mp16` flies; when clean: counts in INSTRUCTOR.md 19 and 35 -> 20 and 36, registry, pack entry, two rounds) and MeterLink (`lk19` flies, 156 rows; when clean: registry, pack entry, two rounds).
 4. `uv18` clean -> registry, pack entry, rounds on three levels (owed again: every statement changed). `ps23` the same, on four levels, with its node-log pairs.
-5. `qn25` clean -> registry, pack entry, two rounds. Read `pb08`, `ss02`; commit and push; PartiSafe's image and matrix from the commit.
-   CargoLog build step 4 is briefed (`w296-cl07`: images, budgets), for the first free worker after the rounds; then its statements.
+5. `qn25`, `ud16`, `vg12`, `sp21` clean -> margins, registry (`factory/bin/record-image`), pack check, rounds. Read `pb08`, `ss02`; commit and push; PartiSafe's image and matrix from the commit.
+   CargoLog build step 4 is briefed in two parts, for the first free worker: `w296-cl07` (images, budgets), then `w297-cl08` (both statements).
 6. Each scenario back from the wave: read the diff, rerun the tests, commit, push, matrix from the pushed commit, then its round (needs a token).
 7. Pack commands: `w276-pk-halo`, `w278-pk-gara` (no pods). StackWatch, SteadyCut, TimeCage, TurnKeeper, QuietTick are in.
 8. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO

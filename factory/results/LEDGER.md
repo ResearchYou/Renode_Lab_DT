@@ -5339,3 +5339,11 @@ fallback rule); I did the rest of the queue myself.
 - **CargoLog build step 3** (`cl06`, 6 pods; `b78b51cd`, `13905fd4`, 148 tests): both references in C pass 80 of 80 runs, 40 seeds a level, and every log is the host model's line for line. 246 and 98 typed lines (343 at level 1 before the starter gave the id and a page read). Smallest margin 52 %.
   The level 2 starter scores 28 of 33. Changed in review: the starter called itself the reference, three of its files had a TODO that said there was nothing to do, and one TODO gave the number of spare sectors away.
 - **QuakeNet** is committed on labkit 1.8.0 (`bd014515`, `c9089549`, 296 tests); `qn25` waits in the list of flights, `ps23` behind it.
+
+## 31 Dec 08:02: UnderDeck, VanGate and SkyPatch back from the labkit 1.8.0 wave
+
+- **UnderDeck** (`uk18`, 6 pods; `35f8e980`, `d950737e`, 317 tests), **VanGate** (`vk18`; `c53e5714`, `cb817b8c`, 121 tests) and **SkyPatch** (`sk18`, 2 pods; `ce62eda7`, `2b1ee8b3`, 193 tests, 1 skipped): on 1.8.0, the memory the board lacks is gone from the machine, a
+  jump to nowhere ends the run in seconds and fails, and is a mutant on every level. Their matrices `ud16`, `vg12`, `sp21` wait in the list of flights.
+- Two sentences of the workers contradicted what had been measured, and were replaced in review: UnderDeck's about a step that never returns, SkyPatch's "about five times" for a budget of 1000 s over runs of 214 to 307 s (three to four times). A brief that asks for a number in a statement has
+  to name the file the number comes from.
+- **AquaLine**: the six old level 1 submissions give the same verdict on `aql27` (6 of 6), the three rows at the common seed pass, the pack check is clean on both levels. Both rounds run.
