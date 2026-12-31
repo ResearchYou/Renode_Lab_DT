@@ -1,0 +1,38 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 45,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Station B answered code 3 to the genuine v2 while the crashing image was on trial: I used active_slot as the running slot instead of pending_slot during a trial.", "minutes": 15, "resolved_by": "read the station/gateway logs and re-read rule 1"}
+  ],
+  "confusing_terms": [
+    "active_slot vs pending_slot while trial is 1",
+    "the slot that is not running during a trial",
+    "RESULT code 3 wording: 'any other gets code 3' vs 'touch no slot'"
+  ],
+  "best_moment": "The first build went 13/14 on the very first run, and the second tiny fix flipped the whole thing to 22/22.",
+  "worst_moment": "Staring at 'station B refused the genuine v2 with code 3' when my code looked like it was following the wrong-slot rule.",
+  "suggestions": [
+    "Make the failure text say which slot the station thinks is running, or which field tripped the check, instead of just the code.",
+    "Spell out in rule 1 that during a trial pending_slot is the running slot, or give an explicit 'current_slot' helper.",
+    "The report check names are good, but a per-station timeline of offers and results would cut debugging time a lot."
+  ],
+  "session_rules": [
+    "The block clock and typed-line allowance were fine, though getting charged 25 minutes for 62 lines because I front-loaded all four TODOs felt a bit steep.",
+    "I only had time for two runs, so the 22-run budget was never a concern; the hard 100-line block cap at least forced me to compact the code (which I'd do anyway).",
+    "The 'run-twin' loop is quick and the report is the right size for a late-night hackathon."
+  ],
+  "quote": "It's a solid embedded OTA puzzle: one tiny state mistake, one log read, and you're back to 22/22."
+}

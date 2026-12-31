@@ -11302,12 +11302,36 @@
      "first_run_passes_untroubled": 3,
      "judged_failures": 5,
      "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "sp21-l1",
+     "level": "1",
+     "last_started": "20261231T133232Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 40.0,
+     "minutes_known": 5,
+     "mean_sus": 72.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     }
    ],
    "carried": [],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "da963153175aab0152c2bccf003db108028b3bb9",
+   "commit": "875f50882c4c63cd8ce8864762bb9831768de234",
    "manifest": {
     "present": true,
     "id": "skypatch",
@@ -11505,8 +11529,8 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "f4bbb42a10ca6726044b8261b19b7ac6f4f79f71",
-     "image": "renode-lab/skypatch:sp19-l1",
+     "commit": "2b1ee8b32fe45567bc9bc6b8dcd641c00f9ceef5",
+     "image": "renode-lab/skypatch:sp21-l1",
      "margins": [
       {
        "check": "resume-after-cut",
@@ -11529,7 +11553,7 @@
        "sense": "max",
        "limit": 49152,
        "worst": 34160,
-       "worst_draw": "seed 72969",
+       "worst_draw": "seed 61019",
        "draws": 25,
        "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
        "margin": 0.305
@@ -11554,11 +11578,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 25.0,
-       "worst": 5.491,
+       "worst": 5.485,
        "worst_draw": "seed 61013",
        "draws": 25,
        "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
-       "margin": 0.78
+       "margin": 0.781
       },
       {
        "check": "erase-discipline",
@@ -11580,11 +11604,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 1000.0,
-       "worst": 269.005,
-       "worst_draw": "seed 61016",
+       "worst": 380.67,
+       "worst_draw": "seed 61011",
        "draws": 25,
        "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
-       "margin": 0.731
+       "margin": 0.619
       }
      ],
      "not_numeric": [
@@ -11606,7 +11630,8 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "sp19-l1"
+     "sp19-l1",
+     "sp21-l1"
     ],
     "tree_docs": [
      "sp16-l1"
@@ -11626,7 +11651,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 32,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -18511,11 +18536,11 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 7,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 3,
+      "matrix_only": 7,
       "passed_ids": []
      },
      "starter": {
@@ -18590,7 +18615,9 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "poll_sleep"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -18609,11 +18636,11 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 7,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 3,
+      "matrix_only": 7,
       "passed_ids": []
      },
      "starter": {
@@ -18692,7 +18719,9 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "poll_sleep"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -19790,6 +19819,30 @@
      "first_run_passes_untroubled": 4,
      "judged_failures": 4,
      "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "cs19-l2",
+     "level": "2",
+     "last_started": "20261231T131827Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 48.6,
+     "minutes_known": 6,
+     "mean_sus": 62.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 4,
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 0
     }
    ],
    "carried": [],
@@ -20576,7 +20629,8 @@
      "cs16-l2",
      "cs17-l1",
      "cs17-l2",
-     "cs19-l1"
+     "cs19-l1",
+     "cs19-l2"
     ],
     "tree_docs": [
      "cs12-l1",

@@ -1,0 +1,197 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs19-l2--sofia-martins--20261231T131827Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/carpatsat:cs19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 70.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 203798,
+        "output": 2708,
+        "reasoning": 6163
+      },
+      "wall_seconds": 79.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 146408,
+        "output": 971,
+        "reasoning": 661
+      },
+      "wall_seconds": 19.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 239080,
+        "output": 1995,
+        "reasoning": 1356
+      },
+      "wall_seconds": 222.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T13:20:22Z",
+      "minute": 70.66,
+      "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+      "wall_seconds": 194.1,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 187.928,
+      "memory_peak_bytes": 1004122112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs19-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (cs19-l2); cs19-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0; cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/reference@s873731267",
+    "starter_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8"
+  ],
+  "tokens_total": {
+    "input": 589286,
+    "output": 5674,
+    "reasoning": 8180
+  },
+  "wall_seconds": 321.1,
+  "queue_seconds_total": 6.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 70,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "record.c says generation counts up from 1 on every store, but main.c builds the record with generation zero; I had to re-read main.c and decide record_store must own the generation and recover it from MRAM after boot.",
+        "minutes": 10,
+        "resolved_by": "re-reading main.c and the record.c contract"
+      },
+      {
+        "what": "The planner section gives watts and seconds but never names the nominal battery capacity in Wh used to convert to charge points; I assumed 8.0 Wh from the 7.6-8.4 Wh range.",
+        "minutes": 8,
+        "resolved_by": "worked example in the statement and my own equation"
+      }
+    ],
+    "confusing_terms": [
+      "generation counts up from 1 on every store (does not match main.c setting it to zero)",
+      "u8 and ds units in the packet tables (not defined in the glossary)",
+      "battery capacity in Wh used for the reserve point conversion is not stated explicitly",
+      "reserve and hysteresis are defined, but the three planner kinds and their passing ranges are easy to mix up"
+    ],
+    "best_moment": "The first bench run came back with all 16 checks green and 104/104 host cases, with the energy floor at 58.1 % and payload yield at 64.3 % of best.",
+    "worst_moment": "Reading that generation counts up from 1 on every store while the given main.c passes generation 0 left me unsure whether the function or the caller should own the counter.",
+    "suggestions": [
+      "State in record.c that record_store owns the generation and must recover it from the valid MRAM copy on the first store after boot.",
+      "Give the nominal battery capacity in Wh, or a fully worked example converting watts and seconds into charge points.",
+      "Define the table shorthands u8, u16 and ds in the glossary."
+    ],
+    "session_rules": [
+      "The 20-minute blocks with a 30-line typing pace and 60-line hard allowance fitted careful work, but writing record.c and fault.c in separate blocks meant one file per block; that was fine here.",
+      "Not knowing the remaining time inside a 20-minute block made me estimate how much I could finish; I chose one file per block to stay near the pace.",
+      "Having 16 runs and 6 hints was generous for this task, and I used only one run and no hints."
+    ],
+    "quote": "The maths of the energy planner is actually clear once you convert the units, but read main.c carefully before trusting the record.c comment about generation."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

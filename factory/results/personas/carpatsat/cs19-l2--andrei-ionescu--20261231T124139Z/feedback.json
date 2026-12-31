@@ -1,0 +1,27 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 33,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["packet vs frame terminology between the CCSDS telemetry/telecommand packets and the CAN link frames"],
+  "best_moment": "The first twin run came back 16/16 green, including both power cuts and the latch-up recovery, with the planner and the two MRAM copies working on the first try.",
+  "worst_moment": "Not being able to run a simple ls or cat in the terminal and discovering that rewriting my three files in one go blew the typing pace and charged the block 33 minutes.",
+  "suggestions": [
+    "Let participants read the workspace with normal shell commands like ls and cat instead of only file tools.",
+    "Show the typed-line count before submitting a large batch of code so a first-pass implementation does not silently cost extra block time."
+  ],
+  "session_rules": ["The no-shell rule is annoying for an embedded developer who lives in a terminal.", "The typing pace penalizes writing all three modules in one pass, which is exactly how I work.", "Twelve runs is far more than needed for three small files; I used one."],
+  "quote": "The modular C contracts and the twin report are solid, but the tooling feels like a locked-down IDE rather than a real embedded workflow."
+}

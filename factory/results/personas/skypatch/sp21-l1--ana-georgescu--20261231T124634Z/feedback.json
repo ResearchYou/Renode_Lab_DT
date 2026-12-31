@@ -1,0 +1,36 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "My first build failed because reject_with called send_result before its definition; fixing it was free but the block was already at the 160-line allowance, so run-twin refused to start until I trimmed two lines.", "minutes": 20, "resolved_by": "read the compiler error and moved the helper below send_get"}
+  ],
+  "confusing_terms": [
+    "Rule 7 'counter unchanged' - it was not immediate that the security counter stays at the old floor until health_confirm, not the new image's counter",
+    "'The offer of the image that you are already receiving changes nothing' - unclear whether a different offer during an active transfer is ignored or supersedes"
+  ],
+  "best_moment": "The first full winter run came back 14/14 green, with resume at 14848/14848, journal 0 bytes behind and airtime well under the limit.",
+  "worst_moment": "The first run only failed to build on a declaration-order mistake, and the 160-line allowance was already used up so I could not rerun in that block.",
+  "suggestions": [
+    "Forward-declare send_result/send_get above the TODO helpers or tell the reader helper insertion order matters.",
+    "In health.c, reject flash_write into non-erased flash or document that the driver does not check erased state.",
+    "Clarify in Rule 5 that a short image may be rejected with code 4 as soon as the header is read."
+  ],
+  "session_rules": [
+    "The 160-line hard allowance per block is tight for a 190-line reference task; my compile slip left me at 160/160 and blocked run-twin until I deleted two lines.",
+    "Typing 160 lines charged 40 minutes, so block 1 consumed two planned blocks even though the character spent only about 20 minutes thinking and typing."
+  ],
+  "quote": "A genuinely realistic update-agent lab; the ordering of journal commit, RESULT 0 and reset is exactly what students need to learn."
+}

@@ -1,0 +1,34 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 89,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 3, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "figuring out watts to percent of battery for the planner; lots of text before any example", "minutes": 12, "resolved_by": "re-read the energy planning section and guessed a constant"}
+  ],
+  "confusing_terms": ["reported state of charge vs true state of charge", "u16 little-endian", "eclipse_entry_ds", "MRAM copy generation tie-break", "hysteresis"],
+  "best_moment": "The twin printed PASS on every check on the first run, 104/104 host cases too.",
+  "worst_moment": "Writing record.c and then having my block rejected for typing too many lines, so I had to delete it and retype next block.",
+  "suggestions": [
+    "Put a worked planner numeric example near the top of the statement, not 100 lines down.",
+    "The problem is way too long; split the level 2 energy/record/fault parts into separate short pages.",
+    "Show a small sample of the host test cases so I can see the expected values."
+  ],
+  "session_rules": [
+    "The typing-line counting was confusing: rewriting a whole file counts almost every line even if I'm just moving code, and one over-limit block rejected my work.",
+    "The 20-line pace vs 40-line allowance is stressful for a fast typist; I got charged 32 and 34 minutes for two blocks.",
+    "Also process, not the lab: the block clock should be shown before I start editing."
+  ],
+  "quote": "It's a lot of reading for a C newbie, but the sim is cool and it actually turns green."
+}

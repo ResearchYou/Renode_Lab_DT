@@ -1,0 +1,47 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 108,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 3, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Rule 7 says 'counter unchanged' for the RESULT code 0 journal record; I could not tell whether unchanged meant the old journal counter or the new image's counter, so I kept the old counter until confirmation.", "minutes": 12, "resolved_by": "reading include/health.h and given/health.c"},
+    {"what": "The flash table calls the journal regions sectors, but boot_state.h calls the same 16 KiB regions pages, and the offer/result wording does not expand OTA or define security counter beyond 'lower gets code 2'.", "minutes": 10, "resolved_by": "reading include/boot_state.h and include/sp_journal.h"},
+    {"what": "After a refusal I was unsure what ota_progress and pending/trial fields the journal record should hold; the statement only says 'no trial and no progress'.", "minutes": 10, "resolved_by": "reading problem.md rule 6 and include/boot_state.h"}
+  ],
+  "confusing_terms": [
+    "OTA (never expanded in problem.md)",
+    "CCM (64 KB) and Cortex-M4F (not explained)",
+    "sector vs page for the journal regions (table says sector, boot_state.h says page)",
+    "CRC (I only learned it from include/sp_journal.h and sp_crc32.h)",
+    "counter unchanged in rule 7",
+    "security counter (only 'lower' and 'equal' behavior is defined)",
+    "pending_slot / trial / attempts semantics on the trial record"
+  ],
+  "best_moment": "The first run passed all 14 checks at once, including the power-cut resume at offset 28304 and the rollback after three crashing-v2 attempts.",
+  "worst_moment": "Staring at the exact journal field values for the trial and refusal records and worrying that one wrong field would erase the way back during trial.",
+  "suggestions": [
+    "Expand OTA, CCM and CRC on first use in problem.md.",
+    "Use either 'sector' or 'page' consistently for the journal regions, or state that sector 1/2 is one 16 KiB page each.",
+    "Clarify in rule 7 that the security counter in the journal stays at the old value until the trial is confirmed.",
+    "Say explicitly which fields (pending_slot, trial, attempts, ota_progress) must be written in the journal on a refusal and on a successful RESULT code 0.",
+    "State the total image size formula explicitly as 1024 + payload_size in the header-versus-offer rule."
+  ],
+  "session_rules": [
+    "The 20-minute blocks and about 30 typed lines per block fit my careful reading and coding style, though my blocks cost 26-31 minutes when I typed 39-47 lines.",
+    "Having a hard 60-line allowance per block made me plan edits before typing, which I appreciated, but I had to check the line count in my head.",
+    "The 16-run budget was generous for me: one run-twin was enough because I implemented all four TODOs before running.",
+    "Not being able to show intermediate prints except through run-twin or a separate check tool would have been limiting if I had not passed on the first run."
+  ],
+  "quote": "The rules are precise once you decode the abbreviations and the journal fields, and if you write the block before the progress record you will survive the power cuts."
+}

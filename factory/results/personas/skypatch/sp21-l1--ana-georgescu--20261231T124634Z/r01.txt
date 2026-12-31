@@ -1,0 +1,24 @@
+[FAIL] The station application builds with your update agent: /opt/skypatch/station/app/src/ota_agent.c:59:5: error: implicit declaration of function 'send_result' [-Wimplicit-function-declaration]
+[PASS] The grader's own files are unchanged after your code was built and tested: 104881 trusted files unchanged
+[NOT RUN] 12 checks not run because the build failed
+LAB_RESULT scenario=skypatch variant=level1 passed=0 score=1/22 checks=1/14 task=0/10 verdict=fail
+=== Report ===
+1 of 22 points; build failed; 1 required check failed; 12 checks not run because the build failed; task progress 0 of 10 checks beyond the starter; 1 check the starter passed now fails
+[FAIL] The station application builds with your update agent: /opt/skypatch/station/app/src/ota_agent.c:59:5: error: implicit declaration of function 'send_result' [-Wimplicit-function-declaration]
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the build failed
+[NOT JUDGED] Every station confirms v2 and ends the winter on it: not run because the build failed
+[NOT JUDGED] Station A goes on with its download after a power cut: not run because the build failed
+[NOT JUDGED] RESULT code 0 is a promise: station C boots v2 as a trial after a power cut: not run because the build failed
+[NOT JUDGED] Station B loses power in its trial and still confirms v2: not run because the build failed
+[NOT JUDGED] Station B tries a crashing v2 at most three times and goes back: not run because the build failed
+[NOT JUDGED] A forged image is refused with code 1: not run because the build failed
+[NOT JUDGED] Older releases are refused with code 2 at the offer: not run because the build failed
+[NOT JUDGED] An image cut short is refused with code 4: not run because the build failed
+[NOT JUDGED] Slots are erased before they are written, never while they run: not run because the build failed
+[NOT JUDGED] At most 1.75 bytes on the radio per byte of image: not run because the build failed
+[NOT JUDGED] No station is silent for more than 25 s: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html
+The twin was busy for 3 minutes; that wait is not counted.

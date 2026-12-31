@@ -1,0 +1,45 @@
+[PASS] The firmware builds: the firmware built
+[PASS] Your functions return the right values on the host: 104 of 104 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104931 trusted files unchanged
+CS_SEED=425378134 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 122.391, 'cpu_seconds': 121.651, 'cpu_budget_seconds': 450.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.251, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 109.136, 'virtual_seconds': 109.136, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 109.136 s
+[PASS] Housekeeping packets every second with a valid CCSDS header: R1  PASS worst=19 limit=100 unit=ms t=1019; R2  PASS worst=0 limit=0 unit=packets t=-
+[FAIL] Housekeeping carries the values the units sent: R3  FAIL worst=90 limit=300 unit=ms t=16030  rate=0 never sent by the unit, packet at 103355; rate=0 never sent by the unit, packet at 104355; rate=0 never sent by the unit, packet at 105355; and 3 more [R3] rate=0 never sent by the unit, packet at 103355; rate=0 never sent by the unit, packet at 104355; rate=0 never sent by the unit, packet at 105355; and 3 more
+       expected <= 300 ms, got 90 ms
+[PASS] Accepted telecommands are acknowledged in time: R4  PASS worst=68 limit=250 unit=ms t=57667
+[PASS] Bad telecommands are refused with the right code and window: R5  PASS worst=0 limit=0 unit=wrong answers t=-; R6  PASS worst=0 limit=0 unit=wrong answers t=-
+[PASS] SAFE below 40.0 % and leave it only by command at 55.0 %: R7  PASS worst=37 limit=400 unit=ms t=4610; R8  PASS worst=37 limit=500 unit=ms t=20610
+[PASS] Modes follow the rate thresholds and switches follow the mode table: R9  PASS worst=0 limit=0 unit=wrong packets t=-; R10 PASS worst=37 limit=500 unit=ms t=4573
+[PASS] Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s: 0 foreign frames, longest 0x200 gap 500 ms, most OBC frames 20/s
+[PASS] True charge stays above 44.0 % after the first NOMINAL: R11 PASS worst=60.133 limit=44 unit=% t=27173
+[PASS] Payload time is at least 30.0 % of the best schedule: R12 PASS worst=58.7 limit=30 unit=% of best t=108836
+[PASS] State survives both power cuts and the replay is refused: R13 PASS worst=1020 limit=2000 unit=ms t=56487
+[PASS] A latch-up clears the payload and normal transients do not: R14 PASS worst=4 limit=500 unit=ms t=61577  (payload left on 3 of 3 times through an inrush (4.5 W), 1 of 3 times through a second of 4.0 W)
+[FAIL] A silent ADCS is switched off and comes back: R15 FAIL worst=537 limit=800 unit=ms t=69577  ADCS off for 100 ms at 69577; no rate report after the ADCS was switched on again [R15] ADCS off for 100 ms at 69577; no rate report after the ADCS was switched on again
+       expected <= 800 ms, got 537 ms
+LAB_RESULT scenario=carpatsat variant=level-2 passed=0 score=30/34 checks=14/16 task=12/14 verdict=fail
+=== Report ===
+30 of 34 points; 2 required checks failed; task progress 12 of 14 checks beyond the starter
+[PASS] The firmware builds
+[PASS] Your functions return the right values on the host
+    hint: Each line names a call and what your function returned; the host suite is the same check the grader runs.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Housekeeping packets every second with a valid CCSDS header
+[FAIL] Housekeeping carries the values the units sent: R3  FAIL worst=90 limit=300 unit=ms t=16030  rate=0 never sent by the unit, packet at 103355; rate=0 never sent by the unit, packet at 104355; rate=0 never sent by the unit, packet at 105355; and 3 more [R3] rate=0 never sent by the unit, packet at 103355; rate=0 never sent by the unit, packet at 104355; rate=0 never sent by the unit, packet at 105355; and 3 more
+    hint: A housekeeping packet must carry the newest report of each unit, not a frozen one.
+[PASS] Accepted telecommands are acknowledged in time
+[PASS] Bad telecommands are refused with the right code and window
+[PASS] SAFE below 40.0 % and leave it only by command at 55.0 %
+[PASS] Modes follow the rate thresholds and switches follow the mode table
+[PASS] Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s
+[PASS] True charge stays above 44.0 % after the first NOMINAL
+[PASS] Payload time is at least 30.0 % of the best schedule
+[PASS] State survives both power cuts and the replay is refused
+[PASS] A latch-up clears the payload and normal transients do not
+[FAIL] A silent ADCS is switched off and comes back: R15 FAIL worst=537 limit=800 unit=ms t=69577  ADCS off for 100 ms at 69577; no rate report after the ADCS was switched on again [R15] ADCS off for 100 ms at 69577; no rate report after the ADCS was switched on again
+    hint: Switch the ADCS off for 1 s when no rate report arrives for 500 ms.
+Full log: logs/run-01.log
+Full report: output/report.html

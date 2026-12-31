@@ -1,0 +1,198 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs19-l2--ioana-popescu--20261231T130818Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 58.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 447144,
+        "output": 3728,
+        "reasoning": 9237
+      },
+      "wall_seconds": 413.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 27.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 280252,
+        "output": 1533,
+        "reasoning": 2504
+      },
+      "wall_seconds": 250.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T13:09:15Z",
+      "minute": 31.2,
+      "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+      "wall_seconds": 317.4,
+      "queue_seconds": 82.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 235.279,
+      "memory_peak_bytes": 1038807040,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T13:15:32Z",
+      "minute": 58.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+      "wall_seconds": 221.1,
+      "queue_seconds": 6.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 214.578,
+      "memory_peak_bytes": 1035661312,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs19-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (cs19-l2); cs19-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0; cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/reference@s873731267",
+    "starter_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8"
+  ],
+  "tokens_total": {
+    "input": 727396,
+    "output": 5261,
+    "reasoning": 11741
+  },
+  "wall_seconds": 664.3,
+  "queue_seconds_total": 88.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The predictive planner switched the payload off after about 5 seconds and never turned it back on, so payload yield was only 15% of best. I understood the mistake by reading bus.log and comparing the reported charge with the eclipse time.",
+        "minutes": 25,
+        "resolved_by": "report and bus.log; replaced with a fixed threshold with hysteresis"
+      },
+      {
+        "what": "The first run failed latch-up and ADCS silence because fault.c was still empty. Writing the 3-report over-current counter and the 500 ms rate timeout fixed both.",
+        "minutes": 15,
+        "resolved_by": "problem statement section Faults"
+      }
+    ],
+    "confusing_terms": [
+      "latch-up versus inrush",
+      "hysteresis",
+      "reserve in points of charge",
+      "fixed-point units in 0.1 W / 0.5 % / tenths of a second"
+    ],
+    "best_moment": "Seeing all 16 checks green and 34/34 after the fixed-threshold planner and fault.c finally worked, especially payload yield jumping to 84.8%.",
+    "worst_moment": "The first run built and passed all host tests, but only 12 of 16 checks passed and the report only hinted what was wrong while my planner quietly stopped the payload after 5.4 seconds.",
+    "suggestions": [
+      "Make the report say more directly which module caused each failed check, especially when the planner switches the payload off early.",
+      "Give a small worked example in the statement for the charge prediction units, because mixing 0.1 W, 0.5 % and 0.1 s was easy to get wrong.",
+      "Add a short note near the planner section explaining why prediction with payload off can turn the payload off again almost immediately while it is running."
+    ],
+    "session_rules": [
+      "The block clock and typing allowance were a bit stressful: typing 39 lines in block 1 cost 31 minutes instead of 20, which was surprising.",
+      "It was not obvious from inside the lab how many runs or typed lines were left until run-twin printed the line count."
+    ],
+    "quote": "It is a bit overwhelming at first with all the CAN fields and timing rules, but once the three modules click and you see 34/34, it feels like a real satellite bench test."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

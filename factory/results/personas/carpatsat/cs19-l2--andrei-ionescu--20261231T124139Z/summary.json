@@ -1,0 +1,150 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs19-l2--andrei-ionescu--20261231T124139Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/carpatsat:cs19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 33.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 116,
+      "minutes": 33.1,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 204128,
+        "output": 3493,
+        "reasoning": 4209
+      },
+      "wall_seconds": 278.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:43:04Z",
+      "minute": 33.14,
+      "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+      "wall_seconds": 186.0,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 180.935,
+      "memory_peak_bytes": 1019936768,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs19-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (cs19-l2); cs19-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0; cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/reference@s873731267",
+    "starter_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8"
+  ],
+  "tokens_total": {
+    "input": 204128,
+    "output": 3493,
+    "reasoning": 4209
+  },
+  "wall_seconds": 278.7,
+  "queue_seconds_total": 5.1,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 33,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "packet vs frame terminology between the CCSDS telemetry/telecommand packets and the CAN link frames"
+    ],
+    "best_moment": "The first twin run came back 16/16 green, including both power cuts and the latch-up recovery, with the planner and the two MRAM copies working on the first try.",
+    "worst_moment": "Not being able to run a simple ls or cat in the terminal and discovering that rewriting my three files in one go blew the typing pace and charged the block 33 minutes.",
+    "suggestions": [
+      "Let participants read the workspace with normal shell commands like ls and cat instead of only file tools.",
+      "Show the typed-line count before submitting a large batch of code so a first-pass implementation does not silently cost extra block time."
+    ],
+    "session_rules": [
+      "The no-shell rule is annoying for an embedded developer who lives in a terminal.",
+      "The typing pace penalizes writing all three modules in one pass, which is exactly how I work.",
+      "Twelve runs is far more than needed for three small files; I used one."
+    ],
+    "quote": "The modular C contracts and the twin report are solid, but the tooling feels like a locked-down IDE rather than a real embedded workflow."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

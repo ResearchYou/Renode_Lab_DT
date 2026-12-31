@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 3, 3, 4, 2, 4, 3, 4],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["differential/backup reserve wording in the three planner variants was long", "eclipse_entry_ds units (0.1 s) buried in the struct comment", "MRAM copy A counts as newer when generations equal"],
+  "best_moment": "One shot: wrote all three modules, ran once, and all 16 checks went green.",
+  "worst_moment": "Typing 97 lines in one block cost almost 39 minutes even though the run itself passed on the first try, so the clock ate most of the session.",
+  "suggestions": ["Put the units of eclipse_entry_ds right next to the planner contract in planner.c.", "Let a block that finishes early keep its saved time instead of charging the full 40 minutes for 97 typed lines.", "Cut the level 2 statement down or put the three planner variants side by side in a table."],
+  "session_rules": ["The 50-line pace per 20-minute block is harsh if you write all three modules in one go; 97 lines cost 39 minutes.", "The 4-per-block run limit and 2-4 minute twin runtime make the loop slow when you just want to check one thing."],
+  "quote": "Big scary spec, but the starter contracts are clear enough that I one-shotted all 16 checks; just don't type the whole solution in one block or the clock punishes you."
+}

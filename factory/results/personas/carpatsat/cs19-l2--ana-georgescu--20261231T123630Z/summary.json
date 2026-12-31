@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs19-l2--ana-georgescu--20261231T123630Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/carpatsat:cs19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 23.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 23.8,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 320866,
+        "output": 5051,
+        "reasoning": 6795
+      },
+      "wall_seconds": 515.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:38:25Z",
+      "minute": 25.0,
+      "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+      "wall_seconds": 163.1,
+      "queue_seconds": 6.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 156.399,
+      "memory_peak_bytes": 1058914304,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:41:53Z",
+      "minute": 23.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+      "wall_seconds": 177.9,
+      "queue_seconds": 6.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 171.513,
+      "memory_peak_bytes": 1024962560,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs19-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs17-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2); cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/reference@s873731267",
+    "starter_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8"
+  ],
+  "tokens_total": {
+    "input": 320866,
+    "output": 5051,
+    "reasoning": 6795
+  },
+  "wall_seconds": 515.8,
+  "queue_seconds_total": 13.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My first fault.c released the ADCS fault off-window when the board's true switch bit went off, which was the effect of my own request, so ADCS came back after 100 ms instead of 1 s and then stayed silent; I had to keep the off timer independent of the reported switch bit.",
+        "minutes": 8,
+        "resolved_by": "myself, from the R15 check message in run 1"
+      }
+    ],
+    "confusing_terms": [
+      "the distinction between the computer's 0x200 request and the board's reported true switch states in fault_step",
+      "when both record copies have equal generation, copy A counts as newer"
+    ],
+    "best_moment": "Seeing 34/34 checks pass on the second run, with the energy floor at 60.06% and payload yield at 60% of the best schedule.",
+    "worst_moment": "Watching run 1 fail both R3 and R15 because my ADCS off state machine was gated on the board's own switch-off report.",
+    "suggestions": [
+      "Add a host test for the ADCS silence case where the true switch bit goes low while the OBC is holding the ADCS off, since that interaction is where naive implementations break.",
+      "In the R15 check message, state the actual off duration and the re-enable time explicitly so the cause of a short off pulse is obvious."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and typed-line pace made me write the three modules in one pass and then fix a small state-machine bug in the second run; the 160-line block allowance was enough for all three files plus the fix.",
+      "The per-block run limit of four and session total of ten were generous for a task that only needed two runs.",
+      "The harness charges typing above the 80-line pace as extra session minutes, which is worth knowing when editing a whole block at once.",
+      "Hint and run budgets are hidden from the lab itself, as expected."
+    ],
+    "quote": "A solid level-2 embedded lab: the energy and MRAM persistence constraints are realistic, and the ADCS silence rule is a genuinely instructive state-machine trap."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

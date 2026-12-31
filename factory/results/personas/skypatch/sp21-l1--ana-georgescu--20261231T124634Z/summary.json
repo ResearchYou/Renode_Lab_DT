@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sp21-l1--ana-georgescu--20261231T124634Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/skypatch:sp21-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 160,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 491095,
+        "output": 5306,
+        "reasoning": 20722
+      },
+      "wall_seconds": 484.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 266581,
+        "output": 1107,
+        "reasoning": 231
+      },
+      "wall_seconds": 446.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:51:22Z",
+      "minute": 40.0,
+      "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+      "wall_seconds": 178.2,
+      "queue_seconds": 175.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 2.331,
+      "memory_peak_bytes": 314085376,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:54:46Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+      "wall_seconds": 430.6,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 425.264,
+      "memory_peak_bytes": 1338671104,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/skypatch:sp21-l1",
+    "scenario": "skypatch",
+    "gate": {
+      "commit": "da963153175aab0152c2bccf003db108028b3bb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sp19-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sp21-l1).",
+      "Gate item (h) reference margin is UNKNOWN: measured on sp19-l1, not the judged tag: no verdict on this image (smallest margin: resume-after-cut DATA for station A's interrupted image 31% (worst 34160, limit 49152 B, 25 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sp21mx/l1-first/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/sp21mx/l1-first/output/batch/starter@s47"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9"
+  ],
+  "tokens_total": {
+    "input": 757676,
+    "output": 6413,
+    "reasoning": 20953
+  },
+  "wall_seconds": 930.4,
+  "queue_seconds_total": 181.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My first build failed because reject_with called send_result before its definition; fixing it was free but the block was already at the 160-line allowance, so run-twin refused to start until I trimmed two lines.",
+        "minutes": 20,
+        "resolved_by": "read the compiler error and moved the helper below send_get"
+      }
+    ],
+    "confusing_terms": [
+      "Rule 7 'counter unchanged' - it was not immediate that the security counter stays at the old floor until health_confirm, not the new image's counter",
+      "'The offer of the image that you are already receiving changes nothing' - unclear whether a different offer during an active transfer is ignored or supersedes"
+    ],
+    "best_moment": "The first full winter run came back 14/14 green, with resume at 14848/14848, journal 0 bytes behind and airtime well under the limit.",
+    "worst_moment": "The first run only failed to build on a declaration-order mistake, and the 160-line allowance was already used up so I could not rerun in that block.",
+    "suggestions": [
+      "Forward-declare send_result/send_get above the TODO helpers or tell the reader helper insertion order matters.",
+      "In health.c, reject flash_write into non-erased flash or document that the driver does not check erased state.",
+      "Clarify in Rule 5 that a short image may be rejected with code 4 as soon as the header is read."
+    ],
+    "session_rules": [
+      "The 160-line hard allowance per block is tight for a 190-line reference task; my compile slip left me at 160/160 and blocked run-twin until I deleted two lines.",
+      "Typing 160 lines charged 40 minutes, so block 1 consumed two planned blocks even though the character spent only about 20 minutes thinking and typing."
+    ],
+    "quote": "A genuinely realistic update-agent lab; the ordering of journal commit, RESULT 0 and reset is exactly what students need to learn."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

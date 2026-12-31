@@ -1,0 +1,36 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 113,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 3, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Used active_slot as the running slot during a trial, so station B answered code 3 to the genuine v2 offer during the crashing-v2 trial.", "minutes": 12, "resolved_by": "reading output/logs/n1.log and the check message"}
+  ],
+  "confusing_terms": [
+    "pending_slot vs active_slot while a trial is running",
+    "trial and attempts fields in the journal",
+    "RESULT code 0 'promise' and counter unchanged"
+  ],
+  "best_moment": "Seeing 13/14 checks green on the first submit was way better than Codeforces.",
+  "worst_moment": "The report only said station B refused genuine v2 with code 3 and did not name the slot mix-up, so I had to dig through the simulator logs.",
+  "suggestions": [
+    "Put the station console logs or the failed frame details in the report, not only a short summary.",
+    "The statement is very long; put a tiny example of the frame sequence and the journal fields near the top."
+  ],
+  "session_rules": [
+    "The 20-line typing pace per block is annoying when C needs a whole function at once; the 40-line allowance saved it.",
+    "The block clock and run limits were not obvious from the lab itself, but fine once explained."
+  ],
+  "quote": "Cool sim, C was less scary than I thought, submit and read the verdict works."
+}

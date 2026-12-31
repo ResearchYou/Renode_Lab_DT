@@ -1,0 +1,193 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs19-l2--darius-stan--20261231T123623Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 86.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 207713,
+        "output": 1896,
+        "reasoning": 3162
+      },
+      "wall_seconds": 87.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 111027,
+        "output": 786,
+        "reasoning": 140
+      },
+      "wall_seconds": 15.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 179621,
+        "output": 1292,
+        "reasoning": 699
+      },
+      "wall_seconds": 190.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:38:30Z",
+      "minute": 86.0,
+      "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+      "wall_seconds": 160.2,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 154.914,
+      "memory_peak_bytes": 1052618752,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs19-l2",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs17-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2); cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/reference@s873731267",
+    "starter_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8"
+  ],
+  "tokens_total": {
+    "input": 498361,
+    "output": 3974,
+    "reasoning": 4001
+  },
+  "wall_seconds": 292.5,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 89,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "figuring out watts to percent of battery for the planner; lots of text before any example",
+        "minutes": 12,
+        "resolved_by": "re-read the energy planning section and guessed a constant"
+      }
+    ],
+    "confusing_terms": [
+      "reported state of charge vs true state of charge",
+      "u16 little-endian",
+      "eclipse_entry_ds",
+      "MRAM copy generation tie-break",
+      "hysteresis"
+    ],
+    "best_moment": "The twin printed PASS on every check on the first run, 104/104 host cases too.",
+    "worst_moment": "Writing record.c and then having my block rejected for typing too many lines, so I had to delete it and retype next block.",
+    "suggestions": [
+      "Put a worked planner numeric example near the top of the statement, not 100 lines down.",
+      "The problem is way too long; split the level 2 energy/record/fault parts into separate short pages.",
+      "Show a small sample of the host test cases so I can see the expected values."
+    ],
+    "session_rules": [
+      "The typing-line counting was confusing: rewriting a whole file counts almost every line even if I'm just moving code, and one over-limit block rejected my work.",
+      "The 20-line pace vs 40-line allowance is stressful for a fast typist; I got charged 32 and 34 minutes for two blocks.",
+      "Also process, not the lab: the block clock should be shown before I start editing."
+    ],
+    "quote": "It's a lot of reading for a C newbie, but the sim is cool and it actually turns green."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

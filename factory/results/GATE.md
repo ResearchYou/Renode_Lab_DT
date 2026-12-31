@@ -13,16 +13,16 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 197dbc1 (audit/underdeck), level 1: ud16-l1, level 2: ud16-l2, level 3: ud16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 8812fa3 (audit/quakenet), level 1: qn24-l1, level 2: qn24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| SkyPatch | record da96315 (audit/skypatch), level 1: sp21-l1 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | PASS | PASS |
+| SkyPatch | record 875f508 (audit/skypatch), level 1: sp21-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record af290b3 (audit/vangate), level 1: vg11-l1, level 2: vg11-l2, level 3: vg11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 1905217 (dev/yubikey-l3-statement), level 2: yk20-l2, level 3: yk20-l3, level 4: yk20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | record 5a0f3ed (pinvault/scenario), level 1: pv12-l1, level 2: pv12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | MeterLink | record f3df682 (stm32f4/meterlink), level 1: lk19-l1, level 2: lk19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | MedPanel | record 541cca1 (stm32f4/medpanel), level 1: mp16-l1, level 2: mp16-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| PartiSafe | record 5cd3bdc (stm32f4/partisafe), level 1: pt01-l1, level 2: pt01-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| PartiSafe | record 5cd3bdc (stm32f4/partisafe), level 1: pt01-l1, level 2: pt01-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | GaraVoce | record 779542d (dev/garavoce-pace-marks), level 1: gv06-l1, level 2: gv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| CarpatSat | record 0c45cc6 (carpatsat/scenario), level 1: cs19-l1, level 2: cs19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| CarpatSat | record 0c45cc6 (carpatsat/scenario), level 1: cs19-l1, level 2: cs19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 4c1767e (dev/tidemark-pace-marks), level 1: tm13-l1, level 2: tm13-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 145c9d3 (undaverde/scenario), level 1: uv18-l1, level 2: uv18-l2, level 3: uv18-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -59,7 +59,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | UnderDeck | 197dbc1 | 3 | `ud16-l3` | c1c92956a68a | d950737 | no, but nothing that goes into the image differs |
 | QuakeNet | 8812fa3 | 1 | `qn24-l1` | f2d448cbec0c | b226150 | no, but nothing that goes into the image differs |
 | QuakeNet | 8812fa3 | 2 | `qn24-l2` | a7d14280600f | b226150 | no, but nothing that goes into the image differs |
-| SkyPatch | da96315 | 1 | `sp21-l1` | 3a967c7debba | 2b1ee8b | no, but nothing that goes into the image differs |
+| SkyPatch | 875f508 | 1 | `sp21-l1` | 3a967c7debba | 2b1ee8b | no, but nothing that goes into the image differs |
 | VanGate | af290b3 | 1 | `vg11-l1` | ff7cc6c45ba1 | 8147c3e | no, but nothing that goes into the image differs |
 | VanGate | af290b3 | 2 | `vg11-l2` | 1be2cf91b429 | 8147c3e | no, but nothing that goes into the image differs |
 | VanGate | af290b3 | 3 | `vg11-l3` | bb0c492c1fbe | 8147c3e | no, but nothing that goes into the image differs |
@@ -325,7 +325,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; qn24-l1: qn24l1/l1-first reference@s1 and qn24l1/l1-first reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; qn24-l2: qn24l2/l2-first reference@s1 and qn24l2/l2-first reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
 
-## SkyPatch: record da96315 (audit/skypatch), level 1: sp21-l1
+## SkyPatch: record 875f508 (audit/skypatch), level 1: sp21-l1
 
 - (a) size: **PASS**. 190 typed lines (firmware to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence source / Who writes it / Can the participant's code write it? /
@@ -333,12 +333,12 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (d) host/target split: **PASS**. no host suite: every check but build is judged from the run on the target (13 checks)
 - (e) void runs: **PASS**. infrastructure_error called at trusted/harness/grade.py:233
 - (f) baseline: **PASS**. scenario.yaml baseline: 4 of 14 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on sp19-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sp21-l1)
-- (h) reference margin: **UNKNOWN**. measured on sp19-l1, not the judged tag: no verdict on this image (smallest margin: resume-after-cut DATA for station A's interrupted image 31% (worst 34160, limit 49152 B, 25 draws))
+- (g) ceiling and floor: **PASS**. sp21-l1: 5 of 5 passed in budget, 1 on the first run, hints taken: 0
+- (h) reference margin: **PASS**. measured on sp21-l1; smallest margin: resume-after-cut DATA for station A's interrupted image 31% (worst 34160, limit 49152 B, 25 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/grade.py:7, trusted/harness/grade.py:35; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/grade.py:34; run-completes is a check
-- (k) image = commit: **PASS**. sp21-l1 = commit 2b1ee8b, digest 3a967c7debba (as the caller of lab build said); not the head da96315, but nothing that goes into the image differs
-- (l) runs on this image: **PASS**. sp21-l1 3a967c7debba: reference passed 3, starter failed 2, 26 of 26 mutants judged; 7 of 7 red-team rows judged; solutions passed: erase_at_first_block, get_64, progress_every_8k, retry_1s, size_checked_at_the_end (exactly the starter's results, check in the log that their firmware ran: prints_the_logs)
+- (k) image = commit: **PASS**. sp21-l1 = commit 2b1ee8b, digest 3a967c7debba (as the caller of lab build said); not the head 875f508, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**. sp21-l1 3a967c7debba: reference passed 32, starter failed 2, 26 of 26 mutants judged; 7 of 7 red-team rows judged; solutions passed: erase_at_first_block, get_64, progress_every_8k, retry_1s, size_checked_at_the_end (exactly the starter's results, check in the log that their firmware ran: prints_the_logs)
 - (m) repeatable: **PASS**. serial execution is set in trusted/tools/gen_resc.py; sp21-l1: sp21mx/l1-first reference@s11 and sp21mx/l1-first reference@s11-again left the same evidence: logs/draw.json, logs/driver.log, logs/flash.txt, logs/n3.log and 1 more
 
 ## VanGate: record af290b3 (audit/vangate), level 1: vg11-l1, level 2: vg11-l2, level 3: vg11-l3
@@ -542,9 +542,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (k) image = commit: **PASS**.
   - level 1: PASS. pt01-l1 = commit d2ce97f, digest fd3e98d4e7dc (as the caller of lab build said); not the head 5cd3bdc, but nothing that goes into the image differs
   - level 2: PASS. pt01-l2 = commit d2ce97f, digest 0a1fa896dfe5 (as the caller of lab build said); not the head 5cd3bdc, but nothing that goes into the image differs
-- (l) runs on this image: **PASS**.
-  - level 1: PASS. pt01-l1 fd3e98d4e7dc: reference passed 3, starter failed 1, 21 of 21 mutants judged; 6 of 6 red-team rows judged; solutions passed: A1, B1, one_looping_thread, restart_after_100ms, restart_at_once, two_partitions, waits_for_thread_exit
-  - level 2: PASS. pt01-l2 0a1fa896dfe5: reference passed 3, starter failed 1, 25 of 25 mutants judged; 6 of 6 red-team rows judged; solutions passed: A2, B2, back_off_200ms, back_off_40ms, back_off_doubling, deadline_100ms, deadline_50ms, ends2, one_looping_thread, two_partitions, waits_for_thread_exit
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. pt01-l1 fd3e98d4e7dc: reference passed 7, starter failed 1, 21 of 21 mutants judged; 6 of 6 red-team rows judged; solutions passed: A1, B1, one_looping_thread, restart_after_100ms, restart_at_once, two_partitions, waits_for_thread_exit; runs without a row in EXPECTED: poll_sleep
+  - level 2: UNKNOWN. pt01-l2 0a1fa896dfe5: reference passed 7, starter failed 1, 25 of 25 mutants judged; 6 of 6 red-team rows judged; solutions passed: A2, B2, back_off_200ms, back_off_40ms, back_off_doubling, deadline_100ms, deadline_50ms, ends2, one_looping_thread, two_partitions, waits_for_thread_exit; runs without a row in EXPECTED: poll_sleep
 - (m) repeatable: **PASS**.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; pt01-l1: pt01mx/l1-first reference@s1 and pt01mx/l1-first reference@s1-again left the same evidence: bench.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; pt01-l2: pt01mx/l2-first reference@s1 and pt01mx/l2-first reference@s1-again left the same evidence: bench.log
@@ -591,7 +591,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (cs19-l2); cs19-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0; cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)
+- (g) ceiling and floor: **PASS**. cs19-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0; cs19-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on cs19-l1, cs19-l2; smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 10 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 10 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 10 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 10 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (4 draws, 10 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (4 draws, 10 solutions), commands-refused counter window errors 0 of 0 wrong answers (4 draws, 10 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (4 draws, 10 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:10, trusted/tools/grade.py:33; run-completes is a check

@@ -1,0 +1,194 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sp21-l1--cristian-neagu--20261231T131954Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/skypatch:sp21-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 26.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 62,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 563098,
+        "output": 6257,
+        "reasoning": 9382
+      },
+      "wall_seconds": 411.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 158227,
+        "output": 624,
+        "reasoning": 354
+      },
+      "wall_seconds": 320.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T13:21:14Z",
+      "minute": 24.8,
+      "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+      "wall_seconds": 299.6,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 293.444,
+      "memory_peak_bytes": 1236000768,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T13:26:51Z",
+      "minute": 26.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+      "wall_seconds": 311.8,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 306.172,
+      "memory_peak_bytes": 1364754432,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/skypatch:sp21-l1",
+    "scenario": "skypatch",
+    "gate": {
+      "commit": "da963153175aab0152c2bccf003db108028b3bb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sp19-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sp21-l1).",
+      "Gate item (h) reference margin is UNKNOWN: measured on sp19-l1, not the judged tag: no verdict on this image (smallest margin: resume-after-cut DATA for station A's interrupted image 31% (worst 34160, limit 49152 B, 25 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sp21mx/l1-first/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/sp21mx/l1-first/output/batch/starter@s47"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9"
+  ],
+  "tokens_total": {
+    "input": 721325,
+    "output": 6881,
+    "reasoning": 9736
+  },
+  "wall_seconds": 732.2,
+  "queue_seconds_total": 11.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 45,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Station B answered code 3 to the genuine v2 while the crashing image was on trial: I used active_slot as the running slot instead of pending_slot during a trial.",
+        "minutes": 15,
+        "resolved_by": "read the station/gateway logs and re-read rule 1"
+      }
+    ],
+    "confusing_terms": [
+      "active_slot vs pending_slot while trial is 1",
+      "the slot that is not running during a trial",
+      "RESULT code 3 wording: 'any other gets code 3' vs 'touch no slot'"
+    ],
+    "best_moment": "The first build went 13/14 on the very first run, and the second tiny fix flipped the whole thing to 22/22.",
+    "worst_moment": "Staring at 'station B refused the genuine v2 with code 3' when my code looked like it was following the wrong-slot rule.",
+    "suggestions": [
+      "Make the failure text say which slot the station thinks is running, or which field tripped the check, instead of just the code.",
+      "Spell out in rule 1 that during a trial pending_slot is the running slot, or give an explicit 'current_slot' helper.",
+      "The report check names are good, but a per-station timeline of offers and results would cut debugging time a lot."
+    ],
+    "session_rules": [
+      "The block clock and typed-line allowance were fine, though getting charged 25 minutes for 62 lines because I front-loaded all four TODOs felt a bit steep.",
+      "I only had time for two runs, so the 22-run budget was never a concern; the hard 100-line block cap at least forced me to compact the code (which I'd do anyway).",
+      "The 'run-twin' loop is quick and the report is the right size for a late-night hackathon."
+    ],
+    "quote": "It's a solid embedded OTA puzzle: one tiny state mistake, one log read, and you're back to 22/22."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,48 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 70,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "record.c says generation counts up from 1 on every store, but main.c builds the record with generation zero; I had to re-read main.c and decide record_store must own the generation and recover it from MRAM after boot.",
+      "minutes": 10,
+      "resolved_by": "re-reading main.c and the record.c contract"
+    },
+    {
+      "what": "The planner section gives watts and seconds but never names the nominal battery capacity in Wh used to convert to charge points; I assumed 8.0 Wh from the 7.6-8.4 Wh range.",
+      "minutes": 8,
+      "resolved_by": "worked example in the statement and my own equation"
+    }
+  ],
+  "confusing_terms": [
+    "generation counts up from 1 on every store (does not match main.c setting it to zero)",
+    "u8 and ds units in the packet tables (not defined in the glossary)",
+    "battery capacity in Wh used for the reserve point conversion is not stated explicitly",
+    "reserve and hysteresis are defined, but the three planner kinds and their passing ranges are easy to mix up"
+  ],
+  "best_moment": "The first bench run came back with all 16 checks green and 104/104 host cases, with the energy floor at 58.1 % and payload yield at 64.3 % of best.",
+  "worst_moment": "Reading that generation counts up from 1 on every store while the given main.c passes generation 0 left me unsure whether the function or the caller should own the counter.",
+  "suggestions": [
+    "State in record.c that record_store owns the generation and must recover it from the valid MRAM copy on the first store after boot.",
+    "Give the nominal battery capacity in Wh, or a fully worked example converting watts and seconds into charge points.",
+    "Define the table shorthands u8, u16 and ds in the glossary."
+  ],
+  "session_rules": [
+    "The 20-minute blocks with a 30-line typing pace and 60-line hard allowance fitted careful work, but writing record.c and fault.c in separate blocks meant one file per block; that was fine here.",
+    "Not knowing the remaining time inside a 20-minute block made me estimate how much I could finish; I chose one file per block to stay near the pace.",
+    "Having 16 runs and 6 hints was generous for this task, and I used only one run and no hints."
+  ],
+  "quote": "The maths of the energy planner is actually clear once you convert the units, but read main.c carefully before trusting the record.c comment about generation."
+}
