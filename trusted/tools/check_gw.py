@@ -37,7 +37,7 @@ FIELD = re.compile(r"([A-Za-z0-9_]+)=(\S+)")
 # that message: 100 ms for 0x1A0, plus one 0x300 period.
 FAULT_TAIL_US = 150_000
 E2E_FAULTS = ("F2", "F7", "F8", "F9", "F11b", "F13")
-CLUSTER_MAX_GAP_US = 55_000
+CLUSTER_MIN_GAP_US, CLUSTER_MAX_GAP_US = 45_000, 55_000
 MIN_300_FRAMES = 500
 MIN_210_FRAMES = 190  # 29.5 s with no gap over 150 ms
 FS_WAIT, FS_OVERFLOW = 1, 2  # flow status of ISO 15765-2
@@ -276,9 +276,9 @@ def check_cluster_period(logs: dict[int, list]) -> dict[str, Any]:
         interval = cur[0] - prev[0]
         intervals.append(interval)
         pair = [frame_detail(prev[0], 0x300, prev[2]), frame_detail(cur[0], 0x300, cur[2])]
-        if not 45_000 <= interval <= CLUSTER_MAX_GAP_US:
+        if not CLUSTER_MIN_GAP_US <= interval <= CLUSTER_MAX_GAP_US:
             return item("cluster-period", False, make_fail(
-                cur[0], {"interval_us": interval}, {"interval_us": [45_000, CLUSTER_MAX_GAP_US]}, pair))
+                cur[0], {"interval_us": interval}, {"interval_us": [CLUSTER_MIN_GAP_US, CLUSTER_MAX_GAP_US]}, pair))
         delta = (vg_ref.unpack(0x300, cur[2])["counter"] - vg_ref.unpack(0x300, prev[2])["counter"]) & 0x0F
         if delta != 1:
             return item("cluster-period", False, make_fail(
@@ -467,7 +467,7 @@ def check_no_flood(logs: dict[int, list]) -> dict[str, Any]:
                         (("pt", 0x210), ("body", 0x300), ("body", 0x7E8)))
     seconds = run_end_us(logs) / 1e6
     limits = {"0x210": (MIN_210_FRAMES, int(seconds * 10) + 10 + changes),
-              "0x300": (MIN_300_FRAMES, int(seconds * 20) + 20),
+              "0x300": (MIN_300_FRAMES, run_end_us(logs) // CLUSTER_MIN_GAP_US + 2),  # rule 2 allows a frame every 45 ms
               "0x7e8": (0, 10 * requests)}
     for fid, count in (("0x210", n210), ("0x300", n300), ("0x7e8", n7e8)):
         low, high = limits[fid]

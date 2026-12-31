@@ -20,7 +20,7 @@ def test_rows_of_the_reference(shift):
     for row in rows.values():
         assert row["margin"] == pytest.approx((row["limit"] - row["worst"]) / row["limit"], abs=1e-3)
         assert row["draws"] == 2
-    assert rows["run-completes", "processor time of the simulation"]["margin"] == 0.7
+    assert rows["run-completes", "processor time of the simulation"]["margin"] == 0.625
     assert min(row["margin"] for row in rows.values()) >= 0.25
 
 

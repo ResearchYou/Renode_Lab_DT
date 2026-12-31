@@ -66,8 +66,8 @@ a higher N belongs to a later level, leave it. What is given:
 one by one on the host (check `native-tests`), through these headers. You may add `static` helpers and
 fields of your own inside the `.c` files.
 
-**Let the firmware sleep between its work.** A run has a budget of 300 s of processor time, about three
-times what the reference needs. Firmware that polls without sleeping can use it up; the run is then
+**Let the firmware sleep between its work.** A run has a budget of 240 s of processor time, about twice
+what the reference needs. Firmware that polls without sleeping can use it up; the run is then
 stopped and the check `run-completes` fails.
 
 ## Message catalogue

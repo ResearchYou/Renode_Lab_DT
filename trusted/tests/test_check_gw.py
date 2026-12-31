@@ -52,6 +52,16 @@ def test_a_frame_with_an_unknown_id_is_seen(shift):
     assert failed(shift) == {"no-flood"}
 
 
+@pytest.mark.parametrize("period_ms, wrong", [(46, set()), (45, set()), (44, {"no-flood"})])
+def test_the_count_of_0x300_is_that_of_the_fastest_cycle_rule_2_allows(shift, period_ms, wrong):
+    """The controller's tap alone is changed: up to vg11 a cycle of 46 ms was called a flood (au04)."""
+    edit(shift / "gw_body.log", lambda line: None if "id=0x300" in line else line)
+    with (shift / "gw_body.log").open("a") as log:
+        for t in range(period_ms, 30_000, period_ms):
+            log.write(f"TAP TX t={t}000 id=0x300 ext=0 rtr=0 dlc=8 data=0000000000000000\n")
+    assert failed(shift) == wrong
+
+
 @pytest.mark.parametrize("flags", ["ext=1 rtr=0", "ext=0 rtr=1"])
 def test_extended_and_remote_frames_are_not_0x210(shift, flags):
     with (shift / "gw_pt.log").open("a") as log:

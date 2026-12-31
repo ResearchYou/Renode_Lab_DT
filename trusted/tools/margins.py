@@ -17,7 +17,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 
 import check_gw  # noqa: E402
 
-CPU_BUDGET_S = 300  # harness/grade.py
+CPU_BUDGET_S = 240  # harness/grade.py
 JUDGED_BY_VALUE = ["build", "native-tests", "trusted-inputs", "signal-packing", "e2e-drop", "firewall",
                    "uds-session", "uds-security"]
 WHY = {

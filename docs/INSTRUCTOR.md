@@ -86,7 +86,8 @@ they judge a state and a sequence. S3 is asked for at two silences and the locko
 
 **Processor budget:** the reference needs 90 to 125 s of processor time for Renode (30 virtual seconds; `vg08` to `vg11`, all levels).
 The budget is 300 s, a factor of 2.4. A firmware that never sleeps comes 0.41 to 0.50 of the plan with it; from half on its run
-is void and not failed. On `vg11-l1` the row `never_sleeps@s202` was void once and failed at 15.0 of 30 s when it was flown again. What an honest slow solution needs is not known: no participant has worked on this
+is void and not failed. On `vg11-l1` the row `never_sleeps@s202` was void once and failed at 15.0 of 30 s when it was flown again.
+The image after `vg11` has 240 s, twice the reference. What an honest slow solution needs is not known: no participant has worked on this
 version. The wall clock limit is 900 s and voids the run. One processor and 1250 MiB are enough: at seed 101 all node logs
 and taps are byte-identical with `--cpu 1` (`vg08-plain-l3`) and `--cpu 2` (`vg08-ref-l3-c2`).
 

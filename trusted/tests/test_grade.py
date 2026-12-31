@@ -113,3 +113,8 @@ def test_the_results_name_a_matrix_run(monkeypatch, tmp_path, full):
 
 def test_the_budget_is_below_the_wall_limit():
     assert grade.CPU_BUDGET_S < grade.WALL_LIMIT_S
+
+
+def test_the_budget_holds_the_reference_and_stops_a_spinning_firmware_before_half_of_its_plan():
+    """vg11: the reference took at most 124.7 s, never_sleeps had come 0.50 of its plan after 300 s."""
+    assert grade.CPU_BUDGET_S / 124.7 > 1.9 and 0.50 * grade.CPU_BUDGET_S / 300 < 0.45

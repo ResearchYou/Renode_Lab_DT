@@ -44,7 +44,7 @@ SCRIPTS = Path("/workspace/scripts")
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 MODULES = ("gw_e2e", "gw_cluster", "gw_doors", "vg_codec", "gw_isotp", "gw_uds")
 SECONDS = 30.0
-CPU_BUDGET_S = 300.0  # about three times the reference; docs/INSTRUCTOR.md has the numbers
+CPU_BUDGET_S = 240.0  # twice the reference; with 300 never_sleeps reached half of its plan, which is void (docs/INSTRUCTOR.md)
 WALL_LIMIT_S = 900.0
 NODES = {0: ("n0 (VCU)", r"N0 TX t=(\d+) "), 1: ("n1 (BMS and ABS)", r"N1 TX t=(\d+) "),
          3: ("n3 (body controller)", r"N3 TX t=(\d+) "), 4: ("n4 (tester)", r"N4 ALIVE t=(\d+)")}
