@@ -5,6 +5,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       network: host
+      args:
+        GHOSTTAG_LEVEL: ${GHOSTTAG_LEVEL:-1}
     environment:
       TAG_COUNT: "${TAG_COUNT:-12}"
       GATEWAY_COUNT: "${GATEWAY_COUNT:-3}"
@@ -24,6 +26,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile.ide
       network: host
+      args:
+        GHOSTTAG_LEVEL: ${GHOSTTAG_LEVEL:-1}
     userns_mode: host
     security_opt:
       - label:disable

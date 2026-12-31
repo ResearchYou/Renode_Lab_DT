@@ -1,3 +1,16 @@
+# The starter and statement of one level: --build-arg GHOSTTAG_LEVEL=1, 2 or 3 (default).  The pick stage keeps
+# the other levels' files out of the image's layers.
+FROM python:3.12-slim AS pick
+ARG GHOSTTAG_LEVEL=3
+COPY firmware/ /level/
+COPY firmware_levels/ /tmp/firmware_levels/
+COPY ide/problem/ /statement/
+COPY docker/scripts/render_problem.py /tmp/render_problem.py
+RUN if [ "${GHOSTTAG_LEVEL}" != 3 ]; then \
+        cp "/tmp/firmware_levels/level${GHOSTTAG_LEVEL}.c" /level/ghost_protocol.c; \
+    fi \
+    && python3 /tmp/render_problem.py "${GHOSTTAG_LEVEL}" /statement/problem.md /statement/problem.md
+
 FROM docker.io/codercom/code-server:4.128.0
 
 USER root
@@ -42,17 +55,8 @@ RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py \
 COPY docker-compose.yml /home/coder/docker-compose.yml
 ARG GHOSTTAG_LEVEL=3
 ENV GHOSTTAG_LEVEL=${GHOSTTAG_LEVEL}
-COPY --chown=coder:coder firmware/ /opt/challenge-seed/firmware/
-COPY firmware_levels/ /tmp/firmware_levels/
-RUN if [ "${GHOSTTAG_LEVEL}" != 3 ]; then \
-        cp "/tmp/firmware_levels/level${GHOSTTAG_LEVEL}.c" \
-            /opt/challenge-seed/firmware/ghost_protocol.c; \
-    fi && rm -rf /tmp/firmware_levels
-COPY --chown=coder:coder ide/problem/ /opt/challenge-seed/problem/
-COPY docker/scripts/render_problem.py /tmp/render_problem.py
-RUN python3 /tmp/render_problem.py "${GHOSTTAG_LEVEL}" \
-        /opt/challenge-seed/problem/problem.md /opt/challenge-seed/problem/problem.md \
-    && rm /tmp/render_problem.py
+COPY --chown=coder:coder --from=pick /level/ /opt/challenge-seed/firmware/
+COPY --chown=coder:coder --from=pick /statement/ /opt/challenge-seed/problem/
 RUN mkdir -p /home/coder/challenge/output \
     && chown -R coder:coder /home/coder/challenge \
        /home/coder/docker-compose.yml /opt/challenge-seed
