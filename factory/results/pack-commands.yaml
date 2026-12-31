@@ -178,6 +178,7 @@ scenarios:
   UnderDeck:
     worktree: ~/lab-audit/underdeck
     commit: d4b8a3261aee4c1c7d9107f25e52262e8885fddd
+    expected_commit: 5c33cd90   # the worktree has a row for the next image
     generator: 'python3 tools/study/mutants.py prepare {out}'
     note: 'levels 1-3; the generator at the images'' commit d4b8a326 is prepare {out}; from
       2ed06c2d on it is prepare {out} --level {level}; pack directory packs/l<N> and --level N;
@@ -361,6 +362,7 @@ scenarios:
   SkyPatch:
     worktree: ~/lab-audit/skypatch
     commit: f4bbb42a10ca6726044b8261b19b7ac6f4f79f71
+    expected_commit: 7532017f   # the worktree has a row for the next image
     generator: 'python3 trusted/tools/pack.py {level} {out}'
     note: 'level 1 only; pack rows 77 labels (every mutant, red-team row and accepted
       solution at s11 and s47, starter at both seeds, reference@s11, reference@s47,
@@ -472,6 +474,7 @@ scenarios:
   YubiKey:
     worktree: ~/lab-wt/yubikey-l3
     commit: ecc75f1c
+    expected_commit: 369e164b   # the worktree has a row for the next image
     generator: 'sh tests/renode/matrix.sh {out} && grep "LAB_LEVEL={level} " {out}/ROWS.tsv > {out}/rows && mv {out}/rows {out}/ROWS.tsv'
     note: 'levels 2-4 in one pack; the generator keeps the rows of one level, because a label such as reference is another tree at each; the pair was flown from pairN.tsv'
     levels:

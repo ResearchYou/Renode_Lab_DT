@@ -5219,3 +5219,23 @@ fallback rule); I did the rest of the queue myself.
   budget (60 s) would have voided both. Committed (`21fd84f4`).
 - **YubiKey**: the pack of `yk19` is what its commit gives, 26, 45 and 29 labels equal; entry in `pack-commands.yaml`.
 - AquaLine `aql27` flies since 03:05 instead of 03:30: no persona session was left to make room for.
+
+## 31 Dec 03:35: `au04` closed: five right designs at the ends of the statements, one check of ours was wrong, one design was luck
+
+`au04` (Sonnet, `~/lab-runs/au04`) built five designs that the statements allow and nobody had flown. Each is a row of its scenario's matrix now, flown again with the next image.
+
+| Scenario | Design | On the image of record | Commit |
+|---|---|---|---|
+| SkyPatch | GET blocks of 64 bytes (also 128, 256) | 12 of 12, 2 of 2, 2 of 2 | `ec931fc5` |
+| YubiKey 4 | the two storage sectors in turn | 12 of 12 | `07eff418` |
+| PressGuard | the press stays stopped where the hands were lost | 6 of 6; two seeds at four levels fly on `ps22` | `e62266e3` |
+| VanGate 3 | gateway cycle of 45 to 55 ms | 46 ms refused by `no-flood`: **the check was wrong**, repaired in `298f1a7d` | `298f1a7d` |
+| UnderDeck 3 | complementary filter with four fixed gains | 12 of 12, see below | `05baf5e4` |
+
+- **UnderDeck: 12 of 12 on the twin was luck.** The same gains pass 33 of 40 native evaluations: with 0.15 and 0.15 for the rangefinder the speed estimate is too rough and `failsafe-landing` reads up to 0.815 m/s (limit 0.8) or down to 0.087 (limit 0.2).
+  The statement's sentence ("a complementary filter with fixed gains works as well") holds all the same: four other tunings pass 40 of 40, and the one that is the row now (0.25 and 0.08) 200 of 200, with descents of 0.29 to 0.58 m/s.
+  A handful of seeds on the twin does not show a failure rate of one in six. Where a native model exists, an accepted design gets its 200 evaluations there before it becomes a row.
+- **VanGate's 45 and 55 ms exactly** fail `cluster-period` by 0.1 ms and 1 us: such firmware sits on the limit itself and its tick pushes it over. Not a fault of the check. Levels 1 and 2 were not flown with it.
+- Tests of the processor budget in SkyPatch and UnderDeck still wanted "fail" for every stopped run; the kit has said since 1.6 that a run stopped after half of its planned time is void. Both follow the kit now. **The statements of
+  these two do not explain that rule yet.**
+- `pack-check` reads EXPECTED at `expected_commit` for SkyPatch, YubiKey and UnderDeck, whose worktrees have rows for the next image: 38; 26, 45, 29; and 38, 22, 13 labels equal.

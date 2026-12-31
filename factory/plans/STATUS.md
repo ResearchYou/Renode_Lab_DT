@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 03:12
+Last update: 2026-12-31 03:35
 
 ## Clock
 
@@ -24,7 +24,6 @@ Last update: 2026-12-31 03:12
 |---|---|---|---|
 | `DAY31C` | from 05:00: `mp15-l1`, `mp15-l2` (MedPanel's first rounds), then `qn24-l2` once `~/lab-runs/qn24l2/PROMOTED` exists; two sessions at a time | `~/lab-sessions/logs/chain-day31c.sh` | last launch 09:45 |
 | `DAY31D` | from 05:00: `aql27-l2` if `l2-first` passed (else after `lk18-l2`), `lk18-l2`, `lk18-l1`; two sessions at a time | `chain-day31d.sh` | the same |
-| `au04` | five right designs nobody has flown; D1 to D4 reported, D5 (PressGuard) flies (brief `w268`, Sonnet) | `~/lab-runs/au04` (marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
@@ -33,6 +32,7 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 | `~/lab-runs/qn24l1/` | QuakeNet `qn24` level 1, last 132 rows at 5 pods since 02:08, to about 06:00; level 2 is clean (mismatch 0 over its three directories, margins in `~/lab-scratch/qn24-l2-margins.json`). Then docs, registry, pack command, `touch ~/lab-runs/qn24l2/PROMOTED` | `b2261507` |
 | `~/lab-runs/aql27mx/` | AquaLine `aql27`, both levels, 368 rows since 03:06, about 6 h | `e9c63996` |
 | `~/lab-runs/ps22mx/` | PressGuard `ps22`, 542 rows on four levels since 02:16, about 12 h | `f95c0cdd` |
+| `~/lab-runs/ps22s/` | eight more rows of `ps22` (the design that stays stopped, seeds 3 and 14, four levels); `go.sh` starts them when QuakeNet's level 1 has ended | `f95c0cdd`, patch of `e62266e3` |
 | `~/lab-runs/uv18mx/` | UndaVerde `uv18`, three levels, 130 rows; `~/lab-runs/uv18/go.sh` starts it when QuakeNet's level 1 has ended | `f2b7ac3e` |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
@@ -49,7 +49,7 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
 4. AquaLine `aql27` clean -> margins, registry, pack-commands entry (drop `expected_commit`), old sessions carried. Its level 2 round starts by itself in chain D.
-5. Review `au04`. Its accepted designs become `pass` rows of their scenarios with the next images (VanGate's is in). **At 05:00** dispatch `w274-cl05` (CargoLog's `grade.py`, 6 pods, limit 07:30) and
+5. `au04` is closed (LEDGER 03:35). **At 05:00** dispatch `w274-cl05` (CargoLog's `grade.py`, 6 pods, limit 07:30) and
    `w275-pb07` (PartiSafe's two statements, no pods). When they end, `w277-pk-five` (five missing pack entries) and `w276-pk-halo` (HALO's pack command), both without pods, limit at most 10:50. To write: GaraVoce, VoltChain.
 6. Rounds after chains C and D: GhostTag 2, UndaVerde 1 to 3 on `uv18`, PressGuard 1 to 4 on `ps22`;
    at most six streams with the workers; pass `TOKEN_GUARD`, `TOKEN_END` and `WALL_MIN`.

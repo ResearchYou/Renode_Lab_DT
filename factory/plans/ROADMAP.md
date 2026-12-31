@@ -348,3 +348,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 
 > UndaVerde (31 Dec 03:12): `uv18` = `f2b7ac3e`, all text items above are in it. Rounds owed on the three levels when its matrix is clean.
 > Pack commands (31 Dec 03:12): YubiKey has its entry. StackWatch, SteadyCut, TimeCage, TurnKeeper and QuietTick have a command and no entry (`w277-pk-five`); HALO has none (`w276-pk-halo`); GaraVoce and VoltChain have none (briefs to write).
+
+> Ends of the statements (31 Dec 03:35): `au04` closed the list of 30 Dec 15:15 (LEDGER). With their next images SkyPatch and UnderDeck go to base kit 1.7.2 (UnderDeck is on 1.5.0), say in their statements that a run stopped by its
+> processor budget fails only before half of its planned time and is void after it, and fly the new accepted rows. Not flown: VanGate levels 1 and 2 at a cycle of 46 ms.
