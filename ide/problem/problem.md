@@ -110,6 +110,10 @@ The report lists every check with a sentence that says what was found. For a fai
 
 Frame 5 of the chip log ended after 4 bytes instead of 7, and the second line was computed from a mix of two samples.
 
+A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
+
+Run A may use 120 s of processor time of the emulator and run B 40 s (the reference has needed up to 9.9 s in run A and 6.9 s in run B). A run stopped at this limit before half of its virtual time fails; one stopped at half or later is not judged: the grading machine was probably busy, so run it again; if that happens every time, your firmware keeps the processor busy somewhere.
+
 ## 6. Glossary
 
 - **frame**: one period with CS low; the chip log marks it with `FRAME_START` and `FRAME_END bytes=` lines and two `CS_EDGE` lines, and each byte with a `BYTE` line.

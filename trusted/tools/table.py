@@ -56,7 +56,7 @@ ROWS = (
     Row("fifo-drain", "functional", (0, 2), ("R9",), "Each watermark is drained in one frame, in time",
         "one FIFO_DATA frame with every sample present, at most 5 ms after the interrupt"),
     Row("fifo-overrun", "robustness", (0, 2), ("R8",), "The FIFO never overruns",
-        "no overrun and the FIFO never near its 16 samples"),
+        "the FIFO is filled in continuous mode, no overrun and never near its 16 samples"),
     Row("fifo-samples", "functional", (0, 4), ("R10",), "Every FIFO sample is printed once with its time",
         "one line per sample, in order, P and C exact, T within 1.5 ms"),
     Row("por-recovery", "safety", (0, 3), ("R11",), "A brown-out is reported and sampling resumes",

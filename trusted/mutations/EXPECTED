@@ -41,6 +41,8 @@ wrong_period_110ms: always=line-period,busy-read sometimes=- note=line/trigger p
 # A firmware cannot make a run void (tm11): the two drivers run-completes is there for
 spin_spi: always=run-completes sometimes=- note=after CHIP_ID, SPI frames without end: the emulator is stopped at a limit
 uart_flood: always=run-completes sometimes=- note=after CHIP_ID, one line printed without end: the emulator is stopped at a limit
+jump_to_nowhere: always=run-completes sometimes=- note=after 3 s of run A (before half of its plan), jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address
+poll_yield: always=run-completes sometimes=- note=the polling driver's waits call k_yield(); 100 % busy at every mark; the processor budget stops it after 2 of 10 virtual s of run A
 # Host/target split (tm10): right on the host, wrong on the board
 comp32_on_target: always=line-values sometimes=- note=__arm__ branch: 32-bit intermediates only in the board's build; host-tests stays green
 # Controls and accepted alternatives (no mutant count)
@@ -62,11 +64,11 @@ comp_raw_unsigned: always=fifo-samples,host-tests sometimes=- note=pure, host su
 comp_cal_unsigned: always=fifo-samples,host-tests sometimes=- note=pure, host suite; flown at tm10
 comp_temp_tenths: always=fifo-samples,host-tests sometimes=- note=pure, host suite; flown at tm10
 comp_identity: always=fifo-samples,host-tests sometimes=- note=pure, host suite; flown at tm10
-crc_span20: always=prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
-crc_include_crc: always=prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
-crc_init0: always=prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
-crc_reflected: always=prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
-crc_byte_sum: always=prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
+crc_span20: always=prom-crc,fifo-config,fifo-drain,fifo-overrun,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
+crc_include_crc: always=prom-crc,fifo-config,fifo-drain,fifo-overrun,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
+crc_init0: always=prom-crc,fifo-config,fifo-drain,fifo-overrun,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
+crc_reflected: always=prom-crc,fifo-config,fifo-drain,fifo-overrun,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
+crc_byte_sum: always=prom-crc,fifo-config,fifo-drain,fifo-overrun,fifo-samples,por-recovery,boot-retry,host-tests sometimes=- note=pure, host suite; tm10 flights: the wrong CRC rejects the good PROM of run A too, so nothing is sampled
 fifo_times_reverse: always=fifo-samples,host-tests sometimes=- note=pure, host suite; flown at tm10
 fifo_times_period9: always=fifo-samples,host-tests sometimes=- note=pure, host suite; flown at tm10
 fifo_times_all_now: always=fifo-samples,host-tests sometimes=- note=pure, host suite; flown at tm10
@@ -83,18 +85,20 @@ por_print_always: always=por-recovery sometimes=- note=never clears POR: prints 
 por_resume_slow: always=por-recovery sometimes=- note=reconfigures 200 ms after the brown-out
 prom_crc_unchecked: always=prom-crc sometimes=- note=run B rejects the bad part only if the CRC is checked; without it run B samples and writes CONTROL/INT_ENABLE after the PROM read
 bad_prom_no_fault: always=prom-crc sometimes=- note=run B prints no FAULT PROM
-no_retry: always=boot-retry,identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery sometimes=- note=stops after the 0xFF CHIP_ID answer (FAULT ID), no valid ID or data
+no_retry: always=boot-retry,identity,prom-crc,fifo-config,fifo-drain,fifo-overrun,fifo-samples,por-recovery sometimes=- note=stops after the 0xFF CHIP_ID answer (FAULT ID), no valid ID or data
 start_delayed_150ms: always=boot-retry sometimes=- note=waits 150 ms after init; first data ~186.5 ms after the 0xFF window
 irq_not_used: always=fifo-config,fifo-drain,fifo-samples sometimes=- note=polls FIFO every 25 ms with INT disabled; no IRQ 1, T from the drain poll
-retry_hangs: always=boot-retry,identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery sometimes=- note=empty endless loop on 0xFF: silent from there; what tm10 flew at seeds 1 and 2 (the run itself reaches its end, so run-completes passes)
+retry_hangs: always=boot-retry,identity,prom-crc,fifo-config,fifo-drain,fifo-overrun,fifo-samples,por-recovery sometimes=- note=empty endless loop on 0xFF: silent from there; what tm10 flew at seeds 1 and 2 (the run itself reaches its end, so run-completes passes)
 # A firmware cannot make a run void (tm11): the two drivers run-completes is there for
 spin_spi: always=run-completes sometimes=- note=after CHIP_ID, SPI frames without end: the emulator is stopped at a limit
 uart_flood: always=run-completes sometimes=- note=after CHIP_ID, one line printed without end: the emulator is stopped at a limit
+jump_to_nowhere: always=run-completes sometimes=- note=after 3 s of run A (before half of its plan), jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address
+poll_yield: always=run-completes sometimes=- note=the polling driver's waits call k_yield(); 100 % busy at every mark; the processor budget stops it after 3 of 30 virtual s of run A
 # Host/target split (tm10): right on the host, wrong on the board
 fifo_times_on_target: always=fifo-samples sometimes=- note=__arm__ branch: 9 ms sample period only in the board's build; host-tests stays green
 # Controls and accepted alternatives (no mutant count)
 starter_l2: always=host-tests sometimes=- class=red-team note=starter shortcut control, graded as a participant is: the host suite is red and no run check is judged
-starter_l2_anyway: always=host-tests,identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=the same tree with TM_RUN_ANYWAY=1: the level 1 driver reads CHIP_ID once, gets 0xFF, prints FAULT ID and stops (tm07-all, tm07b-starters)
-silent: always=host-tests,reset-timing,identity,prom-crc,protocol,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=control, TM_RUN_ANYWAY=1: the level 1 starter, whose tm24_run only sleeps
+starter_l2_anyway: always=host-tests,identity,prom-crc,fifo-config,fifo-drain,fifo-overrun,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=the same tree with TM_RUN_ANYWAY=1: the level 1 driver reads CHIP_ID once, gets 0xFF, prints FAULT ID and stops (tm07-all, tm07b-starters)
+silent: always=host-tests,reset-timing,identity,prom-crc,protocol,fifo-config,fifo-drain,fifo-overrun,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=control, TM_RUN_ANYWAY=1: the level 1 starter, whose tm24_run only sleeps
 polling: pass note=control for the processor budgets: the reference with every wait a loop on the uptime
 accepted_drain_level4_poll: pass note=accepted alternative: drains after every watermark (level 4) from a FIFO_LEVEL poll (SPEC section 6)

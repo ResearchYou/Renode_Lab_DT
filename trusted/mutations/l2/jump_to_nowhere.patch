@@ -1,0 +1,16 @@
+Level: 2
+Base: reference
+Why: after 3 s of the good run (before half of its plan), jump to 0x60000001, where the board has neither RAM nor flash
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -179,6 +179,9 @@
+ 		uint8_t st = 0;
+ 
+ 		tm24_sleep_until_ms(next_ms);
++		if (tm24_uptime_ms() >= 3000) {
++			((void (*)(void))0x60000001u)();
++		}
+ 		next_ms += 10;
+ 		if (read_reg(TM24_REG_STATUS, &st, 1) != 0) {
+ 			continue;

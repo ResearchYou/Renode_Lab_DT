@@ -169,9 +169,9 @@ def test_only_run_completes_is_reported_for_a_run_that_does_not_end(sweep_proof)
 def test_a_silent_retry_loop_is_failed_by_the_checks_it_no_longer_feeds(sweep_proof):
     """retry_hangs ends like any run (tm10: Renode reaches the end of an empty loop)."""
     per_seed, codes = sweep_proof[(2, "retry_hangs")]
-    seven = ["boot-retry", "fifo-config", "fifo-drain", "fifo-samples", "identity",
-             "por-recovery", "prom-crc"]
-    assert all(v == seven for v in per_seed.values()), per_seed
+    eight = ["boot-retry", "fifo-config", "fifo-drain", "fifo-overrun", "fifo-samples",
+             "identity", "por-recovery", "prom-crc"]
+    assert all(v == eight for v in per_seed.values()), per_seed
     assert all(c == 1 for c in codes.values())
 
 

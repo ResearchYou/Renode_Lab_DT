@@ -14,7 +14,6 @@ legacy run.
 from __future__ import annotations
 
 import argparse
-import secrets
 import sys
 from pathlib import Path
 
@@ -24,18 +23,24 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 try:
-    from labkit.resc import Resc, mark_token, paced_run
+    from labkit.resc import Resc, end_marker, mark_token, paced_run
 except ImportError:
     for _p in ("/opt/labkit", str(Path.home() / "Renode_Lab_DT-factory/factory/kit")):
         if _p not in sys.path:
             sys.path.append(_p)
-    from labkit.resc import Resc, mark_token, paced_run  # noqa: E402
+    from labkit.resc import Resc, end_marker, mark_token, paced_run  # noqa: E402
 
 import plan as tm_plan  # noqa: E402
 
 QUANTUM_S = 0.0001
 # Ten slices per run, one pace mark between each: the fifth mark lies on half the plan.
+# Each mark carries the instructions the one machine has executed, so the run's record has
+# the processor shares (grade.py passes no busy_limit; the half-plan rule judges the budget).
 MARKS = 10
+BUSY_MACHINES = ("n0",)
+# Renode's stm32f4_discovery-kit.repl maps memory the board does not have: 256 MiB at
+# 0x60000000 (fsmcBank1) and two writable ROM banks.  A jump there would slide through zeros.
+NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")
 DEFAULT_SECONDS = {1: 10.0, 2: 30.0}
 RUN_B_SECONDS = 2.0
 
@@ -48,16 +53,6 @@ def _duration(seconds: float) -> str:
     if micros >= 1_000_000:
         secs, micros = secs + 1, 0
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{micros:06d}"
-
-
-def _end_marker(planned_s: float) -> list[str]:
-    """The same two lines as labkit.resc.end_marker (the base image's labkit predates it)."""
-    marker = f"LABKIT-END {secrets.token_hex(8)} t={planned_s:.6f}"
-    write = ("import os; from Antmicro.Renode.Core import EmulationManager; "
-             f"path = os.environ.get('LABKIT_END_FILE'); f = open(path or os.devnull, 'a'); f.write('{marker} at=' + "
-             "str(EmulationManager.Instance.CurrentEmulation.MasterTimeSource.ElapsedVirtualTime.TotalSeconds) "
-             "+ chr(10)); f.close()")
-    return [f'python "{write}"', f'echo "{marker}"']
 
 
 def write(seed: int, level: int, elf: str | Path, out: str | Path, *,
@@ -156,6 +151,7 @@ def _write(d: dict, level: int, elf: str | Path, out: str | Path, *,
         f"include @{model_path}",
         'mach create "n0"',
         "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+        *[f"sysbus Unregister sysbus.{name}" for name in NOT_ON_THE_BOARD],
         'machine LoadPlatformDescriptionFromString "tm24: Miscellaneous.TM24 @ spi1 { IRQ -> nvic@62 }"',
         'machine LoadPlatformDescriptionFromString "gpioPortA: { 4 -> tm24@0 }"',
         "sysbus.nvic Frequency 168000000",
@@ -170,9 +166,10 @@ def _write(d: dict, level: int, elf: str | Path, out: str | Path, *,
         # The base image's labkit predates Resc.lift_realtime_hold; the monitor command is the
         # same one the driver probe used (spike drv01-q5e/q7).
         "emulation SetGlobalAdvanceImmediately true",
-        *paced_run(planned, marks=MARKS, quantum_s=QUANTUM_S, token=token),
+        *paced_run(planned, marks=MARKS, quantum_s=QUANTUM_S, token=token,
+                   busy=BUSY_MACHINES),
         _end_log_command(tm24_raw, tm24_log),
-        *_end_marker(planned),
+        *end_marker(planned),
         "quit",
     ]
     resc = Resc()

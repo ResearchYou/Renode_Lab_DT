@@ -51,9 +51,10 @@ BOARD = "stm32f4_disco"
 SCENARIO = "stm32f4-tidemark"
 TITLE = "TideMark: a driver from a datasheet"
 MAX_DRIVER_BYTES = 1 << 20
-# (processor budget, wall limit) in seconds per level and run.  Each budget is twice what a correct
-# driver that never sleeps used on the image, rounded up to 10 s (docs/budgets.json).
-LIMITS = {(1, "a"): (60.0, 400.0), (2, "a"): (140.0, 600.0), (1, "b"): (20.0, 300.0), (2, "b"): (20.0, 300.0)}
+# (processor budget, wall limit) in seconds per level and run.  Each budget is three times what the
+# dearest accepted row (polling, every wait a loop on the uptime) used on the labkit 1.9.0 image,
+# rounded up to the next 10 s (docs/budgets.json).  The wall limit stays above the budget.
+LIMITS = {(1, "a"): (120.0, 400.0), (2, "a"): (310.0, 600.0), (1, "b"): (40.0, 300.0), (2, "b"): (40.0, 300.0)}
 EVIDENCE = ("tm24.log", "uart.log", "plan.txt", "renode.log")
 
 
@@ -209,7 +210,9 @@ def emulate(results: Results, level: int, seed: int, work: Path, wall: dict) -> 
                 stem, ext = name.split(".")
                 shutil.copyfile(folder / name, OUT / f"{stem}-{run}.{ext}")
         results.log(f"run {run.upper()} UART", folder / "uart.log", tail_lines=60)
-        results.run_info(**{f"renode_cpu_seconds_{run}": done["cpu_seconds"]})
+        results.run_info(**{f"renode_cpu_seconds_{run}": done["cpu_seconds"],
+                            f"renode_busy_{run}": done.get("busy", {}),
+                            f"renode_busy_last_{run}": done.get("busy_last", {})})
         ending = completion.judge(done, [completion.TrustedLog(
             f"run {run.upper()} chip log", folder / "tm24.log", end=r"\d+ END", reached=False)])
         if ending.cause == "firmware":

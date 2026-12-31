@@ -66,6 +66,8 @@ def run(tmp_path, monkeypatch, reference_logs):
                 "cpu_budget_seconds": cpu_budget_s or 0.0,
                 "timed_out": False,
                 "cpu_exceeded": False,
+                "busy": {"n0": 0.01},
+                "busy_last": {"n0": 0.01},
             }
             record.update(overrides.get(run_name, {}))
             for key in omit:
@@ -118,6 +120,7 @@ def test_t1_the_scripts_slice_the_plan_on_whole_quanta_with_marks(tmp_path):
             end_marker = next(i for i, line in enumerate(lines) if line.startswith('echo "LABKIT-END '))
             assert end_log > last_run and end_marker > last_run
             assert lines.count('emulation SetGlobalQuantum "00:00:00.000100"') == 1
+            assert all("LABKIT-AT" in line and "n0" in line and "busy=" in line for line in marks)
             if text is text_a:
                 token_a = tokens[0]
             else:
@@ -136,11 +139,11 @@ def test_t3_budget_stop_at_0_3_of_run_a_fails_the_firmware(run):
     planned = PLANNED[LEVEL]
     code, document, calls = run(empty=("a",), overrides={"a": {
         "cpu_exceeded": True, "exit_code": 152, "end_reached": False,
-        "reached_seconds": 0.3 * planned, "cpu_seconds": 61.0}})
+        "reached_seconds": 0.3 * planned, "cpu_seconds": grade.LIMITS[(LEVEL, 'a')][0]}})
     assert code == 1
     row = row_of(document, "run-completes")
     assert row["passed"] is False
-    assert "run A" in row["detail"] and "the limit is 60 s" in row["detail"]
+    assert "run A" in row["detail"] and f"the limit is {grade.LIMITS[(LEVEL, 'a')][0]:.0f} s" in row["detail"]
     assert calls == ["a"]
 
 
@@ -148,7 +151,7 @@ def test_t4_budget_stop_at_0_7_of_run_a_is_void(run):
     planned = PLANNED[LEVEL]
     code, document, calls = run(empty=("a",), overrides={"a": {
         "cpu_exceeded": True, "exit_code": 152, "end_reached": False,
-        "reached_seconds": 0.7 * planned, "cpu_seconds": 61.0}})
+        "reached_seconds": 0.7 * planned, "cpu_seconds": grade.LIMITS[(LEVEL, 'a')][0]}})
     assert code == 3
     assert row_of(document, "run-completes")["passed"] is None
     assert calls == ["a"]
@@ -157,11 +160,11 @@ def test_t4_budget_stop_at_0_7_of_run_a_is_void(run):
 def test_t5_budget_stop_at_the_first_mark_of_run_b_names_run_b(run):
     code, document, calls = run(empty=("b",), overrides={"b": {
         "cpu_exceeded": True, "exit_code": 152, "end_reached": False,
-        "reached_seconds": 0.0, "cpu_seconds": 21.0}})
+        "reached_seconds": 0.0, "cpu_seconds": grade.LIMITS[(LEVEL, 'b')][0]}})
     assert code == 1
     row = row_of(document, "run-completes")
     assert row["passed"] is False
-    assert "run B" in row["detail"] and "the limit is 20 s" in row["detail"]
+    assert "run B" in row["detail"] and f"the limit is {grade.LIMITS[(LEVEL, 'b')][0]:.0f} s" in row["detail"]
     assert "No trusted log says how far" not in row["detail"]
     assert calls == ["a", "b"]
 
@@ -186,3 +189,19 @@ def test_t7_an_old_kit_record_without_reached_seconds_has_no_time(run):
     assert row["passed"] is False
     assert "No trusted log says how far" in row["detail"]
     assert calls == ["a"]
+
+def test_t8_the_run_record_has_the_busy_shares_of_the_marks(run):
+    code, document, calls = run()
+    assert code is None
+    assert document["run"]["renode_busy_a"] == {"n0": 0.01}
+
+
+def test_t9_a_jump_to_nowhere_fails_the_run_and_names_the_address(run):
+    code, document, calls = run(empty=("a",), overrides={"a": {
+        "exit_code": 154, "end_reached": False, "cpu_exceeded": False,
+        "cpu_abort": {"machine": "", "pc": "0x60000001",
+                      "line": "n0/cpu: CPU abort [PC=0x60000001]"}}})
+    assert code == 1 and calls == ["a"]
+    row = row_of(document, "run-completes")
+    assert row["passed"] is False
+    assert "0x60000001" in row["detail"] and "neither RAM nor flash" in row["detail"]

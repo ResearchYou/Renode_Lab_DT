@@ -66,7 +66,7 @@ def test_starter_row_always_set_is_without_host_tests():
         "reset-timing", "identity", "prom-crc", "busy-read", "raw-one-frame",
         "line-period", "line-values", "protocol"}
     assert compare_rows.expected_failed(rows, "starter_l2") == {
-        "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-samples", "por-recovery",
-        "boot-retry"}
+        "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-overrun", "fifo-samples",
+        "por-recovery", "boot-retry"}
     # a row shared by both levels with the same always= resolves without a level
     assert compare_rows.expected_failed(rows, "prom_crc_unchecked") == {"prom-crc"}

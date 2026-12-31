@@ -67,7 +67,7 @@ bit flipped, 2 s); the files are `tm24-a.log`, `uart-a.log`, `tm24-b.log`, `uart
 | `protocol` | 1, 2 | 1 | R7 | `tm24.log` A: `RESERVED_WRITE`, `FRAME_OVER`, `BAD_CMD`, `FRAME_END bytes=` | No (model) |
 | `fifo-config` | 2 | 1 | R8 (mode) | `tm24.log` A: `WRITE` 0x02/0x03, `CONT_START`, `IRQ 1`, FIFO level | No (model) |
 | `fifo-drain` | 2 | 2 | R9 | `tm24.log` A: `FIFO_READ_FRAME`, `FRAME_START`/`END`, `FIFO_POP`, `IRQ` | No (model) |
-| `fifo-overrun` | 2 | 2 | R8 (no overrun) | `tm24.log` A: `FIFO_OVERRUN`, `STATUS`, FIFO level. Passes when there is no FIFO traffic | No (model) |
+| `fifo-overrun` | 2 | 2 | R8 (no overrun) | `tm24.log` A: at least 750 `FIFO_PUSH` lines spread over at least a fifth of the run, `FIFO_OVERRUN`, `STATUS`, FIFO level. A FIFO that is never filled in continuous mode fails | No (model) |
 | `fifo-samples` | 2 | 4 | R10 | `uart.log` A against `tm24.log` A `FIFO_POP` lines | Only the text; compared with the model |
 | `por-recovery` | 2 | 3 | R11 | `tm24.log` A: `BROWNOUT`, `STATUS_CLEAR`, `FIFO_PUSH`; `uart.log` A: `FAULT POR` | Only the text; its time and count are compared with the model |
 | `boot-retry` | 2 | 2 | R13 | `tm24.log` A: frames in the 0xFF window, ID after it; `uart.log` A: first data line | Only the text |
@@ -86,15 +86,19 @@ says so in `run.matrix_only`.
 - A run's `tm24.log`, `uart.log` or `plan.txt` is missing, the log does not parse (cut inside a
   frame), has no `END` line while `uart.log` has lines, or ends more than 100 ms before the last
   UART line: every run check is not judged.
-- `labkit.completion` blames the platform: wall clock limit, crash, a non-zero Renode exit or
-  no end marker.
+- `labkit.completion` blames the platform: wall clock limit, crash, a non-zero Renode exit,
+  no end marker, or the processor budget used up at half of the plan or later (the pace marks
+  give the time reached; `completion.judge` has no `busy_limit` here, so its share check is not
+  used and the half-plan rule decides: `reached < pace * planned`, `pace` 0.5).
 - A check's plan has nothing to judge (no brown-out or no 0xFF window in a level 2 run A) or a
   check raised an exception, and no other check failed.  A failed check beats a void one; the
   void ones are then left out and named in `run.not_judged`.
 - `labkit.sandbox` or the grader itself fails.
 
-Not void: the processor budget used up (run A 60 s at level 1, 140 s at level 2, run B 20 s)
-or the output limit, which fail `run-completes`.
+Not void: the processor budget used up before half of its planned time (run A 120 s at level 1,
+310 s at level 2, run B 40 s), the output limit, or a CPU abort of the only machine (a jump to an
+address with neither RAM nor flash), which fail `run-completes`.  The marks carry the busy shares
+of `n0` in the run's record (`renode_busy_a` / `_b`); no `busy_limit` is passed.
 
 ## Wrong drivers and the check that answers each
 
@@ -133,11 +137,13 @@ are changes of a pure function and are answered first by `host-tests`.
 | `wrong_period_110ms` | `busy-read`, `line-period` | line/trigger period 110 ms |
 | `spin_spi` | `run-completes` | after CHIP_ID, SPI frames without end: the emulator is stopped at a limit |
 | `uart_flood` | `run-completes` | after CHIP_ID, one line printed without end: the emulator is stopped at a limit |
+| `jump_to_nowhere` | `run-completes` | after 3 s of run A, jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address |
+| `poll_yield` | `run-completes` | the polling driver's waits call `k_yield()`: the processor budget stops it after 2 of 10 virtual s of run A |
 | `comp32_on_target` | `line-values` | right on the host, wrong on the board: 32-bit intermediates only under `__arm__` |
 | `starter_l1` | `host-tests` | the starter, graded as a participant is: the run stops at the host suite |
 | `starter_l1_anyway` | `host-tests`, `reset-timing`, `identity`, `prom-crc`, `busy-read`, `raw-one-frame`, `line-period`, `line-values`, `protocol` | starter shortcut control: prints nothing and drives nothing; fails run A and run B prom-crc |
 | `silent` | `host-tests` and all 8 run checks | control, run anyway: the level 1 starter, which drives nothing |
-| `polling` | none (must pass) | control for the processor budgets: the reference, every wait a loop |
+| `polling` | none (must pass) | accepted design and control for the processor budgets: the reference, every wait a loop on the uptime (its CPU seconds set the budgets at three times, up to the next 10 s) |
 | `accepted_wait_10ms` | none (must pass) | accepted alternative: waits 10 ms after the single-shot trigger (SPEC section 6) |
 | `accepted_pipelined` | none (must pass) | accepted alternative: every 100 ms reads the last result, then triggers the next one; the run ends with one trigger whose read was still to come |
 
@@ -154,11 +160,11 @@ are changes of a pure function and are answered first by `host-tests`.
 | `comp_cal_unsigned` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
 | `comp_temp_tenths` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
 | `comp_identity` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
-| `crc_span20` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
-| `crc_include_crc` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
-| `crc_init0` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
-| `crc_reflected` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
-| `crc_byte_sum` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
+| `crc_span20` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-overrun`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
+| `crc_include_crc` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-overrun`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
+| `crc_init0` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-overrun`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
+| `crc_reflected` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-overrun`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
+| `crc_byte_sum` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-overrun`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
 | `fifo_times_reverse` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
 | `fifo_times_period9` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
 | `fifo_times_all_now` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
@@ -174,17 +180,19 @@ are changes of a pure function and are answered first by `host-tests`.
 | `por_resume_slow` | `por-recovery` | reconfigures 200 ms after the brown-out |
 | `prom_crc_unchecked` | `prom-crc` | run B rejects the bad part only if the CRC is checked; without it run B samples and writes CONTROL/INT_ENABLE after the PROM read |
 | `bad_prom_no_fault` | `prom-crc` | run B prints no FAULT PROM |
-| `no_retry` | `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | stops after the 0xFF CHIP_ID answer (FAULT ID), no valid ID or data |
+| `no_retry` | `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-overrun`, `fifo-samples`, `por-recovery`, `boot-retry` | stops after the 0xFF CHIP_ID answer (FAULT ID), no valid ID or data |
 | `start_delayed_150ms` | `boot-retry` | waits 150 ms after init; first data ~186.5 ms after the 0xFF window |
 | `irq_not_used` | `fifo-config`, `fifo-drain`, `fifo-samples` | polls FIFO every 25 ms with INT disabled; no IRQ 1, T from the drain poll |
-| `retry_hangs` | `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | an empty endless loop on the 0xFF answer: silent from there, the run still reaches its end (tm10) |
+| `retry_hangs` | `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-overrun`, `fifo-samples`, `por-recovery`, `boot-retry` | an empty endless loop on the 0xFF answer: silent from there, the run still reaches its end (tm10) |
 | `spin_spi` | `run-completes` | after CHIP_ID, SPI frames without end: the emulator is stopped at a limit |
 | `uart_flood` | `run-completes` | after CHIP_ID, one line printed without end: the emulator is stopped at a limit |
+| `jump_to_nowhere` | `run-completes` | after 3 s of run A, jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address |
+| `poll_yield` | `run-completes` | the polling driver's waits call `k_yield()`: the processor budget stops it after 3 of 30 virtual s of run A |
 | `fifo_times_on_target` | `fifo-samples` | right on the host, wrong on the board: a 9 ms sample period only under `__arm__` |
 | `starter_l2` | `host-tests` | the starter, graded as a participant is: the run stops at the host suite |
-| `starter_l2_anyway` | `host-tests`, `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | starter shortcut control (the level 1 driver): one CHIP_ID read gets 0xFF at level 2, FAULT ID and stop, so run A has no identity, PROM, FIFO or data (tm07-all, tm07b-starters) |
-| `silent` | `host-tests` and 9 of 10 run checks | control, run anyway: the level 1 starter, which drives nothing |
-| `polling` | none (must pass) | control for the processor budgets: the reference, every wait a loop |
+| `starter_l2_anyway` | `host-tests`, `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-overrun`, `fifo-samples`, `por-recovery`, `boot-retry` | starter shortcut control (the level 1 driver): one CHIP_ID read gets 0xFF at level 2, FAULT ID and stop, so run A has no identity, PROM, FIFO or data (tm07-all, tm07b-starters) |
+| `silent` | `host-tests` and all 10 run checks | control, run anyway: the level 1 starter, which drives nothing |
+| `polling` | none (must pass) | accepted design and control for the processor budgets: the reference, every wait a loop on the uptime (its CPU seconds set the budgets at three times, up to the next 10 s) |
 | `accepted_drain_level4_poll` | none (must pass) | accepted alternative: drains after every watermark (level 4) from a FIFO_LEVEL poll (SPEC section 6) |
 
 ## Measured on the image
@@ -199,7 +207,7 @@ flew at seeds 1 and 2; what differed is in [tm10-mismatches.md](tm10-mismatches.
 | reference, seeds 1, 2, 3, 977, 4242, 1 again | pass, 39 to 44 s | pass, 45 to 52 s |
 | accepted alternatives, seeds 1, 2 | pass | pass |
 | starter, seeds 1, 2: passes only `build` and `trusted-inputs` (the `baseline`) | fails `host-tests`, run stops | fails `host-tests`, run stops |
-| silent driver (run anyway), seeds 1, 2 | fails `host-tests` and all 8 run checks | fails `host-tests` and 9 of 10 run checks (not `fifo-overrun`) |
+| silent driver (run anyway), seeds 1, 2 | fails `host-tests` and all 8 run checks | fails `host-tests` and all 10 run checks |
 | correct driver that never sleeps, seeds 1, 2 | pass, 66 to 73 s | pass, 115 to 126 s |
 | `spin_spi`, seeds 1, 2: fails `run-completes`, stopped at the output limit (64 MiB, chip log) after 30 processor s | 58 s | 59 s |
 | `uart_flood`, seeds 1, 2: fails `run-completes`, stopped at the processor budget of run A (60 s, 140 s) | 88 s | 169 s |
@@ -215,7 +223,49 @@ both levels, and the four files equal those of `tm09`'s images.
 
 Processor seconds per run (`renode_cpu_seconds_a` / `_b`), with four pods flying at once: reference at
 most 8.2 / 6.1 at level 1 and 16.5 / 5.6 at level 2; the driver that never sleeps at most 30.8 / 10.1
-and 83.4 / 10.0, under the budgets of 60 / 20 and 140 / 20 s ([budgets.json](budgets.json)).
+and 83.4 / 10.0, under the budgets of 120 / 40 and 310 / 40 s ([budgets.json](budgets.json)); the tm14 measurements on labkit 1.9.0 are below.
+
+
+## Measured on labkit 1.9.0 (tm14)
+
+Images `tidemark:k19-tm14-l1` (`sha256:295b5d750884...`) and `k19-tm14-l2`
+(`sha256:0a332c1fd2b2...`) were built from the working tree at 16:41 on 31 December.  One pod
+a level (`tm14-proof-l1`, `tm14-proof-l2`, `--cpu 1 --mem 1400Mi`, row wall limit 900 s) flew
+the reference at seeds 1 to 4, the starter as shipped, `jump_to_nowhere`, `poll_yield`,
+`polling`, `silent` and one accepted alternative.  The marks of `gen_resc.py` carry `busy=n0`
+(`paced_run(..., busy=("n0",))`) and no `busy_limit` is passed; the shares are in the run's
+record (`renode_busy_a` / `_b`).  `poll_yield` is stopped by the budget: `k_yield()` loops slow the
+emulator to about 2.0 of 10 virtual s at level 1 after 120 s of processor time and 3.0 of 30
+virtual s at level 2 after 300 s, and the half-plan rule fails `run-completes`.
+
+| Row | Level | Busy share A / B | Budget A / B s | Processor s A / B | Run A / evaluation wall s | Verdict |
+|---|---:|---|---|---|---|---|
+| reference, seeds 1..4 | 1 | 0.363 % / 0.286 % | 120 / 40 | 9.2..9.9 / 6.6..6.9 | 9.7..10.4 / 51..53 | pass |
+| reference, seeds 1..4 | 2 | 0.843..0.849 % / 0.286 % | 300* / 40 | 19.1..19.9 / 6.8..6.9 | 20.2..21.1 / 62..64 | pass |
+| `polling` (accepted, never sleeps) | 1 | 100 % / 100 % | 120 / 40 | 37.685 / 12.477 | 41.3 / 90 | pass |
+| `polling` (accepted, never sleeps) | 2 | 100 % / 100 % | 300* / 40 | 103.079 / 12.2 | 118.5 / 166 | pass |
+| `poll_yield` | 1 | 100 % (run A) | 120 / 40 | 120.133 | 130.3 / 165 | fail `run-completes` |
+| `poll_yield` | 2 | 100 % (run A) | 300* / 40 | 300.108 | 322.6 / 357 | fail `run-completes` |
+| `jump_to_nowhere` | 1 | 0.367 % (run A) | 120 / 40 | 6.966 | 9.4 / 45 | fail `run-completes` |
+| `jump_to_nowhere` | 2 | 0.851 % (run A) | 300* / 40 | 7.721 | 10.1 / 45 | fail `run-completes` |
+| starter (shipped) | 1, 2 | - | - | - | 35 / 34 | fail `host-tests`; passes `build`, `trusted-inputs` |
+| `silent` (run anyway) | 1 | 0.307 % / 0.312 % | 120 / 40 | 9.109 / 6.676 | 9.7 / 52 | fails host-tests and all 8 run checks |
+| `silent` (run anyway) | 2 | 0.299 % / 0.312 % | 300* / 40 | 15.078 / 6.730 | 16.3 / 58 | fails host-tests and all 10 run checks, `fifo-overrun` first at 0 FIFO_PUSH |
+| `accepted_wait_10ms` / `accepted_drain_level4_poll` | 1 / 2 | 0.363 % / 3.31 % | 120 / 300* | 9.797 / 35.31 | 10.6 / 53 and 38.7 / 84 | pass |
+
+*The proof images were built before the final budget correction of level 2 run A from 300 s to
+310 s (three times the highest `polling` use of 103.079 s, up to the next 10 s, docs/budgets.json);
+the proof runs themselves therefore say "the limit is 300 s" for that run.
+
+The trusted logs of the reference at seeds 1 and 2 are byte for byte those of the image of record
+tm13: `tm24-a.log`, `uart-a.log`, `tm24-b.log`, `uart-b.log`, both levels (82,107 / 2,978 /
+1,480 / 16 bytes at level 1 and 2,326,887 / 93,483 / 1,480 / 16 bytes at level 2 seed 1), compared
+with `~/lab-runs/tm13/rows-l1` and `rows-l2`.
+
+`fifo-overrun` now asks for a filled FIFO: at least 750 `FIFO_PUSH` lines spread over at least a
+fifth of the run (the smallest correct level 2 log of tm13 has 2988).  On the tm13 logs the failed
+set of 18 rows (9 mutants at seeds 1 and 2: the five `crc_*` pure rows, `no_retry`, `retry_hangs`,
+`silent`, `starter_l2_anyway`) gains `fifo-overrun`; the corpus and the change are in the tm14 report.
 
 ## Margins
 

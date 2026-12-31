@@ -47,7 +47,7 @@ The grader reads two logs that your code cannot write: the chip's own log of eve
 | R12 | With a damaged PROM, print exactly one line `FAULT PROM`, print no data line and write no configuration register afterwards. | `prom-crc` | section 6 |
 | R7 | Never write a reserved register, never send a frame longer than the chip allows, and keep bit 6 of every command byte zero. | `protocol` | sections 2, 4 |
 | R8 | Use continuous mode at 100 Hz with oversampling 16 and enable the watermark interrupt. | `fifo-config` | sections 4, 7, 8 |
-| R8 | Never let the FIFO overflow or fill up towards its 16 samples. | `fifo-overrun` | section 8 |
+| R8 | Fill the FIFO in continuous mode and never let it overflow or fill up towards its 16 samples; a FIFO that is never used does not count. | `fifo-overrun` | section 8 |
 | R9 | Empty the FIFO at each watermark with one read frame of FIFO_DATA that takes every sample present, and start it at most 5 ms after the interrupt. | `fifo-drain` | section 8 |
 | R10 | Print every sample you read once, in the order the chip made them. `T` is the uptime in ms at which the chip completed that sample; `P` and `C` are exactly its compensation. | `fifo-samples` | sections 7, 8, 9 |
 | R11 | When the chip has had a brown-out, print exactly one line `FAULT POR` within 50 ms, clear the flag that reports it, and take samples again within 100 ms of the brown-out. | `por-recovery` | sections 4, 10 |
@@ -115,6 +115,10 @@ bash /workspace/scripts/entrypoint.sh
 It builds your file, runs the grader's host suite, then both runs. It writes `/workspace/output/report.html` and `results.json`, and the logs `tm24-a.log` and `uart-a.log` (run A) and `tm24-b.log` and `uart-b.log` (run B). If the build or the host suite fails, the evaluation stops there and the other checks are reported as not run. An exit code of 3 (void) means the platform failed to judge: it is not your fault.
 
 The report lists every check with a sentence that says what was found. For a failed check it also gives **expected**, **actual** and **at** (the time in seconds of emulated time). Times inside the sentences are in microseconds (us) since power-on. Open `tm24-a.log` next to the report: every frame of your driver is there, in order. For example, the starter with `tm24_fifo_times` written gets this `identity` line: `CHIP_ID frame 2 at 4503 us returned rx=0xff; limit 0x24 and no frame returns 0x24`. Its second frame, 4503 us after power-on, read CHIP_ID while the chip was still starting, got 0xFF, and no later frame asked again.
+
+A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
+
+Run A may use 310 s of processor time of the emulator and run B 40 s (the reference has needed up to 20.1 s in run A and 7.0 s in run B). A run stopped at this limit before half of its virtual time fails; one stopped at half or later is not judged: the grading machine was probably busy, so run it again; if that happens every time, your firmware keeps the processor busy somewhere.
 
 ## 6. Glossary
 

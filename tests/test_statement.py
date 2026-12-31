@@ -28,7 +28,7 @@ ABBREVIATIONS = {
 }
 # Capital words that are names of the chip, of fault lines or of a log, not abbreviations.
 NAMES = {"CHIP_ID", "STATUS", "CONTROL", "FAULT", "ID", "POR", "DATA_READY", "BUSY", "RESET",
-         "END", "BYTE", "WRITE", "LATCH", "PUSH", "POP", "TM24", "STM32F4", "BROWNOUT"}
+         "END", "BYTE", "WRITE", "LATCH", "PUSH", "POP", "TM24", "STM32F4", "BROWNOUT", "RAM"}
 
 
 def sections(text: str) -> dict[int, str]:
@@ -214,3 +214,16 @@ def test_the_statement_says_what_the_ide_user_can_run(level):
     text = STATEMENTS[level].read_text()
     assert "Press **Run**" in text and "cannot start the evaluation" in text
     assert "bash ~/challenge/firmware/tests/run.sh" in text and "`~/challenge/output`" in text
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_statement_states_the_processor_budget_and_the_jump(level):
+    import grade
+    text = " ".join(STATEMENTS[level].read_text().split())
+    assert f"Run A may use {grade.LIMITS[(level, 'a')][0]:.0f} s of processor time" in text
+    assert f"run B {grade.LIMITS[(level, 'b')][0]:.0f} s" in text
+    assert "before half of its virtual time fails" in text
+    assert "at half or later is not judged" in text
+    assert "busy more than 60 %" not in text and "busy limit" not in text
+    assert ("A run also ends at once, and fails, when your code jumps to an address where the "
+            "chip has neither RAM nor flash; the report names the address.") in text

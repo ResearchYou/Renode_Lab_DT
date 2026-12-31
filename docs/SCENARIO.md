@@ -31,7 +31,7 @@ and 22, line count 75 %).
 | `protocol` | 1/2 | robustness | 1 | R7 | `tm24.log`: no `RESERVED_WRITE`, `FRAME_OVER`, `BAD_CMD`; frames <= 97 bytes | no (model) |
 | `fifo-config` | 2 | functional | 1 | R8 | `tm24.log`: `WRITE` 0x03 = 0x02, 0x02 = 0x12; `CONT_START`; `IRQ 1` at level 4 | no (model) |
 | `fifo-drain` | 2 | functional | 2 | R9 | `tm24.log`: each `FIFO_READ_FRAME` whole, after `IRQ 1`, <= 5000 us | no (model) |
-| `fifo-overrun` | 2 | robustness | 2 | R8 no overrun | `tm24.log`: no `FIFO_OVERRUN`, no STATUS bit 3, level never near 16 | no (model) |
+| `fifo-overrun` | 2 | robustness | 2 | R8 no overrun | `tm24.log`: at least 750 `FIFO_PUSH` lines, no `FIFO_OVERRUN`, no STATUS bit 3, level never near 16 | no (model) |
 | `fifo-samples` | 2 | functional | 4 | R10 | `uart.log` against `FIFO_POP`: every sample once, in order, P, C exact, T within 1.5 ms | UART text compared with model |
 | `por-recovery` | 2 | safety | 3 | R11 | `tm24.log` `BROWNOUT`; one `FAULT POR` within 50 ms; next `FIFO_PUSH` within 100 ms; `STATUS_CLEAR por=1` | UART text compared with model |
 | `boot-retry` | 2 | robustness | 2 | R13 | `tm24.log`: frames in the 0xFF window, `rx=0x24` after; first data line within 100 ms of its end | UART text and model |

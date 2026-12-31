@@ -24,6 +24,10 @@ def test_resc_has_one_machine_quantum_serial_model_wiring_and_end(tmp_path):
     assert text.count('emulation RunFor "00:00:01.000000"') == gen_resc.MARKS
     assert "' END' + chr(10)" in text
     assert 'echo "LABKIT-END ' in text and text.rstrip().endswith("quit")
+    for name in ("fsmcBank1", "rom1", "rom2"):
+        assert f"sysbus Unregister sysbus.{name}" in text
+    assert text.count("LABKIT-AT") == gen_resc.MARKS - 1
+    assert text.count("'n0:'") == gen_resc.MARKS - 1 and "busy=" in text
     assert "tm24.log" in text and "plan.txt" in text
     d = plan.load(tmp_path / "plan.txt")
     assert d["seed"] == 2 and d["level"] == 1

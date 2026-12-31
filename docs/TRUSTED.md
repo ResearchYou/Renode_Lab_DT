@@ -219,6 +219,11 @@ brown-out), and `run-completes`, which requires both to end. Every function retu
 limit); a pass detail gives the worst value against its limit and the margin in percent.
 Limits are constants at the top of `checks.py`, each citing its requirement and SPEC line.
 
+`fifo-overrun` asks for its situation first (tm14): the reference and accepted level 2 logs of
+tm13 have 2988 to 2996 `FIFO_PUSH` lines each; the limit is 750 (under half of the smallest
+2988) and the pushes must span at least a fifth of the run.  Fewer fail with "the FIFO was never
+filled in continuous mode".
+
 Global void: a void run A or a void run B makes the evaluation void. A run is void when its
 `tm24.log` or `uart.log` or `plan.txt` is missing, its `tm24.log` does not parse (cut inside a
 frame, including a missing last `CS_EDGE 1`), its `tm24.log` has no `END` marker when it has
@@ -244,7 +249,7 @@ window and brown-out are always drawn at level 2, so no reference or variant fli
 | `protocol` | 1/2 | frames, `FRAME_END bytes`, `FRAME_OVER`, `RESERVED_WRITE`, `BAD_CMD` | >=1 frame; every frame <= 97 bytes; none of the three events | global | `reserved_write` |
 | `fifo-config` | 2 | `WRITE 0x03` bit1, `WRITE 0x02=0x12`, `CONT_START`, `IRQ 1` and FIFO level tracking | bit1 set; 0x12; conv_us=5800 period_us=10000; IRQ 1 at level 4; >=1 IRQ 1 | global | `irq_not_used` |
 | `fifo-drain` | 2 | `FIFO_READ_FRAME` frame bytes vs `FIFO_POP` count, tracked FIFO level, IRQ state/rise time | data bytes = 6 x samples and equals level; IRQ high; FRAME_START - IRQ rise <= 5000 us | global; missing frame for a logged `FIFO_READ_FRAME` is void | `fifo_per_sample`, `drain_delayed_6ms` |
-| `fifo-overrun` | 2 | `FIFO_OVERRUN`, `STATUS` bit 3, FIFO level after `FIFO_PUSH`/`FIFO_POP` | 0 overruns; bit3 clear; max level <= 12 | global | `overrun_ignored` |
+| `fifo-overrun` | 2 | `FIFO_PUSH` times and count, `FIFO_OVERRUN`, `STATUS` bit 3, FIFO level after `FIFO_PUSH`/`FIFO_POP` | >= 750 `FIFO_PUSH` lines spread over at least a fifth of the run; 0 overruns; bit3 clear; max level <= 12 | global | `overrun_ignored` |
 | `fifo-samples` | 2 | UART data lines against `FIFO_POP` and plan cal | one line per pop in order; P/C exact; T within 1500 us of pop push time | global | `comp32`..`fifo_times_shift2` (pure), `fifo_out_of_order` |
 | `por-recovery` | 2 | `BROWNOUT`, UART `FAULT POR`/data timing, `STATUS_CLEAR por=1`, `FIFO_PUSH` | exactly one `FAULT POR` <= 50000 us after BROWNOUT and before new data; clear; FIFO_PUSH <= 100000 us | global; no brown-out in the plan or log ends before the drawn brown-out is void (nothing to judge); BROWNOUT missing when the log reaches the planned brown-out time is a FAIL (tm06) | `por_not_checked`, `por_print_always`, `por_resume_slow` |
 | `boot-retry` | 2 | frames before `FF_MS`*1000, CHIP_ID `rx=0x24` after it, first UART data line | >=1 frame in window; valid ID after window; first data <= 100000 us after window end | global; no 0xFF window in the plan is void (nothing to judge) | `start_delayed_150ms` |

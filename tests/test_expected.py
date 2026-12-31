@@ -28,6 +28,8 @@ L2_RUN = ["fifo_per_sample", "overrun_ignored", "drain_delayed_6ms", "fifo_out_o
           "start_delayed_150ms", "irq_not_used", "retry_hangs"]
 # Both levels, no row number in SPEC section 6: the drivers run-completes is there for (tm11).
 LIMIT = ["spin_spi", "uart_flood"]
+# Both levels, C patches: the jump to nowhere (tm14, labkit 1.8.0) and the yielding polling loop.
+PATCH_LIMIT = ["jump_to_nowhere", "poll_yield"]
 # Right on the host, wrong on the board: an __arm__ branch no Python variant can stand for.
 L1_TARGET, L2_TARGET = ["comp32_on_target"], ["fifo_times_on_target"]
 # Pure rows that no run check fails on the image (docs/tm10-mismatches.md).
@@ -43,10 +45,13 @@ def test_expected_has_both_levels_and_the_spec_counts():
                                      (2, L2_PURE, L2_RUN, L2_TARGET)):
         exp = _expected(level)
         mutants = {n: e for n, e in exp.mutants.items() if e.declared not in ("solution", "red-team")}
-        assert set(mutants) == set(pure) | set(run) | set(target) | set(LIMIT), level
+        assert set(mutants) == set(pure) | set(run) | set(target) | set(LIMIT) | set(PATCH_LIMIT), level
         assert len(pure) == (14 if level == 1 else 18)
         assert len(run) == (12 if level == 1 else 15)
-        assert len(mutants) == (29 if level == 1 else 36)
+        assert len(mutants) == (31 if level == 1 else 38)
+        for name in PATCH_LIMIT:
+            assert mutants[name].declared == "" and mutants[name].always == {"run-completes"}
+            assert not mutants[name].sometimes and mutants[name].note
         for name in pure:
             assert "host-tests" in mutants[name].always, name
             if name in HOST_ONLY[level]:
@@ -84,8 +89,8 @@ def test_starter_rows_say_what_each_flight_shows():
         assert rows[f"starter_l{level}_anyway"].declared == "red-team"
         assert "host-tests" in rows[f"starter_l{level}_anyway"].always
     assert set(_expected(2).mutants["starter_l2_anyway"].always) == {
-        "host-tests", "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-samples",
-        "por-recovery", "boot-retry"}
+        "host-tests", "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-overrun",
+        "fifo-samples", "por-recovery", "boot-retry"}
 
 
 @pytest.mark.parametrize("seed", [1, 2])
@@ -94,8 +99,8 @@ def test_starter_l2_flight_reads_the_id_once_and_stops(tmp_path, seed):
     uart = [line.split(" ", 1)[1] for line in (tmp_path / "a/uart.log").read_text().splitlines()]
     assert uart == ["FAULT ID"] and code == 1
     assert {f.id for f in findings if f.status == "fail"} == {
-        "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-samples", "por-recovery",
-        "boot-retry"}
+        "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-overrun", "fifo-samples",
+        "por-recovery", "boot-retry"}
 
 
 def test_every_run_only_row_has_a_variant_of_its_level_and_row_number():

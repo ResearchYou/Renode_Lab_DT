@@ -55,7 +55,7 @@ def test_pack_rows_and_trees(tmp_path):
     sys.path.insert(0, str(ROOT / "trusted" / "tools"))
     import pack
 
-    for level, count in ((1, 75), (2, 87)):
+    for level, count in ((1, 79), (2, 91)):
         out = tmp_path / f"l{level}"
         assert pack.write_pack(level, out) == count
         rows = [line.split("\t") for line in (out / "ROWS.tsv").read_text().splitlines()[1:]]
@@ -81,3 +81,7 @@ def test_pack_rows_and_trees(tmp_path):
         calls = polling.split("static void spin_until_ms")[1]
         assert "tm24_sleep_" not in polling and "spin_us(3800)" in calls and "spin_until_ms(next_ms)" in calls
         assert 'FAULT PROM\\n");\n\t\treturn;' not in polling and "spin_us(1000)" in calls
+        yielded = (out / "poll_yield/src/tm24.c").read_text()
+        assert "k_yield()" in yielded and "tm24_sleep_" not in yielded
+        jumped = (out / "jump_to_nowhere/src/tm24.c").read_text()
+        assert "0x60000001u" in jumped
