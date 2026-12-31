@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "7927b25",
+ "commit": "1fddf450",
  "image": [
-  "halo:hc24-l1",
-  "halo:hc24-l2"
+  "halo:hc25-l1",
+  "halo:hc25-l2"
  ],
  "margins": [
   {
@@ -15,8 +15,8 @@
    "limit": 500.0,
    "worst": 100.443,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.7991
   },
   {
@@ -28,8 +28,8 @@
    "limit": 2.0,
    "worst": 0.706,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.647
   },
   {
@@ -41,8 +41,8 @@
    "limit": 1.8,
    "worst": 0.706,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.6078
   },
   {
@@ -54,8 +54,8 @@
    "limit": 1.4,
    "worst": 0.612,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.5629
   },
   {
@@ -67,8 +67,8 @@
    "limit": 350.0,
    "worst": 180.014,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.4857
   },
   {
@@ -80,8 +80,8 @@
    "limit": 100.0,
    "worst": -0.007,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 1.0001
   },
   {
@@ -93,8 +93,8 @@
    "limit": 2.0,
    "worst": 0.494,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.753
   },
   {
@@ -106,8 +106,8 @@
    "limit": 2.0,
    "worst": 0.501,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.7495
   },
   {
@@ -119,8 +119,8 @@
    "limit": 300.0,
    "worst": 21.129,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.9296
   },
   {
@@ -132,8 +132,8 @@
    "limit": 0.62,
    "worst": 0.4629,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.2534
   },
   {
@@ -143,10 +143,10 @@
    "unit": "ms",
    "sense": "max",
    "limit": 50.0,
-   "worst": 3.53,
-   "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "worst": 3.532,
+   "worst_draw": "reference@p8750",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.9294
   },
   {
@@ -158,8 +158,8 @@
    "limit": 250.0,
    "worst": 127.677,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.4893
   },
   {
@@ -171,8 +171,8 @@
    "limit": 250.0,
    "worst": 84.503,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.662
   },
   {
@@ -184,8 +184,8 @@
    "limit": 500.0,
    "worst": 100.443,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.7991
   },
   {
@@ -197,8 +197,8 @@
    "limit": 2.0,
    "worst": 0.706,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.647
   },
   {
@@ -210,8 +210,8 @@
    "limit": 1.8,
    "worst": 0.706,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.6078
   },
   {
@@ -223,8 +223,8 @@
    "limit": 1.4,
    "worst": 0.612,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.5629
   },
   {
@@ -236,8 +236,8 @@
    "limit": 350.0,
    "worst": 190.257,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.4564
   },
   {
@@ -249,8 +249,8 @@
    "limit": 100.0,
    "worst": -0.007,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 1.0001
   },
   {
@@ -262,8 +262,8 @@
    "limit": 2.0,
    "worst": 0.494,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.753
   },
   {
@@ -275,8 +275,8 @@
    "limit": 2.0,
    "worst": 0.501,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.7495
   },
   {
@@ -288,8 +288,8 @@
    "limit": 300.0,
    "worst": 21.129,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.9296
   },
   {
@@ -301,8 +301,8 @@
    "limit": 0.62,
    "worst": 0.4629,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.2534
   },
   {
@@ -312,10 +312,10 @@
    "unit": "ms",
    "sense": "max",
    "limit": 50.0,
-   "worst": 3.528,
-   "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "worst": 3.531,
+   "worst_draw": "reference@p8750",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.9294
   },
   {
@@ -327,8 +327,8 @@
    "limit": 250.0,
    "worst": 127.677,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.4893
   },
   {
@@ -340,8 +340,8 @@
    "limit": 1000.0,
    "worst": 91.785,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.9082
   },
   {
@@ -353,8 +353,8 @@
    "limit": 250.0,
    "worst": 84.503,
    "worst_draw": "reference@p1250",
-   "draws": 1,
-   "drawn": "runs of the reference: reference@p1250",
+   "draws": 3,
+   "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
    "margin": 0.662
   }
  ],

@@ -38,7 +38,7 @@ Renode (an execution hook on `z_arm_pendsv` in n0) and compare; that is not done
 ## 2. Limits and margins
 
 Margin = (limit - worst value of a correct firmware) / limit. The rule is at least 25 %.
-[margins.json](margins.json) has the numbers of the present images, one run a level, written by
+[margins.json](margins.json) has the numbers of the present images (`hc25`), three runs a level, written by
 [margins.py](../trusted/margins/margins.py); the table has the worst of many runs, some on older plans.
 
 | Limit | Requirement it comes from | Worst reference value, draws | Margin |
@@ -56,6 +56,11 @@ Margin = (limit - worst value of a correct firmware) / limit. The rule is at lea
 | coded size 62 % of raw | link budget; raw is 100 % | 46.3 %, all 258 blocks | 25.3 % |
 | dump within 1.0 s | ground-station retry time | 92 ms | 91 % |
 | newest trace event 250 ms | statement | 103 ms | 59 % |
+
+The whole matrix of `hc25` (commit `1fddf450`, 111 rows a level, `~/lab-runs/hc25mx`) does what
+`trusted/mutations/EXPECTED` says, with no survivor and no void run. Its pack comes from
+`trusted/tests/pack.py LEVEL OUT`; the control pair left `bc_evidence.log` and `fc_console.log` byte
+for byte the same at both levels.
 
 In `hc15rv-ref`, on the present plan, the worst HK was 0.707 ms and the worst p99 0.643 ms: 61 % and
 54 % of margin, and no phase came out worse than the others.
