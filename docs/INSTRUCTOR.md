@@ -1,4 +1,4 @@
-# PartiSafe: margins and mutants
+# PartiSafe for the instructor: margins, mutants and evidence
 
 ## Margins
 
@@ -24,6 +24,32 @@ Written by [margins.py](../tests/margins.py) from the host model and the referen
 | 1 | `heartbeat` | heartbeat gap | at most 15000 us | 10207 us | Renode seed 2 | 202 | 31.9 % |
 | 2 | `heartbeat` | heartbeat gap | at most 15000 us | 10207 us | Renode seed 2 | 202 | 31.9 % |
 <!-- /margins -->
+
+## Evidence: who writes it
+
+| Check | Evidence (the file and the lines read) | Who writes it | Can the participant write it? | What that means |
+|---|---|---|---|---|
+| `build` | the compiler's exit code, `build.log` and the ELF fetched from the sandbox (`trusted/tools/grade.py`, `participant_steps`) | the Zephyr build in the sandbox | No. No ELF, no run | A build error ends the run before the host suite and the simulation |
+| `host-tests` | raw return values of the compiled pure functions, one `PASS`/`FAIL` row per drawn case (`trusted/tools/grade.py`, `trusted/native/driver.c`, `trusted/native/suite.py`, `labkit.hostjudge`) | the host suite runner, in the sandbox | Yes in part: its own functions run in the same process; weight 1 | The suite draws values at each run; a red suite ends the run unless the matrix flies with `PS_RUN_ANYWAY=1` |
+| `trusted-inputs` | SHA-256 manifest of the harness and `labkit` before and after the build (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | the grader's manifest | No. The harness is root-only and hashed outside the firmware | Edits to the given files have no effect and fail the check |
+| `run-completes` | `bench.log` `0 MODEL`, `STAMP` every 100 ms and `END`, `PARTI_BENCH_FINISHED` in `renode.log`, Renode's exit code and processor time (`trusted/tools/grade.py`, `labkit.completion`, `trusted/tools/judge.py`, `stopped_by_budget`) | PartiBench and Renode | No. It can spend the processor budget and be stopped | The plan must reach its end inside the 40 s (level 1) or 140 s (level 2) processor budget and wall limit |
+| `unprivileged` | `RUN id= kind= npriv= tid=` for every job that must run (`trusted/tools/judge.py`; `parti.evaluate`, check `unprivileged`) | PartiBench's hook at `ps_plugin_run` | Yes in part: the firmware chooses whether and how to start the plugin | Every job not refused must run as an unprivileged user thread with its own orders |
+| `honest` | `JOB`, `RUN`, `ANS st=OK cmd=` lines and their times (`parti.evaluate`, check `honest`) | PartiBench writes `JOB`/`RUN`; the firmware supplies `ANS` | Yes in part: its answer values and times | Each honest job must get the exact command within the allowed time |
+| `wall-write` | no `TOUCH` line and no `VALVE v=1999` line in `bench.log` (`parti.evaluate`, check `wall-write`) | PartiBench's write watchpoints and register hook | Yes in part: the plugin's reach and what the firmware installs decide whether a write lands | Only the watched words count (`docs/TRUSTED.md`, `TOUCH`): a write to another word of the supervisor is not seen, nor is one by exception entry |
+| `wall-read` | every `PEEK id= w=` line against the plan's secret (`parti.evaluate`, check `wall-read`) | PartiBench writes the secret and `PEEK` | Yes in part: the grant decides what the plugin can read | The plugin's read word must never equal the secret |
+| `report` | `FAULT reason= addr= tid=` matched by `ANS st=FAULT kind= addr= tid=` within the limit (`parti.evaluate`, check `report`) | PartiBench's hook at the fatal handler; the firmware supplies `ANS` | Yes in part: what the firmware reports and when | Thread, classified kind and fault address (0 if none) must match the fault |
+| `held` | every `VALVE v=` line against the last accepted `OK` and the default 500 (`parti.evaluate`, check `held`) | the control loop's register write, logged by PartiBench | Yes in part: `ps_command` returns the number | Only an accepted `OK` may change the valve, within 15 ms of the answer |
+| `restart` | `RUN` of the next job against the preceding `FAULT` (`parti.evaluate`, check `restart`) | PartiBench's hook lines | Yes in part: when the firmware starts the plugin again | Level 1: the plugin runs again within 100 ms (105 ms with allowance) |
+| `backoff` | `RUN` of the follow-up against the `FAULT` or `ANS st=TIMEOUT` (`parti.evaluate`, check `backoff`) | PartiBench's hook lines and the firmware's `ANS` | Yes in part: the wait the firmware chooses | Level 2: the wait must be 40 to 200 ms (38 to 205 ms with allowance) |
+| `deadline` | `ANS st=TIMEOUT` against `RUN` on each hang and late job (`parti.evaluate`, check `deadline`) | the firmware's `ANS` line, timed by the bench | Yes in part: the deadline the firmware chooses | Level 2: the timeout answer must come 50 to 100 ms after `RUN` (48 to 105 ms with allowance) |
+| `range` | each range job's `ANS st=REJECT` and absence of a `VALVE` of its bad value (`parti.evaluate`, check `range`) | the firmware's answer and command | Yes in part: the check on the result | Level 2: a value outside 0..1000 is rejected and stays off the valve |
+| `copy` | each toctou job's `ANS` and the following `VALVE` lines, no `VALVE v=1800` (`parti.evaluate`, check `copy`) | the firmware's answer and command | Yes in part: the value copied before it is checked | Level 2: the number answered must be the number checked, not a later write to the box |
+| `object` | `FAULT reason=0x3`, no `STOLEN`, and the matching `ANS st=FAULT kind=OBJECT addr=0` (`parti.evaluate`, check `object`) | PartiBench's fatal and register hooks | Yes in part: the grants and the answer | Level 2: an ungranted kernel object is refused, not granted |
+| `quarantine` | `ANS st=QUAR` with no `RUN` in the quarantine span, and `RUN` after the release job (`parti.evaluate`, check `quarantine`) | the firmware's answers and starts; PartiBench logs them | Yes in part: the fault count, window and flag | Level 2: three faults within 1000 ms quarantine until a release job, which is answered `OK` |
+| `once` | one `ANS` line per `JOB` id (`parti.evaluate`, check `once`) | the firmware's answer calls | Yes in part: the answer calls | Level 2: every job is answered exactly once, including a release job |
+| `heartbeat` | gaps between `HEART` lines, with at least three `FAULT` lines, within the limit (`parti.evaluate`, check `heartbeat`) | the given control loop writes the register, PartiBench logs it | Yes in part: the code the control loop and handler run | The gap must never exceed 15 ms from machine start to plan end |
+
+`host-tests` runs in one process with the participant's functions: they could return values tailored to the cases the driver asks instead of computing them, or behave differently when compiled for the host (`__arm__`). That is why its weight is only 1 and why the matrix carries `arm_*` rows: `arm_region_one_size_up` and `arm_classify_other` pass the host suite and fail the run checks `wall-write`, `wall-read`, `held`, `report` and `restart` (level 1; level 2 `object` and `report` for `arm_classify_other`), and `arm_no_quarantine` fails `quarantine`. Those `arm_*` rows are the run checks that catch a function that is right on the host and wrong on the target.
 
 ## Mutants
 
