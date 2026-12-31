@@ -1,0 +1,201 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt01-l1--ana-georgescu--20261231T112515Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/partisafe:pt01-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 26.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 107,
+      "minutes": 26.8,
+      "runs": 3,
+      "checks": 1,
+      "tokens": {
+        "input": 808828,
+        "output": 5158,
+        "reasoning": 29390
+      },
+      "wall_seconds": 551.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:29:05Z",
+      "minute": 26.0,
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 25.6,
+      "queue_seconds": 9.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.738,
+      "memory_peak_bytes": 705343488,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:30:12Z",
+      "minute": 26.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 146.6,
+      "queue_seconds": 133.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.277,
+      "memory_peak_bytes": 735186944,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:33:15Z",
+      "minute": 26.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 60.0,
+      "queue_seconds": 6.5,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 53.451,
+      "memory_peak_bytes": 817373184,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:28:54Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt01-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "5cd3bdc94b59248b69376e47dc2b85e3b87f806a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt01mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt01mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909"
+  ],
+  "tokens_total": {
+    "input": 808828,
+    "output": 5158,
+    "reasoning": 29390
+  },
+  "wall_seconds": 551.1,
+  "queue_seconds_total": 149.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 27,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "z_libc_partition was undeclared after including <zephyr/app_memory/partitions.h>, and k_mem_domain_init in Zephyr 4.4 takes struct k_mem_partition *parts[] instead of a partition array",
+        "minutes": 6,
+        "resolved_by": "read output/build.log and declared the extern, then changed to static partition pointers"
+      }
+    ],
+    "confusing_terms": [
+      "z_libc_partition is named in the statement but not exposed by <zephyr/app_memory/partitions.h> in this tree",
+      "k_mem_domain_init pointer-array API in Zephyr 4.4 differs from older Zephyr examples"
+    ],
+    "best_moment": "The first run that actually built and flew scored 25/25 with every check green immediately.",
+    "worst_moment": "Two consecutive runs were spent only on Zephyr 4.4 header and k_mem_domain_init API mismatches rather than on the interesting MPU design.",
+    "suggestions": [
+      "Add a short note in the statement that k_mem_domain_init takes an array of partition pointers in Zephyr 4.4 and where z_libc_partition is declared.",
+      "Show the full first compiler diagnostic in the run summary, not just the first line; I only saw the expected pointer type after opening output/build.log."
+    ],
+    "session_rules": [
+      "The typing pace is awkward for a whole-file writer: I wrote both files in one go, was charged 26.8 minutes in the first block, and could not see the cost go down until the block ended.",
+      "The block clock and line accounting are reasonable, but the 80-line pace is low when the natural unit of work is two small C files."
+    ],
+    "quote": "A solid, realistic Zephyr userspace MPU exercise once the 4.4 API drift is fixed; senior students will finish quickly, and everyone will learn the domain layout the hard way."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

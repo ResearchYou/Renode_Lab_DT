@@ -1,0 +1,210 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt01-l1--cristian-neagu--20261231T113451Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt01-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 37.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 94,
+      "minutes": 37.6,
+      "runs": 3,
+      "checks": 1,
+      "tokens": {
+        "input": 1028430,
+        "output": 6499,
+        "reasoning": 13579
+      },
+      "wall_seconds": 620.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:38:15Z",
+      "minute": 37.2,
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 280.5,
+      "queue_seconds": 266.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.689,
+      "memory_peak_bytes": 711950336,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:42:59Z",
+      "minute": 37.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 60.8,
+      "queue_seconds": 46.8,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.95,
+      "memory_peak_bytes": 697257984,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:44:05Z",
+      "minute": 37.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 61.7,
+      "queue_seconds": 11.3,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 50.422,
+      "memory_peak_bytes": 934739968,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:38:03Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt01-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "5cd3bdc94b59248b69376e47dc2b85e3b87f806a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt01mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt01mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909"
+  ],
+  "tokens_total": {
+    "input": 1028430,
+    "output": 6499,
+    "reasoning": 13579
+  },
+  "wall_seconds": 620.8,
+  "queue_seconds_total": 324.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Build failed because z_libc_partition was undeclared; I had to add the extern myself and burn a twin run.",
+        "minutes": 4,
+        "resolved_by": "compiler error"
+      },
+      {
+        "what": "Build failed because K_SUSPEND was undeclared; switched to K_FOREVER plus k_thread_start after another twin run.",
+        "minutes": 4,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "memory domain partition grant",
+      "MMFAR",
+      "fatal handler",
+      "privileged vs unprivileged"
+    ],
+    "best_moment": "Seeing every check turn green on the first run where it actually built.",
+    "worst_moment": "Losing two full twin runs to Zephyr header/macro compile errors that a quicker compile check could have shown.",
+    "suggestions": [
+      "Let check compile supervisor.c too so build errors do not cost a twin run.",
+      "Show a one-line example of defining a user thread with a memory domain in the starter comments.",
+      "Make the report show the compiler error line on the first screen without digging into logs."
+    ],
+    "session_rules": [
+      "The typing allowance counted rewritten and journal lines in a surprising way; I had to compact code to get under 100 lines just to run check.",
+      "Typing over the 50-line pace turned a 20-minute block into 37.6 minutes, which is harsh for a hackathon-style session.",
+      "The twin run takes 2-4 minutes; a free compile check for supervisor.c would save a lot of time."
+    ],
+    "quote": "It is a solid Zephyr userspace wall lab, but I lost my first two runs on missing extern/macro errors, so fix the compile loop before bringing it to a hackathon."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

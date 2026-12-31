@@ -1,0 +1,162 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt01-l2--andrei-ionescu--20261231T113153Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/partisafe:pt01-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 14.57,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 51,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 300386,
+        "output": 4001,
+        "reasoning": 5103
+      },
+      "wall_seconds": 228.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:33:47Z",
+      "minute": 14.57,
+      "image_digest": "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e",
+      "wall_seconds": 106.5,
+      "queue_seconds": 36.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 69.897,
+      "memory_peak_bytes": 921690112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:33:38Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt01-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "5cd3bdc94b59248b69376e47dc2b85e3b87f806a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt01mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt01mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e"
+  ],
+  "tokens_total": {
+    "input": 300386,
+    "output": 4001,
+    "reasoning": 5103
+  },
+  "wall_seconds": 228.5,
+  "queue_seconds_total": 36.6,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the release job's cmd field: the statement says it keeps the held command but does not say what the ANS cmd should be",
+      "the exact boundary between a timeout counting toward quarantine and the back-off timing around the third fault",
+      "the statement mixes virtual milliseconds from bench.log with wall-clock wording, which is not how an STM32 developer normally reasons about deadlines"
+    ],
+    "best_moment": "Seeing 39/39 on the first twin run after reading the starter and writing the whole supervisor in one go.",
+    "worst_moment": "Reading the dense statement and hunting for where the Zephyr userspace API names differed from what I expected.",
+    "suggestions": [
+      "Give the starter supervisor.c a short table of the Zephyr calls used for memory domains and user-thread grants, like a CubeMX reference sheet.",
+      "State explicitly what ANS cmd value is expected for QUAR, FAULT, TIMEOUT, REJECT and release jobs.",
+      "The host check only exercised ps_pure.c; a compile-only Zephyr check before the full twin run would catch API typos faster."
+    ],
+    "session_rules": [
+      "The 70-line typing pace per block is artificial; in Keil/STM32CubeIDE I write a supervisor like this in one burst, not paced by rewritten lines.",
+      "The 140-line hard allowance is tight enough that deleting and moving code being free is a strange incentive.",
+      "Only 12 twin runs and 4 per block is reasonable, and the check command being free with 6 uses per block is fine."
+    ],
+    "quote": "If you know embedded C and bare-metal STM32, Zephyr userspace is mostly starter-code reading and state logic; the lab is worth it, but the statement could be half as long and twice as clear."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

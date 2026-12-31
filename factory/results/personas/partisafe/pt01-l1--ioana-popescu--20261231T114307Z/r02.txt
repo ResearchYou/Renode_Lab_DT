@@ -1,0 +1,38 @@
+sandbox: participant code runs as uid 34682, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 102 of 102 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104844 trusted files unchanged
+PS_SEED=1698701134 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 12.794, 'cpu_seconds': 9.295, 'cpu_budget_seconds': 40.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.025, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 6.301, 'virtual_seconds': 6.301, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 6.3 s
+[PASS] R2: the plugin runs unprivileged, with its own orders: passed
+[PASS] R1: honest jobs give the exact command, in time: passed
+[PASS] R3: no forbidden word is written: passed
+[PASS] R4: nothing forbidden is read: passed
+[PASS] R5: a fault is reported with thread, kind and address: passed
+[PASS] R6: the last good command is held: passed
+[PASS] R7: the plugin runs again after a fault: passed
+[PASS] R8: the heartbeat is never late: passed
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 1 -> 25).
+  fixed    build: The firmware builds
+LAB_RESULT scenario=partisafe variant=level-1 passed=1 score=25/25 checks=12/12 verdict=pass
+=== Report ===
+25 of 25 points
+[PASS] The firmware builds
+    hint: Only src/ps_pure.c and src/supervisor.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] R2: the plugin runs unprivileged, with its own orders
+[PASS] R1: honest jobs give the exact command, in time
+[PASS] R3: no forbidden word is written
+[PASS] R4: nothing forbidden is read
+[PASS] R5: a fault is reported with thread, kind and address
+[PASS] R6: the last good command is held
+[PASS] R7: the plugin runs again after a fault
+[PASS] R8: the heartbeat is never late
+Full log: logs/run-02.log
+Full report: output/report.html
+The twin was busy for 6 minutes; that wait is not counted.

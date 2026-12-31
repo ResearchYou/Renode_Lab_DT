@@ -1,0 +1,150 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt01-l2--cristian-neagu--20261231T113559Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt01-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 16.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 41,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 230597,
+        "output": 2673,
+        "reasoning": 2270
+      },
+      "wall_seconds": 124.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:36:45Z",
+      "minute": 16.4,
+      "image_digest": "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e",
+      "wall_seconds": 75.1,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 69.894,
+      "memory_peak_bytes": 925130752,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt01-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "5cd3bdc94b59248b69376e47dc2b85e3b87f806a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt01mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt01mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e"
+  ],
+  "tokens_total": {
+    "input": 230597,
+    "output": 2673,
+    "reasoning": 2270
+  },
+  "wall_seconds": 124.9,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 5,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 9,
+    "stuck_points": [],
+    "confusing_terms": [
+      "memory domain",
+      "partition attributes",
+      "back-off window vs quarantine window"
+    ],
+    "best_moment": "One edit pass turned every single check green on the first run and I could go straight back to the pizza.",
+    "worst_moment": "Skimming the long statement at 2 a.m. to figure out the quarantine and release semantics before touching the code.",
+    "suggestions": [
+      "Put the exact expected answers for the quarantine/release corners in one short table near the top."
+    ],
+    "session_rules": [
+      "The 50-line per block typing pace is weirdly generous; 41 lines in one block meant no friction at all.",
+      "The 4-runs-per-block cap never mattered since the first run passed."
+    ],
+    "quote": "You can basically one-shot this if you pattern-match the starter and read the rules table carefully."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

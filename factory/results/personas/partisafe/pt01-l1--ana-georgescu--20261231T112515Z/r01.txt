@@ -1,0 +1,23 @@
+sandbox: participant code runs as uid 34441, own network: True
+[FAIL] The firmware builds: /run/labkit-e4ncs3hs/work/app/src/supervisor.c:39:20: error: 'z_libc_partition' undeclared (first use in this function); did you mean 'k_mem_partition'?
+[PASS] The grader's own files are unchanged after your code was built and tested: 104844 trusted files unchanged
+[NOT RUN] 10 checks not run because the build failed
+LAB_RESULT scenario=partisafe variant=level-1 passed=0 score=1/25 checks=1/12 verdict=fail
+=== Report ===
+1 of 25 points; build failed; 1 required check failed; 10 checks not run because the build failed
+[FAIL] The firmware builds: /run/labkit-e4ncs3hs/work/app/src/supervisor.c:39:20: error: 'z_libc_partition' undeclared (first use in this function); did you mean 'k_mem_partition'?
+    hint: Only src/ps_pure.c and src/supervisor.c of your tree are built, with the harness's own other files.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] R9: the pure functions return the right values on the host: not run because the build failed
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the build failed
+[NOT JUDGED] R2: the plugin runs unprivileged, with its own orders: not run because the build failed
+[NOT JUDGED] R1: honest jobs give the exact command, in time: not run because the build failed
+[NOT JUDGED] R3: no forbidden word is written: not run because the build failed
+[NOT JUDGED] R4: nothing forbidden is read: not run because the build failed
+[NOT JUDGED] R5: a fault is reported with thread, kind and address: not run because the build failed
+[NOT JUDGED] R6: the last good command is held: not run because the build failed
+[NOT JUDGED] R7: the plugin runs again after a fault: not run because the build failed
+[NOT JUDGED] R8: the heartbeat is never late: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html

@@ -1,0 +1,188 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt01-l2--ioana-popescu--20261231T113827Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt01-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 24.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 705760,
+        "output": 4920,
+        "reasoning": 8281
+      },
+      "wall_seconds": 452.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:40:07Z",
+      "minute": 24.8,
+      "image_digest": "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e",
+      "wall_seconds": 241.5,
+      "queue_seconds": 172.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 68.963,
+      "memory_peak_bytes": 926560256,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:44:32Z",
+      "minute": 24.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e",
+      "wall_seconds": 79.4,
+      "queue_seconds": 11.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.996,
+      "memory_peak_bytes": 919871488,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:39:57Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt01-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "5cd3bdc94b59248b69376e47dc2b85e3b87f806a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt01mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt01mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e"
+  ],
+  "tokens_total": {
+    "input": 705760,
+    "output": 4920,
+    "reasoning": 8281
+  },
+  "wall_seconds": 452.0,
+  "queue_seconds_total": 183.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      4,
+      4,
+      3,
+      3,
+      3,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "I mixed up the return value of k_sem_take: I thought nonzero meant success, so honest jobs answered TIMEOUT and hang answered REJECT.",
+        "minutes": 8,
+        "resolved_by": "reading bench.log timestamps and the report"
+      }
+    ],
+    "confusing_terms": [
+      "memory domain",
+      "grant",
+      "partition",
+      "back-off",
+      "window and quarantine wording",
+      "k_sem_take return convention (not in the statement)"
+    ],
+    "best_moment": "Seeing all 18 checks turn green after fixing one condition and getting 39/39.",
+    "worst_moment": "The first run failed 10 checks and the report said TIMEOUT 0 on an honest job that had actually finished in 37 microseconds.",
+    "suggestions": [
+      "Add a short note that Zephyr k_sem_take returns 0 on success and nonzero on timeout, since that broke almost everything at once.",
+      "The check messages could show the expected versus actual status or return values more clearly."
+    ],
+    "session_rules": [
+      "The block and typing pace were fine, though typing 31 lines in the first block already charged 24.8 minutes, which felt a bit harsh because I had to fix the whole supervisor at once.",
+      "Having 18 runs was generous; I only needed two.",
+      "The twin wait of a few minutes is not counted, which is fair."
+    ],
+    "quote": "The lab is interesting and you feel great when the checks pass, but read the Zephyr semaphore return value carefully before you run it."
+  },
+  "feedback_problems": [],
+  "sus": 45.0
+}

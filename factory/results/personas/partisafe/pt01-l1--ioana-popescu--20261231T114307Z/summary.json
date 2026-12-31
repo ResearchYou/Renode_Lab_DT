@@ -1,0 +1,224 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt01-l1--ioana-popescu--20261231T114307Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt01-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 76.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 26.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 159534,
+        "output": 1613,
+        "reasoning": 555
+      },
+      "wall_seconds": 66.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 642062,
+        "output": 3058,
+        "reasoning": 8715
+      },
+      "wall_seconds": 121.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 199873,
+        "output": 1111,
+        "reasoning": 345
+      },
+      "wall_seconds": 401.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:45:26Z",
+      "minute": 66.4,
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 43.7,
+      "queue_seconds": 30.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.715,
+      "memory_peak_bytes": 668602368,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:46:21Z",
+      "minute": 76.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 389.9,
+      "queue_seconds": 337.6,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 52.321,
+      "memory_peak_bytes": 926826496,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:43:20Z",
+      "exit_code": 0,
+      "wall_seconds": 48.3,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt01-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "5cd3bdc94b59248b69376e47dc2b85e3b87f806a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt01mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt01mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909"
+  ],
+  "tokens_total": {
+    "input": 1001469,
+    "output": 5782,
+    "reasoning": 9615
+  },
+  "wall_seconds": 589.8,
+  "queue_seconds_total": 367.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "I used the field name attrs instead of attr in struct k_mem_partition initializers and the build failed; I had to trim code because of the block limit before I could even rerun.",
+        "minutes": 15,
+        "resolved_by": "compiler error from the run report"
+      },
+      {
+        "what": "Understanding the userspace memory domain: which partitions the plugin needs and that z_libc_partition and the semaphore grant are required.",
+        "minutes": 20,
+        "resolved_by": "problem.md and the starter comments in supervisor.c"
+      }
+    ],
+    "confusing_terms": [
+      "k_mem_partition.attr",
+      "z_libc_partition",
+      "k_object_access_grant",
+      "memory domain grant",
+      "MMFAR"
+    ],
+    "best_moment": "Seeing all twelve checks turn green on the second twin run, especially report and restart after all the fault handling I had moved to the next block.",
+    "worst_moment": "The build failing on a single field-name typo after I had already spent my block's typing allowance and had to delete the fault code I had just written.",
+    "suggestions": [
+      "Mention the exact k_mem_partition field name attr in the starter comments or a small example, since attrs is a natural guess.",
+      "Make the compiler error list the valid fields of the struct."
+    ],
+    "session_rules": [
+      "The block typing allowance was stressful: one small rewrite put me over 50 lines and I had to rip out fault handling to run the twin, then re-add it next block.",
+      "The 20-minute blocks did not match how long a build and twin run actually took; the run wait was not counted but the typing cost jumped from 20 to 40 minutes for small changes.",
+      "Runs being limited made me hesitate to test small fixes one at a time."
+    ],
+    "quote": "The lab was actually pretty clear once I got the memory domain right, but the typing block limit made me delete code I had just written, which was really frustrating."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

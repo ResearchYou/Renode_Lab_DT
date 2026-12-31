@@ -1,0 +1,188 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt01-l2--sofia-martins--20261231T113835Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/partisafe:pt01-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 38.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 220417,
+        "output": 2394,
+        "reasoning": 6527
+      },
+      "wall_seconds": 103.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 303767,
+        "output": 2315,
+        "reasoning": 2935
+      },
+      "wall_seconds": 143.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:40:50Z",
+      "minute": 38.67,
+      "image_digest": "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e",
+      "wall_seconds": 107.8,
+      "queue_seconds": 38.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 68.961,
+      "memory_peak_bytes": 926896128,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:40:01Z",
+      "exit_code": 0,
+      "wall_seconds": 11.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt01-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "5cd3bdc94b59248b69376e47dc2b85e3b87f806a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt01mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt01mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0a1fa896dfe5c8382ac2d609e6d475826b475f082cc32e1fda5ed0586ca81b7e"
+  ],
+  "tokens_total": {
+    "input": 524184,
+    "output": 4709,
+    "reasoning": 9462
+  },
+  "wall_seconds": 246.5,
+  "queue_seconds_total": 38.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Undefined abbreviations and wording in the statement (MMFAR, toctou, kobj, QUAR, and exactly what a release job should answer) made me reread several sections before I could write the pure and supervisor code.",
+        "minutes": 10,
+        "resolved_by": "re-reading problem.md and renode/README.md carefully"
+      }
+    ],
+    "confusing_terms": [
+      "MMFAR",
+      "toctou",
+      "kobj",
+      "QUAR",
+      "PS_QUARANTINE vs status PS_QUAR",
+      "release flag / release job (who sends it)",
+      "held command when answering a release job"
+    ],
+    "best_moment": "The first twin run came back with all 39 points and every check green, including copy and quarantine.",
+    "worst_moment": "Trying to tell whether the plugin runs for a release job and what command its OK answer should carry, because the statement says that is not judged but the answer format still has a cmd field.",
+    "suggestions": [
+      "Define every abbreviation at first use, especially MMFAR, toctou and kobj.",
+      "Add a short table showing the expected ANS fields for release and QUAR jobs, even if some fields are not judged.",
+      "State clearly at the start that the release job is part of the bench plan and comes as an ordinary job with the release flag.",
+      "Give one small worked timing example for back-off and quarantine with real ANS/RUN times."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and 30-line typing pace felt reasonable for careful work, though the hard 60-line allowance and the block-reset rule were not obvious from the lab itself.",
+      "The twin run and hint budgets were not something I would expect to see in an IDE; the per-block check limit was fine since I only needed one check."
+    ],
+    "quote": "It is a well-structured lab once you decode the vocabulary, and the host check plus twin report make the maths-to-code link very clear."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

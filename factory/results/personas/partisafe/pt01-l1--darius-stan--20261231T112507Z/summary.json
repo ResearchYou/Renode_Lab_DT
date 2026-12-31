@@ -1,0 +1,205 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt01-l1--darius-stan--20261231T112507Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt01-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 71.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 212361,
+        "output": 2353,
+        "reasoning": 3782
+      },
+      "wall_seconds": 64.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 491424,
+        "output": 3214,
+        "reasoning": 15548
+      },
+      "wall_seconds": 374.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:28:31Z",
+      "minute": 73.0,
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 80.9,
+      "queue_seconds": 66.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 14.541,
+      "memory_peak_bytes": 684818432,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:30:17Z",
+      "minute": 71.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+      "wall_seconds": 121.3,
+      "queue_seconds": 66.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 54.722,
+      "memory_peak_bytes": 982372352,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:26:00Z",
+      "exit_code": 0,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt01-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "5cd3bdc94b59248b69376e47dc2b85e3b87f806a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt01mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt01mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fd3e98d4e7dca48dbbfd0a1b4985bda98b32a34c6b8093d0baf529cc695dd909"
+  ],
+  "tokens_total": {
+    "input": 703785,
+    "output": 5567,
+    "reasoning": 19330
+  },
+  "wall_seconds": 439.0,
+  "queue_seconds_total": 133.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 71,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The build failed with an incompatible pointer type on the third argument of k_mem_domain_init, and I did not know the Zephyr function signature.",
+        "minutes": 12,
+        "resolved_by": "rewrote domain setup to k_mem_domain_init(&dom, 0, NULL) and k_mem_domain_add_partition for each region"
+      }
+    ],
+    "confusing_terms": [
+      "memory domain vs partition vs region",
+      "MPU partition attributes",
+      "k_mem_domain_init argument types",
+      "z_libc_partition",
+      "unprivileged thread and kernel object grant"
+    ],
+    "best_moment": "Seeing all 12 checks green on the second twin run after the build finally worked.",
+    "worst_moment": "The first twin run only told me the third pointer argument to k_mem_domain_init had an incompatible type, without showing the expected signature.",
+    "suggestions": [
+      "Put the six pure-function rules and a tiny C example at the top instead of long prose.",
+      "Show the expected C type in the build error or add a short note listing the Zephyr userspace calls students will need.",
+      "Give the starter file a small comment with the memory-domain API names, like the plugin thread and partition hints.",
+      "Split the problem statement with clearer headings and fewer repeated definitions."
+    ],
+    "session_rules": [
+      "The typing clock was confusing: writing 35 lines in block 1 made a 20-minute block cost 35 minutes, and the next block started at minute 35.",
+      "The 40-line hard allowance is easy to hit when a starter file is mostly empty, so I had to compress supervisor.c onto cramped lines.",
+      "Only the actual typed lines mattered, not time spent reading; the block clock jumped from 35 to 71 minutes after a short second block."
+    ],
+    "quote": "Honestly it was a cool sim, but the problem is way too much text and the C/Zephyr part is scary until it just turns green."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

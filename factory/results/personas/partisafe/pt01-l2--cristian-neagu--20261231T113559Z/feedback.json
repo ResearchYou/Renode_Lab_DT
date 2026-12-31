@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 5,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 9,
+  "stuck_points": [],
+  "confusing_terms": ["memory domain", "partition attributes", "back-off window vs quarantine window"],
+  "best_moment": "One edit pass turned every single check green on the first run and I could go straight back to the pizza.",
+  "worst_moment": "Skimming the long statement at 2 a.m. to figure out the quarantine and release semantics before touching the code.",
+  "suggestions": [
+    "Put the exact expected answers for the quarantine/release corners in one short table near the top."
+  ],
+  "session_rules": [
+    "The 50-line per block typing pace is weirdly generous; 41 lines in one block meant no friction at all.",
+    "The 4-runs-per-block cap never mattered since the first run passed."
+  ],
+  "quote": "You can basically one-shot this if you pattern-match the starter and read the rules table carefully."
+}
