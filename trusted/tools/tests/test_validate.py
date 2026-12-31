@@ -1020,6 +1020,22 @@ def test_a_simulation_over_its_processor_budget_fails_the_firmware(tmp_path: Pat
     assert all(c["passed"] is None and c["not_run"] for c in others.values())
 
 
+@pytest.mark.skipif(KIT_VERSION < (1, 8, 0), reason="labkit before 1.8.0 waited for the wall limit")
+@pytest.mark.parametrize("node, want", [("n0", 1), ("n1", 1), ("n2", 3), ("n4", 3)])
+def test_a_jump_to_nowhere_fails_a_channel_and_voids_a_node_of_ours(node: str, want: int, tmp_path: Path) -> None:
+    files = base_files()
+    _cut(files, "P", "n2", 0.3)
+    _cut(files, "P", "n4", 0.3)
+    files["P/renode.json"] = _renode_json(36, exit_code=154, end_reached=False, cpu_abort={
+        "machine": node, "pc": "0x60000000", "line": f"[ERROR] {node}/cpu: CPU abort [PC=0x60000000]"})
+    for rel in [rel for rel in files if rel[:2] in ("N/", "E/")]:
+        del files[rel]
+    rc, data, row = _ending(tmp_path, files)
+    assert (rc, row["passed"]) == (want, False if want == 1 else None)
+    if want == 1:
+        assert row["detail"].startswith("segment P: ") and "0x60000000" in row["detail"]
+
+
 @pytest.mark.skipif(KIT_VERSION < (1, 6, 1), reason="labkit 1.6.0 blamed the firmware for every budget stop")
 def test_a_processor_budget_stop_at_or_after_half_of_the_plan_is_void(tmp_path: Path) -> None:
     files = base_files()

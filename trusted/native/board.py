@@ -37,6 +37,7 @@ BOOT_S, REPLAY_S, PRINT_S = 0.5, 60.0, 20.0  # virtual; the board waits in a loo
 CPU_BUDGET_S, WALL_S = 300.0, 600.0
 SYSTICK_HZ = 168_000_000  # as gen_resc_hmi.py sets it
 PLATFORM = "stm32f4_discovery-kit.repl"
+NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")  # as generate_plan.py: memory only Renode has
 # Without these in the ELF the board would have nothing to compare.
 NEEDED = ("pg_scan_init", "pg_scan_input", "pg_scan_xstate", "pg_scan")
 
@@ -212,6 +213,8 @@ def emulate(channel: Path, board: Path, calls: Path, work: Path) -> tuple[str, s
     script.comment("PressGuard: the host suite's calls inside the booted firmware, no other node")
     script.path_add(str(root)).path_add(str(root / "platforms/boards"))
     script.mach_create("unit").mach_set("unit").platform(PLATFORM)
+    for bank in NOT_ON_THE_BOARD:
+        script.raw(f"sysbus Unregister sysbus.{bank}")
     script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
     script.raw(f'machine LoadPlatformDescriptionFromString "calls: Memory.MappedMemory @ sysbus 0x{MEMORY:X} '
                f'{{ size: 0x{SIZE:X} }}"')
@@ -240,9 +243,17 @@ def emulate(channel: Path, board: Path, calls: Path, work: Path) -> tuple[str, s
                      cpu_budget_s=CPU_BUDGET_S, args=("--disable-xwt", "--console", "--plain"), hold_stdin=True)
     print(f"board: Renode {run['wall_seconds']} s wall, {run['cpu_seconds']} s of {CPU_BUDGET_S:g} s processor time")
     said = (work / "board.renode.log").read_text(errors="replace")
+    if run["cpu_abort"]:  # board.c calls the modules only, so the jump is one of theirs
+        return "", run["cpu_abort"]["line"]
     if run["exit_code"] != 0 or not run["end_reached"]:
         raise BoardError(f"Renode did not finish the unit board (exit {run['exit_code']}): {said[-400:]}")
     return log.read_text(errors="replace") if log.is_file() else "", said
+
+
+def jumped(said: str) -> str:
+    """The sentence for a module that jumped where the chip has no memory: Renode stops there (labkit 1.8.0)."""
+    found = re.search(r"CPU abort \[PC=(0x[0-9A-Fa-f]+)\]", said)
+    return f"on the board your code jumped to {found[1]}, where the chip has neither RAM nor flash" if found else ""
 
 
 def check(channel: Path, record: Path, work: Path, run=emulate) -> str:
@@ -263,7 +274,7 @@ def check(channel: Path, record: Path, work: Path, run=emulate) -> str:
     (work / "calls.bin").write_bytes(data)
     text, said = run(channel.resolve(), build(work, present, stack).resolve(), (work / "calls.bin").resolve(),
                work.resolve())
-    problem = compare(text, calls) or accesses(said)
+    problem = jumped(said) or compare(text, calls) or accesses(said)
     print(f"board: {len(calls)} calls, {problem or 'every answer as on the host'}")
     return problem
 

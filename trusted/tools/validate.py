@@ -238,6 +238,9 @@ VALVE_LOCKOUT_US = 54_000
 SEGMENT_S = {"P": 36, "N": 34, "E": 20}
 
 
+# The machines that run the participant's firmware, channels A and B; the plant n2, the injector n3 and the panel n4 are ours.
+PARTICIPANTS = r"n[01]"
+
 # The row for how the run ended. labkit.completion gives the verdict, not a function here.
 RUN_COMPLETES = {"id": completion.CHECK_ID, "title": completion.TITLE, "group": "robustness",
                  "weight": 1, "required": True}
@@ -261,7 +264,7 @@ def judge_ending(root: Path) -> completion.Completion:
         if name != "E":
             nodes.append(completion.TrustedLog("panel n4", dump / "n4.log", stamp=r"PG_HMI_ALIVE t=(\d+)$",
                                                within_s=1.5))
-        ending = completion.judge(run, nodes, planned_s=seconds)
+        ending = completion.judge(run, nodes, planned_s=seconds, participants=PARTICIPANTS)
         if not ending.complete:
             ending.text = f"segment {name}: {ending.text}"
             return ending

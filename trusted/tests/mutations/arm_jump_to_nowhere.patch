@@ -1,0 +1,14 @@
+--- a/reference/firmware/src/twohand.c
++++ b/reference/firmware/src/twohand.c
+@@ -37,6 +37,11 @@
+ bool pg_twohand_update(struct pg_twohand *th, bool left_pressed, bool right_pressed,
+                        uint32_t now_ms)
+ {
++#if defined(__arm__)
++    if (now_ms >= 9000u) { /* a function pointer that an array has written over */
++        ((void (*)(void))0x60000001u)();
++    }
++#endif
+     th->left = left_pressed;
+     th->right = right_pressed;
+ 

@@ -131,7 +131,9 @@ did not end decides.
 |---|---|
 | Renode crashed, hit the wall clock, or did not reach the script's end marker | void, exit 3 |
 | a trusted node logged nothing, or the segment was never started | void, exit 3 |
-| the segment used up its processor budget | `run-completes` fails, the other checks are not run |
+| the segment used up its processor budget before half of its time | `run-completes` fails, the other checks are not run |
+| the same from half on | void: the reference itself needs a third of the budget, so the host was slow |
+| a channel (`n0`, `n1`) jumped where the chip has no memory (`CPU abort`, labkit 1.8.0) | `run-completes` fails after 2 s with the address; in a node of ours it is void |
 | Renode reached the end, but a node that had started went silent before it | the same |
 
 The nodes' own clocks: n2 `PLANT <us>` every 10 ms, to within 0.1 s of the end; n3 `NET t=<us>` and n4

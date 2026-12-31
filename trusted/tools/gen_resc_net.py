@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from labkit.resc import Resc  # noqa: E402
 
-from generate_plan import OP_TABLE_ADDR, TABLE_ADDR, build_plan, table_words, xl_words  # noqa: E402
+from generate_plan import NOT_ON_THE_BOARD, OP_TABLE_ADDR, TABLE_ADDR, build_plan, table_words, xl_words  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
 # Renode 1.16.1's stm32f4.repl has no USART6; n3 needs it for channel B's link (RM0090: IRQ 71).
@@ -109,6 +109,8 @@ def build_script(plant: Path, fake: Path, net: Path, seed: int, out_dir: Path,
         script.mach_create(name)
         script.mach_set(name)
         script.platform(PLATFORM)
+        for bank in NOT_ON_THE_BOARD:
+            script.raw(f"sysbus Unregister sysbus.{bank}")
         if name == "n3":
             script.raw(f'machine LoadPlatformDescriptionFromString "{USART6}"')
         script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")

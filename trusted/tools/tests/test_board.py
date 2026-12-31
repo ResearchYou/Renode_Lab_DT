@@ -102,6 +102,25 @@ def test_compare(text: str, want: str) -> None:
     assert (want in board.compare(text, CALLS)) if want else board.compare(text, CALLS) == ""
 
 
+def test_a_jump_to_nowhere_is_the_modules_fault(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    line = "[ERROR] cpu: CPU abort [PC=0x60000000]: Trying to execute code outside RAM or ROM at 0x60000000."
+    assert "jumped to 0x60000000" in board.jumped(line) and board.jumped("[WARNING] cpu: something else") == ""
+    monkeypatch.setattr("labkit.resc.run_renode", lambda *_a, **_k: {
+        "exit_code": 154, "end_reached": False, "wall_seconds": 4.0, "cpu_seconds": 4.0,
+        "cpu_abort": {"machine": "", "pc": "0x60000000", "line": line}})
+    monkeypatch.setattr(board, "symbols", lambda _data: {"pg_board_replay": 0x90000100, "pg_board_print": 0x90000200})
+    (tmp_path / "board.elf").write_bytes(b"")
+    (tmp_path / "board.renode.log").write_text(line + "\n")
+    text, said = board.emulate(tmp_path / "c.elf", tmp_path / "board.elf", tmp_path / "calls.bin", tmp_path)
+    assert text == "" and "0x60000000" in board.jumped(said)
+
+
+def test_the_unit_board_lacks_what_the_graded_machines_lack() -> None:
+    import generate_plan
+
+    assert board.NOT_ON_THE_BOARD == generate_plan.NOT_ON_THE_BOARD
+
+
 @pytest.mark.parametrize("text", ["", "STOP\n", "00000002\n", "00000001\n00001234\n000000ff\n", "00000001\n0000"])
 def test_the_platforms_own_failures_void_the_run(text: str) -> None:
     with pytest.raises(board.BoardError):

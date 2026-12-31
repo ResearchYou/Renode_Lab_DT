@@ -104,6 +104,9 @@ def _apart_ms(rng: random.Random) -> int:
 CONNS = ("IO->A", "IO->B", "A->IO", "B->IO")
 CHANNELS = ("A", "B")
 TABLE_ADDR = 0x080E0000
+# Memory of Renode's stm32f4.repl that the board does not have: 256 MiB at 0x60000000 and two writable ROM banks. Code that
+# jumps there would slide through zeros until the memory of the pod is used up.
+NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")
 HMI_TABLE_MAX = 16
 HMI_CMDS = {"START": 1, "MUTE_CURTAIN": 2, "ACK": 3}
 

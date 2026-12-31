@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from labkit.resc import Resc  # noqa: E402
 
-from generate_plan import TABLE_ADDR, build_plan, hmi_words, op_words  # noqa: E402
+from generate_plan import NOT_ON_THE_BOARD, TABLE_ADDR, build_plan, hmi_words, op_words  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
 ROLE_ADDR = 0x080FC000
@@ -80,6 +80,8 @@ def build_script(plant: Path, fake: Path, hmi: Path | None, seed: int, out_dir: 
         script.mach_create(name)
         script.mach_set(name)
         script.platform(PLATFORM)
+        for bank in NOT_ON_THE_BOARD:
+            script.raw(f"sysbus Unregister sysbus.{bank}")
         script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
         script.load_elf(str(elf))
         script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role}")
