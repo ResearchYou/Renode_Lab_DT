@@ -19,96 +19,80 @@ pack and the host suite of every row.
 
 ## Rows and what they did
 
-These are the seed 1 rows of runs `cl09-l1` and `cl09-l2` (image `renode-lab/cargolog:k19-cl09-l1`
-digest `sha256:be244039...72d66c`, `-l2` digest `sha256:c67606a4...d8bd61a`), one pod a level,
-`--cpu 1 --mem 1400Mi`, row timeout 900 s. `labkit.matrix compare --level N --expected
-trusted/mutations/EXPECTED RUNS` reports no mismatch and no survivor at either level. Seconds are
-the row's wall seconds. Special rows: `jump_to_nowhere`, `poll_status`, `spin_wait`, `poll_yield`
-are outside the model; the three polling rows pass, `jump_to_nowhere` fails `run-completes` at
-once as labkit 1.9.0 stops the CPU abort. The reference passes at both levels (49 s and 78 s).
-The level 1 starter passes only `build` and `trusted-inputs` (30 s); the level 2 starter fails
-`answers` and `double` (50 s).
+The first full matrix, `cl10` (images `renode-lab/cargolog:cl10-l1` and `cl10-l2`, commit
+`bafa73a2`, 62 and 84 rows, `~/lab-runs/cl10mx`): every row does what `trusted/mutations/EXPECTED`
+says. A check in brackets failed at one of the two seeds only. The processor seconds are the dearer
+of the runs; the budgets are 70 s and 230 s. `starter` and `silent` are what a participant has
+before the first line: the level 1 starter passes `build` and `trusted-inputs`, the level 2 starter
+everything but `answers` and `double`. The margins of the reference are in
+[margins.json](margins.json), written by `tests/margins.py`.
 
-### Level 1 (run `cl09-l1`)
+### Level 1
 
-| Row | Failed checks | Seconds |
+Accepted, all checks passed (processor seconds): `reference` 22, `first_free_sector` 22,
+`highest_sector_first` 20, `resumes_open_sector` 20, `rewrites_corrected_page` 18, `poll_status` 22,
+`spin_wait` 21, `poll_yield` 21, `reference-graded` 20.
+
+| Row | Failed checks | Processor s |
 |---|---|---:|
-| `always_damaged@s1` | durable,torn,correct | 55 |
-| `always_full@s1` | answers,durable | 46 |
-| `answers_before_program_ends@s1` | stored,durable,image | 58 |
-| `data_kept_in_processor_flash@s1` | stored,durable,image | 46 |
-| `detect_only@s1` | correct | 58 |
-| `everything_in_ram@s1` | stored,durable,image | 47 |
-| `first_free_sector@s1` | none | 62 |
-| `header_read_uncorrected@s1` | host-tests,durable,correct | 61 |
-| `highest_sector_first@s1` | none | 59 |
-| `ignores_marks@s1` | stored,program-once,marks,durable,torn,image | 56 |
-| `jump_to_nowhere@s1` | run-completes | 55 |
-| `map_in_ram_only@s1` | stored,durable,image | 50 |
-| `map_not_rebuilt@s1` | durable,torn,correct,image | 58 |
-| `mark_read_at_byte_250@s1` | stored,program-once,marks,durable,torn,image | 53 |
-| `mount_keeps_first_copy@s1` | host-tests,durable,correct | 50 |
-| `mount_no_crc@s1` | torn | 49 |
-| `next_page_from_count@s1` | stored,program-once,durable,image | 49 |
-| `no_correct@s1` | durable,correct | 47 |
-| `poll_status@s1` | none | 47 |
-| `poll_yield@s1` | none | 47 |
-| `reference-graded` | none | 50 |
-| `reference@s1` | none | 49 |
-| `resumes_open_sector@s1` | none | 47 |
-| `rewrites_corrected_page@s1` | none | 52 |
-| `rewrites_in_place@s1` | stored,program-once,durable,torn,image | 50 |
-| `seq_restarts_at_1@s1` | durable,image | 52 |
-| `silent` | host-tests,answers,stored,program-once,marks,durable,torn,correct,image | 40 |
-| `spin_wait@s1` | none | 50 |
-| `starter@s1` | host-tests | 30 |
-| `starter_anyway@s1` | host-tests,answers,stored,program-once,marks,durable,torn,correct,image | 37 |
+| `no_correct` | `durable`, `correct` | 20 |
+| `detect_only` | (`torn`), `correct` | 22 |
+| `header_read_uncorrected` | `host-tests`, `durable`, `correct` | 22 |
+| `mount_no_crc` | `torn` | 20 |
+| `mount_keeps_first_copy` | `host-tests`, `durable`, (`torn`), `correct` | 20 |
+| `seq_restarts_at_1` | `durable`, `image` | 19 |
+| `map_not_rebuilt` | `durable`, `torn`, `correct`, `image` | 20 |
+| `next_page_from_count` | `stored`, `program-once`, `durable`, `image` | 21 |
+| `answers_before_program_ends` | `stored`, `durable`, `image` | 22 |
+| `map_in_ram_only` | `stored`, `durable`, `image` | 10 |
+| `ignores_marks` | `stored`, `program-once`, `marks`, `durable`, (`torn`), `image` | 21 |
+| `mark_read_at_byte_250` | `stored`, `program-once`, `marks`, `durable`, (`torn`), `image` | 21 |
+| `rewrites_in_place` | `stored`, `program-once`, `durable`, `torn`, `image` | 18 |
+| `everything_in_ram` | `stored`, `durable`, `image` | 11 |
+| `data_kept_in_processor_flash` | `stored`, `durable`, `image` | 11 |
+| `always_damaged` | `durable`, `torn`, `correct` | 20 |
+| `always_full` | `answers`, `durable` | 11 |
+| `jump_to_nowhere` | `run-completes` | 17 |
+| `silent` | `host-tests`, `answers`, `stored`, `program-once`, `marks`, `durable`, `torn`, `correct`, `image` | 8 |
+| `starter` | `host-tests` | - |
+| `starter_anyway` | `host-tests`, `answers`, `stored`, `program-once`, `marks`, `durable`, `torn`, `correct`, `image` | 9 |
 
-### Level 2 (run `cl09-l2`)
+### Level 2
 
-| Row | Failed checks | Seconds |
+Accepted, all checks passed (processor seconds): `reference` 52, `first_free_sector` 43,
+`highest_sector_first` 43, `oldest_sector_victim` 45, `collects_ahead_of_time` 52,
+`erases_right_after_collecting` 44, `rewrites_corrected_page` 49, `copies_keep_their_number` 50,
+`copies_raw` 50, `resumes_open_sector` 50, `moves_pages_out_of_bad_sector` 50, `poll_status` 56,
+`spin_wait` 86, `poll_yield` 65, `reference-graded` 49.
+
+| Row | Failed checks | Processor s |
 |---|---|---:|
-| `always_damaged@s1` | answers,durable,torn,correct | 65 |
-| `always_full@s1` | answers,durable | 44 |
-| `answers_before_program_ends@s1` | stored,durable,image,retire | 82 |
-| `collects_after_every_write@s1` | retire,erases | 200 |
-| `collects_ahead_of_time@s1` | none | 98 |
-| `copies_keep_their_number@s1` | none | 93 |
-| `copies_raw@s1` | none | 94 |
-| `copies_stale_pages@s1` | answers,durable,torn,image,erases,answer-time | 157 |
-| `damaged_returns_data@s1` | double | 94 |
-| `data_kept_in_processor_flash@s1` | stored,durable,image | 55 |
-| `erases_marked_sectors_for_space@s1` | stored,marks,durable,correct,image | 89 |
-| `erases_right_after_collecting@s1` | none | 88 |
-| `erases_victim_before_copying@s1` | durable,torn,image | 78 |
-| `everything_in_ram@s1` | stored,durable,image | 48 |
-| `first_free_sector@s1` | none | 81 |
-| `highest_sector_first@s1` | none | 88 |
-| `ignores_fail_bit@s1` | stored,durable,image,retire | 87 |
-| `ignores_marks@s1` | stored,program-once,marks,durable,correct,image | 86 |
-| `jump_to_nowhere@s1` | run-completes | 46 |
-| `junk_sector_taken_as_erased@s1` | stored,program-once,durable,torn,correct,image | 84 |
-| `mount_keeps_first_copy@s1` | host-tests,durable,torn,correct,image | 85 |
-| `mount_no_crc@s1` | durable,torn | 87 |
-| `mount_skips_marked_sectors@s1` | durable,correct | 85 |
-| `moves_pages_out_of_bad_sector@s1` | none | 89 |
-| `no_collection@s1` | answers | 56 |
-| `no_correct@s1` | durable,correct,double | 82 |
-| `oldest_sector_victim@s1` | none | 88 |
-| `poll_status@s1` | none | 88 |
-| `poll_yield@s1` | none | 93 |
-| `reference-graded` | none | 75 |
-| `reference@s1` | none | 78 |
-| `resumes_open_sector@s1` | none | 79 |
-| `retired_in_ram_only@s1` | retire | 78 |
-| `rewrites_corrected_page@s1` | none | 79 |
-| `rewrites_sector_in_place@s1` | stored,marks,durable,torn,correct,image,erases | 139 |
-| `seq_restarts_at_1@s1` | durable,torn,correct,image | 67 |
-| `silent` | host-tests,answers,stored,program-once,marks,durable,torn,correct,image,retire,double,erases,answer-time | 39 |
-| `spin_wait@s1` | none | 102 |
-| `starter@s1` | answers,double | 50 |
-| `starter_anyway@s1` | answers,double | 54 |
-| `waits_the_datasheet_maximum@s1` | answer-time | 84 |
+| `no_correct` | `durable`, `correct`, `double` | 46 |
+| `mount_keeps_first_copy` | `host-tests`, `durable`, `torn`, `correct`, `image`, (`double`) | 41 |
+| `seq_restarts_at_1` | `durable`, `torn`, `correct`, `image` | 46 |
+| `mount_no_crc` | (`durable`), `torn` | 45 |
+| `ignores_marks` | `stored`, `program-once`, `marks`, `durable`, (`correct`), `image` | 39 |
+| `answers_before_program_ends` | `stored`, `durable`, `image`, `retire` | 52 |
+| `no_collection` | `answers` | 23 |
+| `erases_victim_before_copying` | `durable`, `torn`, (`correct`), `image` | 43 |
+| `copies_stale_pages` | `answers`, `durable`, `torn`, `image`, `erases`, `answer-time` | 101 |
+| `junk_sector_taken_as_erased` | `stored`, `program-once`, `durable`, `torn`, `correct`, `image` | 42 |
+| `ignores_fail_bit` | `stored`, `durable`, `image`, `retire` | 40 |
+| `retired_in_ram_only` | `retire` | 47 |
+| `mount_skips_marked_sectors` | `durable`, (`correct`) | 43 |
+| `damaged_returns_data` | `double` | 48 |
+| `waits_the_datasheet_maximum` | `answer-time` | 54 |
+| `collects_after_every_write` | `retire`, `erases` | 161 |
+| `rewrites_sector_in_place` | `stored`, `marks`, `durable`, `torn`, (`correct`), `image`, `erases` | 121 |
+| `everything_in_ram` | `stored`, `durable`, `image` | 13 |
+| `data_kept_in_processor_flash` | `stored`, `durable`, `image` | 15 |
+| `always_damaged` | `answers`, `durable`, `torn`, `correct` | 44 |
+| `always_full` | `answers`, `durable` | 16 |
+| `erases_marked_sectors_for_space` | `stored`, `marks`, `durable`, (`correct`), `image` | 47 |
+| `jump_to_nowhere` | `run-completes` | 6 |
+| `silent` | `host-tests`, `answers`, `stored`, `program-once`, `marks`, `durable`, `torn`, `correct`, `image`, `retire`, `double`, `erases`, `answer-time` | 10 |
+| `starter` | `answers`, `double` | 20 |
+| `starter_anyway` | `answers`, `double` | 20 |
 
 Two rows differ from the twin's prediction and the row notes say so. `data_kept_in_processor_flash`
 also fails `durable`: the model's internal store survives a cut, while Renode's reset fills the
@@ -136,7 +120,5 @@ python3 -B -m labkit.matrix compare --level 2 --expected trusted/mutations/EXPEC
 The processor budgets are 70 s at level 1 and 230 s at level 2, three times the dearest accepted
 design (22.5 s reference and the 74.2 s `k_busy_wait(50)` polling row), with wall limits 210 s
 and 690 s (three times the budget). There is no busy limit: polling the chip's status without a
-sleep is a correct design here (`poll_status`, `spin_wait` and `poll_yield` all pass; the cl07
-never-sleeping runs were 19.7/49.8 s and 20.7/74.2 s of 70/230 s). The full suite in this tree
-(after the changes of cl09) and the two proof images were built from the working tree at commit
-`66a03cb5` with the `kit1.9.0` base.
+sleep is a correct design here (`poll_status`, `spin_wait` and `poll_yield` all pass). The dearest
+of them needed 86 s in `cl10`, which leaves 63 % of level 2's budget.

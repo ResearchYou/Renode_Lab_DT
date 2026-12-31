@@ -1,0 +1,128 @@
+{
+  "schema": "lab.margins/1",
+  "commit": "bafa73a2e0c602cb75de98bb87ca08f96676fd51",
+  "image": [
+    "renode-lab/cargolog:cl10-l1",
+    "renode-lab/cargolog:cl10-l2"
+  ],
+  "margins": [
+    {
+      "check": "run-completes",
+      "level": 1,
+      "quantity": "processor seconds of the run",
+      "unit": "s",
+      "sense": "max",
+      "limit": 70.0,
+      "worst": 22.169,
+      "worst_draw": "seed 977",
+      "draws": 7,
+      "drawn": "seeds 1833449377, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.683
+    },
+    {
+      "check": "answers",
+      "level": 1,
+      "quantity": "supply back to ready",
+      "unit": "us",
+      "sense": "max",
+      "limit": 1000000,
+      "worst": 90613,
+      "worst_draw": "seed 977",
+      "draws": 7,
+      "drawn": "seeds 1833449377, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.909
+    },
+    {
+      "check": "answers",
+      "level": 1,
+      "quantity": "longest answer",
+      "unit": "us",
+      "sense": "max",
+      "limit": 2000000,
+      "worst": 1414,
+      "worst_draw": "seed 1",
+      "draws": 7,
+      "drawn": "seeds 1833449377, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.999
+    },
+    {
+      "check": "answers",
+      "level": 1,
+      "quantity": "pages programmed, nothing is erased",
+      "unit": "pages",
+      "sense": "max",
+      "limit": 256,
+      "worst": 124,
+      "worst_draw": "seed 1833449377",
+      "draws": 7,
+      "drawn": "seeds 1833449377, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.516
+    },
+    {
+      "check": "run-completes",
+      "level": 2,
+      "quantity": "processor seconds of the run",
+      "unit": "s",
+      "sense": "max",
+      "limit": 230.0,
+      "worst": 52.384,
+      "worst_draw": "seed 4242",
+      "draws": 7,
+      "drawn": "seeds 1081764469, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.772
+    },
+    {
+      "check": "answers",
+      "level": 2,
+      "quantity": "supply back to ready",
+      "unit": "us",
+      "sense": "max",
+      "limit": 1000000,
+      "worst": 97184,
+      "worst_draw": "seed 4242",
+      "draws": 7,
+      "drawn": "seeds 1081764469, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.903
+    },
+    {
+      "check": "answer-time",
+      "level": 2,
+      "quantity": "longest answer",
+      "unit": "us",
+      "sense": "max",
+      "limit": 400000,
+      "worst": 29501,
+      "worst_draw": "seed 1",
+      "draws": 7,
+      "drawn": "seeds 1081764469, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.926
+    },
+    {
+      "check": "erases",
+      "level": 2,
+      "quantity": "erase commands",
+      "unit": "erases",
+      "sense": "max",
+      "limit": 250,
+      "worst": 64,
+      "worst_draw": "seed 1081764469",
+      "draws": 7,
+      "drawn": "seeds 1081764469, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.744
+    }
+  ],
+  "not_numeric": [
+    "build",
+    "host-tests",
+    "trusted-inputs",
+    "stored",
+    "program-once",
+    "marks",
+    "durable",
+    "torn",
+    "correct",
+    "image",
+    "retire",
+    "double"
+  ]
+}
