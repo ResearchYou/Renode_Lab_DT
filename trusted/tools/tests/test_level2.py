@@ -201,14 +201,24 @@ def test_a_stream_holds_the_wanted_beacons_and_no_other() -> None:
 # --- what the participant gets --------------------------------------------------------------------
 
 def test_the_starter_of_level_2_is_level_1s_reference() -> None:
-    """Nothing is taken out and nothing is added: the image copies that very directory."""
+    """Level 1's reference plus the three given files of level 2, in both trees."""
     text = (ROOT / "docker/Dockerfile").read_text()
     stage = {name: part for name, part in re.findall(r"^FROM common AS (level-\d)\n(.*?)(?=^FROM )",
                                                      text, re.M | re.S)}
     copies = {name: re.findall(r"^COPY (\S+) /workspace/(\S+)", part, re.M)
               for name, part in stage.items()}
-    assert copies["level-2"][:2] == [("reference/station/", "firmware/"),
-                                     ("reference/station/", "firmware_seed/")]
+    assert copies["level-2"] == [
+        ("reference/station/", "firmware/"),
+        ("reference/station/", "firmware_seed/"),
+        ("levels/2/given/quakenet2.h", "firmware/include/"),
+        ("levels/2/given/test_level2.c", "firmware/tests/"),
+        ("levels/2/given/Makefile", "firmware/tests/"),
+        ("levels/2/given/quakenet2.h", "firmware_seed/include/"),
+        ("levels/2/given/test_level2.c", "firmware_seed/tests/"),
+        ("levels/2/given/Makefile", "firmware_seed/tests/"),
+        ("levels/2/problem/", "problem_seed/"),
+        ("ide/problem/problem.md", "problem_seed/level1/problem.md"),
+    ]
     assert copies["level-1"] == [("firmware/", "firmware/"), ("firmware/", "firmware_seed/"),
                                  ("ide/problem/", "problem_seed/")]
     assert "\nFROM level-${QN_LEVEL}\n" in text and text.index("ARG QN_LEVEL=1") < text.index("FROM")
@@ -217,9 +227,15 @@ def test_the_starter_of_level_2_is_level_1s_reference() -> None:
     # the solution of level 2 is copied by no image, that of level 1 by level 2's alone
     copied = re.findall(r"^COPY .*", text + (ROOT / "docker/Dockerfile.ide").read_text(), re.M)
     assert not [line for line in copied if "station_l2" in line or "redteam" in line
-                or "tests/" in line or re.search(r"COPY (--\S+ )?(\.|reference/?) ", line)]
+                or re.search(r"^COPY (?:--\S+ )?\S*tests/", line)
+                or re.search(r"COPY (--\S+ )?(\.|reference/?) ", line)]
     outside = text.replace(stage["level-2"], "")
     assert not re.search(r"^COPY .*(reference|levels)", outside, re.M)
+
+
+def test_the_given_files_of_level_2_are_the_three_in_the_starter() -> None:
+    given = ROOT / "levels/2/given"
+    assert sorted(p.name for p in given.iterdir()) == ["Makefile", "quakenet2.h", "test_level2.c"]
 
 
 def test_the_solution_of_level_2_changes_only_what_the_statement_names() -> None:

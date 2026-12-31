@@ -221,11 +221,13 @@ def make_suite(src: Path, level: int = 1) -> tuple[bool, str]:
     tests = src.parent / "suite/tests"
     shutil.copytree(ROOT / "firmware/tests", tests,
                     ignore=shutil.ignore_patterns("test_quakenet"))
-    if level == 2:  # as the statement says: cp problem/level2/{Makefile,test_level2.c} tests
+    if level == 2:  # the given makefile and test file the level 2 starter ships with
         for name in ("Makefile", "test_level2.c"):
-            shutil.copy(ROOT / "levels/2/problem/level2" / name, tests)
+            shutil.copy(ROOT / "levels/2/given" / name, tests)
     for part in ("src", "include"):
         shutil.copytree(src / part, tests.parent / part)
+    if level == 2 and not (tests.parent / "include/quakenet2.h").is_file():
+        shutil.copy(ROOT / "levels/2/given/quakenet2.h", tests.parent / "include/quakenet2.h")
     done = subprocess.run(["make", "-C", str(tests)], capture_output=True, text=True, check=False)
     count = re.findall(r"^\d+ checks, \d+ failed$", done.stdout, re.M)
     text = count[-1] if count else "did not compile or finish: " + done.stderr[-300:]

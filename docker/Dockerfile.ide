@@ -48,6 +48,8 @@ COPY --chown=coder:coder ide/problem/ /opt/challenge-seed/problem/
 
 FROM common AS level-2
 COPY --chown=coder:coder reference/station/ /opt/challenge-seed/firmware/
+COPY --chown=coder:coder levels/2/given/quakenet2.h /opt/challenge-seed/firmware/include/
+COPY --chown=coder:coder levels/2/given/test_level2.c levels/2/given/Makefile /opt/challenge-seed/firmware/tests/
 COPY --chown=coder:coder levels/2/problem/ /opt/challenge-seed/problem/
 COPY --chown=coder:coder ide/problem/problem.md /opt/challenge-seed/problem/level1/problem.md
 

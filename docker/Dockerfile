@@ -32,6 +32,12 @@ RUN echo 1 > /workspace/harness/level
 FROM common AS level-2
 COPY reference/station/ /workspace/firmware/
 COPY reference/station/ /workspace/firmware_seed/
+COPY levels/2/given/quakenet2.h /workspace/firmware/include/
+COPY levels/2/given/test_level2.c /workspace/firmware/tests/
+COPY levels/2/given/Makefile /workspace/firmware/tests/
+COPY levels/2/given/quakenet2.h /workspace/firmware_seed/include/
+COPY levels/2/given/test_level2.c /workspace/firmware_seed/tests/
+COPY levels/2/given/Makefile /workspace/firmware_seed/tests/
 COPY levels/2/problem/ /workspace/problem_seed/
 COPY ide/problem/problem.md /workspace/problem_seed/level1/problem.md
 RUN echo 2 > /workspace/harness/level

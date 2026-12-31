@@ -1,4 +1,4 @@
-/* QuakeNet level 2 host tests. Copy this file and the Makefile next to it to firmware/tests.
+/* QuakeNet level 2 host tests. The Makefile next to it builds and runs them.
  * The cases of level 1 that still hold are taken from test_quakenet.c; its rule of 51 samples does
  * not. The graded suite has more cases of each kind, and its numbers are drawn per run. */
 #define main level1_main

@@ -49,6 +49,10 @@ from labkit import matrix  # noqa: E402
 
 REF = {1: ROOT / "reference/station", 2: ROOT / "reference/station_l2"}
 STARTER = {1: ROOT / "firmware", 2: ROOT / "reference/station"}
+GIVEN = ROOT / "levels/2/given"
+STARTER_GIVEN = {2: {"include/quakenet2.h": "quakenet2.h",
+                     "tests/test_level2.c": "test_level2.c",
+                     "tests/Makefile": "Makefile"}}
 EXPECTED = {1: ROOT / "tests/mutations/EXPECTED", 2: ROOT / "tests/mutations_l2/EXPECTED"}
 SKIP = {"build", "__pycache__", "test_quakenet"}
 FIXED_SEEDS = re.compile(r"at seeds? (\d+(?:(?:, *(?:and )?| and )\d+)*)(?![\w-])")
@@ -156,6 +160,10 @@ def main(argv: list[str] | None = None) -> int:
     base = out / "base"
     copy_tree(REF[level], base)
     overlay(STARTER[level], base, out / "overlay/starter")
+    for dest, name in STARTER_GIVEN.get(level, {}).items():
+        target = out / "overlay/starter" / dest
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(GIVEN / name, target)
     expected = expected_of(level)
 
     rows: list[tuple[bool, str]] = []

@@ -19,6 +19,10 @@ import fly  # noqa: E402
 LEVELS = (1, 2)
 REFERENCE = {1: ROOT / "reference/station", 2: ROOT / "reference/station_l2"}
 STARTER = {1: ROOT / "firmware", 2: ROOT / "reference/station"}
+GIVEN = ROOT / "levels/2/given"
+STARTER_GIVEN = {2: {"include/quakenet2.h": "quakenet2.h",
+                     "tests/test_level2.c": "test_level2.c",
+                     "tests/Makefile": "Makefile"}}
 EXPECTED = {1: ROOT / "tests/mutations/EXPECTED", 2: ROOT / "tests/mutations_l2/EXPECTED"}
 MUTANT = {1: "arm-frame", 2: "arm-no-peak"}
 SKIP = {"build", "__pycache__", "test_quakenet"}
@@ -113,7 +117,22 @@ def test_every_applicable_expected_row_has_rows(level, packs):
 def test_reference_and_starter_trees_are_the_committed_ones(level, packs):
     out = packs[level][0]
     assert materialize(out, tree_of(out, "reference")) == walk_bytes(REFERENCE[level])
-    assert materialize(out, tree_of(out, "starter")) == walk_bytes(STARTER[level])
+    expected = walk_bytes(STARTER[level])
+    if level == 2:
+        expected.update({dest: (GIVEN / name).read_bytes()
+                         for dest, name in STARTER_GIVEN[2].items()})
+    assert materialize(out, tree_of(out, "starter")) == expected
+
+
+def test_the_starter_of_level_2_is_reference_station_plus_the_three_given_files(packs):
+    out = packs[2][0]
+    base = walk_bytes(STARTER[2])
+    given = {dest: (GIVEN / name).read_bytes() for dest, name in STARTER_GIVEN[2].items()}
+    got = materialize(out, tree_of(out, "starter"))
+    expected = {**base, **given}
+    assert got == expected
+    assert {dest for dest in given if got.get(dest) != base.get(dest)} == set(given)
+    assert set(got) - set(base) == {"include/quakenet2.h", "tests/test_level2.c"}
 
 
 @pytest.mark.parametrize("level", LEVELS)

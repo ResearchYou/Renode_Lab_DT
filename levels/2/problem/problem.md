@@ -15,15 +15,28 @@ directory. A run still lasts 45 virtual seconds and draws a new event after your
 
 ## What is given
 
-| File (in `problem/level2`) | Copy it to | What it is |
-|---|---|---|
-| `quakenet2.h` | `firmware/include/` | the names, parameters and return values the host suite uses; the fields of `struct qn_rx` and `struct qn_pd` are yours |
-| `test_level2.c`, `Makefile` | `firmware/tests/` | the host tests of level 2; the Makefile replaces level 1's |
+These three files are already in your starter:
 
-Do the copies first, include `quakenet2.h` in `src/quakenet.c` and `src/main.c`, and `cd
-firmware/tests && make`. The functions of level 1 stay as they are, except the confirmation rule
-in `qn_detector_step`: one of the old tests, `test_confirmation_count`, checks 51 samples and holds
-no longer.
+| File | Where it is | What it is |
+|---|---|---|
+| `quakenet2.h` | `firmware/include/quakenet2.h` | the names, parameters and return values the host suite uses; the fields of `struct qn_rx` and `struct qn_pd` are yours |
+| `test_level2.c` | `firmware/tests/test_level2.c` | the host tests of level 2 |
+| `Makefile` | `firmware/tests/Makefile` | the level 2 makefile; it replaces level 1's |
+
+Include `quakenet2.h` in `src/quakenet.c` and `src/main.c`, and run `cd firmware/tests && make`.
+Until `qn_rx_init`, `qn_rx_feed`, `qn_pick_peak`, `qn_pd_init`, `qn_pd_step` and `qn_pd_um` exist,
+`make` in `firmware/tests` stops at the link with undefined references to them. The functions of
+level 1 stay as they are, except that the confirmation rule in `qn_detector_step` is now yours.
+
+## Terms used here
+
+| Term | Meaning |
+|---|---|
+| Pd | The peak vertical ground displacement in the 3 s from the pick, in um, sent in an AMP. |
+| AMP | The frame a working station sends once after the 3 s with the pick time of its PICK and its Pd. |
+| ACK | The bit of a beacon's ACK bitmap that says a station's frame in the previous superframe arrived intact. |
+| STA | The mean squared 1-10 Hz band-passed Z over the last 50 samples (0.5 s). |
+| LTA | The mean squared 1-10 Hz band-passed Z over the last 1000 samples (10 s). |
 
 ## Your task
 
@@ -51,7 +64,9 @@ sensor holds rounding residue only. How long the ratio has to hold is now your d
   band-pass.
 
 What you know of the data: every P wave of a run holds the ratio at or above 4.0 for at least 1.86 s,
-and some fall below it soon after.
+and some fall below it soon after. Your confirmation rule has to reject every burst of up to 0.5 s
+and accept every P wave that holds the ratio at or above 4.0 for 1.86 s; any number of consecutive
+samples at or above 4.0 that does both is right, and the bench's specified detector uses one of them.
 
 ### 3. Peak and displacement
 
@@ -69,7 +84,9 @@ and some fall below it soon after.
 
   One AMP per working station, in the station's own slot, at most **5 s** after the P arrival. It is
   sent once and never repeated. The PICK goes first when both are due. An AMP and a HEARTBEAT may
-  share a slot, like a PICK and a HEARTBEAT.
+  share a slot, like a PICK and a HEARTBEAT. The AMP's `seq` is not judged, and when an AMP and a
+  HEARTBEAT are due in one slot, either may go first; only the start of the first frame in the slot
+  is judged.
 
 What you know of the ground and the sensor: the P wave has most of its energy at 1 to 3 Hz. How that
 energy is split differs from station to station and from run to run, so the peak of the acceleration
@@ -151,8 +168,12 @@ F7); F9 and F10 do not occur.
 
 The run is **passed** only when every check passes; the score is the sum of the weights of the
 passing checks (of 31). A red build or host suite ends the run there: the rest is **not run**. Your
-untouched starter does not compile in the host suite, because `quakenet2.h` is missing: expect a pass
-on `build`, a FAIL on `native-tests` and the rest not run.
+untouched starter does not link in the host suite, because the new functions are missing: expect a
+pass on `build`, a FAIL on `native-tests` and the rest not run.
+
+A run stopped by its processor budget fails only when it had done less than half of its planned time;
+from half on the lab repeats it and nobody is blamed. A run also ends at once, and fails, when your
+code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 A wrong PICK gets the line of evidence known from level 1. `consecutive_ge_4.0` says how many samples
 the ratio held there: compare it with your own rule.

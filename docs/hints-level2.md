@@ -2,7 +2,7 @@
 
 ## Hint 1: where to start
 
-Copy the three files of `problem/level2`, include `quakenet2.h` in both source files and write the
+The header, the tests and their Makefile are in your starter. Include `quakenet2.h` in both source files and write the
 functions with empty bodies, so that `make` compiles. Do the parser first: `make` covers it
 completely, without the emulator. The network starts only when the host suite is green.
 

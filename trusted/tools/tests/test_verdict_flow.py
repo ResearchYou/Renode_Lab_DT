@@ -546,3 +546,40 @@ def test_the_statements_say_why_a_limit_is_what_it_is_and_who_dies_in_level_2() 
     names = sorted(quake_gen.DEAD_CHOICES_L2)
     assert f"that of {names[0]}, {names[1]} or {names[2]}" in two
     assert f"S{cc.F7_STATION}" not in names
+    for text in (one, two):
+        assert "jumps to an address where the chip has neither RAM nor flash; the report names the address" in text
+        assert "processor budget fails only when it had done less than half of its planned time" in text
+        assert "from half on the lab repeats it and nobody is blamed" in text
+    assert "reject every burst of up to 0.5 s" in two and "accept every P wave that holds the ratio at or above 4.0 for 1.86 s" in two
+    for term in ("| Pd |", "| AMP |", "| ACK |", "| STA |", "| LTA |"):
+        assert term in two
+    assert "The AMP's `seq` is not judged" in two
+    assert "test_confirmation_count" not in two
+    assert "problem/level2" not in two
+
+
+@pytest.mark.parametrize("machine, cause", [("n2", "firmware"), ("n6", "firmware"), ("n7", "platform")])
+def test_a_cpu_abort_is_the_firmwares_on_a_station_and_ours_on_n7(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path, machine: str, cause: str) -> None:
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "console.log").write_text("")
+    (run / "n7.log").write_text("N7 boot role=0x514e007 origin_ms=20000 f5_origin_ms=20000 flags=0x0\n")
+    record = {"exit_code": 154, "end_reached": False, "cpu_exceeded": False, "timed_out": False,
+              "cpu_seconds": 3.0, "cpu_budget_seconds": 820.0, "wall_seconds": 3.0,
+              "cpu_abort": {"machine": machine, "pc": "0x60000001",
+                            "line": f"[ERROR] {machine}/cpu: CPU abort [PC=0x60000001]"}}
+    monkeypatch.setattr(grade, "run_renode", lambda *_a, **_k: record)
+    ending = grade.emulate(run)
+    assert ending.cause == cause and "0x60000001" in ending.text
+    if cause == "firmware":
+        assert "where the chip has neither RAM nor flash" in ending.text
+    else:
+        assert f"trusted machine {machine}" in ending.text
+    results = grade.Results(grade.SCENARIO_ID, grade.SCENARIO_TITLE)
+    code = ending.stop(results, [{"id": i, "title": i, "group": "robustness", "weight": 1}
+                                 for i in grade.CHECKS], tmp_path / "out")
+    doc = json.loads((tmp_path / "out/results.json").read_text())
+    assert code == (1 if cause == "firmware" else 3)
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert row["passed"] is (False if cause == "firmware" else None)

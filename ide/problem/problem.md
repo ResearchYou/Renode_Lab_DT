@@ -370,7 +370,10 @@ network does not start and the checks after it are reported as **not run**. Thei
 count in the total. A failed check prints what it saw, for example `S1 no HEARTBEAT` or
 `S6 (dead sensor) status bit 0 = 1 at t=...` (`t` is network time in microseconds). If the
 platform could not judge a run, the run is **void**: nothing is passed or failed; run again. A run
-that your firmware keeps from finishing is failed (`run-completes`), not void.
+that your firmware keeps from finishing is failed (`run-completes`), not void. A run stopped by its
+processor budget fails only when it had done less than half of its planned time; from half on the lab
+repeats it and nobody is blamed. A run also ends at once, and fails, when your code jumps to an
+address where the chip has neither RAM nor flash; the report names the address.
 
 A wrong PICK also gets a line of evidence: the specified detector, replayed by the organisers on
 that station's samples around your PICK.

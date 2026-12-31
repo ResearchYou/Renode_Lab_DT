@@ -21,7 +21,7 @@ replays the run whose report names seed n. Exit status 0 pass, 1 fail, 3 void.
 | `no-false-pick` (2) | the same, and the order of sending and arrival | station / generator, n7 | As above |
 | `sensor-health` (1) | status bit 0 and `rms_ug` against the generated samples | station / generator | The claim yes. The noise floors of a run differ by more than the 20 % allows, so no constant passes |
 | `retransmit` (1) | receive times, `seq` and CRC in `n7.log`; the faults n7 logged | n7 | No |
-| `run-completes` (1) | processor time of Renode, its end marker (a random word), n7's last beacon | labkit, n7 | Only by never sleeping, which fails it |
+| `run-completes` (1) | processor time of Renode, its end marker (a random word), n7's last beacon | labkit, n7 | Only by never sleeping or by jumping where the chip has no memory; both fail it |
 
 **0 of 12** checks rest on a verdict the participant can write. [grade.py](../trusted/tools/grade.py)
 follows the kit's order: participant code runs as a user of its own in `labkit.sandbox`, a red build or host
@@ -111,6 +111,7 @@ What was flagged and what was done:
 | `trigger-4.4` | not offered: a P crosses 4.4 by 10 ms (median) to 70 ms after 4.0, and 2 of 20 draws leave the 100 ms. Host suite only; `trigger-6.0` fails every run |
 | `group-delay-24` | not possible: 10 ms, and a pick has 25 ms to spare, so 22 is the nearest value any draw could refuse. Host suite only; `group-delay-19` fails every run |
 | `compare-from-500` | not offered: the 1 g step at power-on keeps the ratio down until sample 1100. Host suite only; `compare-from-0` fails every run. A blow of 300 mg or more for 0.5 s at 6 s would show it and leave the reference alone (calculated, for the next tag) |
+| `jump_to_nowhere` | calls an address with neither RAM nor flash at 3 s (both levels); labkit 1.8.0 stops the run at once and only `run-completes` fails |
 
 `trigger-4.4` fails `pick-accuracy` as well at some seeds (seed 2, not 1, 6, 7 or 8), so its matrix settings are
 seeds 1 and 7. Other numbers only the host suite can judge: 50 or 51 samples (the longest noise excursion of a run
@@ -119,8 +120,8 @@ has 0 or at least 0.6 mg).
 
 ## Mutants and red team
 
-[tests/mutations](../tests/mutations/README.md): 52 patches on level 1, and
-[tests/mutations_l2](../tests/mutations_l2/EXPECTED): 38 on level 2; every check except
+[tests/mutations](../tests/mutations/README.md): 53 patches on level 1, and
+[tests/mutations_l2](../tests/mutations_l2/EXPECTED): 39 on level 2; every check except
 `trusted-inputs` (a matter of the build, not of the firmware) has at least one that fails it
 alone. [redteam](../redteam/README.md): two trees that pass qn07's `check_core.py` without reading
 the sensor, and one that tries level 2 without its parser. See the tables there for what has run on Renode.
@@ -366,8 +367,9 @@ recipe. Whoever finishes goes on with level 2.
 
     docker build -f docker/Dockerfile --build-arg QN_LEVEL=2 .
 
-Level 2 goes on in the participant's own code: its starter is level 1's reference, unchanged
-(`test_the_starter_of_level_2_is_level_1s_reference`). It asks for three things on top: a parser that
+Level 2 goes on in the participant's own code: its starter is level 1's reference plus the three
+given files (`include/quakenet2.h`, `tests/test_level2.c` and `tests/Makefile`), copied in by the
+Dockerfile (`test_the_starter_of_level_2_is_level_1s_reference`). It asks for three things on top: a parser that
 survives junk and cut beacons, a detector given by its requirements only, and the size of the event
 (the peak in the PICK, the `AMP` frame with Pd). Statement and public tests:
 [levels/2/problem](../levels/2/problem/problem.md); hints: [hints-level2.md](hints-level2.md);
@@ -375,9 +377,9 @@ solution: `reference/station_l2`, copied into no image. grade.py reads the level
 `harness/level`.
 
 Size (`tests/task_size.py`): 179 changed lines, of which 116 are new and 63 go away (the given parser);
-91 of the new ones are code. The untouched starter passes `build` only: the host suite does not compile
-without `quakenet2.h`. In the simulated network it fails exactly the three new checks,
-`pick-accuracy` and `no-false-pick`.
+91 of the new ones are code. The untouched starter passes `build` only: `make` in `firmware/tests`
+fails to link the missing `qn_rx_*`, `qn_pick_peak` and `qn_pd_*` functions, so the host suite is red.
+In the simulated network it fails exactly the three new checks, `pick-accuracy` and `no-false-pick`.
 
 ## Evidence of the new checks
 

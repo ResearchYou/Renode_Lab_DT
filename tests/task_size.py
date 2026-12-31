@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 250
-GIVEN = ROOT / "levels/2/problem/level2"
+GIVEN = ROOT / "levels/2/given"
 LEVELS = {1: ("firmware", "reference/station"), 2: ("reference/station", "reference/station_l2")}
 
 

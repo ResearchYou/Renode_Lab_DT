@@ -1,4 +1,4 @@
-/* QuakeNet level 2: what your quakenet.c must offer. Copy this file to firmware/include, include it
+/* QuakeNet level 2: what your quakenet.c must offer. It lies in firmware/include: include it
  * in src/quakenet.c and src/main.c, and give the two structs the fields you need. The host suite
  * calls the functions with these names and parameters and reads nothing but what they return.
  * Plain C11, no Zephyr, no allocation: qn_rx_feed runs in the radio interrupt. */
