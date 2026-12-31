@@ -1478,6 +1478,13 @@ def evaluate(lines, plan, numbers=None):
         if old is None or room < (old[1] - old[0] if sense == "max" else old[0] - old[1]) / old[1]:
             numbers[name] = (value, limit, sense)
 
+    def at(t):
+        return f"{t / 1e6:.6f} s"
+
+    def who(n):
+        r = reqs[n]
+        return f"request {n} ({r['op']}, asked at {at(r['t'])})"
+
     def bad(c, text):
         if c in why and why[c] is None:
             why[c] = text
@@ -1572,7 +1579,8 @@ def evaluate(lines, plan, numbers=None):
                     if abs(rel) > SOFT_STEPS and current_req is not None:
                         i = reqs[current_req]["i"]
                         if i < len(plan.ops) and plan.ops[i].kind == "move":
-                            bad("soft-limit", f"x/y moved beyond the soft limit at {t}")
+                            bad("soft-limit", f"{who(current_req)}: axis {ax} went to step {rel} at {at(t)}, "
+                                f"limit {SOFT_STEPS} either way")
                 if current_req is not None:
                     req_steps.setdefault(current_req, {}).setdefault(ax, []).append((t, d))
                     if plan.level == 2 and current_req in reqs:
@@ -1588,7 +1596,7 @@ def evaluate(lines, plan, numbers=None):
                 if post_ans is not None:
                     extra_step[post_ans] = True
             else:
-                bad("enable", f"STEP with ENABLE low at {t}")
+                bad("enable", f"a STEP pulse on axis {ax} at {at(t)} while its ENABLE is low")
                 if post_ans is not None:
                     extra_step[post_ans] = True
             step_pulses.append((t, ax, d, en, order))
@@ -1628,18 +1636,20 @@ def evaluate(lines, plan, numbers=None):
                 if not slips:
                     raise Void("the planned slip is missing")
     if giveup:
-        bad("answers", "the firmware stopped answering")
+        silent = [n for n in reqs if n not in answers]
+        bad("answers", f"{who(silent[0])} was never answered; the stage gave up at {at(end)}"
+            if silent else f"the stage gave up at {at(end)}")
         for c in CHECKS[plan.level]:
             if c != "run-completes":
-                bad(c, "not reached: the firmware stopped answering")
+                bad(c, f"not reached: the stage gave up at {at(end)}, a request was never answered")
         return why
 
     # answers
     if duplicate_ans:
-        bad("answers", f"request {duplicate_ans[0]} answered twice")
+        bad("answers", f"{who(duplicate_ans[0])} was answered twice")
     for n, r in reqs.items():
         if n not in answers:
-            bad("answers", f"request {n} was never answered")
+            bad("answers", f"{who(n)} was never answered")
     # answer statuses
     for n, r in reqs.items():
         if n not in answers:
@@ -1647,27 +1657,34 @@ def evaluate(lines, plan, numbers=None):
         a = answers[n]
         i = r["i"]
         if i >= len(plan.ops):
-            bad("answers", f"request {n} has no plan op")
+            bad("answers", f"{who(n)} is not in the plan")
             continue
         op = plan.ops[i]
         if op.kind == "home":
             if a["st"] != "done":
-                bad("answers", f"home {n}: answered {a['st']}")
+                bad("answers", f"{who(n)}: answered {a['st']}, expected done")
             continue
         outside = abs(op.x) > SOFT_UM or (plan.level == 2 and abs(op.y) > SOFT_UM)
         if outside:
             if a["st"] != "refused":
-                bad("answers", f"move {n} outside soft limits: answered {a['st']}")
+                bad("answers", f"{who(n)}: the target is outside the soft limits; answered {a['st']}, "
+                    f"expected refused")
         elif op.slip_us:
             if a["st"] != "fault":
-                bad("answers", f"move {n} with a slip: answered {a['st']}")
+                bad("answers", f"{who(n)}: the belt slipped on this move; answered {a['st']}, expected fault")
         else:
             if a["st"] != "done":
-                bad("answers", f"move {n}: answered {a['st']}")
+                bad("answers", f"{who(n)}: answered {a['st']}, expected done")
 
     # no-loss / enable
     if lost:
-        bad("no-loss", f"lost step at {lost[0][0]} ({lost[0][2]})")
+        t, ax, reason = lost[0]
+        rule = {"start": f"the first step came too soon after ENABLE for a start at {V_START} steps/s",
+                "stop": f"ENABLE went low while the axis was faster than {V_START} steps/s",
+                "speed": f"faster than {V_MAX} steps/s",
+                "accel": f"the speed changed faster than {ACCEL} steps/s^2 over {W_TIME_US // 1000} ms"}
+        bad("no-loss", f"axis {ax} lost a step at {at(t)}: {rule[reason]} "
+            f"({len(lost)} lost in this run)")
 
     # position, reported, soft-limit, deadline, path, stop, slip
     prev_dir = {"x": 0, "y": 0}
@@ -1686,7 +1703,7 @@ def evaluate(lines, plan, numbers=None):
             continue
         zero_r = r["zero"]
         if zero_r["x"] is None:
-            bad("position", f"move {n}: the home before it was never answered")
+            bad("position", f"{who(n)}: the home before it was never answered")
             prev_axis_req = {}
             continue
         target_steps = {"x": um_to_steps(op.x),
@@ -1710,7 +1727,7 @@ def evaluate(lines, plan, numbers=None):
             if D:
                 note("deadline: move time us", a["t"] - r["t"], lim)
             if a["t"] - r["t"] > lim + 500:      # one 500 us tick beyond the stated bound
-                bad("deadline", f"move {n} ({D} steps) took {a['t'] - r['t']} us, limit {lim}")
+                bad("deadline", f"{who(n)}, {D} steps: took {a['t'] - r['t']} us, limit {lim} us")
         # update previous dir from requested deltas
         for ax, d in (("x", dx), ("y", dy)):
             if d != 0:
@@ -1728,7 +1745,8 @@ def evaluate(lines, plan, numbers=None):
                 if first_d != pl_d:
                     note("pause: before a reversal us", first_t - pl_t, PAUSE_US - 500, "min")
                 if first_d != pl_d and first_t - pl_t < PAUSE_US - 500:   # one tick allowance
-                    bad("pause", f"axis {ax} reversed after {first_t - pl_t} us")
+                    bad("pause", f"{who(n)}: axis {ax} turned round at {at(first_t)}, {first_t - pl_t} us after "
+                        f"its last step, limit {PAUSE_US} us")
             prev_axis_req[ax] = (n, last_t, last_d)
         if a is None:
             continue
@@ -1741,28 +1759,30 @@ def evaluate(lines, plan, numbers=None):
             if ax == "y" and plan.level == 1:
                 continue
             if rep[ax] != exp_disp[ax]:
-                bad("reported", f"answer {n}: reported {rep[ax]} steps, true {exp_disp[ax]}")
+                bad("reported", f"{who(n)}: the answer says {ax} = {a[ax]} um (step {rep[ax]}), "
+                    f"the stage stands at step {exp_disp[ax]}")
         # soft-limit on refused
         if outside:
             if a is not None:
                 if a["st"] != "refused":
-                    bad("soft-limit", f"outside move {n} answered {a['st']}")
+                    bad("soft-limit", f"{who(n)}: the target is outside the soft limits; answered {a['st']}")
                 for ax in ("x", "y"):
                     if ax == "y" and plan.level == 1:
                         continue
                     if a["true"][ax] != r["true"][ax]:
-                        bad("soft-limit", f"refused move {n} moved on {ax}")
+                        bad("soft-limit", f"{who(n)}: outside the soft limits, but axis {ax} moved")
                     if rs.get(ax):
-                        bad("soft-limit", f"refused move {n} emitted steps on {ax}")
+                        bad("soft-limit", f"{who(n)}: outside the soft limits, but axis {ax} got STEP pulses")
             continue
         # position
         if extra_step.get(n):
-            bad("position", f"move {n}: steps after its answer")
+            bad("position", f"{who(n)}: STEP pulses after its answer at {at(a['t'])}")
         if op.stop:
             tx = target_steps["x"]
             if not (min(start_rel["x"], tx) - 0 <= a["true"]["x"] - a["zero"]["x"]
                     <= max(start_rel["x"], tx) + 0):
-                bad("position", f"stopped move {n} left the segment")
+                bad("position", f"{who(n)}, stopped: x ended at step {a['true']['x'] - a['zero']['x']}, "
+                    f"not between step {start_rel['x']} and step {tx}")
         elif op.slip_us:
             pass
         else:
@@ -1772,7 +1792,7 @@ def evaluate(lines, plan, numbers=None):
                 got = a["true"][ax] - a["zero"][ax]
                 want = target_steps[ax]
                 if got != want:
-                    bad("position", f"move {n} axis {ax}: true {got} steps, target {want}")
+                    bad("position", f"{who(n)}: axis {ax} stands at step {got}, the target is step {want}")
                     break
         if op.line and plan.level == 2:
             pts = path_pts.get(n, [])
@@ -1781,7 +1801,7 @@ def evaluate(lines, plan, numbers=None):
             norm = math.hypot(vx, vy)
             if norm == 0 or not pts:
                 if not pts:
-                    bad("path", f"line move {n}: no steps")
+                    bad("path", f"{who(n)}, both axes: no steps")
             else:
                 worst = 0.0
                 for p in pts:
@@ -1791,12 +1811,12 @@ def evaluate(lines, plan, numbers=None):
                     worst = max(worst, dist)
                 note("path: steps off the line", worst, PATH_TOL_STEPS)
                 if worst > PATH_TOL_STEPS:
-                    bad("path", f"line move {n}: {worst:.2f} steps off the line")
+                    bad("path", f"{who(n)}, both axes: {worst:.2f} steps off the line, limit {PATH_TOL_STEPS}")
         if op.stop:
             sl = stops.get(n, [])
             good_stop = [s for s in sl if s[1] == op.stop]
             if not good_stop:
-                bad("stop", f"move {n}: stop {op.stop} did not occur")
+                bad("stop", f"{who(n)}: the planned STOP ({op.stop}) did not come")
             else:
                 t_stop, _, true_stop = good_stop[0]
                 seq = req_steps.get(n, {}).get("x", [])
@@ -1811,9 +1831,9 @@ def evaluate(lines, plan, numbers=None):
                 dist = abs(a["true"]["x"] - true_stop["x"])
                 note("stop: steps after STOP", dist, lim)
                 if dist > lim:
-                    bad("stop", f"move {n}: stopped {dist} steps after STOP, limit {lim}")
+                    bad("stop", f"{who(n)}: {dist} steps after STOP at {at(t_stop)}, limit {lim}")
             if a["st"] != "done":
-                bad("stop", f"move {n}: stopped move answered {a['st']}")
+                bad("stop", f"{who(n)}: a stopped move is answered done, not {a['st']}")
         if op.slip_us:
             if not slips:
                 bad("slip", "the drawn slip did not happen")
@@ -1828,7 +1848,7 @@ def evaluate(lines, plan, numbers=None):
                         t_mm = tt
                         break
                 if t_mm is None:
-                    bad("slip", f"move {n}: never reached the reference mark")
+                    bad("slip", f"{who(n)}: x never got as many steps as the reference mark needs")
                 else:
                     before = [tt for tt, dd in seq if tt < t_mm]
                     v_est = 0.0
@@ -1849,15 +1869,15 @@ def evaluate(lines, plan, numbers=None):
                     t_at_mm = r["true"]["x"] + cmd + sum(sl[2] for sl in slips if sl[0] <= t_mm)
                     dist = abs(a["true"]["x"] - t_at_mm)
                     if a["st"] != "fault":
-                        bad("slip", f"move {n}: slip answered {a['st']}")
+                        bad("slip", f"{who(n)}: the belt slipped on this move; answered {a['st']}, expected fault")
                     note("slip: steps after the slip", dist, lim)
                     if dist > lim:
-                        bad("slip", f"move {n}: stopped {dist} steps after slip, limit {lim}")
+                        bad("slip", f"{who(n)}: {dist} steps after the mark was missed at {at(t_mm)}, limit {lim}")
                 next_i = i + 1
                 if plan.level == 2 and next_i < len(plan.ops) and plan.ops[next_i].kind == "home":
                     hn = next((k for k, rr in reqs.items() if rr["i"] == next_i), None)
                     if hn is None or hn not in answers or answers[hn]["st"] != "done":
-                        bad("slip", "no home answered done after the slip")
+                        bad("slip", f"{who(n)}: the home after the slip was not answered done")
 
     # home check
     if plan.level == 2:
@@ -1869,12 +1889,12 @@ def evaluate(lines, plan, numbers=None):
             r = reqs[n]
             a = answers.get(n)
             if a is None:
-                bad("home", f"home {n} not answered")
+                bad("home", f"{who(n)} was never answered")
                 continue
             if a["st"] != "done":
-                bad("home", f"home {n}: {a['st']}")
+                bad("home", f"{who(n)}: answered {a['st']}, expected done")
             if um_to_steps(a["x"]) != 0 or (plan.level == 2 and um_to_steps(a["y"]) != 0):
-                bad("reported", f"home {n}: reported {a['x']},{a['y']} not zero")
+                bad("reported", f"{who(n)}: the answer says x = {a['x']} um, y = {a['y']} um; after a home both are 0")
             for ax in ("x", "y"):
                 home_true[ax].append(a["true"][ax])
                 hp = plan.home_x if ax == "x" else plan.home_y
@@ -1883,11 +1903,10 @@ def evaluate(lines, plan, numbers=None):
                 edges = [(t, val) for (t, ax2, name, val) in switches
                          if ax2 == ax and name == "home" and win_lo <= t <= win_hi]
                 tr = _collapse_home(edges)
-                if len(tr) < 3:
-                    bad("home", f"home {n} axis {ax}: {len(tr)} switch transitions")
-                    continue
-                if tr[0][1] != 1 or tr[1][1] != 0 or tr[2][1] != 1:
-                    bad("home", f"home {n} axis {ax}: transitions {tr[:3]}")
+                if [val for _, val in tr[:3]] != [1, 0, 1]:
+                    seen_sw = ", ".join(f"{'closed' if val else 'open'} at {at(t)}" for t, val in tr[:4])
+                    bad("home", f"{who(n)}: the {ax} switch must close, open and close again; "
+                        f"it was {seen_sw or 'never touched'}")
                     continue
                 t1, t2, t3 = tr[0][0], tr[1][0], tr[2][0]
                 # fast approach speed
@@ -1896,7 +1915,8 @@ def evaluate(lines, plan, numbers=None):
                 fastest = max((1_000_000.0 / dt for dt in gaps if dt > 0), default=0.0)
                 note("home: fast approach steps/s", fastest, FAST_MIN, "min")
                 if fastest < FAST_MIN:
-                    bad("home", f"home {n} axis {ax}: no fast approach")
+                    bad("home", f"{who(n)}: axis {ax} came to the switch at {fastest:.0f} steps/s at most, "
+                        f"the fast approach needs {FAST_MIN}")
                 # back-off: how far away from the switch the stage went after opening
                 hp = plan.home_x if ax == "x" else plan.home_y
                 rel = r["true"][ax] - hp
@@ -1907,7 +1927,7 @@ def evaluate(lines, plan, numbers=None):
                         far = max(far, rel)
                 note("home: back-off steps", far, BACKOFF_MIN, "min")
                 if far < BACKOFF_MIN:
-                    bad("home", f"home {n} axis {ax}: back-off {far} steps")
+                    bad("home", f"{who(n)}: axis {ax} went {far} steps back from the switch, at least {BACKOFF_MIN}")
                 # slow approach speed
                 slow_steps = [(t, d) for t, d in req_steps.get(n, {}).get(ax, [])
                               if t2 < t < t3 and d < 0]
@@ -1920,21 +1940,24 @@ def evaluate(lines, plan, numbers=None):
                         slow_ok = False
                         break
                 if not slow_ok:
-                    bad("home", f"home {n} axis {ax}: slow approach not slow")
+                    bad("home", f"{who(n)}: axis {ax} came back to the switch faster than {SLOW_MAX} steps/s")
                 # debounce after the last edge
                 note("home: closed before the answer us", a["t"] - t3, DEBOUNCE_MIN, "min")
                 if a["t"] - t3 < DEBOUNCE_MIN:
-                    bad("home", f"home {n} axis {ax}: answered {a['t'] - t3} us after the last edge")
+                    bad("home", f"{who(n)}: answered {a['t'] - t3} us after the last edge of the {ax} switch, "
+                        f"which must be closed for {DEBOUNCE_US} us")
                 # final proximity
                 note("home: steps from the switch", abs(a["true"][ax] - hp), HOME_TOL)
                 if abs(a["true"][ax] - hp) > HOME_TOL:
-                    bad("home", f"home {n} axis {ax}: ended {a['true'][ax] - hp} steps from switch")
+                    bad("home", f"{who(n)}: axis {ax} ended {a['true'][ax] - hp} steps from the switch, "
+                        f"limit {HOME_TOL}")
         for ax in ("x", "y"):
             if len(home_true[ax]) >= 2:
                 note("home: steps between two homes", abs(home_true[ax][-1] - home_true[ax][0]),
                      REPEAT_TOL)
                 if abs(home_true[ax][-1] - home_true[ax][0]) > REPEAT_TOL:
-                    bad("home", f"home repeat on {ax}: {home_true[ax][-1] - home_true[ax][0]} steps")
+                    bad("home", f"two homes of axis {ax} ended {home_true[ax][-1] - home_true[ax][0]} steps "
+                        f"apart, limit {REPEAT_TOL}")
     return why
 
 

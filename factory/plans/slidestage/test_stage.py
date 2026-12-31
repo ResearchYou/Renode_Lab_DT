@@ -1,6 +1,7 @@
 """Tests of the host model of SlideStage."""
 import bisect
 import itertools
+import re
 
 import pytest
 
@@ -332,3 +333,30 @@ def test_a_mutant_leaves_its_limit_by_a_quarter(level, mutant, name):
         plan, numbers = stage.draw(level, seed), {}
         stage.evaluate(stage.fly(plan, mutant), plan, numbers)
         assert _room(*numbers[name]) <= -0.25, (seed, numbers[name])
+
+
+# --- what a failed check says ------------------------------------------------------------------
+@pytest.mark.parametrize("level", (1, 2))
+def test_every_reason_names_a_time_and_none_is_a_raw_number(level):
+    """A student has to find the place in the log: each sentence has a time in seconds."""
+    for seed in (1, 2, 3):
+        plan = stage.draw(level, seed)
+        for name in stage.policies(level):
+            for check, why in stage.evaluate(stage.fly(plan, name), plan).items():
+                if why is None or why.startswith("two homes of axis"):
+                    continue
+                assert re.search(r"\d+\.\d{6} s", why), (name, check, why)
+                assert "[(" not in why and "limit None" not in why, (name, check, why)
+
+
+def test_each_reason_for_a_lost_step_has_its_sentence():
+    said = set()
+    for level, name in ((1, "no_ramp"), (1, "speed_20_over"), (1, "constant_example_table"),
+                        (2, "answers_before_last_step")):
+        for seed in SEEDS[:5]:
+            plan = stage.draw(level, seed)
+            lines = stage.fly(plan, name)
+            why = stage.evaluate(lines, plan)["no-loss"]
+            first = next(s for s in lines if s.split()[1] == "LOST")
+            said.add((re.search(r"reason=(\w+)", first)[1], why.split(": ", 1)[1].split(" (")[0]))
+    assert sorted(reason for reason, _ in said) == ["accel", "speed", "start", "stop"], said
