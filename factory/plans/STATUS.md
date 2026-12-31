@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 15:53
+Last update: 2026-12-31 16:30
 
 ## Clock
 
@@ -21,12 +21,12 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2" (memory, CPU, beside what the workers hold already; "5400 3" when they hold nothing). Running: QuakeNet `qn25` level 1 (level 2 is clean), VanGate `vg12` (`cb817b8c`), PartiSafe `pt02` (`d69b9464`, 172 rows). Waiting, in this order: HALO `hc25` (`1fddf450`, 222 rows), CargoLog `cl10` (`bafa73a2`, 146 rows, its first full matrix), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), UndaVerde `uv20` (`c0f46ef1`, 142 rows), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`), GridSync `gs09` (`afcb7793`, 182 rows), AquaLine `aql29` (`306d0fda`, 383 rows) | |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2" (memory, CPU, beside what the workers hold already; "5400 3" when they hold nothing). Running: QuakeNet `qn25` level 1 (level 2 is clean), VanGate `vg12` (`cb817b8c`), PartiSafe `pt02` (`d69b9464`, 172 rows). Waiting, in this order: HALO `hc25` (`1fddf450`, 222 rows), CargoLog `cl10` (`bafa73a2`, 146 rows, its first full matrix), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), UndaVerde `uv20` (`c0f46ef1`, 142 rows), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`), GridSync `gs09` (`afcb7793`, 182 rows), AquaLine `aql29` (`306d0fda`, 383 rows), PinVault `pv13` (`80a21a57`, 210 rows; margins with `tests/margins.py --runs`, five draws) | |
 | `ss06` (`w315`) | SlideStage: a check that judged nothing fails; then step 4, first half (images, `scenario.yaml`, budgets, IDE), from `59763893`; DeepSeek; `~/lab-wt/slidestage-scn` | 20:30 |
 | `tm14` (`w310` common, `w317`) | TideMark on labkit 1.9.0, and a FIFO check that asks for a FIFO (`15c36872`); DeepSeek; `~/lab-wt/tidemark-marks` | 20:00 |
 | `cg18` (`w310` common, `w318`) | ColdGate on labkit 1.9.0 (`527621ca`); DeepSeek; `~/lab-wt/coldgate-marks` | 20:00 |
 | `rep1` (`w325`) | spike: why one run of SkyPatch in four leaves its usual course by 0.5 ms (LEDGER 15:46); bench, experiments, cause, remedy; DeepSeek; `~/lab-wt/renode-repeat` | 21:00 |
-| `pv13` (`w310` common, `w313`) | PinVault on labkit 1.9.0, from 1.6.0 (`5a0f3eda`); DeepSeek; `~/lab-wt/pinvault-scn` | 18:00 |
+| `ud17` (`w324`) | UnderDeck level 2, study on native flights: a barometer that jumps as a third fault; no pods; DeepSeek; `~/lab-wt/underdeck-jump` | 21:30 |
 | `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: SkyPatch `sp21-l1` has one session left (all others are done and in the LEDGER); two sessions at a time (`sessions.max`) while four workers run; log `chain.log` | 1 Jan 11:15 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w326`), reports `~/lab-reports/20261226/<id>.md`.
@@ -36,7 +36,7 @@ persona runs and one worker pod fill it.
 
 ## Next, in this order
 
-1. **Next briefs, written, in this order, one for each worker that comes back**: `w324` UnderDeck level 2 (study on native flights, no pods: a barometer that jumps as a third fault), `w319` GaraVoce, `w320` TimeCage, `w321` QuietTick, `w322` TurnKeeper, `w323` SteadyCut (the last three share `w321-idle-common.txt`: they grade idleness themselves). Their sentence about a budget stop follows `w310` as corrected at 14:27; PinVault's has to be corrected at review. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
+1. **Next briefs, written, in this order, one for each worker that comes back**: `w319` GaraVoce, `w320` TimeCage, `w321` QuietTick, `w322` TurnKeeper, `w323` SteadyCut (the last three share `w321-idle-common.txt`: they grade idleness themselves). Their sentence about a budget stop follows `w310` as corrected at 14:27. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
 2. **Flights as they end**: `qn25`, `vg12` (its margins file still says limit 300), `hc25` (then HALO's entry in `pack-commands.yaml`, draft in `~/lab-reports/20261226/pk-halo.md`), `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same. 
    Look for: the sentence about half a plan only where a trusted log has stamps during the run, all 256 KiB filled at a reset, no old copy of the kit in the tree, `end_marker` instead of an own echo.
 3. **After them**: CargoLog `cl10`: registry entry, margins, IDE check, first persona round; SlideStage's statements.
