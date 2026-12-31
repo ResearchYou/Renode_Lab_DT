@@ -18,6 +18,7 @@ HINTS = ROOT / "docs" / "hints.md"
 HINT_ROWS = ROOT / "docs" / "HINT-ROWS.md"
 INSTRUCTOR = ROOT / "docs" / "INSTRUCTOR.md"
 SCENARIO = ROOT / "docs" / "SCENARIO.md"
+LAST_HINT = {1: 8, 2: 10}
 
 
 def parse_hints():
@@ -87,7 +88,7 @@ def test_t2_hint_ladder_shape_and_length():
     parsed = parse_hints()
     assert set(parsed) == {1, 2}
     for level, hints in parsed.items():
-        assert [n for n, _, _ in hints] == list(range(1, 9)), (level, [n for n, _, _ in hints])
+        assert [n for n, _, _ in hints] == list(range(1, LAST_HINT[level] + 1)), (level, [n for n, _, _ in hints])
         for number, _title, body in hints:
             words = len(body.split())
             assert words <= 70, (level, number, words)
@@ -99,7 +100,7 @@ def test_t3_hint_rows_fly_the_mutants():
     started = time.monotonic()
     rows = parse_hint_rows()
     parsed = parse_hints()
-    assert [(r[0], r[1]) for r in rows] == [(lvl, n) for lvl in (1, 2) for n in range(1, 9)]
+    assert [(r[0], r[1]) for r in rows] == [(lvl, n) for lvl in (1, 2) for n in range(1, LAST_HINT[lvl] + 1)]
     assert [(r[0], r[1]) for r in rows] == [(lvl, n) for lvl in (1, 2)
                                             for n, _, _ in parsed[lvl]]
     seen = {}

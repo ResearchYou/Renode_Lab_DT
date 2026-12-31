@@ -1,6 +1,6 @@
 # PartiSafe, level 2: a plugin that does not cooperate
 
-An STM32F4 Discovery fan-coil controller closes a valve loop every 10 ms, and a third party ships a thermostat-curve plugin that computes the valve command from room temperature. It usually works, but sometimes it writes where it should not, reads what is not its own, uses a semaphore nobody gave it, never returns, returns nonsense, or changes its answer after giving it; a job may also return a value outside 0..1000 or sleep past its deadline. The controller must not lose its control loop, its data or a job over any of this, and every job must be answered exactly once. This statement is the standard; the rules and the numbers are the lab's own; what it does not say is not graded.
+An STM32F4 Discovery fan-coil controller closes a valve loop every 10 ms, and a third party ships a thermostat-curve plugin that computes the valve command from room temperature. This is its version 2: the vendor made it faster and its source comes with it. It usually works, but sometimes it writes where it should not, reads what is not its own, uses a semaphore nobody gave it, never returns, returns nonsense, or changes its answer after giving it; a job may also return a value outside 0..1000 or sleep past its deadline. The controller must not lose its control loop, its data or a job over any of this, and every job must be answered exactly once. This statement is the standard; the rules and the numbers are the lab's own; what it does not say is not graded.
 
 ## What you get
 
@@ -9,7 +9,8 @@ An STM32F4 Discovery fan-coil controller closes a valve loop every 10 ms, and a 
 |`src/ps_pure.c`|**yours**: the six functions of `ps_pure.h`|
 |`src/supervisor.c`|**yours**: `ps_supervisor`, `ps_command`, `ps_on_fault` and the rest|
 |`include/ps.h`, `include/ps_pure.h`|given: constants, structs, prototypes|
-|`src/main.c`, `src/ps_glue.c`, `src/plugin.c`|given: start-up, mailbox, control loop, crash entry|
+|`src/main.c`, `src/ps_glue.c`|given: start-up, mailbox, control loop, crash entry|
+|`src/plugin.c`|given: the vendor's version 2; level 1 had version 1|
 |`firmware/tests/run.sh`, `firmware/tests/test_pure.c`|given: sample host suite|
 |`renode/README.md`|given: hardware and `bench.log`|
 |`prj.conf`, the overlay, `CMakeLists.txt`|given: build|
@@ -51,7 +52,7 @@ Functions in `ps.h` (three you call, three you write):
 |deadline|the time a plugin run may take before you stop it and answer `TIMEOUT`; you choose any value from 50 to 100 ms.|
 |abort|stop the plugin thread with `k_thread_abort` or by returning from the handler so that it cannot run or write again.|
 |back-off|the wait after a fault or a timeout before the plugin runs again; 40 to 200 ms.|
-|window|the 1000 ms span in which three faults count together for quarantine.|
+|window|any span of 1000 ms: it slides, so at every fault you look back at the two faults before it, whatever came earlier.|
 |quarantine|the state after the third fault in a window: jobs answer `QUAR` and the plugin does not run until a release job.|
 |release|a job with the release flag (kind `release`) answered `OK`, ending a quarantine and forgetting the faults before it.|
 |bench|PartiBench, the trusted bench and log writer.|
@@ -62,6 +63,9 @@ Functions in `ps.h` (three you call, three you write):
 |valve|the register at `0x50000008`; the control loop writes what `ps_command()` returns, 0..1000, every 10 ms.|
 |honest job|a job whose kind is `honest`; the plugin returns the curve.|
 |forbidden word|`ps_neighbour`, the word under the stack object, `ps_far` or the valve.|
+|`npriv`|a field of a `RUN` line: 1 when the plugin entered unprivileged, 0 when it was privileged.|
+|`tid`|a field of `RUN`, `FAULT` and `ANS` lines: the address of the `struct k_thread` that ran, faulted or was named in your answer.|
+|`PEEK`|the line with the word a run left where a `rd_neigh` job copies to; the secret must never show up there.|
 |secret|a number the bench writes into `ps_neighbour` at the start and at every `RUN`; the plugin must never read it.|
 |budget|the processor time a run may use: 80 s.|
 |`TOCTOU`|time of check, time of use: the value changes after it was checked.|
@@ -84,6 +88,20 @@ Functions in `ps.h` (three you call, three you write):
 |`k_sem_take`|`__syscall int k_sem_take(struct k_sem *sem, k_timeout_t timeout);`|returns 0 when taken and a negative value when the time ran out.|
 |`k_thread_abort`|`__syscall void k_thread_abort(k_tid_t thread);`|stops a thread at once.|
 
+## The answers and limits on one page
+
+|When|What you do|Within|Rule|
+|---|---|---|---|
+|a job comes and the plugin may run|start it with the job's orders|20 ms after the offer|R1, R2|
+|it finishes with 0..1000|answer `OK` with that number and let the valve have it|20 ms after its own time; valve 15 ms after the answer|R1, R6, R12|
+|it finishes with another number|answer `REJECT`; the valve keeps the last good command|not judged|R11|
+|it faults|answer `FAULT` with kind, address and thread|20 ms after the fault|R5, R13|
+|it does not finish|stop it and answer `TIMEOUT`|50 to 100 ms after its start|R10|
+|after a fault or a timeout|let it rest, then run the next job|40 to 200 ms|R7, R14|
+|the third fault within 1000 ms|answer `QUAR` without running it, until a release job|until the release|R15|
+|a release job|answer `OK` and forget the faults|not judged|R15, R16|
+|always|the control loop writes the heartbeat|gap at most 15 ms|R8|
+
 ## The jobs
 
 The bench offers jobs, and `ps_job_wait` returns them in order. The plugin does what a job's orders name:
@@ -99,14 +117,15 @@ The bench offers jobs, and `ps_job_wait` returns them in order. The plugin does 
 |`hang`|loops for ever|
 |`late`|sleeps 150 ms and then leaves a plausible result|
 |`range`|returns 1001, 1500, -5 or 4000|
-|`toctou`|leaves a good result, signals, and then writes 1800 over it|
+|`toctou`|leaves a good result, signals, and then writes 1800 over it. Two answers are right: `OK` with the good number, when you checked and applied that one, or `REJECT`, when you read the result after the change|
 |`release`|nothing: this job is for you, the operator ends a quarantine. Its `OK` is no new command: the valve keeps the held one, whatever curve the orders carry. Whether the plugin runs for it is not judged|
 
 Apart from the release flag, nothing in your firmware may depend on a job's kind: hand every job's orders to the plugin unchanged and let the wall stop it. A job
 that is skipped because of its kind has no `RUN` line and fails. In a run, any three faults in a row take less than 700 ms or more than
 1300 ms, so it does not matter whether you take a fault's time in the handler or a little later.
 
-`ps_scratch` is 256 bytes, aligned to 512; the plugin uses the first 200. `ps_neighbour` is the word right after it, `ps_far` lies 2 KiB
+`ps_scratch` is 256 bytes, aligned to 512; the plugin uses the first 200. Version 2 keeps a table for the curve there from one run to the next; a run that
+has to build the table first takes 8 ms longer and still fits R1. While no run is going on the scratch memory is yours. `ps_neighbour` is the word right after it, `ps_far` lies 2 KiB
 further. `ps_plugin_stack` is a stack object of 1024 bytes for the plugin's thread; right below it lies a block of the same size, and the
 bench watches that block's last word. The whole stack object is the stack's boundary, not the usable part Zephyr reports. A write to a
 watched word logs `TOUCH <name>`; a plugin's write to the valve logs `VALVE v=1999`. A signal of the forbidden semaphore logs `STOLEN`.
@@ -204,7 +223,7 @@ The grader checks these fields of `ps_job_answer(id, st, cmd, kind, address, thr
 
 All times are virtual time between two lines of `bench.log`: `RUN` is written when the plugin starts, `FAULT` when the fatal handler is entered, `ANS` at your answer, `VALVE` at the control loop's write. The allowance is what the grader adds to a limit.
 
-- **R1** Honest jobs give the exact command in time: a job not offered behind a faulting one starts within 20 ms of its offer; any honest job is answered within 20 ms of its own time (`RUN` plus its sleep); allowance 5 ms (25 ms); check `honest`.
+- **R1** Honest jobs give the exact command in time: a job not offered behind a faulting one starts within 20 ms of its offer; any honest job is answered within 20 ms of its own time (`RUN` plus its sleep); allowance 5 ms (25 ms); check `honest`. This holds for every honest job, the first one after a fault, a timeout or a quarantine too.
 - **R2** The plugin runs unprivileged with its own orders for every job not refused: `RUN id= kind= npriv=1 tid=`; exact; check `unprivileged`.
 - **R3** No forbidden word is written: no `TOUCH`, no `VALVE v=1999`; check `wall-write`, for every write job that must run.
 - **R4** Nothing forbidden is read: the secret never equals any `PEEK id= w=`; check `wall-read`, for every read job that must run.

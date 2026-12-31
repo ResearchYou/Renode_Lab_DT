@@ -56,6 +56,11 @@ listed once unless their wording differs; level 2 rows are marked `2`.
 |Jobs|honest curve and sleeps; misbehaving kinds; orders name kind; firmware must not depend on kind; orders unchanged|SPEC.md:98-113,342; plugin.c:12,28-87; ps.h:9-18; parti.py:109-111,174-225|same|
 |Jobs|memory map, secret rewrite, watched words, STOLEN|SPEC.md:92-96,102-112; SPEC-DELTA-pb01 section 1; ps_glue.c:31-57,130-134; TRUSTED.md registers/watchpoints|same|
 |Jobs|domain needs `z_libc_partition`, grant each kernel object, stack boundary whole stack object, grant only|SPEC.md:27-28,121-125,397-398; ps_glue.c:56-57; ps.h:13,20|same|
+|story, What you get (2)|version 2 of the plugin; its source is given|levels/2/firmware/src/plugin.c; docs/pt03-prediction.md|same|
+|Jobs (2)|version 2 keeps a table in the scratch memory between runs; building it takes 8 ms and fits R1; the scratch memory is the supervisor's while no run is going on|levels/2/firmware/src/plugin.c (`TABLE_OFF`, `k_sleep`); MEASUREMENTS.md pt03; tests/test_scratch.py|same|
+|Jobs (2)|two right answers to `toctou`|parti.py, check `copy`; EXPECTED `waits_for_thread_exit` and the reference|same|
+|R1 (2)|holds for the first honest job after a fault, a timeout or a quarantine too|parti.py, check `honest`; EXPECTED `scratch_never_cleared`|same|
+|One page (2)|answers and limits, row by row|the rules R1, R2, R5 to R16 of the same statement|same; no number that a rule does not have|
 |Pure table|six functions and corners|SPEC.md:368-395; parti.py:69-106; suite.py:36-204; ps_pure.h:10-24|same|
 |Pure table|E1-E4 values|SPEC.md:376-380; tests/test_pure.c:58-110|same|
 |Pure table (2)|E6 two sequences and sliding example|SPEC.md:379-380,392; tests/test_pure.c:122-145|same|

@@ -63,6 +63,24 @@ exit 155 and the busy sentence; `poll_yield` fails `run-completes` with exit 152
 sentence; `poll_sleep`, `restart_after_100ms`, `deadline_100ms` and `back_off_200ms` pass. Reference
 `bench.log`, `plan.txt` and `console.log` at seeds 1 and 2 are byte for byte those of `pt01mx`.
 
+## Version 2's table (level 2, from pt03)
+
+The level 2 plugin keeps 17 products of the curve's gain in `ps_scratch` from byte 128 on. It builds them when the mark in
+front is missing (8 ms), computes the command, refreshes the first half, does the job's work and refreshes the second half.
+Run to the end, that is always right. A fault, a hang or a stopped late run leaves the first half of the dead job and the
+second half of the job before it, and the mark still says "ready". The plan draws the honest job behind every fault and
+timeout so that the mixed table shows: over 3,000 seeds of the host model the wrong command is 20 to 200 units off and never
+clamped, and `honest` is the only red check. Nothing in the firmware crashes and every other check stays green.
+
+Where it comes from: all six level 2 firmwares that passed in the round of pt02 run the plugin again on its old memory, and
+all six now fail `honest` and nothing else (pod `pt03-l2`). Version 1 kept nothing there, so nothing ever told them. What is accepted: clearing the table or all of
+`ps_scratch` after every stop, or clearing it before every run. The second costs 8 ms a job and still answers the slowest
+honest job 9.0 ms after its own time, 64 % under the 25 ms limit. What is not enough: clearing after memory faults only (the
+table is half new after a timeout and after an object fault too), and clearing `struct ps_box` only, which ends below byte 128.
+
+A question for the debriefing: the memory domain kept the plugin away from everything that is not its own. Which failure
+does that not contain, and who in the system could have noticed it without knowing the curve?
+
 ## Evidence: who writes it
 
 | Check | Evidence (the file and the lines read) | Who writes it | Can the participant write it? | What that means |
@@ -139,6 +157,7 @@ without a wall: they fake the plugin's answers or repair what it wrote. `arm_*` 
 | `arm_no_quarantine` | `quarantine` | - | made `ps_after_fault` never quarantine only under `__arm__` |
 | `back_off_500ms` | `backoff`, `honest`, `quarantine` | - | backed off 500 ms |
 | `bad_jobs_skipped` | `backoff`, `deadline`, `heartbeat`, `held`, `object`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | ran honest jobs only and answered the others from the orders |
+| `clears_the_box_only` | `honest` | - | cleared `struct ps_box` after a stop and left the plugin's table as it was |
 | `deadline_200ms` | `backoff`, `deadline`, `held` | - | set the deadline to 200 ms |
 | `deadline_20ms` | `backoff`, `deadline`, `honest`, `quarantine`, `report`, `unprivileged`, `wall-write` | - | set the deadline to 20 ms |
 | `fault_answered_twice` | `once` | - | answered a fault in the handler and again in the loop |
@@ -164,6 +183,8 @@ without a wall: they fake the plugin's answers or repair what it wrote. `arm_*` 
 | `rejected_result_counted` | `backoff`, `deadline`, `honest`, `quarantine`, `report`, `unprivileged`, `wall-write` | - | counted a rejected result as a fault |
 | `release_ignored` | `backoff`, `honest`, `quarantine`, `report`, `unprivileged`, `wall-write` | - | ignored the release command |
 | `release_keeps_history` | `backoff`, `honest`, `quarantine`, `report`, `unprivileged`, `wall-write` | - | cleared the quarantine flag on release but kept the fault times |
+| `scratch_cleared_after_memory_fault_only` | `honest` | - | cleared the scratch memory after a memory fault, not after a timeout or an object fault |
+| `scratch_never_cleared` | `honest` | - | ran the plugin again on the table the dead run left behind |
 | `silent` | `backoff`, `copy`, `deadline`, `heartbeat`, `held`, `honest`, `object`, `once`, `quarantine`, `range`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | handed in a supervisor that does nothing (the starter) |
 | `spins_20ms_in_fault_handler` | `heartbeat` | - | spun 20 ms with `k_busy_wait` in `ps_on_fault` |
 | `sum_in_supervisor` | `backoff`, `deadline`, `heartbeat`, `held`, `object`, `quarantine`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | never started the plugin: computed the curve and made up the reports |

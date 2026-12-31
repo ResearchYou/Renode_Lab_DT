@@ -41,7 +41,7 @@ def test_accepted_level2_designs_clear_the_table_and_images_take_v2():
         assert clear in text, design
     patch = (ROOT / "reference/alternatives-l2/clears_all_before_every_run.patch").read_text(
         encoding="ascii")
-    assert clear in patch and "before every run" in patch
+    assert "memset(ps_scratch, 0, PS_SCRATCH_LEN);" in patch and patch.count("+\t") == 2
     assert "before every run" in (ROOT / "reference/independent-l2/A2/supervisor.c").read_text(
         encoding="ascii")
     docker = (ROOT / "docker/Dockerfile").read_text(encoding="ascii")
