@@ -1,0 +1,37 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 3, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The starter's job field was the worker number (3) instead of the actual job id (44), and the problem text didn't spell out where job ids come from until reading the hooks and log.", "minutes": 5, "resolved_by": "reading problem.md and bench.log"}
+  ],
+  "confusing_terms": [
+    "pc, lr, code and context 0 wording for overflow/hang/silent records",
+    "silent death vs a hang that never returns",
+    "the meaning of the store's user words 64..127 and the ack word"
+  ],
+  "best_moment": "Seeing all 15 checks turn green in one run after adding the hooks, overflow kind, hang timer and boot-time silent record.",
+  "worst_moment": "The first starter run failed record-content with job 3 instead of 44 and I had to dig through bench.log to realise job ids now come from the hooks.",
+  "suggestions": [
+    "Make the starter's empty hooks say clearly that the record must use the job id passed to sw_job_begin, not sw_job_current().",
+    "State explicitly that the 3000 us overflow limit applies to the pump-off, while the record write can finish after it.",
+    "Show the job id and expected record fields in the failure lines for all checks, not just some."
+  ],
+  "session_rules": [
+    "The typing-line accounting felt odd: rewriting a whole file counted ~86 lines and jumped the block cost to 34 minutes, even though the actual work was one edit and one run.",
+    "Block boundaries and run caps are fine, but the per-block line allowance encourages writing everything in one giant edit instead of iterating."
+  ],
+  "quote": "It's a fun 2 a.m. hackathon lab: one big edit with the right hooks and timer got me all 36 points, though the starter's job-id change was a sneaky trap."
+}

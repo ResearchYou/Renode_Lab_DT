@@ -1,0 +1,184 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw19-l1--cristian-neagu--20261231T090734Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/stackwatch:sw19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 100,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 465311,
+        "output": 4821,
+        "reasoning": 7046
+      },
+      "wall_seconds": 162.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T09:09:02Z",
+      "minute": 40.0,
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 18.4,
+      "queue_seconds": 7.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 11.09,
+      "memory_peak_bytes": 663302144,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:09:26Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 41.2,
+      "queue_seconds": 6.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 34.942,
+      "memory_peak_bytes": 940154880,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T09:08:02Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw19-l1",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "9eb29d9cb612734287452040f0a06b0954ffba9f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sw06-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now sw19-l1, sw19-l2); sw06-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sw19-l1, sw19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw19pair/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/sw19mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6"
+  ],
+  "tokens_total": {
+    "input": 465311,
+    "output": 4821,
+    "reasoning": 7046
+  },
+  "wall_seconds": 162.6,
+  "queue_seconds_total": 13.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "my helper named crc8 collided with Zephyr's crc8 and broke the firmware build",
+        "minutes": 1,
+        "resolved_by": "compiler error message"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-8 no reflection/no final XOR wording",
+      "stacked link register as stacked",
+      "torn slot"
+    ],
+    "best_moment": "Seeing 24/24 green on the second run after one quick rename.",
+    "worst_moment": "The first twin run failed at build over a name collision with a Zephyr CRC function.",
+    "suggestions": [
+      "Tell the starter that Zephyr's crc.h already declares crc8, or pick a less collision-prone helper name hint.",
+      "Show the failing build error compactly without repeating the same compiler line three times in the report."
+    ],
+    "session_rules": [
+      "Counting typed lines per block is unusual; the 100-line allowance hit me immediately and made the first block charge 40 minutes.",
+      "The block clock and run limits add pressure but fit the hackathon mindset; having run-twin --last free is nice."
+    ],
+    "quote": "It's a solid embedded crash-recorder task, and the pure functions plus twin make it easy to get green fast if you don't trip on Zephyr name collisions."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

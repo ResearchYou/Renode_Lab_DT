@@ -5436,3 +5436,13 @@ fallback rule); I did the rest of the queue myself.
   Changed in review: the sample was stricter than the grader (a `v_peak` rounded up failed at home and passed on submission); a level 2 log without a home's answer raised a `TypeError` in the validator and is a fail now; a test that asserted `... or True` is gone.
 - `record-image` finds a worktree by its short name (`57f81e9c`).
 - Two host-only halves were cut out of larger briefs for the token's last twenty minutes: `ss04a` (SlideStage's grader without its pods) and `yk21`.
+
+## 31 Dec 11:13: PartiSafe is the 25th scenario with images of record
+
+- **PartiSafe** (`pt01`, images from `d2ce97fb`, docs `5cd3bdc9`): both matrices clean, 21 and 25 mutants all caught by a run check, 8 and 12 right designs pass, 7 attacks stopped at each level; least margin 31.9 % (heartbeat); `pack-check` finds 36 and 44 labels. Every gate item is green but the persona round, which needs a new token
+  (hints `partisafe-pt01-l{1,2}.md` and the surfaces are ready).
+- **StackWatch's old firmwares**: 13 of 13 and 10 of 10 judged runs get the same verdict on `sw19` as on `sw06`. The new round so far: every session passed.
+- **labkit 1.9.0, the probe** (`kt19` part 1, `43e75c9f` on `dev/kit-busy`, two pods): a monitor line reads the executed instructions of a named machine at every pace mark; reference and repeat give the same 40 integers, the 17 trusted logs do not change by a byte. The reference keeps its processors busy 1.3 % of the time, the
+  never-sleeping mutant 100 % at every mark from the first (3 s of 30). So the limit can stand far from both and does not move with the cluster's load, as the processor budget does (213 s one day, 282 s another for the same 20 seeds). `kt19b` writes the kit code.
+- **YubiKey's texts** (`yk21`, `0f715005`, 281 tests): one wording of the erase rule in four places, a sketch of the two sectors tested against the firmware's constants, ring, pair and stale in the glossary. Changed in review: "appears when the supply was cut during a write" left out the other cause of the line (a slot that was not blank).
+- **CargoLog's image files** (`cl07a`, `df05f4d1`, 160 tests): Dockerfile, manifest, guide to `cargo.log`; no image built yet, the baseline rests on seed 1.

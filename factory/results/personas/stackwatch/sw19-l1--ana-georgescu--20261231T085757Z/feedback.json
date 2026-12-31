@@ -1,0 +1,43 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "struct arch_esf field layout: neither basic_frame nor direct pc/lr members compiled, and the build error only reported the first missing member", "minutes": 12, "resolved_by": "repeated build errors, then scanning the raw esf memory for the stacked frame"},
+    {"what": "interrupt fault record was zeroed because I filtered IPSR <= 63, while the stacked xPSR IPSR is IRQ 62 + 16 = 78", "minutes": 6, "resolved_by": "console fault dump showing xPSR 0x2100004e"}
+  ],
+  "confusing_terms": [
+    "basic frame",
+    "stacked link register, as stacked",
+    "context 0/1 thread vs interrupt",
+    "acknowledgement owed and remembered over resets",
+    "four record slots and last three survive everything"
+  ],
+  "best_moment": "Seeing the boot frame, ring, pump hold and ack all pass on a fresh seed right after fixing the IPSR check.",
+  "worst_moment": "Discovering by trial and build error that arch_esf has no obvious documented field names, so I ended up scanning raw memory for the frame.",
+  "suggestions": [
+    "Document the arch_esf layout available in this Zephyr version, or provide a small helper/field name in watch.h.",
+    "Have the build report all missing arch_esf member errors at once rather than stopping at the first.",
+    "State explicitly whether panic passes esf == NULL and how pc/lr are expected for panic.",
+    "Make check compile watch.c too, not only watch_pure.c, so build errors are caught without spending a twin run."
+  ],
+  "session_rules": [
+    "The typing budget counts new or rewritten lines and makes a slow first draft expensive; trimming blank lines did not always reduce the reported count.",
+    "Block cost is charged linearly above the pace (152 lines cost 38 minutes), which is stricter than a normal lab session.",
+    "Not knowing the remaining run budget when a build fails is awkward, because build failures still consume twin runs.",
+    "The 160-line hard allowance was tight for two files when the starter layout was unknown."
+  ],
+  "quote": "A solid embedded crash-recorder lab with realistic persistence and pump ordering, but the arch_esf access and the typing-budget rules need cleanup before students see it."
+}

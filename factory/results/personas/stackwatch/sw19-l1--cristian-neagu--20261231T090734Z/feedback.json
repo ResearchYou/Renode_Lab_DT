@@ -1,0 +1,32 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "my helper named crc8 collided with Zephyr's crc8 and broke the firmware build", "minutes": 1, "resolved_by": "compiler error message"}
+  ],
+  "confusing_terms": ["CRC-8 no reflection/no final XOR wording", "stacked link register as stacked", "torn slot"],
+  "best_moment": "Seeing 24/24 green on the second run after one quick rename.",
+  "worst_moment": "The first twin run failed at build over a name collision with a Zephyr CRC function.",
+  "suggestions": [
+    "Tell the starter that Zephyr's crc.h already declares crc8, or pick a less collision-prone helper name hint.",
+    "Show the failing build error compactly without repeating the same compiler line three times in the report."
+  ],
+  "session_rules": [
+    "Counting typed lines per block is unusual; the 100-line allowance hit me immediately and made the first block charge 40 minutes.",
+    "The block clock and run limits add pressure but fit the hackathon mindset; having run-twin --last free is nice."
+  ],
+  "quote": "It's a solid embedded crash-recorder task, and the pure functions plus twin make it easy to get green fast if you don't trip on Zephyr name collisions."
+}

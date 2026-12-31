@@ -1,0 +1,39 @@
+[PASS] Your two files build: your files built
+[PASS] The pure functions return the stated values: 62 of 62 cases right
+[PASS] The grader's own files are unchanged after your build: 104856 trusted files unchanged
+seed 907640421 (SW_SEED=<n> replays one)
+renode seed 907640421: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 6.329, 'cpu_seconds': 6.287, 'cpu_budget_seconds': 20.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.037, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 4.119984, 'virtual_seconds': 4.119984, 'reached_seconds': None}
+the bench's log of this run: /workspace/output/bench.log
+[PASS] The simulation runs to its end: Renode reached 4.11998 s
+[PASS] Every crash leaves one new valid record: passed with seed 907640421
+[PASS] The record says what happened: passed with seed 907640421
+[PASS] The records are numbered and the last ones are kept: passed with seed 907640421
+[PASS] Every boot reports the newest record: passed with seed 907640421
+[PASS] The pump is off at once when the firmware dies: passed with seed 907640421
+[PASS] The pump waits for the acknowledgement: passed with seed 907640421
+[PASS] A healthy life changes nothing: passed with seed 907640421
+[PASS] A stack overflow is recorded: passed with seed 907640421
+[PASS] A job that does not return is recorded: passed with seed 907640421
+[PASS] A cut write loses nothing older: passed with seed 907640421
+[PASS] A death that left nothing is named at the next boot: passed with seed 907640421
+wall seconds: {'build': 28.6, 'host': 0.1, 'renode': 6.329, 'total': 36.7}
+LAB_RESULT scenario=stm32f4-stackwatch variant=level-2 passed=1 score=36/36 checks=15/15 task=5/5 verdict=pass
+=== Report ===
+36 of 36 points; task progress 5 of 5 checks beyond the starter
+[PASS] Your two files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] Every crash leaves one new valid record
+[PASS] The record says what happened
+[PASS] The records are numbered and the last ones are kept
+[PASS] Every boot reports the newest record
+[PASS] The pump is off at once when the firmware dies
+[PASS] The pump waits for the acknowledgement
+[PASS] A healthy life changes nothing
+[PASS] A stack overflow is recorded
+[PASS] A job that does not return is recorded
+[PASS] A cut write loses nothing older
+[PASS] A death that left nothing is named at the next boot
+Full log: logs/run-01.log
+Full report: output/report.html

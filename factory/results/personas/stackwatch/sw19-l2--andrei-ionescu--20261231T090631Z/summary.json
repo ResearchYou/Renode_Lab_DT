@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw19-l2--andrei-ionescu--20261231T090631Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/stackwatch:sw19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 21.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 74,
+      "minutes": 21.1,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 462949,
+        "output": 4855,
+        "reasoning": 15105
+      },
+      "wall_seconds": 202.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T09:09:03Z",
+      "minute": 21.14,
+      "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+      "wall_seconds": 42.2,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 36.819,
+      "memory_peak_bytes": 953421824,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw19-l2",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "9eb29d9cb612734287452040f0a06b0954ffba9f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sw06-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now sw19-l1, sw19-l2); sw06-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sw19-l1, sw19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw19pair/l2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/sw19mx/l2-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7"
+  ],
+  "tokens_total": {
+    "input": 462949,
+    "output": 4855,
+    "reasoning": 15105
+  },
+  "wall_seconds": 202.5,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "devicetree",
+      "Kconfig",
+      "west",
+      "torn slot",
+      "pump"
+    ],
+    "best_moment": "The first twin run came back 15/15 and 36/36, so the timer-based supervision and the persisted unfinished-job state both worked immediately.",
+    "worst_moment": "The Zephyr tooling and terminology felt foreign compared with STM32CubeIDE and Keil, and I had to guess at k_timer and K_ERR_STACK_CHK_FAIL without real IDE error messages.",
+    "suggestions": [
+      "Show the bench log excerpts and failing check details directly in the terminal output instead of burying them in output/bench.log.",
+      "Add a short Zephyr API cheat sheet for k_timer and fatal reasons next to the starter files.",
+      "Make the store word map explicit in watch.h so nobody accidentally overwrites the acknowledgement word at 64 like I nearly did."
+    ],
+    "session_rules": [
+      "The block clock and typed-line allowance were not visible in the workspace and the pace penalty cost me extra session minutes without warning until the tool printed it.",
+      "Having a 140-line hard allowance on top of the 70-line pace is unusual; in industry nobody counts typed lines, only commits.",
+      "Twelve twin runs and three hints were plenty for this task."
+    ],
+    "quote": "It is a decent embedded debugging challenge once you survive the Zephyr vocabulary, and I passed it on the first run, but the tooling feels like a research lab rather than industry."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

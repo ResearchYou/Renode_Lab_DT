@@ -1,0 +1,266 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw19-l1--ana-georgescu--20261231T085757Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/stackwatch:sw19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 41.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 152,
+      "minutes": 38.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 1864291,
+        "output": 11945,
+        "reasoning": 23708
+      },
+      "wall_seconds": 311.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 1015686,
+        "output": 2902,
+        "reasoning": 9699
+      },
+      "wall_seconds": 270.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T09:02:39Z",
+      "minute": 38.0,
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 18.4,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 11.934,
+      "memory_peak_bytes": 679714816,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:03:13Z",
+      "minute": 38.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 19.5,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.521,
+      "memory_peak_bytes": 668712960,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:03:42Z",
+      "minute": 38.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 16.3,
+      "queue_seconds": 6.0,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 10.341,
+      "memory_peak_bytes": 680357888,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:05:16Z",
+      "minute": 41.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 43.2,
+      "queue_seconds": 6.4,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 36.835,
+      "memory_peak_bytes": 948285440,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:06:49Z",
+      "minute": 41.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 43.2,
+      "queue_seconds": 6.5,
+      "n": 5,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 36.685,
+      "memory_peak_bytes": 967942144,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T09:01:33Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw19-l1",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "9eb29d9cb612734287452040f0a06b0954ffba9f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "UNKNOWN"
+      }
+    },
+    "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sw06-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now sw19-l1, sw19-l2); sw06-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sw19-l1, sw19-l2).",
+      "Gate item (m) repeatable is UNKNOWN: one machine, created in trusted/tools/gen_resc.py; sw19-l1: no two reference rows with the same environment in one batch."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw19pair/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/sw19mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6"
+  ],
+  "tokens_total": {
+    "input": 2879977,
+    "output": 14847,
+    "reasoning": 33407
+  },
+  "wall_seconds": 582.6,
+  "queue_seconds_total": 31.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "struct arch_esf field layout: neither basic_frame nor direct pc/lr members compiled, and the build error only reported the first missing member",
+        "minutes": 12,
+        "resolved_by": "repeated build errors, then scanning the raw esf memory for the stacked frame"
+      },
+      {
+        "what": "interrupt fault record was zeroed because I filtered IPSR <= 63, while the stacked xPSR IPSR is IRQ 62 + 16 = 78",
+        "minutes": 6,
+        "resolved_by": "console fault dump showing xPSR 0x2100004e"
+      }
+    ],
+    "confusing_terms": [
+      "basic frame",
+      "stacked link register, as stacked",
+      "context 0/1 thread vs interrupt",
+      "acknowledgement owed and remembered over resets",
+      "four record slots and last three survive everything"
+    ],
+    "best_moment": "Seeing the boot frame, ring, pump hold and ack all pass on a fresh seed right after fixing the IPSR check.",
+    "worst_moment": "Discovering by trial and build error that arch_esf has no obvious documented field names, so I ended up scanning raw memory for the frame.",
+    "suggestions": [
+      "Document the arch_esf layout available in this Zephyr version, or provide a small helper/field name in watch.h.",
+      "Have the build report all missing arch_esf member errors at once rather than stopping at the first.",
+      "State explicitly whether panic passes esf == NULL and how pc/lr are expected for panic.",
+      "Make check compile watch.c too, not only watch_pure.c, so build errors are caught without spending a twin run."
+    ],
+    "session_rules": [
+      "The typing budget counts new or rewritten lines and makes a slow first draft expensive; trimming blank lines did not always reduce the reported count.",
+      "Block cost is charged linearly above the pace (152 lines cost 38 minutes), which is stricter than a normal lab session.",
+      "Not knowing the remaining run budget when a build fails is awkward, because build failures still consume twin runs.",
+      "The 160-line hard allowance was tight for two files when the starter layout was unknown."
+    ],
+    "quote": "A solid embedded crash-recorder lab with realistic persistence and pump ordering, but the arch_esf access and the typing-budget rules need cleanup before students see it."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

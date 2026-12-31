@@ -1,0 +1,232 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw19-l1--darius-stan--20261231T085728Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/stackwatch:sw19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 75.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 133095,
+        "output": 1901,
+        "reasoning": 1578
+      },
+      "wall_seconds": 38.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 565715,
+        "output": 4000,
+        "reasoning": 5407
+      },
+      "wall_seconds": 81.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 5,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 300105,
+        "output": 1377,
+        "reasoning": 263
+      },
+      "wall_seconds": 71.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:59:34Z",
+      "minute": 73.0,
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 16.4,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 10.197,
+      "memory_peak_bytes": 656867328,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:59:55Z",
+      "minute": 75.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 40.2,
+      "queue_seconds": 4.5,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.726,
+      "memory_peak_bytes": 942792704,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 2,
+      "at": "2026-12-31T08:58:46Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T08:57:56Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw19-l1",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "9eb29d9cb612734287452040f0a06b0954ffba9f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "UNKNOWN"
+      }
+    },
+    "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sw06-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now sw19-l1, sw19-l2); sw06-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sw19-l1, sw19-l2).",
+      "Gate item (m) repeatable is UNKNOWN: one machine, created in trusted/tools/gen_resc.py; sw19-l1: no two reference rows with the same environment in one batch."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw19pair/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/sw19mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6"
+  ],
+  "tokens_total": {
+    "input": 998915,
+    "output": 7278,
+    "reasoning": 7248
+  },
+  "wall_seconds": 191.3,
+  "queue_seconds_total": 10.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 90,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "watch_pure.c failed to build because my helper crc8 clashed with a Zephyr header name",
+        "minutes": 5,
+        "resolved_by": "compiler error"
+      },
+      {
+        "what": "figuring out where pc, lr and context come from in the fatal hook (esf fields, interrupt check)",
+        "minutes": 10,
+        "resolved_by": "problem.md table and guessing esf->basic.xpsr"
+      }
+    ],
+    "confusing_terms": [
+      "stacked program counter",
+      "arch_esf / esf->basic.xpsr",
+      "torn record",
+      "settling delay",
+      "grain of the given wait"
+    ],
+    "best_moment": "Seeing 24/24 green on the first real twin run after only renaming crc8.",
+    "worst_moment": "The build failing on a name clash called crc8 when the problem says to include zephyr/sys/crc.h.",
+    "suggestions": [
+      "Put the input/output examples and the field table at the very top, the prose is way too long.",
+      "Mention the available esf fields (pc, lr, xpsr) in watch.h or the statement instead of making me guess.",
+      "Don't declare a crc8 helper in the Zephyr header if students are expected to write one."
+    ],
+    "session_rules": [
+      "The typing line limit is annoying when a whole handler needs writing in one go; I had to delete code and re-add it next block.",
+      "Block time charging based on typed lines is weird: writing 45 lines cost 45 minutes.",
+      "Runs are limited to 4 per block but the twin takes 2-4 minutes each, that part felt fine."
+    ],
+    "quote": "Cool sim, way too much reading, but the examples made the pure part easy and I got full points."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

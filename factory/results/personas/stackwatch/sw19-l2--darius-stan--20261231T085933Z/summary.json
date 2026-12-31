@@ -1,0 +1,213 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw19-l2--darius-stan--20261231T085933Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/stackwatch:sw19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 85.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 321494,
+        "output": 1859,
+        "reasoning": 11008
+      },
+      "wall_seconds": 112.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 31.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 172197,
+        "output": 1436,
+        "reasoning": 1964
+      },
+      "wall_seconds": 26.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 606530,
+        "output": 2350,
+        "reasoning": 1571
+      },
+      "wall_seconds": 125.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T09:02:07Z",
+      "minute": 86.0,
+      "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+      "wall_seconds": 40.1,
+      "queue_seconds": 4.3,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.767,
+      "memory_peak_bytes": 949751808,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:03:09Z",
+      "minute": 85.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+      "wall_seconds": 43.3,
+      "queue_seconds": 7.0,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 36.31,
+      "memory_peak_bytes": 948494336,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw19-l2",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "9eb29d9cb612734287452040f0a06b0954ffba9f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "UNKNOWN"
+      }
+    },
+    "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sw06-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now sw19-l1, sw19-l2); sw06-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sw19-l1, sw19-l2).",
+      "Gate item (m) repeatable is UNKNOWN: one machine, created in trusted/tools/gen_resc.py; sw19-l2: no two reference rows with the same environment in one batch."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw19pair/l2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/sw19mx/l2-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7"
+  ],
+  "tokens_total": {
+    "input": 1100221,
+    "output": 5645,
+    "reasoning": 14543
+  },
+  "wall_seconds": 264.0,
+  "queue_seconds_total": 11.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After a cut in the middle of a record, I was not sure if the next boot should report the previous record or write a silent one. I cleared the active marker too early and failed silent-death.",
+        "minutes": 15,
+        "resolved_by": "reading the failed check and bench.log"
+      }
+    ],
+    "confusing_terms": [
+      "torn slot",
+      "silent record is owed",
+      "baseline sequence",
+      "context 0",
+      "pc/lr fields"
+    ],
+    "best_moment": "Seeing the second run print 36/36 and verdict pass after just one small fix.",
+    "worst_moment": "First run scored 33/36 with only silent-death red, which was annoying because I thought I was done.",
+    "suggestions": [
+      "Make the statement shorter and put a small timeline example for cut and silent death.",
+      "Show one concrete expected store layout for the user words 64..127.",
+      "The report should say directly which job the missing silent record belonged to."
+    ],
+    "session_rules": [
+      "Typing lines per block felt like an online judge limit; counting typed lines but not deletions is strange, deleting a line and rewriting it should maybe be free too.",
+      "Only 4 runs per block and 18 total is fine, I used 2 runs.",
+      "The 20-minute block cutting me off mid-edit was weird because I was in the flow.",
+      "Checks were free and useful, I did not need hints."
+    ],
+    "quote": "Cool sim, scary C, but it actually works and the report tells you where it hurts."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

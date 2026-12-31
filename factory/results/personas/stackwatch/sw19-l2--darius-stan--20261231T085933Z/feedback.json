@@ -1,0 +1,35 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 3, 4, 3, 3, 2, 4, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "After a cut in the middle of a record, I was not sure if the next boot should report the previous record or write a silent one. I cleared the active marker too early and failed silent-death.", "minutes": 15, "resolved_by": "reading the failed check and bench.log"}
+  ],
+  "confusing_terms": ["torn slot", "silent record is owed", "baseline sequence", "context 0", "pc/lr fields"],
+  "best_moment": "Seeing the second run print 36/36 and verdict pass after just one small fix.",
+  "worst_moment": "First run scored 33/36 with only silent-death red, which was annoying because I thought I was done.",
+  "suggestions": [
+    "Make the statement shorter and put a small timeline example for cut and silent death.",
+    "Show one concrete expected store layout for the user words 64..127.",
+    "The report should say directly which job the missing silent record belonged to."
+  ],
+  "session_rules": [
+    "Typing lines per block felt like an online judge limit; counting typed lines but not deletions is strange, deleting a line and rewriting it should maybe be free too.",
+    "Only 4 runs per block and 18 total is fine, I used 2 runs.",
+    "The 20-minute block cutting me off mid-edit was weird because I was in the flow.",
+    "Checks were free and useful, I did not need hints."
+  ],
+  "quote": "Cool sim, scary C, but it actually works and the report tells you where it hurts."
+}

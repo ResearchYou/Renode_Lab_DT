@@ -23,6 +23,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | PinVault | record | `pinvault/scenario` | `5a0f3ed` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 5 solution) |
 | MeterLink | record | `stm32f4/meterlink` | `f3df682` | 18 | L1: 2, L2: 2 | L1: 206, L2: 137 | 8 | 43 (L1: 25 killed, 9 solution; L2: 24 killed, 1 red_team, 15 solution) |
 | MedPanel | record | `stm32f4/medpanel` | `541cca1` | 18 | L1: 2, L2: 8 | L1: 157, L2: 96 | 8 | 40 (L1: 20 killed, 11 solution; L2: 36 killed, 12 solution) |
+| PartiSafe | record | `stm32f4/partisafe` | `5cd3bdc` | 19 | L1: 2, L2: 2 | L1: 134, L2: 46 | 8 | 41 (L1: 21 killed, 6 red_team, 7 solution; L2: 25 killed, 6 red_team, 11 solution) |
 | GaraVoce | record | `dev/garavoce-pace-marks` | `779542d` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 | CarpatSat | record | `carpatsat/scenario` | `cafe4a4` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 10 solution) |
 | TideMark | record | `dev/tidemark-pace-marks` | `4c1767e` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 3 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
@@ -82,6 +83,8 @@ judged tree, from its own copy or from the name of the base image.
 | MeterLink | 2 | `lk19-l2` | b1831cf | ed2cb14d0c5c | 1.8.0 | 3 of 3 | 1 of 1 | 24 of 24 | 0 | 0 |
 | MedPanel | 1 | `mp16-l1` | c5a4e9a | 0d2313fd778d | 1.8.0 | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
 | MedPanel | 2 | `mp16-l2` | c5a4e9a | 858c716daf02 | 1.8.0 | 3 of 3 | 1 of 1 | 36 of 36 | 0 | 0 |
+| PartiSafe | 1 | `pt01-l1` | d2ce97f | fd3e98d4e7dc | 1.8.0 | 3 of 3 | 1 of 1 | 21 of 21 | 0 | 0 |
+| PartiSafe | 2 | `pt01-l2` | d2ce97f | 0a1fa896dfe5 | 1.8.0 | 3 of 3 | 1 of 1 | 25 of 25 | 0 | 0 |
 | GaraVoce | 1 | `gv06-l1` | 8f154c1 | 3ccec023c993 | 1.7.0 | 29 of 29 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv06-l2` | 8f154c1 | 98e10c73be7e | 1.7.0 | 31 of 31 | 3 of 3 | 31 of 31 | 0 | 0 |
 | CarpatSat | 1 | `cs17-l1` | c7206cc | 4f1c56b6b734 | 1.7.0 | 3 of 3 | 3 of 3 | 8 of 8 | 0 | 0 |
@@ -143,6 +146,8 @@ judged tree, from its own copy or from the name of the base image.
 | MeterLink | 2 | firmware with levels/2/firmware | 137 | `src/meterlink.c` 124, `src/ml_frame.c` 13 |
 | MedPanel | 1 | firmware | 157 | `src/medpanel.c` 110, `src/mp_pure.c` 47 |
 | MedPanel | 2 | firmware with levels/2/firmware | 96 | `src/medpanel.c` 96 |
+| PartiSafe | 1 | firmware | 134 | `src/supervisor.c` 87, `src/ps_pure.c` 47 |
+| PartiSafe | 2 | firmware with levels/2/firmware | 46 | `src/supervisor.c` 31, `src/ps_pure.c` 15 |
 | GaraVoce | 1 | firmware | 54 | `src/notch.c` 16, `src/engine.c` 14, `src/fir.c` 13, `src/q15.c` 6, `src/notch_state.h` 3, `src/fir_state.h` 2 |
 | GaraVoce | 2 | firmware with levels/2/firmware | 40 | `src/notch.c` 19, `src/engine.c` 9, `src/gain.c` 6, `src/notch_state.h` 4, `src/gain_state.h` 2 |
 | CarpatSat | 1 | firmware | 188 | `src/modes.c` 53, `src/telecommand.c` 51, `src/ccsds.c` 34, `src/record.c` 15, `src/housekeeping.c` 12, `src/planner.c` 12, `src/fault.c` 11 (its reference is the starter of level 2, whose open stubs count too) |
@@ -185,6 +190,7 @@ baseline is given per level).
 - PinVault: **build**, native-tests, **trusted-inputs**, run-completes, answers, bolt, lockout, battery-pull, constant-time, slot-hiding, journal-cuts, tamper, pin-change, wear
 - MeterLink: **build**, host-tests, **trusted-inputs**, run-completes, framing, connect, reads, split, sequence, ignores, long, frame-size, window-limit, window-used, not-ready, retransmit, once, idle-end
 - MedPanel: **build**, host-tests, **trusted-inputs**, run-completes, encoder, step, status, alarm, priority, onset, hysteresis, spike, latch, ack, silence, resound, buzzer, lamp
+- PartiSafe: **build**, host-tests, **trusted-inputs**, run-completes, unprivileged, honest, wall-write, wall-read, report, held, restart, backoff, deadline, range, copy, object, quarantine, once, heartbeat
 - GaraVoce: **build**, native-tests, **trusted-inputs**, run-completes, stream-order, block-deadline, filter-accuracy, whine-rejection, hum-rejection, idle-noise, loud-passage, gain-ramp, clock-loss
 - CarpatSat: **build**, native-tests, **trusted-inputs**, run-completes, hk-packets, hk-truth, commands-accepted, commands-refused, safe-mode, mode-logic, bus-discipline, energy-floor, payload-yield, power-cut, latch-up, adcs-recovery
 - TideMark: **build**, host-tests, **trusted-inputs**, reset-timing, identity, prom-crc, busy-read, raw-one-frame, line-period, line-values, protocol, fifo-config, fifo-drain, fifo-overrun, fifo-samples, por-recovery, boot-retry, run-completes
@@ -299,6 +305,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | MedPanel | `mp15-l2` | 6 | 6 | 6 | 35 | 72.5 | 0 | 0 | 5 |
 | MedPanel | `mp16-l1` (current) | 6 | 6 | 6 | 44.6 | 73.8 | 0 | 0 | 4 |
 | MedPanel | `mp16-l2` (current) | 6 | 6 | 6 | 33.2 | 71.2 | 0 | 0 | 3 |
+| PartiSafe | no round | | | | | | | | |
 | GaraVoce | `gv04-l1` | 6 | 6 | 6 | 37 | 73.8 | 0 | 0 | 2 |
 | GaraVoce | `gv04-l2` | 6 | 6 | 6 | 36.2 | 69.2 | 1 | 0 | 3 |
 | CarpatSat | `cs13-l1` | 6 | 6 | 6 | 50.4 | 76.7 | 0 | 0 | 5 |
@@ -331,6 +338,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuietTick | `qt07d-l1` (current) | 6 | 6 | 6 | 46.2 | 72.5 | 2 | 0 | 2 |
 | StackWatch | `sw06-l1` | 6 | 6 | 6 | 56.8 | 66.2 | 6 | 0 | 2 |
 | StackWatch | `sw06-l2` | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
+| StackWatch | `sw19-l2` (current) | 3 | 3 | 3 | 25 | 67.5 | 0 | 0 | 1 |
+| StackWatch | `sw19-l1` (current) | 4 | 4 | 4 | 40.5 | 70.6 | 1 | 0 | 1 |
 | TurnKeeper | `bn06-l1` | 6 | 6 | 6 | 53.4 | 75.8 | 0 | 0 | 6 |
 | TurnKeeper | `bn06-l2` | 6 | 6 | 4 | 76.7 | 56.7 | 7 | 0 | 0 |
 | TurnKeeper | `bn08-l1` (current) | 6 | 6 | 6 | 72.5 | 70.8 | 0 | 0 | 5 |
@@ -356,6 +365,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PinVault | `pv12-l1`, `pv12-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
 | MeterLink | `lk19-l1`, `lk19-l2` | none | `lk12-l1`, `lk12-l2`, `lk18-l2`, `lk18-l1`, `lk19-l2`, `lk19-l1` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2`, `lk18-l1`, `lk18-l2`, `lk19-l1`, `lk19-l2` | none |
 | MedPanel | `mp16-l1`, `mp16-l2` | none | `mp15-l1`, `mp15-l2`, `mp16-l1`, `mp16-l2` | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp15-l1`, `mp15-l2`, `mp16-l1`, `mp16-l2` | none |
+| PartiSafe | `pt01-l1`, `pt01-l2` | none | none | `pb06a-l1`, `pb06a-l2`, `pb06b-l1`, `pb06b-l2`, `pb06c-l1`, `pb06c-l2` | none |
 | GaraVoce | `gv06-l1`, `gv06-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs17-l1`, `cs17-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1`, `cs17-l2` | `cs12-l1` | none |
 | TideMark | `tm13-l1`, `tm13-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |
@@ -363,6 +373,6 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | `uv18-l1`, `uv18-l2`, `uv18-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3` | none | none |
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt07d-l1`, `qt07d-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
-| StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2` | `sw05d-lN` | none |
+| StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2`, `sw19-l2`, `sw19-l1` | `sw05d-lN` | none |
 | TurnKeeper | `bn08-l1`, `bn08-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2` | `bn05e-l1`, `bn08-l1`, `bn08-l2` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |

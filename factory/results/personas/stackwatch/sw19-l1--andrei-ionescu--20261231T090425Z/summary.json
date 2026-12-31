@@ -1,0 +1,163 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw19-l1--andrei-ionescu--20261231T090425Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/stackwatch:sw19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 35.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 123,
+      "minutes": 35.1,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 287998,
+        "output": 4932,
+        "reasoning": 6009
+      },
+      "wall_seconds": 169.9,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T09:06:27Z",
+      "minute": 35.14,
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 41.2,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.994,
+      "memory_peak_bytes": 944611328,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T09:05:01Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw19-l1",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "9eb29d9cb612734287452040f0a06b0954ffba9f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sw06-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now sw19-l1, sw19-l2); sw06-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sw19-l1, sw19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw19pair/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/sw19mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6"
+  ],
+  "tokens_total": {
+    "input": 287998,
+    "output": 4932,
+    "reasoning": 6009
+  },
+  "wall_seconds": 169.9,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "twin (the problem calls the emulator a twin; it is just Renode)",
+      "store (a made-up 128-word non-volatile API instead of flash or backup SRAM)",
+      "acknowledgement of a boot report and why the pump hold depends on it"
+    ],
+    "best_moment": "The pure functions went 22/22 on the first check and the first full run came back 24/24 with no hints.",
+    "worst_moment": "Typing one big chunk of watch.c pushed me over the block pace and the timing penalty cost me most of the session for no good reason.",
+    "suggestions": [
+      "Make the task harder for people who already know bare-metal C: level 1 is almost all pure functions and a single fatal hook.",
+      "Do not call the emulated hardware a 'twin' when it is just a Renode machine; call it what it is.",
+      "Show the actual store initial state and say explicitly whether word 0 of an erased store is 0.",
+      "Use realistic persistence (flash page or backup SRAM with a HAL-style driver) instead of a 128-word register block.",
+      "State the panic record's pc/lr source clearly; I only found out esf works for k_panic by running it."
+    ],
+    "session_rules": [
+      "The 70-line typing pace is aggressive for writing a whole file in one go; I wrote 123 lines and the block was billed 35 minutes for what was maybe 20 minutes of real work.",
+      "The block time accounting is not something a person in the lab would ever see; it feels like an exam proctor watching the keyboard."
+    ],
+    "quote": "It is a clean little crash-recorder exercise and I passed it in one run with no hints, but the toy store API and the Zephyr-specific fatal hook are not much like what I do on STM32 at work."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
