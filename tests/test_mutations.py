@@ -10,8 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "trusted/native"), str(ROOT / "trusted/model"),
-                str(Path.home() / "Renode_Lab_DT-factory/factory/kit")]
+sys.path[:0] = [str(ROOT / "trusted/native"), str(ROOT / "trusted/model")]
 import suite  # noqa: E402
 
 MUTATIONS = ROOT / "trusted/mutations"
@@ -46,7 +45,7 @@ def patched(patch, level, tmp_path):
     return app
 
 
-@pytest.mark.parametrize("level,mutants", [(1, 19), (2, 41)])
+@pytest.mark.parametrize("level,mutants", [(1, 20), (2, 42)])
 def test_expected_names_every_patch_and_alternative(level, mutants):
     assert len(patches(level)) == mutants
     assert len(alternatives(level)) >= 3
@@ -104,3 +103,15 @@ def test_an_on_target_patch_changes_only_what_the_target_compiles(tmp_path, patc
     text = (patched(patch, level, tmp_path) / "src/meter_pure.c").read_text().splitlines()
     assert "only under __arm__" in patch.read_text().splitlines()[0] and "#ifdef __arm__" in text
     assert host_view(text) == reference.read_text().splitlines()
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_matrix_pack_holds_every_row_of_expected(level, tmp_path):
+    import pack_rows
+    from labkit.matrix import parse_expected
+    assert pack_rows.main(["--level", str(level), "--part", "all", "--out", str(tmp_path / "pack")]) == 0
+    lines = [x for x in (tmp_path / "pack/ROWS.tsv").read_text().splitlines() if not x.startswith("#")]
+    rows = {label: rest for label, *rest in (x.split("\t") for x in lines)}
+    assert len(rows) == len(lines) and rows["reference@s1"] == rows["reference@s1-again"]
+    expected = parse_expected((MUTATIONS / "EXPECTED").read_text(), str(level))
+    assert {label.split("@")[0] for label in rows} == set(expected.mutants) | {"reference"}

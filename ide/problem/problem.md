@@ -112,8 +112,12 @@ the time to look for in `peer.log`. When several checks fail, read them in this 
 `host-tests`, `run-completes`, `idle-cost` (a stopped processor explains everything after it), then
 `answers`, `temp-grid`, `pulse-count`, `temp-value`, `answer-deadline`.
 
-The simulation has a processor budget: a firmware that never sleeps makes it so slow that it is
-stopped, and `run-completes` fails.
+The bench stops the processor after more than 2 000 000 instructions in 100 ms and `idle-cost`
+fails. A run also ends at once, and fails, when your code jumps to an address where the chip has
+neither RAM nor flash; the report names the address. A run may use 50 s of processor time of the
+emulator (the reference has needed up to 14.2 s). A run stopped at this limit before half of its
+30 virtual seconds fails: some loops that never sleep slow the emulation that much. Stopped at half
+or later, it is not judged: the grading machine was probably busy, so run it again.
 
 ## What the twin cannot see
 

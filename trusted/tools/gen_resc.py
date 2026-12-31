@@ -3,9 +3,24 @@
 from __future__ import annotations
 
 import argparse
+import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+KIT = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+if not (KIT / "labkit").is_dir():
+    KIT = Path.home() / "Renode_Lab_DT-factory/factory/kit"
+sys.path.append(str(KIT))
+from labkit.resc import end_marker, mark_token, paced_run  # noqa: E402
+
+# The run is cut into slices; after each but the last the script notes how far it is and how many instructions
+# the machine has executed (labkit reads both).
+MARKS = 10
+BUSY_MACHINES = ("meter",)
+# Memory of Renode's stm32f4_discovery-kit.repl that the board does not have: 256 MiB at 0x60000000 and two
+# writable ROM banks.  Code that jumps there would slide through zeros until the memory of the pod is used up.
+UNREGISTER = ("fsmcBank1", "rom1", "rom2")
 
 
 def seconds_of(plan: Path) -> float:
@@ -16,12 +31,14 @@ def seconds_of(plan: Path) -> float:
 
 
 def script(*, elf: Path, plan: Path, out: Path) -> str:
-    secs = seconds_of(plan) + 0.01
+    planned = seconds_of(plan)
+    secs = planned + 0.01
     return "\n".join([
         f"include @{ROOT / 'trusted/renode/MeterPeer.cs'}",
         "logLevel 3",
         'mach create "meter"',
         "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+        *[f"sysbus Unregister sysbus.{name}" for name in UNREGISTER],
         "sysbus.nvic Frequency 168000000",
         'machine LoadPlatformDescriptionFromString '
         '"peer: Miscellaneous.MeterPeer @ sysbus 0x50000000 { IRQ -> nvic@62 }"',
@@ -32,8 +49,9 @@ def script(*, elf: Path, plan: Path, out: Path) -> str:
         'emulation SetGlobalQuantum "00:00:00.000100"',
         "emulation SetGlobalAdvanceImmediately true",
         "emulation SetGlobalSerialExecution true",
-        f'emulation RunFor "00:00:{secs:09.6f}"',
+        *paced_run(secs, marks=MARKS, quantum_s=0.0001, token=mark_token(), busy=BUSY_MACHINES),
         "sysbus.peer Finish",
+        *end_marker(planned),
         "quit",
     ]) + "\n"
 

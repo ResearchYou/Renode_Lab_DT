@@ -14,7 +14,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "trusted/model"), os.environ.get("LABKIT_DIR", "/opt/labkit")]
+KIT = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+if not (KIT / "labkit").is_dir():
+    KIT = Path.home() / "Renode_Lab_DT-factory/factory/kit"
+sys.path[:0] = [str(ROOT / "trusted/model"), str(KIT)]
 import meter  # noqa: E402
 from labkit.hostjudge import Case  # noqa: E402
 

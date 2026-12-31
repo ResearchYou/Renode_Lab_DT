@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Write docs/margins.json (lab.margins/1) from the reference rows flown through each image.
 
-    python3 -B tests/margins.py ~/lab-runs/qt07      # holds marginsd-l1, marginsd-l2 (lab batch --full-output)
+    python3 -B tests/margins.py --commit C --tag TAG ~/lab-runs/TAGmx    # what fly-matrix wrote: l<N>-first, l<N>-rest
 
 Every value is read from the run's results.json or counted again from its peer.log and plan.txt.
 """
+import argparse
 import json
+import os
 import statistics
 import sys
 from bisect import bisect_left, bisect_right
@@ -13,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/model"),
-                str(Path.home() / "Renode_Lab_DT-factory/factory/kit")]
+                str(Path(os.environ.get("LABKIT_DIR", Path.home() / "Renode_Lab_DT-factory/factory/kit")))]
 import grade  # noqa: E402
 import judge as run_judge  # noqa: E402
 import meter  # noqa: E402
@@ -56,20 +58,25 @@ def row(check, level, quantity, unit, limit, values, drawn, sense="max"):
             "margin": round(sign * (limit - values[worst]) / limit, 4)}
 
 
-def main(runs: Path):
+def flown(runs: Path, level: int, seed: int) -> Path:
+    """The run directory of the reference at one seed, in whichever part of the level's flight it is."""
+    found = sorted(runs.glob(f"l{level}-*/**/reference@s{seed}/results.json"))
+    assert len(found) == 1, (level, seed, found)
+    return found[0].parent
+
+
+def main(runs: Path, commit: str, tag: str):
     margins, counted, cpus = [], [], {}
-    commit = None
     for level in (1, 2):
-        batch = runs / f"marginsd-l{level}/output/batch"
         m, c, cpu = {}, {}, {}
         for seed in SEEDS:
-            folder = batch / f"reference@s{seed}"
+            folder = flown(runs, level, seed)
             doc = json.loads((folder / "results.json").read_text())
             assert doc["passed"] and doc["run"]["seed"] == seed, folder
             m[seed], cpu[seed] = doc["run"]["measures"], doc["run"]["renode_cpu_seconds"]
             c[seed] = counts(folder / "output", level)
         cpus[level] = (min(cpu.values()), statistics.median(cpu.values()), max(cpu.values()))
-        drawn = f"qt07-marginsd-l{level}, image quiettick:qt07d-l{level}, seeds 1..10 and 50001..50010"
+        drawn = f"{runs.name}, image quiettick:{tag}-l{level}, seeds 1..10 and 50001..50010"
 
         def of(key, source=m):
             return {s: v[key] for s, v in source.items()}
@@ -109,10 +116,7 @@ def main(runs: Path):
             count("deferred-deadline", "deferred answer before t", "us", 0, of("defer_early"),
                   "Its answer must not be sent before t has passed since the request's last byte.",
                   solutions=SOLUTIONS_L2)
-    images = [f"quiettick:qt07d-l{level}" for level in (1, 2)]
-    record = json.loads(next((Path.home() / "lab-runs/_builds").glob("*quiettick-qt07d-l1-*.json")).read_text()) \
-        if list((Path.home() / "lab-runs/_builds").glob("*quiettick-qt07d-l1-*.json")) else {}
-    commit = str(record.get("revision", "c8af3dd2"))[:8]
+    images = [f"quiettick:{tag}-l{level}" for level in (1, 2)]
     doc = {"schema": "lab.margins/1", "commit": commit, "image": images, "margins": margins, "counted": counted,
            "not_numeric": ["build", "host-tests", "trusted-inputs"]}
     (ROOT / "docs/margins.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
@@ -126,4 +130,9 @@ def main(runs: Path):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).expanduser())
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--commit", required=True, help="the commit the images were built from")
+    ap.add_argument("--tag", required=True)
+    ap.add_argument("runs", type=Path)
+    given = ap.parse_args()
+    main(given.runs.expanduser().resolve(), given.commit, given.tag)

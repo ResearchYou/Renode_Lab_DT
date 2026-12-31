@@ -1,7 +1,7 @@
 # The QuietTick scenario image, one per level: --build-arg LAB_LEVEL=1 (default) or 2.
 # The pick stage keeps the other level's starter out of the image's layers (the starter of
 # level 2 holds a solution of level 1).  No reference, alternative or wrong firmware is copied.
-ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1
+ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0
 
 FROM ${BASE} AS pick
 ARG LAB_LEVEL=1
@@ -20,10 +20,6 @@ ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 RUN apt-get update \
     && apt-get install -y --no-install-recommends util-linux procps gcc libc6-dev \
     && rm -rf /var/lib/apt/lists/*
-
-# The factory's labkit at the commit trusted/labkit/SOURCE names, in place of the base image's.
-RUN rm -rf /opt/labkit/labkit
-COPY trusted/labkit/labkit /opt/labkit/labkit
 
 ARG LAB_LEVEL=1
 WORKDIR /workspace

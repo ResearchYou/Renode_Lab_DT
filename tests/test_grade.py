@@ -7,8 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/native"), str(ROOT / "trusted/model"),
-                str(Path.home() / "Renode_Lab_DT-factory/factory/kit")]
+sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/native"), str(ROOT / "trusted/model")]
 import grade  # noqa: E402
 import suite  # noqa: E402
 import table  # noqa: E402
@@ -56,9 +55,10 @@ def fly(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("level", [1, 2])
 def test_a_good_run_passes_every_run_check(fly, level):
-    code, checks, _ = fly(level)
+    code, checks, doc = fly(level)
     assert code == 0
     assert {c for c, v in checks.items() if v["passed"]} == set(table.run_checks(level))
+    assert "renode_busy" in doc["run"]
 
 
 def cut_at(lines, us):
@@ -121,6 +121,15 @@ def test_a_cut_line_is_quoted_by_idle_cost(fly):
     lines.insert(at, "100000 CUT instr=10000000 cap=2000000 reason=busy:10000000_instructions_in_100000_us")
     _, checks, _ = fly(1, log=lines)
     assert "busy:10000000_instructions_in_100000_us" in checks["idle-cost"]["detail"]
+
+
+def test_a_jump_to_nowhere_fails_run_completes_and_names_the_address(fly):
+    code, checks, doc = fly(1, ended={"cpu_abort": {"machine": "", "pc": "0x60000001", "line": "meter/cpu: CPU abort [PC=0x60000001]"},
+                                        "end_reached": False, "exit_code": 154})
+    assert code == 1 and not doc["void"]
+    assert checks["run-completes"]["passed"] is False and "0x60000001" in checks["run-completes"]["detail"]
+    assert "neither RAM nor flash" in checks["run-completes"]["detail"]
+    assert checks["idle-cost"]["passed"] is None
 
 
 @pytest.mark.parametrize("data,taken", [

@@ -22,6 +22,7 @@ the new subject.
 | Seen as | Cause |
 |---|---|
 | `idle-cost` with a `CUT` line, then nearly everything red | a loop that polls or yields; the bench stopped the processor |
+| `run-completes` naming an address | the code jumped to an address where the chip has neither RAM nor flash (`jump_to_nowhere`) |
 | `temp-grid`, more and more late | `k_sleep(period)` after the read: a tick is added each period |
 | `pulse-count` low | the interrupt adds 1 instead of the value of the register |
 | `answer-deadline` | a flag looked at between sleeps |
@@ -84,6 +85,18 @@ the others is which extra checks fail with the named one (`sometimes=` in
 
 A student's own run (seed 1) is not the graded one; a solution fitted to seed 1 (hard-coded period,
 nonces or times) fails on a drawn seed.
+
+## A loop that never sleeps, and the processor budget
+
+The bench stops the processor itself: `MeterPeer.cs` reads the executed instructions every 100 ms and, above
+2 000 000 in one interval (20 % of what the processor can do), writes `CUT` and halts it. A loop that polls,
+with or without `k_yield()`, runs 9.9 million and is halted at 0.1 s. The busy limit of labkit, looked at every
+3 s, could add nothing, so none is set; the shares are in `results.json` (reference 0.31 % at level 1 and
+0.009 % at level 2).
+
+The processor budget is 50 s at both levels, 3.5 and 4 times the dearest accepted run (14.1 and 12.5 s). A run
+stopped there before half of its 30 virtual seconds fails; from half on it is void and may be run again.
+The rows behind these numbers are in [MEASUREMENTS.md](MEASUREMENTS.md), step 8.
 
 ## Timing
 

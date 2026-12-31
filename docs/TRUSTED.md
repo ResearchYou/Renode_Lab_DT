@@ -91,7 +91,7 @@ states, stack depth and UART overruns are not on the twin.
 |---|---|---|
 | [`grade.py`](../trusted/tools/grade.py), [`table.py`](../trusted/tools/table.py) | yes | takes only the student's files (no links, 1 MiB), writes `app.conf` itself from the one option it accepts, draws the seed after every participant process is dead; `table.py` adds `deferred-deadline` (weight 3, after `answer-deadline`), level 2 total 29 with `trusted-inputs` |
 | [`suite.py`](../trusted/native/suite.py), [`driver.c`](../trusted/native/driver.c) | yes | values come back through `labkit.hostjudge`; forgeable in-process, weight 1; level 2 adds command-3 parsing and the `meter_defer_insert`/`meter_defer_take` calls (cases: 44 at level 1, 74 at level 2) |
-| `labkit` in [`trusted/labkit`](../trusted/labkit/SOURCE) | yes | the hub's kit, copied over the base image's: `completion.judge`, `sandbox`, `run_renode` |
+| `labkit` 1.9.0 of the base image | yes | `completion.judge`, `sandbox`, `run_renode`, `paced_run` |
 | Renode's exit code | no | 0 after a C# compile error: a log without the `MODEL` line is void |
 
 The harness tree is root's, mode `go-rwx`; the build and the host suite run as the sandbox user.

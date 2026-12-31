@@ -52,7 +52,8 @@ time). A run stopped at its processor budget fails when it had come less than ha
 is void otherwise. A wall limit, an emulator crash, a build at its limit, a log without the peer's
 `MODEL` line (Renode exits 0 after a C# compile error) or a missing trusted event void the
 evaluation. Above 2 000 000 instructions in 100 ms the peer halts the processor, so a firmware that
-never sleeps ends its run at once and fails on its own checks.
+never sleeps ends its run at once and fails on its own checks. A jump to an address without memory ends the
+run too and fails `run-completes`; the platform's banks that the board does not have are unregistered.
 
 ## What the twin cannot see
 

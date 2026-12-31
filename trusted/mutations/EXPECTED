@@ -27,6 +27,7 @@ nonce_ignored: always=answers,host-tests sometimes=-
 answer_before_complete: always=answers sometimes=-
 print_in_idle_loop: always=idle-cost sometimes=-
 nonce_ignored_on_target: always=answers sometimes=- note=nonce_ignored under __arm__ only, right on the host; not a row of the host model
+jump_to_nowhere: always=run-completes sometimes=- note=qt08: jumps through 0x60000001u after 5 s of virtual time; the report names 0x60000000
 reference: pass
 answer_in_the_interrupt: pass note=accepted alternative
 one_thread_k_event_abs_sleep: pass note=accepted alternative
@@ -80,6 +81,7 @@ answer_before_complete: always=answers,deferred-deadline sometimes=- note=correc
 print_in_idle_loop: always=idle-cost,period-change,temp-grid sometimes=- note=corrected after the flight: the tickless kernel clock falls behind with a 1 ms print loop, grid reads up to 2.7 ms late (SPEC-DELTA-qt07)
 defer_ignores_cmd3_on_target: always=answers,deferred-deadline,pulse-count,temp-value sometimes=- note=defer_ignores_cmd3 under __arm__ only, right on the host; not a row of the host model
 change_loses_a_point_on_target: always=period-change sometimes=- note=change_loses_a_point under __arm__ only, right on the host; not a row of the host model
+jump_to_nowhere: always=run-completes sometimes=- note=qt08: jumps through 0x60000001u after 5 s of virtual time; the report names 0x60000000
 reference: pass
 answer_in_the_interrupt: pass note=accepted alternative
 defer_one_tick_pad: pass note=accepted alternative

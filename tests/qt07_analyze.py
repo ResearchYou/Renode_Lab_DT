@@ -4,6 +4,7 @@ on-target verdicts and matrix comparison against EXPECTED."""
 from __future__ import annotations
 
 import json
+import os
 import statistics
 import subprocess
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "trusted/model"), str(ROOT / "trusted/tools"),
-                str(Path.home() / "Renode_Lab_DT-factory/factory/kit")]
+                str(Path(os.environ.get("LABKIT_DIR", Path.home() / "Renode_Lab_DT-factory/factory/kit")))]
 import meter  # noqa: E402
 
 RUNS = Path.home() / "lab-runs/qt07"

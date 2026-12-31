@@ -394,3 +394,48 @@ was a dirty build; `qt07-precompile` compiled the 41 patches, 8 alternatives and
 (50 of 50 `rc=0`, 0 warnings) before the first image. The runs of record are `qt07-refd-l1/-l2`,
 `qt07-listd-l1/-l2`, `qt07-marginsd-l1/-l2`, `qt07-matrixd-l1`, `qt07-matrixd-l2a/-l2b`,
 `qt07-graded-l1d/-l2d` on `qt07d-l1/-l2` digest `ee0cad20...` / `47ee5305...`.
+
+## Step 8 (qt08): labkit 1.9.0, paced marks and the bench cap
+
+The base image is `kit1.9.0`; `trusted/labkit` is gone and the kit comes from the image (tests read
+the hub's through `LABKIT_DIR`, default `~/Renode_Lab_DT-factory/factory/kit`). `gen_resc.py` cuts
+the one 30.01 s run into ten slices of 3.001 s (whole 100 us quanta) with a `busy=("meter",)` pace
+mark after each but the last, unregisters `fsmcBank1`, `rom1` and `rom2` from the platform, and
+ends with `labkit.resc.end_marker`. `grade.py` sets no busy limit: `MeterPeer.cs` halts a
+firmware above 2 000 000 instructions in 100 ms at the first sample, 0.1 s, before the first mark
+at 3.001 s, so the kit's busy limit has nothing to stop. The jump mutant `jump_to_nowhere` was
+added at both levels (after 5 s of virtual time it calls `((void (*)(void))0x60000001u)();`; the
+report names `0x60000000`).
+
+Images from the working tree (`dirty: true`, revision `f3d0a893`): `k19-qt08-l1`
+`sha256:55c2cbba05cece9d273fa39ddd0a8de7952a410a41e49706f5444078a94f26b9` (56.4 s build),
+`k19-qt08-l2` `sha256:2a450ed59b624d307cde4e1dae0f9d3e8eac0bc11da83c7a9ebfe3d74160d3be`
+(56.3 s build).
+
+| Run | Rows | What it showed |
+|---|---|---|
+| `qt08-l1` | 19 | reference seeds 1..4 pass 21/21; starter fails `host-tests` only (baseline `build`, `trusted-inputs`); `jump_to_nowhere` fails `run-completes` at 6.4 s naming `0x60000000`; spin `polled_flag` and poll_yield `yield_poller` fail `idle-cost` (`firmware stopped at 100000 us: busy:9910940... / 9910875... in 100000 us`) and the six answer/read checks, `run-completes` passes; their `-graded` twins fail the same; `poll_thread_on_semaphores_k_poll` seeds 1..4 and all five other accepted designs pass. |
+| `qt08-l2` | 23 | reference seeds 1..4 pass 29/29; starter fails `host-tests` only; `jump_to_nowhere` fails `run-completes` at 5.4 s; `polled_flag` and `yield_poller` fail `idle-cost` (`9911604` / `9911540` in 100000 us) and the nine run checks, `run-completes` passes; `main_parks_in_empty_loop` fails `idle-cost` only (32 604 instr/s); `busy_wait_to_the_grid` fails `idle-cost` only (66 734 instr/s); `poll_thread_on_semaphores_k_poll` seeds 1..4 and the seven other accepted designs pass. |
+| `qt08-l1log`, `qt08-l2log` | 5 each, 7 at L2 | with `--full-output`: reference `peer.log` and `plan.txt` at seeds 1 and 2 are byte for byte those of `~/lab-runs/qt07/marginsd-l{1,2}` (24 697, 24 413 bytes L1; 23 609, 23 870 bytes L2), `peer.log` measures equal and `idle-cost` equal to the last digit; `CUT` at 100000 us on the spinner rows and `CPU abort [PC=0x60000000]` on the jump. |
+| `qt08-l1log` / `qt08-l2log` events | - | `100000` us: `CUT instr=9910940 cap=2000000 reason=busy:9910940_instructions_in_100000_us`, then the CPU is halted (all later `SAMPLE` lines hold 9910940); `3001000` us first pace mark (share 3.3 %), then marks every 3.001 s, last 27009000 us (share 0.37 %, `busy_last` 0); `30000000` us `END`. |
+
+| Level | Row | Exit | Failed | Busy share (last mark) | Processor s | Renode wall s |
+|---|---|---:|---|---:|---:|---:|
+| 1 | reference s1..s4 | 0 | - | 0.31 % | 11.571 / 11.626 / 14.117 / 13.922 | 11.656 / 11.769 / 14.486 / 14.397 |
+| 1 | starter | 1 | host-tests | - | - | - |
+| 1 | jump_to_nowhere | 1 | run-completes | 0.31 % | 7.124 | 9.272 |
+| 1 | polled_flag | 1 | answers,answer-deadline,pulse-count,temp-value,temp-grid,idle-cost | 0.37 % | 9.910 | 10.095 |
+| 1 | yield_poller | 1 | the same six | 0.37 % | 14.171 | 14.396 |
+| 1 | poll_thread_on_semaphores_k_poll s1..s4 | 0 | - | 0.32 % | 13.498 / 13.815 / 12.713 / 12.803 | 13.793 / 13.982 / 12.871 / 12.982 |
+| 2 | reference s1..s4 | 0 | - | 0.009 % | 12.488 / 10.440 / 12.044 / 12.143 | 12.695 / 10.774 / 12.184 / 12.321 |
+| 2 | starter | 1 | host-tests | - | - | - |
+| 2 | jump_to_nowhere | 1 | run-completes | 0.010 % | 6.396 | 8.486 |
+| 2 | polled_flag | 1 | answers,answer-deadline,deferred-deadline,pulse-count,temp-value,temp-grid,idle-cost,pulse-cost,period-change | 0.37 % | 8.384 | 8.660 |
+| 2 | yield_poller | 1 | the same nine | 0.37 % | 14.197 | 14.502 |
+| 2 | main_parks_in_empty_loop | 1 | idle-cost | 0.036 % | 12.421 | 12.704 |
+| 2 | busy_wait_to_the_grid | 1 | idle-cost | 0.075 % | 11.632 | 11.797 |
+| 2 | poll_thread_on_semaphores_k_poll s1..s4 | 0 | - | 0.019 % | 10.852 / 10.962 / 11.158 / 9.861 | 11.064 / 11.073 / 11.280 / 10.154 |
+
+The dearest accepted designs on the image were `workqueue_and_msgq` at 14.128 s at level 1 and
+the reference at 12.488 s at level 2; the budgets 50 s at both levels are 3.54 and 4.00 times
+those.

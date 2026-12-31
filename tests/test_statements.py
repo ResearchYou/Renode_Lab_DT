@@ -63,3 +63,16 @@ def test_eight_hints_or_more_each_naming_a_check(level):
 @pytest.mark.parametrize("level", [1, 2])
 def test_the_statement_says_what_the_twin_cannot_see(level):
     assert "for (;;);" in (ROOT / STATEMENT[level]).read_text()
+
+
+@pytest.mark.parametrize("level,path", [(1, "ide/problem/problem.md"), (2, "levels/2/problem/problem.md")])
+def test_a_statement_names_the_bench_cap_the_budget_the_jump_and_the_processor_seconds(level, path):
+    text = " ".join((ROOT / path).read_text().split())
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "trusted/tools"))
+    import grade
+    assert f"may use {grade.CPU_BUDGET_S[level]:.0f} s of processor time" in text
+    assert "more than 2 000 000 instructions in 100 ms" in text
+    assert "jumps to an address where the chip has neither RAM nor flash; the report names the address" in text
+    assert "before half of its 30 virtual seconds fails" in text and "Stopped at half or later, it is not judged" in text
+    assert ("14.2 s" if level == 1 else "12.5 s") in text

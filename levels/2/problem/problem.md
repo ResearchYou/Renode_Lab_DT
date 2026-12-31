@@ -101,8 +101,13 @@ names the request, read or burst, the measured value, the limit and the time to 
 peer.log 6941736 us)` when it was late, or `request 4: deferred answer 214 us before t (limit
 0 us; allowed 6775250..6776850 us, peer.log 6775036 us)` when it was early.
 
-The simulation has a processor budget: a firmware that never sleeps makes it so slow that it is
-stopped, and `run-completes` fails.
+The bench stops the processor after more than 2 000 000 instructions in 100 ms and `idle-cost`
+fails; this is the same limit as at level 1. A run also ends at once, and fails, when your code
+jumps to an address where the chip has neither RAM nor flash; the report names the address. A run
+may use 50 s of processor time of the emulator (the reference has needed up to 12.5 s). A run
+stopped at this limit before half of its 30 virtual seconds fails: some loops that never sleep slow
+the emulation that much. Stopped at half or later, it is not judged: the grading machine was
+probably busy, so run it again.
 
 ## What the twin cannot see
 

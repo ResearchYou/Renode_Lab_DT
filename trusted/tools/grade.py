@@ -11,8 +11,10 @@ the seed is drawn.  Then one run of 30 virtual s is emulated and judged by meter
 the peer's log and the plan alone.
 
 Only the processor budget of a run, a constant of the level, lets a time limit fail the firmware
-(and only when the run had come less than half of its 30 s: labkit.completion).  A wall limit, a
-crash of the emulator, a build stopped at its limit or a missing trusted event void the
+(and only when the run had come less than half of its 30 s: labkit.completion).  The bench itself
+halts a firmware that runs more than 2 000 000 instructions in 100 ms, which fails idle-cost; the
+kit's busy-share limit is not set here because that halt comes before the first pace mark.  A wall
+limit, a crash of the emulator, a build stopped at its limit or a missing trusted event void the
 evaluation.
 
 Environment, set outside the participant's files: QT_SEED=<n> flies that seed.
@@ -34,8 +36,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TRUSTED = HERE.parent
-sys.path[:0] = [str(HERE), str(TRUSTED / "native"), str(TRUSTED / "model"),
-                os.environ.get("LABKIT_DIR", "/opt/labkit")]
+KIT = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+if not (KIT / "labkit").is_dir():
+    KIT = Path.home() / "Renode_Lab_DT-factory/factory/kit"
+sys.path[:0] = [str(HERE), str(TRUSTED / "native"), str(TRUSTED / "model"), str(KIT)]
 
 import gen_plan  # noqa: E402
 import gen_resc  # noqa: E402
@@ -44,7 +48,7 @@ import suite  # noqa: E402
 import table  # noqa: E402
 from labkit import Results, completion  # noqa: E402
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
-from labkit.resc import end_marker, run_renode  # noqa: E402
+from labkit.resc import run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  # noqa: E402
 
 WORKSPACE = Path("/workspace")
@@ -63,6 +67,8 @@ MAX_FILE_BYTES = 1 << 20
 # at level 2 under host load, so both levels are 50 s (3.7 and 4.4 times those mosts). Never cut
 # by what the evaluation has already used.
 CPU_BUDGET_S = {1: 50.0, 2: 50.0}
+# No busy limit of the kit's: MeterPeer.cs halts a processor that runs more than 2 000 000 instructions in 100 ms
+# (a share of 20 %) at the first sample, long before the first pace mark at 3 s. The shares are only recorded.
 PLANNED_S = 30.0
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 MIN_RUN_WALL_S = 30.0       # with less left, the run is not started and the evaluation is void
@@ -233,8 +239,7 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
     script = gen_resc.script(elf=work / "fw.elf", plan=plan_path, out=folder)
     assert script.endswith("quit\n")
     resc = folder / "run.resc"
-    resc.write_text(script[:-len("quit\n")] + "\n".join(end_marker(gen_resc.seconds_of(plan_path)))
-                    + "\nquit\n", encoding="ascii")
+    resc.write_text(script, encoding="ascii")
     budget, limit = run_limits(level, time.monotonic() - started)
     log = folder / "peer.log"
     if limit < MIN_RUN_WALL_S:
@@ -248,7 +253,8 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
         if (folder / file).is_file():
             shutil.copyfile(folder / file, OUT / file)
     print(f"the peer's log of this run: {OUT / 'peer.log'}")
-    results.run_info(renode_cpu_seconds=done["cpu_seconds"], renode_cpu_budget=budget)
+    results.run_info(renode_cpu_seconds=done["cpu_seconds"], renode_cpu_budget=budget,
+                     renode_busy=done.get("busy", {}), renode_reached_seconds=done.get("reached_seconds"))
     results.log("firmware console", folder / "console.log", tail_lines=40)
     ending = completion.judge(done, [completion.TrustedLog("meter peer log", log, stamp=STAMP, reached=False)],
                               planned_s=PLANNED_S)
@@ -298,7 +304,7 @@ def main() -> int:
 
     try:
         cases = suite.cases(random.Random(secrets.randbits(64)), level)
-        trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, "/opt/labkit") if Path(p).exists()]
+        trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, KIT) if Path(p).exists()]
         manifest = Manifest.take(trusted_paths, quick=[p for p in QUICK if Path(p).exists()])
         app, refused = assemble(HARNESS_ROOT / "level" / "firmware", FIRMWARE, work, level)
         if refused:
