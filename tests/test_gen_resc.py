@@ -58,3 +58,10 @@ def test_the_bench_gives_up_in_a_sweep_too_and_at_the_limit():
     stamp = BENCH[BENCH.index("private void OnStamp("):]
     assert re.search(r"t >= \(level == 1 \? RunLimitUs1 : RunLimitUs2\)\)\s*\{\s*Write\(t \+ \" GIVEUP\"\)",
                      stamp)
+
+
+def test_write_fills_writes_the_three_memories(tmp_path):
+    gen_resc.write_fills(tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(name for name, _, _, _ in gen_resc.FILLS)
+    for name, _, size, value in gen_resc.FILLS:
+        assert (tmp_path / name).read_bytes() == bytes([value]) * size

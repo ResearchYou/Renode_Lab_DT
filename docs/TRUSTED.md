@@ -10,6 +10,19 @@ failing page, a cut erase), from its own generator (seed). Judge:
 with the bench's data. [`trusted/model/cargo.py`](../trusted/model/cargo.py) is a byte-equal copy of
 the hub's; it is never edited.
 
+| File | What it is |
+|---|---|
+| [CargoBench.cs](../trusted/renode/CargoBench.cs) | chip CN128 and bench: registers, plan, log, cuts, flips, image dump |
+| [cl_bench.c](../firmware/src/cl_bench.c), [main.c](../firmware/src/main.c) | harness registers, interrupt and request loop |
+| [cl.h](../firmware/include/cl.h), [cl_pure.h](../firmware/include/cl_pure.h) | given interfaces; the student's four files are `src/cl_pure.c`, `src/cl_flash.c`, `src/cl_flash.h`, `src/cl_ftl.c` |
+| [gen_plan.py](../trusted/tools/gen_plan.py), [gen_resc.py](../trusted/tools/gen_resc.py), [judge.py](../trusted/tools/judge.py) | plan, Renode script (and `write_fills`), verdict |
+| [cargo.py](../trusted/model/cargo.py) | byte copy of the hub's model, taken by the tools before the hub's |
+| [checks.py](../trusted/tools/checks.py) | check table of both levels; rows from `judge.judge_run` |
+| [driver.c](../trusted/native/driver.c), [suite.py](../trusted/native/suite.py) | the grader's host suite of `cl_pure.c`, for `labkit.hostjudge` |
+| [grade.py](../trusted/tools/grade.py) | one graded run: build and host suite, plan, Renode, completion, verdict, `results.json` |
+| [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets (with `trusted/given`, the harness's part of the graded tree) and the cluster flights |
+| [tests/data/pure](../tests/data/pure) | accepted and wrong pure-function designs |
+
 ## Chip (datasheet: SPEC section 2); choices where it is silent
 
 - A frame is CS low to CS high; a command takes effect at CS high. A frame of no bytes is nothing.
@@ -108,6 +121,10 @@ level 2) and turns `judge.judge_run`'s result into rows; it judges nothing itsel
 restart). The row `silent` is the untouched stubs: `cl_start` never returns. The driver's five
 functions are declared in `src/cl_flash.h`, the participant's (four files); `include/cl.h` has the
 harness's part only.
+
+## Grader
+
+`grade.py` builds `given/` plus exactly four files of the participant, `src/cl_pure.c`, `src/cl_flash.c`, `src/cl_flash.h` and `src/cl_ftl.c`; other added or changed files are only named in `build`'s detail (it compares them with `given/`, `tests/`, `build/` and `.git/` left out). Build and host suite run as another user in a Sandbox; the seed is drawn after it is gone. It flies `gen_resc.script` with labkit's end marker added, and `labkit.completion` decides before `checks.record`: a bench error is void, a processor budget used up before half of the normal run fails `run-completes`, the wall limit is void; `planned_s` is END's own time when the log has an END, else the normal length of the level (1.8 s or 6.0 s). In a pod, after `chmod -R go-rwx /work/trusted`: `CL_FIRMWARE=DIR CL_OUT=OUT CL_LEVEL=1 python3 -P /work/trusted/tools/grade.py` (exit 0 pass, 1 fail, 3 void; the other variables are in the file's head). Step 4 measures the wall limit and processor budget (for now 900 s and none) and puts the harness at `/workspace/harness`.
 
 ## Run
 

@@ -64,6 +64,13 @@ def script(*, elf, plan, out, level):
     ]) + "\n"
 
 
+def write_fills(out):
+    """Write the three memory fills into ``out``; the commands that load them are in script()."""
+    out = Path(out)
+    for name, _, size, value in FILLS:
+        (out / name).write_bytes(bytes([value]) * size)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--elf", type=Path, required=True)
@@ -72,8 +79,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     out = a.out.resolve()
-    for name, _, size, value in FILLS:
-        (out / name).write_bytes(bytes([value]) * size)
+    write_fills(out)
     (out / "run.resc").write_text(script(elf=a.elf.resolve(), plan=a.plan.resolve(), out=out,
                                          level=level_of(a.plan)), encoding="ascii")
     return 0
