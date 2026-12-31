@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 03:40
+Last update: 2026-12-31 03:45
 
 ## Clock
 
@@ -30,10 +30,13 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 | Flight | What | Commit |
 |---|---|---|
 | `~/lab-runs/qn24l1/` | QuakeNet `qn24` level 1, last 132 rows at 5 pods since 02:08, to about 06:00; level 2 is clean (mismatch 0 over its three directories, margins in `~/lab-scratch/qn24-l2-margins.json`). Then docs, registry, pack command, `touch ~/lab-runs/qn24l2/PROMOTED` | `b2261507` |
-| `~/lab-runs/aql27mx/` | AquaLine `aql27`, both levels, 368 rows since 03:06, about 6 h | `e9c63996` |
-| `~/lab-runs/ps22mx/` | PressGuard `ps22`, 542 rows on four levels since 02:16, about 12 h | `f95c0cdd` |
-| `~/lab-runs/ps22s/` | eight more rows of `ps22` (the design that stays stopped, seeds 3 and 14, four levels); `go.sh` starts them when QuakeNet's level 1 has ended | `f95c0cdd`, patch of `e62266e3` |
-| `~/lab-runs/uv18mx/` | UndaVerde `uv18`, three levels, 130 rows; `~/lab-runs/uv18/go.sh` starts it when QuakeNet's level 1 has ended | `f2b7ac3e` |
+| `~/lab-runs/aql27mx/` | AquaLine `aql27`, both levels, 368 rows since 03:06, about 6 h; the eight reference rows pass | `e9c63996` |
+| `~/lab-runs/ps22mx/` | PressGuard `ps22`, 542 rows on four levels, about 10 min a row. Level 4 is parked (4 rows kept, 148 in `left-l4.tsv`), levels 1 to 3 are parked at 04:52; all resume with 12 pods when chains C and D are done, 11:00 at the latest | `f95c0cdd` |
+| `~/lab-runs/ps22s/` | eight more rows of `ps22` (the design that stays stopped, seeds 3 and 14, four levels), with the resumed flight | `f95c0cdd`, patch of `e62266e3` |
+| `~/lab-runs/uv18mx/` | UndaVerde `uv18`, three levels, 130 rows, one pod a level from 07:35 (after QuakeNet's level 1) | `f2b7ac3e` |
+
+**Who gets the cluster** is decided by `~/lab-runs/queue-day31.sh` (log `queue-day31.log`, stop with `queue-day31.stop`): from 05:00 to the token's end four persona sessions (2 GiB each) and `cl05` go first. Until QuakeNet ends (about 06:00) there is
+room for one or two of `cl05`'s pods. `~/lab-scratch/park.sh FLIGHT TAG "LEVELS"` gives a flight's pods back and keeps its finished rows, `unpark.sh` flies the rest and compares all directories.
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. The cluster's limit is the

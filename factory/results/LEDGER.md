@@ -5239,5 +5239,7 @@ fallback rule); I did the rest of the queue myself.
 - Tests of the processor budget in SkyPatch and UnderDeck still wanted "fail" for every stopped run; the kit has said since 1.6 that a run stopped after half of its planned time is void. Both follow the kit now. **The statements of
   these two do not explain that rule yet.**
 - `pack-check` reads EXPECTED at `expected_commit` for SkyPatch, YubiKey and UnderDeck, whose worktrees have rows for the next image: 38; 26, 45, 29; and 38, 22, 13 labels equal.
-- 03:40: **VoltChain** has its entry in `pack-commands.yaml`: the scenario always had a pack command (`run_mutations.sh prepare`), only the entry was missing. The packs of `bms16` are what the commit gives: 71 labels at each of three levels.
+- 03:38: **VoltChain** has its entry in `pack-commands.yaml`: the scenario always had a pack command (`run_mutations.sh prepare`), only the entry was missing. The packs of `bms16` are what the commit gives: 71 labels at each of three levels.
   Without a pack command are HALO and GaraVoce, without an entry StackWatch, SteadyCut, TimeCage, TurnKeeper and QuietTick; briefs for all seven are written.
+- 03:45: the three flights had the whole quota, so four persona sessions and a worker would have waited for pods from 05:00 on, inside the last hours of the token. A flight can be parked now: its finished rows are copied out of the pods, its clients
+  ended, the rest flown later. Tried on PressGuard's level 4: 4 rows kept, 148 left. Two scripts in `~/lab-scratch`; they belong in `fly-matrix` once they have carried a flight to its end.

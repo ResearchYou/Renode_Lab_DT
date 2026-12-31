@@ -352,5 +352,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Ends of the statements (31 Dec 03:35): `au04` closed the list of 30 Dec 15:15 (LEDGER). With their next images SkyPatch and UnderDeck go to base kit 1.7.2 (UnderDeck is on 1.5.0), say in their statements that a run stopped by its
 > processor budget fails only before half of its planned time and is void after it, and fly the new accepted rows. Not flown: VanGate levels 1 and 2 at a cycle of 46 ms.
 
-> Next new scenario (31 Dec 03:40): **SlideStage** (working name), candidate C12: the sample stage of a slide scanner on stepper motors. Taken before StreamGate and RailLock because it needs one machine and nothing unproven: board pins into a
+> Next new scenario (31 Dec 03:38): **SlideStage** (working name), candidate C12: the sample stage of a slide scanner on stepper motors. Taken before StreamGate and RailLock because it needs one machine and nothing unproven: board pins into a
 > C# model with 1 us and model edges into board interrupts are measured (`timecage-probe`, `spindle-probe`). RailLock is near PressGuard and UndaVerde; StreamGate needs three F746 boards and about 120 s a run. Brief `w279-ss01`.
