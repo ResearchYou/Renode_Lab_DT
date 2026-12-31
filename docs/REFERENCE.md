@@ -30,7 +30,7 @@ Typed lines ([typed_lines.py](../trusted/tools/typed_lines.py)), limit 250: leve
 
 Runs: `ss05-a` (references and starters, seed 1), `ss05-b` and `ss05-c` (seeds 1..40 of level 1
 and 2: 40 of 40 pass at each), `ss05-d` (graded: references 23/23 and 35/35; level 1 starter 2/23,
-level 2 starter 26/35).
+level 2 starter 26/35; 9/35 since ss06, when a check that judged nothing stopped passing).
 
 | A level (40 runs) | wall s | processor s | peak MB |
 |---|---|---|---|
