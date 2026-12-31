@@ -72,3 +72,33 @@ a master's Announces. Firmware, bench and starters are the same.
 
 Runs: `~/lab-runs/gs08/`, `compare-l1.txt` and `compare-l2.txt` (mismatch 0).
 
+## Image gs09 (kit 1.9.0): the busy limit
+
+Changed since gs08: the base is `kit1.9.0`; the run is cut into ten quantum-aligned slices with pace marks that count
+the instructions of `pmu1`, `pmu2` and `pmu3`; `grade.py` stops a node over the 60 % busy limit and passes
+`busy_limit=` to `run_renode` and `participants=r"pmu[123]"` to `completion.judge`; the processor budgets are 130 s
+and 240 s (three times the dearest accepted design on the image, up to the next 10 s); the script unregisters
+`fsmcBank1`, `rom1` and `rom2`; and `spin`, `poll_yield`, `jump_to_nowhere` and `poll_sleep` are rows. The reference's
+`truth.csv`, `events.log` and `uart.log` of all three nodes at seeds 11 and 12 are byte for byte those of `gs08`
+(`gs09-p1b`, `gs09-p2b` against `gs08/l{1,2}-first`); only `renode.log` differs.
+
+Proof runs on `k19-gs09-l1` (sha256 `75d84f18...`) and `k19-gs09-l2` (sha256 `e525505e...`), seed 11 except the
+reference at four seeds:
+
+| Row | Level | Highest busy share | Limit | Processor s | Wall s | Verdict |
+|---|---|---:|---:|---:|---:|---|
+| `reference` (4 seeds) | 1 | 0.357 % | 60 % | 26.1 to 30.4 | 26.4 to 30.9 | pass, 11 of 11 |
+| `reference` (4 seeds) | 2 | 0.354 % | 60 % | 54.0 to 68.9 | 54.7 to 70.3 | pass, 15 of 15 |
+| `poll_sleep` | 1 | 0.370 % | 60 % | 26.3 | 26.6 | pass, 11 of 11 |
+| `poll_sleep` | 2 | 0.364 % | 60 % | 76.3 | 80.2 | pass, 15 of 15 |
+| `busy_poll` (level 1 `spin`) | 1 | 95.6 % | 60 % | 34.8 | 35.1 | fail `run-completes`, exit 155 |
+| `spin` | 2 | 93.1 % | 60 % | 93.1 | 98.5 | fail `run-completes`, exit 155 |
+| `poll_yield` | 1 | no mark | 60 % | 130.1 | 132.3 | fail `run-completes`, exit 152 |
+| `poll_yield` | 2 | no mark | 60 % | 240.1 | 253.1 | fail `run-completes`, exit 152 |
+| `jump_to_nowhere` | 1 | 0.358 % | 60 % | 7.8 | 9.9 | fail `run-completes`, exit 154 |
+| `jump_to_nowhere` | 2 | no mark | 60 % | 11.5 | 14.3 | fail `run-completes`, exit 154 |
+| starter as shipped | 1 | none | 60 % | none | 29 s (row) | fail `native-tests`; passes `build`, `trusted-inputs` |
+| starter as shipped | 2 | none | 60 % | none | 34 s (row) | fail `native-tests`; passes `build`, `trusted-inputs` |
+
+Runs: `~/lab-runs/gs09/` (`p1b`, `p2b`; measurements `m1`, `m2`; log comparison `c1`, `c2`), with `NOT_EVIDENCE` there.
+

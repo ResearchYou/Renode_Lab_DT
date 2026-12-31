@@ -100,7 +100,7 @@ your firmware prints is shown in the report and not graded.
 | `build` | the firmware compiles |
 | `native-tests` | your functions return the right values on the host |
 | `trusted-inputs` | your build left the grader's files alone |
-| `run-completes` | the simulation reached its end; firmware that waits in a loop without sleeping makes it too slow |
+| `run-completes` | the simulation reached its end; a node that is busy more than 60 % of the time is stopped and fails, and so does a jump to an address where the chip has neither RAM nor flash |
 | `acquire` | the first `LOCKED` comes within 15 s |
 | `accuracy` | the clock error is below 1 us from 15 s to 18 s and in the last 5 s |
 | `thermal` | the same from 18 s to 28 s, while the crystal warms up |
@@ -117,6 +117,15 @@ The 2.5 s are for the backup at 65 s and the primary at 75 s. The contractor's c
 to them.
 
 A node that never says `LOCKED` fails every check from `acquire` on: a clock that claims nothing proves nothing.
+
+A run is stopped and fails when your processor has been busy more than 60 % of the virtual time so far (looked at
+every tenth of the run). Firmware that sleeps between events stays far below that: the reference is busy about 0.4 % of
+the time. A run may use 240 s of processor time of the emulator (the reference has needed up to 80 s). A run stopped
+at this limit before the first of those looks fails: some loops that never sleep slow the emulation that much.
+Stopped later, it fails when your processor was found busy and less than half of the run was done; otherwise it is
+not judged: the grading machine was probably busy, so run it again. A run also ends at once, and fails, when your code
+jumps to an address where the chip has neither RAM nor flash; the report names the address.
+
 If the report says **void**, the platform failed, not you. Run again.
 
 ## 7. Where to start

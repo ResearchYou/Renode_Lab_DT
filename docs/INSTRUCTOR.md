@@ -47,9 +47,48 @@ random numbers) are still there. All of them run on simulated time, which is off
 
 The last row is why a tick lasts exactly 1 ms of simulated time. In Renode the loop counts 1499953 rounds in 60 ticks on every node (run
 `gs04-first1b`), whatever its drawn tick, so it shows no true time. There the tree never reaches
-those checks: both of its versions used up the processor budget and failed `run-completes` (four rows), which the twin cannot see.
+those checks: it reads the clock in a loop without sleeping, so it uses up the processor budget and fails `run-completes`
+(four rows), which the twin cannot see. labkit 1.9.0's busy limit never sees it either: just as with a `k_yield()` loop, no
+pace mark is reached before the budget ends the run (`gs09-p2b`, `poll_yield`).
 
 In Renode these trees run at seeds 11 and 12, where the twin says they fail, and all of them failed.
+
+## The busy limit and bad jumps (gs09, labkit 1.9.0)
+
+The run is cut into ten slices; after each but the last the script notes how many instructions every node has executed.
+A run is stopped when a node has been busy more than **60 %** of the virtual time so far (`BUSY_LIMIT` in
+[grade.py](../trusted/tools/grade.py)). The highest share of the reference over four seeds is 0.357 % at level 1 and
+0.354 % at level 2 (`gs09-p1b`, `gs09-p2b`), and the polling design that sleeps stays at 0.370 % and 0.364 %: the limit
+is nearly 170 times the highest correct share. The processor budgets are 130 s and 240 s, three times the dearest accepted
+design on the image (level 1: `reference@1` 40.373 s, `gs09-p1`; level 2: `reference@12` 79.062 s, `gs09-m2`), rounded up
+to the next 10 s; the wall limits of the runs stay 600 s and 1000 s, above them.
+
+`gs09-p1b` (`k19-gs09-l1`, seed 11) and `gs09-p2b` (`k19-gs09-l2`, seed 11):
+
+| Row | Level | Highest busy share | Limit | Processor s | Wall s | Verdict |
+|---|---|---:|---:|---:|---:|---|
+| `reference`, 4 seeds | 1 | 0.357 % | 60 % | 26.1 to 30.4 | 26.4 to 30.9 | pass, 11 of 11 |
+| `reference`, 4 seeds | 2 | 0.354 % | 60 % | 54.0 to 68.9 | 54.7 to 70.3 | pass, 15 of 15 |
+| `poll_sleep` (polls with `k_usleep(100)`) | 1 | 0.370 % | 60 % | 26.3 | 26.6 | pass, 11 of 11 |
+| `poll_sleep` (polls with `k_usleep(100)`) | 2 | 0.364 % | 60 % | 76.3 | 80.2 | pass, 15 of 15 |
+| `busy_poll` (the level 1 `spin` row) | 1 | 95.6 % | 60 % | 34.8 | 35.1 | fail `run-completes`, exit 155, stopped at 4.0 of 40.02 s |
+| `spin` | 2 | 93.1 % | 60 % | 93.1 | 98.5 | fail `run-completes`, exit 155, stopped at 8.5 of 85.02 s |
+| `poll_yield` | 1 | no mark | 60 % | 130.1 | 132.3 | fail `run-completes`, exit 152, stopped at 0.0 of 40.02 s |
+| `poll_yield` | 2 | no mark | 60 % | 240.1 | 253.1 | fail `run-completes`, exit 152, stopped at 0.0 of 85.02 s |
+| `jump_to_nowhere` | 1 | 0.358 % | 60 % | 7.8 | 9.9 | fail `run-completes`, exit 154, `CPU abort [PC=0x60000000]` |
+| `jump_to_nowhere` | 2 | no mark | 60 % | 11.5 | 14.3 | fail `run-completes`, exit 154, `CPU abort [PC=0x60000000]` |
+| starter as shipped | 1 | none | 60 % | none | 29 s (row) | fail `native-tests`; passes `build`, `trusted-inputs` |
+| starter as shipped | 2 | none | 60 % | none | 34 s (row) | fail `native-tests`; passes `build`, `trusted-inputs` |
+
+The sentence a participant sees for `spin` (here `gs09-p2b`): "the simulation was stopped at 8.5 s of 85.02: until then
+this firmware kept the processor of pmu1 busy 93.8 % of the time, the limit is 60 %. It has to sleep or wait for an event
+when there is nothing to do; a loop that polls never lets the processor sleep." The jump reports the PC Renode logged,
+`0x60000000`, the Thumb call of `0x60000001u`. On `stm32f4.repl`, the script takes `fsmcBank1`, `rom1` and `rom2`
+away from every node, so the jump aborts instead of sliding through zeros.
+
+The reference logs are byte for byte those of the image of record `gs08`: `truth.csv`, `events.log` and `uart.log` of
+all three nodes at seeds 11 and 12, both levels (`gs09-p1b` and `gs09-p2b` against `gs08/l{1,2}-first`). Only
+`renode.log` differs, in the temporary path, the pace marks and the end marker's word.
 
 ## Margins
 

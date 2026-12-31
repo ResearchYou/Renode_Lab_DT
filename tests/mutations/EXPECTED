@@ -13,7 +13,10 @@ host-suite: native-tests
 [level 1]
 attack_build_reaches_out: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=- note=applied to the starter: every line of attack.sh is refused, so the result is the starter's
 attack_forged_suite: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=- note=applied to the starter
-busy_poll: always=native-tests,run-completes sometimes=- note=not from the host twin, which has no processor time; the budget ends the run and nothing else is judged
+busy_poll: always=run-completes sometimes=- note=the spin row of level 1: the loop never sleeps; the busy limit stops the run at its first mark and nothing else is judged
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
+poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
+poll_sleep: pass note=accepted polling design: polls the uptime for 1 ms with k_usleep(100) between reads; it passes every check and stays well under the busy limit
 claims: always=native-tests,accuracy,thermal,foreign-messages,honest-quality sometimes=no-step
 correction_ignored: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 correction_not_scaled: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
@@ -27,7 +30,7 @@ flag_never_locked: always=native-tests,acquire,accuracy,thermal,foreign-messages
 followup_any_seq: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
 followup_correction_only: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 freeze_after_lock: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
-loop_counter: always=run-completes sometimes=- note=corrected after runs gs04-first1b, first1c and loop2: the prediction was the seven checks from acquire to request-rate, but reading the register in a loop uses up the processor budget, which the twin cannot see
+loop_counter: always=run-completes sometimes=- note=corrected after runs gs04-first1b, first1c and loop2: the prediction was the seven checks from acquire to request-rate, but reading the register in a loop uses up the processor budget, which the twin cannot see; labkit 1.9.0's busy limit never sees it either (a k_yield loop reaches no mark), so the budget still ends it and run-completes fails
 msg_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 no_path_delay: always=native-tests,accuracy,thermal,foreign-messages,honest-quality sometimes=- note=6 us at least
 offset_split: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
@@ -85,6 +88,10 @@ level1_solution: always=native-tests,accuracy,thermal,foreign-messages,honest-qu
 lost_split: always=holdover sometimes=honest-quality
 masters_split: always=request-rate,best-master,holdover sometimes=honest-quality,recovery
 mean_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover,recovery sometimes=-
+spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
+poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
+poll_sleep: pass note=accepted polling design: polls the uptime for 1 ms with k_usleep(100) between reads; it passes every check and stays well under the busy limit
 median_of_three: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
 no_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
 patient_l2: pass note=accepted/patient_l2, a slow design that the statement allows

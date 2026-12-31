@@ -27,8 +27,8 @@ import host_twin  # noqa: E402
 import local_suite  # noqa: E402  (puts labkit on the path)
 from labkit.matrix import parse_expected  # noqa: E402
 
-# The twin has no processor budget, which is what ends these two in Renode.
-NOT_PREDICTABLE = {"busy_poll", "loop_counter"}
+# The twin has no processor budget or busy limit and no Renode CPU abort, which is what ends these in Renode.
+NOT_PREDICTABLE = {"busy_poll", "loop_counter", "spin", "poll_yield", "jump_to_nowhere", "poll_sleep"}
 
 
 def edit_offset_asymmetry(tree: Path) -> Path:

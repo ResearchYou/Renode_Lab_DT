@@ -1,0 +1,22 @@
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -1,4 +1,7 @@
+ /* From offsets to a clock rate: one step, then a PI controller. */
++#if defined(__arm__)
++#include <zephyr/kernel.h>
++#endif
+ #include "gridsync.h"
+ 
+ #define SAMPLES_PER_S 8
+@@ -13,6 +16,11 @@
+ 		out->step_ns = -offset_ns;
+ 		return;
+ 	}
++#if defined(__arm__)
++	while (k_uptime_get() < 1000000) {
++		k_yield();
++	}
++#endif
+ 	s->integral_ppb -= offset_ns * KI / SAMPLES_PER_S;
+ 	out->step = false;
+ 	out->rate_ppb = (int32_t)(s->integral_ppb - offset_ns * KP_X10 / 10);

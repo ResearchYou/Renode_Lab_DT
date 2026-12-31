@@ -44,9 +44,13 @@ RENODE = Path("/opt/renode")
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 BOARD = "stm32f4_disco"
 NODES = 3
-# Processor seconds of Renode; docs/MEASUREMENTS.md has what the reference needs.
-CPU_BUDGET_S = {1: 250.0, 2: 500.0}
+# The share of the virtual time a node's processor may be busy, from the start of the run to a mark.
+BUSY_LIMIT = 0.6
+# Processor seconds of Renode, three times the dearest accepted design on this image (gs09, kit 1.9.0),
+# up to the next 10 s. docs/MEASUREMENTS.md has what the reference and the polling design needed.
+CPU_BUDGET_S = {1: 130.0, 2: 240.0}
 WALL_LIMIT_S = {1: 600.0, 2: 1000.0}
+PARTICIPANTS = r"pmu[123]"
 
 HINTS = {
     "acquire": "Print the offset of every sample: does it shrink, stay, or jump about?",
@@ -154,7 +158,8 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
     plans = [Plan(seed, node, level) for node in range(NODES)]
     script = gen_resc.write_run(plans, WORK / "pmu.elf", HARNESS / "model/GridClock.cs", RENODE, WORK,
                                 advance_immediately=os.environ.get("GS_ADVANCE") != "0")
-    run = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S[level], cpu_budget_s=CPU_BUDGET_S[level])
+    run = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S[level], cpu_budget_s=CPU_BUDGET_S[level],
+                     busy_limit=BUSY_LIMIT)
     for plan in plans:
         name = f"pmu{plan.node + 1}"
         (OUT / name).mkdir(exist_ok=True)
@@ -165,11 +170,13 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
     shutil.copyfile(WORK / "renode.log", OUT / "renode.log")
     results.log("Renode", OUT / "renode.log", tail_lines=60)
     results.run_info(seed=seed, level=level, virtual_seconds=plans[0].end / S, renode_exit=run["exit_code"],
-                     renode_wall_seconds=run["wall_seconds"], renode_cpu_seconds=run["cpu_seconds"])
+                     renode_wall_seconds=run["wall_seconds"], renode_cpu_seconds=run["cpu_seconds"],
+                     renode_busy=run.get("busy", {}), renode_busy_last=run.get("busy_last", {}),
+                     renode_busy_limit=BUSY_LIMIT)
     print(f"renode: {run}")
     trusted = [completion.TrustedLog(f"GridClock {log} of pmu{plan.node + 1}", WORK / f"pmu{plan.node + 1}" / name,
                                      end=r"END \d+$") for plan in plans for log, name in (("truth log", "truth.csv"), ("event log", "events.log"))]
-    ended = completion.judge(run, trusted).stop(results, checks.table(level), OUT)
+    ended = completion.judge(run, trusted, participants=PARTICIPANTS).stop(results, checks.table(level), OUT)
     if ended is not None:
         return ended
     nodes = read_nodes(plans)

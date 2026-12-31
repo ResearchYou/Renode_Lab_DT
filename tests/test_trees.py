@@ -2,6 +2,7 @@
 
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import checks
@@ -69,16 +70,49 @@ def test_the_platform_file_has_no_timekeeper():
         gen_resc.platform(STOCK.replace("rtc:", "clock:"))
 
 
-def test_the_script_has_an_end_marker_and_one_gridclock_per_node(tmp_path):
+def _script(tmp_path, level=1):
     (tmp_path / "renode" / "platforms/cpus").mkdir(parents=True)
     (tmp_path / "renode" / gen_resc.STOCK).write_text(STOCK)
     work = tmp_path / "work"
     work.mkdir()
-    plans = [checks.Plan(1, node, 1) for node in range(3)]
-    text = gen_resc.write_run(plans, Path("/x/pmu.elf"), Path("/x/GridClock.cs"), tmp_path / "renode", work).read_text()
+    plans = [checks.Plan(1, node, level) for node in range(3)]
+    return gen_resc.write_run(plans, Path("/x/pmu.elf"), Path("/x/GridClock.cs"), tmp_path / "renode", work).read_text(), work, plans
+
+
+def test_the_script_has_an_end_marker_and_one_gridclock_per_node(tmp_path):
+    text, work, plans = _script(tmp_path)
     assert text.count("Miscellaneous.GridClock @ sysbus 0x50000000") == 3 and "LABKIT-END" in text
+    assert "LABKIT_END_FILE" in text and "echo \"LABKIT-END " in text
     assert text.index("Logs") < text.index("Plan ")
     assert (work / "pmu2/plan.txt").read_text() == plans[1].text()
+
+
+@pytest.mark.parametrize("level,seconds", [(1, 40.02), (2, 85.02)])
+def test_the_run_is_ten_quanta_aligned_slices_that_count_every_node(tmp_path, level, seconds):
+    text, _, _ = _script(tmp_path, level)
+    rows = text.splitlines()
+    runs = [i for i, row in enumerate(rows) if row.startswith("emulation RunFor")]
+    marks = [i for i, row in enumerate(rows) if "LABKIT-AT " in row]
+    assert len(runs) == gen_resc.MARKS == 10 and len(marks) == 9
+    assert all(m == i + 1 for i, m in zip(runs, marks))
+    slices = [row.split('"')[1] for row in rows if row.startswith("emulation RunFor")]
+    micros = [round(sum(float(x) * m for x, m in zip(part.split(":")[1:], (60, 1))) * 1_000_000)
+              for part in slices]
+    assert sum(micros) == round(seconds * 1_000_000)
+    assert all(part % round(gen_resc.QUANTUM_S * 1_000_000) == 0 for part in micros)
+    marks_text = [rows[i] for i in marks]
+    assert all(" busy=" in mark for mark in marks_text)
+    assert all(all(f"=='{name}'" in mark for mark in marks_text) for name in gen_resc.BUSY_MACHINES)
+    assert "LABKIT-END" in rows[runs[-1] + 1]
+    assert rows[runs[-1] + 2].startswith('echo "LABKIT-END ') and rows[runs[-1] + 3] == "quit"
+
+
+def test_the_script_unregisters_the_memory_the_board_does_not_have(tmp_path):
+    text, _, _ = _script(tmp_path)
+    for name in ("fsmcBank1", "rom1", "rom2"):
+        assert text.count(f"sysbus Unregister sysbus.{name}") == 3
+    assert text.index("Unregister sysbus.rom2") < text.index("sysbus LoadELF")
+    assert text.index("Unregister sysbus.fsmcBank1") < text.index("Miscellaneous.GridClock")
 
 
 def test_evidence_files_are_the_logs_the_verdict_reads_and_nodes_run_one_after_the_other():
@@ -92,3 +126,24 @@ def test_evidence_files_are_the_logs_the_verdict_reads_and_nodes_run_one_after_t
 
 def test_the_matrix_switch_is_recorded_under_the_name_the_gate_reads():
     assert "run_info(matrix_only=True)" in (ROOT / "trusted/tools/grade.py").read_text()
+
+
+def test_the_new_mutants_have_their_rows_and_the_twin_does_not_predict_them():
+    sys.path.insert(0, str(ROOT / "tests/mutations"))
+    import predict
+    from labkit.matrix import parse_expected
+
+    text = (ROOT / "tests/mutations/EXPECTED").read_text()
+    level1 = parse_expected(text, "1").mutants
+    level2 = parse_expected(text, "2").mutants
+    for rows, spin in ((level1, "busy_poll"), (level2, "spin")):
+        assert rows[spin].always == {"run-completes"} and not rows[spin].sometimes
+        assert rows["poll_yield"].always == {"run-completes"} and not rows["poll_yield"].sometimes
+        assert rows["jump_to_nowhere"].always == {"run-completes"} and not rows["jump_to_nowhere"].sometimes
+        assert rows["poll_sleep"].declared == "solution"
+    assert {"busy_poll", "spin", "poll_yield", "jump_to_nowhere", "poll_sleep"} <= predict.NOT_PREDICTABLE
+    assert "while (k_uptime_get() < 1000000)" in (ROOT / "tests/mutations/l1/busy_poll.patch").read_text()
+    assert "k_yield();" in (ROOT / "tests/mutations/l1/poll_yield.patch").read_text()
+    assert "k_yield();" in (ROOT / "tests/mutations/l2/poll_yield.patch").read_text()
+    assert "0x60000001u" in (ROOT / "tests/mutations/l1/jump_to_nowhere.patch").read_text()
+    assert "k_usleep(100);" in (ROOT / "tests/mutations/l1/poll_sleep.patch").read_text()

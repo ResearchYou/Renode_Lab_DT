@@ -127,3 +127,18 @@ def test_locked_names_the_true_clock_error_not_the_offset_estimate(level):
         body = " ".join(found[number].split()).lower()
         assert "true clock error" in body, (level, number)
         assert "not your own offset estimate" in body or "not your offset estimate" in body, (level, number)
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_a_statement_names_the_busy_limit_the_budget_and_a_bad_jump(level):
+    import grade
+    text = " ".join(STATEMENTS[level].read_text().split())
+    assert f"busy more than {grade.BUSY_LIMIT:.0%}".replace("%", " %") in text
+    assert f"may use {grade.CPU_BUDGET_S[level]:.0f} s of processor time" in text
+    assert "before the first of those looks fails" in text
+    assert "Stopped later, it fails when your processor was found busy and less than half of the run was done; otherwise it is not judged" in text
+    assert "half of its virtual time" not in text
+    assert "jumps to an address where the chip has neither RAM nor flash" in text
+    assert "waits in a loop without sleeping makes it too slow" not in text
+    row = next(line for line in STATEMENTS[level].read_text().splitlines() if line.startswith("| `run-completes` |"))
+    assert "60 %" in row and "jump" in row
