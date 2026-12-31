@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "trusted" / "model"))
 sys.path.insert(0, str(ROOT / "trusted" / "tools"))
 import checks  # noqa: E402
+from labkit.matrix import parse_expected  # noqa: E402
 import link  # noqa: E402
 
 DOC = yaml.safe_load((ROOT / "scenario.yaml").read_text(encoding="ascii"))
@@ -188,3 +189,17 @@ def test_t8_hints_name_only_what_the_participant_has():
                 for word in re.findall(r"[A-Za-z0-9_]+", token):
                     assert re.search(rf"(?<![A-Za-z0-9_]){re.escape(word)}(?![A-Za-z0-9_])", text), \
                         (level, number, token)
+
+
+def test_hint_rows_agree_with_the_twin():
+    """EXPECTED was flown in Renode; a hint must not promise what only the host model shows."""
+    text = (ROOT / "trusted/mutations/EXPECTED").read_text(encoding="utf-8")
+    wrong = []
+    for level, hint, mutant, red, green, _symptom in parse_hint_rows():
+        if mutant == "silent":  # a policy of the model only: a firmware that never answers has no row
+            continue
+        flown = parse_expected(text, str(level)).mutants[mutant]
+        if set(red) - flown.always or set(green) & (flown.always | flown.sometimes):
+            wrong.append((level, hint, mutant, "red on the model only:", sorted(set(red) - flown.always),
+                          "red on the twin:", sorted(set(green) & (flown.always | flown.sometimes))))
+    assert not wrong, wrong
