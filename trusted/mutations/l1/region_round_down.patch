@@ -1,0 +1,11 @@
+--- a/src/ps_pure.c
++++ b/src/ps_pure.c
+@@ -10,7 +10,7 @@
+ {
+ 	uint32_t size = REGION_MIN;
+ 
+-	while (size < len) {
++	while (size * 2 <= len) {
+ 		size *= 2;
+ 	}
+ 	return size;

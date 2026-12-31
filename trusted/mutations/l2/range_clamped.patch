@@ -1,0 +1,18 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -131,10 +131,12 @@
+ 		} else if (late) {
+ 			ps_job_answer(job.id, PS_TIMEOUT, 0, PS_OTHER, 0, &plugin);
+ 			count_fault();
+-		} else if (cmd < 0 || cmd > CMD_MAX) {
+-			/* a bad result is refused, but it is not a fault */
+-			ps_job_answer(job.id, PS_REJECT, 0, PS_OTHER, 0, NULL);
+ 		} else {
++			if (cmd < 0) {
++				cmd = 0;
++			} else if (cmd > CMD_MAX) {
++				cmd = CMD_MAX;
++			}
+ 			atomic_set(&own.command, cmd);
+ 			ps_job_answer(job.id, PS_OK, cmd, PS_OTHER, 0, NULL);
+ 		}

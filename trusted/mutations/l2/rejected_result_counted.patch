@@ -1,0 +1,14 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -132,7 +132,10 @@
+ 			ps_job_answer(job.id, PS_TIMEOUT, 0, PS_OTHER, 0, &plugin);
+ 			count_fault();
+ 		} else if (cmd < 0 || cmd > CMD_MAX) {
+-			/* a bad result is refused, but it is not a fault */
++			/* a rejected result is counted as a fault */
++			if (ps_after_fault(&own.health, k_uptime_get_32()) == PS_QUARANTINE) {
++				own.quarantined = true;
++			}
+ 			ps_job_answer(job.id, PS_REJECT, 0, PS_OTHER, 0, NULL);
+ 		} else {
+ 			atomic_set(&own.command, cmd);

@@ -1,0 +1,11 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -100,7 +100,7 @@
+ 			uint32_t wait_ms = ps_after_fault(&own.health, k_uptime_get_32());
+ 
+ 			ps_job_answer(job.id, PS_FAULT, 0, ps_classify(own.fault.reason),
+-				      own.fault.address, own.fault.thread);
++				      own.fault.address, k_current_get());
+ 			k_msleep(wait_ms);
+ 		} else {
+ 			atomic_set(&own.command, cmd);

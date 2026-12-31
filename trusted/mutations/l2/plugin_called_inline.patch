@@ -1,0 +1,31 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -81,7 +81,7 @@
+ static void plugin_start(struct ps_box *box)
+ {
+ 	k_thread_create(&plugin, ps_plugin_stack, K_THREAD_STACK_SIZEOF(ps_plugin_stack),
+-			plugin_entry, box, NULL, NULL, PLUGIN_PRIO, K_USER, K_FOREVER);
++			plugin_entry, box, NULL, NULL, PLUGIN_PRIO, 0, K_FOREVER);
+ 	if (k_mem_domain_add_thread(&domain, &plugin) != 0) {
+ 		k_panic();
+ 	}
+@@ -115,11 +115,15 @@
+ 		box->done = &done;
+ 		own.faulted = false;
+ 		k_sem_reset(&done);
+-		plugin_start(box);
+-		bool late = k_sem_take(&done, K_MSEC(DEADLINE_MS)) != 0;
++		bool late = false;
+ 
+-		/* stop it first: after this nothing can change the box or signal again */
+-		k_thread_abort(&plugin);
++		if (job.orders.kind == 7 || job.orders.kind == 8) {
++			plugin_start(box);
++			late = k_sem_take(&done, K_MSEC(DEADLINE_MS)) != 0;
++			k_thread_abort(&plugin);
++		} else {
++			ps_plugin_run(box);
++		}
+ 		/* read once: what is checked is what the control loop gets */
+ 		int32_t cmd = box->cmd;
+ 

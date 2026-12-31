@@ -1,0 +1,23 @@
+--- a/src/ps_pure.c
++++ b/src/ps_pure.c
+@@ -66,15 +66,18 @@
+ 
+ uint32_t ps_after_fault(struct ps_health *h, uint32_t now_ms)
+ {
+-	/* keep the last PS_QUAR_N faults, oldest first */
++	bool four = false;
++
++	/* quarantine at the fourth fault in the window */
+ 	if (h->n == PS_QUAR_N) {
++		four = now_ms - h->at_ms[0] <= PS_QUAR_WINDOW_MS;
+ 		for (int i = 1; i < PS_QUAR_N; i++) {
+ 			h->at_ms[i - 1] = h->at_ms[i];
+ 		}
+ 		h->n--;
+ 	}
+ 	h->at_ms[h->n++] = now_ms;
+-	if (h->n == PS_QUAR_N && now_ms - h->at_ms[0] <= PS_QUAR_WINDOW_MS) {
++	if (four) {
+ 		return PS_QUARANTINE;
+ 	}
+ 	return BACKOFF_MS;

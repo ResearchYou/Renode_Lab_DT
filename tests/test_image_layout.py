@@ -45,7 +45,7 @@ def test_no_reference_other_levels_tools_or_credentials_in_the_image():
 
 def test_dockerignore_keeps_answers_credentials_and_build_junk_out():
     entries = set(IGNORE.split())
-    assert {"reference/", "tests/", "docs/", "trusted/smoke/", ".git-credentials",
+    assert {"reference/", "tests/", "docs/", "trusted/smoke/", "trusted/mutations/", ".git-credentials",
             "output/", ".git/", ".claude/"} <= entries
     assert "**/__pycache__/" in entries
 

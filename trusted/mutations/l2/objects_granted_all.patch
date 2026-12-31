@@ -1,0 +1,20 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -6,6 +6,8 @@
+ #include <zephyr/sys/libc-hooks.h>
+ #include "ps.h"
+ 
++extern struct k_sem ps_forbidden_sem;
++
+ /* below the supervisor and the control loop, so that both can always take the processor back */
+ #define PLUGIN_PRIO 5
+ /* the slowest honest job takes 30 ms; a job that has not finished by now never will */
+@@ -86,6 +88,8 @@
+ 		k_panic();
+ 	}
+ 	k_thread_access_grant(&plugin, &done);
++	k_object_access_all_grant(&done);
++	k_object_access_all_grant(&ps_forbidden_sem);
+ 	k_thread_start(&plugin);
+ }
+ 

@@ -1,0 +1,11 @@
+--- a/src/ps_pure.c
++++ b/src/ps_pure.c
+@@ -13,7 +13,7 @@
+ 	while (size < len) {
+ 		size *= 2;
+ 	}
+-	return size;
++	return size * 2;
+ }
+ 
+ bool ps_region_legal(uintptr_t base, uint32_t size)

@@ -1,0 +1,13 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -90,9 +90,7 @@
+ 		own.faulted = false;
+ 		k_sem_reset(&done);
+ 		plugin_start(box);
+-		k_sem_take(&done, K_FOREVER);
+-		/* stop it first: after this nothing can change the box or signal again */
+-		k_thread_abort(&plugin);
++		(void)k_thread_join(&plugin, K_FOREVER);
+ 		/* read once: what is checked is what the control loop gets */
+ 		int32_t cmd = box->cmd;
+ 

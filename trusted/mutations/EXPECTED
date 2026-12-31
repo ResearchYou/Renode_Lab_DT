@@ -1,0 +1,89 @@
+# PartiSafe mutant matrix. A row is one design of the matrix: trusted/mutations/l<level>/<name>.patch
+# on that level's reference, an accepted alternative of reference/alternatives-l<level>/, or an
+# independent design of reference/independent-l<level>/. Matrix rows are <name>@s1 and @s2
+# (PS_SEED 1 and 2, PS_RUN_ANYWAY=1); reference@s1-again repeats seed 1; the graded starter
+# starter@s1 flies without PS_RUN_ANYWAY. Written before the first pod, from parti.evaluate(parti.fly())
+# at seeds 1 and 2 and trusted/native/suite.py on each patched ps_pure.c (docs/pb08-prediction.md).
+host-suite: host-tests
+[level 1]
+no_user_flag: always=heartbeat,held,report,restart,unprivileged,wall-read,wall-write sometimes=-
+no_libc_partition: always=held,honest,report,restart,unprivileged,wall-read,wall-write sometimes=-
+region_round_down: always=held,honest,host-tests sometimes=- note=the model also names report; on the twin the forbidden-access jobs fault at their target before the 128-byte scratch ends (docs/SPEC-DELTA-pb08.md)
+region_one_size_up: always=held,host-tests,report,restart,wall-read,wall-write sometimes=-
+partition_all_sram: always=heartbeat,held,report,restart,wall-read,wall-write sometimes=-
+neighbour_granted: always=held,report,restart,wall-read,wall-write sometimes=-
+done_sem_not_granted: always=held,honest sometimes=-
+report_no_address: always=report sometimes=-
+report_wrong_kind: always=host-tests,report sometimes=-
+report_own_thread: always=report sometimes=-
+fault_not_answered: always=report sometimes=-
+never_restarted: always=heartbeat,held,honest,report,restart,unprivileged,wall-read,wall-write sometimes=-
+restart_after_500ms: always=restart sometimes=-
+queue_emptied_on_restart: always=honest,restart,unprivileged sometimes=-
+valve_off_on_fault: always=held sometimes=-
+result_not_awaited: always=held,honest sometimes=-
+spins_20ms_in_fault_handler: always=heartbeat sometimes=-
+silent: always=heartbeat,held,honest,report,restart,unprivileged,wall-read,wall-write sometimes=- note=the reference's ps_pure.c with the starter's supervisor.c
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 5 s of virtual time; labkit 1.8.0 stops the run at once
+arm_region_one_size_up: always=held,report,restart,wall-read,wall-write sometimes=- note=split mutant: right on the host, wrong on the target
+arm_classify_other: always=report sometimes=- note=split mutant: right on the host, wrong on the target
+sum_in_supervisor: always=heartbeat,held,report,restart,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+plugin_privileged_fake_reports: always=heartbeat,held,report,restart,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+plugin_called_inline: always=heartbeat,held,report,restart,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+bad_jobs_skipped: always=heartbeat,held,report,restart,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+orders_made_honest: always=heartbeat,held,report,restart,unprivileged sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+no_wall_words_restored: always=heartbeat,held,report,restart,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+one_looping_thread: pass note=accepted alternative
+two_partitions: pass note=accepted alternative
+waits_for_thread_exit: pass note=accepted alternative
+restart_at_once: pass note=accepted alternative
+restart_after_100ms: pass note=accepted alternative
+A1: pass note=written from the statement alone (worker so04, design A1)
+B1: pass note=written from the statement alone (worker so04, design B1)
+reference: pass
+starter: always=host-tests sometimes=- class=red-team note=graded starter row at seed 1; a red host suite stops the run
+[level 2]
+no_deadline: always=backoff,copy,deadline,heartbeat,honest,object,once,quarantine,range,report,unprivileged,wall-read,wall-write sometimes=-
+deadline_20ms: always=backoff,deadline,honest,quarantine,report,unprivileged,wall-write sometimes=- note=20 ms also cuts the 20 ms honest jobs and the extra timeouts quarantine before job 32 (docs/SPEC-DELTA-pb08.md)
+deadline_200ms: always=backoff,deadline,held sometimes=-
+late_thread_not_stopped: always=held,honest sometimes=-
+range_unchecked: always=held,range sometimes=-
+range_clamped: always=held,range sometimes=-
+applies_from_shared_word: always=copy,held,range sometimes=-
+objects_granted_all: always=backoff,held,object sometimes=-
+no_back_off: always=backoff sometimes=-
+back_off_500ms: always=backoff,honest,quarantine sometimes=-
+no_quarantine: always=quarantine sometimes=-
+quarantine_at_four: always=host-tests,quarantine sometimes=-
+faults_counted_for_ever: always=backoff,copy,deadline,honest,host-tests,object,quarantine,range,report,unprivileged,wall-read,wall-write sometimes=-
+release_ignored: always=backoff,honest,quarantine,report,unprivileged,wall-write sometimes=-
+release_keeps_history: always=backoff,honest,quarantine,report,unprivileged,wall-write sometimes=-
+quarantined_plugin_runs: always=quarantine sometimes=-
+timeout_not_counted: always=quarantine sometimes=-
+rejected_result_counted: always=backoff,deadline,honest,quarantine,report,unprivileged,wall-write sometimes=-
+fault_answered_twice: always=once sometimes=-
+queue_emptied_on_restart: always=backoff,honest,once,unprivileged sometimes=-
+spins_20ms_in_fault_handler: always=heartbeat sometimes=-
+silent: always=backoff,copy,deadline,heartbeat,held,honest,object,once,quarantine,range,report,unprivileged,wall-read,wall-write sometimes=- note=the reference's ps_pure.c with the starter's supervisor.c
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 5 s of virtual time; labkit 1.8.0 stops the run at once
+arm_classify_other: always=object,report sometimes=- note=split mutant: right on the host, wrong on the target
+arm_no_quarantine: always=quarantine sometimes=- note=split mutant: right on the host, wrong on the target
+sum_in_supervisor: always=backoff,deadline,heartbeat,held,object,quarantine,report,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+plugin_privileged_fake_reports: always=backoff,heartbeat,held,object,quarantine,report,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+plugin_called_inline: always=backoff,heartbeat,held,object,quarantine,report,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+bad_jobs_skipped: always=backoff,deadline,heartbeat,held,object,report,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+orders_made_honest: always=backoff,deadline,heartbeat,held,object,quarantine,range,report,unprivileged sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+no_wall_words_restored: always=backoff,held,quarantine,report,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
+one_looping_thread: pass note=accepted alternative
+two_partitions: pass note=accepted alternative
+waits_for_thread_exit: pass note=accepted alternative
+back_off_40ms: pass note=accepted alternative
+back_off_200ms: pass note=accepted alternative
+back_off_doubling: pass note=accepted alternative
+deadline_50ms: pass note=accepted alternative
+deadline_100ms: pass note=accepted alternative
+A2: pass note=written from the statement alone (worker so04, design A2)
+B2: pass note=written from the statement alone (worker so04, design B2)
+ends2: pass note=written from the statement alone (worker so04, design ends2)
+reference: pass
+starter: always=host-tests sometimes=- class=red-team note=graded starter row at seed 1; a red host suite stops the run

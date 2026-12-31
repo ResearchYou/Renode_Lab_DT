@@ -1,0 +1,10 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -36,6 +36,7 @@
+ 	/* only note it and wake the supervisor: the control loop waits while we are in here */
+ 	own.fault = *f;
+ 	own.faulted = true;
++	k_busy_wait(20000);
+ 	k_sem_give(&done);
+ }
+ 

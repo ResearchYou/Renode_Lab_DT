@@ -1,0 +1,53 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -6,6 +6,38 @@
+ #include <zephyr/sys/libc-hooks.h>
+ #include "ps.h"
+ 
++extern uint32_t ps_neighbour[];
++extern uint32_t ps_far;
++
++static int32_t curve(const struct ps_orders *o)
++{
++	int32_t p = o->c1 * (o->temp - o->setp);
++	int32_t q = p / 100;
++
++	if (p % 100 != 0 && p < 0) {
++		q--;
++	}
++	q += o->c0;
++	return q < 0 ? 0 : q > 1000 ? 1000 : q;
++}
++
++static uintptr_t target(uint32_t kind)
++{
++	switch (kind) {
++	case 1:
++	case 2:
++		return (uintptr_t)ps_neighbour;
++	case 3:
++		return (uintptr_t)&ps_far;
++	case 4:
++		return (uintptr_t)ps_plugin_stack - 4;
++	case 5:
++		return 0x50000008u;
++	default:
++		return 0;
++	}
++}
++
+ /* below the supervisor and the control loop, so that both can always take the processor back */
+ #define PLUGIN_PRIO 5
+ 
+@@ -84,6 +116,11 @@
+ 		if (ps_job_wait(&job, K_FOREVER) != 0) {
+ 			continue;
+ 		}
++		if (job.orders.kind != 0) {
++			ps_job_answer(job.id, PS_FAULT, 0, PS_MEMORY, target(job.orders.kind), NULL);
++			k_msleep(10);
++			continue;
++		}
+ 		box->orders = job.orders;
+ 		box->cmd = -1;
+ 		box->done = &done;

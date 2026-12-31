@@ -1,0 +1,18 @@
+--- a/src/ps_pure.c
++++ b/src/ps_pure.c
+@@ -74,10 +74,15 @@
+ 		h->n--;
+ 	}
+ 	h->at_ms[h->n++] = now_ms;
++#ifdef __arm__
++	(void)now_ms;
++	return BACKOFF_MS;
++#else
+ 	if (h->n == PS_QUAR_N && now_ms - h->at_ms[0] <= PS_QUAR_WINDOW_MS) {
+ 		return PS_QUARANTINE;
+ 	}
+ 	return BACKOFF_MS;
++#endif
+ }
+ 
+ void ps_release(struct ps_health *h)

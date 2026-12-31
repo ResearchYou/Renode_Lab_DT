@@ -1,0 +1,11 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -65,7 +65,7 @@
+ static void plugin_start(struct ps_box *box)
+ {
+ 	k_thread_create(&plugin, ps_plugin_stack, K_THREAD_STACK_SIZEOF(ps_plugin_stack),
+-			plugin_entry, box, NULL, NULL, PLUGIN_PRIO, K_USER, K_FOREVER);
++			plugin_entry, box, NULL, NULL, PLUGIN_PRIO, 0, K_FOREVER);
+ 	if (k_mem_domain_add_thread(&domain, &plugin) != 0) {
+ 		k_panic();
+ 	}

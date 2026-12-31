@@ -1,0 +1,10 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -102,7 +102,6 @@
+ 		}
+ 		if (job.release) {
+ 			own.quarantined = false;
+-			ps_release(&own.health);
+ 			ps_job_answer(job.id, PS_OK, 0, PS_OTHER, 0, NULL);
+ 			continue;
+ 		}

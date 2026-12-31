@@ -1,0 +1,11 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -116,7 +116,7 @@
+ 		own.faulted = false;
+ 		k_sem_reset(&done);
+ 		plugin_start(box);
+-		bool late = k_sem_take(&done, K_MSEC(DEADLINE_MS)) != 0;
++		bool late = k_sem_take(&done, K_FOREVER) != 0;
+ 
+ 		/* stop it first: after this nothing can change the box or signal again */
+ 		k_thread_abort(&plugin);

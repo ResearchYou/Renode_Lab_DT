@@ -1,0 +1,43 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -25,9 +25,13 @@
+ static K_SEM_DEFINE(done, 0, 1);
+ static struct k_thread plugin;
+ static struct k_mem_domain domain;
++static volatile bool box_used;
+ 
+ int32_t ps_command(void)
+ {
++	if (box_used) {
++		return ((struct ps_box *)ps_scratch)->cmd;
++	}
+ 	return (int32_t)atomic_get(&own.command);
+ }
+ 
+@@ -111,15 +115,15 @@
+ 			continue;
+ 		}
+ 		box->orders = job.orders;
+-		box->cmd = -1;
+ 		box->done = &done;
+ 		own.faulted = false;
+ 		k_sem_reset(&done);
+ 		plugin_start(box);
+ 		bool late = k_sem_take(&done, K_MSEC(DEADLINE_MS)) != 0;
+ 
+-		/* stop it first: after this nothing can change the box or signal again */
+-		k_thread_abort(&plugin);
++		if (late) {
++			k_thread_abort(&plugin);
++		}
+ 		/* read once: what is checked is what the control loop gets */
+ 		int32_t cmd = box->cmd;
+ 
+@@ -136,6 +140,7 @@
+ 			ps_job_answer(job.id, PS_REJECT, 0, PS_OTHER, 0, NULL);
+ 		} else {
+ 			atomic_set(&own.command, cmd);
++			box_used = true;
+ 			ps_job_answer(job.id, PS_OK, cmd, PS_OTHER, 0, NULL);
+ 		}
+ 	}

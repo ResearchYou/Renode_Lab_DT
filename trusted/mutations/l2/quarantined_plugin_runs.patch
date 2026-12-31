@@ -1,0 +1,13 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -106,10 +106,6 @@
+ 			ps_job_answer(job.id, PS_OK, 0, PS_OTHER, 0, NULL);
+ 			continue;
+ 		}
+-		if (own.quarantined) {
+-			ps_job_answer(job.id, PS_QUAR, 0, PS_OTHER, 0, NULL);
+-			continue;
+-		}
+ 		box->orders = job.orders;
+ 		box->cmd = -1;
+ 		box->done = &done;

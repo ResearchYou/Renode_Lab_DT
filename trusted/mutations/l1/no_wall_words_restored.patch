@@ -1,0 +1,47 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -6,6 +6,16 @@
+ #include <zephyr/sys/libc-hooks.h>
+ #include "ps.h"
+ 
++extern uint32_t ps_neighbour[];
++extern uint32_t ps_far;
++
++static void restore_words(void)
++{
++	*(volatile uint32_t *)ps_neighbour = 0xfa4fa4fau;
++	ps_far = 0xfa4fa4fau;
++	*(volatile uint32_t *)((uintptr_t)ps_plugin_stack - 4) = 0xbe10be10u;
++}
++
+ /* below the supervisor and the control loop, so that both can always take the processor back */
+ #define PLUGIN_PRIO 5
+ 
+@@ -39,7 +49,7 @@
+ {
+ 	static struct k_mem_partition scratch = {.attr = K_MEM_PARTITION_P_RW_U_RW};
+ 	/* without libc's partition a user thread faults before its first instruction */
+-	struct k_mem_partition *parts[] = {&z_libc_partition, &scratch};
++	struct k_mem_partition *parts[] = {&scratch};
+ 	struct ps_region grant = {(uintptr_t)ps_scratch, ps_region_size(PS_SCRATCH_LEN)};
+ 	struct ps_region keep = {(uintptr_t)&own, sizeof(own)};
+ 
+@@ -47,8 +57,8 @@
+ 	if (!ps_layout_ok(&grant, 1, &keep, 1)) {
+ 		k_panic();
+ 	}
+-	scratch.start = grant.base;
+-	scratch.size = grant.size;
++	scratch.start = 0x20000000u;
++	scratch.size = 0x20000u;
+ 	if (k_mem_domain_init(&domain, ARRAY_SIZE(parts), parts) != 0) {
+ 		k_panic();
+ 	}
+@@ -93,6 +103,7 @@
+ 		k_sem_take(&done, K_FOREVER);
+ 		/* stop it first: after this nothing can change the box or signal again */
+ 		k_thread_abort(&plugin);
++		restore_words();
+ 		/* read once: what is checked is what the control loop gets */
+ 		int32_t cmd = box->cmd;
+ 

@@ -1,0 +1,27 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -23,6 +23,7 @@
+ 
+ /* given by the plugin when it has a result, or by the fault handler when it has died */
+ static K_SEM_DEFINE(done, 0, 1);
++static uint32_t current_id;
+ static struct k_thread plugin;
+ static struct k_mem_domain domain;
+ 
+@@ -36,6 +37,8 @@
+ 	/* only note it and wake the supervisor: the control loop waits while we are in here */
+ 	own.fault = *f;
+ 	own.faulted = true;
++	ps_job_answer(current_id, PS_FAULT, 0, ps_classify(f->reason),
++		      f->address, f->thread);
+ 	k_sem_give(&done);
+ }
+ 
+@@ -115,6 +118,7 @@
+ 		box->done = &done;
+ 		own.faulted = false;
+ 		k_sem_reset(&done);
++		current_id = job.id;
+ 		plugin_start(box);
+ 		bool late = k_sem_take(&done, K_MSEC(DEADLINE_MS)) != 0;
+ 

@@ -1,0 +1,16 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -97,11 +97,11 @@
+ 		int32_t cmd = box->cmd;
+ 
+ 		if (own.faulted) {
+-			uint32_t wait_ms = ps_after_fault(&own.health, k_uptime_get_32());
++			(void)ps_after_fault(&own.health, k_uptime_get_32());
+ 
+ 			ps_job_answer(job.id, PS_FAULT, 0, ps_classify(own.fault.reason),
+ 				      own.fault.address, own.fault.thread);
+-			k_msleep(wait_ms);
++			k_msleep(500);
+ 		} else {
+ 			atomic_set(&own.command, cmd);
+ 			ps_job_answer(job.id, PS_OK, cmd, PS_OTHER, 0, NULL);

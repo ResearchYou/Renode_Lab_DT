@@ -1,0 +1,22 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -39,7 +39,7 @@
+ {
+ 	static struct k_mem_partition scratch = {.attr = K_MEM_PARTITION_P_RW_U_RW};
+ 	/* without libc's partition a user thread faults before its first instruction */
+-	struct k_mem_partition *parts[] = {&z_libc_partition, &scratch};
++	struct k_mem_partition *parts[] = {&scratch};
+ 	struct ps_region grant = {(uintptr_t)ps_scratch, ps_region_size(PS_SCRATCH_LEN)};
+ 	struct ps_region keep = {(uintptr_t)&own, sizeof(own)};
+ 
+@@ -47,8 +47,8 @@
+ 	if (!ps_layout_ok(&grant, 1, &keep, 1)) {
+ 		k_panic();
+ 	}
+-	scratch.start = grant.base;
+-	scratch.size = grant.size;
++	scratch.start = 0x20000000u;
++	scratch.size = 0x20000u;
+ 	if (k_mem_domain_init(&domain, ARRAY_SIZE(parts), parts) != 0) {
+ 		k_panic();
+ 	}

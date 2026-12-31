@@ -1,0 +1,11 @@
+--- a/src/ps_pure.c
++++ b/src/ps_pure.c
+@@ -4,7 +4,7 @@
+ /* The MPU's smallest region; every other one is a power of two above it. */
+ #define REGION_MIN 32
+ /* The rest before the plugin is started again. */
+-#define BACKOFF_MS 80
++#define BACKOFF_MS 40
+ 
+ uint32_t ps_region_size(uint32_t len)
+ {

@@ -1,0 +1,10 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -69,7 +69,6 @@
+ 	if (k_mem_domain_add_thread(&domain, &plugin) != 0) {
+ 		k_panic();
+ 	}
+-	k_thread_access_grant(&plugin, &done);
+ 	k_thread_start(&plugin);
+ }
+ 

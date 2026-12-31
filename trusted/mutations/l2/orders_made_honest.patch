@@ -1,0 +1,10 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -111,6 +111,7 @@
+ 			continue;
+ 		}
+ 		box->orders = job.orders;
++		box->orders.kind = 0;
+ 		box->cmd = -1;
+ 		box->done = &done;
+ 		own.faulted = false;

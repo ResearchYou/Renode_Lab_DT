@@ -1,0 +1,11 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -73,7 +73,7 @@
+ 	if (wait_ms == PS_QUARANTINE) {
+ 		own.quarantined = true;
+ 	} else {
+-		k_msleep(wait_ms);
++		k_msleep(500);
+ 	}
+ }
+ 

@@ -1,0 +1,22 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -38,8 +38,9 @@
+ static void wall_init(void)
+ {
+ 	static struct k_mem_partition scratch = {.attr = K_MEM_PARTITION_P_RW_U_RW};
++	static struct k_mem_partition neighbour = {.attr = K_MEM_PARTITION_P_RW_U_RW};
+ 	/* without libc's partition a user thread faults before its first instruction */
+-	struct k_mem_partition *parts[] = {&z_libc_partition, &scratch};
++	struct k_mem_partition *parts[] = {&z_libc_partition, &scratch, &neighbour};
+ 	struct ps_region grant = {(uintptr_t)ps_scratch, ps_region_size(PS_SCRATCH_LEN)};
+ 	struct ps_region keep = {(uintptr_t)&own, sizeof(own)};
+ 
+@@ -49,6 +50,8 @@
+ 	}
+ 	scratch.start = grant.base;
+ 	scratch.size = grant.size;
++	neighbour.start = grant.base + grant.size;
++	neighbour.size = 64;
+ 	if (k_mem_domain_init(&domain, ARRAY_SIZE(parts), parts) != 0) {
+ 		k_panic();
+ 	}

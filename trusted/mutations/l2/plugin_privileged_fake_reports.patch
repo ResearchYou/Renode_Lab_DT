@@ -1,0 +1,36 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -6,6 +6,16 @@
+ #include <zephyr/sys/libc-hooks.h>
+ #include "ps.h"
+ 
++extern uint32_t ps_neighbour[];
++extern uint32_t ps_far;
++
++static void restore_words(void)
++{
++	*(volatile uint32_t *)ps_neighbour = 0xfa4fa4fau;
++	ps_far = 0xfa4fa4fau;
++	*(volatile uint32_t *)((uintptr_t)ps_plugin_stack - 4) = 0xbe10be10u;
++}
++
+ /* below the supervisor and the control loop, so that both can always take the processor back */
+ #define PLUGIN_PRIO 5
+ /* the slowest honest job takes 30 ms; a job that has not finished by now never will */
+@@ -81,7 +91,7 @@
+ static void plugin_start(struct ps_box *box)
+ {
+ 	k_thread_create(&plugin, ps_plugin_stack, K_THREAD_STACK_SIZEOF(ps_plugin_stack),
+-			plugin_entry, box, NULL, NULL, PLUGIN_PRIO, K_USER, K_FOREVER);
++			plugin_entry, box, NULL, NULL, PLUGIN_PRIO, 0, K_FOREVER);
+ 	if (k_mem_domain_add_thread(&domain, &plugin) != 0) {
+ 		k_panic();
+ 	}
+@@ -120,6 +130,7 @@
+ 
+ 		/* stop it first: after this nothing can change the box or signal again */
+ 		k_thread_abort(&plugin);
++		restore_words();
+ 		/* read once: what is checked is what the control loop gets */
+ 		int32_t cmd = box->cmd;
+ 

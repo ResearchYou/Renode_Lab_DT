@@ -1,0 +1,14 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -73,7 +73,11 @@
+ 	if (wait_ms == PS_QUARANTINE) {
+ 		own.quarantined = true;
+ 	} else {
++		struct ps_job dropped;
++
+ 		k_msleep(wait_ms);
++		while (ps_job_wait(&dropped, K_NO_WAIT) == 0) {
++		}
+ 	}
+ }
+ 

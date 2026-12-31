@@ -1,0 +1,24 @@
+--- a/src/ps_pure.c
++++ b/src/ps_pure.c
+@@ -50,18 +50,9 @@
+ 
+ enum ps_kind ps_classify(unsigned int reason)
+ {
+-	/* 16..21 are the ARM memory management reasons; an oops is a refused system call */
+-	if (reason >= 16 && reason <= 21) {
+-		return PS_MEMORY;
+-	}
+-	switch (reason) {
+-	case 3:
+-		return PS_OBJECT;
+-	case 2:
+-		return PS_STACK;
+-	default:
+-		return PS_OTHER;
+-	}
++	/* every fault is reported as OTHER */
++	(void)reason;
++	return PS_OTHER;
+ }
+ 
+ uint32_t ps_after_fault(struct ps_health *h, uint32_t now_ms)

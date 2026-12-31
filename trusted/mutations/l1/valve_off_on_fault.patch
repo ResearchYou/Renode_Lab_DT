@@ -1,0 +1,10 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -32,6 +32,7 @@
+ 	/* only note it and wake the supervisor: the control loop waits while we are in here */
+ 	own.fault = *f;
+ 	own.faulted = true;
++	atomic_set(&own.command, 0);
+ 	k_sem_give(&done);
+ }
+ 

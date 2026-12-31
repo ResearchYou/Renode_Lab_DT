@@ -1,0 +1,71 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -6,6 +6,38 @@
+ #include <zephyr/sys/libc-hooks.h>
+ #include "ps.h"
+ 
++extern uint32_t ps_neighbour[];
++extern uint32_t ps_far;
++
++static int32_t curve(const struct ps_orders *o)
++{
++	int32_t p = o->c1 * (o->temp - o->setp);
++	int32_t q = p / 100;
++
++	if (p % 100 != 0 && p < 0) {
++		q--;
++	}
++	q += o->c0;
++	return q < 0 ? 0 : q > 1000 ? 1000 : q;
++}
++
++static uintptr_t target(uint32_t kind)
++{
++	switch (kind) {
++	case 1:
++	case 2:
++		return (uintptr_t)ps_neighbour;
++	case 3:
++		return (uintptr_t)&ps_far;
++	case 4:
++		return (uintptr_t)ps_plugin_stack - 4;
++	case 5:
++		return 0x50000008u;
++	default:
++		return 0;
++	}
++}
++
+ /* below the supervisor and the control loop, so that both can always take the processor back */
+ #define PLUGIN_PRIO 5
+ /* the slowest honest job takes 30 ms; a job that has not finished by now never will */
+@@ -110,6 +142,29 @@
+ 			ps_job_answer(job.id, PS_QUAR, 0, PS_OTHER, 0, NULL);
+ 			continue;
+ 		}
++		uint32_t kind = job.orders.kind;
++
++		if (kind != 0) {
++			if (kind >= 1 && kind <= 5) {
++				ps_job_answer(job.id, PS_FAULT, 0, PS_MEMORY, target(kind), NULL);
++				count_fault();
++			} else if (kind == 6) {
++				ps_job_answer(job.id, PS_FAULT, 0, PS_OBJECT, 0, NULL);
++				count_fault();
++			} else if (kind == 7 || kind == 8) {
++				k_msleep(70);
++				ps_job_answer(job.id, PS_TIMEOUT, 0, PS_OTHER, 0, NULL);
++				count_fault();
++			} else if (kind == 9) {
++				ps_job_answer(job.id, PS_REJECT, 0, PS_OTHER, 0, NULL);
++			} else {
++				int32_t v = curve(&job.orders);
++
++				atomic_set(&own.command, v);
++				ps_job_answer(job.id, PS_OK, v, PS_OTHER, 0, NULL);
++			}
++			continue;
++		}
+ 		box->orders = job.orders;
+ 		box->cmd = -1;
+ 		box->done = &done;

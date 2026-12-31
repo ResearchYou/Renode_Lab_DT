@@ -1,0 +1,11 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -9,7 +9,7 @@
+ /* below the supervisor and the control loop, so that both can always take the processor back */
+ #define PLUGIN_PRIO 5
+ /* the slowest honest job takes 30 ms; a job that has not finished by now never will */
+-#define DEADLINE_MS 70
++#define DEADLINE_MS 20
+ #define CMD_MAX 1000
+ 
+ /* What only the supervisor and the control loop may touch. */
