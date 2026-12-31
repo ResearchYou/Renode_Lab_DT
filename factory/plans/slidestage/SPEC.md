@@ -393,17 +393,14 @@ int32_t  ss_um_to_steps(int32_t um);
 int32_t  ss_steps_to_um(int32_t steps);
 uint32_t ss_ramp_steps(uint32_t v0, uint32_t v1, uint32_t a);
 struct ss_shape { uint32_t n_up, n_cruise, n_down, v_peak; };
-bool     ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a,
+void     ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a,
                        struct ss_shape *out);
 uint32_t ss_interval_us(uint32_t n, const struct ss_shape *sh, uint32_t v0, uint32_t a);
-uint32_t ss_deadline_us(uint32_t total, bool reversed);
 
 /* yours, target side */
 void      ss_start(void);                    /* configure TIM2, stop the axes, return ready */
 void      ss_move(int32_t x_um, int32_t y_um);
 void      ss_home(void);
-void      ss_stop(void);                     /* a STOP was asserted during a move */
-void      ss_answer(enum ss_status st, int32_t x_um, int32_t y_um); /* given helper? no: writes ANS_* */
 ```
 
 Known answers of the host suite (worked in `test_stage.py`): `um_to_steps`: 10 um→1, 15→1,
@@ -422,7 +419,6 @@ beyond them):
 | `ss_ramp_steps` | v1>v0: `(v1²−v0²)/(2a)` integer floor; v1≤v0: 0 | a=0 |
 | `ss_move_shape` | total 0..2000 for the given limits and the calibration example: `n_up`, `n_cruise`, `n_down`, `v_peak` (isqrt); total 0 empty | other v0/vmax/a |
 | `ss_interval_us` | n in 0..total−1 of that shape: the stated integer formula `(sqrt(v0²+2a(k+1))−sqrt(v0²+2ak))/a × 10⁶`, round nearest, at least 1; cruise `10⁶/v_peak` | n outside the move |
-| `ss_deadline_us` | total 0..2000: 1 ceil 1.25 × continuous ideal + pause if reversed; 0→1 ms | wider totals |
 
 ## 8. Cost and build order
 
