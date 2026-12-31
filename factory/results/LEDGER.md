@@ -5398,3 +5398,10 @@ fallback rule); I did the rest of the queue myself.
   Changed in review: the pack command writes the repeated reference row and six more seeds of the reference now; the repeat was a hand-made file, and the margins of `bms16` rest on two draws. `bms17` (432 rows, about 36 pod hours) waits behind GhostTag.
 - `pk-halo` (`w276`, no pods) took the free stream at 10:07; HALO's matrix can fly once its pack comes from the commit.
 - **UndaVerde's rounds**: nine sessions so far, nine passes (level 1 five, two at the first run; level 2 four, one at the first run), no hint, no void.
+
+## 31 Dec 10:16: CarpatSat had the hole too
+
+- **CarpatSat** (`cs18`, 6 pods; `2ac7fe43`, 474 tests). The third and last scenario whose power cut filled 128 of Renode's 256 KiB: a computer that kept its record in the upper half and never read its MRAM passed **34 of 34 checks on the image of record** `cs17-l2`, and fails the four about the
+  power cut now. The hook proves a word of each half after every cut, so a fill that shrinks again voids the run instead of passing it. YubiKey, StackWatch and CarpatSat were each checked by the attack itself before the repair; the scenarios that fill all of it (CargoLog, SkyPatch, PinVault)
+  or have no reset are not concerned. The matrix `cs19` (133 rows) goes before VanGate's in the list, because its image of record has a known hole.
+- The old sessions of the three scenarios are not in doubt: YubiKey's 26 judged runs got the same verdicts on the repaired image; StackWatch's and CarpatSat's are flown again once their matrices are clean.
