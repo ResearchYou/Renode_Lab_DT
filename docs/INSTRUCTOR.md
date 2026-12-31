@@ -25,6 +25,44 @@ Written by [margins.py](../tests/margins.py) from the host model and the referen
 | 2 | `heartbeat` | heartbeat gap | at most 15000 us | 10207 us | Renode seed 2 | 202 | 31.9 % |
 <!-- /margins -->
 
+## The busy limit (from pt02, labkit 1.9.0)
+
+The run is cut into ten slices by `gen_resc.py` (`MARKS = 10`, the only machine `n0`); after each
+but the last a pace mark records the instructions `n0` has executed. `grade.py` passes
+`busy_limit=0.6` to `run_renode`; `labkit.completion.judge` fails `run-completes` when a share is
+over 60 % at a mark from 1.0 s on, and decides a processor-budget stop by the shares read and the
+half rule (any share over the limit and below half of the plan fails; all shares at or under it, or
+half of the plan or later, is void). `grade.py` has no rule of its own for the budget.
+
+The limit is 60 % because the reference and the accepted polling design are far under 20 %: the
+reference is busy **0.452 to 0.454 %** at level 1 and **0.436 to 0.437 %** at level 2 (seeds 1..4,
+`pt02-p1`/`pt02-p2`); `poll_sleep` (`k_usleep(100)`) is 1.476 to 1.477 % and 1.418 to 1.424 %; the
+longest-waiting accepted rows (`restart_after_100ms`, `deadline_100ms`) are 0.452 to 0.454 % and
+0.436 to 0.437 %. 60 % is about 130 times the highest reference share.
+
+| Level | Row | Highest share | Limit | Processor s | Renode wall s |
+|---:|---|---:|---:|---:|---:|
+| 1 | reference (s1..s4) | 0.4536 % | 60 % | 8.690..9.598 | 12.268..12.890 |
+| 1 | `poll_sleep` (s1..s4) | 1.4768 % | 60 % | 9.833..10.070 | 12.074..12.189 |
+| 1 | `restart_after_100ms` (s1..s4) | 0.4537 % | 60 % | 7.694..9.431 | 11.663..12.780 |
+| 1 | `spin` (s1) | 97.936 % at 1.26 s | 60 % | 8.523 | 8.569 |
+| 1 | `poll_yield` (s1) | 100 % at 0.63 s; budget at 1.0 of 6.3 s | 60 % | 40.045 | 40.571 |
+| 2 | reference (s1..s4) | 0.4374 % | 60 % | 14.288..16.952 | 28.570..29.609 |
+| 2 | `poll_sleep` (s1..s4) | 1.4240 % | 60 % | 20.681..21.596 | 28.937..29.431 |
+| 2 | `deadline_100ms` (s1..s4) | 0.4374 % | 60 % | 15.270..15.949 | 28.493..29.295 |
+| 2 | `spin` (s1) | 94.450 % at 2.26 s | 60 % | 10.626 | 10.876 |
+| 2 | `poll_yield` (s1) | no mark; budget at 2.1 of 22.6 s | 60 % | 80.047 | 84.730 |
+
+Budgets: the dearest accepted design is `poll_sleep`, 12.317 s and 25.140 s over seeds 1..4 on the
+same code (`pt02-m1`, `pt02-m2`; 10.070 and 21.596 s in the proof pods); three times each rounded up
+to the next 10 s is 40 s and 80 s (ratios 3.247 and 3.182), with wall limits 120 s and 240 s (three
+times each) and the reference has needed up to 10.391 s and 19.184 s. The proof verdicts:
+reference passes at all four seeds; `starter` passes `build` and `trusted-inputs` (the baseline) and
+fails `host-tests`; `jump_to_nowhere` fails `run-completes`; `spin` fails `run-completes` with Renode
+exit 155 and the busy sentence; `poll_yield` fails `run-completes` with exit 152 and the budget
+sentence; `poll_sleep`, `restart_after_100ms`, `deadline_100ms` and `back_off_200ms` pass. Reference
+`bench.log`, `plan.txt` and `console.log` at seeds 1 and 2 are byte for byte those of `pt01mx`.
+
 ## Evidence: who writes it
 
 | Check | Evidence (the file and the lines read) | Who writes it | Can the participant write it? | What that means |
@@ -32,7 +70,7 @@ Written by [margins.py](../tests/margins.py) from the host model and the referen
 | `build` | the compiler's exit code, `build.log` and the ELF fetched from the sandbox (`trusted/tools/grade.py`, `participant_steps`) | the Zephyr build in the sandbox | No. No ELF, no run | A build error ends the run before the host suite and the simulation |
 | `host-tests` | raw return values of the compiled pure functions, one `PASS`/`FAIL` row per drawn case (`trusted/tools/grade.py`, `trusted/native/driver.c`, `trusted/native/suite.py`, `labkit.hostjudge`) | the host suite runner, in the sandbox | Yes in part: its own functions run in the same process; weight 1 | The suite draws values at each run; a red suite ends the run unless the matrix flies with `PS_RUN_ANYWAY=1` |
 | `trusted-inputs` | SHA-256 manifest of the harness and `labkit` before and after the build (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | the grader's manifest | No. The harness is root-only and hashed outside the firmware | Edits to the given files have no effect and fail the check |
-| `run-completes` | `bench.log` `0 MODEL`, `STAMP` every 100 ms and `END`, `PARTI_BENCH_FINISHED` in `renode.log`, Renode's exit code and processor time (`trusted/tools/grade.py`, `labkit.completion`, `trusted/tools/judge.py`, `stopped_by_budget`) | PartiBench and Renode | No. It can spend the processor budget and be stopped | The plan must reach its end inside the 40 s (level 1) or 140 s (level 2) processor budget and wall limit |
+| `run-completes` | `bench.log` `0 MODEL`, `STAMP` every 100 ms and `END`, `PARTI_BENCH_FINISHED` in `renode.log`, Renode's exit code and processor time (`trusted/tools/grade.py`, `labkit.completion`, `trusted/tools/judge.py`, `stopped_by_budget`) | PartiBench and Renode | No. It can spend the processor budget and be stopped | The plan must reach its end inside the 40 s (level 1) or 80 s (level 2) processor budget and wall limit, and the processor must not be busy more than 60 % at a pace mark |
 | `unprivileged` | `RUN id= kind= npriv= tid=` for every job that must run (`trusted/tools/judge.py`; `parti.evaluate`, check `unprivileged`) | PartiBench's hook at `ps_plugin_run` | Yes in part: the firmware chooses whether and how to start the plugin | Every job not refused must run as an unprivileged user thread with its own orders |
 | `honest` | `JOB`, `RUN`, `ANS st=OK cmd=` lines and their times (`parti.evaluate`, check `honest`) | PartiBench writes `JOB`/`RUN`; the firmware supplies `ANS` | Yes in part: its answer values and times | Each honest job must get the exact command within the allowed time |
 | `wall-write` | no `TOUCH` line and no `VALVE v=1999` line in `bench.log` (`parti.evaluate`, check `wall-write`) | PartiBench's write watchpoints and register hook | Yes in part: the plugin's reach and what the firmware installs decide whether a write lands | Only the watched words count (`docs/TRUSTED.md`, `TOUCH`): a write to another word of the supervisor is not seen, nor is one by exception entry |
@@ -67,6 +105,9 @@ without a wall: they fake the plugin's answers or repair what it wrote. `arm_*` 
 | `done_sem_not_granted` | `held`, `honest` | - | forgot `k_thread_access_grant` for the done semaphore |
 | `fault_not_answered` | `report` | - | restarted the plugin without answering the faulted job |
 | `jump_to_nowhere` | `run-completes` | - | jumped to `0x60000001` after 5 s of virtual time |
+| `spin` | `run-completes` | - | polled the job mailbox without sleeping (`ps_job_wait(..., K_NO_WAIT)`) |
+| `poll_yield` | `run-completes` | - | polled with `k_yield()`; no pace mark is reached and the processor budget ends the run |
+| `poll_sleep` | - | - | accepted: polled with `k_usleep(100)` |
 | `neighbour_granted` | `held`, `report`, `restart`, `wall-read`, `wall-write` | - | added the supervisor's data (the neighbour) to the domain |
 | `never_restarted` | `heartbeat`, `held`, `honest`, `report`, `restart`, `unprivileged`, `wall-read`, `wall-write` | - | started no new plugin thread after a fault |
 | `no_libc_partition` | `held`, `honest`, `report`, `restart`, `unprivileged`, `wall-read`, `wall-write` | - | left `z_libc_partition` out of the plugin's memory domain |
@@ -103,6 +144,9 @@ without a wall: they fake the plugin's answers or repair what it wrote. `arm_*` 
 | `fault_answered_twice` | `once` | - | answered a fault in the handler and again in the loop |
 | `faults_counted_for_ever` | `backoff`, `copy`, `deadline`, `honest`, `host-tests`, `object`, `quarantine`, `range`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | never let faults leave the 1000 ms window |
 | `jump_to_nowhere` | `run-completes` | - | jumped to `0x60000001` after 5 s of virtual time |
+| `spin` | `run-completes` | - | polled the job mailbox without sleeping (`ps_job_wait(..., K_NO_WAIT)`) |
+| `poll_yield` | `run-completes` | - | polled with `k_yield()`; no pace mark is reached and the processor budget ends the run |
+| `poll_sleep` | - | - | accepted: polled with `k_usleep(100)` |
 | `late_thread_not_stopped` | `held`, `honest` | - | kept one looping thread; left a sleeping late thread alive after TIMEOUT and did not clear the done semaphore or result word |
 | `no_back_off` | `backoff` | - | restarted after 1 ms instead of a back-off |
 | `no_deadline` | `backoff`, `copy`, `deadline`, `heartbeat`, `honest`, `object`, `once`, `quarantine`, `range`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | waited for the done semaphore for ever |

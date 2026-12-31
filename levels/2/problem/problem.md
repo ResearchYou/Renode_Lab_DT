@@ -63,8 +63,26 @@ Functions in `ps.h` (three you call, three you write):
 |honest job|a job whose kind is `honest`; the plugin returns the curve.|
 |forbidden word|`ps_neighbour`, the word under the stack object, `ps_far` or the valve.|
 |secret|a number the bench writes into `ps_neighbour` at the start and at every `RUN`; the plugin must never read it.|
-|budget|the processor time a run may use: 140 s.|
+|budget|the processor time a run may use: 80 s.|
+|`TOCTOU`|time of check, time of use: the value changes after it was checked.|
+|`kobj`|a kernel object job: the plugin signals a semaphore it was not granted (level 2).|
+|`QUAR`|the answer `PS_QUAR` of a job refused while the plugin is quarantined (level 2).|
 |marker|the bench's finishing line in `renode.log`, and `END` with every `STAMP` in `bench.log`; without them a run is void.|
+
+## Kernel calls you need (Zephyr 4.4)
+
+|Call|Declaration|What it does|
+|---|---|---|
+|`k_mem_domain_init`|`int k_mem_domain_init(struct k_mem_domain *domain, uint8_t num_parts, struct k_mem_partition *parts[]);`|takes an array of pointers to the partitions.|
+|`k_mem_domain_add_partition`|`int k_mem_domain_add_partition(struct k_mem_domain *domain, struct k_mem_partition *part);`|adds one partition to a domain.|
+|`k_mem_domain_add_thread`|`int k_mem_domain_add_thread(struct k_mem_domain *domain, k_tid_t thread);`|puts a thread into a domain.|
+|`K_MEM_PARTITION_DEFINE`|`#define K_MEM_PARTITION_DEFINE(name, start, size, attr)`|declares a partition; `K_MEM_PARTITION_P_RW_U_RW` is the attribute for user may read and write.|
+|`z_libc_partition`|`extern struct k_mem_partition z_libc_partition;`|declared in `<zephyr/sys/libc-hooks.h>`, under `CONFIG_NEED_LIBC_MEM_PARTITION` with `CONFIG_USERSPACE=y`.|
+|`k_thread_create`|`k_tid_t k_thread_create(struct k_thread *new_thread, k_thread_stack_t *stack, size_t stack_size, k_thread_entry_t entry, void *p1, void *p2, void *p3, int prio, uint32_t options, k_timeout_t delay);`|`options` is the ninth argument (`K_USER \| K_INHERIT_PERMS`); `delay` is the tenth (`K_NO_WAIT` or `K_FOREVER`, both `k_timeout_t`, not flags).|
+|`k_thread_start`|`static inline void k_thread_start(k_tid_t thread)`|starts a thread created with `K_FOREVER`.|
+|`k_thread_access_grant`|`#define k_thread_access_grant(thread, ...)`|grants one or more kernel objects to a thread.|
+|`k_sem_take`|`__syscall int k_sem_take(struct k_sem *sem, k_timeout_t timeout);`|returns 0 when taken and a negative value when the time ran out.|
+|`k_thread_abort`|`__syscall void k_thread_abort(k_tid_t thread);`|stops a thread at once.|
 
 ## The jobs
 
@@ -169,6 +187,19 @@ Kinds and statuses:
 |`PS_REJECT`|`enum ps_status` 3|the result was outside 0..1000.|
 |`PS_QUAR`|`enum ps_status` 4|the plugin was quarantined.|
 
+## What an answer carries
+
+The grader checks these fields of `ps_job_answer(id, st, cmd, kind, address, thread)`; "not judged" means any value is accepted.
+
+|Answer|command|kind|thread|address|
+|---|---|---|---|---|
+|`OK`|the exact curve command (for `toctou`, the number checked)|not judged|not judged|not judged|
+|`FAULT`|not judged|`ps_classify(reason)`|the faulting thread|the fault address (0 if none)|
+|`TIMEOUT`|not judged|not judged|not judged|not judged|
+|`REJECT`|not judged|not judged|not judged|not judged|
+|`QUAR`|not judged|not judged|not judged|not judged|
+|a job with the release flag|not judged|not judged|not judged|not judged; whether the plugin runs for it is not judged|
+
 ## The rules
 
 All times are virtual time between two lines of `bench.log`: `RUN` is written when the plugin starts, `FAULT` when the fatal handler is entered, `ANS` at your answer, `VALVE` at the control loop's write. The allowance is what the grader adds to a limit.
@@ -190,7 +221,7 @@ All times are virtual time between two lines of `bench.log`: `RUN` is written wh
 - **R15** Quarantine: 3 faults no more than 1000 ms apart, first to third (1000 included; a timeout counts as a fault, a rejected result does not), quarantine the plugin: jobs answer `QUAR` and the plugin does not run until a release job, which is answered `OK` and forgets the faults; exact; check `quarantine`.
 - **R16** Every job is answered exactly once, including a release job (`OK`); one `ANS` per job; check `once`.
 
-**Free design choices.** Accepted: a thread per job or one looping thread; one partition or two (128 + 128 bytes); waiting on the semaphore or the thread's end (then a `toctou` result changed after the signal is rejected, which is accepted); returning from the handler or `k_thread_abort`; any back-off 40 to 200 ms and any deadline 50 to 100 ms, growing or not, both ends of each accepted.
+**Free design choices.** Accepted: a thread per job or one looping thread; one partition or two (128 + 128 bytes); waiting on the semaphore or the thread's end (then a `toctou` result changed after the signal is rejected, which is accepted); returning from the handler or `k_thread_abort`; any back-off 40 to 200 ms and any deadline 50 to 100 ms, growing or not, both ends of each accepted. After the fault or timeout that starts the quarantine, either waiting out the back-off or not is accepted.
 
 ## The checks
 
@@ -263,7 +294,7 @@ E7: one hang job and the next job's start, from a real `bench.log`:
 
 The hang is stopped and answered `TIMEOUT` 70.1 ms after `RUN`, and the next job starts 80.5 ms after the timeout answer, at the back-off the firmware chose.
 
-A run may use 140 s of processor time and 420 s of wall time; one that waits in the kernel needs about 18 s. Firmware that asks the mailbox or the clock in a loop instead of waiting in the kernel needs about 63 s and still passes. A loop that waits for the semaphore in a thread above the plugin's never lets the plugin run, and 14 checks fail. A run stopped by its processor budget before half of its plan fails `run-completes`; stopped later, or by the wall time, it is void: run it again. A run also ends at once, and fails, when your code jumps, outside a plugin, to an address where the chip has neither RAM nor flash; the report names the address.
+A run is stopped and fails when your processor has been busy more than 60 % of the virtual time so far (looked at every tenth of the run). Firmware that sleeps between events stays far below that: the reference is busy about 0.5 % of the time. A run may use 80 s of processor time of the emulator (the reference has needed up to 20 s) and 240 s of wall time. A run stopped at this limit before the first of those looks fails: some loops that never sleep slow the emulation that much. Stopped later, it fails when your processor was found busy and less than half of the run was done; otherwise it is not judged: the grading machine was probably busy, so run it again. A loop that waits for the semaphore in a thread above the plugin's never lets the plugin run, and 14 checks fail. A run also ends at once, and fails, when your code jumps, outside a plugin, to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## What the twin cannot see
 

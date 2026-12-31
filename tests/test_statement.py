@@ -231,6 +231,7 @@ def test_t4_examples_e5_e7_log_lines():
 TERMS_1 = ["supervisor", "plugin", "job", "orders", "box", "MPU", "region", "partition",
            "memory domain", "grant", "privileged and unprivileged", "kernel object", "fault",
            "fatal handler", "MMFAR", "held command", "heartbeat"]
+TERMS_1 = TERMS_1 + ["toctou", "kobj", "quar"]
 TERMS_2 = TERMS_1 + ["deadline", "abort", "back-off", "window", "quarantine", "release"]
 
 
@@ -380,3 +381,95 @@ def test_t10_a_release_job_is_no_new_command():
     held = [parti.curve(j.c0, j.c1, j.temp, j.setp) for j in plan.jobs
             if j.jid < release.jid and j.kind in ("honest", "toctou")][-1]
     assert parti.curve(release.c0, release.c1, release.temp, release.setp) != held
+
+
+# T11: the kernel-call table of both statements: at most ten rows, exact declarations, the words the readers lacked.
+KERNEL_CALLS = {
+    "k_mem_domain_init": ("struct k_mem_partition *parts[]", "array of pointers"),
+    "k_mem_domain_add_partition": ("int k_mem_domain_add_partition(struct k_mem_domain *domain, struct k_mem_partition *part);", ""),
+    "k_mem_domain_add_thread": ("int k_mem_domain_add_thread(struct k_mem_domain *domain, k_tid_t thread);", ""),
+    "K_MEM_PARTITION_DEFINE": ("#define K_MEM_PARTITION_DEFINE(name, start, size, attr)", "K_MEM_PARTITION_P_RW_U_RW"),
+    "z_libc_partition": ("extern struct k_mem_partition z_libc_partition;", "zephyr/sys/libc-hooks.h"),
+    "k_thread_create": ("k_timeout_t delay);", "K_USER | K_INHERIT_PERMS"),
+    "k_thread_start": ("static inline void k_thread_start(k_tid_t thread)", ""),
+    "k_thread_access_grant": ("#define k_thread_access_grant(thread, ...)", "kernel_object"),
+    "k_sem_take": ("__syscall int k_sem_take(struct k_sem *sem, k_timeout_t timeout);", "negative"),
+    "k_thread_abort": ("__syscall void k_thread_abort(k_tid_t thread);", ""),
+}
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_t11_kernel_calls_table(level):
+    body = text(level)
+    sec = section(body, "Kernel calls you need (Zephyr 4.4)")
+    rows = {}
+    for line in sec.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.replace("\\|", "|").strip() for c in re.split(r"(?<!\\)\|", line.strip("|"))]
+        if not cells or cells[0].startswith("Call") or set(cells[0]) <= set("-: "):
+            continue
+        call = cells[0].strip("`")
+        rows[call] = cells
+    assert set(rows) == set(KERNEL_CALLS), f"level {level}: kernel calls {sorted(rows)}"
+    assert len(rows) == 10, len(rows)
+    for call, (decl, extra) in KERNEL_CALLS.items():
+        row = " ".join(rows[call])
+        assert decl in row, f"level {level} {call}: {decl!r} not in {row!r}"
+        if extra and extra != "kernel_object":
+            assert extra in row, f"level {level} {call}: {extra!r} not in {row!r}"
+    assert "k_object_access_grant" in " ".join(rows["k_thread_access_grant"]) or "kernel objects" in " ".join(rows["k_thread_access_grant"])
+    assert "CONFIG_NEED_LIBC_MEM_PARTITION" in " ".join(rows["z_libc_partition"])
+    assert "K_NO_WAIT" in " ".join(rows["k_thread_create"]) and "K_FOREVER" in " ".join(rows["k_thread_create"])
+    assert "k_timeout_t" in " ".join(rows["k_thread_create"])
+    assert "negative" in " ".join(rows["k_sem_take"]) and "0" in " ".join(rows["k_sem_take"])
+    # Terms the readers did not know are explained in Terms.
+    terms = terms_of(body)
+    assert "time of check, time of use" in terms["toctou"]
+    assert "kernel object" in terms["kobj"] and "quarantined" in terms["quar"]
+
+
+# T12: level 2's table of what an answer carries, from the judge.
+def test_t12_answer_fields_table():
+    body = text(2)
+    sec = section(body, "What an answer carries")
+    rows = {}
+    for line in sec.splitlines():
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if cells and not cells[0].startswith("Answer") and not set(cells[0]) <= set("-: "):
+                rows[cells[0].strip("`").lower()] = cells[1:]
+    assert set(rows) == {"ok", "fault", "timeout", "reject", "quar", "a job with the release flag"}
+    assert rows["ok"][0].startswith("the exact curve command") and rows["ok"][1:] == ["not judged"] * 3
+    assert rows["fault"] == ["not judged", "`ps_classify(reason)`", "the faulting thread",
+                             "the fault address (0 if none)"]
+    for name in ("timeout", "reject", "quar"):
+        assert rows[name] == ["not judged"] * 4, name
+    assert rows["a job with the release flag"][0:3] == ["not judged"] * 3
+    assert "not judged" in rows["a job with the release flag"][3]
+    assert "whether the plugin runs for it is not judged" in rows["a job with the release flag"][3]
+
+
+# T13: level 2 says both answers after the fault that starts the quarantine are accepted.
+def test_t13_quarantine_and_back_off_sentence():
+    body = " ".join(text(2).split())
+    assert ("After the fault or timeout that starts the quarantine, either waiting out the back-off or not is accepted."
+            in body)
+
+
+# T14: the busy limit, the budget and the half rule: numbers equal grade.py's.
+@pytest.mark.parametrize("level", [1, 2])
+def test_t14_busy_limit_budget_and_half_rule(level):
+    body = " ".join(text(level).split())
+    assert f"busy more than {grade.BUSY_LIMIT:.0%}".replace("%", " %") in body
+    assert "of the virtual time so far (looked at every tenth of the run)" in body
+    assert f"may use {grade.CPU_BUDGET_S[level]:g} s of processor time of the emulator" in body
+    assert f"and {grade.WALL_LIMIT_S[level]:g} s of wall time" in body
+    assert ("Stopped later, it fails when your processor was found busy and less than half of the run was done; "
+            "otherwise it is not judged: the grading machine was probably busy, so run it again.") in body
+    assert "before the first of those looks fails" in body
+    assert "asks the mailbox or the clock in a loop" not in body
+    m = re.search(r"the reference is busy about ([0-9.]+) % of the time", body)
+    assert m and m.group(1) == "0.5"
+    k = re.search(r"the reference has needed up to (\d+) s", body)
+    assert k and int(k.group(1)) == (11 if level == 1 else 20)

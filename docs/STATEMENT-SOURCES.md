@@ -64,7 +64,7 @@ listed once unless their wording differs; level 2 rows are marked `2`.
 |How to run|bench.log line kinds|SPEC.md:77-90; TRUSTED.md bench.log section; renode/README.md `st=` note differs in wording|same format; `renode/README.md` says `st=0` etc but logged lines print `st=OK` (report OPEN)|
 |How to run|E5 lines|pb05-seeds ref1_s1/bench.log lines 316-319,324; tests/data/statement/l1s1-ref.bench.log.gz|same (copied)|
 |How to run|E7 lines|pb05-seeds ref2_s1/bench.log lines 1038-1039,1055,1074; tests/data/statement/l2s1-ref.bench.log.gz|same (copied)|
-|How to run|processor budget 40 s / 140 s, wall 120 s / 420 s; never-sleeping rows|grade.py:63-64; MEASUREMENTS.md never-sleeping tables (`pb06b-l1`, `pb06d-min`)|same; level 1 pollers 19.386/20.024 s under 40; level 2 pollers 63.462/63.334 s under 140; plugin-spin 23.302/73.016 s starves plugin|
+|How to run|busy limit 60 %, processor budget 40 s / 80 s, wall 120 s / 240 s; spin, poll_yield, poll_sleep|grade.py:63-66; MEASUREMENTS.md pt02 tables (`pt02-m1`, `pt02-m2`, `pt02-p1`, `pt02-p2`)|same; the reference is busy about 0.5 %; spin and poll_yield fail `run-completes`, poll_sleep passes|
 |Twin cannot see|barriers, pipeline, nested forbidden region, misaligned region, stack overflow frame, not graded list, address 0, fatal handler must not wait|SPEC.md:397-406; SPEC-DELTA-pb02 section 6; ps_glue.c:144-156; ps.h:33|same; silicon facts from ARM manual, not verified on silicon (OPEN)|
 |Where to start|seven ordered steps and their checks|physics of reference/firmware-l1 and l2 (not quoted); checks.py; parti.py|same|
 
@@ -100,8 +100,8 @@ listed once unless their wording differs; level 2 rows are marked `2`.
 |2|three single-fault gap 1300..1600 ms; group B gaps 230..260 ms; 0, 900, 1800, 1900 sliding example|SPEC.md:178-179,392; parti.py:195-223|same|
 |2|E6 0,400,800 yes; 0,400,1600 no|SPEC.md:379-380,392; tests/test_pure.c:122-139|same|
 |2|E7 times/addresses from flown log|pb05-seeds ref2_s1/bench.log lines 1038-1039,1055,1074|same|
-|both|budget 40 s / 140 s, wall 120 s / 420 s|grade.py:63-64; MEASUREMENTS.md moved budget|difference from SPEC.md:226-230 (budget set in step 4)|
-|both|pollers 19..20 s / 63 s pass; plugin-spin 22..23 s / 73 s starves plugin|MEASUREMENTS.md never-sleeping rows (`pb06b-l1`, `pb06d-min`)|same|
+|both|busy limit 60 %, budget 40 s / 80 s, wall 120 s / 240 s|grade.py:63-66; MEASUREMENTS.md pt02|difference from SPEC.md:226-230 (busy limit added by labkit 1.9.0)|
+|both|poll_sleep 12.3 s / 25.1 s passes; spin fails the busy limit; poll_yield reaches no mark and fails the budget|MEASUREMENTS.md pt02 (`pt02-m1`, `pt02-m2`, `pt02-p1`, `pt02-p2`)|same|
 |both|1 MiB, 2^32, 2 KiB, 128+128 bytes|SPEC.md:95,388-389,161-162|same|
 |both|level 2 starter 15 run checks not run, 18 checks total|MEASUREMENTS.md starter rows (`pb06d-start`); checks.py:40-41|same|
 

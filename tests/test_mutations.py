@@ -24,7 +24,8 @@ from labkit.matrix import parse_expected  # noqa: E402
 MUTANTS = {level: set(parti.MUTANTS[level]) for level in (1, 2)}
 RED_TEAM = set(parti.RED_TEAM)
 ALTERNATIVES = {level: set(parti.ALTERNATIVES[level]) for level in (1, 2)}
-PATCH_ONLY = {"jump_to_nowhere"}
+PATCH_ONLY = {"jump_to_nowhere", "spin", "poll_yield", "poll_sleep"}
+BUSY_ROWS = {"spin": {"run-completes"}, "poll_yield": {"run-completes"}}
 SILENT = "silent"
 ARM = {
     1: {"arm_region_one_size_up": "region_one_size_up", "arm_classify_other": "report_wrong_kind"},
@@ -139,6 +140,10 @@ def test_expected_names_and_sets(tmp_path, level):
     assert expected.mutants["starter"].always == {"host-tests"}
     assert expected.mutants["jump_to_nowhere"].always == {"run-completes"}
     assert expected.mutants["jump_to_nowhere"].sometimes == set()
+    for name, want in BUSY_ROWS.items():
+        assert expected.mutants[name].always == want and expected.mutants[name].sometimes == set(), name
+    assert expected.mutants["poll_sleep"].declared == "solution"
+    assert not expected.mutants["poll_sleep"].always and not expected.mutants["poll_sleep"].sometimes
     for folder in (f"reference/alternatives-l{level}", f"reference/independent-l{level}"):
         for design in (set(names(folder)) if "alternatives" in folder else INDEPENDENT[level]):
             assert expected.mutants[design].declared == "solution", design
@@ -146,7 +151,7 @@ def test_expected_names_and_sets(tmp_path, level):
         for name in sorted(level_designs):
             row = expected.mutants[name]
             assert ("host-tests" in row.always) == (name in HOST_SUITE_FAILS[level]), name
-            if name == "jump_to_nowhere":
+            if name == "jump_to_nowhere" or name in BUSY_ROWS or name == "poll_sleep":
                 continue
             if name in ARM[level]:
                 model_name = ARM[level][name]

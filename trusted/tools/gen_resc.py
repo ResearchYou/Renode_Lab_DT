@@ -5,10 +5,15 @@
 """
 import argparse
 import json
+import os
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+from labkit.resc import mark_token, paced_run  # noqa: E402
+
 NAMES = ("ps_scratch", "ps_neighbour", "ps_far", "ps_below", "ps_plugin_stack",
          "ps_plugin_run", "k_sys_fatal_error_handler", "_kernel",
          "z_user_stacks_start", "z_user_stacks_end")
@@ -83,6 +88,12 @@ def span(us):
 # Memory of Renode's stm32f4.repl that the board does not have: 256 MiB at 0x60000000 and two writable ROM banks.  Code
 # that jumps there would slide through zeros until the memory of the pod is used up.
 NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")
+# The scenario's run is cut into ten slices; after each but the last the script notes how many
+# instructions the only machine (the participant's) has executed, which is what the busy limit of
+# grade.py reads.
+MARKS = 10
+BUSY_MACHINES = ("n0",)
+QUANTUM_S = 0.0001
 
 
 def script(*, elf, plan, out, syms, watch):
@@ -108,7 +119,8 @@ def script(*, elf, plan, out, syms, watch):
         "sysbus.bench Install",
         'emulation SetGlobalQuantum "00:00:00.000100"',
         "emulation SetGlobalSerialExecution true",
-        f'emulation RunFor "{span(end_us(plan) + 1_000)}"',
+        *paced_run((end_us(plan) + 1_000) / 1_000_000, marks=MARKS, quantum_s=QUANTUM_S,
+                   token=mark_token(), busy=BUSY_MACHINES),
         "sysbus.bench Finish",
         "quit",
     ]) + "\n"

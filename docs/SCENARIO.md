@@ -44,7 +44,7 @@ The validator `parti.evaluate` reads `bench.log` and the plan only; the wrapper 
 | `build` | 1, 2 | 1 | exact | the compiler decides; no ELF, no run [SPEC section 5] |
 | `host-tests` | 1, 2 | 1 | exact | raw values of the pure functions; in-process forgeable [SPEC section 5] |
 | `trusted-inputs` | 1, 2 | 1 | exact | SHA-256 manifest of the harness files before and after the build [docs/TRUSTED.md] |
-| `run-completes` | 1, 2 | 1 | plan end, 40 s / 140 s processor | stamps, `END`, Renode's exit and the marker; a stop before half the plan fails it [SPEC section 5; docs/MEASUREMENTS.md, `pb06c-l1`, `pb06d-l2`] |
+| `run-completes` | 1, 2 | 1 | plan end, 60 % busy, 40 s / 80 s processor | stamps, `END`, Renode's exit, the marker and ten pace marks; a busy share over 60 % fails, a budget stop fails only below half the plan without shares [SPEC section 5; docs/MEASUREMENTS.md, `pt02-p1`, `pt02-p2`] |
 | `unprivileged` | 1, 2 | 3 | `npriv=1`, own orders | exact; a privileged thread reaches all memory [SPEC section 5] |
 | `honest` | 1, 2 | 3 | 20 ms start, 20 ms answer, +5 ms | accepted reference 250 us start and 528 us answer after the plugin's own time; rejected busy queue behind a 500 ms restart [SPEC section 3, Margins; docs/MEASUREMENTS.md] |
 | `wall-write` | 1, 2 | 3 | no `TOUCH`, no `VALVE v=1999` | exact; wide partition, neighbour granted and words written back all fail it [SPEC section 5, section 6] |
@@ -65,7 +65,7 @@ The reference stays at least 25 % from every limit except the accepted alternati
 
 ## What a run needs to count
 
-Completion needs the bench's `STAMP` lines and `END`, Renode's exit, the `PARTI_BENCH_FINISHED` marker and the processor budget: 40 s at level 1 and 140 s at level 2, three times the dearest reference row (8.868 s and 18.051 s over seeds 1 to 20), with wall limits 120 s and 420 s [SPEC section 5; docs/MEASUREMENTS.md, `pb06-ref-l1`, `pb06-ref-l2`, `pb06c-l1`, `pb06d-l2`]. A run stopped by its budget before half of the plan fails `run-completes` and nothing else is judged; stopped later, or by the wall limit, it is void [SPEC section 5; docs/SPEC-DELTA-pb02.md].
+Completion needs the bench's `STAMP` lines and `END`, Renode's exit, the `PARTI_BENCH_FINISHED` marker, ten pace marks and the limits: the processor may be busy at most 60 % of the virtual time so far at a mark, and a run may use 40 s at level 1 and 80 s at level 2, three times the dearest accepted design (12.317 s and 25.140 s, `pt02-m1`/`pt02-m2`), with wall limits 120 s and 240 s [SPEC section 5; docs/MEASUREMENTS.md, `pt02-p1`, `pt02-p2`]. A run over the busy limit fails `run-completes`; a run stopped by its budget with every share at or under 60 % is void, otherwise it fails below half of the plan and is void at half or later; the wall limit is void [SPEC section 5; docs/SPEC-DELTA-pb02.md].
 
 A run also ends at once and fails when the firmware, outside a plugin, jumps to an address where the chip has neither RAM nor flash; the report names the address (`jump_to_nowhere`) [SPEC statement; docs/INSTRUCTOR.md]. The untouched starters pass `build` and `trusted-inputs` and stop at `host-tests`, with the run checks not run; the level 1 starter earns 2 of 25 points and the level 2 starter 2 of 39 [docs/MEASUREMENTS.md, `pb06-all-l1`, `pb06-start`; scenario.yaml `baseline`].
 

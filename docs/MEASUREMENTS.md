@@ -130,3 +130,68 @@ supervisor.c}` and `level/LEVEL`); no `.git-credentials`, `firmware-l1`, `firmwa
 `*reference*` under `/workspace`; `find / -name smoke` only the base Zephyr tree's unrelated path;
 `TODO(level 2)` lines in `ps_pure.c` 2 and `supervisor.c` 4.
 
+
+# PartiSafe pt02 (labkit 1.9.0): busy limit, budgets, spin and poll rows
+
+Base `...-kit1.9.0`. Images built from this tree (dirty, revision `5ef1c6a4`):
+`renode-lab/partisafe:k19-pt02-l1` (`sha256:9530ec22897361507fa3cbaaa84bcef904b523962fc400e468e124ca845d883a`),
+`renode-lab/partisafe:k19-pt02-l2` (`sha256:333d94db3b67b65a46d11a663fcf5e410e07f48a1539afb823bf0637af119991`), then
+rebuilt after the reference share in the statements was corrected from 2 % to 0.5 % from the proof's
+own marks: `renode-lab/partisafe:k19-pt02-l1` `sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338`,
+`renode-lab/partisafe:k19-pt02-l2` `sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4` (only the two
+statement files differ, the grader is the same). The proof pods below flew on the first digests. `python3 -c "import labkit; print(labkit.__version__)"` in the
+image prints `1.9.0`.
+
+## Before the limit and the budget: pt02-m1, pt02-m2
+
+Pods on `pt01-l1`/`pt01-l2` (the image of record's code; kit 1.8.0), seeds 1..4, `PS_RUN_ANYWAY=1`:
+processor seconds (`run.renode_cpu_seconds`).
+
+| Level | Pod | Reference, 4 seeds | poll_sleep (`k_usleep(100)`), 4 seeds | Dearest accepted | 3x, next 10 s | Budget | Wall |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | `pt02-m1` | 9.910..10.391 | 11.041..12.317 | 12.317 | 40 | 40 s | 120 s |
+| 2 | `pt02-m2` | 18.868..19.184 | 22.285..25.140 | 25.140 | 80 | 80 s | 240 s |
+
+All 16 rows passed. Budget/most ratio: 3.247 at level 1 and 3.182 at level 2; the wall limit is
+three times the budget.
+
+## Limit and proof: pt02-p1, pt02-p2
+
+One pod a level on the proof images, `--cpu 1 --mem 1400Mi`, `--full-output`; shares are
+`run.renode_busy.n0` at the last mark, in percent; limit 60 % (`BUSY_LIMIT = 0.6`, 130 times the
+highest reference). `cpu` and `wall` are Renode's seconds (`run.renode_cpu_seconds`,
+`run.renode_wall_seconds`); `row s` is the pod table's seconds per row.
+
+| Level | Row | Max share | cpu s | wall s | row s | Verdict / failed |
+|---:|---|---:|---:|---:|---:|---|
+| 1 | reference s1..s4 | 0.4528..0.4536 % | 8.690..9.598 | 12.268..12.890 | 50..54 | pass |
+| 1 | starter s1 | - | - | - | 38 | fail `host-tests`; passed `build`, `trusted-inputs` |
+| 1 | jump_to_nowhere s1 | 1.1343 % | 7.982 | 12.191 | 49 | fail `run-completes` (Renode 154), 0x60000000 at 5.0 of 6.3 s |
+| 1 | spin s1 | 97.936 % | 8.523 | 8.569 | 45 | fail `run-completes`, Renode 155, stopped at 1.3 of 6.3 s |
+| 1 | poll_yield s1 | 100 % (first mark 0.63 s) | 40.045 | 40.571 | 78 | fail `run-completes`, Renode 152, budget at 1.0 of 6.3 s |
+| 1 | poll_sleep s1..s4 | 1.4760..1.4768 % | 9.833..10.070 | 12.074..12.189 | 49..50 | pass |
+| 1 | restart_after_100ms s1..s4 | 0.4522..0.4537 % | 7.694..9.431 | 11.663..12.780 | 48..51 | pass |
+| 2 | reference s1..s4 | 0.4360..0.4374 % | 14.288..16.952 | 28.570..29.609 | 66..72 | pass |
+| 2 | starter s1 | - | - | - | 37 | fail `host-tests`; passed `build`, `trusted-inputs` |
+| 2 | jump_to_nowhere s1 | 1.1015 % | 7.901 | 12.407 | 49 | fail `run-completes` (Renode 154), 0x60000000 at 5.0 of 22.6 s |
+| 2 | spin s1 | 94.450 % | 10.626 | 10.876 | 47 | fail `run-completes`, Renode 155, stopped at 2.3 of 22.6 s |
+| 2 | poll_yield s1 | no mark | 80.047 | 84.730 | 120 | fail `run-completes`, Renode 152, budget at 2.1 of 22.6 s |
+| 2 | poll_sleep s1..s4 | 1.4183..1.4240 % | 20.681..21.596 | 28.937..29.431 | 67..70 | pass |
+| 2 | deadline_100ms s1..s4 | 0.4360..0.4374 % | 15.270..15.949 | 28.493..29.295 | 66..68 | pass |
+| 2 | back_off_200ms s1 | 0.4375 % | 15.729 | 29.151 | 69 | pass |
+
+`spin` was stopped at the first mark at or after 1.0 s (`at=1.2602 s` at level 1, `2.2601 s` at
+level 2): `ps_job_wait(&job, K_NO_WAIT)` polls the mailbox between jobs while the supervisor still
+sleeps on `done` during a job, hence 94 to 98 % and not 100 %. `poll_yield` at level 1 reaches the
+first mark (0.6301 s, before `busy_after_s = 1.0`) with share 1.0 and its budget stop at 40 s finds
+1.0 of 6.3 virtual seconds, below half; at level 2 it reaches no mark and the stop at 80 s finds no
+share, 2.1 of 22.6 s by the bench's last `STAMP`, so `completion.judge` fails `run-completes`
+through its half rule. `grade.py` has no budget rule of its own: it calls `labkit.completion.judge`.
+
+## Untouched logs of the reference: byte comparison
+
+At seeds 1 and 2, both levels, `bench.log`, `plan.txt` and `console.log` from `pt02-p1`/`pt02-p2`
+are byte for byte those of the image of record `pt01` (`pt01mx/l1-first`, `l2-first`,
+`reference@s1`, `reference@s2`): 24,579 / 24,225 / 90,607 / 92,900 bytes of `bench.log`, 577 / 1,861
+bytes of `plan.txt`, 1,600 / 4,075 bytes of `console.log`. Only `renode.log` differs (temporary
+path, the mark lines, the end marker's random word).

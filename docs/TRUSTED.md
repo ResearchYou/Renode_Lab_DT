@@ -16,7 +16,7 @@ while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md) (level 1),
 | [parti.py](../trusted/model/parti.py) | byte copy of the hub's model, taken by the tools before the hub's |
 | [checks.py](../trusted/tools/checks.py) | check table of both levels; rows from `judge.judge` |
 | [driver.c](../trusted/native/driver.c), [suite.py](../trusted/native/suite.py) | the grader's host suite of `ps_pure.c`, for `labkit.hostjudge` |
-| [grade.py](../trusted/tools/grade.py) | one graded run: build and host suite, plan, Renode, verdict, `results.json`; the measured processor budgets (40 s and 140 s) and wall limits (120 s and 420 s) |
+| [grade.py](../trusted/tools/grade.py) | one graded run: build and host suite, plan, Renode, verdict, `results.json`; the measured processor budgets (40 s and 80 s), wall limits (120 s and 240 s) and busy limit (60 % at ten pace marks) |
 | [docker/Dockerfile](../docker/Dockerfile), [scenario.yaml](../scenario.yaml) | the two images of both levels (one `ARG LEVEL`, harness root-only, no reference/tests/docs/smoke/other level/credentials) and the platform manifest |
 | [run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: known answers only |
 | [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets (with `trusted/given`, the harness's part of the graded tree) and the smoke, reference and starter flights |
@@ -37,18 +37,20 @@ takes the same level. Five accepted and eighteen wrong designs are in `tests/dat
 `src/supervisor.c`; other added or changed files are only named in `build`'s detail (it compares them
 with `given/`, `tests/`, `build/` and `.git` left out). Build and host suite run as another user; the
 seed is drawn after it is gone. It flies `gen_resc.script` with labkit's end marker added, and
-`labkit.completion` decides before `judge.judge`: a bench error is void, a processor budget used up
-before half of the plan fails `run-completes`, the wall limit is void. In a pod, after
+`labkit.completion` decides before `judge.judge`: a bench error is void, a busy share above 60 % at
+a pace mark or a processor budget used up before half of the plan fails `run-completes`, a budget
+used up with every share at or under 60 % or at half of the plan later is void, the wall limit is
+void. In a pod, after
 `chmod -R go-rwx /work/p/trusted`: `PS_FIRMWARE=DIR PS_OUT=OUT PS_LEVEL=2 python3 -P
 /work/p/trusted/tools/grade.py` (exit 0 pass, 1 fail, 3 void; the other variables are in the file's
 head). Build step 4 (pb06) puts the harness at `/workspace/harness` in the image (`tools` without
 `stage.sh`, `run_cluster.sh`, `typed_lines.py` and `flown_margins.py`; `model`, `native`, `renode`,
 `given` without `tests/` and the two student files, and the chosen `level`), leaves no `reference/`,
 `tests/`, `docs/`, `trusted/smoke/`, other level's starter or `.git-credentials` in the image, and
-measures the limits: three times the most reference processor seconds on the image over seeds
-1..20 (8.868 / 18.051 s, `pb06-ref-l1/l2`) would be 30 / 60 s; a right supervisor that never sleeps
-needs more, so the budgets are `CPU_BUDGET_S = {1: 40, 2: 140}`, the wall limits three times each
-([MEASUREMENTS.md](MEASUREMENTS.md)).
+measures the limits: the dearest accepted design on the kit1.9.0 image is the supervisor that polls
+with `k_usleep(100)` (12.317 / 25.140 s over seeds 1..4, `pt02-m1`/`pt02-m2`), so three times each
+rounded up to the next 10 s gives `CPU_BUDGET_S = {1: 40, 2: 80}`, the wall limits three times each
+({1: 120, 2: 240}) and `BUSY_LIMIT = 0.6` ([MEASUREMENTS.md](MEASUREMENTS.md)).
 
 ## Registers (`sysbus 0x50000000`, 32-bit, IRQ on NVIC line 62)
 
@@ -98,7 +100,9 @@ out (cost measurement only; such a log cannot be judged for walls).
   bench's `MODEL`, `JOB`, `STAMP` and `END` lines (`judge.py`: void otherwise). Renode exits 0
   after a C# compile error.
 - One exception: a booted run that its budget stopped (`rc.txt`: `rc=124`) before half of the
-  plan fails `run-completes`, and nothing else is judged.
+  plan fails `run-completes`, and nothing else is judged (`judge.py` itself does not read the busy
+  shares; the graded path, `grade.py` through `labkit.completion`, applies the shares-and-half rule
+  above).
 - Writes by exception entry do not reach the watchpoints: the word under the plugin's stack can
   change with no `TOUCH` (SPEC-DELTA-pb02).
 - The fatal handler returns only for a user thread; any other fault stops the machine's work.

@@ -85,3 +85,16 @@ def test_the_machine_keeps_no_memory_the_board_does_not_have(tmp_path, monkeypat
     for name in ("fsmcBank1", "rom1", "rom2"):
         assert text.count(f"sysbus Unregister sysbus.{name}\n") == 1
         assert text.index("stm32f4_discovery-kit.repl") < text.index(f"sysbus.{name}") < text.index("LoadELF")
+
+
+def test_the_run_is_ten_slices_that_count_the_only_machines_instructions(tmp_path, monkeypatch):
+    monkeypatch.setattr(gen_resc, "end_us", lambda plan: 6_300_000)
+    syms = {key: 0x20000000 for key in ("scratch", "neigh", "far", "below", "run", "fault", "current")}
+    rows = gen_resc.script(elf=tmp_path / "a.elf", plan=tmp_path / "plan", out=tmp_path,
+                           syms=syms, watch=True).splitlines()
+    runs = [i for i, row in enumerate(rows) if row.startswith("emulation RunFor")]
+    marks = [row for row in rows if "LABKIT-AT " in row]
+    assert len(runs) == 10 and len(marks) == 9
+    assert all(rows[i + 1] == mark for i, mark in zip(runs, marks))
+    assert all("=='n0'" in mark for mark in marks), marks[0]
+    assert "busy=" in marks[0]

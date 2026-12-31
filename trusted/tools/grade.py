@@ -53,15 +53,15 @@ LEVEL_FILE = HARNESS / "level" / "LEVEL"
 LEVEL = int(os.environ.get("PS_LEVEL") or (LEVEL_FILE.read_text().strip() if LEVEL_FILE.is_file() else "1"))
 GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
-# Step 4's measured processor budgets and wall limits (docs/MEASUREMENTS.md). The reference used at
-# most 8.868 s (level 1, seeds 1..20) and 18.051 s (level 2), so three times that rounded up to the
-# next 10 s is 30 s and 60 s. The never-sleeping rows then moved each budget once: at level 1 the
-# clock poller needed 20.024 s of a 30 s budget (1.498x, under the 1.5x room) so the budget is 40 s;
-# at level 2 a poller needs about 74 s (more than the 60 s that stopped it in the second half) and
-# the failing plugin-spin row 86 s, so the budget is 140 s. The wall limit is three times each
-# budget. The environment variables still override both when set.
-CPU_BUDGET_S = {1: 40.0, 2: 140.0}
-WALL_LIMIT_S = {1: 120.0, 2: 420.0}
+# The processor budgets and wall limits (docs/MEASUREMENTS.md, pt02). The dearest accepted design
+# on the kit1.9.0 image is the supervisor that polls with k_usleep(100): it needed 12.317 s at
+# level 1 and 25.140 s at level 2 over seeds 1..4 (pt02-m1, pt02-m2; the reference needed 10.391
+# and 19.184 s). Three times each rounded up to the next 10 s is 40 s and 80 s; the wall limit is
+# three times each budget. The environment variables still override both when set.
+CPU_BUDGET_S = {1: 40.0, 2: 80.0}
+WALL_LIMIT_S = {1: 120.0, 2: 240.0}
+# The share of the virtual time the processor may be busy, read at the ten pace marks of gen_resc.py.
+BUSY_LIMIT = 0.6
 
 
 def cpu_budget(level: int) -> float:
@@ -257,13 +257,15 @@ def emulate(results: Results, seed: int, syms: dict) -> int:
     (WORK / "syms.json").write_text(json.dumps(syms, sort_keys=True) + "\n", encoding="ascii")
     script = write_script(WORK / "fw.elf", plan_path, WORK, syms)
     ran = run_renode(script, WORK / "renode.log", timeout_s=wall_limit(LEVEL),
-                     cpu_budget_s=cpu_budget(LEVEL),
+                     cpu_budget_s=cpu_budget(LEVEL), busy_limit=BUSY_LIMIT,
                      args=("--disable-xwt", "--console", "--plain"), hold_stdin=True)
     for name in EVIDENCE:
         if (WORK / name).is_file():
             shutil.copyfile(WORK / name, OUT / name)
     results.run_info(seed=seed, virtual_seconds=plan.end / 1_000_000, renode_exit=ran["exit_code"],
-                     renode_wall_seconds=ran["wall_seconds"], renode_cpu_seconds=ran["cpu_seconds"])
+                     renode_wall_seconds=ran["wall_seconds"], renode_cpu_seconds=ran["cpu_seconds"],
+                     renode_busy=ran.get("busy", {}), renode_busy_last=ran.get("busy_last", {}),
+                     renode_busy_limit=BUSY_LIMIT)
     print(f"renode: {ran}")
     renode_log, bench_log = WORK / "renode.log", WORK / "bench.log"
     errors = [line for line in (renode_log.read_text(errors="replace").splitlines() if renode_log.is_file() else [])

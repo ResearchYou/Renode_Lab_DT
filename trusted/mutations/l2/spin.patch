@@ -1,0 +1,11 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -97,7 +97,7 @@
+ 	for (;;) {
+ 		struct ps_job job;
+ 
+-		if (ps_job_wait(&job, K_FOREVER) != 0) {
++		if (ps_job_wait(&job, K_NO_WAIT) != 0) {
+ 			continue;
+ 		}
+ 		if (job.release) {

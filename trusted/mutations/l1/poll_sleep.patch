@@ -1,0 +1,12 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -81,7 +81,8 @@
+ 	for (;;) {
+ 		struct ps_job job;
+ 
+-		if (ps_job_wait(&job, K_FOREVER) != 0) {
++		if (ps_job_wait(&job, K_NO_WAIT) != 0) {
++			k_usleep(100);
+ 			continue;
+ 		}
+ 		box->orders = job.orders;

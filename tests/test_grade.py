@@ -2,6 +2,7 @@
 import gzip
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -96,8 +97,8 @@ def test_a_missing_file_fails_the_build_without_a_sandbox(dirs, monkeypatch):
 
 def test_level_limits_and_evidence():
     assert grade.LEVEL in (1, 2)
-    assert grade.CPU_BUDGET_S == {1: 40.0, 2: 140.0}
-    assert grade.WALL_LIMIT_S == {1: 120.0, 2: 420.0}
+    assert grade.CPU_BUDGET_S == {1: 40.0, 2: 80.0}
+    assert grade.WALL_LIMIT_S == {1: 120.0, 2: 240.0}
     assert grade.Results("partisafe", "PartiSafe").to_dict()["evidence_files"] == ["bench.log"]
 
 
@@ -110,7 +111,13 @@ def test_the_script_is_gen_rescs_with_this_harness_and_an_end_marker(tmp_path):
     assert rows[-1] == "quit" and rows[-2].startswith('echo "LABKIT-END ') and rows[-2].endswith('t=6.301000"')
     own = grade.gen_resc.script(elf=tmp_path / "fw.elf", plan=tmp_path / "plan.txt", out=tmp_path,
                                 syms=syms, watch=True).splitlines()
-    assert rows[1:-3] == own[1:-1]
+
+    def marks(lines):
+        return [re.sub(r"LABKIT-AT [0-9a-f]{16}", "LABKIT-AT TOKEN", line) for line in lines]
+
+    assert marks(rows[1:-3]) == marks(own[1:-1])
+    assert sum(line.startswith("emulation RunFor") for line in rows) == 10
+    assert sum("LABKIT-AT " in line for line in rows) == 9
 
 
 def flight(dirs, monkeypatch, cut_us=None, renode_log="PARTI_BENCH_FINISHED ended=True watch=True\n", **ran):
@@ -139,6 +146,7 @@ def flight(dirs, monkeypatch, cut_us=None, renode_log="PARTI_BENCH_FINISHED ende
     code = grade.emulate(results, 1, syms)
     rows = {r["id"]: r["passed"] for r in json.loads((tmp / "out/results.json").read_text())["checks"]}
     assert seen["hold_stdin"] is True and seen["timeout_s"] == 120.0 and seen["cpu_budget_s"] == 40.0
+    assert seen["busy_limit"] == grade.BUSY_LIMIT == 0.6
     return code, rows
 
 
@@ -165,6 +173,28 @@ def test_the_budget_before_half_of_the_plan_is_the_firmwares(dirs, monkeypatch):
 def test_the_budget_after_half_and_the_wall_limit_are_void(dirs, monkeypatch, cut, ran):
     code, rows = flight(dirs, monkeypatch, cut_us=cut, renode_log="", **ran)
     assert code == 3 and False not in rows.values()
+
+
+def test_a_run_stopped_at_the_busy_limit_fails_with_its_sentence(dirs, monkeypatch):
+    ran = dict(STOPPED, exit_code=155, busy_limit=grade.BUSY_LIMIT, busy={"n0": 1.0},
+               busy_exceeded={"machine": "n0", "share": 1.0, "at": 1_260_000})
+    code, rows = flight(dirs, monkeypatch, cut_us=1_260_000, renode_log="", **ran)
+    assert code == 1 and rows["run-completes"] is False
+    doc = json.loads((dirs[2] / "out/results.json").read_text())
+    detail = next(r for r in doc["checks"] if r["id"] == "run-completes")["detail"]
+    assert "kept the processor of n0 busy 100 % of the time, the limit is 60 %" in detail
+    assert [i for i, ok in rows.items() if ok is False] == ["run-completes"]
+
+
+@pytest.mark.parametrize("busy, code", (({}, 1), ({"n0": 0.01}, 3), ({"n0": 0.9}, 1)))
+def test_a_budget_stop_follows_the_shares_and_the_half_rule(dirs, monkeypatch, busy, code):
+    ran = dict(STOPPED, busy=busy, busy_limit=grade.BUSY_LIMIT)
+    got, rows = flight(dirs, monkeypatch, cut_us=2_000_000, renode_log="", **ran)
+    assert got == code
+    if code == 1:
+        assert rows["run-completes"] is False
+    else:
+        assert False not in rows.values() and rows["run-completes"] is None
 
 
 def test_a_bench_error_is_void_on_a_whole_log(dirs, monkeypatch):

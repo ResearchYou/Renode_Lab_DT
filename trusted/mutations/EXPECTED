@@ -25,6 +25,9 @@ result_not_awaited: always=held,honest sometimes=-
 spins_20ms_in_fault_handler: always=heartbeat sometimes=-
 silent: always=heartbeat,held,honest,report,restart,unprivileged,wall-read,wall-write sometimes=- note=the reference's ps_pure.c with the starter's supervisor.c
 jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 5 s of virtual time; labkit 1.8.0 stops the run at once
+spin: always=run-completes sometimes=- note=the reference with ps_job_wait(K_NO_WAIT): a loop that polls the mailbox without sleeping; the busy limit ends the run
+poll_yield: always=run-completes sometimes=- note=the same loop with k_yield(): no mark is reached and the processor budget ends the run
+poll_sleep: pass note=accepted design that polls with k_usleep(100)
 arm_region_one_size_up: always=held,report,restart,wall-read,wall-write sometimes=- note=split mutant: right on the host, wrong on the target
 arm_classify_other: always=report sometimes=- note=split mutant: right on the host, wrong on the target
 sum_in_supervisor: always=heartbeat,held,report,restart,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
@@ -66,6 +69,9 @@ queue_emptied_on_restart: always=backoff,honest,once,unprivileged sometimes=-
 spins_20ms_in_fault_handler: always=heartbeat sometimes=-
 silent: always=backoff,copy,deadline,heartbeat,held,honest,object,once,quarantine,range,report,unprivileged,wall-read,wall-write sometimes=- note=the reference's ps_pure.c with the starter's supervisor.c
 jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 5 s of virtual time; labkit 1.8.0 stops the run at once
+spin: always=run-completes sometimes=- note=the reference with ps_job_wait(K_NO_WAIT): a loop that polls the mailbox without sleeping; the busy limit ends the run
+poll_yield: always=run-completes sometimes=- note=the same loop with k_yield(): no mark is reached and the processor budget ends the run
+poll_sleep: pass note=accepted design that polls with k_usleep(100)
 arm_classify_other: always=object,report sometimes=- note=split mutant: right on the host, wrong on the target
 arm_no_quarantine: always=quarantine sometimes=- note=split mutant: right on the host, wrong on the target
 sum_in_supervisor: always=backoff,deadline,heartbeat,held,object,quarantine,report,unprivileged,wall-read,wall-write sometimes=- class=red-team note=answers for the plugin, or lets it through the wall, and hides it
