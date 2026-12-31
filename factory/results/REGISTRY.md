@@ -338,8 +338,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuietTick | `qt07d-l1` (current) | 6 | 6 | 6 | 46.2 | 72.5 | 2 | 0 | 2 |
 | StackWatch | `sw06-l1` | 6 | 6 | 6 | 56.8 | 66.2 | 6 | 0 | 2 |
 | StackWatch | `sw06-l2` | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
-| StackWatch | `sw19-l2` (current) | 3 | 3 | 3 | 25 | 67.5 | 0 | 0 | 1 |
-| StackWatch | `sw19-l1` (current) | 4 | 4 | 4 | 40.5 | 70.6 | 1 | 0 | 1 |
+| StackWatch | `sw19-l1` (current) | 6 | 6 | 6 | 52.5 | 72.5 | 1 | 0 | 2 |
+| StackWatch | `sw19-l2` (current) | 6 | 6 | 6 | 46.8 | 65.4 | 6 | 0 | 1 |
 | TurnKeeper | `bn06-l1` | 6 | 6 | 6 | 53.4 | 75.8 | 0 | 0 | 6 |
 | TurnKeeper | `bn06-l2` | 6 | 6 | 4 | 76.7 | 56.7 | 7 | 0 | 0 |
 | TurnKeeper | `bn08-l1` (current) | 6 | 6 | 6 | 72.5 | 70.8 | 0 | 0 | 5 |
@@ -373,6 +373,6 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | `uv18-l1`, `uv18-l2`, `uv18-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3` | none | none |
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt07d-l1`, `qt07d-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
-| StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2`, `sw19-l2`, `sw19-l1` | `sw05d-lN` | none |
+| StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2`, `sw19-l1`, `sw19-l2` | `sw05d-lN` | none |
 | TurnKeeper | `bn08-l1`, `bn08-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2` | `bn05e-l1`, `bn08-l1`, `bn08-l2` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |

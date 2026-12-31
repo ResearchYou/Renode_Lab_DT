@@ -5446,3 +5446,15 @@ fallback rule); I did the rest of the queue myself.
   never-sleeping mutant 100 % at every mark from the first (3 s of 30). So the limit can stand far from both and does not move with the cluster's load, as the processor budget does (213 s one day, 282 s another for the same 20 seeds). `kt19b` writes the kit code.
 - **YubiKey's texts** (`yk21`, `0f715005`, 281 tests): one wording of the erase rule in four places, a sketch of the two sectors tested against the firmware's constants, ring, pair and stale in the glossary. Changed in review: "appears when the supply was cut during a write" left out the other cause of the line (a slot that was not blank).
 - **CargoLog's image files** (`cl07a`, `df05f4d1`, 160 tests): Dockerfile, manifest, guide to `cargo.log`; no image built yet, the baseline rests on seed 1.
+
+## 31 Dec 11:25: the token's last half hour
+
+- Six pieces without pods went to DeepSeek between 11:02 and 11:22 and all came back in 2 to 9 minutes: `yk21`, `cl07a`, `ss04a`, `kt19b`, `sw20` and, before them, `ss03`. What made it work: a brief that was already written, cut to the half that needs no pod, with its own clock limit.
+- **SlideStage's grader** (`ss04a`, `234f3b16`, 105 tests): follows CargoLog's; nothing has flown yet, the predictions for the ten pod rows are written.
+- **labkit 1.9.0** (`kt19b`, 327 tests): marks carry the instruction count of named machines, `busy_limit` ends a run with code 155 at the first mark above it, whatever the polling. Changed in review: a machine that is reset starts counting at 0 (seen on Renode: 276811, then 0), so what it executed before is added; a run that was over before
+  the loop looked ends with the same code; with nobody named, the one machine that is counted is the firmware's instead of a void.
+- **StackWatch's round on `sw19`**: level 1 6 of 6 passed, 2 at the first judged run, one hint; level 2 6 of 6, 1 at the first run, six hints, all by the last person, whose session ended 90 seconds before the token. StackWatch passes every gate item. Four of the six at level 1 lost a judged run to a build error, three of them to one name: Zephyr declares a `crc8()`, and hint 3 says so where nobody read it in time. At level 2 four of six could not tell whether "(pc, lr, code and context 0)" means one zero or four, and three took the pump's time limits for the record's. The new sentences (`sw20`, `f167196e`) go into the next image.
+  Rewritten in review: the worker had put paths and line numbers of the validator into the participant's statement; a test now refuses that.
+- **The flight queue** idled 33 minutes behind QuakeNet's long first rows with 4 of 16 processors in use; it now starts the next flight when it fits beside everything that was started (`fd2e4931`).
+- **All rounds of the token's last day**: UndaVerde 18 of 18, YubiKey 18 of 18, StackWatch 12 of 12 sessions passed. Open for the next token: PartiSafe and UnderDeck.
+- 11:25: two Sonnet workers took over where pods are needed: `ss04b` (SlideStage's grader on the cluster) and `cl07b` (CargoLog's images and budgets), both until 13:05.

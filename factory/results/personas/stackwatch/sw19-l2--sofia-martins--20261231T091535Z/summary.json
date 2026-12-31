@@ -1,0 +1,253 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw19-l2--sofia-martins--20261231T091535Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/stackwatch:sw19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 71.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 429232,
+        "output": 3437,
+        "reasoning": 40038
+      },
+      "wall_seconds": 329.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 922465,
+        "output": 2329,
+        "reasoning": 7924
+      },
+      "wall_seconds": 61.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 703886,
+        "output": 2055,
+        "reasoning": 2697
+      },
+      "wall_seconds": 67.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T09:19:09Z",
+      "minute": 0.0,
+      "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+      "wall_seconds": 41.2,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 36.139,
+      "memory_peak_bytes": 943116288,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:22:27Z",
+      "minute": 71.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+      "wall_seconds": 41.2,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 35.046,
+      "memory_peak_bytes": 953081856,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 2,
+      "at": "2026-12-31T09:21:07Z"
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "at": "2026-12-31T09:21:08Z"
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "at": "2026-12-31T09:21:09Z"
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "at": "2026-12-31T09:21:11Z"
+    },
+    {
+      "n": 5,
+      "block": 2,
+      "at": "2026-12-31T09:21:15Z"
+    },
+    {
+      "n": 6,
+      "block": 2,
+      "at": "2026-12-31T09:21:21Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw19-l2",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "9eb29d9cb612734287452040f0a06b0954ffba9f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw19pair/l2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/sw19mx/l2-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7"
+  ],
+  "tokens_total": {
+    "input": 2055583,
+    "output": 7821,
+    "reasoning": 50659
+  },
+  "wall_seconds": 458.4,
+  "queue_seconds_total": 11.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 71,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "I could not tell from the table whether the 3000 us / 100 ms limits covered only turning the pump off or the whole 9-word record write (9 * 523 us = 4.7 ms), which changed the design completely.",
+        "minutes": 15,
+        "resolved_by": "hints 4-6 and the bench log: choose a 70 ms timer between 40 ms and 100 ms"
+      },
+      {
+        "what": "The record check failed with job 3 instead of 31; I did not immediately see that sw_job_current() is the worker number, not the job id.",
+        "minutes": 8,
+        "resolved_by": "hint 2"
+      },
+      {
+        "what": "The stack overflow arrived as kind 1 and I did not know the overflow reason constant or that pc/lr are meant to be zero.",
+        "minutes": 10,
+        "resolved_by": "hint 3 and reading zephyr/fatal.h"
+      }
+    ],
+    "confusing_terms": [
+      "MPU (not defined in problem.md)",
+      "stack sentinel (only in prj.conf comments)",
+      "\"grain of the clock\"",
+      "\"pc, lr, code and context 0\" \u2014 ambiguous whether it means those fields are zero",
+      "R9-R13 (requirement labels, not explained as such)",
+      "\"torn slot\" / \"silent record if one is owed\" wording in R12"
+    ],
+    "best_moment": "Seeing all 15 checks green on run 2, especially overflow and silent-death, because the 70 ms threshold and the marker word in words 65..67 worked exactly as my timing calculations predicted.",
+    "worst_moment": "Staring at the 3000 us overflow limit and the 4.7 ms cost of a 9-word record, unsure whether I had to pre-write a record skeleton in sw_job_begin and how the cut test would count those writes.",
+    "suggestions": [
+      "Define MPU, stack sentinel and \"grain of the clock\" in the problem statement.",
+      "Say explicitly whether each time limit applies to the pump off, the whole record write, or both.",
+      "State that pc/lr/code/context are all zero for kinds 3, 4 and 5.",
+      "Include the level 1 statement or a short recap of the ring/acknowledgement rules, since level 2 says 'all of level 1 still holds'.",
+      "Show the expected job-id source (worker id vs job id) in the record-content error message."
+    ],
+    "session_rules": [
+      "The 30-line pace / 60-line hard block allowance was not obvious: my 47-line block was charged 31.3 minutes, which jumped my session time unexpectedly.",
+      "Having only a fixed number of run-twin runs makes experimentation with the cut timing feel risky; the free run-twin --last helped.",
+      "The block clock and typing-left command are artificial but useful once I understood them."
+    ],
+    "quote": "The lab is a good real-time debugging puzzle once you decode the timings, but bring a dictionary for the undefined embedded terms."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

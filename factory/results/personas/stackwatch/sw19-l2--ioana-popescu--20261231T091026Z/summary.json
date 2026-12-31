@@ -1,0 +1,230 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw19-l2--ioana-popescu--20261231T091026Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/stackwatch:sw19-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 59.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 491893,
+        "output": 3819,
+        "reasoning": 14020
+      },
+      "wall_seconds": 198.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 21,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 245451,
+        "output": 1811,
+        "reasoning": 764
+      },
+      "wall_seconds": 60.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 444674,
+        "output": 3280,
+        "reasoning": 1133
+      },
+      "wall_seconds": 77.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T09:12:50Z",
+      "minute": 16.0,
+      "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+      "wall_seconds": 41.2,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 34.553,
+      "memory_peak_bytes": 951087104,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:13:58Z",
+      "minute": 36.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+      "wall_seconds": 41.2,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 34.952,
+      "memory_peak_bytes": 945496064,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:15:05Z",
+      "minute": 59.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+      "wall_seconds": 42.2,
+      "queue_seconds": 5.8,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 36.384,
+      "memory_peak_bytes": 956432384,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw19-l2",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "9eb29d9cb612734287452040f0a06b0954ffba9f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sw06-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now sw19-l1, sw19-l2); sw06-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sw19-l1, sw19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw19pair/l2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/sw19mx/l2-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7"
+  ],
+  "tokens_total": {
+    "input": 1182018,
+    "output": 8910,
+    "reasoning": 15917
+  },
+  "wall_seconds": 336.7,
+  "queue_seconds_total": 18.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 55,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      3,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After the cut life, the pump turned on even though a record was owed; I did not understand why restart-hold failed while cut passed, until I saw that boot 5 reported the old record and that the silent record had to be written into the torn slot.",
+        "minutes": 15,
+        "resolved_by": "re-reading the cut and silent-death sections of problem.md"
+      },
+      {
+        "what": "At first I forgot that word 64 is already used by the given on_ack code for the acknowledged sequence, so I had to move my saved job/base words to 65..70.",
+        "minutes": 5,
+        "resolved_by": "reading watch.c and store.txt"
+      }
+    ],
+    "confusing_terms": [
+      "no, not reading job/pointer registers directly",
+      "the record kind wording 'pc, lr, code and context 0'",
+      "the cut report failing restart-hold instead of cut"
+    ],
+    "best_moment": "Seeing 36/36 points and 15/15 checks pass after the silent-death fix worked on the first try.",
+    "worst_moment": "Seeing restart-hold fail after a cut even though cut itself passed, because I did not yet understand that a torn record owes a silent record on the next boot.",
+    "suggestions": [
+      "Make it clearer in the statement that the cut case and restart-hold share the silent-record rule.",
+      "Mention in the starter header which user store words are already used by the given code."
+    ],
+    "session_rules": [
+      "The typing pace and block limit were clear from the start messages, and typing-left helped me stay within the allowance.",
+      "The runs felt like the natural way to check changes, and the report's per-check messages were the most useful part."
+    ],
+    "quote": "It was hard at the end with cuts and silent deaths, but the level 2 problem really made me understand how to keep state across resets."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

@@ -1,0 +1,45 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 55,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 3, 2, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "After the cut life, the pump turned on even though a record was owed; I did not understand why restart-hold failed while cut passed, until I saw that boot 5 reported the old record and that the silent record had to be written into the torn slot.",
+      "minutes": 15,
+      "resolved_by": "re-reading the cut and silent-death sections of problem.md"
+    },
+    {
+      "what": "At first I forgot that word 64 is already used by the given on_ack code for the acknowledged sequence, so I had to move my saved job/base words to 65..70.",
+      "minutes": 5,
+      "resolved_by": "reading watch.c and store.txt"
+    }
+  ],
+  "confusing_terms": [
+    "no, not reading job/pointer registers directly",
+    "the record kind wording 'pc, lr, code and context 0'",
+    "the cut report failing restart-hold instead of cut"
+  ],
+  "best_moment": "Seeing 36/36 points and 15/15 checks pass after the silent-death fix worked on the first try.",
+  "worst_moment": "Seeing restart-hold fail after a cut even though cut itself passed, because I did not yet understand that a torn record owes a silent record on the next boot.",
+  "suggestions": [
+    "Make it clearer in the statement that the cut case and restart-hold share the silent-record rule.",
+    "Mention in the starter header which user store words are already used by the given code."
+  ],
+  "session_rules": [
+    "The typing pace and block limit were clear from the start messages, and typing-left helped me stay within the allowance.",
+    "The runs felt like the natural way to check changes, and the report's per-check messages were the most useful part."
+  ],
+  "quote": "It was hard at the end with cuts and silent deaths, but the level 2 problem really made me understand how to keep state across resets."
+}

@@ -1,0 +1,57 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 71,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "I could not tell from the table whether the 3000 us / 100 ms limits covered only turning the pump off or the whole 9-word record write (9 * 523 us = 4.7 ms), which changed the design completely.",
+      "minutes": 15,
+      "resolved_by": "hints 4-6 and the bench log: choose a 70 ms timer between 40 ms and 100 ms"
+    },
+    {
+      "what": "The record check failed with job 3 instead of 31; I did not immediately see that sw_job_current() is the worker number, not the job id.",
+      "minutes": 8,
+      "resolved_by": "hint 2"
+    },
+    {
+      "what": "The stack overflow arrived as kind 1 and I did not know the overflow reason constant or that pc/lr are meant to be zero.",
+      "minutes": 10,
+      "resolved_by": "hint 3 and reading zephyr/fatal.h"
+    }
+  ],
+  "confusing_terms": [
+    "MPU (not defined in problem.md)",
+    "stack sentinel (only in prj.conf comments)",
+    "\"grain of the clock\"",
+    "\"pc, lr, code and context 0\" — ambiguous whether it means those fields are zero",
+    "R9-R13 (requirement labels, not explained as such)",
+    "\"torn slot\" / \"silent record if one is owed\" wording in R12"
+  ],
+  "best_moment": "Seeing all 15 checks green on run 2, especially overflow and silent-death, because the 70 ms threshold and the marker word in words 65..67 worked exactly as my timing calculations predicted.",
+  "worst_moment": "Staring at the 3000 us overflow limit and the 4.7 ms cost of a 9-word record, unsure whether I had to pre-write a record skeleton in sw_job_begin and how the cut test would count those writes.",
+  "suggestions": [
+    "Define MPU, stack sentinel and \"grain of the clock\" in the problem statement.",
+    "Say explicitly whether each time limit applies to the pump off, the whole record write, or both.",
+    "State that pc/lr/code/context are all zero for kinds 3, 4 and 5.",
+    "Include the level 1 statement or a short recap of the ring/acknowledgement rules, since level 2 says 'all of level 1 still holds'.",
+    "Show the expected job-id source (worker id vs job id) in the record-content error message."
+  ],
+  "session_rules": [
+    "The 30-line pace / 60-line hard block allowance was not obvious: my 47-line block was charged 31.3 minutes, which jumped my session time unexpectedly.",
+    "Having only a fixed number of run-twin runs makes experimentation with the cut timing feel risky; the free run-twin --last helped.",
+    "The block clock and typing-left command are artificial but useful once I understood them."
+  ],
+  "quote": "The lab is a good real-time debugging puzzle once you decode the timings, but bring a dictionary for the undefined embedded terms."
+}

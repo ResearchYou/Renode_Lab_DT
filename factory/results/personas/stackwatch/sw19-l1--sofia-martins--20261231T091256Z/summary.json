@@ -1,0 +1,204 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sw19-l1--sofia-martins--20261231T091256Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/stackwatch:sw19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 64.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 224893,
+        "output": 3414,
+        "reasoning": 1396
+      },
+      "wall_seconds": 36.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 32.7,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 314761,
+        "output": 2523,
+        "reasoning": 16457
+      },
+      "wall_seconds": 207.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T09:15:17Z",
+      "minute": 64.66,
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 40.2,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 35.451,
+      "memory_peak_bytes": 945893376,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T09:16:16Z",
+      "minute": 64.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+      "wall_seconds": 40.2,
+      "queue_seconds": 4.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 35.633,
+      "memory_peak_bytes": 942739456,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T09:13:23Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/stackwatch:sw19-l1",
+    "scenario": "stackwatch",
+    "gate": {
+      "commit": "9eb29d9cb612734287452040f0a06b0954ffba9f",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sw19pair/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/sw19mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6"
+  ],
+  "tokens_total": {
+    "input": 539654,
+    "output": 5937,
+    "reasoning": 17853
+  },
+  "wall_seconds": 243.8,
+  "queue_seconds_total": 9.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The statement did not say whether the fatal handler receives a valid exception frame for a kernel panic; I had to guess with compiled-return-address fallback and check the bench log ranges.",
+        "minutes": 5,
+        "resolved_by": "first run report and bench.log"
+      }
+    ],
+    "confusing_terms": [
+      "pc and lr were used before being defined (stacked program counter / link register)",
+      "SOF (start of frame) and the CRC-8 'no reflection, no final XOR' wording were not explained",
+      "a 'torn' record or slot is only shown by example, never formally defined",
+      "the 'grain of the given wait' in the 523 us store-write description is unexplained",
+      "a 'life' and the bench 'owing an acknowledgement' are used before the run model clearly defines them"
+    ],
+    "best_moment": "The pure functions matched all 22 host examples on the first try because the record and CRC equations in the statement were exact.",
+    "worst_moment": "I noticed after the first passing run that an acknowledgement arriving after a new crash would mark the new record as acknowledged, so I had to reason through the race and patch it.",
+    "suggestions": [
+      "Define pc, lr, SOF, torn, and 'life' explicitly the first time they appear, with a small glossary for non-native English readers.",
+      "State clearly in the interface section whether esf can be NULL for K_ERR_KERNEL_PANIC and what pc/lr should hold in that case.",
+      "Explain the acknowledgement persistence rule with the exact expected behaviour when an ack arrives after a second crash in the same life.",
+      "Show the expected pc/lr ranges in the statement for the panic path as well as the illegal-instruction path."
+    ],
+    "session_rules": [
+      "The 30-line typing pace is far below writing two complete C files at a careful pace, so a single block almost always costs 30+ minutes of session time.",
+      "The hard 60-line allowance is fine, but because watch.c is around 50 lines, editing and fixing it in the same block is tight.",
+      "The 4-run-per-block limit did not matter for me, but a participant who debugs iteratively might hit it.",
+      "It was not obvious at first whether hidden lab tools like 'check' counted against the run budget."
+    ],
+    "quote": "The maths and the example table are very clean, but read the interface section twice because several abbreviations and the panic-frame behaviour are only implied."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
