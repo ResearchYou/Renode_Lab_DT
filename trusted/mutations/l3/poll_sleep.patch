@@ -1,0 +1,12 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -117,6 +117,9 @@
+ 		bool done;
+ 
+ 		/* a late release starts at once: an absolute sleep to a past tick takes a tick */
++		while (k_uptime_ticks() + 1 < due) {
++			k_usleep(100);
++		}
+ 		if (k_uptime_ticks() < due) {
+ 			k_sleep(K_TIMEOUT_ABS_TICKS(due));
+ 		}

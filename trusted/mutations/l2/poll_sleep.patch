@@ -1,0 +1,12 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -76,6 +76,9 @@
+ 		int64_t due = sched_release_tick(t0, table.period_ticks[j], n);
+ 
+ 		/* a late release starts at once: an absolute sleep to a past tick takes a tick */
++		while (k_uptime_ticks() + 1 < due) {
++			k_usleep(100);
++		}
+ 		if (k_uptime_ticks() < due) {
+ 			k_sleep(K_TIMEOUT_ABS_TICKS(due));
+ 		}

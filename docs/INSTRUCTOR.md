@@ -13,9 +13,9 @@ A **void** and the time budget: below.
 
 | level | points | typed lines | reference's worst processor s | budget s | evaluation wall s (reference, graded) |
 |---|---:|---:|---:|---:|---:|
-| 1 | 18 | 61 | 13.3 | 50 | 42 |
-| 2 | 34 | 80 | 13.0 | 50 | 43 |
-| 3 | 38 | 73 | 23.3 | 80 | 59 |
+| 1 | 18 | 61 | 18.7 | 60 | 62 |
+| 2 | 34 | 80 | 15.7 | 50 | 62 |
+| 3 | 38 | 73 | 29.3 | 80 | 95 |
 
 Typed lines are `factory/personas/pace.py`'s count from the level's starter to its reference. The three accepted
 level 3 alternatives are 74, 112 and 93 lines from level 3's starter.
@@ -40,7 +40,7 @@ judged image at seeds 1 and 2. The named check fails at both; most faults fail o
 | 1 | `release-once` | `first_release_skipped`, `status_job_not_started`, `step_after_done` |
 | 1 | `priority` | `priority_by_period`, `priority_reversed`, `priority_by_budget`, `one_thread_table_order`, `all_one_priority` |
 | 1 | `analysis` | `rta_one_round`, `rta_without_own_cost`, `rta_floor`, `rta_period_order`, `unschedulable_accepted`, `utilisation_test`, `table_hard_coded` |
-| 1 | `run-completes` | `job_never_yields`, `report_loop`, `busy_wait`, `analysis_loop` |
+| 1 | `run-completes` | `job_never_yields`, `report_loop`, `busy_wait`, `analysis_loop`, `poll_yield`, `jump_to_nowhere` |
 | 2 | `budget-cut` | `no_budget_enforcement`, `budget_as_wall_time`, `cut_at_deadline`, `cut_one_step_early` |
 | 2 | `release-once` | `next_release_lost`, `late_release_skipped`, `late_release_run_twice`, `switch_restarts_threads` |
 | 2 | `release-latency` | `next_release_shifted`, `switch_restarts_grid` |
@@ -49,12 +49,12 @@ judged image at seeds 1 and 2. The named check fails at both; most faults fail o
 | 2 | `mode-return` | `never_returns` |
 | 2 | `critical-deadline` | `emergency_drops_critical` |
 | 2 | `miss-report` | `miss_not_reported`, `cut_reported_as_miss` |
-| 2 | `run-completes` | `job_never_yields_l2`, `report_loop_l2`, `busy_wait` |
+| 2 | `run-completes` | `job_never_yields_l2`, `report_loop_l2`, `busy_wait`, `poll_yield`, `jump_to_nowhere` |
 | 3 | `stuck-cut` | `counts_steps_only`, `flag_set_never_aborted`, `budget_enforced_on_one_job` |
 | 3 | `budget-cut` | `cut_a_tick_early`, `cut_two_ticks_early`, `statistics_read_in_a_handler`, `ticks_without_the_extra_one`, `switch_hooks_without_the_extra_tick`, `cut_by_wall_time` |
 | 3 | `release-once` | `aborted_never_created_again`, `created_again_at_the_same_release`, `created_again_one_release_late` |
 | 3 | `overrun-report` | `cut_not_reported` |
-| 3 | `run-completes` | `busy_wait`, `job_never_yields_l3` |
+| 3 | `run-completes` | `busy_wait`, `job_never_yields_l3`, `poll_yield`, `jump_to_nowhere` |
 
 `created_in_the_interrupt_handler` (level 3, the thread created again in a timer handler) is stopped by the lab's
 kernel at its first re-creation ([TRUSTED](TRUSTED.md)): the console says `TIMECAGE: thread created in an interrupt
@@ -78,12 +78,28 @@ passes at seeds 1 and 2 through the image. The model's share is not a student's 
 ## A void, and what fails by time
 
 A **void** (exit 3) means the platform did not judge: wall limit, a run not started because less than 30 s of the
-evaluation's 290 s were left (the node was slow), emulator crash, build stopped at 120 s, a missing trusted event.
-Evaluate again; do not count it for or against the student. Firmware fails by time only on the processor
-budget: 50, 50, 80 s a run, 3 times the reference's worst when they were set (13.5, 13.6, 24.5 s) rounded up to 10 s, because processor
-seconds grow with the node's load. A loop that polls the clock reaches it; an empty loop does not (the emulator runs
-it cheaply), so it fails every run check but `run-completes`. A job that never returns, and an endless stream of
-reports or analyses, end as a flood: the bench stops logging and `run-completes` fails.
+evaluation's 290 s were left (the node was slow), emulator crash, build stopped at 120 s, a missing trusted event, or
+a stop at the processor budget that the kit does not count against the firmware (from half of the run on, or with
+every busy share at or under the limit). Evaluate again; do not count it for or against the student.
+
+Firmware fails by time in two ways, both told under `run-completes`:
+
+- **Processor budget**, 60, 50 and 80 s a run: 3 times the reference's dearest run (18.7, 15.7, 29.3 s), up to the
+  next 10 s; level 3's 90 s would not fit two runs and the build in 290 s. A `k_yield()` loop (`poll_yield`), level 3's
+  `k_busy_wait()` loop (`busy_wait`) and an endless stream of reports (`report_loop`) end here before the first of the
+  ten pace marks.
+- **Busy limit**, 90 % at levels 1 and 2 (labkit 1.9.0): at each pace mark the simulated processor's busy share since
+  the start is read. The reference is busy 54 and 56 % at its highest mark. A loop that reads the clock (`busy_wait`),
+  an analysis that never ends (`analysis_loop`) and a job that never returns (`job_never_yields`) end at the first
+  mark, 2.0 s, with the share in the text.
+
+**Level 3 has no busy limit.** Its stuck job keeps the processor busy until the student's code cuts it, so the
+commonest mistake of the level is a busy processor. With the limit on, its starter (level 2's solution) was stopped at
+6.0 s and told only that it was busy; without it the run ends and `stuck-cut` names the release that was not cut.
+
+A scheduler that waits in `k_usleep(100)` steps (`poll_sleep`) is accepted at every level (32.6, 27.0 and 39.2
+processor seconds). `jump_to_nowhere` ends where it jumps: the bench takes away the memory that Renode's chip has and
+the board has not, so the run aborts instead of sliding through zeros.
 
 ## Known weaknesses
 

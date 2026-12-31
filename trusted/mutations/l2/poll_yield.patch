@@ -1,0 +1,12 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -102,6 +102,9 @@
+ 	uint32_t cost[CAGE_JOBS], period[CAGE_JOBS], deadline[CAGE_JOBS], resp[CAGE_JOBS];
+ 	bool ok = false;
+ 
++	for (;;) {
++		k_yield();	/* yields for good: never sleeps, never asks for a step */
++	}
+ 	while (!ok) {
+ 		cage_table_next(&table);
+ 		for (int j = 0; j < CAGE_JOBS; j++) {

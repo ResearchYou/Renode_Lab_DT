@@ -56,9 +56,11 @@ def test_the_declared_baseline_is_the_one_of_scenario_yaml(level):
     assert sorted(declared[level]) == sorted(table.BASELINE[level])
 
 
-NOT_IN_THE_MODEL = {1: {"busy_wait", "analysis_loop", "rta_floor_on_target"},
-                    2: {"busy_wait", "window_trips_one_early_on_target"},
-                    3: {"busy_wait", "job_never_yields_l3", "tick_charge_plus_one_tick"}}
+NOT_IN_THE_MODEL = {1: {"busy_wait", "analysis_loop", "rta_floor_on_target", "poll_yield", "poll_sleep",
+                        "jump_to_nowhere"},
+                    2: {"busy_wait", "window_trips_one_early_on_target", "poll_yield", "poll_sleep", "jump_to_nowhere"},
+                    3: {"busy_wait", "job_never_yields_l3", "tick_charge_plus_one_tick", "poll_yield", "poll_sleep",
+                        "jump_to_nowhere"}}
 
 
 @pytest.mark.parametrize("level", [1, 2, 3])

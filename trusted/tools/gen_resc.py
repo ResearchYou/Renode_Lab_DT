@@ -24,6 +24,11 @@ def script(*, elf: Path, plan: Path, out: Path, logging: bool = True, marks: int
         "emulation SetGlobalSerialExecution true",
         'mach create "oven"',
         "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+        # Memory of Renode's stm32f4.repl that the board does not have: 256 MiB of writable executable memory at
+        # 0x60000000 and two writable ROM banks.  Code that jumps there would not abort, but slide through zeros.
+        "sysbus Unregister sysbus.fsmcBank1",
+        "sysbus Unregister sysbus.rom1",
+        "sysbus Unregister sysbus.rom2",
         "sysbus.nvic Frequency 168000000",
         'machine LoadPlatformDescriptionFromString "oven: Miscellaneous.OvenBench @ sysbus 0x50000000 { IRQ -> nvic@62 }"',
         f"sysbus LoadELF @{elf}",
@@ -37,7 +42,7 @@ def script(*, elf: Path, plan: Path, out: Path, logging: bool = True, marks: int
     if marks:
         from labkit.resc import mark_token, paced_run
         lines.append(f'emulation SetGlobalQuantum "00:00:{QUANTUM_S:09.6f}"')
-        lines += paced_run(secs, marks=marks, quantum_s=QUANTUM_S, token=mark_token())
+        lines += paced_run(secs, marks=marks, quantum_s=QUANTUM_S, token=mark_token(), busy=("oven",))
     else:
         lines.append(f'emulation RunFor "00:00:{secs:09.6f}"')
     lines += [

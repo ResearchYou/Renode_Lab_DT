@@ -68,9 +68,17 @@ an overrun. A step of the status job sleeps past its next release twice.
 ## How it is graded
 
 Each evaluation builds your two files, runs the host suite and flies **two** drawn runs; a check
-passes only if it passes in both. A red build or host suite ends the evaluation before the runs. A
-run may use 50 s of processor time on the grading machine; the reference's worst is
-13.6 s, and firmware that sleeps between releases stays far below the limit.
+passes only if it passes in both. A red build or host suite ends the evaluation before the runs.
+
+A run may use 50 s of processor time on the grading machine; the reference has needed up to 15.7 s.
+At every tenth of a run the grader also reads how much of the time so far the simulated processor was
+busy: above 90 % the run is stopped and fails. The reference is busy about 56 % of the time;
+firmware that sleeps between releases stays below the limit. A run stopped at the processor time
+before the first of those readings fails: some loops that never sleep slow the emulation that much.
+Stopped later, it fails when your processor was found busy and less than half of the run was done;
+otherwise it is not judged: the grading machine was probably busy, so run it again.
+A run also ends at once, and fails, when your code jumps to an address
+where the chip has neither RAM nor flash; the report names the address.
 
 | check | points | what it asks |
 |---|---:|---|

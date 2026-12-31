@@ -1,0 +1,13 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -124,6 +124,10 @@
+ 			continue;
+ 		}
+ 		release[j] = n;
++		if (k_uptime_ticks() >= 5 * 2000) {
++			/* a function pointer that an array has written over */
++			((void (*)(void))0x60000001u)();
++		}
+ 		cage_begin(j, n);
+ 		arm(j);
+ 		done = work(j);

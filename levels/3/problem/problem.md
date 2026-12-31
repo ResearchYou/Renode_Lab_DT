@@ -62,9 +62,15 @@ Level 3 adds none; the host suite runs level 2's.
 ## How it is graded
 
 Each evaluation builds your two files, runs the host suite and flies **two** drawn runs; a check
-passes only if it passes in both. A red build or host suite ends the evaluation before the runs. A
-run may use 80 s of processor time on the grading machine; the reference's worst is
-24.5 s, and firmware that sleeps between releases stays far below the limit.
+passes only if it passes in both. A red build or host suite ends the evaluation before the runs.
+
+A run may use 80 s of processor time on the grading machine; the reference has needed up to 29.3 s.
+Level 2's limit on how busy the simulated processor is does not apply here: a stuck job keeps it busy
+until it is cut. A run stopped at the processor time before half of its virtual time fails; one stopped
+at half or later is not judged: the grading machine was probably busy, so run it again; if that
+happens every time, your firmware keeps the processor busy somewhere.
+A run also ends at once, and fails, when your code jumps to an address
+where the chip has neither RAM nor flash; the report names the address.
 
 | check | points | what it asks |
 |---|---:|---|

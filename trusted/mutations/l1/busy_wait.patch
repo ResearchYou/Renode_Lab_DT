@@ -1,12 +1,13 @@
-busy_wait (level 1): sched_run polls the clock for good (k_busy_wait), it never sleeps
+busy_wait (level 1): sched_run polls the clock for good (k_uptime_ticks), it never sleeps
 --- a/src/sched.c
 +++ b/src/sched.c
-@@ -34,6 +34,9 @@
+@@ -34,6 +34,10 @@
  	uint32_t cost[CAGE_JOBS], period[CAGE_JOBS], deadline[CAGE_JOBS], resp[CAGE_JOBS];
  	bool ok = false;
  
 +	for (;;) {
-+		k_busy_wait(1000);	/* polls the clock: never sleeps, never asks for a step */
++		volatile int64_t now = k_uptime_ticks();	/* polls the clock: never sleeps, never asks for a step */
++		(void)now;
 +	}
  	while (!ok) {
  		cage_table_next(&table);

@@ -318,3 +318,24 @@ console line; no other row's console holds that line. All nine accepted alternat
 
 **Repeat** (`tc11-pairf-l*`): the reference twice at seed 11 in one batch leaves a byte-identical `oven.log` at each level.
 
+## tc13: the busy limit (kit 1.9.0)
+
+Share of the time the simulated processor was busy, in %, from the start to each pace mark: the reference on the kit's
+base image, seeds 1 to 4 (`tc13/measure`). The trusted log is the one of tc12 byte for byte at seeds 1, 2 and 11 of
+every level, so the marks change nothing that is judged. Levels 1 and 2 are stopped above 90 %; level 3 has no limit
+([INSTRUCTOR](INSTRUCTOR.md#a-void-and-what-fails-by-time)).
+
+| level | seed | 2.001 s | 4.002 s | 6.003 s | 8.004 s | 10.005 s | 12.006 s | 14.007 s | 16.008 s | 18.009 s | highest after 1 s |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 53.8 | 54.0 | 53.6 | 53.9 | 53.8 | 53.7 | 53.9 | 53.9 | 53.8 | 54.0 |
+| 1 | 2 | 42.5 | 42.4 | 42.3 | 42.3 | 42.6 | 42.4 | 42.5 | 42.5 | 42.4 | 42.6 |
+| 1 | 3 | 49.0 | 48.4 | 48.1 | 48.1 | 48.0 | 47.7 | 47.8 | 47.9 | 47.8 | 49.0 |
+| 1 | 4 | 53.0 | 52.7 | 52.2 | 52.1 | 52.3 | 52.1 | 52.1 | 52.1 | 52.1 | 53.0 |
+| 2 | 1 | 55.5 | 55.0 | 53.2 | 51.8 | 52.3 | 52.7 | 51.2 | 51.4 | 51.7 | 55.5 |
+| 2 | 2 | 47.1 | 46.8 | 45.0 | 43.6 | 44.0 | 44.1 | 42.6 | 42.5 | 42.9 | 47.1 |
+| 2 | 3 | 48.6 | 48.1 | 46.7 | 45.9 | 46.2 | 46.6 | 45.5 | 45.5 | 45.8 | 48.6 |
+| 2 | 4 | 53.6 | 53.7 | 51.6 | 49.4 | 50.0 | 50.5 | 49.3 | 49.2 | 49.6 | 53.7 |
+| 3 | 1 | 48.1 | 48.2 | 47.0 | 46.2 | 46.5 | 46.6 | 45.5 | 45.4 | 45.6 | 48.2 |
+| 3 | 2 | 53.5 | 52.9 | 51.5 | 49.9 | 50.5 | 50.7 | 49.7 | 49.7 | 49.9 | 53.5 |
+| 3 | 3 | 46.8 | 46.6 | 45.4 | 43.5 | 44.0 | 44.4 | 43.7 | 43.2 | 43.6 | 46.8 |
+| 3 | 4 | 46.7 | 46.4 | 46.2 | 44.4 | 44.8 | 45.0 | 44.3 | 44.3 | 44.4 | 46.7 |

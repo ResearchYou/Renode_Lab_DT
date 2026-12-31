@@ -1,0 +1,13 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -17,6 +17,10 @@
+ 
+ 	for (uint32_t n = 0;; n++) {
+ 		k_sleep(K_TIMEOUT_ABS_TICKS(sched_release_tick(t0, table.period_ticks[j], n)));
++		if (k_uptime_ticks() >= 5 * 2000) {
++			/* a function pointer that an array has written over */
++			((void (*)(void))0x60000001u)();
++		}
+ 		cage_begin(j, n);
+ 		while (cage_step(j) != CAGE_DONE) {
+ 		}

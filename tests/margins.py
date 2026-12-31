@@ -75,7 +75,7 @@ def main(runs: Path, tag: str, commit: str):
             out.append(entry("critical-deadline", level, "completion over deadline, any job (bounds the critical one)",
                              "of D", LIMIT["deadline_ratio"], {s: m["deadline_ratio"] for s, m in measures.items()},
                              drawn))
-        out.append(entry("run-completes", level, "processor seconds of a run", "s", {1: 50, 2: 50, 3: 80}[level],
+        out.append(entry("run-completes", level, "processor seconds of a run", "s", {1: 60, 2: 50, 3: 80}[level],
                          cpu, drawn))
     for name in ("limit_at_the_budget", "switch_hook_timer_plus_one_tick", "timer_corrected_by_statistics"):
         values = {}

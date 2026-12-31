@@ -32,8 +32,9 @@ def fly(tmp_path, monkeypatch):
         (tmp_path / "out").mkdir(exist_ok=True)
         seen = {}
 
-        def fake(resc, renode_log, *, timeout_s, cpu_budget_s, outputs):
+        def fake(resc, renode_log, *, timeout_s, cpu_budget_s, outputs, busy_limit=None, busy_after_s=None):
             seen["script"] = Path(resc).read_text()
+            seen["busy_limit"], seen["busy_after_s"] = busy_limit, busy_after_s
             folder = Path(resc).parent
             lines = log(int(seeds)) if log else model_log(int(seeds), level)
             (folder / "oven.log").write_text("".join(line + "\n" for line in lines))
@@ -78,6 +79,7 @@ def test_t1_the_graded_script_slices_the_plan_on_whole_quanta_with_marks(fly, tm
     mark_lines = [line for line in lines if "LABKIT-AT" in line]
     tokens = [token for line in mark_lines for token in re.findall(r"LABKIT-AT ([0-9a-f]+)", line)]
     assert len(mark_lines) == 9 and len(tokens) == 9 and len(set(tokens)) == 1
+    assert all("x.ToString()=='oven'" in line and "'oven:'" in line for line in mark_lines)
     assert lines.index("sysbus.oven Finish") > runs[-1][0]
 
     # gen_resc.script without marks: the text of the unchanged tree, byte for byte.
@@ -90,6 +92,9 @@ def test_t1_the_graded_script_slices_the_plan_on_whole_quanta_with_marks(fly, tm
         "emulation SetGlobalSerialExecution true",
         'mach create "oven"',
         "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+        "sysbus Unregister sysbus.fsmcBank1",
+        "sysbus Unregister sysbus.rom1",
+        "sysbus Unregister sysbus.rom2",
         "sysbus.nvic Frequency 168000000",
         'machine LoadPlatformDescriptionFromString "oven: Miscellaneous.OvenBench @ sysbus 0x50000000 { IRQ -> nvic@62 }"',
         "sysbus LoadELF @/e/fw.elf",
@@ -118,7 +123,7 @@ def test_t3_budget_stop_at_6_s_fails_the_firmware(fly):
                                       "end_reached": False, "reached_seconds": 6.0})
     assert code == 1 and checks["run-completes"]["passed"] is False
     detail = checks["run-completes"]["detail"]
-    assert "the limit is 50 s" in detail
+    assert f"the limit is {grade.CPU_BUDGET_S[1]:g} s" in detail
 
 
 def test_t4_budget_stop_at_14_s_is_void(fly):
@@ -155,3 +160,46 @@ def test_t7_an_old_kit_record_without_reached_seconds_has_no_time(fly):
                                       "end_reached": False}, omit=("reached_seconds",))
     assert code == 1 and checks["run-completes"]["passed"] is False
     assert "No trusted log says how far" in checks["run-completes"]["detail"]
+
+
+def test_t8_a_run_over_the_busy_limit_fails_with_exit_155(fly):
+    code, checks, doc, seen = fly(1, log=lambda s: model_log(s, 1)[:-1],
+                                  ended={"exit_code": 155, "end_reached": False, "cpu_exceeded": False,
+                                         "busy_limit": grade.BUSY_LIMIT[1], "busy": {"oven": 1.0},
+                                         "busy_last": {"oven": 1.0},
+                                         "busy_exceeded": {"machine": "oven", "share": 1.0, "at": 2.001}})
+    assert seen["busy_limit"] == grade.BUSY_LIMIT[1] == 0.9 and seen["busy_after_s"] == grade.BUSY_AFTER_S == 0.3
+    assert code == 1 and checks["run-completes"]["passed"] is False
+    detail = checks["run-completes"]["detail"]
+    assert "kept the processor of oven busy 100 % of the time, the limit is 90 %" in detail
+    assert "at 2.0 s of 20" in detail
+
+
+def test_t9_a_budget_stop_with_every_share_under_the_limit_is_void(fly):
+    code, checks, doc, _ = fly(1, log=lambda s: model_log(s, 1)[:-1],
+                               ended={"cpu_exceeded": True, "cpu_seconds": 60.0, "exit_code": 152,
+                                      "end_reached": False, "reached_seconds": 6.0,
+                                      "busy_limit": grade.BUSY_LIMIT[1], "busy": {"oven": 0.54},
+                                      "busy_last": {"oven": 0.54}})
+    assert code == 3 and doc["void"] is True
+    assert checks["run-completes"]["passed"] is None
+    assert "Every share of the processor at the pace marks was at or under 90 %" in doc["infrastructure_error"]["text"]
+
+
+def test_t10_a_jump_to_nowhere_on_the_only_machine_fails_and_names_the_address(fly):
+    line = "[ERROR] cpu: CPU abort [PC=0x60000001]: Trying to execute code outside RAM or ROM at 0x60000001."
+    code, checks, doc, _ = fly(1, log=lambda s: model_log(s, 1)[:-1],
+                               ended={"exit_code": 154, "end_reached": False,
+                                      "cpu_abort": {"machine": "", "pc": "0x60000001", "line": line}})
+    assert code == 1 and checks["run-completes"]["passed"] is False
+    detail = checks["run-completes"]["detail"]
+    assert "0x60000001" in detail and "neither RAM nor flash" in detail
+    assert "seed 1" in detail
+
+
+def test_t11_level_3_has_no_busy_limit_and_a_job_that_is_never_cut_is_named(fly):
+    """Level 3's starter counts steps only: its stuck job keeps the processor busy, and `stuck-cut` says so."""
+    code, checks, doc, seen = fly(3, log=lambda s: model_log(s, 3, cage.Policy(mech="count")))
+    assert seen["busy_limit"] is None
+    assert code == 1 and checks["run-completes"]["passed"] is True
+    assert checks["stuck-cut"]["passed"] is False

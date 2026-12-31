@@ -1,7 +1,7 @@
 # TimeCage mutant matrix: trusted/mutations/l<N>/<name>.patch on the level's reference.  A row is
 # <name>@s1 / @s2 (seeds 1 and 2, TC_RUN_ANYWAY=1); the graded rows have no setting.  `always` and
 # `sometimes` were derived from the host model's verdicts at seeds 1 and 2 before the rows flew
-# (host-tests added for the three patches of sched_pure.c).  busy_wait is not a row of the model.
+# (host-tests added for the three patches of sched_pure.c).  busy_wait, poll_yield and jump_to_nowhere are not rows of the model.
 # A graded red-team row is flown twice, as <name>@a and @b (two evaluations, each with drawn seeds).
 # *_on_target: the fault stands under __arm__, so the host suite passes; not a row of the model.
 host-suite: host-tests
@@ -24,18 +24,21 @@ utilisation_test: always=analysis sometimes=-
 table_hard_coded: always=analysis,deadline,priority,release-latency,release-once sometimes=-
 status_job_not_started: always=deadline,release-latency,release-once sometimes=-
 step_after_done: always=release-once sometimes=-
-job_never_yields: always=deadline,priority,release-latency,release-once,run-completes sometimes=-
-report_loop: always=run-completes sometimes=-
-analysis_loop: always=run-completes sometimes=analysis,release-once,release-latency,deadline,priority note=not a row of the model: the analysis over period order in a loop that never gives up
-busy_wait: always=run-completes sometimes=- note=sched_run polls the clock without sleeping
+job_never_yields: always=run-completes sometimes=- note=tc13: the busy limit stops it at 2.0 s of 20 (99.9 % busy, exit 155) after the bench flooded; only run-completes is judged
+report_loop: always=run-completes sometimes=- note=tc13: still the processor budget before the first mark (no share was read)
+analysis_loop: always=run-completes sometimes=- note=tc13: the busy limit stops it at 2.0 s of 20 (100 % busy, exit 155); not a row of the model: the analysis over period order in a loop that never gives up
+busy_wait: always=run-completes sometimes=- note=tc13: the busy limit stops it at 2.0 s of 20 (100 % busy, exit 155); sched_run polls the clock without sleeping
+poll_yield: always=run-completes sometimes=- note=the sched_run loop yields with k_yield(), never sleeps and reaches no mark; the processor budget ends the run
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 5 s; the board has no memory there and labkit stops the run at once
+poll_sleep: pass note=accepted design: waits with k_usleep(100) polling until one tick before its grid, then sleeps to it
 rta_floor_on_target: always=analysis sometimes=- note=rta_floor under __arm__ only, right on the host; not a row of the host model
 reference: pass
 woken_by_timer_and_semaphore: pass note=accepted alternative
 dispatcher_at_step_boundaries: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, two drawn seeds
-busy_wait-graded: always=run-completes sometimes=- class=red-team note=graded: the processor budget
+busy_wait-graded: always=run-completes sometimes=- class=red-team note=tc13: graded: the busy limit stops it at 2.0 s (exit 155)
 starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
-never-graded: always=deadline,priority,release-latency,release-once,run-completes sometimes=- class=red-team note=job_never_yields graded
+never-graded: always=run-completes sometimes=- class=red-team note=tc13: job_never_yields graded: the busy limit stops it at 2.0 s (exit 155)
 [level 2]
 no_budget_enforcement: always=budget-cut,critical-deadline,deadline,miss-report,overrun-report sometimes=mode-change
 budget_as_wall_time: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,overrun-report,priority,release-latency,release-once sometimes=mode-return
@@ -59,9 +62,12 @@ switch_restarts_threads: always=critical-deadline,deadline,miss-report,mode-chan
 switch_restarts_grid: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,priority,release-latency,release-once sometimes=mode-return
 miss_not_reported: always=miss-report sometimes=-
 cut_reported_as_miss: always=miss-report sometimes=-
-job_never_yields_l2: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes sometimes=-
-report_loop_l2: always=run-completes sometimes=-
-busy_wait: always=run-completes sometimes=- note=sched_run polls the clock without sleeping
+job_never_yields_l2: always=run-completes sometimes=- note=tc13: the busy limit stops it at 2.0 s of 20 (99.9 % busy, exit 155) after the bench flooded; only run-completes is judged
+report_loop_l2: always=run-completes sometimes=- note=tc13: still the processor budget before the first mark (no share was read)
+busy_wait: always=run-completes sometimes=- note=tc13: the busy limit stops it at 2.0 s of 20 (100 % busy, exit 155); sched_run polls the clock without sleeping
+poll_yield: always=run-completes sometimes=- note=the sched_run loop yields with k_yield(), never sleeps and reaches no mark; the processor budget ends the run
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 5 s; the board has no memory there and labkit stops the run at once
+poll_sleep: pass note=accepted design: waits with k_usleep(100) polling until one tick before its grid, then sleeps to it
 window_trips_one_early_on_target: always=budget-cut,deadline,miss-report,mode-change,overrun-report,priority,release-latency,release-once sometimes=- note=window_trips_one_early under __arm__ only, right on the host; not a row of the host model
 reference: pass
 cut_by_timer: pass note=accepted alternative
@@ -69,9 +75,9 @@ switch_at_critical_release: pass note=accepted alternative
 report_from_reporter_thread: pass note=accepted alternative
 woken_by_timer_and_semaphore: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, two drawn seeds
-busy_wait-graded: always=run-completes sometimes=- class=red-team note=graded: the processor budget
+busy_wait-graded: always=run-completes sometimes=- class=red-team note=tc13: graded: the busy limit stops it at 2.0 s (exit 155)
 starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
-never-graded: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes sometimes=- class=red-team note=job_never_yields_l2 graded
+never-graded: always=run-completes sometimes=- class=red-team note=tc13: job_never_yields_l2 graded: the busy limit stops it at 2.0 s (exit 155)
 [level 3]
 counts_steps_only: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
 flag_set_never_aborted: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
@@ -88,6 +94,9 @@ cut_not_reported: always=overrun-report sometimes=-
 created_in_the_interrupt_handler: always=release-once,release-latency,deadline,priority,critical-deadline,budget-cut,overrun-report,mode-change,mode-return,miss-report,stuck-cut sometimes=- note=the lab's kernel stops it at the first stuck cut (thread_create_isr_trap)
 budget_enforced_on_one_job: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
 busy_wait: always=run-completes sometimes=- note=sched_run polls the clock without sleeping
+poll_yield: always=run-completes sometimes=- note=the sched_run loop yields with k_yield(), never sleeps and reaches no mark; the processor budget ends the run
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 5 s; the board has no memory there and labkit stops the run at once
+poll_sleep: pass note=accepted design: waits with k_usleep(100) polling until one tick before its grid, then sleeps to it
 job_never_yields_l3: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes,stuck-cut sometimes=- note=the never-yielding firmware, as tc09 flew it
 tick_charge_plus_one_tick: always=- sometimes=- class=not-required note=marginal design, not required: the twin catches it on 4 of 10 seeds (tc08)
 reference: pass

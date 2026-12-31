@@ -63,10 +63,16 @@ RUNS_PER_EVALUATION = 2
 STEP_ITERS = 1000
 # Ten slices: the fifth pace mark (10.005 s) lies on half of the 20 s plan.
 MARKS = 10
-# Processor seconds of one run: 3 times the reference's worst measured through run_renode, rounded
-# up to 10 s (docs/MEASUREMENTS.md). Processor seconds depend on the node's load (21 % between two
-# pods was seen), so the margin is wide. Never cut by what an evaluation has already used.
-CPU_BUDGET_S = {1: 50.0, 2: 50.0, 3: 80.0}
+# The share of the virtual time the simulated processor may be busy, from the start to a mark.  The
+# reference is busy up to 0.54 and 0.56 (tc13-measure).  Level 3 has no limit: the job that is stuck keeps
+# the processor busy until it is cut, and a firmware that never cuts it is to be told by `stuck-cut`.
+BUSY_LIMIT = {1: 0.9, 2: 0.9, 3: None}
+# Not before the first full period of the longest task (the status job, at most 300 ms) has ended.
+BUSY_AFTER_S = 0.3
+# Processor seconds of one run: 3 times the reference's dearest (18.7, 15.7 and 29.3 s on tc12 and tc13),
+# up to the next 10 s.  Level 3's 90 s does not fit two runs and the build in EVAL_LIMIT_S; 80 s does (2.7
+# times).  Never cut by what an evaluation has already used.
+CPU_BUDGET_S = {1: 60.0, 2: 50.0, 3: 80.0}
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 MIN_RUN_WALL_S = 30.0       # with less left, a run is not started and the evaluation is void
 BUILD_LIMIT_S = 120.0       # the reference builds in 17 s
@@ -212,7 +218,8 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, k: int, wa
              f"{EVAL_LIMIT_S:.0f} s are left and a run is not started with less than {MIN_RUN_WALL_S:.0f} s; "
              f"evaluate again{unflown}")
         return None, results.write(OUT)
-    done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=budget, outputs=[log])
+    done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=budget, outputs=[log],
+                      busy_limit=BUSY_LIMIT[level], busy_after_s=BUSY_AFTER_S)
     name = f"run{k}"
     print(f"renode {name} seed {seed}: {done}")
     wall[name] = done["wall_seconds"]
@@ -224,7 +231,9 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, k: int, wa
     if k == 1 and log.is_file():
         shutil.copyfile(log, OUT / "oven.log")          # the scenario's evidence file
     results.run_info(**{f"renode_cpu_seconds_{name}": done["cpu_seconds"],
-                        f"renode_cpu_budget_{name}": budget})
+                        f"renode_cpu_budget_{name}": budget,
+                        f"renode_busy_{name}": done.get("busy", {}),
+                        f"renode_busy_last_{name}": done.get("busy_last", {})})
     results.log(f"{name} firmware console", folder / "console.log", tail_lines=40)
     console = console_line(folder)
     ending = completion.judge(done, [completion.TrustedLog(f"seed {seed} oven log", log, end=r"\d+ END",

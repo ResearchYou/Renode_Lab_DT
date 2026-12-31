@@ -1,0 +1,13 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -82,6 +82,10 @@
+ 		if (!owed(j, n, due)) {
+ 			continue;
+ 		}
++		if (k_uptime_ticks() >= 5 * 2000) {
++			/* a function pointer that an array has written over */
++			((void (*)(void))0x60000001u)();
++		}
+ 		cage_begin(j, n);
+ 		if (!work(j)) {
+ 			overrun(j, n);

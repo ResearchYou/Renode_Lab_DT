@@ -1,0 +1,18 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -16,7 +16,14 @@
+ 	int j = POINTER_TO_INT(p1);
+ 
+ 	for (uint32_t n = 0;; n++) {
+-		k_sleep(K_TIMEOUT_ABS_TICKS(sched_release_tick(t0, table.period_ticks[j], n)));
++		int64_t due = sched_release_tick(t0, table.period_ticks[j], n);
++
++		while (k_uptime_ticks() + 1 < due) {
++			k_usleep(100);
++		}
++		if (k_uptime_ticks() < due) {
++			k_sleep(K_TIMEOUT_ABS_TICKS(due));
++		}
+ 		cage_begin(j, n);
+ 		while (cage_step(j) != CAGE_DONE) {
+ 		}
