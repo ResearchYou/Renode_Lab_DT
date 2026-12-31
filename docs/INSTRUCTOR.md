@@ -1,7 +1,7 @@
 # UndaVerde: instructor notes
 
-Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv17-l1`, `uv17-l2`,
-`uv17-l3`). A level's starter is the solution of the level below, so hand a level out after the
+Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv18-l1`, `uv18-l2`,
+`uv18-l3`). A level's starter is the solution of the level below, so hand a level out after the
 one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
@@ -38,7 +38,7 @@ one below is solved.
   pass at every level. The bench allows 5 ms beyond each end, for a clock up to 300 ppm off and a
   loop of 1 ms. The flash after RESET is counted from RESET.
 
-## Level 2: the mutants a grader catches (image `uv17-l2`, seeds 1 and 2; the seconds are uv15's)
+## Level 2: the mutants a grader catches (image `uv18-l2`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -64,7 +64,7 @@ fails a run check at both seeds.
 `tick_changed` no longer fails `startup-sequence` here: its start-up flash of 2501 ms is inside the 5 ms the bench allows
 beyond a range since `uv17`. At level 1 the same flash lasts 2999 ms.
 
-## Level 3: the mutants a grader catches (image `uv17-l3`, seeds 1 and 2; the seconds are uv15's)
+## Level 3: the mutants a grader catches (image `uv18-l3`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -166,8 +166,8 @@ and the run checks fail as for the unguarded sibling, at both seeds ([MEASUREMEN
 which is the declared baseline. With `UV_RUN_ANYWAY=1` it also passes `run-completes`, and every
 other run check fails.
 
-## Proven mutants (image `uv17-l1`, seeds 1 and 2)
-21 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
+## Proven mutants (image `uv18-l1`, seeds 1 and 2)
+22 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
 both seeds (the 21st is the on-target one below). The flown table is in [MEASUREMENTS.md](MEASUREMENTS.md). Five change only the control
 loop (`overlap_one_tick`, `bounce_counted`, `request_in_clearance_lost`, `startup_skipped`,
 `startup_no_allred`), as do the tick, spin and configuration block ones: their host suite is green.
@@ -203,12 +203,10 @@ the first run, at levels 2 and 3 three of six did.
 
 ## Open before release
 - No attack firmware was flown except the never-sleeping loop graded as a participant is (`spin-graded`).
-- No persona round on `uv17`, whose statements add the sentence on the 5 ms; no round with students.
+- No persona round yet on `uv18`, whose statements add what happens after a jump to an address without memory; no round with students.
 - The IDE image was not built, so its Run button and quick check are untried.
-- The pace rule's half is nearest at level 1: the never-sleeping `spin` reached 17.9 to 22.6 of
-  60 virtual seconds in 200 processor seconds (`uv15-rows-l1a`, `-l1b`, `-l1c-r2`, `uv15-again-l1`), so at most
-  about 25 in the 220 s it has since; half is 30. The new budgets (220, 270, 320 s) have not flown yet: `spin`
-  goes first on the next image. A
-  firmware that polls less than `spin` does would void instead of failing.
+- The pace rule's half: with the budgets of 220, 270 and 320 s (first flown on `uv18`) the never-sleeping `spin` and
+  `spin-graded` reached 16.8 to 18.7 of 60, 21.7 to 27.0 of 65 and 25.5 to 26.5 of 90 virtual seconds; half is 30, 32.5
+  and 45. Level 2 is the nearest. A firmware that polls less than `spin` does would void instead of failing.
 - The statements and the void text quote the most processor seconds the reference took in the uv17 runs
   (146.9, 179.2, 213.3 s, on a busy cluster); uv15 saw up to 122.8, 132.8 and 179.4 s.

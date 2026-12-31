@@ -299,3 +299,16 @@ allowance; ten other checks still fail it. EXPECTED says so since.
 
 20 seeds of the reference a level: no worst value and no worst draw moved against `uv15`. Two runs of seed 1 leave the same 22, 24
 and 24 evidence files byte for byte (`renode.log` differs; it is not evidence).
+
+## No memory the board lacks, a jump to nowhere (uv18)
+
+Images `uv18-l1..l3` from `5fb8d66a`: labkit 1.8.0, and the machines lose the memory banks of Renode's STM32F4 platform file that the
+board does not have. The whole matrix flew: 58, 48 and 30 rows, the new
+`jump_to_nowhere` at two seeds a level among them, none void. All
+22, 17 and 8 mutants fail a check of the run, the pass rows pass, mismatch 0.
+
+`jump_to_nowhere` calls address 0x60000000, where the platform file had RAM up to `uv17`. The run now ends at once and
+`run-completes` names the address.
+
+`spin` and `spin-graded` (a loop that never sleeps) used the whole of the new budgets, 220, 270 and 320 s, and had reached at most 18.7
+of 60, 27.0 of 65 and 26.5 of 90 virtual seconds: less than half, so they fail and are not void.
