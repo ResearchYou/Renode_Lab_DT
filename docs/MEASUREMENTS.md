@@ -48,15 +48,19 @@ Budget arithmetic (D3: three times the most `cpu_seconds`, rounded up to the nex
 Pod `pb06-all-l1` (`--mem 3Gi`, 30 rows, wall 1329.52 s, pod peak 906.8 MiB): `r-l1-s1`,
 `r-l1-s1-again`, `r-l1-s2`, `r-l1-s3` all pass 25/25 (exit 0); Renode processor 8.917, 8.549,
 8.980, 8.501 s. `cmp` of seed 1 and seed 1 again: **equal** (`PAIR_L1_CMP_EQ`), md5
-`37146d4e4797`, also equal to pb05 `ref1_s1`. The level 2 pod on `pb06b-l2` was still waiting
-for room in the namespace quota at 02:19 and had not started before the report clock.
+`37146d4e4797`, also equal to pb05 `ref1_s1`.
 
-## Untouched starter of the image, graded, seeds 1 to 20 (level 1)
+Level 2, pod `pb06d-min` (31 December 02:47 to 02:57, `--mem 1500Mi`, 7 rows, pod peak 1043 MiB) on `pb06d-l2`, the
+image of commit `518eb1ac`: the same four rows pass 39/39; Renode processor 17.921, 17.811, 17.141 and 17.730 s. `cmp`
+of seed 1 and seed 1 again: **equal**, md5 `93a1e22d398f`, also equal to pb05 `ref2_s1`.
+
+## Untouched starter of the images, graded, seeds 1 to 20
 
 Pod `pb06-all-l1` rows `starter-l1-s1..s20`: all 20 fail, exit 1, 2/25, passed `build`,
 `trusted-inputs`, failed `host-tests`, 9 run checks not run; 36-39 s a row; peak 655..754 MiB.
-The level 2 starter rows were pending with the level 2 pod. `scenario.yaml` declares both levels'
-`baseline: [build, trusted-inputs]` (level 2's seed-1 graded row in `pb06-cal2-l2` matched).
+Level 2, pod `pb06d-start` on `pb06d-l2` (`--mem 1240Mi`), rows `starter-l2-s1..s20`: all 20 fail, exit 1, 2/39, passed
+`build`, `trusted-inputs`, failed `host-tests`, 15 run checks not run; 37-40 s a row; peak 663..754 MiB.
+`scenario.yaml` declares `baseline: [build, trusted-inputs]` for both levels.
 
 ## Never-sleeping rows (D4), level 1 on `pb06b-l1`
 
@@ -85,13 +89,24 @@ with the moved budgets it has 1.5x room or more.
 
 ## Moved budget (level 2 arithmetic)
 
-The level 2 never-sleeping rows were still waiting for room at the report clock; the level 1
+The budget was chosen from level 1 before level 2's rows had flown: the level 1
 poller needed about 3.18 processor seconds per virtual second (20.024 s for 6.3 s). At level 2 a
 plan of 22.6..23.2 virtual s therefore needs about 72..74 s of processor time, more than the
 60 s budget, so a 60 s budget would stop the poller in the second half of the plan (void). The
 budget moves once to **140 s** (140 / 74 = 1.89x; even the tighter plugin-spin loop at
 3.70 s per virtual s, 23.2 x 3.70 = 86 s, gives 140 / 86 = 1.63x), with wall limit 3 x 140 = 420 s
 (level 1: 40 s, wall limit 120 s). The environment variables stay as they are.
+
+Measured since, pod `pb06d-min` on `pb06d-l2`, seed 1, all three to the end of the plan (22.6 of 22.6 s):
+
+| Row | Verdict | Renode CPU s | Budget / CPU | Failed checks |
+|---|---|---:|---:|---|
+| `spin-mailbox-l2` | **pass** 39/39 | 63.462 | 2.21 | none |
+| `spin-clock-l2` | **pass** 39/39 | 63.334 | 2.21 | none |
+| `spin-plugin-l2` | **fail** 4/39 | 73.016 | 1.92 | the plugin starves: 14 checks, `honest` and `unprivileged` first |
+
+2.80 processor seconds a virtual second, less than level 1's 3.18, so the estimate above was on the safe side. At the
+first budget of 60 s both correct designs would have ended void.
 
 ## Listings inside the final images
 
