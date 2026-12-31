@@ -8,9 +8,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-os.environ["LABKIT_DIR"] = str(ROOT / "trusted/labkit")
-sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/native"), str(ROOT / "trusted/model"),
-                str(ROOT / "trusted/labkit")]
+os.environ.pop("LABKIT_DIR", None)
+sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/native"), str(ROOT / "trusted/model")]
 import gen_plan  # noqa: E402
 import grade  # noqa: E402
 import suite  # noqa: E402
@@ -18,7 +17,7 @@ import table  # noqa: E402
 import watch  # noqa: E402
 
 
-def evaluate(tmp_path, monkeypatch, level=1, *, keep=1.0, cpu=False, timed_out=False, elapsed=0.0, cut_line=False):
+def evaluate(tmp_path, monkeypatch, level=1, *, keep=1.0, cpu=False, timed_out=False, elapsed=0.0, cut_line=False, cpu_abort=None):
     """One emulate() with Renode replaced: the model's log of seed 1, cut at `keep` of its plan."""
     monkeypatch.setattr(grade, "OUT", tmp_path / "out")
     (tmp_path / "out").mkdir()
@@ -39,9 +38,10 @@ def evaluate(tmp_path, monkeypatch, level=1, *, keep=1.0, cpu=False, timed_out=F
         (Path(resc).parent / "bench.log").write_text(text[:-1] if cut_line else text)
         (Path(resc).parent / "store.txt").write_text(watch.dump_text(dumps))
         stamps.append(kw)
-        return {"exit_code": -9 if cpu or timed_out else 0, "cpu_exceeded": cpu, "timed_out": timed_out,
-                "output_exceeded": "", "end_reached": not (cpu or timed_out), "cpu_seconds": 30.0,
-                "cpu_budget_seconds": 30.0, "wall_seconds": 5.0}
+        return {"exit_code": 154 if cpu_abort else (-9 if cpu or timed_out else 0), "cpu_exceeded": cpu,
+                "timed_out": timed_out, "output_exceeded": "", "end_reached": not (cpu or timed_out or cpu_abort),
+                "cpu_seconds": 30.0, "cpu_budget_seconds": 30.0, "wall_seconds": 5.0,
+                "cpu_abort": cpu_abort}
 
     monkeypatch.setattr(grade.gen_resc, "script", fake_script)
     monkeypatch.setattr(grade.gen_resc, "symbols", lambda elf: {})
@@ -138,3 +138,37 @@ def test_the_table_is_the_models():
         assert set(table.run_checks(level)) == set(watch.checks(level))
         assert all(table.BY_ID[c].weight == watch.WEIGHTS[c] for c in watch.checks(level))
     assert [sum(r.weight for r in table.rows(level)) for level in (1, 2)] == [24, 36]
+
+
+ABORT = {"machine": "", "pc": "0x60000001",
+         "line": "[ERROR] cpu: CPU abort [PC=0x60000001]: Trying to execute code outside RAM or ROM at 0x60000001."}
+
+
+def test_a_jump_to_nowhere_fails_run_completes_and_names_the_address(tmp_path, monkeypatch):
+    code, checks, _ = evaluate(tmp_path, monkeypatch, cpu_abort=ABORT)
+    assert code == 1 and checks["run-completes"]["passed"] is False
+    assert "0x60000001" in checks["run-completes"]["detail"]
+    assert "neither RAM nor flash" in checks["run-completes"]["detail"]
+
+
+@pytest.mark.parametrize("machine, participants, cause, code", [
+    ("pump", r"pump", "firmware", 1),
+    ("bench", r"pump", "platform", 3),
+])
+def test_with_several_machines_a_jump_to_nowhere_is_the_firmwares_only_on_its_own(tmp_path, machine,
+                                                                                   participants, cause, code):
+    from labkit import Results, completion
+    log = tmp_path / "bench.log"
+    log.write_text("0 BOOT 0\n100000 STAMP\n200000 END lives=1\n")
+    trusted = completion.TrustedLog("bench log", log, stamp=r"(\d+) STAMP", reached=False)
+    run = {"planned_seconds": 0.4, "exit_code": 154, "end_reached": False, "cpu_exceeded": False,
+           "timed_out": False, "output_exceeded": "", "cpu_abort": {**ABORT, "machine": machine}}
+    ending = completion.judge(run, [trusted], participants=participants)
+    assert ending.cause == cause and "0x60000001" in ending.text
+    results = Results("stm32f4-stackwatch", "t", variant="t")
+    got = ending.stop(results, grade.table.table(1), tmp_path)
+    assert got == code
+    data = json.loads((tmp_path / "results.json").read_text())
+    assert data["verdict"] == ("fail" if code == 1 else "void")
+    if cause == "platform":
+        assert machine in data["infrastructure_error"]["text"]

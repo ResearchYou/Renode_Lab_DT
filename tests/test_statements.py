@@ -56,3 +56,52 @@ def test_eight_hints_or_more_each_naming_a_check(level):
 @pytest.mark.parametrize("level", [1, 2])
 def test_the_statement_says_what_the_twin_cannot_see(level):
     assert "MPU" in (ROOT / STATEMENT[level]).read_text()
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_statement_says_how_a_run_ends(level):
+    plain = " ".join((ROOT / STATEMENT[level]).read_text().split())
+    assert ("A run also ends at once, and fails, when your code jumps to an address where the chip has "
+            "neither RAM nor flash; the report names the address.") in plain
+    assert ("A run stopped by its processor budget fails only when it had done less than half of its planned time; "
+            "from half on the lab repeats it and nobody is blamed.") in plain
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_statements_name_no_internal_document_or_tag(level):
+    text = (ROOT / STATEMENT[level]).read_text()
+    for word in ("SPEC", "sw18", "docs/", "INSTRUCTOR", "MEASUREMENTS", "TRUSTED"):
+        assert word not in text
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_banks_the_board_does_not_have_are_unregistered(tmp_path, level):
+    import sys
+    sys.path.insert(0, str(ROOT / "trusted/tools"))
+    import gen_resc
+    syms = {**{v: (0x08000000, 0x10) for v in gen_resc.RANGES.values()},
+            **{f"sw_udf{i}": (0x08000400 + 4 * i, 4) for i in range(8)}}
+    plan = tmp_path / "plan.txt"
+    plan.write_text("PUMPPLAN 1\nw_us 100\nEND\n", encoding="ascii")
+    text = gen_resc.script(elf=tmp_path / "fw.elf", plan=plan, out=tmp_path, syms=syms)
+    lines = text.splitlines()
+    platform = next(i for i, line in enumerate(lines) if "stm32f4_discovery-kit.repl" in line)
+    for bank in ("fsmcBank1", "rom1", "rom2"):
+        line = f"sysbus Unregister sysbus.{bank}"
+        assert line in lines and lines.index(line) > platform
+
+
+def test_the_reset_macro_fills_all_the_ram_renode_has(tmp_path):
+    import sys
+    sys.path.insert(0, str(ROOT / "trusted/tools"))
+    import gen_resc
+    syms = {**{v: (0x08000000, 0x10) for v in gen_resc.RANGES.values()},
+            **{f"sw_udf{i}": (0x08000400 + 4 * i, 4) for i in range(8)}}
+    plan = tmp_path / "plan.txt"
+    plan.write_text("PUMPPLAN 1\nw_us 100\nEND\n", encoding="ascii")
+    text = gen_resc.script(elf=tmp_path / "fw.elf", plan=plan, out=tmp_path, syms=syms)
+    macro = text.split('macro reset "')[1].split('"')[0]
+    for name, address in (("fill128.bin", "0x20000000"), ("fill128.bin", "0x20020000"),
+                          ("fill64.bin", "0x10000000")):
+        assert f"/{name} {address}" in macro
+    assert macro.count("fill128.bin") == 2 and macro.count("fill64.bin") == 1

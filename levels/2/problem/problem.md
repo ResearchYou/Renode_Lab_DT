@@ -75,7 +75,9 @@ The record's kinds are now 1 illegal instruction, 2 panic, 3 stack overflow, 4 j
 something your build did changed a file of the grader.
 
 **The processor budget.** A run has a limit of processor time: firmware that never sleeps fails
-`run-completes`.
+`run-completes`. A run stopped by its processor budget fails only when it had done less than half of its
+planned time; from half on the lab repeats it and nobody is blamed. A run also ends at once, and fails,
+when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## The log: `bench.log`
 
@@ -104,9 +106,9 @@ look for in the log. `store.txt` holds the 128 words as hex, one line per reset.
 ## What this twin cannot see
 
 This emulator has no working memory-protection guard here: a board with an MPU would trap a stack
-overflow earlier. A null pointer write, a divide by zero, an unaligned access and a jump to
-unmapped memory do not fault here either (they do on a board), so the lab does not use them. A
-second fault inside your handler is not escalated as a real core would. Stack depth, power and a
+overflow earlier. A null pointer write, a divide by zero and an unaligned access do not fault here
+either (they do on a board), and a jump to unmapped memory ends the run instead of reaching your
+handler, so the lab uses none of them. A second fault inside your handler is not escalated as a real core would. Stack depth, power and a
 real watchdog peripheral are not graded.
 
 ## Running it

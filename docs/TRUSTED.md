@@ -31,7 +31,7 @@ Renode exits 0 after a C# compile error: a run without `MODEL` is a failed run.
 [`grade.py`](../trusted/tools/grade.py) trusts: the image's own copy of every file but the two it
 takes; `bench.log` and the store dumps, which only the bench writes; the plan it draws after every
 process of the participant is dead; the ELF's symbols only after it has refused a build in which a
-harness name is defined twice; labkit of the hub (`trusted/labkit/SOURCE`) for the sandbox, the
+harness name is defined twice; labkit 1.8.0 of the base image for the sandbox, the
 host suite, the run's limits and the report. It does not trust the console, the participant's
 files by name (links are refused) or the host suite beyond one point.
 

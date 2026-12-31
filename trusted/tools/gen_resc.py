@@ -56,10 +56,17 @@ def script(*, elf: Path, plan: Path, out: Path, syms: dict) -> str:
         "logLevel 3",
         'mach create "pump"',
         "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+        "# Renode's board file maps 256 MiB of writable, executable memory at 0x60000000\n"
+        "# (fsmcBank1) and two ROM banks the board does not have. A jump to 0x60000001 must\n"
+        "# abort at once, so they are taken away before the program runs.",
+        "sysbus Unregister sysbus.fsmcBank1",
+        "sysbus Unregister sysbus.rom1",
+        "sysbus Unregister sysbus.rom2",
         'machine LoadPlatformDescriptionFromString "bench: Miscellaneous.PumpBench @ sysbus '
         '0x50000000 { JobIrq -> nvic@61; FaultIrq -> nvic@62; AckIrq -> nvic@63 }"',
         f'macro reset "sysbus LoadELF @{elf}; sysbus.nvic Frequency 168000000; '
         f'sysbus LoadBinary @{out / "fill128.bin"} 0x20000000; '
+        f'sysbus LoadBinary @{out / "fill128.bin"} 0x20020000; '
         f'sysbus LoadBinary @{out / "fill64.bin"} 0x10000000"',
         "runMacro $reset",
         f"sysbus.usart2 CreateFileBackend @{out / 'console.log'} true",
