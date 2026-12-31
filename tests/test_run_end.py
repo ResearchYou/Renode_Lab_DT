@@ -157,6 +157,16 @@ def test_t4_budget_stop_at_0_7_of_run_a_is_void(run):
     assert calls == ["a"]
 
 
+def test_t4b_a_firmware_that_never_slept_fails_however_far_it_came(run):
+    code, document, calls = run(empty=("a",), overrides={"a": {
+        "cpu_exceeded": True, "exit_code": 152, "end_reached": False, "busy": {"n0": 0.999271}, "busy_last": {"n0": 1.0},
+        "reached_seconds": 0.7 * PLANNED[LEVEL], "cpu_seconds": grade.LIMITS[(LEVEL, 'a')][0]}})
+    assert code == 1
+    row = row_of(document, "run-completes")
+    assert row["passed"] is False and "at about 7.0 s of 10 s" in row["detail"]
+    assert calls == ["a"]
+
+
 def test_t5_budget_stop_at_the_first_mark_of_run_b_names_run_b(run):
     code, document, calls = run(empty=("b",), overrides={"b": {
         "cpu_exceeded": True, "exit_code": 152, "end_reached": False,

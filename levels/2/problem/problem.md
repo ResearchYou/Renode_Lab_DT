@@ -118,7 +118,7 @@ The report lists every check with a sentence that says what was found. For a fai
 
 A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
-Run A may use 310 s of processor time of the emulator and run B 40 s (the reference has needed up to 20.1 s in run A and 7.0 s in run B). A run stopped at this limit before half of its virtual time fails; one stopped at half or later is not judged: the grading machine was probably busy, so run it again; if that happens every time, your firmware keeps the processor busy somewhere.
+Run A may use 310 s of processor time of the emulator and run B 40 s (the reference has needed up to 20.1 s in run A and 7.0 s in run B). A run stopped at this limit fails when it had not come to half of its virtual time, or when your firmware kept the processor busy for more than half of the time. Any other run stopped there is not judged: the grading machine was probably busy, so run it again.
 
 ## 6. Glossary
 

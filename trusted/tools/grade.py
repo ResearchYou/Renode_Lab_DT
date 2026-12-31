@@ -213,8 +213,11 @@ def emulate(results: Results, level: int, seed: int, work: Path, wall: dict) -> 
         results.run_info(**{f"renode_cpu_seconds_{run}": done["cpu_seconds"],
                             f"renode_busy_{run}": done.get("busy", {}),
                             f"renode_busy_last_{run}": done.get("busy_last", {})})
+        # The budget is three times the dearest accepted driver, one that never sleeps, and a loaded machine makes a
+        # run twice as dear at most: who was awake most of the time and used it up is too dear, however far it came.
+        awake = max((done.get("busy") or {}).values(), default=0.0) > 0.5
         ending = completion.judge(done, [completion.TrustedLog(
-            f"run {run.upper()} chip log", folder / "tm24.log", end=r"\d+ END", reached=False)])
+            f"run {run.upper()} chip log", folder / "tm24.log", end=r"\d+ END", reached=False)], pace=1.0 if awake else 0.5)
         if ending.cause == "firmware":
             record(results, level, "run-completes", False, f"run {run.upper()}: {ending.text}",
                    evidence=ending.evidence, expected=table.BY_ID["run-completes"].expected,

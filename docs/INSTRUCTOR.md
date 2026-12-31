@@ -87,18 +87,21 @@ says so in `run.matrix_only`.
   frame), has no `END` line while `uart.log` has lines, or ends more than 100 ms before the last
   UART line: every run check is not judged.
 - `labkit.completion` blames the platform: wall clock limit, crash, a non-zero Renode exit,
-  no end marker, or the processor budget used up at half of the plan or later (the pace marks
-  give the time reached; `completion.judge` has no `busy_limit` here, so its share check is not
-  used and the half-plan rule decides: `reached < pace * planned`, `pace` 0.5).
+  no end marker, or the processor budget used up at half of the plan or later by a firmware that
+  was awake for half of the time or less (the pace marks give the time reached and the share).
 - A check's plan has nothing to judge (no brown-out or no 0xFF window in a level 2 run A) or a
   check raised an exception, and no other check failed.  A failed check beats a void one; the
   void ones are then left out and named in `run.not_judged`.
 - `labkit.sandbox` or the grader itself fails.
 
-Not void: the processor budget used up before half of its planned time (run A 120 s at level 1,
-310 s at level 2, run B 40 s), the output limit, or a CPU abort of the only machine (a jump to an
-address with neither RAM nor flash), which fail `run-completes`.  The marks carry the busy shares
-of `n0` in the run's record (`renode_busy_a` / `_b`); no `busy_limit` is passed.
+Not void: the processor budget (run A 120 s at level 1, 310 s at level 2, run B 40 s) used up
+before half of the planned time, or at any time by a firmware that was awake for more than half of
+it. The budget is three times what the dearest accepted driver needs, one that never sleeps, and a
+loaded machine makes a run at most twice as dear, so it cannot be the machine: `uart_flood` came to
+6 of 10 s and was told four times out of four to run it again (matrix `tm14`). Also not void: the
+output limit, or a CPU abort of the only machine (a jump to an address with neither RAM nor flash).
+All of these fail `run-completes`.  The marks carry the busy shares of `n0` in the run's record
+(`renode_busy_a` / `_b`); no `busy_limit` is passed.
 
 ## Wrong drivers and the check that answers each
 
