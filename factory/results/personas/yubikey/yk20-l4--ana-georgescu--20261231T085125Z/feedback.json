@@ -1,0 +1,40 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Parsing the flash-wear rule wording 'erase a sector only when it is full or when the other one is' and deciding whether re-erasing the target sector after a torn first write was legal.",
+      "minutes": 5,
+      "resolved_by": "re-reading problem.md and reasoning from the invariant"
+    }
+  ],
+  "confusing_terms": [
+    "the wear rule phrase 'when it is full or when the other one is' — it needs an example to be unambiguous",
+    "'FLASH WRITE FAILED' UART message on a normal torn write, which looks like an error but is the expected cut path"
+  ],
+  "best_moment": "The first run came back 16/16 with every CUT_ check green, confirming the two-sector append log and the read-only restore_state were right first time.",
+  "worst_moment": "Seeing a wall of 'TOKEN: FLASH WRITE FAILED' lines on UART and briefly wondering whether my write path was broken before realising they were the injected power cuts.",
+  "suggestions": [
+    "Do not print 'FLASH WRITE FAILED' for a torn write caused by a power cut, or add a comment saying it is expected.",
+    "Add a short example to the wear rule showing when erasing a not-full sector is allowed.",
+    "State clearly in the driver comment that a never-erased sector reads 0x00000000 in this simulator (non-real) so students do not rely on 0xFF blank semantics."
+  ],
+  "session_rules": [
+    "The 20-minute block and 80-line typing pace felt natural and did not get in the way of a single focused sitting.",
+    "Counting typed lines by new or rewritten code is an unusual metric; deleting and moving code being free is fair."
+  ],
+  "quote": "This is a well-built little NOR-flash power-loss exercise: a clean two-sector append log gets all 16 checks first try, and the failure model is close enough to real hardware to be worth mentoring."
+}

@@ -1,0 +1,195 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l4--darius-stan--20261231T085117Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 12.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 367578,
+        "output": 2454,
+        "reasoning": 2621
+      },
+      "wall_seconds": 89.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:51:27Z",
+      "minute": 0.0,
+      "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+      "wall_seconds": 14.3,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.329,
+      "memory_peak_bytes": 778477568,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:52:28Z",
+      "minute": 12.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+      "wall_seconds": 13.2,
+      "queue_seconds": 5.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.339,
+      "memory_peak_bytes": 777809920,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 1,
+      "at": "2026-12-31T08:51:43Z"
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "at": "2026-12-31T08:51:44Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/reference@l4s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3"
+  ],
+  "tokens_total": {
+    "input": 367578,
+    "output": 2454,
+    "reasoning": 2621
+  },
+  "wall_seconds": 89.7,
+  "queue_seconds_total": 12.9,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 5
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      3,
+      3,
+      2,
+      3,
+      2,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "The C flash code was long and I did not understand how state was saved. The failing checks CUT_TWICE, CUT_IN_ERASE and ALWAYS_A_COPY seemed separate but were the same sector problem.",
+        "minutes": 12,
+        "resolved_by": "hint 4 and hint 5"
+      }
+    ],
+    "confusing_terms": [
+      "torn record",
+      "sector",
+      "slot vs sector",
+      "record_is_blank",
+      "CRC-8",
+      "ring",
+      "replay_next",
+      "flash wear",
+      "persist/restore at boot"
+    ],
+    "best_moment": "Second run came back 16/16 green and all three red checks fixed at once.",
+    "worst_moment": "First run still failed the same 3 checks and the report said the token erased the sector holding its only record, which took a hint to understand.",
+    "suggestions": [
+      "Add a tiny diagram showing sector 1 and sector 2 with slots, and which slot is newest.",
+      "The starter restore_state erasing at boot is easy to miss; mention that in the task text or a comment.",
+      "Shorten the problem statement and put the check list and failure messages first.",
+      "Hint 4 and 5 basically gave the answer; maybe leave a little more for the student to figure out."
+    ],
+    "session_rules": [
+      "The typing line budget is fine, but it is weird for a lab: I only retyped a few lines and got charged a whole 20-minute block.",
+      "The per-block run cap was not a problem, two runs was enough.",
+      "The clock is hidden from the simulator, so I do not know how much time I spent unless the block message tells me."
+    ],
+    "quote": "It looks scary C firmware but the report tells you exactly what broke and the hints fix it fast; cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 37.5
+}

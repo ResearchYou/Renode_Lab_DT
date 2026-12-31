@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 11,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 5, 1, 5, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "\"stale rule\" needed a second read with the worked example; the phrase 'older than anything the token remembers' is clear once you see LOW_NONCE_SEVEN_PAIRS and STALE_BOUNDARY side by side",
+    "the touch bit lives in MOCK_STATUS, not in the request frame, which is a mock-specific detail not obvious from the protocol table"
+  ],
+  "best_moment": "All 32 checks went green on the first run: the spec was precise enough that the ring and stale rule worked without a single debug iteration.",
+  "worst_moment": "No real low point; only a moment's pause working out that the stale rule must wait until the ring holds all 8 entries.",
+  "suggestions": [
+    "State explicitly in the Rules that the stale rule applies only when replay_count == 8, and show the count transition at the ninth accepted AUTH in the worked example.",
+    "Note in the protocol section that the touch flag comes from the mock status register rather than the 64-byte request frame.",
+    "Mention in the task statement that the ring state is lost on reset and why a real token would persist a monotonic counter, so students see the design trade-off."
+  ],
+  "session_rules": [
+    "The 20-minute blocks, 80-line typing pace with 160-line hard allowance, and the 10-run / 2-hint budget felt generous for a task the reference solves in about 30 lines; I used one run and 27 typed lines in a few minutes.",
+    "The block-based clock and the over-allowance rollback rule are sensible for a study but invisible to a student in a normal lab session."
+  ],
+  "quote": "A clean, well-specified replay-window exercise — I'd use it as a calibration task, though experienced students will finish it in fifteen minutes."
+}

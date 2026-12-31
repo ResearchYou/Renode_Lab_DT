@@ -1,0 +1,31 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 12,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 2, 4, 1, 3, 2, 4, 2, 5, 1],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["'the other one is' in the erase rule (full means no blank slot? does the other sector have to be full?)", "UYK3 magic name in the record format"],
+  "best_moment": "All 16 checks went green on the first run after I replaced the hardcoded sector 1 logic with a proper double-sector ping-pong.",
+  "worst_moment": "Reading that a never-erased sector in the simulator is 0x00000000 instead of 0xFFFFFFFF like real NOR flash, which makes both sectors look full on the first boot.",
+  "suggestions": [
+    "Make never-erased flash read 0xFFFFFFFF like real hardware instead of 0x00000000.",
+    "Say clearly up front that the starter passes 13 of 16 and which 3 are red, so the first run does not look like a broken lab.",
+    "Let the terminal actually run standard tooling instead of only run-twin/hint/check."
+  ],
+  "session_rules": [
+    "The 20-minute blocks and typed-line pace feel artificial: I write big chunks like I do at work, and a typing budget does not exist in any real IDE.",
+    "The run cap and the rule that run-twin takes 2-4 minutes of character time are fine, but the 20-minute block charge for typing over pace is annoying."
+  ],
+  "quote": "It is a clean double-buffer flash exercise straight out of STM32 EEPROM emulation, but the simulator quirks and toy tooling are not what you see in industry."
+}

@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l2--andrei-ionescu--20261231T084825Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 8.57,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 120370,
+        "output": 2017,
+        "reasoning": 502
+      },
+      "wall_seconds": 41.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:48:48Z",
+      "minute": 8.57,
+      "image_digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
+      "wall_seconds": 11.2,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 5.336,
+      "memory_peak_bytes": 775340032,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l2",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l2-first/output/batch/reference@l2s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l2-first/output/batch/starter@l2s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3"
+  ],
+  "tokens_total": {
+    "input": 120370,
+    "output": 2017,
+    "reasoning": 502
+  },
+  "wall_seconds": 41.6,
+  "queue_seconds_total": 5.9,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 9,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the problem file calls the buffer a ring while the starter has no ring at all, and the stale rule only applies once the ring is full \u2014 easy to miss on a skim"
+    ],
+    "best_moment": "Seeing 32/32 on the first run after one careful read of the rules and one edit pass, with the build clean under -Wall -Wextra.",
+    "worst_moment": "Nothing really broke; the only low point was the toy make_lab_mac and the custom CRC-8 when at work we would just call a library.",
+    "suggestions": [
+      "Show the generated assembly or at least a size diff so it feels like real embedded work.",
+      "Use a standard crypto primitive (HMAC-SHA1 like a real YubiKey) instead of a hand-rolled mix, even if slimmed down.",
+      "Add a sample test or make target that runs locally so I do not have to boot an emulator to check logic.",
+      "The starter comments repeat the whole rule set; I would rather read the spec once."
+    ],
+    "session_rules": [
+      "The typing-line allowance is odd \u2014 I deleted and rewrote code freely but still got charged for rewritten lines, which is not how any IDE measures effort.",
+      "Counting runs as a hard budget of 12 and blocks of 20 minutes feels artificial; in industry I would just hit Run."
+    ],
+    "quote": "It is a clean little Zephyr-free bare-metal exercise, easy if you actually read the rules, but a bit toy compared to the AUTOSAR/CAN stack I work with."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

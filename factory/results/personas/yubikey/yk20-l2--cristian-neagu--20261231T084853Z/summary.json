@@ -1,0 +1,147 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l2--cristian-neagu--20261231T084853Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 12.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 121065,
+        "output": 1923,
+        "reasoning": 252
+      },
+      "wall_seconds": 37.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:49:14Z",
+      "minute": 12.4,
+      "image_digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
+      "wall_seconds": 12.2,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 5.335,
+      "memory_peak_bytes": 780664832,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l2",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l2-first/output/batch/reference@l2s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l2-first/output/batch/starter@l2s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3"
+  ],
+  "tokens_total": {
+    "input": 121065,
+    "output": 1923,
+    "reasoning": 252
+  },
+  "wall_seconds": 37.4,
+  "queue_seconds_total": 6.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      1,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "stale rule wording took a second read to see it only applies when the ring is full"
+    ],
+    "best_moment": "First run after one edit came back 32/32 green, no red lines to debug at 2 a.m.",
+    "worst_moment": "The stale rule sentence was dense for a single read, I had to parse it twice before typing.",
+    "suggestions": [
+      "Show a one-line summary of the remaining failing checks at the top of the run output so I can skip scrolling the log."
+    ],
+    "session_rules": [
+      "The typing pace counter and block limit were fine here, I only typed 31 lines and passed in one run, so the clock never got in the way."
+    ],
+    "quote": "Quick one-run win: copy the ring pattern, swap two checks, grab the points and get back to the pizza."
+  },
+  "feedback_problems": [],
+  "sus": 87.5
+}

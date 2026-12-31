@@ -1,0 +1,174 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l2--ioana-popescu--20261231T084921Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 23.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 23.2,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 158471,
+        "output": 2371,
+        "reasoning": 514
+      },
+      "wall_seconds": 48.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:49:31Z",
+      "minute": 0.0,
+      "image_digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
+      "wall_seconds": 11.2,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 26,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 5.533,
+      "memory_peak_bytes": 777048064,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:49:54Z",
+      "minute": 23.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
+      "wall_seconds": 12.2,
+      "queue_seconds": 6.7,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 5.538,
+      "memory_peak_bytes": 776646656,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l2",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l2-first/output/batch/reference@l2s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l2-first/output/batch/starter@l2s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3"
+  ],
+  "tokens_total": {
+    "input": 158471,
+    "output": 2371,
+    "reasoning": 514
+  },
+  "wall_seconds": 48.4,
+  "queue_seconds_total": 12.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 24,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the stale rule and when it applies (only once the ring is full) took some rereading of the worked example.",
+        "minutes": 8,
+        "resolved_by": "problem.md worked example and Rules table"
+      }
+    ],
+    "confusing_terms": [
+      "stale rule (clear after the worked example, less clear on first read)",
+      "nonce vs sequence number (I had to remind myself the sequence number never matters)"
+    ],
+    "best_moment": "Seeing 32/32 green on the second run after swapping the touch and replay checks and adding the ring.",
+    "worst_moment": "The first report only said 'expected ERR_REPLAY, got OK' without explaining which rule should have caught it.",
+    "suggestions": [
+      "Make the failure message mention which replay rule (ring match or stale) should have applied.",
+      "A tiny diagram of ring_count/ring_next wrap-around in the statement would help beginners."
+    ],
+    "session_rules": [
+      "The typing pace was reasonable, but charging extra session time for going slightly over 25 lines felt a bit strict; I ended up at 23 minutes for one block.",
+      "Not being able to type ls or cat in the terminal was unusual, though reading files in the editor worked fine."
+    ],
+    "quote": "It is a clear, quick lab about replay protection and rings; the worked example really saves you."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

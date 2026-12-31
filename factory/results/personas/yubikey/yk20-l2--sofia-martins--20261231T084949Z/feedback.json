@@ -1,0 +1,24 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 18,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Wondering whether 'nonce lower than every nonce in the ring' meant strictly lower or could include equal, and what 'ring' and 'pair' meant exactly; I checked the worked example and the STALE_BOUNDARY/RING_FORGETS_NINTH rows and wrote the rules down on paper before coding.", "minutes": 5, "resolved_by": "problem statement worked example and request table"}],
+  "confusing_terms": ["ring (not in glossary; understood as a circular buffer only from the Rules)", "pair (means nonce + challenge, inferred from the worked example)", "stale (explained in Rules but not in the glossary)", "HID (only in glossary, still an unfamiliar abbreviation)", "level 2.1 (no explanation of what the level means)"],
+  "best_moment": "Seeing 32/32 green on my first run after the edit, with REPLAY_NO_TOUCH still giving ERR_TOUCH and RING_FORGETS_NINTH still OK.",
+  "worst_moment": "Standing at the starter code worrying about my 2D array indexing and whether the stale rule should use < or <=.",
+  "suggestions": ["Add 'ring', 'pair' and 'stale' to the glossary and say explicitly that the ring is a circular buffer of 8 slots overwriting the oldest.", "State in the Rules that 'lower than every nonce' is strict (<), with the equal case mentioned.", "Make the starter comment in main.c use the same wording as problem.md for auth_is_replay (replay vs must be rejected)."],
+  "session_rules": ["The 20-minute blocks and the 30-line typing pace were comfortable for this task; the 60-line hard allowance was more than enough.", "The budget of 16 runs and 6 hints was generous; I used 2 runs and no hints.", "I did not need the check command, only run-twin."],
+  "quote": "It is a fair lab: read the Rules and the table carefully, and the ring plus the stale rule fit together like a proof."
+}

@@ -30,7 +30,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | UndaVerde | record | `undaverde/scenario` | `145c9d3` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 42 (L1: 22 killed, 2 red_team, 3 solution; L2: 17 killed, 2 red_team, 3 solution; L3: 8 killed, 2 red_team, 3 solution) |
 | TimeCage | record | `dev/timecage-pace-marks` | `5e9e70f` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
 | QuietTick | record | `quiettick/scenario` | `f3d0a89` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 42 (L1: 19 killed, 2 red_team, 7 solution; L2: 41 killed, 2 red_team, 9 solution) |
-| StackWatch | record | `stackwatch/scenario` | `a08be5f` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 48 (L1: 22 killed, 2 red_team, 10 solution; L2: 27 killed, 2 red_team, 10 solution) |
+| StackWatch | record | `stackwatch/scenario` | `9eb29d9` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 49 (L1: 23 killed, 3 red_team, 10 solution; L2: 28 killed, 3 red_team, 10 solution) |
 | TurnKeeper | record | `turnkeeper/scenario` | `57b876c` | 22 | L1: 2, L2: 2 | L1: 174, L2: 161 | n/a | 48 (L1: 28 killed, 4 red_team, 8 solution; L2: 18 killed, 4 red_team, 13 solution, 2 survives) |
 | SteadyCut | record | `steadycut/scenario` | `2e8f677` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 26 (L1: 2 host_only, 12 killed, 1 red_team, 3 solution, 1 survives; L2: 1 host_only, 24 killed, 1 red_team, 6 solution, 1 survives) |
 
@@ -98,8 +98,8 @@ judged tree, from its own copy or from the name of the base image.
 | TimeCage | 3 | `tc12-l3` | bf78e50 | 7ca0cd8a9a5c | 1.7.0 | 24 of 24 | 1 of 1 | 17 of 17 | 0 | 0 |
 | QuietTick | 1 | `qt07d-l1` | c8af3dd | ee0cad20a6e2 | 1.6.1 | 24 of 24 | 1 of 1 | 19 of 19 | 0 | 0 |
 | QuietTick | 2 | `qt07d-l2` | c8af3dd | 47ee5305f3d7 | 1.6.1 | 24 of 24 | 1 of 1 | 41 of 41 | 0 | 0 |
-| StackWatch | 1 | `sw06-l1` | 259fafc | 97320de8665a | 1.6.1 | 23 of 23 | 1 of 1 | 22 of 22 | 0 | 0 |
-| StackWatch | 2 | `sw06-l2` | 259fafc | 85e0cd892d02 | 1.6.1 | 23 of 23 | 4 of 4 | 27 of 27 | 0 | 0 |
+| StackWatch | 1 | `sw19-l1` | 9b16dc9 | b73f730efe21 | 1.8.0 | 23 of 23 | 1 of 1 | 23 of 23 | 0 | 0 |
+| StackWatch | 2 | `sw19-l2` | 9b16dc9 | 927696b43d20 | 1.8.0 | 23 of 23 | 4 of 4 | 28 of 28 | 0 | 0 |
 | TurnKeeper | 1 | `bn08-l1` | c066d3e | cd91f4adcd85 | 1.6.1 | 27 of 27 | 4 of 4 | 28 of 28 | 0 | 0 |
 | TurnKeeper | 2 | `bn08-l2` | c066d3e | 1617cb17725e | 1.6.1 | 27 of 27 | 4 of 4 | 20 of 20 | 0 | 0 |
 | SteadyCut | 1 | `mt07-l1` | 9b1108e | fbf9cc214682 | 1.6.1 | 25 of 25 | 4 of 4 | 15 of 15 | 0 | 0 |
@@ -276,6 +276,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | YubiKey | `yk17-l4` | 6 | 6 | 6 | 16.7 | 71.7 | 3 | 0 | 2 |
 | YubiKey | `yk17-l2` | 6 | 6 | 6 | 16.2 | 78.8 | 0 | 0 | 3 |
 | YubiKey | `yk19` | 6 | 6 | 6 | 21.5 | 77.1 | 0 | 0 | 5 |
+| YubiKey | `yk20-l3` (current) | 6 | 6 | 6 | 24.4 | 75 | 0 | 0 | 3 |
+| YubiKey | `yk20-l2` (current) | 6 | 6 | 6 | 15.9 | 80 | 0 | 0 | 4 |
+| YubiKey | `yk20-l4` (current) | 6 | 6 | 6 | 9.8 | 68.8 | 2 | 0 | 2 |
 | GridSync | `gs05-l1` | 6 | 6 | 5 | 60.1 | 72.5 | 0 | 0 | 2 |
 | GridSync | `gs05-l2` | 6 | 6 | 6 | 40 | 65.8 | 3 | 0 | 1 |
 | GridSync | `gs06-l1` | 6 | 6 | 6 | 57.4 | 72.1 | 0 | 0 | 1 |
@@ -316,8 +319,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | `uv17-l1` | 6 | 6 | 6 | 70.2 | 65.8 | 6 | 0 | 0 |
 | UndaVerde | `uv17-l3` | 6 | 6 | 6 | 45.4 | 66.2 | 4 | 0 | 3 |
 | UndaVerde | `uv17-l2` | 6 | 6 | 6 | 66.2 | 61.7 | 4 | 0 | 2 |
-| UndaVerde | `uv18-l2` (current) | 3 | 3 | 3 | 59.7 | 60.8 | 0 | 0 | 1 |
-| UndaVerde | `uv18-l1` (current) | 4 | 4 | 4 | 60 | 75.6 | 0 | 0 | 2 |
+| UndaVerde | `uv18-l1` (current) | 6 | 6 | 6 | 63.8 | 73.3 | 0 | 0 | 2 |
+| UndaVerde | `uv18-l2` (current) | 6 | 6 | 6 | 63.9 | 60.4 | 0 | 0 | 1 |
+| UndaVerde | `uv18-l3` (current) | 6 | 6 | 6 | 44.9 | 66.2 | 1 | 0 | 2 |
 | TimeCage | `tc11-l1` | 6 | 6 | 6 | 47.9 | 72.9 | 0 | 0 | 5 |
 | TimeCage | `tc11-l2` | 6 | 6 | 6 | 47.8 | 56.7 | 8 | 0 | 2 |
 | TimeCage | `tc11-l3` | 6 | 6 | 6 | 33.1 | 65.8 | 1 | 0 | 3 |
@@ -325,8 +329,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuietTick | `qt04-l2` | 6 | 6 | 6 | 7.7 | 75.4 | 0 | 0 | 6 |
 | QuietTick | `qt07d-l2` (current) | 6 | 6 | 6 | 44.6 | 64.6 | 0 | 2 | 5 |
 | QuietTick | `qt07d-l1` (current) | 6 | 6 | 6 | 46.2 | 72.5 | 2 | 0 | 2 |
-| StackWatch | `sw06-l1` (current) | 6 | 6 | 6 | 56.8 | 66.2 | 6 | 0 | 2 |
-| StackWatch | `sw06-l2` (current) | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
+| StackWatch | `sw06-l1` | 6 | 6 | 6 | 56.8 | 66.2 | 6 | 0 | 2 |
+| StackWatch | `sw06-l2` | 6 | 6 | 6 | 36.5 | 67.1 | 0 | 0 | 3 |
 | TurnKeeper | `bn06-l1` | 6 | 6 | 6 | 53.4 | 75.8 | 0 | 0 | 6 |
 | TurnKeeper | `bn06-l2` | 6 | 6 | 4 | 76.7 | 56.7 | 7 | 0 | 0 |
 | TurnKeeper | `bn08-l1` (current) | 6 | 6 | 6 | 72.5 | 70.8 | 0 | 0 | 5 |
@@ -347,7 +351,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuakeNet | `qn24-l1`, `qn24-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2`, `qn24-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp19-l1` | none | `sp19-l1` | `sp16-l1` | none |
 | VanGate | `vg11-l1`, `vg11-l2`, `vg11-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
-| YubiKey | `yk20-l2`, `yk20-l3`, `yk20-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
+| YubiKey | `yk20-l2`, `yk20-l3`, `yk20-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19`, `yk20-l3`, `yk20-l2`, `yk20-l4` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs08-l1`, `gs08-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l1`, `gs08-l2` | none |
 | PinVault | `pv12-l1`, `pv12-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
 | MeterLink | `lk19-l1`, `lk19-l2` | none | `lk12-l1`, `lk12-l2`, `lk18-l2`, `lk18-l1`, `lk19-l2`, `lk19-l1` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2`, `lk18-l1`, `lk18-l2`, `lk19-l1`, `lk19-l2` | none |
@@ -356,9 +360,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | CarpatSat | `cs17-l1`, `cs17-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1`, `cs17-l2` | `cs12-l1` | none |
 | TideMark | `tm13-l1`, `tm13-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
-| UndaVerde | `uv18-l1`, `uv18-l2`, `uv18-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l2`, `uv18-l1` | none | none |
+| UndaVerde | `uv18-l1`, `uv18-l2`, `uv18-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3` | none | none |
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt07d-l1`, `qt07d-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
-| StackWatch | `sw06-l1`, `sw06-l2` | none | `sw06-l1`, `sw06-l2` | `sw05d-lN` | none |
+| StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2` | `sw05d-lN` | none |
 | TurnKeeper | `bn08-l1`, `bn08-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2` | `bn05e-l1`, `bn08-l1`, `bn08-l2` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |

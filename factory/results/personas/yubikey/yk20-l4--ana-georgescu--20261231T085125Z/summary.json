@@ -1,0 +1,157 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l4--ana-georgescu--20261231T085125Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 9.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 36,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 245912,
+        "output": 2713,
+        "reasoning": 8332
+      },
+      "wall_seconds": 129.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:53:12Z",
+      "minute": 9.0,
+      "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+      "wall_seconds": 14.3,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.322,
+      "memory_peak_bytes": 775413760,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/reference@l4s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3"
+  ],
+  "tokens_total": {
+    "input": 245912,
+    "output": 2713,
+    "reasoning": 8332
+  },
+  "wall_seconds": 129.5,
+  "queue_seconds_total": 7.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Parsing the flash-wear rule wording 'erase a sector only when it is full or when the other one is' and deciding whether re-erasing the target sector after a torn first write was legal.",
+        "minutes": 5,
+        "resolved_by": "re-reading problem.md and reasoning from the invariant"
+      }
+    ],
+    "confusing_terms": [
+      "the wear rule phrase 'when it is full or when the other one is' \u2014 it needs an example to be unambiguous",
+      "'FLASH WRITE FAILED' UART message on a normal torn write, which looks like an error but is the expected cut path"
+    ],
+    "best_moment": "The first run came back 16/16 with every CUT_ check green, confirming the two-sector append log and the read-only restore_state were right first time.",
+    "worst_moment": "Seeing a wall of 'TOKEN: FLASH WRITE FAILED' lines on UART and briefly wondering whether my write path was broken before realising they were the injected power cuts.",
+    "suggestions": [
+      "Do not print 'FLASH WRITE FAILED' for a torn write caused by a power cut, or add a comment saying it is expected.",
+      "Add a short example to the wear rule showing when erasing a not-full sector is allowed.",
+      "State clearly in the driver comment that a never-erased sector reads 0x00000000 in this simulator (non-real) so students do not rely on 0xFF blank semantics."
+    ],
+    "session_rules": [
+      "The 20-minute block and 80-line typing pace felt natural and did not get in the way of a single focused sitting.",
+      "Counting typed lines by new or rewritten code is an unusual metric; deleting and moving code being free is fair."
+    ],
+    "quote": "This is a well-built little NOR-flash power-loss exercise: a clean two-sector append log gets all 16 checks first try, and the failure model is close enough to real hardware to be worth mentoring."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

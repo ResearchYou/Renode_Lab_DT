@@ -1,0 +1,35 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 24,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding the stale rule and when it applies (only once the ring is full) took some rereading of the worked example.", "minutes": 8, "resolved_by": "problem.md worked example and Rules table"}
+  ],
+  "confusing_terms": [
+    "stale rule (clear after the worked example, less clear on first read)",
+    "nonce vs sequence number (I had to remind myself the sequence number never matters)"
+  ],
+  "best_moment": "Seeing 32/32 green on the second run after swapping the touch and replay checks and adding the ring.",
+  "worst_moment": "The first report only said 'expected ERR_REPLAY, got OK' without explaining which rule should have caught it.",
+  "suggestions": [
+    "Make the failure message mention which replay rule (ring match or stale) should have applied.",
+    "A tiny diagram of ring_count/ring_next wrap-around in the statement would help beginners."
+  ],
+  "session_rules": [
+    "The typing pace was reasonable, but charging extra session time for going slightly over 25 lines felt a bit strict; I ended up at 23 minutes for one block.",
+    "Not being able to type ls or cat in the terminal was unusual, though reading files in the editor worked fine."
+  ],
+  "quote": "It is a clear, quick lab about replay protection and rings; the worked example really saves you."
+}

@@ -1,0 +1,24 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 29,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["ring", "stale", "nonce", "guard byte"],
+  "best_moment": "First submit, 32/32 green, like an AC on Codeforces.",
+  "worst_moment": "Realizing C has no lists and I had to write the ring with fixed arrays by hand.",
+  "suggestions": ["Less story, more input/output tables up front.", "Show the fixed C array syntax in the statement for people who only know Python."],
+  "session_rules": ["The block time limit is weird, I typed 29 lines and it said the block costs 29 minutes."],
+  "quote": "It's basically a Python exercise wearing a hardware costume, but the sim is cool and I got all points."
+}

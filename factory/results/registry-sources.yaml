@@ -154,7 +154,7 @@ scenarios:
     personas: stackwatch
     image: stackwatch
     replay:    {past_red_suite: SW_RUN_ANYWAY=1, seed: SW_SEED}
-    record:    {worktree: stackwatch-scn, ref: a08be5f1, images: {1: sw06-l1, 2: sw06-l2}}
+    record:    {worktree: stackwatch-scn, ref: 9eb29d9c, images: {1: sw19-l1, 2: sw19-l2}}   # sw06 (a08be5f1) until 31 Dec 10:55
   turnkeeper:
     title: TurnKeeper
     personas: turnkeeper

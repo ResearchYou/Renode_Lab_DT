@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l2--ana-georgescu--20261231T084717Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 6.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 142711,
+        "output": 3321,
+        "reasoning": 224
+      },
+      "wall_seconds": 69.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:47:34Z",
+      "minute": 6.75,
+      "image_digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
+      "wall_seconds": 11.4,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 5.658,
+      "memory_peak_bytes": 778719232,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l2",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l2-first/output/batch/reference@l2s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l2-first/output/batch/starter@l2s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3"
+  ],
+  "tokens_total": {
+    "input": 142711,
+    "output": 3321,
+    "reasoning": 224
+  },
+  "wall_seconds": 69.4,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 11,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      5,
+      1,
+      5,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "\"stale rule\" needed a second read with the worked example; the phrase 'older than anything the token remembers' is clear once you see LOW_NONCE_SEVEN_PAIRS and STALE_BOUNDARY side by side",
+      "the touch bit lives in MOCK_STATUS, not in the request frame, which is a mock-specific detail not obvious from the protocol table"
+    ],
+    "best_moment": "All 32 checks went green on the first run: the spec was precise enough that the ring and stale rule worked without a single debug iteration.",
+    "worst_moment": "No real low point; only a moment's pause working out that the stale rule must wait until the ring holds all 8 entries.",
+    "suggestions": [
+      "State explicitly in the Rules that the stale rule applies only when replay_count == 8, and show the count transition at the ninth accepted AUTH in the worked example.",
+      "Note in the protocol section that the touch flag comes from the mock status register rather than the 64-byte request frame.",
+      "Mention in the task statement that the ring state is lost on reset and why a real token would persist a monotonic counter, so students see the design trade-off."
+    ],
+    "session_rules": [
+      "The 20-minute blocks, 80-line typing pace with 160-line hard allowance, and the 10-run / 2-hint budget felt generous for a task the reference solves in about 30 lines; I used one run and 27 typed lines in a few minutes.",
+      "The block-based clock and the over-allowance rollback rule are sensible for a study but invisible to a student in a normal lab session."
+    ],
+    "quote": "A clean, well-specified replay-window exercise \u2014 I'd use it as a calibration task, though experienced students will finish it in fifteen minutes."
+  },
+  "feedback_problems": [],
+  "sus": 92.5
+}

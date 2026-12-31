@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["stale rule wording took a second read to see it only applies when the ring is full"],
+  "best_moment": "First run after one edit came back 32/32 green, no red lines to debug at 2 a.m.",
+  "worst_moment": "The stale rule sentence was dense for a single read, I had to parse it twice before typing.",
+  "suggestions": ["Show a one-line summary of the remaining failing checks at the top of the run output so I can skip scrolling the log."],
+  "session_rules": ["The typing pace counter and block limit were fine here, I only typed 31 lines and passed in one run, so the clock never got in the way."],
+  "quote": "Quick one-run win: copy the ring pattern, swap two checks, grab the points and get back to the pizza."
+}

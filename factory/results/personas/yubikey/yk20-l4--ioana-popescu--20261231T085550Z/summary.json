@@ -1,0 +1,175 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l4--ioana-popescu--20261231T085550Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 9.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 261633,
+        "output": 2925,
+        "reasoning": 4763
+      },
+      "wall_seconds": 113.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:56:47Z",
+      "minute": 0.0,
+      "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+      "wall_seconds": 13.3,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.336,
+      "memory_peak_bytes": 777428992,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:57:19Z",
+      "minute": 9.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+      "wall_seconds": 14.3,
+      "queue_seconds": 7.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.112,
+      "memory_peak_bytes": 766652416,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/reference@l4s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3"
+  ],
+  "tokens_total": {
+    "input": 261633,
+    "output": 2925,
+    "reasoning": 4763
+  },
+  "wall_seconds": 113.8,
+  "queue_seconds_total": 13.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding why the first run failed CUT_TWICE, CUT_IN_ERASE and ALWAYS_A_COPY: the starter erased the only sector holding the newest record",
+        "minutes": 8,
+        "resolved_by": "re-reading the problem statement and its hint in the report"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-8",
+      "torn record",
+      "volatile",
+      "sector erase semantics on the very first boot"
+    ],
+    "best_moment": "Seeing all 16 checks turn green after changing persist_state and restore_state to keep the old record in the other sector.",
+    "worst_moment": "The first run left me worried about the first boot when neither sector looks blank because both read 0x00000000.",
+    "suggestions": [
+      "Add a small diagram of the two sectors and their slots to the problem statement",
+      "Clarify explicitly what the expected first-boot erase behavior is when both sectors read 0x00000000"
+    ],
+    "session_rules": [
+      "The 20-minute block and 25-line typing pace were fine; I did not hit the 50-line allowance, and I only needed 2 of the 18 runs."
+    ],
+    "quote": "It was a bit scary not knowing flash internals, but once you see the two-sector idea it makes sense and the report tells you clearly what broke."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

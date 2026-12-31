@@ -1,0 +1,184 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l4--sofia-martins--20261231T085638Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/yubikey:yk20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 10.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 408247,
+        "output": 3465,
+        "reasoning": 9848
+      },
+      "wall_seconds": 159.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:57:41Z",
+      "minute": 0.0,
+      "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+      "wall_seconds": 12.3,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.211,
+      "memory_peak_bytes": 770969600,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:58:55Z",
+      "minute": 10.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+      "wall_seconds": 14.3,
+      "queue_seconds": 7.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.143,
+      "memory_peak_bytes": 766255104,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/reference@l4s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3"
+  ],
+  "tokens_total": {
+    "input": 408247,
+    "output": 3465,
+    "reasoning": 9848
+  },
+  "wall_seconds": 159.1,
+  "queue_seconds_total": 12.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The erase rule wording 'erase a sector only when it is full or when the other one is' was ambiguous to me; I was not sure whether erasing the other full sector after an interrupted erase was allowed.",
+        "minutes": 5,
+        "resolved_by": "re-read problem.md and reasoned from the invariant"
+      },
+      {
+        "what": "The starter erased sector 1 at boot while it held the only valid record; the report hint topic 'do not tidy up at boot' helped me see that restore should not erase anything.",
+        "minutes": 5,
+        "resolved_by": "run report hint"
+      }
+    ],
+    "confusing_terms": [
+      "erase a sector only when it is full or when the other one is (the second 'is' is missing 'full')",
+      "full: a never-erased sector reads 0x00000000 so record_is_blank is false on every slot, which contradicts the everyday meaning of 'full' until you read the note carefully",
+      "PSIZE x32 and SNB in the flash driver comments are not defined anywhere",
+      "ALWAYS_A_COPY check name is clear, but the boot requirement that a valid record must exist 'at every moment also while restore_state runs' is easy to miss in the main task text"
+    ],
+    "best_moment": "Seeing all 16 checks turn green on the second run, including ALWAYS_A_COPY and the erase cuts, because the safety invariant I wrote down in my journal was actually correct.",
+    "worst_moment": "Seeing 'TOKEN: FLASH WRITE FAILED' printed after almost every power cut even when the recovery was correct, which made me think my code had failed.",
+    "suggestions": [
+      "Rewrite the erase rule explicitly as 'a sector may be erased only when it has no blank slot, or when the other sector has no blank slot', and say that repeating an interrupted erase is allowed.",
+      "Make the 'FLASH WRITE FAILED' message say whether the failure was caused by a simulated power cut or a real flash error, or suppress it during a cut.",
+      "Define PSIZE x32 and SNB, or say plainly that they are driver internals the student does not need to understand.",
+      "In the task statement, state explicitly that restore_state must not erase or overwrite anything when a valid record exists."
+    ],
+    "session_rules": [
+      "The block clock and typing pace were clear, but the session's own allowance messages refer to 'runs left' and 'hints left' which are not part of the lab itself.",
+      "I had 16 runs and 6 hints; the task was short enough that one corrected implementation run passed, so the run budget felt generous.",
+      "The hard 60-line allowance and the 20-minute block cost were explained before each run, which helped me stay under the 30-line pace."
+    ],
+    "quote": "The lab is a good exercise in invariants and power-cut reasoning, but read the erase rule very slowly because the English is missing a word or two."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

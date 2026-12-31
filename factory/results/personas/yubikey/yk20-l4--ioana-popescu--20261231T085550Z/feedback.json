@@ -1,0 +1,26 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 3, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding why the first run failed CUT_TWICE, CUT_IN_ERASE and ALWAYS_A_COPY: the starter erased the only sector holding the newest record", "minutes": 8, "resolved_by": "re-reading the problem statement and its hint in the report"}
+  ],
+  "confusing_terms": ["CRC-8", "torn record", "volatile", "sector erase semantics on the very first boot"],
+  "best_moment": "Seeing all 16 checks turn green after changing persist_state and restore_state to keep the old record in the other sector.",
+  "worst_moment": "The first run left me worried about the first boot when neither sector looks blank because both read 0x00000000.",
+  "suggestions": ["Add a small diagram of the two sectors and their slots to the problem statement", "Clarify explicitly what the expected first-boot erase behavior is when both sectors read 0x00000000"],
+  "session_rules": ["The 20-minute block and 25-line typing pace were fine; I did not hit the 50-line allowance, and I only needed 2 of the 18 runs."],
+  "quote": "It was a bit scary not knowing flash internals, but once you see the two-sector idea it makes sense and the report tells you clearly what broke."
+}

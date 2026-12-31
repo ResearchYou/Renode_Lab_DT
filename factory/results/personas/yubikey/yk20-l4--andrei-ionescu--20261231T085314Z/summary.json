@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk20-l4--andrei-ionescu--20261231T085314Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk20-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 3.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 11,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 222468,
+        "output": 2425,
+        "reasoning": 8816
+      },
+      "wall_seconds": 134.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:54:56Z",
+      "minute": 3.14,
+      "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+      "wall_seconds": 13.3,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.342,
+      "memory_peak_bytes": 773038080,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk20-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "1905217c44935190b67aedf39f9261a78e143883",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on yk19: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now yk20-l2, yk20-l3, yk20-l4)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/reference@l4s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3"
+  ],
+  "tokens_total": {
+    "input": 222468,
+    "output": 2425,
+    "reasoning": 8816
+  },
+  "wall_seconds": 134.6,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 12,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      2,
+      4,
+      1,
+      3,
+      2,
+      4,
+      2,
+      5,
+      1
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "'the other one is' in the erase rule (full means no blank slot? does the other sector have to be full?)",
+      "UYK3 magic name in the record format"
+    ],
+    "best_moment": "All 16 checks went green on the first run after I replaced the hardcoded sector 1 logic with a proper double-sector ping-pong.",
+    "worst_moment": "Reading that a never-erased sector in the simulator is 0x00000000 instead of 0xFFFFFFFF like real NOR flash, which makes both sectors look full on the first boot.",
+    "suggestions": [
+      "Make never-erased flash read 0xFFFFFFFF like real hardware instead of 0x00000000.",
+      "Say clearly up front that the starter passes 13 of 16 and which 3 are red, so the first run does not look like a broken lab.",
+      "Let the terminal actually run standard tooling instead of only run-twin/hint/check."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and typed-line pace feel artificial: I write big chunks like I do at work, and a typing budget does not exist in any real IDE.",
+      "The run cap and the rule that run-twin takes 2-4 minutes of character time are fine, but the 20-minute block charge for typing over pace is annoying."
+    ],
+    "quote": "It is a clean double-buffer flash exercise straight out of STM32 EEPROM emulation, but the simulator quirks and toy tooling are not what you see in industry."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

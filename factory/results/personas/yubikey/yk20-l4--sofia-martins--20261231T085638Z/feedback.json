@@ -1,0 +1,41 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The erase rule wording 'erase a sector only when it is full or when the other one is' was ambiguous to me; I was not sure whether erasing the other full sector after an interrupted erase was allowed.", "minutes": 5, "resolved_by": "re-read problem.md and reasoned from the invariant"},
+    {"what": "The starter erased sector 1 at boot while it held the only valid record; the report hint topic 'do not tidy up at boot' helped me see that restore should not erase anything.", "minutes": 5, "resolved_by": "run report hint"}
+  ],
+  "confusing_terms": [
+    "erase a sector only when it is full or when the other one is (the second 'is' is missing 'full')",
+    "full: a never-erased sector reads 0x00000000 so record_is_blank is false on every slot, which contradicts the everyday meaning of 'full' until you read the note carefully",
+    "PSIZE x32 and SNB in the flash driver comments are not defined anywhere",
+    "ALWAYS_A_COPY check name is clear, but the boot requirement that a valid record must exist 'at every moment also while restore_state runs' is easy to miss in the main task text"
+  ],
+  "best_moment": "Seeing all 16 checks turn green on the second run, including ALWAYS_A_COPY and the erase cuts, because the safety invariant I wrote down in my journal was actually correct.",
+  "worst_moment": "Seeing 'TOKEN: FLASH WRITE FAILED' printed after almost every power cut even when the recovery was correct, which made me think my code had failed.",
+  "suggestions": [
+    "Rewrite the erase rule explicitly as 'a sector may be erased only when it has no blank slot, or when the other sector has no blank slot', and say that repeating an interrupted erase is allowed.",
+    "Make the 'FLASH WRITE FAILED' message say whether the failure was caused by a simulated power cut or a real flash error, or suppress it during a cut.",
+    "Define PSIZE x32 and SNB, or say plainly that they are driver internals the student does not need to understand.",
+    "In the task statement, state explicitly that restore_state must not erase or overwrite anything when a valid record exists."
+  ],
+  "session_rules": [
+    "The block clock and typing pace were clear, but the session's own allowance messages refer to 'runs left' and 'hints left' which are not part of the lab itself.",
+    "I had 16 runs and 6 hints; the task was short enough that one corrected implementation run passed, so the run budget felt generous.",
+    "The hard 60-line allowance and the 20-minute block cost were explained before each run, which helped me stay under the 30-line pace."
+  ],
+  "quote": "The lab is a good exercise in invariants and power-cut reasoning, but read the erase rule very slowly because the English is missing a word or two."
+}
