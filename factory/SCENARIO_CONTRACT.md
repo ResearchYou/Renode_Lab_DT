@@ -79,6 +79,8 @@ below holds and the evidence is in the branch.
   never-sleeping row there: a loop around `k_yield()`. It is emulated so slowly that it reaches no mark (UndaVerde: 1.1 virtual
   seconds after 230 s), so a budget stop with no mark and less than half of the plan stays a failure. `completion.judge` does this;
   a grader with its own rule has to. Where polling is a correct design under the statement, set no busy limit (CargoLog).
+  Nor where a level's central fault is a busy processor that a named check explains better (TimeCage level 3: a stuck job that
+  is never cut): fly the untouched starter with the limit before keeping it, and compare which checks tell the student what is wrong.
   The untouched starter passes `run-completes`. A second void run of the
   same binary is a finding in `results.json` and stays void.
 - A switch that makes a run go on after a red host suite is for mutant packs only. The harness then records
