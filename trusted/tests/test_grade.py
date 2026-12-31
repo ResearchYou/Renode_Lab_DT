@@ -20,7 +20,7 @@ def work(shift, tmp_path):
 
 
 def ended(**changes):
-    return {"exit_code": 0, "wall_seconds": 90.0, "cpu_seconds": 90.0, "cpu_budget_seconds": 300.0, "timed_out": False,
+    return {"exit_code": 0, "wall_seconds": 90.0, "cpu_seconds": 90.0, "cpu_budget_seconds": 240.0, "timed_out": False,
             "cpu_exceeded": False, "end_reached": True, "planned_seconds": 30.0, **changes}
 
 
@@ -116,5 +116,31 @@ def test_the_budget_is_below_the_wall_limit():
 
 
 def test_the_budget_holds_the_reference_and_stops_a_spinning_firmware_before_half_of_its_plan():
-    """vg11: the reference took at most 124.7 s, never_sleeps had come 0.50 of its plan after 300 s."""
+    """vg11: the reference took at most 124.7 s; never_sleeps came 0.50 of its plan after 300 s, under 0.45 at 240 s."""
+    assert grade.CPU_BUDGET_S == 240.0
     assert grade.CPU_BUDGET_S / 124.7 > 1.9 and 0.50 * grade.CPU_BUDGET_S / 300 < 0.45
+
+
+@pytest.mark.parametrize("machine, code", [("n2", 1), ("n0", 3)])
+def test_a_jump_to_nowhere_is_the_firmwares_on_the_gateway_only(work, machine, code):
+    """The gateway n2 runs the participant's firmware; a trusted node's jump is the platform's."""
+    run = ended(exit_code=154, end_reached=False,
+                cpu_abort={"machine": machine, "pc": "0x60000000",
+                           "line": f"[ERROR] {machine}/cpu: CPU abort [PC=060000000]"})
+    got, checks = judge(work, run)
+    text = (work / "out/results.json").read_text()
+    assert got == code and "0x60000000" in text
+    assert checks["run-completes"] is (False if code == 1 else None)
+
+
+def test_the_script_takes_away_the_memory_the_board_does_not_have(tmp_path):
+    import gen_resc
+    script = gen_resc.build_script(1, 30.0, tmp_path / "node.elf", tmp_path / "gw.elf", tmp_path,
+                                   tmp_path / "board.repl", tmp_path / "model.cs", 1)
+    lines = script.splitlines()
+    loads = [i for i, line in enumerate(lines) if line.startswith("machine LoadPlatformDescription ")]
+    assert len(loads) == 5
+    for i in loads:
+        assert lines[i + 1:i + 4] == ["sysbus Unregister sysbus.fsmcBank1",
+                                      "sysbus Unregister sysbus.rom1",
+                                      "sysbus Unregister sysbus.rom2"]

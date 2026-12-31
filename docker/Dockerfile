@@ -1,8 +1,8 @@
 # 1: routing and single-frame UDS. 2: multi-frame reads. 3: sessions and security access.
 ARG VG_LEVEL=1
 
-# The base image brings labkit 1.7.1 in /opt/labkit (sandbox, hostjudge, completion), gcc and util-linux.
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1 AS common
+# The base image brings labkit 1.8.0 in /opt/labkit (sandbox, hostjudge, completion), gcc and util-linux.
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0 AS common
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 

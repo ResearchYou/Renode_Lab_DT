@@ -48,6 +48,8 @@ CPU_BUDGET_S = 240.0  # twice the reference; with 300 never_sleeps reached half 
 WALL_LIMIT_S = 900.0
 NODES = {0: ("n0 (VCU)", r"N0 TX t=(\d+) "), 1: ("n1 (BMS and ABS)", r"N1 TX t=(\d+) "),
          3: ("n3 (body controller)", r"N3 TX t=(\d+) "), 4: ("n4 (tester)", r"N4 ALIVE t=(\d+)")}
+# gen_resc.py runs the participant's gateway on n2; n0, n1, n3 and n4 are the trusted nodes.
+PARTICIPANTS = r"n2"
 
 
 def trusted_logs(logs: Path) -> list[completion.TrustedLog]:
@@ -134,7 +136,7 @@ def judge_shift(results: Any, run: dict[str, Any], work: Path, out: Path, level:
     table = lab_results.table(level)
     logs = work / "logs"
     results.run_info(renode_cpu_s=run["cpu_seconds"], renode_wall_s=run["wall_seconds"])
-    stopped = completion.judge(run, trusted_logs(logs)).stop(results, table, out)
+    stopped = completion.judge(run, trusted_logs(logs), participants=PARTICIPANTS).stop(results, table, out)
     if stopped is not None:
         return stopped
     judged = check_gw.check(logs, level)

@@ -27,6 +27,9 @@ QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
 CAN_MCR_ADDRS = (0x40006400, 0x40006800)
 ROLE_WORDS = {"n0": 0, "n1": 1, "n3": 3, "n4": 4}
+# The kit board's stm32f4.repl maps a fake FSMC bank at 0x60000000 and two extra ROM banks; take
+# them away so a jump to 0x60000001 faults instead of sliding through writable memory.
+UNREGISTER = ("fsmcBank1", "rom1", "rom2")
 
 
 def gateway_seed(seed: int) -> int:
@@ -92,6 +95,8 @@ def build_script(seed: int, seconds: float, node_elf: Path, gw_elf: Path, out_di
         lines.append(f'mach create "{name}"')
         lines.append(f'mach set "{name}"')
         lines.append(f"machine LoadPlatformDescription @{board}")
+        for bank in UNREGISTER:
+            lines.append(f"sysbus Unregister sysbus.{bank}")
         lines.append(f"sysbus.nvic Frequency {SYSTICK_HZ}")
         lines.append(f"sysbus LoadELF @{elf}")
         for addr in CAN_MCR_ADDRS:
