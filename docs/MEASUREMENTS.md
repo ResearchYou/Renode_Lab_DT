@@ -67,3 +67,9 @@ The Renode script sets a 100 us quantum and cuts the run into 8 slices with a ki
 (14 rows): with the quantum alone the evidence is byte-identical to the rows of `gv04`; with 7, 8 and 20 slices 17 of 18 files are
 byte-identical to the whole run, and the 18th (`events.log`, level 1, 8 slices) has 2 of 3001 lines with a DONE latency 0.125 us
 larger. Every verdict and check detail is equal. The cause of the two lines is not found.
+
+The pack a level's matrix flies is written by `python3 tests/mutations/pack.py LEVEL OUT` (standard library, `predict.patched`
+for every tree, no `tests/` file is in the image): `OUT/ROWS.tsv` holds `reference@s<seed>` and `reference@s201-again` for
+the pair, the reference at the 26 seeds of `docs/margins.json`, `starter` at seeds 201, 202 and 203, and every EXPECTED row of
+the level at seeds 201 and 202 with `GV_SEED=<seed> GV_RUN_ANYWAY=1`. `pack-check` against the gv04 packs and the rows files
+flown on gv06 finds every label equal (56 of 56 at level 1, 41 of 41 at level 2) with no EXPECTED row missing or unknown.
