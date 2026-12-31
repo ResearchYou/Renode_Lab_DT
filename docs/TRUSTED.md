@@ -17,8 +17,6 @@
 | `trusted/tools/q3_twin.py` | Q3 per-seed stop latencies on the twin |
 | `trusted/tools/grade.py`, `table.py` | the grader (sandbox, host suite, trusted inputs, budget, judge, graded result) and its check/weight table |
 | `trusted/native/suite.py`, `driver.c` | the grader's host suite through `labkit.hostjudge`: 16 cases at level 1, 23 at level 2 |
-| `trusted/labkit/labkit/` | labkit 1.6.1, vendored from the hub at 6d1dacd9 (TurnKeeper's source line); replaced into `/opt/labkit` in the image |
-| `trusted/labkit/SOURCE` | the hub commit and why the image replaces the base image's `/opt/labkit` |
 | `scenario.yaml` | id `stm32f4-steadycut`, title "SteadyCut: the drive of a spindle motor", checks in `motor.ORDER`, baseline `[build, trusted-inputs]`, evidence `motor.log` |
 | `levels/2/firmware/` | level 2's starter: level 1's reference (`src/steadycut.c`, `src/sc_pure.c`) plus stubs of `sc_limit_step` and `sc_stalled` |
 | `ide/problem/problem.md`, `levels/2/problem/problem.md` | the two statements (level 1 138 lines by `wc -l`, 139 when the last line is counted; level 2 145/146); `tests/test_statements.py` checks every check name, number against `motor.py`, worked example and log excerpt |
@@ -27,7 +25,7 @@
 | `docs/mt08-prediction.md`, `docs/SPEC-DELTA-mt08.md` | mt08's predictions before the flights and the mt08 report of what changed and was measured |
 | `docs/margins.json`, `tests/margins.py` | lab.margins/1 over the reference rows at seeds 1..20 a level on `mt07-l1`/`mt07-l2`, written by `tests/margins.py` from the mt08 batches (`mt08-margins-l1`, `-l2`), whose labels are `reference@s<seed>` |
 | `renode/README.md` | the emulated hardware for the participant (no model or plan) |
-| `docker/Dockerfile`, `docker/scripts/entrypoint.sh` | one scenario image per level from `zephyr4.4.1-renode1.16.1-kit1.6.1`; `/workspace/scripts/entrypoint.sh` runs `grade.py` |
+| `docker/Dockerfile`, `docker/scripts/entrypoint.sh` | one scenario image per level from `zephyr4.4.1-renode1.16.1-kit1.9.0` (labkit is the base image's); `/workspace/scripts/entrypoint.sh` runs `grade.py` |
 | `firmware/tests/run.sh`, `test_pure.c` | the participant's host suite and runner: 16 cases at level 1, 23 at level 2 (16+7); no case pins a free choice of D6 |
 | `reference/firmware-l1/`, `-l2/` | the references in the student's two files (`sc_pure.c`, `steadycut.c`); no reference is in any image |
 | `reference/alternatives-l<N>/<name>/` | accepted alternatives as full sets of the student's files; level 2 has six (not `limit_on_the_line`, which moved in D3) |
@@ -36,11 +34,11 @@
 | `trusted/smoke/on-a-limit/l2/limit_on_the_line/` | the level 2 design on the speed-band limit's line (D3), no EXPECTED row rests on it |
 | `tests/data/l1s1-plain.*` | committed excerpt of an mt04 flown log and its plan (old plan, kept for `test_tools.py`) |
 | `tests/data/l1s1-reference.*`, `l2s1-reference.*`, `l1s1-commands_read_every_100ms.*` | committed excerpts of the new plans (model logs of seed 1) the grader's tests read |
-| `tests/test_grade.py` | the grader's rules on those excerpts and a fake sandbox: complete pass, failed check, void, budget under half and past half, busy idle, red host suite |
+| `tests/test_grade.py` | the grader's rules on those excerpts and a fake sandbox: complete pass, failed check, void, budget stop with and without load over the limit, busy limit, red host suite |
 | `tests/test_motor_verdicts.py`, `tests/data/mt07-before.tsv` | D2: the failed set of every wrong firmware and never_sleeps at seeds 1 to 20 is the same before and after the reason text (800 runs); the failed precondition names the condition and time |
-| `tests/pack_rows.py` | the matrix packs (`--part matrix`), never_sleeps rows (`--part b2`), the proof pack (`--part proof`, 21 rows a level), the kit-labelled margin pack (`--part margins`, `reference@s<seed>` and `reference@s1-again`), the graded pack (`--part graded`) and named on-target rows (`--part named --names ...`) |
+| `tests/pack_rows.py` | the pack an image of record flies (`--part record`: matrix, 20 reference seeds, starter); its older parts: the matrix packs (`--part matrix`), never_sleeps rows (`--part b2`), the proof pack (`--part proof`, 21 rows a level), the kit-labelled margin pack (`--part margins`, `reference@s<seed>` and `reference@s1-again`), the graded pack (`--part graded`) and named on-target rows (`--part named --names ...`) |
 | `tests/test_on_target.py` | the four `*_on_target` patches hold their fault under `__arm__` only and pass the host suite on each patched reference |
-| `tests/margins.py` | writes `docs/margins.json` from the proof batches |
+| `tests/margins.py` | writes `docs/margins.json` from the reference rows of a flight (`margins.py OUT COMMIT TAG`) |
 
 ## The host model's changes from the hub (D1 to D3)
 
@@ -112,9 +110,9 @@ with `labkit.completion` and `labkit.resc.run_renode`; `motor.log` (and `plan.tx
 Renode logs) are copied to `/workspace/output`; the run is judged by `trusted/tools/judge.py`
 (`motor.evaluate` plus `idle` from `LOAD`). A red build or red host suite ends the run
 (`SC_RUN_ANYWAY=1` flies anyway and is recorded in `results.run_info.matrix_only`). A budget stop
-before half the plan fails `run-completes` (and `idle` with load 1.0), past half is void unless
-`idle` fails. The Dockerfile builds one level per image from
-`10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1`; it copies only the named
+fails `run-completes` when no pace mark had been read and `idle` when the load is over that
+check's limit, and is void otherwise. The Dockerfile builds one level per image from
+`10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0`; it copies only the named
 harness files, the level's starter and the statement, never `reference/`, an
 alternative, a wrong patch, `.git-credentials` or the model's plan. The image's `/workspace`
 holds the participant tree in `/workspace/firmware` (`firmware_seed` the same), the statement in
@@ -126,9 +124,9 @@ in `/workspace/scripts/entrypoint.sh`; `/workspace/harness` is root's alone (`dr
 
 ## mt07: images of record and what changed after mt06
 
-- **D1.** `trusted/tools/grade.py` `CPU_BUDGET_S` is `{1: 95.0, 2: 155.0}` (commit `b2f19fca`,
+- **D1.** `trusted/tools/grade.py` `CPU_BUDGET_S` was `{1: 95.0, 2: 155.0}` until mt09 (now 80 and 180) (commit `b2f19fca`,
   only that number; level 2 was 140.0).
-- **D2.** `trusted/model/motor.py` `evaluate` returns a fifth element per check: a reason
+- **D2.** `trusted/model/motor.py` `evaluate` returns a fifth element per check (a sixth since mt10: the virtual time of the value): a reason
   sentence when a precondition besides the number failed, with the condition and virtual
   time; `trusted/tools/grade.py` prints it. `PRE_US`, `START_US`, `STOP_PRE_US`,
   `OVER_WINDOW_US` and `BAND_SAMPLES` are named constants for the literals already in

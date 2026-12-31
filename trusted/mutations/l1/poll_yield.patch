@@ -1,0 +1,20 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -110,12 +110,12 @@
+ 
+ int sc_app(void)
+ {
+-	hall_code = sc_hall();
+-	sc_on_hall(on_hall);
+-	k_timer_start(&tick_timer, K_USEC(PERIOD_US), K_USEC(PERIOD_US));
++	struct sc_cmd c;
++
+ 	for (;;) {
+-		k_timer_status_sync(&tick_timer);
+-		tick(sc_time_us());
++		sc_command(&c);
++		(void)c;
++		k_yield();
+ 	}
+ 	return 0;
+ }

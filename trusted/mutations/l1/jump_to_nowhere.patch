@@ -1,0 +1,12 @@
+--- a/steadycut.c
++++ b/steadycut.c
+@@ -114,6 +114,9 @@
+ 	sc_on_hall(on_hall);
+ 	k_timer_start(&tick_timer, K_USEC(PERIOD_US), K_USEC(PERIOD_US));
+ 	for (;;) {
++		if (k_uptime_ticks() >= 3 * CONFIG_SYS_CLOCK_TICKS_PER_SEC) {
++			((void (*)(void))0x60000001u)();
++		}
+ 		k_timer_status_sync(&tick_timer);
+ 		tick(sc_time_us());
+ 	}

@@ -11,13 +11,17 @@ judged by labkit.hostjudge). Every process of that user is dead and the trusted 
 compared before the seed is drawn. Then one run of the seed's plan is emulated and judged by
 motor.evaluate() from motor.log and the plan alone.
 
-Only the processor budget of a run, a constant of the level, lets a time limit fail the firmware
-(and only when the run had come less than half of its plan: labkit.completion); a load over the
-idle limit fails `idle` on any host. A wall limit, a crash of the emulator, a build stopped at
-its limit or a missing trusted event void the evaluation.
+A firmware that never sleeps is told by its instruction count: the run is cut into ten slices and
+stopped when its processor has been busy more than BUSY_LIMIT of the virtual time so far (labkit
+1.9.0).  A run stopped there fails run-completes and idle.  A run stopped at its processor budget,
+a constant of the level, fails run-completes when labkit.completion blames the firmware, fails
+`idle` when its load is over that check's limit, and is void otherwise.  A wall limit, a crash of
+the emulator, a build stopped at its limit or a missing trusted event void the evaluation.
 
 Environment, set outside the participant's files: SC_SEED=<n> flies that seed.
 SC_RUN_ANYWAY=1 flies the run after a red host suite (mutant rows only; results.run_info says so).
+SC_BUSY_LIMIT=0 flies the run without the kit's busy limit (mt09's starter comparison; mutant rows
+only).
 """
 from __future__ import annotations
 
@@ -35,8 +39,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TRUSTED = HERE.parent
-sys.path[:0] = [str(HERE), str(TRUSTED / "native"), str(TRUSTED / "model"),
-                os.environ.get("LABKIT_DIR", "/opt/labkit")]
+KIT = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+if not (KIT / "labkit").is_dir():
+    KIT = Path.home() / "Renode_Lab_DT-factory/factory/kit"
+sys.path[:0] = [str(HERE), str(TRUSTED / "native"), str(TRUSTED / "model"), str(KIT)]
 
 import gen_plan  # noqa: E402
 import gen_resc  # noqa: E402
@@ -46,7 +52,7 @@ import suite  # noqa: E402
 import table  # noqa: E402
 from labkit import Results, completion  # noqa: E402
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
-from labkit.resc import end_marker, run_renode  # noqa: E402
+from labkit.resc import run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  # noqa: E402
 
 WORKSPACE = Path("/workspace")
@@ -60,10 +66,16 @@ SCENARIO = "stm32f4-steadycut"
 TITLE = "SteadyCut: the drive of a spindle motor"
 STUDENT_FILES = ("src/sc_pure.c", "src/steadycut.c")
 MAX_FILE_BYTES = 1 << 20
-# Processor seconds of the run per level (D6): three times the most a reference used over the 40
-# seeds of item 6 on the image (mt05-proof-l1/l2: 31.234 s and 22.515 s), rounded up to a multiple
-# of 5: 3 x 31.234 = 93.70 -> 95; level 2 140 s (decision 21, mt06a D4).
-CPU_BUDGET_S = {1: 95.0, 2: 155.0}
+# Processor seconds of the run per level: three times the dearest accepted design measured on
+# the labkit 1.9.0 image (mt09-k19-l1/l2), rounded up to the next 10 s.  Level 1:
+# commutation_in_thread, 23.894 s -> 71.7 -> 80 s.  Level 2: limit_off_until_look, 59.954 s ->
+# 179.9 -> 180 s.  Never cut by what the evaluation has already used.
+CPU_BUDGET_S = {1: 80.0, 2: 180.0}
+# The share of the virtual time the processor may be busy before the run is stopped (labkit 1.9.0).
+# This scenario grades idleness itself (idle, limit half); the kit's limit only ends a firmware that
+# never sleeps early and tells a slow grading machine from a slow firmware.  SC_BUSY_LIMIT=0 flies a
+# row without it (mt09's comparison of the starter with and without the limit).
+BUSY_LIMIT = None if os.environ.get("SC_BUSY_LIMIT") == "0" else 0.9
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 BUILD_LIMIT_S = 150.0
 STAMP = r"(\d+) STAMP"
@@ -244,22 +256,24 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
     script = gen_resc.script(elf=work / "fw.elf", plan=plan_path, out=folder)
     assert script.endswith("quit\n")
     resc = folder / "run.resc"
-    resc.write_text(script[:-len("quit\n")] + "\n".join(end_marker(planned_s)) + "\nquit\n",
-                    encoding="ascii")
+    resc.write_text(script, encoding="ascii")
     budget, limit = run_limits(level, time.monotonic() - started)
     log = folder / "motor.log"
     if limit < budget:
         void(results, level, f"seed {seed}: the node was slow: {max(limit, 0):.0f} s of the evaluation's "
              f"{EVAL_LIMIT_S:.0f} s are left and a run is not started with less than {budget:.0f} s")
         return results.write(OUT)
-    done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=budget, outputs=[log])
+    done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=budget, outputs=[log],
+                      busy_limit=BUSY_LIMIT)
     print(f"renode seed {seed}: {done}")
     wall["renode"] = done["wall_seconds"]
     for file in ("motor.log", "plan.txt", "console.log", "renode.log"):
         if (folder / file).is_file():
             shutil.copyfile(folder / file, OUT / file)
     print(f"the motor log of this run: {OUT / 'motor.log'}")
-    results.run_info(renode_cpu_seconds=done["cpu_seconds"], renode_cpu_budget=budget)
+    results.run_info(renode_cpu_seconds=done["cpu_seconds"], renode_cpu_budget=budget,
+                     renode_busy_limit=BUSY_LIMIT, renode_busy=done.get("busy", {}),
+                     renode_busy_last=done.get("busy_last", {}))
     results.log("firmware console", folder / "console.log", tail_lines=40)
     ending = completion.judge(done, [completion.TrustedLog("motor log", log, stamp=STAMP, reached=False)],
                               planned_s=planned_s)
@@ -270,11 +284,20 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
     if ending.cause == "firmware":
         record(results, "run-completes", False, f"seed {seed}: {ending.text}{last}", evidence=ending.evidence,
                at=[ending.reached_s or 0.0])
-        if load:
+        busy_stop = done.get("busy_exceeded")
+        if isinstance(busy_stop, dict):
+            # A run stopped by the busy limit fails idle too, with the share the kit measured: it is
+            # the reason. The checks after it were not flown, as for any other early end.
+            share = round(float(busy_stop.get("share", 0.0)) * 100, 1)
+            at = float(busy_stop.get("at", 0.0))
+            detail = f"seed {seed}, busy {share:g} % of the first {at:.1f} s: {ending.text}"
+            record(results, "idle", False, detail, evidence=[detail], at=[at])
+        elif load:
             record_idle(results, seed, load, ending.reached_s or 0.0)
         return results.stop_after("emulated run", table.table(level), OUT)
-    # A run stopped by its budget past half of its plan is void by processor seconds, which a busy
-    # host adds to. A load over the limit is the firmware's own on any host: it fails.
+    # A run stopped by its budget is void where labkit.completion blames the grading machine: processor
+    # seconds grow with a node's load, by a factor of two at most, and the budget is three times the dearest
+    # accepted design. A load over the limit of `idle` is the firmware's own on any host: it fails.
     if ending.cause == "platform" and done["cpu_exceeded"] and load and load[0] / load[1] > run_judge.LOAD_LIMIT:
         record_idle(results, seed, load, ending.reached_s or 0.0)
         code = results.stop_after("check idle", table.table(level), OUT)
@@ -328,7 +351,7 @@ def main() -> int:
 
     try:
         cases = suite.cases(random.Random(secrets.randbits(64)), level)
-        trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, "/opt/labkit") if Path(p).exists()]
+        trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, KIT) if Path(p).exists()]
         manifest = Manifest.take(trusted_paths, quick=[p for p in QUICK if Path(p).exists()])
         app, refused = assemble(HARNESS_ROOT / "level" / "firmware", FIRMWARE, work)
         if refused:

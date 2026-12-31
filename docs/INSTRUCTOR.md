@@ -37,7 +37,7 @@ from a count over 10 ms (`speed_from_count_10ms`), a feed-forward law (`feed_for
 commutation in a thread the callback wakes (`commutation_in_thread`) are accepted at both
 levels; at level 2 `stall_by_current_and_speed`, `limit_off_until_look` (a 200 us chopping look)
 and `limit_every_200us` are accepted too. Every accepted alternative passes every check on
-its flown seeds; `limit_every_200us` is the costliest at 50.57 s.
+its flown seeds; `limit_off_until_look` is the costliest at 59.95 s (mt09-k19-l1/-l2).
 
 On a limit, not accepted and not EXPECTED rows: `limit_on_the_line` (speed-band reaches
 7.87 % on the twin at seed 9, 11.93 % at seed 21) and `bang_bang_law` (extra overshoot and
@@ -50,33 +50,77 @@ rated current sits on the 20 ms limit), is only a patch in `docs/on-a-limit/`, n
 Level 1 has 10 checks and 16 points; level 2 has 15 checks and 30 points. A check's weight
 is in `docs/SCENARIO.md`. The grader flies one drawn seed per evaluation; `SC_SEED=<n>`
 replays one. A red build or host suite stops the run before the simulation (the other checks
-are not run). A void run (run again) comes from the platform or a missing trusted event; a
-run stopped at its processor budget fails when it had come less than half of its plan and is
-void past half, unless `idle` fails on it, in which case it fails. The budget is 95 processor
-seconds at level 1 and 155 at level 2: level 2's is 3.07 times the costliest accepted firmware
-(`limit_every_200us`, 50.57 s) and 6.9 times the reference's most (22.515 s); level 1's is
-3.04 times the reference's most (31.234 s). One evaluation costs about 43 s wall at level 1
-and 50 s at level 2 on a free node (estimate from mt02-p3a; measured on mt06-b2 a level 2
-reference took 37.0 s wall, 20.13 processor s of Renode and 778 MiB peak).
+are not run). A void run (run again) comes from the platform or a missing trusted event.
+
+The run is cut into ten slices; after each the script reads how much of the time so far the
+processor was busy (labkit 1.9.0). Above **90 %** the run ends: `run-completes` fails with the
+kit's sentence, `idle` fails with the share, the other checks are not run. The reference and
+the accepted designs are at 1.9 to 2.4 % (level 1) and 1.9 to 5.7 % (level 2, the 200 us looks).
+`idle` itself (at most half, over the whole run) is unchanged; the busy limit only ends early
+what would fail it anyway. A jump to an address with neither RAM nor flash stops the run at
+once and fails `run-completes`, naming the address.
+
+The processor budget is **80 s** at level 1 and **180 s** at level 2: three times the dearest
+accepted design on the labkit 1.9.0 image, up to the next 10 s (`commutation_in_thread`,
+23.894 s -> 71.7 -> 80 s; `limit_off_until_look`, 59.954 s -> 179.9 -> 180 s). The reference
+needed up to 23.777 s (level 1) and 30.277 s (level 2) over all mt09 reference runs; the
+statements round these up to 25 s and 32 s. A run stopped at its processor budget fails
+`run-completes` when no pace mark had been read (a `k_yield` loop) and fails `idle` when the
+processor had been busy for more than half of the time so far; it is void otherwise.
+
+| Level | Row | Busy share | Limit | Processor s | Wall s (Renode) |
+|---|---|---:|---:|---:|---:|
+| 1 | reference, seeds 1..4, both batches | 1.97 to 1.99 % | 90 % | 19.844 to 23.777 | 20.547 to 25.799 |
+| 1 | `speed_from_count_10ms` (accepted, sleeps) | 1.98 % | 90 % | 21.486 to 23.722 | 21.620 to 25.077 |
+| 1 | `commutation_in_thread` (accepted) | 2.39 % | 90 % | 22.347 to 23.894 | 22.944 to 25.181 |
+| 1 | `jump_to_nowhere` | 2.10 % | 90 % | 10.436 to 12.138 | 12.586 to 15.344 |
+| 1 | `never_sleeps` (spin) | 100 % | 90 % | 60.105 to 66.008 | 67.336 to 67.338 |
+| 1 | `poll_yield` (`k_yield`) | 100 % | 90 % | 60.129 to 80.054 | 66.867 to 81.487 |
+| 1 | `commutation_polled_1ms` (wrong, sleeps) | 1.80 % | 90 % | 18.408 to 19.678 | 18.716 to 21.374 |
+| 2 | reference, seeds 1..4, both batches | 1.94 to 1.96 % | 90 % | 24.751 to 30.277 | 25.346 to 31.729 |
+| 2 | `limit_every_200us` (accepted, sleeps) | 5.67 to 5.71 % | 90 % | 52.901 to 55.637 | 53.847 to 57.346 |
+| 2 | `limit_off_until_look` (accepted, sleeps) | 5.51 to 5.55 % | 90 % | 48.998 to 59.954 | 49.780 to 62.291 |
+| 2 | `jump_to_nowhere` | 2.19 % | 90 % | 10.735 to 12.532 | 12.881 to 14.816 |
+| 2 | `never_sleeps` (spin) | 100 % | 90 % | 46.420 to 52.644 | 47.192 to 54.182 |
+| 2 | `poll_yield` (`k_yield`) | 100 % | 90 % | 56.323 to 62.482 | 57.361 to 66.086 |
+| 2 | `commutation_polled_1ms` (wrong, sleeps) | 1.77 % | 90 % | 21.885 to 23.381 | 22.238 to 24.554 |
+
+Values are over both mt09 proof batches (`mt09-k19-l1/-l2` with budgets 60/150 and the final
+`mt09-k19b-l1/-l2` with 80/180); the final batch is the proof of record. `never_sleeps` stopped
+with exit 155 (busy limit) at 1.6 s of 8.102 s at level 1 on the final image and at 1.1 s of
+10.992 s at level 2; `poll_yield` stopped at exit 152 (the 80 s processor budget) after 1.6 s
+at level 1 and exit 155 (busy limit) at 1.1 s at level 2. The starter as shipped fails only
+`host-tests` (passed `build`, `trusted-inputs` = baseline); with `SC_RUN_ANYWAY=1` it fails the
+same named checks with and without the busy limit (L1 `no-start,commutation,speed-band,stop,
+overshoot`; L2 `stall-trip,hall-trip,restart,peak-current,over-current-time`) and is idle
+(0.004 % busy L1, 2.04 % L2), so the limit does not turn them into "busy". All numbers:
+[MEASUREMENTS](MEASUREMENTS.md).
 
 `scenario.yaml`'s `estimated_minutes` (180 / 120 / 60 for novice / intermediate / expert) is
-**proposed, not measured**: no persona round has been run on SteadyCut yet.
+**proposed for people, not measured on people**.
 
-## What the persona rounds have NOT been asked yet
+## The persona rounds (`mt07-l1`, `mt07-l2`)
 
-There has been no persona session on SteadyCut (mt07 is the first point at which the
-statements, hints and images of record exist). The rounds should ask:
+Six simulated students (language models with a written character) worked on each level of the
+images `mt07`. They show where the statement is unclear, not how long a person needs.
 
-- whether the statements' requirement tables and worked examples are enough to get a level 1
-  solution without taking the hint ladder, and where the hint ladder is too specific;
-- which free design (edge or thread commutation, period or count speed, duty-bound or
-  chopping limiter, stall from edges or from edges and current) each persona chooses and where
-  they get stuck;
-- whether a form like `antiwindup_duty_only` (overshoot over 8 % on every seed and tick
-  phase of the model and both flights; the model catches it on 95 to 99 % of other draws) is
-  met on the drawn seeds a persona sees;
-- whether the level 2 Hall-clock sentence is noticed and what the student does about it;
-- whether the 2-hour lab and the shorter hackathon slot match `estimated_minutes`.
+| Level | Passed | Judged runs | Minutes | SUS | Hints taken |
+|---|---:|---:|---:|---:|---:|
+| 1 | 6 of 6 | 2 to 7 | 32 to 66 | 52.5 to 82.5 | 0 |
+| 2 | 6 of 6 | 2 to 5 | 25 to 86 | 50 to 82.5 | 2 |
+
+What stopped them, in the order to expect it in the lab:
+
+- `commutation`: the tick writes a pattern from an old Hall code after the callback has written
+  the new one. Ask who may preempt whom.
+- `overshoot`: the integral grows while the duty is at its bound. Ask what the integral does
+  while the motor accelerates.
+- `peak-current` (level 2): a limiter called from the 1 ms tick is too slow for the current's
+  rise. Ask how far the current climbs in one tick.
+
+Seven of the twelve complained that the report gave "0 s" as the time of a failed check although
+the statement promises the time; since mt10 every sentence has the time a reader finds in
+`motor.log`.
 
 ## Known limits
 

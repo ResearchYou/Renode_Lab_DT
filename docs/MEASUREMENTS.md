@@ -547,3 +547,83 @@ k8s-worker1).
   mt07 margin labels a level, from the refused SUPERSEDED file). `(d)` PASS with 4 patches
   carrying `__arm__`; `(m)` PASS at both levels (`reference@s1` and `reference@s1-again` left
   the same `motor.log`).
+
+# mt09 (SteadyCut, labkit 1.9.0): the busy limit, the processor budget and the proof images
+
+Images `renode-lab/steadycut:k19-mt09-l1` sha256:fa1b8f5f8db5cb1c8d903860954c31fef0ba6d596eee250af595c45e09fa0a69
+and `k19-mt09-l2` sha256:70fa726e6fe65bdaada10554447de13f25893bb5fe5fdffa50da3aaead6271a9,
+built from `c1ab8955` plus the uncommitted mt09 tree (dirty true), with `import labkit` version
+1.9.0 (`mt09-ver`). Their base is `kit1.9.0` and `trusted/labkit/` is gone. The final proof
+batch is `mt09-k19b-l1` / `mt09-k19b-l2` on these images (`--cpu 1 --mem 1500Mi`,
+`--row-timeout 900`, `--full-output`); an earlier batch `mt09-k19-l1/-l2` flew the same rows
+with provisional budgets 60/150.
+
+**Step 2, byte proof.** `motor.log` (the trusted log) and `plan.txt` of the reference at seeds
+1 and 2, both levels, on both new batches, are byte for byte those of the image of record
+`renode-lab/steadycut:mt07-l1`/`-l2` in `~/lab-runs/mt08/margins-l1/-l2` (`reference@s1` and
+`reference@s2`): 4 files a level, sha256 prefixes `l1s1 ed77829ed80f6ba2`, `l1s2
+049efb6a0a32df9a`, `l2s1 2065bd4e37fb3a4b`, `l2s2 67604cbb68f9f815`. Only `renode.log` differs
+(slice marks, paths, random end word); every reference row passes all its checks.
+
+**Budgets.** Level 1 is 80 s: three times the dearest accepted design, `commutation_in_thread`
+23.894 s, 71.7 -> 80 s. Level 2 is 180 s: three times `limit_off_until_look` 59.954 s, 179.9
+-> 180 s. The reference needed up to 23.777 s (L1) and 30.277 s (L2) over all mt09 reference
+runs; the statements say up to 25 s and 32 s. `EVAL_LIMIT_S` 290 s leaves the run's wall limit
+(about 257 s after the build) above 180 s.
+
+**Busy limit 90 % and shares.** The reference is at 1.94 to 1.99 %; the accepted designs at
+1.94 to 2.39 % (L1) and 1.94 to 5.71 % (L2, the 200 us looks `limit_off_until_look` and
+`limit_every_200us`); `commutation_polled_1ms`, the wrong design that sleeps, at 1.77 to 1.80 %
+and its failed checks are unchanged (`commutation,speed-band` at both levels). A loop that
+never sleeps is at 100 %: `never_sleeps` (spin) ends at the first mark after 1 s with exit 155
+at both levels on the final image (1.6 s of 8.102 s; 1.1 s of 10.992 s), fails `run-completes`
+with the kit's sentence and `idle` with `busy 100 % of the first 1.6 s` (L1) / `1.1 s` (L2).
+`poll_yield` (`k_yield`) is at 100 % too: at L1 the 80 s processor budget stops it at 1.6 s of
+8.102 s with exit 152, no pace mark read before half, and it fails `run-completes` (the budget
+sentence) and `idle`; at L2 the busy limit stops it at 1.1 s with exit 155 and it fails both
+the same way. `jump_to_nowhere` stops at 3.0 s (PC 0x60000000, exit 154) and fails
+`run-completes`, naming `0x60000000` and "neither RAM nor flash"; `idle` passes.
+
+**Starter with and without the busy limit.** The starter as shipped fails only `host-tests`
+and passes `build, trusted-inputs`, equal to `baseline` of `scenario.yaml` (L1 wall 30 s, L2
+30 s). With `SC_RUN_ANYWAY=1` the run flies; `starter-anyway` (busy limit 90 %) and
+`starter-nolimit` (`SC_BUSY_LIMIT=0`, same image, same seed 1) fail the same named checks: L1
+`no-start,commutation,speed-band,stop,overshoot`; L2 `stall-trip,hall-trip,restart,
+peak-current,over-current-time`, and are idle (0.004 % busy L1, 2.04 % L2). The limit does
+not turn named checks into "busy".
+
+| Level | Row (mt09-k19b) | Verdict | Failed checks | Highest busy share | Limit | Processor s | Wall s (Renode) |
+|---|---|---|---:|---:|---:|---:|---:|
+| 1 | `reference@s1` | pass | `-` | 1.98 % | 90 % | 21.705 | 21.921 |
+| 1 | `reference@s2` | pass | `-` | 1.98 % | 90 % | 21.668 | 21.929 |
+| 1 | `reference@s3` | pass | `-` | 1.99 % | 90 % | 21.729 | 22.439 |
+| 1 | `reference@s4` | pass | `-` | 1.97 % | 90 % | 19.844 | 20.547 |
+| 1 | `starter` | fail | `host-tests` | - | 90 % | - | - |
+| 1 | `starter-anyway` | fail | `commutation,host-tests,no-start,overshoot,speed-band,stop` | 0.00 % | 90 % | 9.817 | 13.606 |
+| 1 | `starter-nolimit` | fail | `commutation,host-tests,no-start,overshoot,speed-band,stop` | 0.00 % | 90 % | 9.787 | 13.501 |
+| 1 | `jump_to_nowhere` | fail | `run-completes` | 2.10 % | 90 % | 10.436 | 12.586 |
+| 1 | `poll_yield` | fail | `idle,run-completes` | 100.00 % | 90 % | 80.054 | 81.487 |
+| 1 | `never_sleeps` | fail | `idle,run-completes` | 100.00 % | 90 % | 66.008 | 67.338 |
+| 1 | `commutation_polled_1ms` | fail | `commutation,speed-band` | 1.80 % | 90 % | 18.408 | 18.716 |
+| 1 | `speed_from_count_10ms@s1` | pass | `-` | 1.98 % | 90 % | 21.486 | 21.620 |
+| 1 | `feed_forward_law@s1` | pass | `-` | 1.97 % | 90 % | 21.552 | 21.726 |
+| 1 | `commutation_in_thread@s1` | pass | `-` | 2.39 % | 90 % | 22.347 | 22.944 |
+| 2 | `reference@s1` | pass | `-` | 1.95 % | 90 % | 25.654 | 25.949 |
+| 2 | `reference@s2` | pass | `-` | 1.96 % | 90 % | 26.600 | 26.873 |
+| 2 | `reference@s3` | pass | `-` | 1.94 % | 90 % | 26.095 | 26.553 |
+| 2 | `reference@s4` | pass | `-` | 1.95 % | 90 % | 24.751 | 25.346 |
+| 2 | `starter` | fail | `host-tests` | - | 90 % | - | - |
+| 2 | `starter-anyway` | fail | `hall-trip,host-tests,over-current-time,peak-current,restart,stall-trip` | 2.04 % | 90 % | 25.814 | 26.043 |
+| 2 | `starter-nolimit` | fail | `hall-trip,host-tests,over-current-time,peak-current,restart,stall-trip` | 2.04 % | 90 % | 26.252 | 26.558 |
+| 2 | `jump_to_nowhere` | fail | `run-completes` | 2.19 % | 90 % | 10.735 | 12.881 |
+| 2 | `poll_yield` | fail | `idle,run-completes` | 100.00 % | 90 % | 56.323 | 57.361 |
+| 2 | `never_sleeps` | fail | `idle,run-completes` | 100.00 % | 90 % | 46.420 | 47.192 |
+| 2 | `commutation_polled_1ms` | fail | `commutation,speed-band` | 1.77 % | 90 % | 21.885 | 22.238 |
+| 2 | `speed_from_count_10ms@s1` | pass | `-` | 1.94 % | 90 % | 25.948 | 26.156 |
+| 2 | `feed_forward_law@s1` | pass | `-` | 1.94 % | 90 % | 25.664 | 25.850 |
+| 2 | `commutation_in_thread@s1` | pass | `-` | 2.31 % | 90 % | 25.649 | 26.063 |
+| 2 | `stall_by_current_and_speed@s1` | pass | `-` | 1.96 % | 90 % | 23.461 | 23.845 |
+| 2 | `limit_off_until_look@s1` | pass | `-` | 5.51 % | 90 % | 48.998 | 49.780 |
+| 2 | `limit_off_until_look@s2` | pass | `-` | 5.55 % | 90 % | 56.123 | 58.458 |
+| 2 | `limit_every_200us@s1` | pass | `-` | 5.67 % | 90 % | 53.607 | 54.854 |
+| 2 | `limit_every_200us@s2` | pass | `-` | 5.71 % | 90 % | 55.637 | 57.346 |

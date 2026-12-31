@@ -4,9 +4,24 @@
     gen_resc.py --elf zephyr.elf --plan plan.txt --out DIR
 """
 import argparse
+import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+KIT = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+if not (KIT / "labkit").is_dir():
+    KIT = Path.home() / "Renode_Lab_DT-factory/factory/kit"
+sys.path.append(str(KIT))
+from labkit.resc import end_marker, mark_token, paced_run  # noqa: E402
+
+# The scenario's run is cut into slices; after each but the last the script notes how many instructions the
+# machine has executed.  motor.log's stamps, not the marks, time the run.
+MARKS = 10
+BUSY_MACHINES = ("n0",)
+# Memory of Renode's stm32f4_discovery-kit.repl that the board does not have: 256 MiB at 0x60000000 and two
+# writable ROM banks.  Code that jumps there would slide through zeros until the memory of the pod is used up.
+UNREGISTER = ("fsmcBank1", "rom1", "rom2")
 
 
 def end_us(plan):
@@ -22,11 +37,14 @@ def span(us):
 
 
 def script(*, elf, plan, out):
+    planned = end_us(plan)
+    secs = (planned + 10_000) / 1_000_000
     return "\n".join([
         f"include @{ROOT / 'trusted/renode/MotorPlant.cs'}",
         "logLevel 3",
         'mach create "n0"',
         "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+        *[f"sysbus Unregister sysbus.{name}" for name in UNREGISTER],
         "sysbus.nvic Frequency 168000000",
         'machine LoadPlatformDescriptionFromString "plant: Miscellaneous.MotorPlant @ sysbus '
         '0x50000000 { HallA -> gpioPortB@5; HallB -> gpioPortB@6; HallC -> gpioPortB@7; '
@@ -36,8 +54,9 @@ def script(*, elf, plan, out):
         f'sysbus.plant LogPath "{out / "motor.log"}"',
         f'sysbus.plant Plan "{plan}"',
         "emulation SetGlobalSerialExecution true",
-        f'emulation RunFor "{span(end_us(plan) + 10_000)}"',
+        *paced_run(secs, marks=MARKS, quantum_s=0.0001, token=mark_token(), busy=BUSY_MACHINES),
         "sysbus.plant Finish",
+        *end_marker(planned / 1_000_000),
         "quit",
     ]) + "\n"
 

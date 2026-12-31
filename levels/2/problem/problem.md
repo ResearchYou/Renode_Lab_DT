@@ -128,7 +128,16 @@ When `speed-band` and `restart` are red together, read `restart` first: a drive 
 comes back after a trip also holds no speed. A red host suite ends the evaluation before
 the simulation runs.
 
-**Processor budget.** A run that uses more than 155 processor seconds of the emulator is stopped. A firmware that waits properly uses well under half of that. A run stopped at its budget fails when it had come less than half of its plan (a firmware that never sleeps), and is void (run it again) past half the plan, unless `idle` fails on it: then it fails.
+**Stopping a run.** A run is stopped and fails when your processor has been busy more than 90 %
+of the virtual time so far (looked at every tenth of the run). Firmware that sleeps between
+events stays far below that: the reference is busy about 2 % of the time. A run also ends at
+once, and fails, when your code jumps to an address where the chip has neither RAM nor flash;
+the report names the address. A run may use 180 s of processor time of the emulator (the
+reference has needed up to 32 s). A run stopped at this limit before the first of those looks
+fails: some loops that never sleep slow the emulation that much. Stopped later, it fails when
+your processor was busy for more than half of the time (R17); otherwise it is not judged: the
+grading machine was probably busy, so run it again. R17 still grades the whole run, by the
+instructions your processor executed; these limits only end a run early.
 
 **Waiting (R17).** The bench counts the instructions the processor executes (the `LOAD`
 lines of `motor.log`); a sleeping processor executes none. `idle` compares their number

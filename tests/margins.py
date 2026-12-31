@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
 """Write docs/margins.json (lab.margins/1) from the reference rows flown through each image.
 
-    python3 -B tests/margins.py ~/lab-runs/mt07 COMMIT
+    python3 -B tests/margins.py ~/lab-runs/mt10mx COMMIT mt10
 
-The runs are the proof batches: margins-l1 and margins-l2, rows reference@s<seed> at seeds
-1 to 20 (plus reference@s1-again), or the old labels l<L>s<seed>-reference (plus l<L>s1-again).
+The directory is what factory/bin/fly-matrix wrote for the images TAG-l1 and TAG-l2: batches
+l<level>-first and l<level>-rest, rows reference@s<seed> at seeds 1 to 20.
 Every value is read from the rows' results.json: the measures motor.evaluate took from
 motor.log, the load of `idle` and the processor seconds of Renode.
 """
 import json
+import os
 import statistics
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/model"), str(ROOT / "trusted/labkit")]
+KIT = Path(os.environ.get("LABKIT_DIR", Path.home() / "Renode_Lab_DT-factory/factory/kit"))
+sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/model"), str(KIT)]
 import grade  # noqa: E402
 import judge  # noqa: E402
 import motor  # noqa: E402
 
 SEEDS = tuple(range(1, 21))
-TAGS = {1: "mt07-l1", 2: "mt07-l2"}
 ROWS = (
     ("commutation", "commutation", "us", "max", motor.LAG_US, 1,
      "wrong pattern with the bridge on, us"),
@@ -53,23 +54,16 @@ def row(check, level, quantity, unit, sense, limit, values, drawn, scale=None):
     return out
 
 
-def main(runs: Path, commit: str):
+def main(runs: Path, commit: str, tag: str):
     margins, cpus, loads = [], {}, {}
     for level in (1, 2):
         docs = {}
-        batch = runs / f"margins-l{level}"
-        try:
-            run_id = json.loads((batch / "metrics.json").read_text()).get("run_id")
-        except (OSError, ValueError):
-            run_id = None
         for seed in SEEDS:
-            path = batch / f"output/batch/reference@s{seed}/results.json"
-            if not path.exists():
-                path = batch / f"output/batch/l{level}s{seed}-reference/results.json"
+            path, = runs.glob(f"l{level}-*/output/batch/reference@s{seed}/results.json")
             docs[seed] = json.loads(path.read_text())
         for seed, doc in docs.items():
             assert doc["run"]["seed"] == seed and all(c["passed"] for c in doc["checks"]), (level, seed)
-        drawn = f"{run_id or batch.name} proof, image steadycut:{TAGS[level]}, seeds 1..20"
+        drawn = f"{runs.name}, image steadycut:{tag}-l{level}, seeds 1..20"
         load = {s: d["run"]["load"] for s, d in docs.items()}
         cpu = {s: d["run"]["renode_cpu_seconds"] for s, d in docs.items()}
         loads[level] = (min(load.values()), max(load.values()))
@@ -83,7 +77,7 @@ def main(runs: Path, commit: str):
                            "max", motor.LOAD_LIMIT, load, drawn))
         margins.append(row("run-completes", level, "processor seconds of a run", "s", "max",
                            grade.CPU_BUDGET_S[level], cpu, drawn))
-    doc = {"schema": "lab.margins/1", "commit": commit, "image": [f"steadycut:{TAGS[lv]}" for lv in (1, 2)],
+    doc = {"schema": "lab.margins/1", "commit": commit, "image": [f"steadycut:{tag}-l{lv}" for lv in (1, 2)],
            "margins": margins,
            "not_numeric": ["build", "host-tests", "trusted-inputs", "no-start"]}
     (ROOT / "docs/margins.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
@@ -96,4 +90,4 @@ def main(runs: Path, commit: str):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).expanduser(), sys.argv[2])
+    main(Path(sys.argv[1]).expanduser(), *sys.argv[2:4])

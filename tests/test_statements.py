@@ -97,13 +97,27 @@ def test_the_requirements_carry_motor_pys_numbers(level):
 def test_the_statement_carries_the_budget_the_spans_and_the_idle_words(level):
     t = text(level)
     flat = " ".join(t.split())
-    assert f"{grade.CPU_BUDGET_S[level]:g} processor seconds" in t
+    assert f"{grade.CPU_BUDGET_S[level]:g} s of processor time" in flat
+    assert f"busy more than {grade.BUSY_LIMIT:.0%}".replace("%", " %") in flat
+    assert "before the first of those looks fails" in flat
+    assert "Stopped later, it fails when your processor was busy for more than half of the time (R17)" in flat
+    assert "jumps to an address where the chip has neither RAM nor flash; the report names the address" in flat
+    assert "R17 still grades the whole run" in flat
     assert f"{judge.LOAD_SPAN_US / 1e6:g} s of log" in t
     assert "at most half of a never-idle processor's in the time simulated" in t
     assert "Wait in a blocking call or a sleep" in t
     assert "only the layer `sc_*` drives the bridge and reads the sensors" in flat.lower()
     assert "the motor, its load and the plan" in t.lower()
     assert "the lab's model and are not yours to change" in flat
+
+
+R17 = ("| R17 | Wait without keeping the processor busy: it is idle for at least half of the run | "
+       "instructions executed at most half of a never-idle processor's in the time simulated | `idle` |")
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_r17_rows_stay_word_for_word(level):
+    assert R17 in (ROOT / STATEMENT[level]).read_text().splitlines()
 
 
 @pytest.mark.parametrize("level", [1, 2])
@@ -153,8 +167,9 @@ def test_the_log_excerpt_is_real_lines_of_the_committed_log(level):
 @pytest.mark.parametrize("level", [1, 2])
 def test_the_numbers_are_all_accounted_for(level):
     derived = {
-        "0", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "30", "50",
-        "60.8", "95", "100", "120", "150", "155", "200", "250", "440", "440.117", "650",
+        "0", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "21", "25", "30", "32",
+        "50", "60", "60.8", "80", "90", "95", "100", "120", "150", "155", "180", "200", "250",
+        "440", "440.117", "650",
         "1000", "1251", "2000", "2500", "4500", "5000", "10000", "20000", "30000", "50000",
         "60000", "100000", "100005", "0.5", "0.7", "0.790", "1.251", "2.903", "4.0", "4.767",
         "5.668", "8.9", "9.0", "10.5", "11", "250", "4.0", "282.000", "282000", "282170",
@@ -171,7 +186,7 @@ def test_the_numbers_are_all_accounted_for(level):
     assert motor.RESTART_US == 50_000 and motor.PRE_US == 1_000
     assert motor.LOG_US == 1_000 and motor.STAMP_US == 100_000 and motor.LOAD_LIMIT == 0.50
     assert judge.LOAD_SPAN_US == 500_000
-    assert grade.CPU_BUDGET_S == {1: 95.0, 2: 155.0}
+    assert grade.CPU_BUDGET_S == {1: 80.0, 2: 180.0}
     assert 6 * motor.PP == 12 and 60_000_000 // (6 * motor.PP) == 5_000_000
     tokens = set(re.findall(r"(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])", text(level)))
     assert tokens <= derived, sorted(tokens - derived)

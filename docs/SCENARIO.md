@@ -53,7 +53,7 @@ give for reading; a red `build` or `host-tests` ends the run before the simulati
 | `build` | 1,2 | 1 | the two files build | `build.log` | no | west build with the given files |
 | `host-tests` | 1,2 | 1 | 16 / 23 drawn cases | `host_tests.log` | no | pure functions judged raw through `labkit.hostjudge` |
 | `trusted-inputs` | 1,2 | 1 | no trusted file changed | manifest comparison | no | `labkit.sandbox` compared before the run |
-| `run-completes` | 1,2 | 1 | plan ends; budget 95 / 155 processor s | `STAMP`, `END`, plant marker | no | `labkit.completion`; stopped below half fails, past half voids unless `idle` fails |
+| `run-completes` | 1,2 | 1 | plan ends; budget 80 / 180 processor s; busy at most 90 % | `STAMP`, `END`, plant marker, pace marks | no | `labkit.completion`; what a budget stop means is told below |
 | `no-start` | 1,2 | 1 | off before the first nonzero command, on within 50 ms | `B`, `C cmd` | the bridge | R4 |
 | `commutation` | 1,2 | 3 | at most 200 us wrong, at least 200 edges right | `H`, `B`, `C cmd` | the bridge | R1 |
 | `speed-band` | 1,2 | 3 | 10 % of the command, 10 ms mean, from 0.7 s after a change, at least 120 windows | `S`, `C cmd/load` | no | R2 |
@@ -77,18 +77,18 @@ firmwares + `never_sleeps`, 1 host-only, 1 not-required, 6 accepted alternatives
 
 ## Budget, cost and the declared baseline
 
-The processor budget is 95 s at level 1 and 155 s at level 2. Level 2's 155 s is three times
-the costliest accepted firmware (`limit_every_200us`, 50.57 s, 3.07 times) and 6.9 times the
-reference's most (22.515 s, mt05-proof-l2); level 1's 95 s is three times the reference's
-most (31.234 s, mt05-proof-l1). A run stopped at its budget fails when it had come less than
-half of its plan (a firmware that never sleeps) and is void past half, unless `idle` fails
-on it.
+The processor budget is 80 s at level 1 and 180 s at level 2: three times the dearest accepted
+firmware on labkit 1.9.0, up to the next 10 s (`commutation_in_thread` 23.894 s,
+`limit_off_until_look` 59.954 s). The busy limit (90 % of the time so far, read at every tenth of
+the run) ends most firmwares that never sleep long before that. A run stopped at its budget fails
+`run-completes` when no pace mark had been read, fails `idle` when the processor had been busy for
+more than half of the time so far, and is void otherwise.
 
 One evaluation costs about 43 s wall at level 1 and 50 s at level 2 on a free node (estimate
 from mt02-p3a: Zephyr build 26 s, host suite 3 s, Renode 20 s); measured on the trial images
 `mt06-b2`, a level 2 reference evaluation took 37.0 s wall, 20.13 processor s of Renode and
-778 MiB peak. A never-sleeping firmware is stopped at 4.2 s of an 11 s plan under 140 s
-(`mt06-b2`) and is predicted at 4.6 to 4.7 s under 155 s (`docs/mt07-prediction.md`).
+778 MiB peak. A never-sleeping firmware is stopped by the busy limit at 1.6 s of 8.1 s at level 1
+(66 processor s) and at 1.1 s of 11 s at level 2 (46 processor s), `mt09-k19b`.
 
 The untouched starter scores `build` and `trusted-inputs` at both levels (2 of 16 and 2 of
 30 points): its host suite is red, so no run is flown and `run-completes` is not reached.
