@@ -80,6 +80,8 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 | the processor budget (three times what the reference needs), before half of the planned time, or with no time known | failed check `run-completes` |
 | the processor budget, at half of the planned time or later (`pace`) | void |
 | the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
+| a busy share above `busy_limit` at a pace mark (1.9.0) | failed check `run-completes` |
+| the processor budget with every `busy` and `busy_last` share at or under the limit (1.9.0) | void (the grading machine was busy: run it again) |
 | a jump to an address with neither RAM nor flash (Renode: `CPU abort`) on the only machine or one that `participants=` names | failed check `run-completes` |
 | the same on any other machine | void, naming the machine |
 | the wall clock limit, a crash, a signal, no end marker | void |
@@ -158,6 +160,20 @@ script without marks. What a scenario does, and what was measured: [RUNTIME.md](
 processes, and a correct run could not start its next command (void, twice in our flights). `Sandbox(uid=...)`
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
+
+**New in 1.9.0.** A firmware that never sleeps is told by its instruction count, not by how busy the
+cluster was. `pace_mark(token, busy=("c0",))`, `paced_run(..., busy=())` and `Resc.run_for(..., busy=())`
+append ` busy=<machine>:<instructions>/<mips>` to the mark; `run_renode(..., busy_limit=0.6, busy_after_s=1.0)`
+stops at the first mark at or after `busy_after_s` whose busy share is above the limit with exit code 155
+and `busy_exceeded: {machine, share, at}`, and reports `busy` and `busy_last` when the marks carry them.
+`completion.judge` fails `run-completes` with the sentence "the simulation was stopped at 6.0 s of 60: until
+then this firmware kept the processor of c0 busy 100 % of the time, the limit is 60 % ..."; `participants=`
+names the firmware's machines as for a CPU abort (without it, the one machine that is counted is the
+firmware's; two and nobody named is void). A machine that was reset keeps what it executed before. Cut the run so that
+one slice of a firmware that never sleeps costs far less than the processor budget: the budget cannot blame what
+no mark has seen yet. When the processor budget ended a run whose `busy` and
+`busy_last` shares are all at or under the limit, the run is void at any point of the plan; otherwise the
+half-plan rule applies. The command line takes `--busy-limit` and `--busy-after`.
 
 **New in 1.8.0.** Firmware that jumps to an address with neither RAM nor flash (a function pointer never set, a return
 address overwritten by a stack overflow) makes Renode log `CPU abort` and hang; every grader waited for the wall limit and

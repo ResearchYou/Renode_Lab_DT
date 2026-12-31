@@ -194,11 +194,44 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
                       f"the trusted machine {machine} stopped{where}: it jumped to {pc}, where the chip has neither "
                       "RAM nor flash", [line] if line else ())
 
+    busy_stop = run.get("busy_exceeded")
+    if isinstance(busy_stop, dict):
+        machine = str(busy_stop.get("machine", ""))
+        share = float(busy_stop.get("share", 0.0))
+        at = float(busy_stop.get("at", 0.0))
+        limit = run.get("busy_limit")
+        limit_pct = f"{round(float(limit) * 100, 1):g} %" if isinstance(limit, (int, float)) else "the limit"
+        share_pct = f"{round(share * 100, 1):g}"
+        stopped_at = f"at {at:.1f} s" + (f" of {planned:g}" if planned else "")
+        # Nobody named: the one machine whose instructions are counted is the participant's.
+        ours = len(run.get("busy") or ()) < 2 if participants is None else re.fullmatch(participants, machine)
+        if not machine or ours:
+            return ending("firmware",
+                          f"the simulation was stopped {stopped_at}: until then this firmware kept the processor of "
+                          f"{machine or 'the only machine'} busy {share_pct} % of the time, the limit is {limit_pct}. "
+                          "It has to sleep or wait for an event when there is nothing to do; a loop that polls never "
+                          "lets the processor sleep.")
+        return ending("platform",
+                      f"the simulation was stopped {stopped_at}: the trusted machine {machine} kept its processor busy "
+                      f"{share_pct} % of the time, the limit is {limit_pct}")
+
     wrong = [state for state in states if state[2]]
     over = bool(run.get("cpu_exceeded"))
     if over and (wrong or not run.get("end_reached")):
         used = (f"the simulation was stopped{where}: with this firmware it used {run['cpu_seconds']:.0f} s of "
                 f"processor time, the limit is {run['cpu_budget_seconds']:.0f} s.")
+        busy = run.get("busy")
+        busy_last = run.get("busy_last")
+        limit = run.get("busy_limit")
+        if isinstance(busy, dict) and isinstance(limit, (int, float)) and not isinstance(limit, bool):
+            values = [value for value in busy.values() if isinstance(value, (int, float)) and not isinstance(value, bool)]
+            if isinstance(busy_last, dict):
+                values += [value for value in busy_last.values()
+                           if isinstance(value, (int, float)) and not isinstance(value, bool)]
+            if values and all(value <= limit for value in values):
+                return ending("platform", f"{used} Every share of the processor at the pace marks was at or under "
+                                          f"{round(limit * 100, 1):g} %, so the firmware did sleep: the grading machine "
+                                          "was busy: run it again.")
         if reached is None or not planned:
             return ending("firmware", f"{used} Firmware that never sleeps makes a simulation this slow. No trusted "
                                       "log says how far of its plan the run had come.")

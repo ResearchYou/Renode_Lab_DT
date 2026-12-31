@@ -1,4 +1,4 @@
-# Busy probe (kt19, part 1 only)
+# Busy probe (kt19)
 
 Question: does a python line in the Renode monitor, between two `RunFor` slices, read
 `ExecutedInstructions` and `PerformanceInMips` of the `cpu` of a **named** machine exactly and
@@ -102,3 +102,22 @@ removed): all groups equal — lamps (4 files), io (4), tick (4), bus (1), conso
 
 - `probe.py` — the pod script: builds both trees, generates the plan and scripts, inserts the reading lines, runs the 2 s smoke, `ref1`, `ref2`, `ref_noread`, `spin`, writes `summary.json`.
 - `README.md` — this file.
+
+## The kit's limit on a scenario's own grader (part 3)
+
+`proof.py` lays labkit 1.9.0 over `renode-lab/undaverde:uv18-l1` and calls the scenario's `grade.py` as it is, its run cut by
+10 marks (`busy=("c0", "c1", "c2", "c3")`). Pod `kt19-proof2`, one processor, seed 1, 60 virtual seconds:
+
+| Firmware | Limit | Verdict | Stopped | Renode, wall s | Processor s | Whole evaluation, wall s |
+|---|---|---|---|---|---|---|
+| reference | none | pass, 18 of 18 | - | 107.2 | 106.2 | 134.8 |
+| reference | 0.6 | pass, 18 of 18 | - (busy 1.3 %) | 109.9 | 108.9 | 137.4 |
+| spin | 0.6 | fail, `run-completes` | at the first mark, 6.0 s | 65.1 | 64.2 | 92.7 |
+| spin | none | fail, `run-completes` | by the budget of 220 s, at 20.2 s | 222.5 | 220.1 | 253.1 |
+
+The participant reads: "the simulation was stopped at 6.0 s of 60: until then this firmware kept the processor of c0 busy 100 % of the
+time, the limit is 60 %. It has to sleep or wait for an event when there is nothing to do; a loop that polls never lets the processor
+sleep."
+
+**A machine reset sets the count to 0** (276811 before `machine Reset`, 0 after it, 158407 a second later). The kit adds what was
+executed before, so a scenario that resets its board is measured from the start of the run as well.

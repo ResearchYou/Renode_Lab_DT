@@ -583,3 +583,113 @@ def test_a_bad_token_or_quantum_is_refused() -> None:
         paced_run(1, marks=2, quantum_s=0, token=mark_token())
     with pytest.raises(ValueError, match="at least 2"):
         paced_run(1, marks=1, quantum_s=0.0001, token=mark_token())
+
+
+def _busy_line(token: str, at: float, busy: dict[str, tuple[int, int]]) -> str:
+    tail = " ".join(f"{name}:{instr}/{mips}" for name, (instr, mips) in busy.items())
+    return f"{resc_module.MARK_WORD} {token} at={at} busy={tail}"
+
+
+def _busy_script(tmp_path: Path, busy: tuple[str, ...] = ("c0",)) -> tuple[Path, str]:
+    script = Resc().mach_create("a").quantum(0.0001).run_for(10.6, marks=10, busy=busy).finish()
+    text = script.text()
+    return script.write(tmp_path / "run.resc"), _mark_tokens(text)[0]
+
+
+def test_a_busy_mark_names_each_machine_and_checks_its_name() -> None:
+    line = pace_mark("ab", busy=("c0", "c1"))
+    assert "f.write('LABKIT-AT ab at=' + str(t) + ' busy=' + ' '.join(b)" in line
+    assert "x.ToString()=='c0'" in line and "x.ToString()=='c1'" in line
+    with pytest.raises(ValueError, match="machine name"):
+        pace_mark("ab", busy=("c 0",))
+    with pytest.raises(ValueError, match="not one string"):
+        pace_mark("ab", busy="c0")
+    assert pace_mark("ab", busy=()) == pace_mark("ab")
+    assert paced_run(1, marks=3, quantum_s=0.0001, token="ab", busy=()) == \
+        paced_run(1, marks=3, quantum_s=0.0001, token="ab")
+
+
+def test_the_first_offending_mark_wins_whatever_the_polling(tmp_path: Path) -> None:
+    path, token = _busy_script(tmp_path)
+    lines = [_busy_line(token, 1.0, {"c0": (90_000_000, 100)}),
+             _busy_line(token, 2.0, {"c0": (200_000_000, 100)})]
+    body = "".join(f"echo '{line}' >> \"$LABKIT_END_FILE\"\n" for line in lines) + "sleep 30\n"
+    info = run_renode(path, tmp_path / "log", timeout_s=10, renode=fake_renode(tmp_path, body),
+                      busy_limit=0.6, busy_after_s=1.0)
+    assert info["exit_code"] == resc_module.BUSY_EXIT_CODE
+    assert info["busy_exceeded"] == {"machine": "c0", "share": 0.9, "at": 1.0}
+    assert info["busy"] == {"c0": 1.0} and info["busy_last"] == {"c0": 1.1}
+
+
+def test_a_run_below_the_busy_limit_is_not_stopped(tmp_path: Path) -> None:
+    path, token, marker = _marked_script(tmp_path)
+    one = _busy_line(token, 1.06, {"c0": (10_600_000, 100)})
+    two = _busy_line(token, 2.12, {"c0": (60_000_000, 100)})
+    body = (f"echo '{one}' >> \"$LABKIT_END_FILE\"\necho '{two}' >> \"$LABKIT_END_FILE\"\n"
+            f"echo '{marker} at=10.6' >> \"$LABKIT_END_FILE\"\necho '{marker}'\nexit 0\n")
+    info = run_renode(path, tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, body), busy_limit=0.6)
+    assert info["exit_code"] == 0 and info["busy_exceeded"] is None
+    assert info["busy"] == {"c0": 0.283019} and info["busy_last"] == {"c0": 0.466038}
+    (tmp_path / "h.log").write_text("E end\n")
+    assert completion.judge(info, [completion.TrustedLog("h", tmp_path / "h.log", end="E")]).complete
+
+
+def test_two_machines_one_of_them_ours(tmp_path: Path) -> None:
+    path, token = _busy_script(tmp_path, busy=("c0", "c1"))
+    line = _busy_line(token, 2.0, {"c0": (10_000_000, 100), "c1": (200_000_000, 100)})
+    body = f"echo '{line}' >> \"$LABKIT_END_FILE\"\nsleep 30\n"
+    info = run_renode(path, tmp_path / "log", timeout_s=10, renode=fake_renode(tmp_path, body), busy_limit=0.6)
+    assert info["busy_exceeded"] == {"machine": "c1", "share": 1.0, "at": 2.0}
+    (tmp_path / "h.log").write_text("E end\n")
+    trusted = [completion.TrustedLog("h", tmp_path / "h.log", end="E")]
+    assert completion.judge(info, trusted, participants="c0").cause == "platform"
+    assert "c1" in completion.judge(info, trusted, participants="c0").text
+    assert completion.judge(info, trusted, participants="c0|c1").cause == "firmware"
+
+
+def test_no_marks_with_a_busy_limit(tmp_path: Path) -> None:
+    path, _ = finished_script(tmp_path)
+    info = run_renode(path, tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, "exit 0\n"),
+                      busy_limit=0.6)
+    assert info["busy_exceeded"] is None and info["busy"] == {} and info["busy_last"] == {}
+
+
+def test_old_lines_without_busy_are_still_read(tmp_path: Path) -> None:
+    path, token, _ = _marked_script(tmp_path)
+    proof = tmp_path / "proof"
+    proof.write_text(f"{resc_module.MARK_WORD} {token} at=1.5\n{resc_module.MARK_WORD} {token} at=3.5\n")
+    assert resc_module._mark_reached(proof, token) == 3.5
+    proof.write_text(f"{resc_module.MARK_WORD} {token} at=1.5 busy=c0:1000000/100\n"
+                     f"{resc_module.MARK_WORD} {token} at=3.5 busy=c0:2000000/100\n")
+    assert resc_module._mark_reached(proof, token) == 3.5
+
+
+def test_a_short_run_is_judged_the_same(tmp_path: Path) -> None:
+    path, token = _busy_script(tmp_path)
+    line = _busy_line(token, 2.0, {"c0": (200_000_000, 100)})
+    body = f"echo '{line}' >> \"$LABKIT_END_FILE\"\nexit 0\n"
+    info = run_renode(path, tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, body), busy_limit=0.6)
+    assert info["busy_exceeded"] == {"machine": "c0", "share": 1.0, "at": 2.0}
+    assert info["exit_code"] == resc_module.BUSY_EXIT_CODE
+    (tmp_path / "h.log").write_text("E end\n")
+    ending = completion.judge(info, [completion.TrustedLog("h", tmp_path / "h.log", end="E")], participants="c0")
+    assert ending.cause == "firmware" and "kept the processor of c0 busy 100 %" in ending.text
+
+
+def test_busy_option_does_not_change_the_old_calls(tmp_path: Path) -> None:
+    script = (Resc().mach_create("a").quantum(0.0001).run_for(10.6))
+    text = script.text()
+    assert "busy=" not in text
+    assert pace_mark("ab") == pace_mark("ab", busy=())
+    path = script.write(tmp_path / "run.resc")
+    info = run_renode(path, tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, "exit 0\n"))
+    assert "busy" not in info and "busy_limit" not in info and "busy_exceeded" not in info
+
+
+def test_what_a_machine_executed_before_its_reset_counts(tmp_path: Path) -> None:
+    path, token = _busy_script(tmp_path)
+    counts = ((1.0, 100_000_000), (2.0, 20_000_000), (3.0, 120_000_000))  # reset between the first two marks
+    body = "".join(f"echo '{_busy_line(token, at, {'c0': (count, 100)})}' >> \"$LABKIT_END_FILE\"\n"
+                   for at, count in counts) + "exit 0\n"
+    info = run_renode(path, tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, body), busy_limit=1.0)
+    assert info["busy"] == {"c0": 0.733333} and info["busy_last"] == {"c0": 1.0}
