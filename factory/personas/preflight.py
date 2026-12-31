@@ -122,11 +122,10 @@ def control_runs(entry: dict[str, Any], image: str, runs_root: Path) -> tuple[li
         if not graded:
             reasons.append(f"Every starter run of this build ({short}) had a pack's switch set (run.matrix_only): run the "
                            "starter once as a participant does.")
-        off = [(run, run.passed_ids ^ baseline) for run in graded if run.passed_ids != baseline]
-        if off:
-            run, ids = off[0]
-            reasons.append(f"The starter run {run.path} does not match the declared baseline; the difference is in "
-                           f"{', '.join(sorted(ids))}.")
+        elif off := set.intersection(*(set(run.passed_ids) for run in graded)) ^ baseline:
+            # As the gate reads it: a check that passes at some phases only belongs in no baseline.
+            reasons.append(f"What the starter passes in every run ({len(graded)}, for example {graded[0].path}) does not match "
+                           f"the declared baseline; the difference is in {', '.join(sorted(off))}.")
     return reasons, warnings, evidence
 
 

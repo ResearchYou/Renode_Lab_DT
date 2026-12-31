@@ -172,6 +172,14 @@ def test_wrong_verdicts_are_refused(tmp_path: Path) -> None:
     assert refusal(drift.check()).endswith("the difference is in run-completes, trip.")
 
 
+def test_a_check_the_starter_passes_at_some_phases_only_is_in_no_baseline(ready: Lab) -> None:
+    """31 Dec: AquaLine 2 was refused, because its starter waits 36 ms or 88 ms where 50 are asked, by phase."""
+    ready.run("bg07/starter-p211", 1, ["build", "run-completes", "trip"])
+    assert ready.check()["ok"] is True
+    ready.run("bg07/starter-p17", 1, ["build"])
+    assert refusal(ready.check()).endswith("the difference is in run-completes.")
+
+
 def test_a_starter_run_with_a_packs_switch_is_no_baseline(ready: Lab) -> None:
     def switch(name: str) -> None:
         path = ready.runs / name / "output/output/results.json"
