@@ -28,11 +28,15 @@ run a job at once.
 
 | # | Requirement | Limit | Where the number comes from | Check |
 |---|---|---|---|---|
-| R9 | A stack overflow leaves a record of kind 3 naming the job on the overflowing worker (pc, lr, code and context 0), and the pump is off | 3000 us after the last `DEPTH` line | a tick of sleep and the handler are at most 1150 us | `overflow` |
+| R9 | A stack overflow leaves a record of kind 3 naming the job on the overflowing worker (pc, lr, code and context 0), and the pump is off | the pump off within 3000 us after the last `DEPTH` line; the record is due before the reset | a tick of sleep and the handler are at most 1150 us | `overflow` |
 | R10 | A job that does not return is recorded as kind 4 with its id (pc, lr, code and context 0), and the pump is off | 100 ms after the job starts, with 2 ms allowed for the grain of the clock | a 500 us tick; leave room, the clock's grain can make a timer expire early | `supervision` |
 | R11 | No healthy job is taken for hung | a healthy job ends within 40 ms | the bench draws none longer than 36 ms | `supervision` |
 | R12 | After a cut, the next boot reports the newest complete record of the store: the one before the torn one, or the silent record if one is owed for the job that was running. The torn slot is used by the next record, which may be that one | exact | the check value | `cut` |
 | R13 | A job that dies silently is named at the next boot (below) | before the boot report, which is due 20 ms after the reset | | `silent-death` |
+
+The 3000 us of R9 are for the pump. The record alone takes about 4.7 ms to write (nine words of
+523 us) and has until the reset. A record names the id given to `sw_job_begin`, not the worker's
+number 1 to 3.
 
 ## The silent death
 
@@ -47,6 +51,14 @@ run a job at once.
 5. At a silent death and at a power cut no other job is in progress: with two unfinished jobs nobody
    could tell which one died.
 6. A dying job's time limits count from where its body starts, after `sw_job_begin` returns.
+
+A cut in the middle of a dying job's record owes one too:
+
+```
+job 42 begins and never returns -> you write record 8 -> the power is cut after some words
+next boot: record 8 is torn, so job 42 left no valid record
+           -> write its silent record (kind 5, job 42), then send the boot report, which carries it
+```
 
 What you keep in the store while a job runs costs time there (a write is about 523 us), and the
 limits of a dying job count only from where its body starts.

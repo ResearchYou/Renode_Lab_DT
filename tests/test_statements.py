@@ -1,6 +1,7 @@
 """Each statement names every check of its level; no statement or hint holds a line of a
 reference's code or names what the references supervise or rest with."""
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -105,3 +106,32 @@ def test_the_reset_macro_fills_all_the_ram_renode_has(tmp_path):
                           ("fill64.bin", "0x10000000")):
         assert f"/{name} {address}" in macro
     assert macro.count("fill128.bin") == 2 and macro.count("fill64.bin") == 1
+
+
+def plain(level):
+    return " ".join((ROOT / STATEMENT[level]).read_text().split())
+
+
+def test_level_1_names_the_clash_and_the_frame_the_reference_reads():
+    assert "is `F4`. Do not name a helper `crc8`: Zephyr's `zephyr/sys/crc.h` declares" in plain(1)
+    reference = (ROOT / "reference/firmware-l2/src/watch.c").read_text()
+    for field in re.findall(r"esf->basic\.\w+", reference):
+        assert f"`{field}`" in plain(1)
+    assert "esf->basic.xpsr & 0x1ff) != 0" in reference and "low nine bits of `xpsr`" in plain(1)
+
+
+def test_level_2_says_what_the_limit_of_an_overflow_is_for():
+    sys.path.insert(0, str(ROOT / "trusted/model"))
+    import watch
+    text = plain(2)
+    assert f"the pump off within {watch.SAFE_OVF_US} us after the last `DEPTH` line" in text
+    assert f"The {watch.SAFE_OVF_US} us of R9 are for the pump." in text
+    words = {8: "eight", 9: "nine"}[watch.REC_WORDS]
+    took = watch.REC_WORDS * watch.WORD_US / 1000
+    assert f"about {took:.1f} ms to write ({words} words of {watch.WORD_US} us)" in text
+    assert watch.KIND["silent"] == 5 and "its silent record (kind 5, job 42)" in text
+
+
+@pytest.mark.parametrize("level", STATEMENT)
+def test_a_statement_does_not_point_into_the_graders_tree(level):
+    assert "trusted/" not in plain(level) and ".py" not in plain(level)
