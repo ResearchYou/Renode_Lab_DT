@@ -240,3 +240,14 @@ The budgets of 80 and 140 s and R14 and R15 at level 1 are in these images, so e
 could not start a process, because the kernel counts the participant user's processes over the whole node (repaired in
 labkit 1.7.1); it was flown again. The level 2 starter, flown past its red host suite, fails the eleven checks that the
 statement's table gives to the tasks, beside `host-tests`. These replace `lk12-l1` and `lk12-l2`.
+
+## Images `lk18-l1` and `lk18-l2`, built from commit `8bc04553`
+
+| Level | Tag | Digest | Rows flown |
+|---:|---|---|---|
+| 1 | `renode-lab/meterlink:lk18-l1` | `sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392` | 70: 24 wrong firmwares fail a check of the run, 9 accepted designs and the reference pass |
+| 2 | `renode-lab/meterlink:lk18-l2` | `sha256:ea5de1012f6188cbee201c98641289194bac548abbe9ba3ae036c284891d64e5` | 82: 23 wrong firmwares fail a check of the run, 15 accepted designs and the reference pass |
+
+New in them: the judge of R13 lets a meter pace the frames it sends again, two designs a level written by a worker from the
+statement alone are rows of the matrix, and the base image has labkit 1.7.1. Every design flew at seeds 1 and 2
+(`~/lab-runs/lk18mx/`); no row differs from `EXPECTED` and none was void. These replace `lk17-l1` and `lk17-l2`.

@@ -35,7 +35,7 @@ pure function is also judged in the run, by the checks on `reader.log`, which th
 ## Margins
 
 How far the reference stays from every numeric limit of `link.evaluate`, written by `tests/margins.py` from model draws
-seeds 2001 to 2200 at both levels and the reference rows on Renode (images `lk17-l1` and `lk17-l2`); the JSON is
+seeds 2001 to 2200 at both levels and the reference rows on Renode (images `lk18-l1` and `lk18-l2`); the JSON is
 `docs/margins.json`. `idle-end` has no number at level 1: the reference repeats nothing there, so it sends nothing into a
 silence.
 
@@ -53,5 +53,6 @@ silence.
 | 2 | `not-ready` | first frame after ready | at most 100000 us | 58 us | Renode seed 2 | 202 | 99.9 % |
 | 2 | `retransmit` | sent again, least | at least 150000 us | 199501 us | seed 2016 | 202 | 33.0 % |
 | 2 | `retransmit` | sent again, most | at most 350000 us | 200998 us | Renode seed 2 | 202 | 42.6 % |
+| 2 | `retransmit` | a repetition, first frame to last | at most 25000 us | 139 us | Renode seed 1 | 202 | 99.4 % |
 | 2 | `idle-end` | last frame into a silence | at most 2800000 us | 1808814 us | Renode seed 1 | 202 | 35.4 % |
 <!-- /margins -->

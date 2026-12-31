@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "de28df68",
+ "commit": "70beca42",
  "image": [
-  "renode-lab/meterlink:lk17-l1",
-  "renode-lab/meterlink:lk17-l2"
+  "renode-lab/meterlink:lk18-l1",
+  "renode-lab/meterlink:lk18-l2"
  ],
  "margins": [
   {
@@ -16,7 +16,7 @@
    "worst": 30,
    "worst_draw": "Renode seed 1",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.9997
   },
   {
@@ -29,7 +29,7 @@
    "worst": 178,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.9982
   },
   {
@@ -42,7 +42,7 @@
    "worst": 30,
    "worst_draw": "Renode seed 1",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.9997
   },
   {
@@ -55,7 +55,7 @@
    "worst": 178,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.9982
   },
   {
@@ -68,7 +68,7 @@
    "worst": 30,
    "worst_draw": "Renode seed 1",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.9997
   },
   {
@@ -81,7 +81,7 @@
    "worst": 178,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.9982
   },
   {
@@ -94,7 +94,7 @@
    "worst": 178,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.9982
   },
   {
@@ -107,7 +107,7 @@
    "worst": 310,
    "worst_draw": "Renode seed 1",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.9876
   },
   {
@@ -120,7 +120,7 @@
    "worst": 58,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.9994
   },
   {
@@ -133,7 +133,7 @@
    "worst": 199501,
    "worst_draw": "seed 2016",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.33
   },
   {
@@ -146,8 +146,21 @@
    "worst": 200998,
    "worst_draw": "Renode seed 2",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.4257
+  },
+  {
+   "check": "retransmit",
+   "level": 2,
+   "quantity": "a repetition, first frame to last",
+   "unit": "us",
+   "sense": "max",
+   "limit": 25000,
+   "worst": 139,
+   "worst_draw": "Renode seed 1",
+   "draws": 202,
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
+   "margin": 0.9944
   },
   {
    "check": "idle-end",
@@ -159,7 +172,7 @@
    "worst": 1808814,
    "worst_draw": "Renode seed 1",
    "draws": 202,
-   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk17img/l1-first, /home/ultra/lab-runs/lk17img/l2-first",
+   "drawn": "model seeds 2001 to 2200 and Renode reference rows of /home/ultra/lab-runs/lk18mx/l1-first, /home/ultra/lab-runs/lk18mx/l2-first",
    "margin": 0.354
   }
  ],
