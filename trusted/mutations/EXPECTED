@@ -27,7 +27,7 @@
 # Sections: a mutant or red-team row is at the level whose participant writes every module
 # it changes (not given there); an accepted solution is shared by all three levels.
 host-suite: native-tests
-accepted_complementary: pass note=a filter with four fixed gains; 200 of 200 native evaluations; not flown yet with these gains (0.15/0.15 for the rangefinder flew 12 of 12 on o15-l3, 33 of 40 natively)
+accepted_complementary: pass note=a filter with four fixed gains; 200 of 200 native evaluations; 6 of 6 rows pass on ud16 (seeds 1 and 2 at each level); 0.15/0.15 for the rangefinder passes 33 of 40 natively
 accepted_slow_but_right: pass note=judges the barometer every 20 ms, 0.57 s without a sample, one descent speed, climb at 1.4 m/s
 [level 1]
 altitude_loop_soft: always=anti-windup,hold-accuracy,native-tests sometimes=-

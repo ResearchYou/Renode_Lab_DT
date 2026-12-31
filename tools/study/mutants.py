@@ -180,7 +180,7 @@ def line(name: str, failed: list[set[str]], kind: str = "") -> str:
 
 
 def prepare(dest: Path, level: int | str = "1") -> None:
-    """The pack of one level for `lab batch`: the reference and its repeat row, the mutants and
+    """The pack of one level for `lab batch`: the reference and its repeat row, the starter, the mutants and
     red-team trees the rule gives this level, and every accepted solution, with their trees.
 
     The reference and accepted solutions run at seeds 1 and 2; the mutants at 1 and 2 with
@@ -198,6 +198,10 @@ def prepare(dest: Path, level: int | str = "1") -> None:
     # The control twice in one batch: its evidence (scenario.yaml, evidence_files) must be equal byte for byte.
     row("reference@s1", "reference", "QUAD_SEED=1")
     row("reference@s1-again", "reference", "QUAD_SEED=1")
+    row("reference@s2", "reference", "QUAD_SEED=2")
+    # What the participant is given, graded as it is: scenario.yaml's baseline is this row.
+    starter(level, dest / "starter")
+    row("starter@s1", "starter", "QUAD_SEED=1")
     for name in names():
         if level not in patch_levels(name):
             continue

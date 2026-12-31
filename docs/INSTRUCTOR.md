@@ -104,7 +104,7 @@ The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the 
 
 Flags:
 
-- **Every limit keeps 25 %** on the o12 images; the smallest are the missing-barometer claim (25.4 %, 0.5 of 0.67 s, seed 3), its lower bound (28 %), the climb (29 %) and the touchdown speed (29 %). No row is under 25 %.
+- **Every limit keeps 25 %** (native flights and the 18 of the `ud16` images); the smallest are the fastest descent (25.2 %), the missing-barometer claim (25.4 %, 0.5 of 0.67 s), the climb speed (26.4 %) and the touchdown speed (26.9 %). The rows under 25 % are the sensor noise seen through a correct controller: they are judged by their distance in standard deviations (least 4.7).
 - **Why two integral gains.** With 0.25 everywhere the means after the train and the drop kept 21 and 23 %; with 0.50 everywhere the fastest descent fell to 18 %. The reference uses 0.50 (`KI_V`) in the hold and 0.25 (`KI_V_SINK`) in the failsafe and when it asks for a sink above 0.5 m/s.
 - **Derived from the airframe's specification, not from the mission:** the limits marked "airframe". The statement says so. They are round numbers at 1.3 to 18 times what the reference needs.
 - **The loop latency** was measured on two flights only (o8-l1, seed 17): median 33 µs, largest 67 µs. The limit is a requirement, not a statistic.
@@ -122,7 +122,7 @@ What the limit does not demand: without integral action the error is often below
 
 ## Mutants
 
-60 mutants, four attacks and one accepted solution, all with predictions; the matrix has not run ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite.
+60 mutants, four attacks and two accepted solutions, all with predictions. On the images `ud16` (31 December, 140 rows and the controls) every row did what `EXPECTED` says at both of its seeds: 50 mutants fail a flight check, nine only the host suite, one is not required ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite.
 
 | Mutant | Level | Always fails | Note |
 |---|---|---|---|

@@ -108,10 +108,12 @@ def test_prepare_writes_the_pack_of_one_level(level, tmp_path):
     rows = [line.split("\t") for line in (pack / "ROWS.tsv").read_text().splitlines()
             if line.strip() and not line.startswith("#")]
     names = {label.split("@")[0].removesuffix("-again") for label, _tree, _env in rows}
-    assert names == set(mutants.expected(level)) | {"reference"} and len(rows) == 2 * len(names)
+    assert names == set(mutants.expected(level)) | {"reference", "starter"} and len(rows) == 2 * len(names)
     assert {path.name for path in pack.iterdir() if path.is_dir()} == names
     labels = {label: rest for label, *rest in rows}
     assert labels["reference@s1-again"] == labels["reference@s1"]
+    # The starter row is graded as a participant's submission is: no flight past a red host suite.
+    assert labels["starter@s1"] == ["starter", "QUAD_SEED=1"] and "reference@s2" in labels
     for label, tree, env in rows:
         if tree.startswith("redteam_"):
             assert label.removesuffix("-again") == f"{tree}@s{env.split()[0].removeprefix('QUAD_SEED=')}"
@@ -121,7 +123,7 @@ def test_prepare_writes_the_pack_of_one_level(level, tmp_path):
             assert env.split()[0].removeprefix("QUAD_SEED=") in ("1", "2") and "QUAD_FLY_ANYWAY=1" not in env.split()
         else:
             assert label.removesuffix("-again") == f"{tree}@s{env.split()[0].removeprefix('QUAD_SEED=')}"
-            assert (tree == "reference" or "QUAD_FLY_ANYWAY=1" in env.split())
+            assert (tree in ("reference", "starter") or "QUAD_FLY_ANYWAY=1" in env.split())
         assert (pack / tree / "src" / "control.c").is_file()
 
 
