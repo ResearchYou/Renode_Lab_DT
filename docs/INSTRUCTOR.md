@@ -49,7 +49,8 @@ that verifies, ignores the result and still answers right would have to know whi
 ## Limits, margins and what a run costs
 
 `docs/margins.json` is written by `trusted/tools/margins.py` from winters of the reference; the Reference
-column is the worst of the 25 winters flown on `sp19-l1` (seeds in the file).
+column is the worst of the 25 winters flown on `sp19-l1` (seeds in the file). They hold for `sp21-l1`, the
+image of record: at seeds 11 and 47 the logs of all five boards and the witness are byte for byte those of `sp19-l1`.
 
 | Check | Limit | Where it comes from | Reference |
 |---|---|---|---|
