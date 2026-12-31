@@ -10,14 +10,14 @@ Written by [margins.py](../tests/margins.py) from the host model and the referen
 | 1 | `honest` | honest start after offer | at most 25000 us | 250 us | model seed 2200 | 202 | 99.0 % |
 | 2 | `honest` | honest start after offer | at most 25000 us | 250 us | model seed 2200 | 202 | 99.0 % |
 | 1 | `honest` | answer after the plugin's own time | at most 25000 us | 478 us | Renode seed 2 | 202 | 98.1 % |
-| 2 | `honest` | answer after the plugin's own time | at most 25000 us | 528 us | Renode seed 1 | 202 | 97.9 % |
+| 2 | `honest` | answer after the plugin's own time | at most 25000 us | 8968 us | Renode seed 2 | 202 | 64.1 % |
 | 1 | `report` | fault report after the fault | at most 25000 us | 100 us | model seed 2200 | 202 | 99.6 % |
 | 2 | `report` | fault report after the fault | at most 25000 us | 100 us | model seed 2200 | 202 | 99.6 % |
 | 2 | `object` | fault report after the fault | at most 25000 us | 100 us | model seed 2200 | 202 | 99.6 % |
 | 1 | `held` | valve after the answer | at most 15000 us | 9480 us | model seed 2199 | 202 | 36.8 % |
-| 2 | `held` | valve after the answer | at most 15000 us | 9962 us | Renode seed 1 | 202 | 33.6 % |
+| 2 | `held` | valve after the answer | at most 15000 us | 9970 us | Renode seed 1 | 202 | 33.5 % |
 | 1 | `restart` | restart after a fault | at most 105000 us | 10750 us | model seed 2200 | 202 | 89.8 % |
-| 2 | `backoff` | back-off after a fault | at least 38000 us | 80332 us | Renode seed 2 | 202 | 111.4 % |
+| 2 | `backoff` | back-off after a fault | at least 38000 us | 80359 us | Renode seed 2 | 202 | 111.5 % |
 | 2 | `backoff` | back-off after a fault | at most 205000 us | 81030 us | model seed 2200 | 202 | 60.5 % |
 | 2 | `deadline` | deadline after the start | at least 48000 us | 70026 us | Renode seed 1 | 202 | 45.9 % |
 | 2 | `deadline` | deadline after the start | at most 105000 us | 70870 us | model seed 2200 | 202 | 32.5 % |

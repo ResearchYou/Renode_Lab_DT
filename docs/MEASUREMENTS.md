@@ -225,3 +225,12 @@ Model 3,000 seeds: reference and `always` pass 3,000/3,000; the three wrong clea
 `docs/pt03-prediction.md`). R1 `answer after the plugin's own time` on the twin: reference worst
 8968 us (margin 0.641; slowest honest job 160..519 us, margin 0.979..0.994), `always` worst
 9016 us at the slowest job (margin 0.639); model 8370 us (margin 0.665).
+
+## The matrix of pt05 (night to 1 January 2027)
+
+`~/lab-runs/pt05mx`, images `partisafe:pt05-l1` (`sha256:533b91a1d718...`, the bytes of `k19-pt03-l1`) and
+`pt05-l2` (`sha256:060aac99eb87...`) from commit 34595e02: 182 rows, no void, no mismatch against
+`trusted/mutations/EXPECTED` (level 1: 23 mutants, 7 attacks, 9 accepted designs; level 2: 31, 7 and 14). Level 1's
+`bench.log` and `plan.txt` at seeds 1 and 2 are byte for byte those of `pt02`. The least margin of the reference is
+31.9 % (heartbeat gap), at level 2 33.5 % for `held` (valve after the answer, 9.97 of 15 ms). Processor seconds: the
+reference at most 7.5 and 14.5, `poll_sleep` 10.1 and 19.7 of 40 and 80.
