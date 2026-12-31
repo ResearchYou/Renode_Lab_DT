@@ -1,0 +1,204 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l1--sofia-martins--20261231T164358Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/partisafe:pt02-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 59.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 23.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 238478,
+        "output": 2556,
+        "reasoning": 8558
+      },
+      "wall_seconds": 410.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 561369,
+        "output": 2617,
+        "reasoning": 10688
+      },
+      "wall_seconds": 422.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T16:53:18Z",
+      "minute": 59.33,
+      "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+      "wall_seconds": 19.4,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.383,
+      "memory_peak_bytes": 676470784,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T16:54:35Z",
+      "minute": 59.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+      "wall_seconds": 152.5,
+      "queue_seconds": 98.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 54.335,
+      "memory_peak_bytes": 922791936,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T16:47:32Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338"
+  ],
+  "tokens_total": {
+    "input": 799847,
+    "output": 5173,
+    "reasoning": 19246
+  },
+  "wall_seconds": 832.4,
+  "queue_seconds_total": 103.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The K_MEM_PARTITION_DEFINE macro rejected the symbol address ps_scratch in a static assertion inside arm_mpu_v7m.h; the compiler message did not explain that the start argument must be a compile-time constant integer, so I had to read output/build.log and set the partition start at runtime instead.",
+        "minutes": 12,
+        "resolved_by": "compiler error and reading output/build.log"
+      }
+    ],
+    "confusing_terms": [
+      "K_MEM_PARTITION_DEFINE start argument: the statement lists the macro but does not say the start must be a compile-time constant expression, and passing a symbol gives an unclear static-assertion error in a Zephyr header",
+      "the statement mixes level-1 jobs with level-2 terms (kobj, STOLEN, QUAR, TIMEOUT, REJECT, TOCTOU) even though the level-1 jobs table only has six kinds",
+      "TOCTOU and 'changes its answer after giving it' are mentioned in the introduction but not shown in the level-1 jobs table",
+      "z_libc_partition is mentioned under CONFIG_NEED_LIBC_MEM_PARTITION, which is not obviously enabled from prj.conf"
+    ],
+    "best_moment": "Seeing all twelve checks green and 25/25 points on the second run, especially wall-write, wall-read and the fault report passing together.",
+    "worst_moment": "The first twin run failed to build on a static assertion inside arm_mpu_v7m.h that pointed at my partition macro but did not say what was wrong.",
+    "suggestions": [
+      "Add one sentence to the problem statement that K_MEM_PARTITION_DEFINE needs a compile-time constant start, or show the runtime-assignment pattern for partitions whose base is an array symbol.",
+      "Clearly separate the level-1 jobs and statuses from the level-2 terms, or mark descoped terms as level 2 in every mention.",
+      "Explain that CONFIG_NEED_LIBC_MEM_PARTITION is enabled by CONFIG_USERSPACE in this build, or say directly that z_libc_partition is available.",
+      "Make build errors from Zephyr headers include the failing supervisor.c line and a plain-language hint when possible."
+    ],
+    "session_rules": [
+      "The typed-lines counter charges every rewritten line and turns 35 lines into 23 minutes and 54 lines into 36 minutes, which is surprising when a build fix needs just a few edits.",
+      "The hard 60-line block allowance created pressure during the fix: I had only six lines left after the first run and had to choose the smallest possible edit.",
+      "The four-run-per-block limit and 16 runs total were fine; the free check command was useful for the pure functions."
+    ],
+    "quote": "The wall around the plugin is a good way to learn memory domains and fault handling, but read the Zephyr partition macros before you type the first line."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

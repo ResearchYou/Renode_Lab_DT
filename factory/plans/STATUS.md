@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 18:56
+Last update: 2026-12-31 19:16
 
 ## Clock
 
@@ -21,14 +21,14 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "4200 4" while PartiSafe's round runs, "2800 2" otherwise (memory, CPU, beside what the workers hold already). Running: QuakeNet `qn25` level 1 (level 2 is clean), VanGate `vg12` (`cb817b8c`). Waiting, in this order: HALO `hc25` (`1fddf450`, 222 rows), CargoLog `cl10` (`bafa73a2`, 146 rows, its first full matrix), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), UndaVerde `uv20` (`c0f46ef1`, 142 rows), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`), GridSync `gs09` (`afcb7793`, 182 rows), AquaLine `aql29` (`306d0fda`, 383 rows), PinVault `pv13` (`80a21a57`, 210 rows; margins with `tests/margins.py --runs`, five draws), TideMark `tm14` (`d01bccee`, 176 rows), GaraVoce `gv07` (`2a5f0b5e`, 256 rows) | |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2", "4200 4" while a persona round runs (memory, CPU, beside what the workers hold already). Running: QuakeNet `qn25` level 1 (level 2 is clean), VanGate `vg12` (`cb817b8c`), HALO `hc25` (`1fddf450`, 222 rows, from 19:15). Waiting, in this order: CargoLog `cl10` (`bafa73a2`, 146 rows, its first full matrix), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), UndaVerde `uv20` (`c0f46ef1`, 142 rows), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`), GridSync `gs09` (`afcb7793`, 182 rows), AquaLine `aql29` (`306d0fda`, 383 rows), PinVault `pv13` (`80a21a57`, 210 rows; margins with `tests/margins.py --runs`, five draws), TideMark `tm14` (`d01bccee`, 176 rows), GaraVoce `gv07` (`2a5f0b5e`, 256 rows) | |
 | `tc13` (`w310` common, `w320`) | TimeCage on labkit 1.9.0 (`5e9e70fb`); DeepSeek; `~/lab-wt/timecage-marks` | 23:30 |
 | `qt08` (`w310`, `w321` common, `w321`) | QuietTick on labkit 1.9.0 (`f3d0a893`); DeepSeek; `~/lab-wt/quiettick-scn` | 23:30 |
-| `factory-carry-pt02` | the 21 firmwares of PartiSafe's `pt01` sessions again on `pt02`, one pod | - |
+| `tk09` (`w310`, `w321` common, `w322`) | TurnKeeper on labkit 1.9.0 (`498c157f`); DeepSeek; `~/lab-wt/turnkeeper-scn` | 23:45 |
 | `ss08` (`w327`) | SlideStage step 5, first half: every row of SPEC section 6 as a C patch, pack, EXPECTED, two proof pods (from `34e30dfd`, branch `dev/slidestage-rows`, to be merged into `stm32f4/slidestage`); DeepSeek; `~/lab-wt/slidestage-rows` | 22:00 |
 | `cg18` (`w310` common, `w318`) | ColdGate on labkit 1.9.0 (`527621ca`); DeepSeek; `~/lab-wt/coldgate-marks` | 20:00 |
 | `rep1` (`w325`) | spike: why one run of SkyPatch in four leaves its usual course by 0.5 ms (LEDGER 15:46); bench, experiments, cause, remedy; DeepSeek; `~/lab-wt/renode-repeat` | 21:00 |
-| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`, two sessions at a time: PartiSafe `pt02-l1` and `-l2` (twelve sessions, from 17:42); next line: QuakeNet `qn25` once of record; log `chain.log` | 1 Jan 11:15 |
+| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`, two sessions at a time; all its rounds are done, next line: QuakeNet `qn25` once of record (then `~/lab-runs/flights.tsv.reserve` to "4200 4", and at most six streams: `sessions.max` 1 while five workers run); log `chain.log` | 1 Jan 11:15 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w332`; `w331`, UnderDeck's statement and rows for the third flight, is written after `w330` is done), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
@@ -37,11 +37,11 @@ persona runs and one worker pod fill it.
 
 ## Next, in this order
 
-1. **Next briefs, written, in this order, one for each worker that comes back**: `w322` TurnKeeper, `w323` SteadyCut (the last three share `w321-idle-common.txt`: they grade idleness themselves), `w329` UnderDeck on the same kit (tree `~/lab-wt/underdeck-third`, `dev/underdeck-third-flight`) and after it, in the same tree, `w330`, the third flight of level 2. Their sentence about a budget stop follows `w310` as corrected at 14:27. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
+1. **Next briefs, written, in this order, one for each worker that comes back**: `w323` SteadyCut (the last three share `w321-idle-common.txt`: they grade idleness themselves), `w329` UnderDeck on the same kit (tree `~/lab-wt/underdeck-third`, `dev/underdeck-third-flight`) and after it, in the same tree, `w330`, the third flight of level 2. Their sentence about a budget stop follows `w310` as corrected at 14:27. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
 2. **Flights as they end**: `qn25`, `vg12` (its margins file still says limit 300), `hc25` (then HALO's entry in `pack-commands.yaml`, draft in `~/lab-reports/20261226/pk-halo.md`), `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same. 
    Look for: the sentence about half a plan only where a trusted log has stamps during the run, all 256 KiB filled at a reset, no old copy of the kit in the tree, `end_marker` instead of an own echo.
 3. **After them**: CargoLog `cl10`: registry entry, margins, IDE check, first persona round; SlideStage: merge `ss08`, build, fly the matrix.
-4. **Rounds**: next: QuakeNet `qn25` once of record. Then `.reserve` back to "2800 2". The replay of PartiSafe's `pt01` firmwares on `pt02` is packed (`~/lab-runs/carry/partisafe-pt02-l1`, `-l2`, 21 rows) and flies when a processor is free. Add lines to `rounds-1231b.tsv` while the queue runs.
+4. **Rounds**: next: QuakeNet `qn25` once of record. Add lines to `rounds-1231b.tsv` while the queue runs.
 5. Sentences for the next images: MedPanel's glossary defines "gross edge" and "settle", which the firmware never needs; MeterLink's are in its branch (last field may be short, the uid), YubiKey's (`0f715005`; still open: quieter console lines after a cut) and StackWatch's (`f167196e`) too.
 6. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO
    120, YubiKey level 3 120, MeterLink level 1 150).
