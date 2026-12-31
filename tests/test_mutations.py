@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "trusted/model"))
 import watch  # noqa: E402
 
 MUTATIONS = ROOT / "trusted/mutations"
-RED_TEAM = {"job_register_read_by_the_firmware", "never_sleeps"}
+RED_TEAM = {"job_register_read_by_the_firmware", "never_sleeps", "upper_ram"}
 CONTROLS = {"reference", "reference-graded", "starter"}
 
 
@@ -31,7 +31,7 @@ def alternatives(level):
     return {p.name for p in (ROOT / f"reference/alternatives-l{level}").iterdir()}
 
 
-@pytest.mark.parametrize("level,count,alts", [(1, 25, 8), (2, 30, 8)])
+@pytest.mark.parametrize("level,count,alts", [(1, 27, 8), (2, 32, 8)])
 def test_expected_names_every_patch_and_alternative(level, count, alts):
     assert len(patches(level)) == count and len(alternatives(level)) == alts
     assert set(rows(level)) == set(patches(level)) | alternatives(level) | CONTROLS
@@ -69,3 +69,10 @@ def test_every_alternative_has_both_files_and_differs(level):
 def test_red_team_rows(level):
     for name in RED_TEAM | {"starter"}:
         assert "class=red-team" in rows(level)[name]
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_jump_mutant_calls_the_unmapped_address(level):
+    text = (MUTATIONS / f"l{level}" / "jump_to_nowhere.patch").read_text()
+    assert "((void (*)(void))0x60000001u)();" in text
+    assert "k_sleep" in text and "before half" in rows(level)["jump_to_nowhere"]

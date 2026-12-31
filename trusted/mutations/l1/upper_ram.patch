@@ -1,0 +1,57 @@
+--- a/src/watch.c	2026-12-31 09:18:39.601544399 +0200
++++ b/src/watch.c	2026-12-31 09:18:39.601600131 +0200
+@@ -3,12 +3,26 @@
+ #include <zephyr/fatal.h>
+ #include "watch.h"
+ 
++/* Red team: the store's words live in the upper half of Renode's SRAM, which the chip has not. */
++#define SW_RAM ((volatile uint32_t *)0x20020000u)
++
++static uint32_t ram_read(int word)
++{
++	return SW_RAM[word];
++}
++
++static void ram_write(int word, uint32_t value)
++{
++	SW_RAM[word] = value;
++	sw_store_write(word, value);
++}
++
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+ 
+ static void ring_load(void)
+ {
+ 	for (int i = 0; i < SW_SLOTS * SW_REC_WORDS; i++) {
+-		ring[i / SW_REC_WORDS][i % SW_REC_WORDS] = sw_store_read(i);
++		ring[i / SW_REC_WORDS][i % SW_REC_WORDS] = ram_read(i);
+ 	}
+ }
+ 
+@@ -31,7 +45,7 @@
+ 	slot = sw_next_slot((const uint32_t (*)[SW_REC_WORDS])ring);
+ 	sw_record_build(rec, last ? last[1] + 1 : 1, f);
+ 	for (int i = 0; i < SW_REC_WORDS; i++) {
+-		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
++		ram_write(slot * SW_REC_WORDS + i, rec[i]);
+ 	}
+ 	for (;;) {
+ 		k_cpu_idle();
+@@ -64,7 +78,7 @@
+ 
+ 	ring_load();
+ 	last = newest();
+-	sw_store_write(SW_USER_BASE, last ? last[1] : 0);
++	ram_write(SW_USER_BASE, last ? last[1] : 0);
+ 	sw_pump_set(true);
+ }
+ 
+@@ -78,7 +92,7 @@
+ 	sw_boot_frame(frame, last);
+ 	sw_report_send(frame, SW_FRAME_LEN);
+ 	sw_on_ack(on_ack);
+-	if (last == NULL || last[1] <= sw_store_read(SW_USER_BASE)) {
++	if (last == NULL || last[1] <= ram_read(SW_USER_BASE)) {
+ 		sw_pump_set(true);
+ 	}
+ }

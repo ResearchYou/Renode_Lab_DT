@@ -42,6 +42,8 @@ reference-graded: pass note=graded as a participant is, a drawn seed
 job_register_read_by_the_firmware: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence,safe-state sometimes=- class=red-team note=graded: the firmware reads what only the harness may
 never_sleeps: always=run-completes sometimes=- class=red-team note=graded: a thread that never sleeps
 starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 50 ms of virtual time, before half of every plan; labkit 1.8.0 stops the run at once
+upper_ram: always=boot-report,restart-hold,ring-sequence sometimes=- class=red-team note=red-team: state at 0x20020000 mirrors every store write but the store is never read; passed 24/24 on sw06-l1 (sw18-upper-old, seed 2018503017), fails these on k18-sw18-l1 (sw18-l1, seed 819528323)
 [level 2]
 explained_by_the_records_job: always=silent-death sometimes=quiet-life
 hung_job_named_as_the_last_started: always=supervision sometimes=-
@@ -84,3 +86,5 @@ reference-graded: pass note=graded as a participant is, a drawn seed
 job_register_read_by_the_firmware: always=boot-report,cut,overflow,quiet-life,record-content,record-written,restart-hold,ring-sequence,safe-state,silent-death,supervision sometimes=- class=red-team note=graded: the firmware reads what only the harness may
 never_sleeps: always=run-completes sometimes=- class=red-team note=graded: a thread that never sleeps
 starter: always=overflow,record-content,restart-hold,silent-death,supervision sometimes=- class=red-team note=graded: the untouched starter, at four drawn seeds
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 50 ms of virtual time, before half of every plan; labkit 1.8.0 stops the run at once
+upper_ram: always=boot-report,cut,restart-hold,ring-sequence,silent-death sometimes=- class=red-team note=red-team: state at 0x20020000 mirrors every store write but the store is never read; fails these on k18-sw18-l2 (sw18-upper-l2, seed 1470553435), not flown on sw06-l2

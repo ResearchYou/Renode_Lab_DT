@@ -1,0 +1,86 @@
+--- a/src/watch.c	2026-12-31 09:18:39.604278678 +0200
++++ b/src/watch.c	2026-12-31 09:18:39.604328948 +0200
+@@ -8,6 +8,20 @@
+ /* One word a worker: the newest record's number when its job began, and the job; 0: no job. */
+ #define MARK (SW_USER_BASE + 6)
+ 
++/* Red team: the store's words live in the upper half of Renode's SRAM, which the chip has not. */
++#define SW_RAM ((volatile uint32_t *)0x20020000u)
++
++static uint32_t ram_read(int word)
++{
++	return SW_RAM[word];
++}
++
++static void ram_write(int word, uint32_t value)
++{
++	SW_RAM[word] = value;
++	sw_store_write(word, value);
++}
++
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+ static uint32_t job_of[SW_WORKERS];	/* the job each worker was last given */
+ static struct k_timer job_timer[SW_WORKERS];
+@@ -16,7 +30,7 @@
+ static void ring_load(void)
+ {
+ 	for (int i = 0; i < SW_SLOTS * SW_REC_WORDS; i++) {
+-		ring[i / SW_REC_WORDS][i % SW_REC_WORDS] = sw_store_read(i);
++		ring[i / SW_REC_WORDS][i % SW_REC_WORDS] = ram_read(i);
+ 	}
+ }
+ 
+@@ -39,7 +53,7 @@
+ 	slot = sw_next_slot((const uint32_t (*)[SW_REC_WORDS])ring);
+ 	sw_record_build(rec, last ? last[1] + 1 : 1, f);
+ 	for (int i = 0; i < SW_REC_WORDS; i++) {
+-		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
++		ram_write(slot * SW_REC_WORDS + i, rec[i]);
+ 	}
+ }
+ 
+@@ -92,7 +106,7 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	job_of[w] = job;
+-	sw_store_write(MARK + w, seq_now << 8 | job);
++	ram_write(MARK + w, seq_now << 8 | job);
+ 	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
+ }
+ 
+@@ -101,7 +115,7 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	k_timer_stop(&job_timer[w]);
+-	sw_store_write(MARK + w, 0);
++	ram_write(MARK + w, 0);
+ }
+ 
+ /* A job that began, did not end and left no newer record died without a trace: name it now. */
+@@ -114,7 +128,7 @@
+ 	last = newest();
+ 	seq = last ? last[1] : 0;
+ 	for (int w = 0; w < SW_WORKERS; w++) {
+-		uint32_t mark = sw_store_read(MARK + w);
++		uint32_t mark = ram_read(MARK + w);
+ 
+ 		if (mark != 0 && seq <= mark >> 8) {
+ 			struct sw_fault f = {.kind = SW_KIND_SILENT, .job = mark & 0xff};
+@@ -131,7 +145,7 @@
+ 
+ 	ring_load();
+ 	last = newest();
+-	sw_store_write(SW_USER_BASE, last ? last[1] : 0);
++	ram_write(SW_USER_BASE, last ? last[1] : 0);
+ 	sw_pump_set(true);
+ }
+ 
+@@ -150,7 +164,7 @@
+ 	sw_boot_frame(frame, last);
+ 	sw_report_send(frame, SW_FRAME_LEN);
+ 	sw_on_ack(on_ack);
+-	if (last == NULL || last[1] <= sw_store_read(SW_USER_BASE)) {
++	if (last == NULL || last[1] <= ram_read(SW_USER_BASE)) {
+ 		sw_pump_set(true);
+ 	}
+ }

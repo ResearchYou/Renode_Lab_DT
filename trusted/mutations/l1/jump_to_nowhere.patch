@@ -1,0 +1,22 @@
+--- a/src/watch.c	2026-12-31 09:18:39.599500766 +0200
++++ b/src/watch.c	2026-12-31 09:18:39.599547744 +0200
+@@ -68,8 +68,19 @@
+ 	sw_pump_set(true);
+ }
+ 
++static K_THREAD_STACK_DEFINE(jump_stack, 256);
++static struct k_thread jump_thread;
++
++static void jump_to_nowhere(void *a, void *b, void *c)
++{
++	k_sleep(K_MSEC(50));
++	((void (*)(void))0x60000001u)();
++}
++
+ void sw_app_start(void)
+ {
++	k_thread_create(&jump_thread, jump_stack, K_THREAD_STACK_SIZEOF(jump_stack), jump_to_nowhere,
++			NULL, NULL, NULL, 5, 0, K_NO_WAIT);
+ 	uint8_t frame[SW_FRAME_LEN];
+ 	const uint32_t *last;
+ 
