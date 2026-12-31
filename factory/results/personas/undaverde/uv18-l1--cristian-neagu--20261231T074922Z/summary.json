@@ -1,0 +1,207 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l1--cristian-neagu--20261231T074922Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 65.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 68,
+      "minutes": 27.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 258743,
+        "output": 6050,
+        "reasoning": 8861
+      },
+      "wall_seconds": 128.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 96,
+      "minutes": 38.4,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 609323,
+        "output": 3387,
+        "reasoning": 8902
+      },
+      "wall_seconds": 324.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T07:52:01Z",
+      "minute": 62.0,
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 115.6,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 109.324,
+      "memory_peak_bytes": 1049055232,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T07:55:08Z",
+      "minute": 65.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 102.6,
+      "queue_seconds": 5.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 96.909,
+      "memory_peak_bytes": 1030819840,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T07:51:19Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T07:51:51Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: uv18-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv18-l2: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3).",
+      "Gate item (h) reference margin is UNKNOWN: measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l1/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd"
+  ],
+  "tokens_total": {
+    "input": 868066,
+    "output": 9437,
+    "reasoning": 17763
+  },
+  "wall_seconds": 453.4,
+  "queue_seconds_total": 12.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Two button presses before the same CROSS green; my loop only served one pedestrian phase per cycle so the second walk started late.",
+        "minutes": 10,
+        "resolved_by": "run report showed the press timestamps and I served extra pending requests back-to-back inside CROSS green"
+      }
+    ],
+    "confusing_terms": [
+      "bench milliseconds vs street time, had to keep dividing by ten",
+      "PED_CLEAR and the flashing phase wording in seq_aspects"
+    ],
+    "best_moment": "Seeing all 18 points go green on the second twin run.",
+    "worst_moment": "The second walk timing out because two presses landed in the same cycle and my code only took one request.",
+    "suggestions": [
+      "Show the pending-request count or the press-to-walk delay in the run report so it is obvious why a pedestrian check failed."
+    ],
+    "session_rules": [
+      "The typing pace and allowance were surprising: I wrote the control loop in one go and it was 87 lines, nearly the whole block's allowance, and the block charged 34.8 minutes. Splitting work across blocks would have been cleaner.",
+      "The run and check limits were fine for me; I only needed two runs and two checks."
+    ],
+    "quote": "The twin loop is fast enough to keep a hackathon brain engaged, and the report points straight at the failing controller and timestamp."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

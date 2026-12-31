@@ -24,7 +24,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | CarpatSat | record cafe4a4 (carpatsat/scenario), level 1: cs17-l1, level 2: cs17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 4c1767e (dev/tidemark-pace-marks), level 1: tm13-l1, level 2: tm13-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| UndaVerde | record 44deeb1 (undaverde/scenario), level 1: uv18-l1, level 2: uv18-l2, level 3: uv18-l3 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | UNKNOWN | PASS | PASS | PASS | PASS | PASS |
+| UndaVerde | record 145c9d3 (undaverde/scenario), level 1: uv18-l1, level 2: uv18-l2, level 3: uv18-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuietTick | record f3d0a89 (quiettick/scenario), level 1: qt07d-l1, level 2: qt07d-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record a08be5f (stackwatch/scenario), level 1: sw06-l1, level 2: sw06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -81,9 +81,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | TideMark | 4c1767e | 2 | `tm13-l2` | 9733183cd80e | 2f1a276 | no, but nothing that goes into the image differs |
 | ColdGate | 2755fca | 1 | `cg17-l1` | 93b667f91533 | 5dc4e18 | no, but nothing that goes into the image differs |
 | ColdGate | 2755fca | 2 | `cg17-l2` | 3f8c4be75dc3 | 5dc4e18 | no, but nothing that goes into the image differs |
-| UndaVerde | 44deeb1 | 1 | `uv18-l1` | 55e5c2e55fcc | 5fb8d66 | no, but nothing that goes into the image differs |
-| UndaVerde | 44deeb1 | 2 | `uv18-l2` | b4986d185996 | 5fb8d66 | no, but nothing that goes into the image differs |
-| UndaVerde | 44deeb1 | 3 | `uv18-l3` | 855caf3ab004 | 5fb8d66 | no, but nothing that goes into the image differs |
+| UndaVerde | 145c9d3 | 1 | `uv18-l1` | 55e5c2e55fcc | 5fb8d66 | no, but nothing that goes into the image differs |
+| UndaVerde | 145c9d3 | 2 | `uv18-l2` | b4986d185996 | 5fb8d66 | no, but nothing that goes into the image differs |
+| UndaVerde | 145c9d3 | 3 | `uv18-l3` | 855caf3ab004 | 5fb8d66 | no, but nothing that goes into the image differs |
 | TimeCage | 5e9e70f | 1 | `tc12-l1` | 98da97945ac9 | bf78e50 | no, but nothing that goes into the image differs |
 | TimeCage | 5e9e70f | 2 | `tc12-l2` | b4e75f4c1103 | bf78e50 | no, but nothing that goes into the image differs |
 | TimeCage | 5e9e70f | 3 | `tc12-l3` | 7ca0cd8a9a5c | bf78e50 | no, but nothing that goes into the image differs |
@@ -630,7 +630,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cg17-l1: cg17/l1-pair-1951 reference@s1 and cg17/l1-pair-1951 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cg17-l2: cg17/l2-pair-1951 reference@s1 and cg17/l2-pair-1951 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
 
-## UndaVerde: record 44deeb1 (undaverde/scenario), level 1: uv18-l1, level 2: uv18-l2, level 3: uv18-l3
+## UndaVerde: record 145c9d3 (undaverde/scenario), level 1: uv18-l1, level 2: uv18-l2, level 3: uv18-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 157 typed lines (firmware to reference/firmware-l1); limit 250
@@ -647,18 +647,18 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
-- (g) ceiling and floor: **FAIL-EASY**. uv18-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv18-l2: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3)
-- (h) reference margin: **UNKNOWN**. measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 3 (uv18-l3); uv18-l1: 4 of 4 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 4 sessions; uv18-l2: 3 of 3 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 3 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3)
+- (h) reference margin: **PASS**. measured on uv18-l1, uv18-l2, uv18-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:53; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:50; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. uv18-l1 = commit 5fb8d66, digest 55e5c2e55fcc (as the caller of lab build said); not the head 44deeb1, but nothing that goes into the image differs
-  - level 2: PASS. uv18-l2 = commit 5fb8d66, digest b4986d185996 (as the caller of lab build said); not the head 44deeb1, but nothing that goes into the image differs
-  - level 3: PASS. uv18-l3 = commit 5fb8d66, digest 855caf3ab004 (as the caller of lab build said); not the head 44deeb1, but nothing that goes into the image differs
+  - level 1: PASS. uv18-l1 = commit 5fb8d66, digest 55e5c2e55fcc (as the caller of lab build said); not the head 145c9d3, but nothing that goes into the image differs
+  - level 2: PASS. uv18-l2 = commit 5fb8d66, digest b4986d185996 (as the caller of lab build said); not the head 145c9d3, but nothing that goes into the image differs
+  - level 3: PASS. uv18-l3 = commit 5fb8d66, digest 855caf3ab004 (as the caller of lab build said); not the head 145c9d3, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
   - level 1: PASS. uv18-l1 55e5c2e55fcc: reference passed 21, starter failed 2, 22 of 22 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
   - level 2: PASS. uv18-l2 b4986d185996: reference passed 21, starter failed 2, 17 of 17 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
-  - level 3: PASS. uv18-l3 855caf3ab004: reference passed 3, starter failed 2, 8 of 8 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
+  - level 3: PASS. uv18-l3 855caf3ab004: reference passed 21, starter failed 2, 8 of 8 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; uv18-l1: uv18mx/l1-first reference@s1 and uv18mx/l1-first reference@s1-again left the same evidence: run1/bus.log, run1/console0.log, run1/console1.log, run1/console2.log and 18 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; uv18-l2: uv18mx/l2-first reference@s1 and uv18mx/l2-first reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more

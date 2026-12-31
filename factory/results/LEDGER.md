@@ -5382,3 +5382,12 @@ fallback rule); I did the rest of the queue myself.
   line cut a console marker in two (YubiKey, one run in 200): both do now, and HALO's advice about loops no longer follows a jump to nowhere. Committed: GhostTag `7306b117` (362 tests; `gt28`, 213 rows, waits in the list of
   flights), HALO `1287a630` (384 tests; its matrix waits for one committed pack command, `w276`).
 - **UndaVerde's rounds**: the first two sessions passed (58 and 88 minutes, no hint; level 2 at the third run).
+
+## 31 Dec 09:58: UndaVerde's margins on `uv18`, and a budget that measures the cluster
+
+- **`uv18s`**: 60 of 60 runs of the reference pass (20 seeds a level), none of the 52 worst values moved against `uv17`; smallest margin 29.9 % (record `145c9d35`).
+- **Processor time moved, and only that**: the same 20 seeds took at most 147, 179 and 213 s on `uv17` and 152, 207 and **282 s of 320** on `uv18`, because six pods and two more matrices began at 09:13; the last rows of the same pods took a fifth to a third
+  less. No run was stopped. But the budget has to let a right firmware through on a loaded node and stop a spinning one before half of its plan, and here the two nearly meet. A slower right design would get a void run, which costs a participant five minutes each time.
+- **Decision**: the kit gets a measure that does not depend on the load, the instructions the emulated core executed (`w304-kt19`, labkit 1.9.0, opt-in). A sleeping firmware executes 3.5 k a virtual second, a 1 ms poller 877 k, a loop that never sleeps 100 M (tickless spike).
+  A share of busy time over a limit then ends the run at the first pace mark, with the reason in plain words, and the processor budget only ever voids. The brief begins with a probe that can stop it: same integers in two runs, logs unchanged by the reading.
+- Briefed besides: `w303-pb09`, PartiSafe's design document, evidence table and hints, each hint tied to a row of the host model.

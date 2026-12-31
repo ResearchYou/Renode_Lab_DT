@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 66,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Two button presses before the same CROSS green; my loop only served one pedestrian phase per cycle so the second walk started late.", "minutes": 10, "resolved_by": "run report showed the press timestamps and I served extra pending requests back-to-back inside CROSS green"}],
+  "confusing_terms": ["bench milliseconds vs street time, had to keep dividing by ten", "PED_CLEAR and the flashing phase wording in seq_aspects"],
+  "best_moment": "Seeing all 18 points go green on the second twin run.",
+  "worst_moment": "The second walk timing out because two presses landed in the same cycle and my code only took one request.",
+  "suggestions": ["Show the pending-request count or the press-to-walk delay in the run report so it is obvious why a pedestrian check failed."],
+  "session_rules": ["The typing pace and allowance were surprising: I wrote the control loop in one go and it was 87 lines, nearly the whole block's allowance, and the block charged 34.8 minutes. Splitting work across blocks would have been cleaner.", "The run and check limits were fine for me; I only needed two runs and two checks."],
+  "quote": "The twin loop is fast enough to keep a hackathon brain engaged, and the report points straight at the failing controller and timestamp."
+}
