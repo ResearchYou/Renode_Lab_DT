@@ -66,7 +66,7 @@ scenarios:
     personas: vangate
     image: vangate
     replay:    {past_red_suite: VG_FULL=1, seed: VG_SEED}
-    record:    {worktree: ~/lab-audit/vangate, ref: d1cfece2, images: {1: vg10-l1, 2: vg10-l2, 3: vg10-l3}}   # vg09 (a2799f5b) until 27 Dec 00:07
+    record:    {worktree: ~/lab-audit/vangate, ref: af290b34, images: {1: vg11-l1, 2: vg11-l2, 3: vg11-l3}}   # vg10 (d1cfece2) until 31 Dec 02:15
   yubikey:
     title: YubiKey
     personas: yubikey
@@ -90,8 +90,8 @@ scenarios:
     personas: meterlink
     image: meterlink
     replay:    {past_red_suite: ML_RUN_ANYWAY=1, seed: ML_SEED}
-    # 30 Dec 15:05: lk17 (R14, R15 at level 1; budgets 80 and 140 s): both matrices clean (140 rows), margins 33 % and more.
-    record:    {worktree: ~/lab-wt/meterlink-scn, ref: 8f511ae9, images: {1: lk17-l1, 2: lk17-l2}}   # lk12 (d1ba8d47) until then
+    # 31 Dec 02:19: lk18 (paced repetitions; designs written from the statement alone): both matrices clean (152 rows), margins 33 % and more.
+    record:    {worktree: ~/lab-wt/meterlink-scn, ref: 53b6756b, images: {1: lk18-l1, 2: lk18-l2}}   # lk17 (8f511ae9) from 30 Dec 15:05
   medpanel:
     title: MedPanel
     personas: medpanel

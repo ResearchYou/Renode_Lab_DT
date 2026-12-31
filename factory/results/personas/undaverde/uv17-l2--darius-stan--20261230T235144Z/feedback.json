@@ -1,0 +1,31 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 107,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 2
+  },
+  "sus": [3, 4, 3, 4, 3, 3, 3, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "The first grid alignment window was too wide, so MAIN green was 5+ ms off and sometimes missed and waited a whole extra cycle (15844 ms cycle).", "minutes": 20, "resolved_by": "own experiment with the report numbers"},
+    {"what": "C types and pointers in control.c and frame.c were unfamiliar, especially int64_t for times and uint8_t buffers.", "minutes": 25, "resolved_by": "copying the patterns from the existing level 1 code"},
+    {"what": "Hints 2, 3 and 4 were all about frame.c which I already solved, so they did not help with the bus/control part.", "minutes": 5, "resolved_by": "reading control.c and corridor.h myself"}
+  ],
+  "confusing_terms": ["PH_WAIT_ALIGN", "slew ppm", "corridor grid", "holdover", "CRC-16/CCITT-FALSE", "offset_ms"],
+  "best_moment": "When the twin went from 18/34 to 34/34 in one submit after fixing the alignment window.",
+  "worst_moment": "When I broke two level 1 checks and the cycle lasted 15844 ms — I thought the C code was right and the sim was mocking me.",
+  "suggestions": [
+    "Put the hint topics next to the hint numbers so I don't waste hints on something I already did.",
+    "Give the frame layout and example bytes closer to the code.",
+    "More worked examples instead of long paragraphs."
+  ],
+  "quote": "The twin is a cool sim and the verdicts are clear, but the problem text is huge and the C stuff is painful if you only know Python."
+}

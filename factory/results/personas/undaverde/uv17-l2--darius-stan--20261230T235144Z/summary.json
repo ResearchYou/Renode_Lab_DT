@@ -1,0 +1,281 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l2--darius-stan--20261230T235144Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 107.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 163236,
+        "output": 2509,
+        "reasoning": 855
+      },
+      "wall_seconds": 50.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 103685,
+        "output": 908,
+        "reasoning": 321
+      },
+      "wall_seconds": 225.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 453266,
+        "output": 3856,
+        "reasoning": 7212
+      },
+      "wall_seconds": 83.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 23,
+      "minutes": 23.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 304137,
+        "output": 2866,
+        "reasoning": 5807
+      },
+      "wall_seconds": 631.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:52:40Z",
+      "minute": 28.0,
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 213.5,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 208.791,
+      "memory_peak_bytes": 1058177024,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-30T23:57:48Z",
+      "minute": 84.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 219.0,
+      "queue_seconds": 7.0,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 211.962,
+      "memory_peak_bytes": 1079214080,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T00:02:09Z",
+      "minute": 107.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 360.9,
+      "queue_seconds": 151.7,
+      "n": 3,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 209.228,
+      "memory_peak_bytes": 1063092224,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 2,
+      "at": "2026-12-30T23:56:15Z"
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "at": "2026-12-30T23:56:23Z"
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "at": "2026-12-30T23:56:24Z"
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "at": "2026-12-30T23:56:26Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T23:52:22Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (uv17-l2), level 3 (uv17-l3); uv17-l1: 4 of 4 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 4 sessions; uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l2-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00"
+  ],
+  "tokens_total": {
+    "input": 1024324,
+    "output": 10139,
+    "reasoning": 14195
+  },
+  "wall_seconds": 991.4,
+  "queue_seconds_total": 163.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 107,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 2
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "The first grid alignment window was too wide, so MAIN green was 5+ ms off and sometimes missed and waited a whole extra cycle (15844 ms cycle).",
+        "minutes": 20,
+        "resolved_by": "own experiment with the report numbers"
+      },
+      {
+        "what": "C types and pointers in control.c and frame.c were unfamiliar, especially int64_t for times and uint8_t buffers.",
+        "minutes": 25,
+        "resolved_by": "copying the patterns from the existing level 1 code"
+      },
+      {
+        "what": "Hints 2, 3 and 4 were all about frame.c which I already solved, so they did not help with the bus/control part.",
+        "minutes": 5,
+        "resolved_by": "reading control.c and corridor.h myself"
+      }
+    ],
+    "confusing_terms": [
+      "PH_WAIT_ALIGN",
+      "slew ppm",
+      "corridor grid",
+      "holdover",
+      "CRC-16/CCITT-FALSE",
+      "offset_ms"
+    ],
+    "best_moment": "When the twin went from 18/34 to 34/34 in one submit after fixing the alignment window.",
+    "worst_moment": "When I broke two level 1 checks and the cycle lasted 15844 ms \u2014 I thought the C code was right and the sim was mocking me.",
+    "suggestions": [
+      "Put the hint topics next to the hint numbers so I don't waste hints on something I already did.",
+      "Give the frame layout and example bytes closer to the code.",
+      "More worked examples instead of long paragraphs."
+    ],
+    "quote": "The twin is a cool sim and the verdicts are clear, but the problem text is huge and the C stuff is painful if you only know Python."
+  },
+  "feedback_problems": [],
+  "sus": 35.0
+}

@@ -733,13 +733,20 @@ def run_all(args: argparse.Namespace, runs_root: Path) -> int:
             rows.append(Path(text).expanduser() if text.startswith(("~", "/")) else pack / text)
         return rows
 
-    def expected_of(worktree: Path, entries: Any) -> list[Path]:
+    held = tempfile.TemporaryDirectory(prefix="pack-check-expected-")  # removed when run_all returns
+
+    def expected_of(worktree: Path, entries: Any, rev: str | None = None) -> list[Path]:
+        """The EXPECTED files: of the worktree, or of expected_commit when the worktree is already
+        ahead of the image of record (a row written for the next image was never flown)."""
         expected = []
-        for entry in entries or []:
+        for number, entry in enumerate(entries or []):
             text = str(entry)
             candidate = Path(text).expanduser()
             if not text.startswith(("~", "/")):
                 candidate = worktree / text
+                if rev:
+                    candidate = Path(held.name) / f"{worktree.name}-{number}"
+                    candidate.write_text(lab_runs.git(worktree, "show", f"{rev}:{text}"), encoding="utf-8")
             expected.append(candidate)
         return expected
 
@@ -750,6 +757,7 @@ def run_all(args: argparse.Namespace, runs_root: Path) -> int:
             continue
         worktree = Path(str(spec["worktree"])).expanduser()
         commit = str(spec.get("commit") or "HEAD")
+        expected_commit = str(spec["expected_commit"]) if spec.get("expected_commit") else None
         generator = str(spec["generator"])
         levels: list[tuple[str, int, dict[str, Any]]] = []
         for key, level_spec in (spec.get("levels") or {}).items():
@@ -775,7 +783,7 @@ def run_all(args: argparse.Namespace, runs_root: Path) -> int:
                     worktree=worktree, commit=commit, level=level_number, pack=pack,
                     rows=rows_of(pack, level_spec.get("rows")), generate=generator,
                     given=list(level_spec.get("given") or []), image=level_spec.get("image"),
-                    expected=expected_of(worktree, level_spec.get("expected")), json=False,
+                    expected=expected_of(worktree, level_spec.get("expected"), expected_commit), json=False,
                     no_controls=bool(level_spec.get("no_controls", False)),
                     all_=False, scenario=None, file=None)
                 result = run_check(level_args, runs_root, quiet=True)
@@ -806,7 +814,7 @@ def run_all(args: argparse.Namespace, runs_root: Path) -> int:
                     str(extra.get("generator") or generator), tuple(given), image,
                     frozenset(extra.get("replaces") or [])))
             result = run_level_packs(packs, level_number,
-                                     expected_of(worktree, level_spec.get("expected")),
+                                     expected_of(worktree, level_spec.get("expected"), expected_commit),
                                      bool(level_spec.get("no_controls", False)), runs_root)
             parts = [f"{pack_name} {count}" for pack_name, count in result.get("packs", [])]
             if result.get("replaced"):

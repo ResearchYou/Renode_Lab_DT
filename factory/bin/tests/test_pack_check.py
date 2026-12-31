@@ -697,3 +697,23 @@ def test_level_without_supplementary_pack_prints_as_before(repo: Path, tmp_path:
     code, out = run(capsys, ["--all", "--file", str(yaml_file)])
     assert code == 0, out
     assert out == "Demo level 1: OK labels 4\n"
+
+
+def test_expected_is_read_at_the_named_commit(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A row written in the worktree for the next image was never flown: expected_commit names the
+    commit whose EXPECTED the packs of the image of record are held to."""
+    good = tmp_path / "good"
+    generate(repo, good)
+    (repo / "EXPECTED").write_text("mut_a: always=run sometimes=-\nmut_b: always=run sometimes=-\n")
+    subprocess.run(["git", "-C", str(repo), "add", "EXPECTED"], check=True)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "expected"],
+                   check=True)
+    with (repo / "EXPECTED").open("a") as expected:
+        expected.write("mut_next: always=run sometimes=-\n")
+    level = {"1": {"pack": good, "rows": ["ROWS.tsv"], "given": [], "expected": ["EXPECTED"]}}
+    yaml_file = scenario_yaml(tmp_path, repo, level, [])
+    code, out = run(capsys, ["--all", "--file", str(yaml_file)])
+    assert code == 1 and "expected missing 1" in out, out
+    yaml_file.write_text(yaml_file.read_text().replace("    commit: HEAD\n", "    commit: HEAD\n    expected_commit: HEAD\n"))
+    code, out = run(capsys, ["--all", "--file", str(yaml_file)])
+    assert code == 0 and out.splitlines() == ["Demo level 1: OK labels 4"], out

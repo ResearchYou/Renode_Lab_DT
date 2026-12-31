@@ -1,0 +1,31 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 4, 3, 3, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The typing-line meter refused check at 144 lines and again at 141; it was not obvious which rewritten lines counted.", "minutes": 5, "resolved_by": "compacting a few lines after re-reading the quota message"}
+  ],
+  "confusing_terms": [
+    "typed lines counted as new or rewritten versus deleted/moved lines",
+    "bench milliseconds versus street time"
+  ],
+  "best_moment": "The first twin run came back 39/39 with plan change and preemption passing on the first attempt.",
+  "worst_moment": "Being blocked by the typing-line allowance four lines over the limit before I could even run check.",
+  "suggestions": [
+    "Show a diff or breakdown of which lines count toward the typing allowance before rejecting a command.",
+    "Do not charge 40 minutes for a block just because the character wrote a single large chunk of code."
+  ],
+  "quote": "The signal-control logic is a clean state-machine problem and it passed first try, but that typing-line meter is nothing like any tool I use at work."
+}

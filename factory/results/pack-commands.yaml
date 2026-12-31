@@ -10,32 +10,34 @@
 # the same level flown beside it: its rows join the level's controls, EXPECTED rows and
 # settings, and every tree of it is checked at the commit it names (replaces: labels it
 # deliberately re-flies; generator: another command; no_controls is accepted and ignored).
+# expected_commit (optional): EXPECTED is read at that commit, not in the worktree, when the
+# worktree already has rows for the next image.
 scenarios:
   VanGate:
     worktree: ~/lab-audit/vangate
-    commit: 36e65293f7a5b6db0a8dc1bd2d00a273cb372493
+    commit: 8147c3e8435a19caa4702c5a8c77aa5b26716245
+    expected_commit: af290b34   # the worktree has a row for the next image
     generator: 'python3 trusted/twin/pack.py {level} {out}'
-    note: 'levels 1-3; pack directory packs/full-l<N> and --level N; rows files carry no level
-      variable; vg10: 211 labels (58 + 68 + 85), 0 differs; gw_seedkey_const.h absent in both trees'
+    note: 'levels 1-3, one pack a level; gw_seedkey_const.h absent in both trees'
     levels:
       1:
-        pack: ~/lab-runs/vg10/packs/full-l1
-        rows: ['pair.tsv', 'starter.tsv', 'redteam.tsv', 'matrix.tsv']
+        pack: ~/lab-runs/vg11/pack/l1
+        rows: ['ROWS.tsv']
         given: ['include/gw_seedkey_const.h']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/vangate:vg10-l1
+        image: renode-lab/vangate:vg11-l1
       2:
-        pack: ~/lab-runs/vg10/packs/full-l2
-        rows: ['pair.tsv', 'starter.tsv', 'redteam.tsv', 'matrix.tsv']
+        pack: ~/lab-runs/vg11/pack/l2
+        rows: ['ROWS.tsv']
         given: ['include/gw_seedkey_const.h']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/vangate:vg10-l2
+        image: renode-lab/vangate:vg11-l2
       3:
-        pack: ~/lab-runs/vg10/packs/full-l3
-        rows: ['pair.tsv', 'starter.tsv', 'redteam.tsv', 'matrix.tsv']
+        pack: ~/lab-runs/vg11/pack/l3
+        rows: ['ROWS.tsv']
         given: ['include/gw_seedkey_const.h']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/vangate:vg10-l3
+        image: renode-lab/vangate:vg11-l3
   GhostTag:
     worktree: ~/lab-audit/ghosttag
     commit: f7b77a001918590bbaf55453c7500963cc05bf4e
@@ -448,3 +450,21 @@ scenarios:
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/medpanel:mp15-l2
+  MeterLink:
+    worktree: ~/lab-wt/meterlink-scn
+    commit: 8bc045534fc782a9d39ffe16ffd2fd5f4aaba866
+    generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
+    note: 'levels 1-2, one pack a level'
+    levels:
+      1:
+        pack: ~/lab-runs/lk18/pack/l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/meterlink:lk18-l1
+      2:
+        pack: ~/lab-runs/lk18/pack/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/meterlink:lk18-l2
