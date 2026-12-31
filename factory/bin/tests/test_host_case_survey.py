@@ -38,3 +38,7 @@ def test_a_draw_that_ends_in_an_error_is_red(tmp_path, text, word):
 
 def test_a_suite_that_cannot_be_read_is_said(tmp_path):
     assert "error" in survey.survey(tree(tmp_path, "import no_such_module\n"), 1, 0.1)
+
+
+def test_a_suite_of_another_kind_is_no_error(tmp_path):
+    assert survey.survey(tree(tmp_path, "def judge(box):\n    return None\n"), 1, 0.1) == {"none": True}

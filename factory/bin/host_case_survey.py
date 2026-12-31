@@ -36,7 +36,9 @@ def draw_many(tree: Path, level: int, seconds: float) -> dict[str, Any]:
     import importlib
 
     module = importlib.import_module(suite.stem)
-    build = getattr(module, "cases", None) or module.build
+    build = getattr(module, "cases", None) or getattr(module, "build", None)
+    if build is None:
+        return {"none": True}  # PressGuard judges with its own C suite
     names = list(inspect.signature(build).parameters)
     failed: collections.Counter[str] = collections.Counter()
     first: dict[str, int] = {}
@@ -98,6 +100,9 @@ def main() -> int:
     red = 0
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         for (tree, level), got in zip(todo, pool.map(lambda job: survey(*job, args.seconds), todo)):
+            if got.get("none"):
+                print(f"{tree.name} level {level}: no suite of labkit cases")
+                continue
             red += bool(got.get("red") or got.get("error"))
             print(f"{tree.name} level {level}: " + (f"not surveyed: {got['error']}" if "error" in got else
                   f"{got['red']} of {got['draws']} draws red {json.dumps(got['what']) if got['what'] else ''}; drawn ids {got['drawn'][0]} {', '.join(got['drawn'][1])}"), flush=True)
