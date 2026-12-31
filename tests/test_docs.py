@@ -9,6 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "trusted" / "model"))
 import panel  # noqa: E402
+from labkit.matrix import parse_expected  # noqa: E402
 
 DOC = yaml.safe_load((ROOT / "scenario.yaml").read_text(encoding="ascii"))
 CHECKS = list(DOC["checks"])
@@ -203,3 +204,17 @@ def test_t9_an_acknowledge_falls_into_every_silence_and_the_statement_says_what_
         assert any(silence < t < silence + panel.SILENCE for t in acks), seed
     text = (ROOT / "levels/2/problem/problem.md").read_text(encoding="ascii")
     assert "clears the latches but does not end the silence" in text
+
+
+def test_hint_rows_agree_with_the_twin():
+    """EXPECTED was flown in Renode; a hint must not promise what only the host model shows."""
+    text = (ROOT / "trusted/mutations/EXPECTED").read_text(encoding="utf-8")
+    wrong = []
+    for level, hint, mutant, red, green, _symptom in parse_hint_rows():
+        if mutant == "silent":  # a policy of the model only: a firmware that never answers has no row
+            continue
+        flown = parse_expected(text, str(level)).mutants[mutant]
+        if set(red) - flown.always or set(green) & (flown.always | flown.sometimes):
+            wrong.append((level, hint, mutant, "red on the model only:", sorted(set(red) - flown.always),
+                          "red on the twin:", sorted(set(green) & (flown.always | flown.sometimes))))
+    assert not wrong, wrong
