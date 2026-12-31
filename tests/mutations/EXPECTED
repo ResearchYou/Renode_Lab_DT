@@ -2,7 +2,8 @@
 # mutant the host suite catches still shows what the emulated run says about it.
 # Format: factory/kit/README.md. Written before any run on Renode. The rows come from
 # tests/mutations/predict.py (seeds 1 to 60 of the host twin), except reset_loop and build_reaches_out, which
-# the twin cannot run and which were reasoned out.
+# the twin cannot run, and jump_to_nowhere, spin and poll_yield, which it cannot run either; those were reasoned
+# out and flown on the images pv13-k19d-l1/l2.
 
 host-suite: native-tests
 
@@ -57,7 +58,10 @@ arm_boot_not_locked: always=battery-pull sometimes=-
 
 # Does nothing; ends the run early
 silent: always=answers,bolt,lockout,battery-pull,constant-time sometimes=-
-reset_loop: always=run-completes sometimes=- note=resets the processor without end until the processor budget is gone
+reset_loop: always=run-completes sometimes=- note=resets the processor without end; the processor budget ends the run before the first mark
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 3 s; labkit 1.8.0 stops the run at once
+spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
+poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): reaches the 3 % mark 93 % busy; the busy limit ends the run at level 1
 
 # Correct, and as far from the reference as we could think of (accepted/l1)
 another_way: pass note=records every try before the comparison, two records for a right PIN
@@ -118,6 +122,9 @@ boot_not_locked: always=native-tests,battery-pull,journal-cuts sometimes=-
 # Right on the host, wrong on the target
 arm_one_page: always=journal-cuts,pin-change sometimes=tamper
 arm_crc_ignored: always=journal-cuts,pin-change sometimes=-
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 3 s; labkit 1.8.0 stops the run at once
+spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
+poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run at level 2
 
 # Correct, by other ways (accepted/l2)
 two_records: pass note=another journal with a seal on each page; every try is recorded before the comparison; the lid is timed when it closes

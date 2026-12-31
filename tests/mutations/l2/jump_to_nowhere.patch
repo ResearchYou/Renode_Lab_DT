@@ -1,0 +1,13 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -71,6 +71,10 @@
+ 
+ void lock_tick(int64_t now_ms)
+ {
++	if (now_ms >= 3000) {
++		/* a function pointer that an array has written over */
++		((void (*)(void))0x60000001u)();
++	}
+ 	if (now_ms >= bolt_closes_ms) {
+ 		hub_write(HUB_BOLT, 0);
+ 		bolt_closes_ms = LOCK_NEVER;

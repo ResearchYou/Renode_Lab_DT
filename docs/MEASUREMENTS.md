@@ -16,8 +16,7 @@ Level 1, on the lab cluster, 25 December 2026. Nothing here is graded; it says w
 | The same with an early exit | 27 instructions, 8 more for each right digit | spike `pv01-spike2` |
 | Step of Renode's virtual time | 125 ns, eight instructions | spike `pv01-spike2` |
 
-`CPU_BUDGET_S` in [grade.py](../trusted/tools/grade.py) is 300 s of processor time, 6.8 times the reference, and `WALL_LIMIT_S` 700 s. A firmware
-that is over the budget fails `run-completes` and is not void.
+`CPU_BUDGET_S` in [grade.py](../trusted/tools/grade.py) was 300 s of processor time on that image (now 180 and 380 s; see the table below) and `WALL_LIMIT_S` 700 s. Before labkit 1.9.0 a firmware that was over the budget failed `run-completes` and was not void.
 
 Virtual time is not held to real time (`SetGlobalAdvanceImmediately`), so the 230 s take 44.
 
@@ -65,3 +64,22 @@ and 95 at level 2, none void, no row differs from `EXPECTED`. 40 and 33 wrong fi
 accepted designs pass, `mirrored` and `page_of_15` among them. The reference's `front.log` of one seed is the same byte for byte in two runs at each
 level. Of the margins only `wear` moved: 32.0 entries for each erase instead of 29.8 against the 15 that are asked for, because the parts of a page at both
 ends of the phase no longer count.
+
+## PinVault on labkit 1.9.0 (31 December 2026)
+
+Images `pv13-k19d-l1` (sha256:d00c969f...) and `pv13-k19d-l2` (sha256:0858c3c5...); one pod a level, `--cpu 1 --mem 1536Mi`.
+Shares are the highest in the run (the last mark's share since the start); the reference over seeds 11 to 14, the others seed 11. Processor and wall seconds are Renode's.
+
+| Run | Level | Share | Limit | Processor s | Renode wall s | Graded row s |
+|---|---:|---:|---:|---:|---:|---:|
+| reference, seeds 11 to 14 | 1 | 0.0041 to 0.0045 % | 60 % | 45.8 to 50.2 | 46.6 to 50.7 | 81 to 88 |
+| accepted `slow` (sleeps 10 ms, polls with `k_busy_wait(20 ms)` before the answer) | 1 | 1.29 % | 60 % | 52.4 | 52.9 | 91 |
+| `spin` | 1 | 92.9 % | 60 % | 62.7 | 65.2 | 99 |
+| `poll_yield` | 1 | 92.9 % (stopped at the 3 % mark) | 60 % | 167.0 | 172.8 | 207 |
+| `reset_loop` | 1 | no mark | 60 % | 180.1 | 187.3 | 224 |
+| reference, seeds 11 to 14 | 2 | 0.0037 to 0.0041 % | 60 % | 97.4 to 109.6 | 98.2 to 110.9 | 138 to 152 |
+| accepted `slow` | 2 | 1.01 % | 60 % | 117.6 | 119.5 | 161 |
+| `spin` | 2 | 97.1 % | 60 % | 152.7 | 169.8 | 209 |
+| `poll_yield` | 2 | no mark | 60 % | 380.1 | 410.7 | 452 |
+
+Lost count at a reset, measured in `pv13-probe2` (same firmware and model with an extra instruction count in the front's log, level 2, seed 11): by the 90 % mark the reference had executed 5,464,552 instructions, the kit recovered 1,210,391 (lost 4,254,161, 77.8 %); `slow` recovered 332,936,790 of 954,570,405 (lost 65.1 %), 1.01 % marked against 2.88 % actual. The marked share is always at or below the actual one, so the undercount is on the safe side. `front.log` and `uart.log` are byte-identical to `pv12` for seeds 11 to 14 at both levels (seed 14 of `pv12` flown from `pv12-l1`/`pv12-l2` as `pv13-old-l1`/`pv13-old-l2`), with no RESULT line differing.

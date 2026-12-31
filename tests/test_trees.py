@@ -56,6 +56,21 @@ def test_the_participant_sees_no_solution():
 
 def test_renode_script(tmp_path):
     text = gen_resc.write_run(Path("/x/lock.elf"), Path("/x/VaultFront.cs"), Path("/x/script.txt"), 200.0, tmp_path).read_text()
+    rows = text.splitlines()
     assert "LoadBinary" in text.split("macro reset")[1].splitlines()[0]
-    assert 'RunFor "00:03:20.050000"' in text and text.rstrip().endswith("quit")
     assert text.index("LogPath") < text.index("ScriptPath")
+    assert rows[-1] == "quit" and "LABKIT-END " in rows[-2] and "LABKIT_END_FILE" in rows[-3]
+    runs = [row for row in rows if row.startswith("emulation RunFor")]
+    marks = [row for row in rows if "LABKIT-AT " in row]
+    assert len(runs) == gen_resc.MARKS + 1 == 11 and len(marks) == gen_resc.MARKS == 10
+    assert all(rows[rows.index(run) + 1] == mark for run, mark in zip(runs, marks))
+    assert all("=='lock'" in mark and "b.append('lock:'" in mark for mark in marks), marks[0]
+    tokens = {re.search(r"LABKIT-AT ([0-9a-f]+) ", mark)[1] for mark in marks}
+    assert len(tokens) == 1
+    seconds = [sum(float(x) * f for x, f in zip(row.split('"')[1].split(":")[1:], (60, 1))) for row in runs]
+    total = 200.05
+    assert abs(sum(seconds) - total) < 1e-6
+    assert all(abs(s / 0.0001 - round(s / 0.0001)) < 1e-6 for s in seconds)
+    at = [sum(seconds[:i + 1]) / total for i in range(len(seconds) - 1)]
+    assert abs(at[0] - 0.03) < 1e-4 and all(abs(x - round(x, 1)) < 1e-4 for x in at[1:]), at
+    assert not any("Unregister" in row for row in rows)  # nrf52840.repl has no bank at 0x60000000

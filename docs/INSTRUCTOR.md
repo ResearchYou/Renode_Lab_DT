@@ -14,7 +14,7 @@ write and cut, with its simulated time. The firmware reaches it only through the
 | `build` | exit code of `west build` and the ELF fetched from the sandbox | No. No ELF, no pass |
 | `native-tests` | answers of their functions, compared outside their process with values partly drawn per run | No. Their code gives answers, never the verdict |
 | `trusted-inputs` | SHA-256 of the grader's files before and after | No. The build runs as another user |
-| `run-completes` | how Renode ended, its processor time, the front's last line | No. They can end a run early, and then fail |
+| `run-completes` | how Renode ended, the processor busy shares and time, the front's last line | No. They can end a run early, and then fail |
 | `answers` | `front.log`: ENTRY and RESULT; the truth is the script | No, only by what the lock really answers, which is the task |
 | `bolt` | `front.log`: BOLT, RESULT, CUT | No, only by moving the bolt |
 | `lockout` | `front.log`: ENTRY and RESULT | No, as `answers` |
@@ -77,6 +77,64 @@ values come from the rule: an answer after 110 ms, a leak of one instruction, 14
 **What the twin does not show.** How long Zephyr's `k_busy_wait` takes: 110 ms of it are 73 ms of simulated time (see above), so the first
 version of the mutant `answer_110ms` was red on the twin and passed on Renode. It now sleeps with `k_msleep`. The twin counts basic blocks
 of an x86 build, so what the ARM compiler makes of a branch, interrupts and the boot are also seen only on Renode.
+
+## The busy limit and the jump (from pv13, labkit 1.9.0)
+
+The run is cut into eleven slices: ten marks at the tenths of the run and one early mark at 3 % so that a firmware
+that never sleeps reaches a mark well before its processor budget. At each mark the script notes how many
+instructions `lock` has executed; a run is stopped with exit code 155 when the share of the virtual time so far is
+above **60 %** (`BUSY_LIMIT` in [grade.py](../trusted/tools/grade.py)). Shares are the highest in the run; the
+reference is shown over seeds 11 to 14, the others at seed 11. From `pv13-k19d-l1` and `pv13-k19d-l2`:
+
+| Level | Row | Share | Limit | Processor s | Renode wall s | Stopped at | Verdict |
+|---|---|---:|---:|---:|---:|---|---|
+| 1 | reference, seeds 11 to 14 | 0.0045 % | 60 % | 45.8 to 50.2 | 46.6 to 50.7 | end | pass |
+| 1 | `slow` (accepted: sleeps 10 ms, polls with `k_busy_wait(20 ms)` before the answer) | 1.29 % | 60 % | 52.4 | 52.9 | end | pass |
+| 1 | `spin` | 92.9 % | 60 % | 62.7 | 65.2 | 7.0 of 233.47 s | fail `run-completes`, exit 155 |
+| 1 | `poll_yield` | 92.9 % | 60 % | 167.0 | 172.8 | 7.0 of 233.47 s | fail `run-completes`, exit 155 |
+| 1 | `reset_loop` | no mark | 60 % | 180.1 | 187.3 | about 2.5 s | fail `run-completes`, exit 152 |
+| 1 | `jump_to_nowhere` | -- | -- | 7.4 | 9.5 | about 7.0 s | fail `run-completes`, exit 154 |
+| 2 | reference, seeds 11 to 14 | 0.0041 % | 60 % | 97.4 to 109.6 | 98.2 to 110.9 | end | pass |
+| 2 | `slow` (the accepted design above) | 1.01 % | 60 % | 117.6 | 119.5 | end | pass |
+| 2 | `spin` | 97.1 % | 60 % | 152.7 | 169.8 | 17.3 of 574.97 s | fail `run-completes`, exit 155 |
+| 2 | `poll_yield` | no mark | 60 % | 380.1 | 410.7 | about 13.4 s | fail `run-completes`, exit 152 |
+| 2 | `jump_to_nowhere` | -- | -- | 6.4 | 8.8 | about 3.6 s | fail `run-completes`, exit 154 |
+
+The budgets are 180 s and 380 s of processor time, three times the dearest accepted design measured on this image
+(`slow`: 58.0 s at level 1 and 123.6 s at level 2 in `pv13-k19b`), up to the next 10 s. `WALL_LIMIT_S` is 700 s,
+above both; a proof row gets 900 s. The reference needed up to 55 s at level 1 and 132 s at level 2 across
+`pv13-k19b`, `pv13-k19c` and `pv13-k19d`.
+
+The statement says the same: busy more than 60 % of the virtual time so far, looked at after 3 % of the run and at every
+tenth of it; the reference is busy less than 0.01 % of the time; 180 or 380 s of processor time, the reference up to 55 or
+132 s; a budget stop before the first look fails, a later one fails when the processor was found busy and less than half of
+the run was done, and is not judged otherwise; and a jump to an address with neither RAM nor flash ends the run at once and
+fails, the report naming the address.
+
+**Who judges a budget stop.** `completion.judge` in labkit 1.9.0 does: if the run carries busy shares and all of
+them are at or under the limit, a processor-budget stop is the platform's (void) at any point of the plan; otherwise
+the half-plan rule applies (less than half reached fails, half or more voids). A run that reached no mark and was
+stopped before half of its plan fails; `pv13-k19d-l2` `poll_yield` is that case (exit 152, "used 380 s ... had
+reached 13.4 of 574.97"). `pv13-k19d-l1` `poll_yield` reaches the 3 % mark at 92.9 % busy and is stopped there.
+
+**The other two controls.** `reset_loop` resets the processor without end: it cannot reach the 3 % mark before the
+processor budget (180 s) is gone, so it is the processor-budget stop with no mark and less than half reached that
+fails `run-completes` (exit 152); its row stays `always=run-completes`. A loop of
+resets that begins after the first look is not judged, because every look before it found the processor asleep: the report asks
+for another run, and a second one with the same answer points to the firmware. `FLOOD` in grade.py (more than 60 000 lines
+in the front's log, a firmware that writes to the hub without end) is checked after `completion.judge`: a complete
+run with a `FLOOD` line fails `run-completes` with "the firmware wrote to the hub without end, more than 60000
+times"; a tight flooding loop that is over 60 % busy is stopped first at a mark with exit 155 and the busy sentence,
+and the `FLOOD` line is then not reached because the run is not complete. The `FLOOD` test in `tests/test_grade.py`
+stays green with both paths.
+
+**What a reset hides.** A machine reset clears `ExecutedInstructions`; the kit adds back only what a mark saw. In
+`pv13-probe2` (level 2 reference, seed 11) 5,464,552 instructions had been executed by the 90 % mark, the kit
+recovered 1,210,391 and lost 4,254,161 (77.8 %); for `slow` it recovered 332,936,790 of 954,570,405 (lost 65.1 %),
+a marked share of 1.01 % against 2.88 % actual. The loss can only lower a share (each mark counts instructions
+actually executed, never more), so the share stays on the safe side, too low and never too high; both remain far
+below 60 %. The four-seed byte comparison (`front.log` and `uart.log` against the image of record `pv12`, seeds 11
+to 14, every RESULT line equal) is in the report of pv13.
 
 ## Half solutions that guess
 

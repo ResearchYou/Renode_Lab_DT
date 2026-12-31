@@ -1,0 +1,19 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -1,3 +1,5 @@
++#include <zephyr/kernel.h>
++
+ #include "vault.h"
+ #include "vault_hub.h"
+ 
+@@ -66,7 +68,9 @@
+ 
+ int64_t lock_next_ms(void)
+ {
+-	return lid_counts_ms < bolt_closes_ms ? lid_counts_ms : bolt_closes_ms;
++	/* the same loop around k_yield() */
++	k_yield();
++	return k_uptime_get() - 1;
+ }
+ 
+ void lock_tick(int64_t now_ms)

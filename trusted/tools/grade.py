@@ -42,8 +42,14 @@ OUT = Path("/workspace/output")
 WORK = Path("/tmp/pinvault")
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 BOARD = "nrf52840dk/nrf52840"
-CPU_BUDGET_S = 300.0  # processor seconds of Renode; docs/MEASUREMENTS.md has what the reference needs
-WALL_LIMIT_S = 700.0
+# The share of the virtual time the lock's processor may be busy from the start to a pace mark (labkit 1.9.0).
+# The reference is far below it; a loop that never sleeps is stopped at the first mark.
+BUSY_LIMIT = 0.6
+# Processor seconds of Renode, 3 times the dearest accepted design on this image (slow: 58.0 s at
+# level 1, 123.6 s at level 2 in pv13-k19b), up to the next 10 s: 180 and 380 s.
+# docs/MEASUREMENTS.md has what the reference needs.
+CPU_BUDGET_S = {1: 180.0, 2: 380.0}
+WALL_LIMIT_S = 700.0  # above both budgets; a row of a proof pod gets 900 s
 NOT_IN_SUITE = {"main.c", "hub.c", "lock.c", *(["journal.c"] if LEVEL == 1 else [])}
 
 SEE = {"answers": "Section 5, Visits", "bolt": "Section 5, Bolt", "lockout": "Section 5, Lock-out", "battery-pull": "Section 5, Battery",
@@ -167,8 +173,8 @@ def emulate(results: Results, seed: int) -> int | None:
     plan = Plan(seed, LEVEL)
     (WORK / "script.txt").write_text(plan.text(), encoding="ascii")
     script = gen_resc.write_run(WORK / "lock.elf", HARNESS / "model/VaultFront.cs", WORK / "script.txt", plan.end / 1e6, WORK)
-    ran = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S,
-                     args=("--disable-xwt", "--console", "--plain"), hold_stdin=True)
+    ran = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S[LEVEL],
+                     args=("--disable-xwt", "--console", "--plain"), hold_stdin=True, busy_limit=BUSY_LIMIT)
     for name in ("front.log", "uart.log", "renode.log"):
         if (WORK / name).is_file():
             shutil.copyfile(WORK / name, OUT / name)
@@ -176,7 +182,8 @@ def emulate(results: Results, seed: int) -> int | None:
     results.log("Keypad, bolt, store and battery", OUT / "front.log")
     results.log("Renode", OUT / "renode.log", tail_lines=60)
     results.run_info(seed=seed, virtual_seconds=plan.end / 1e6, renode_exit=ran["exit_code"],
-                     renode_wall_seconds=ran["wall_seconds"], renode_cpu_seconds=ran["cpu_seconds"])
+                     renode_wall_seconds=ran["wall_seconds"], renode_cpu_seconds=ran["cpu_seconds"],
+                     renode_busy=ran.get("busy", {}), renode_busy_last=ran.get("busy_last", {}))
     print(f"renode: {ran}")
     # The front logs by its own clock whatever the firmware does: ENTRY, LID and FRESH (OnTick and
     # OnLid, driven by the script's timer) and the closing END line, whose time is the run's
@@ -186,6 +193,9 @@ def emulate(results: Results, seed: int) -> int | None:
     # (574.97 s) vs 574.97 s at level 2; both differences 0.0, so 0.01 s admits only the END line.
     # The planned time is the plan's, not the script's: the script runs 0.05 s longer for the front's
     # last tick, and against that end every run was 0.05 s short and void (flight pv09, 183 of 187 rows; the other 4 failed before the run).
+    # One machine runs the participant's firmware: pass no participants= (completion.judge names the only
+    # machine itself). The planned time is the plan's, not the script's (end_s + 0.05), also with pace marks;
+    # only the END line lies within 0.01 s of it.
     ended = completion.judge(ran, [completion.TrustedLog(
         "vault front", WORK / "front.log", boot="START ", stamp=r"(?:ENTRY|LID|FRESH|END) (\d+)(?: |$)",
         within_s=0.01, unit_s=1e-9, reached=False)], planned_s=plan.end / 1e6)

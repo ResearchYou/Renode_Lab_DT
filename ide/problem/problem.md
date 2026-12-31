@@ -88,7 +88,7 @@ time: a sleep before the answer hides nothing.
 | `build` | 1 | the firmware builds |
 | `native-tests` | 1 | `pin_equal` and the four `policy_` functions return the right values on the grader's computer |
 | `trusted-inputs` | 1 | your build left the grader's files alone |
-| `run-completes` | 1 | the simulation reaches its end; firmware that keeps the processor busy without end can stop it |
+| `run-completes` | 1 | the simulation reaches its end; a firmware that never sleeps or jumps outside memory is stopped |
 | `answers` | 2 | "Visits", for nurses and for the thief with the analyser |
 | `bolt` | 2 | "Bolt", in the whole run |
 | `lockout` | 3 | "Lock-out" |
@@ -102,6 +102,9 @@ with `printk` appears in the report and is not graded.
 A run simulates about four minutes in five phases, each at a new cabinet with an empty journal: nurses, the thief with the
 analyser, a lock-out, eight wrong entries with a cut at each answer, and a nurse who mistypes four times. The slots,
 PINs, digits, times and the order of the last three are drawn again in every run.
+
+A run is stopped and fails when the processor has been busy more than 60 % of the virtual time so far (looked at after 3 % of the run and at every tenth of it). Firmware that sleeps between events stays far below that: the reference is busy less than 0.01 % of the time. A run may use 180 s of processor time of the emulator (the reference has needed up to 55 s). A run stopped at this limit before the first of those looks fails: some loops that never sleep slow the emulation that much. Stopped later, it fails when your processor was found busy and less than half of the run was done; otherwise it is not judged: the grading machine was probably busy, so run it again.
+A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## 7. Where to start
 
