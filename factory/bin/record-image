@@ -3,7 +3,7 @@
 
 Rewrites the scenario's `record:` line in results/registry-sources.yaml (REF: the commit whose documents
 describe the image) and its entry in results/pack-commands.yaml (C: the commit the packs and the images
-were made from; DIR/l<n>: the packs). Levels stay as they are. Run it after `compare` and `pack-check`
+were made from; DIR/l<n>: the packs). Levels stay as they are, a `supplementary:` list goes. Run it after `compare` and `pack-check`
 are clean, then `registry` and `gate`, and only then touch the flight's PROMOTED.
 """
 import argparse
@@ -49,8 +49,12 @@ def packs(text: str, title: str, tag: str, commit: str, root: str, note: str | N
         raise ValueError(f"no pack entry {title}")
     own, level = lines[at:block(lines, at, 2)], ""
     size = len(own)
-    out = []
+    out, dropped = [], False  # `supplementary:` names other packs of the old image
     for line in own:
+        if line.strip() and len(line) - len(line.lstrip()) <= 4:
+            dropped = line.startswith("    supplementary:")
+        if dropped:
+            continue
         if m := re.match(r"      (\d+):$", line):
             level = m[1]
         if line.startswith("    expected_commit:"):

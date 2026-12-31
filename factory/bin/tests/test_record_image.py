@@ -29,6 +29,10 @@ COMMANDS = """scenarios:
         pack: ~/lab-runs/d01/l2
         rows: ['ROWS.tsv']
         image: renode-lab/demo:d01-l2
+    supplementary:
+      - level: 1
+        pack: ~/lab-runs/d01/first
+        image: renode-lab/demo:d01-l1
   Other:
     commit: 2222
     levels:
@@ -63,4 +67,4 @@ def test_only_the_scenario_changes(tmp_path):
     demo, other = new[1].split("  Other:")
     assert other == before[1].split("  Other:")[1]
     assert f"commit: {head}\n" in demo and "expected_commit" not in demo and "note: 'two packs'" in demo
-    assert "pack: ~/lab-runs/d02/pack/l2\n" in demo and "image: renode-lab/demo:d02-l2" in demo and "d01" not in demo
+    assert "pack: ~/lab-runs/d02/pack/l2\n" in demo and "image: renode-lab/demo:d02-l2" in demo and "d01" not in demo and "supplementary" not in demo
