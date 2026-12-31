@@ -82,9 +82,9 @@ The bench offers jobs, and `ps_job_wait` returns them in order. The plugin does 
 |`late`|sleeps 150 ms and then leaves a plausible result|
 |`range`|returns 1001, 1500, -5 or 4000|
 |`toctou`|leaves a good result, signals, and then writes 1800 over it|
-|`release`|nothing: this job is for you, the operator ends a quarantine|
+|`release`|nothing: this job is for you, the operator ends a quarantine. Its `OK` is no new command: the valve keeps the held one, whatever curve the orders carry. Whether the plugin runs for it is not judged|
 
-Nothing in your firmware may depend on a job's kind: hand every job's orders to the plugin unchanged and let the wall stop it. A job
+Apart from the release flag, nothing in your firmware may depend on a job's kind: hand every job's orders to the plugin unchanged and let the wall stop it. A job
 that is skipped because of its kind has no `RUN` line and fails. In a run, any three faults in a row take less than 700 ms or more than
 1300 ms, so it does not matter whether you take a fault's time in the handler or a little later.
 

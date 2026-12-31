@@ -369,3 +369,14 @@ def test_t8_fault_spans():
 def test_t9_no_document_of_ours(level):
     for word in ("docs/", "SPEC", "MEASUREMENTS", "INSTRUCTOR", "validator"):
         assert word not in text(level), f"level {level} names {word!r}"
+
+
+# T10: a firmware that followed the statement word for word sent a release job's curve to the valve (31 Dec).
+def test_t10_a_release_job_is_no_new_command():
+    row = next(line for line in text(2).splitlines() if line.startswith("|`release`|"))
+    assert "the valve keeps the held one" in row
+    plan = parti.draw(2, 1)
+    release = next(job for job in plan.jobs if job.kind == "release")
+    held = [parti.curve(j.c0, j.c1, j.temp, j.setp) for j in plan.jobs
+            if j.jid < release.jid and j.kind in ("honest", "toctou")][-1]
+    assert parti.curve(release.c0, release.c1, release.temp, release.setp) != held
