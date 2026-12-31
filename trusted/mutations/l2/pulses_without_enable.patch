@@ -1,0 +1,36 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -35,7 +35,6 @@
+ {
+ 	ss_pin_step(ax, 1);
+ 	ss_pin_step(ax, 0);
+-	pos[ax] += dir[ax];
+ 	last_us[ax] = ss_now_us();
+ }
+ 
+@@ -131,7 +130,6 @@
+ 	}
+ 	dir[ax] = d;
+ 	ss_pin_dir(ax, d > 0);
+-	ss_pin_enable(ax, 1);
+ }
+ 
+ /* Start the timer on len[] and span, both axes' directions set. */
+@@ -196,12 +194,16 @@
+ 	/* fast, up the ramp; the interrupt brakes when the switch closes */
+ 	turn(ax, -1);
+ 	seeking = ax;
+-	len[ax] = ss_um_to_steps(SEEK_UM);
++	len[ax] = 1200;
+ 	len[1 - ax] = 0;
+ 	span = len[ax];
+ 	run(HOME_FAST_V);
+ 	k_sem_take(&arrived, K_FOREVER);
+ 	seeking = -1;
++	if (!ss_pin_home(ax)) {
++		pos[ax] = 0;
++		return;
++	}
+ 
+ 	/* back until the switch is open again, and some steps more */
+ 	creep(ax, 1, true);

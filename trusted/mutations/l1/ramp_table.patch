@@ -1,0 +1,33 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -30,13 +30,20 @@
+ 
+ /* The counter has just wrapped to 0, so a late interrupt delays one step but not the ones after
+  * it. The new reload value is written long before the counter gets there. */
++static uint32_t table_interval(uint32_t n, const struct ss_shape *sh)
++{
++	uint32_t iv = ss_interval_us(n, sh, SS_V_START, SS_ACCEL);
++
++	return (iv + 9) / 10 * 10;
++}
++
+ static void timer_isr(const void *arg)
+ {
+ 	ARG_UNUSED(arg);
+ 	TIM2->SR = ~TIM_SR_UIF;
+ 	step();
+ 	if (++done < count) {
+-		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
++		TIM2->ARR = table_interval(done, &shape) - 1;
+ 		return;
+ 	}
+ 	TIM2->CR1 &= ~TIM_CR1_CEN;
+@@ -87,7 +94,7 @@
+ 	ss_move_shape(count, SS_V_START, SS_V_MAX, SS_ACCEL, &shape);
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+ 	TIM2->CNT = 0;
+-	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;
++	TIM2->ARR = table_interval(0, &shape) - 1;
+ 	TIM2->CR1 |= TIM_CR1_CEN;
+ }
+ 

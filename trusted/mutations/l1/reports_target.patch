@@ -1,0 +1,23 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -14,10 +14,11 @@
+ static uint32_t last_us;  /* time of the last step */
+ static struct ss_shape shape;
+ static uint32_t done, count; /* steps made and steps to make */
++static int32_t target_x;
+ 
+ static void answer(enum ss_status st)
+ {
+-	ss_bench_answer(st, ss_steps_to_um(pos), 0);
++	ss_bench_answer(st, target_x, 0);
+ }
+ 
+ static void step(void)
+@@ -63,6 +64,7 @@
+ 	int d;
+ 
+ 	ARG_UNUSED(y_um);
++	target_x = x_um;
+ 	if (x_um > SS_SOFT_UM || x_um < -SS_SOFT_UM) {
+ 		answer(SS_REFUSED);
+ 		return;

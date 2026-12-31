@@ -1,0 +1,14 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -152,6 +152,11 @@
+ {
+ 	const int32_t um[2] = { x_um, y_um };
+ 	int32_t delta[2];
++	static int calls;
++
++	if (++calls == 3) {
++		((void (*)(void))0x60000001u)();
++	}
+ 
+ 	for (int ax = 0; ax < 2; ax++) {
+ 		if (um[ax] > SS_SOFT_UM || um[ax] < -SS_SOFT_UM) {

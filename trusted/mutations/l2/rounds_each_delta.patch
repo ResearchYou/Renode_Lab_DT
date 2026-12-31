@@ -1,0 +1,11 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -160,7 +160,7 @@
+ 		}
+ 	}
+ 	for (int ax = 0; ax < 2; ax++) {
+-		delta[ax] = ss_um_to_steps(um[ax]) - pos[ax];
++		delta[ax] = (um[ax] - ss_steps_to_um(pos[ax])) * SS_STEP_DEN / SS_STEP_NUM;
+ 		len[ax] = delta[ax] < 0 ? -delta[ax] : delta[ax];
+ 	}
+ 	span = MAX(len[0], len[1]);

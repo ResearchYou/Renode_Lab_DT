@@ -1,0 +1,15 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -154,12 +154,6 @@
+ 	int32_t delta[2];
+ 
+ 	for (int ax = 0; ax < 2; ax++) {
+-		if (um[ax] > SS_SOFT_UM || um[ax] < -SS_SOFT_UM) {
+-			answer(SS_REFUSED);
+-			return;
+-		}
+-	}
+-	for (int ax = 0; ax < 2; ax++) {
+ 		delta[ax] = ss_um_to_steps(um[ax]) - pos[ax];
+ 		len[ax] = delta[ax] < 0 ? -delta[ax] : delta[ax];
+ 	}

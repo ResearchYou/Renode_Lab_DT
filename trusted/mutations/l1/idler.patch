@@ -1,0 +1,17 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -94,3 +94,14 @@
+ void ss_home(void)
+ {
+ }
++
++static volatile uint32_t idler_count;
++static void idler_entry(void *a, void *b, void *c)
++{
++	ARG_UNUSED(a); ARG_UNUSED(b); ARG_UNUSED(c);
++	for (;;) {
++		idler_count++;
++	}
++}
++K_THREAD_DEFINE(idler_tid, 512, idler_entry, NULL, NULL, NULL,
++		CONFIG_NUM_PREEMPT_PRIORITIES - 1, 0, 0);

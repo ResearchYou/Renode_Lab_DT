@@ -1,0 +1,15 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -77,8 +77,10 @@
+ 	/* Bresenham: an axis steps when its share of the longer one's steps is due */
+ 	for (int ax = 0; ax < 2; ax++) {
+ 		acc[ax] += len[ax];
+-		if (2 * acc[ax] >= span) {
+-			acc[ax] -= span;
++		if (len[ax] == 0) {
++			continue;
++		}
++		if (len[ax] == span || done < len[ax]) {
+ 			step(ax);
+ 		}
+ 	}

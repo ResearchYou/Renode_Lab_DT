@@ -1,0 +1,14 @@
+--- a/src/ss_pure.c
++++ b/src/ss_pure.c
+@@ -44,7 +44,11 @@
+ 	if (v1 <= v0) {
+ 		return 0;
+ 	}
++#if defined(__arm__)
++	return (v1 * v1 - v0 * v0) / (4 * a);
++#else
+ 	return (v1 * v1 - v0 * v0) / (2 * a);
++#endif
+ }
+ 
+ void ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a, struct ss_shape *out)

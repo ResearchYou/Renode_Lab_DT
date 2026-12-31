@@ -1,0 +1,14 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -142,6 +142,11 @@
+ 	count = span;
+ 	done = 0;
+ 	ss_move_shape(count, SS_V_START, vmax, SS_ACCEL, &shape);
++	if (vmax == SS_V_MAX) {
++		shape.n_cruise += shape.n_down;
++		shape.n_down = 0;
++		shape.v_peak = SS_V_MAX;
++	}
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+ 	TIM2->CNT = 0;
+ 	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;

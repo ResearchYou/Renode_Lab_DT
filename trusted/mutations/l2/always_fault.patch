@@ -1,0 +1,32 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -25,10 +25,11 @@
+ static int32_t mark_steps;
+ static bool mark_was_closed;
+ static K_SEM_DEFINE(arrived, 0, 1);
++static int move_answers;
+ 
+ static void answer(enum ss_status st)
+ {
+-	ss_bench_answer(st, ss_steps_to_um(pos[0]), ss_steps_to_um(pos[1]));
++	ss_bench_answer(move_answers ? SS_FAULT : st, ss_steps_to_um(pos[0]), ss_steps_to_um(pos[1]));
+ }
+ 
+ static void step(int ax)
+@@ -153,6 +154,8 @@
+ 	const int32_t um[2] = { x_um, y_um };
+ 	int32_t delta[2];
+ 
++	move_answers = 1;
++
+ 	for (int ax = 0; ax < 2; ax++) {
+ 		if (um[ax] > SS_SOFT_UM || um[ax] < -SS_SOFT_UM) {
+ 			answer(SS_REFUSED);
+@@ -226,6 +229,7 @@
+ 
+ void ss_home(void)
+ {
++	move_answers = 0;
+ 	home_axis(0);
+ 	home_axis(1);
+ 	answer(SS_DONE);

@@ -1,0 +1,18 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -57,15 +57,6 @@
+  * edge that still comes while braking says where the stage really stands. */
+ static void watch_mark(void)
+ {
+-	bool closed = ss_pin_mark();
+-
+-	if (status != SS_FAULT && closed != (pos[0] >= mark_steps)) {
+-		status = SS_FAULT;
+-		ramp_down();
+-	} else if (status == SS_FAULT && closed && !mark_was_closed) {
+-		pos[0] = mark_steps;
+-	}
+-	mark_was_closed = closed;
+ }
+ 
+ /* The counter has just wrapped to 0, so a late interrupt delays one step but not the ones after

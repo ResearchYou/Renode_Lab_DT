@@ -1,0 +1,49 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -14,6 +14,7 @@
+ static uint32_t last_us;  /* time of the last step */
+ static struct ss_shape shape;
+ static uint32_t done, count; /* steps made and steps to make */
++static K_SEM_DEFINE(step_sem, 0, 1);
+ 
+ static void answer(enum ss_status st)
+ {
+@@ -30,18 +31,31 @@
+ 
+ /* The counter has just wrapped to 0, so a late interrupt delays one step but not the ones after
+  * it. The new reload value is written long before the counter gets there. */
++static void step_entry(void *a, void *b, void *c)
++{
++	ARG_UNUSED(a); ARG_UNUSED(b); ARG_UNUSED(c);
++	for (;;) {
++		k_sem_take(&step_sem, K_FOREVER);
++		k_busy_wait(20);
++		step();
++		if (++done < count) {
++			TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
++			TIM2->CR1 |= TIM_CR1_CEN;
++			continue;
++		}
++		ss_pin_enable(0, 0);
++		answer(SS_DONE);
++	}
++}
++
++K_THREAD_DEFINE(step_tid, 1024, step_entry, NULL, NULL, NULL, 1, 0, 0);
++
+ static void timer_isr(const void *arg)
+ {
+ 	ARG_UNUSED(arg);
+ 	TIM2->SR = ~TIM_SR_UIF;
+-	step();
+-	if (++done < count) {
+-		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
+-		return;
+-	}
+ 	TIM2->CR1 &= ~TIM_CR1_CEN;
+-	ss_pin_enable(0, 0);
+-	answer(SS_DONE);
++	k_sem_give(&step_sem);
+ }
+ 
+ void ss_start(void)

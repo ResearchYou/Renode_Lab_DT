@@ -1,0 +1,13 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -205,10 +205,6 @@
+ 
+ 	/* back until the switch is open again, and some steps more */
+ 	creep(ax, 1, true);
+-	for (int i = 0; i < SS_BACKOFF_STEPS; i++) {
+-		step(ax);
+-		k_usleep(HOME_SLOW_US);
+-	}
+ 	ss_pin_enable(ax, 0);
+ 
+ 	/* slowly in again: where it closes now is home */

@@ -1,0 +1,13 @@
+--- a/src/ss_pure.c
++++ b/src/ss_pure.c
+@@ -31,7 +31,9 @@
+ /* Targets are converted as absolute positions, so rounding never adds up over many moves. */
+ int32_t ss_um_to_steps(int32_t um)
+ {
+-	return div_nearest((int64_t)um * SS_STEP_DEN, SS_STEP_NUM);
++	int32_t steps = div_nearest((int64_t)um * SS_STEP_DEN, SS_STEP_NUM);
++
++	return steps + (um > 0 ? 1 : (um < 0 ? -1 : 0));
+ }
+ 
+ int32_t ss_steps_to_um(int32_t steps)

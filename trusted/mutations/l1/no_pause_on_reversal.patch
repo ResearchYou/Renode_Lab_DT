@@ -1,0 +1,11 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -76,7 +76,7 @@
+ 	/* turning round: what is left of the pause since the last step */
+ 	rest_us = (int32_t)(last_us + SS_PAUSE_US - ss_now_us());
+ 	if (dir != 0 && d != dir && rest_us > 0) {
+-		k_usleep(rest_us);
++		(void)rest_us;
+ 	}
+ 	dir = d;
+ 	ss_pin_dir(0, dir > 0);

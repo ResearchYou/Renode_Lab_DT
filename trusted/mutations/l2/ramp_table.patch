@@ -1,0 +1,34 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -26,6 +26,13 @@
+ static bool mark_was_closed;
+ static K_SEM_DEFINE(arrived, 0, 1);
+ 
++static uint32_t table_interval(uint32_t n, const struct ss_shape *sh)
++{
++	uint32_t iv = ss_interval_us(n, sh, SS_V_START, SS_ACCEL);
++
++	return (iv + 9) / 10 * 10;
++}
++
+ static void answer(enum ss_status st)
+ {
+ 	ss_bench_answer(st, ss_steps_to_um(pos[0]), ss_steps_to_um(pos[1]));
+@@ -94,7 +101,7 @@
+ 		}
+ 	}
+ 	if (done < count) {
+-		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
++		TIM2->ARR = table_interval(done, &shape) - 1;
+ 		return;
+ 	}
+ 	TIM2->CR1 &= ~TIM_CR1_CEN;
+@@ -144,7 +151,7 @@
+ 	ss_move_shape(count, SS_V_START, vmax, SS_ACCEL, &shape);
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+ 	TIM2->CNT = 0;
+-	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;
++	TIM2->ARR = table_interval(0, &shape) - 1;
+ 	TIM2->CR1 |= TIM_CR1_CEN;
+ }
+ 

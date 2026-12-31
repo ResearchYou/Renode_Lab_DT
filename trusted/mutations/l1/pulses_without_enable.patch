@@ -1,0 +1,18 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -24,7 +24,6 @@
+ {
+ 	ss_pin_step(0, 1);
+ 	ss_pin_step(0, 0);
+-	pos += dir;
+ 	last_us = ss_now_us();
+ }
+ 
+@@ -80,7 +79,6 @@
+ 	}
+ 	dir = d;
+ 	ss_pin_dir(0, dir > 0);
+-	ss_pin_enable(0, 1);
+ 
+ 	count = delta * dir;
+ 	done = 0;

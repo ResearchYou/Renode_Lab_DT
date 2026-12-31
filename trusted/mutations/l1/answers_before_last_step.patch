@@ -1,0 +1,20 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -34,6 +34,9 @@
+ {
+ 	ARG_UNUSED(arg);
+ 	TIM2->SR = ~TIM_SR_UIF;
++	if (done + 1 == count) {
++		answer(SS_DONE);
++	}
+ 	step();
+ 	if (++done < count) {
+ 		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
+@@ -41,7 +44,6 @@
+ 	}
+ 	TIM2->CR1 &= ~TIM_CR1_CEN;
+ 	ss_pin_enable(0, 0);
+-	answer(SS_DONE);
+ }
+ 
+ void ss_start(void)

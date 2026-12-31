@@ -1,0 +1,150 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -15,6 +15,125 @@
+ static struct ss_shape shape;
+ static uint32_t done, count; /* steps made and steps to make */
+ 
++#define MAX_SC 2400
++static uint16_t sc_ints[MAX_SC];
++static uint16_t sc_va[MAX_SC];
++static int sc_mode;
++static uint32_t upspeed[128];
++
++/* floor of the square root of a 64-bit value */
++static uint64_t sc_isqrt(uint64_t x)
++{
++	uint64_t root = 0;
++	uint64_t bit = 1ULL << 62;
++
++	while (bit > x) {
++		bit >>= 2;
++	}
++	while (bit != 0) {
++		if (x >= root + bit) {
++			x -= root + bit;
++			root = (root >> 1) + bit;
++		} else {
++			root >>= 1;
++		}
++		bit >>= 2;
++	}
++	return root;
++}
++
++/* Jerk-limited profile: the acceleration eases over the first and last fifth of each ramp. */
++static void build_sc(uint32_t total)
++{
++	const uint32_t r = (SS_V_MAX * SS_V_MAX - SS_V_START * SS_V_START) / (2 * SS_ACCEL);
++	const uint32_t frac = 20;
++	const uint64_t sc2 = 1ULL << 32;
++	const uint64_t sc = 1ULL << 20;
++	uint32_t m_s = r / frac ? r / frac : 1;
++	uint32_t n_s = r + m_s;
++	uint32_t up, cruise, m;
++	uint64_t wsum = 0, v2, base, end;
++	uint32_t mode;
++
++	if (total <= 2) {
++		ss_move_shape(total, SS_V_START, SS_V_MAX, SS_ACCEL, &shape);
++		for (uint32_t n = 0; n < total; n++) {
++			sc_ints[n] = ss_interval_us(n, &shape, SS_V_START, SS_ACCEL);
++			sc_va[n] = (uint32_t)sc_isqrt((uint64_t)SS_V_START * SS_V_START +
++				2ULL * SS_ACCEL * (n + 1));
++		}
++		sc_mode = 1;
++		return;
++	}
++	if (total >= 2 * n_s) {
++		up = n_s;
++		cruise = total - 2 * n_s;
++	} else {
++		up = total % 2 ? (total - 1) / 2 : total / 2;
++		cruise = total % 2;
++	}
++	m = up / frac ? up / frac : 1;
++	for (uint32_t k = 0; k < up; k++) {
++		uint32_t wk = k < m ? k + 1 : (k >= up - m ? up - k : m);
++
++		wsum += wk;
++	}
++	base = (uint64_t)SS_V_START * SS_V_START * sc2;
++	mode = (total >= 2 * n_s && wsum > (uint64_t)r * m) ? 1 : 0;
++	if (mode == 0) {
++		end = base;
++		for (uint32_t k = 0; k < up; k++) {
++			uint32_t wk = k < m ? k + 1 : (k >= up - m ? up - k : m);
++
++			end += (2ULL * SS_ACCEL * wk * sc2) / m;
++		}
++		if (end > (uint64_t)SS_V_MAX * SS_V_MAX * sc2) {
++			mode = 2;
++		}
++	}
++	v2 = base;
++	upspeed[0] = SS_V_START;
++	for (uint32_t k = 0; k < up; k++) {
++		uint32_t wk = k < m ? k + 1 : (k >= up - m ? up - k : m);
++		uint64_t delta, vs0, vs1, den;
++		uint32_t iv;
++
++		if (mode == 1) {
++			delta = (2ULL * SS_ACCEL * r * wk * sc2) / wsum;
++		} else if (mode == 2) {
++			delta = ((uint64_t)(SS_V_MAX * SS_V_MAX - SS_V_START * SS_V_START) * sc2 * wk) / wsum;
++		} else {
++			delta = (2ULL * SS_ACCEL * wk * sc2) / m;
++		}
++		vs0 = sc_isqrt(v2) << 4;
++		v2 += delta;
++		vs1 = sc_isqrt(v2) << 4;
++		den = vs0 + vs1;
++		iv = (uint32_t)((2ULL * 1000000ULL * sc + den / 2) / den);
++		sc_ints[k] = iv > 0 ? iv : 1;
++		sc_ints[total - 1 - k] = iv > 0 ? iv : 1;
++		upspeed[k + 1] = (uint32_t)(vs1 >> 20);
++		sc_va[k] = upspeed[k + 1];
++	}
++	for (uint32_t j = 0; j < cruise; j++) {
++		uint32_t vp = upspeed[up];
++		uint32_t civ = (1000000U + vp / 2) / vp;
++
++		sc_ints[up + j] = civ > 0 ? civ : 1;
++		sc_va[up + j] = vp;
++	}
++	for (uint32_t j = 0; j < up; j++) {
++		sc_ints[up + cruise + j] = sc_ints[up - 1 - j];
++		sc_va[up + cruise + j] = upspeed[up - 1 - j];
++	}
++	shape.n_up = up;
++	shape.n_cruise = cruise;
++	shape.n_down = up;
++	shape.v_peak = upspeed[up];
++	sc_mode = 1;
++}
++
++
+ static void answer(enum ss_status st)
+ {
+ 	ss_bench_answer(st, ss_steps_to_um(pos), 0);
+@@ -36,7 +155,7 @@
+ 	TIM2->SR = ~TIM_SR_UIF;
+ 	step();
+ 	if (++done < count) {
+-		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
++		TIM2->ARR = sc_ints[done] - 1;
+ 		return;
+ 	}
+ 	TIM2->CR1 &= ~TIM_CR1_CEN;
+@@ -84,10 +203,10 @@
+ 
+ 	count = delta * dir;
+ 	done = 0;
+-	ss_move_shape(count, SS_V_START, SS_V_MAX, SS_ACCEL, &shape);
++	build_sc(count);
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+ 	TIM2->CNT = 0;
+-	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;
++	TIM2->ARR = sc_ints[0] - 1;
+ 	TIM2->CR1 |= TIM_CR1_CEN;
+ }
+ 

@@ -1,0 +1,11 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -67,7 +67,7 @@
+ 		answer(SS_REFUSED);
+ 		return;
+ 	}
+-	delta = ss_um_to_steps(x_um) - pos;
++	delta = (x_um - ss_steps_to_um(pos)) * SS_STEP_DEN / SS_STEP_NUM;
+ 	if (delta == 0) {
+ 		answer(SS_DONE);
+ 		return;

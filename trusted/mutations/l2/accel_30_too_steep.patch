@@ -1,0 +1,33 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -19,6 +19,7 @@
+ static uint32_t last_us[2];  /* time of the last step */
+ static struct ss_shape shape;
+ static uint32_t done, count; /* steps made and steps to make, along the longer axis */
++static uint32_t accel = SS_ACCEL;
+ static int32_t len[2], acc[2], span; /* a line: steps of each axis, of the longer one */
+ static enum ss_status status;
+ static int seeking = -1;     /* axis on its fast way to the home switch, -1 none */
+@@ -94,7 +95,7 @@
+ 		}
+ 	}
+ 	if (done < count) {
+-		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
++		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, accel) - 1;
+ 		return;
+ 	}
+ 	TIM2->CR1 &= ~TIM_CR1_CEN;
+@@ -141,10 +142,11 @@
+ 	acc[1] = 0;
+ 	count = span;
+ 	done = 0;
+-	ss_move_shape(count, SS_V_START, vmax, SS_ACCEL, &shape);
++	accel = vmax == SS_V_MAX ? 26000 : SS_ACCEL;
++	ss_move_shape(count, SS_V_START, vmax, accel, &shape);
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+ 	TIM2->CNT = 0;
+-	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;
++	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, accel) - 1;
+ 	TIM2->CR1 |= TIM_CR1_CEN;
+ }
+ 

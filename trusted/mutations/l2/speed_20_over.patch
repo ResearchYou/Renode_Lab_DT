@@ -1,0 +1,11 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -174,7 +174,7 @@
+ 		}
+ 	}
+ 	status = SS_DONE;
+-	run(SS_V_MAX);
++	run(SS_V_MAX * 125 / 100);
+ }
+ 
+ /* Step at the start-stop speed while the home switch reads `closed`. The switch is read a whole

@@ -25,7 +25,7 @@ COPY firmware/ firmware_seed/
 COPY firmware/ harness/given/
 COPY renode/ renode/
 RUN rm -f harness/tools/stage.sh harness/tools/run_cluster.sh harness/tools/typed_lines.py \
-          harness/tools/flown_margins.py \
+          harness/tools/flown_margins.py harness/tools/expected_rows.py \
     && rm -rf harness/given/tests \
     && rm -f harness/given/src/ss_pure.c harness/given/src/ss_pure.h \
              harness/given/src/slidestage.c \
