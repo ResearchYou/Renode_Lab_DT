@@ -1,6 +1,7 @@
 """judge.py on a committed excerpt of a flown log and on logs that are void, silent or switched."""
 import gzip
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -60,6 +61,64 @@ def test_model_flight_reference_and_switch():
                         ("idle_from_connect", "idle-end")):
         log, result, meas, verdict = judge.model_row(plan, name)
         assert verdict == "fail" and check in judge.failed(result), name
+
+
+def test_long_answer_stopped_in_the_middle_names_the_unsent_s():
+    plan = judge.link.draw(2, 1)
+    for name in ("no_retransmit", "resend_newest"):
+        log = judge.link.fly(plan, name)
+        items, _ = judge.link.parse(log, plan)
+        dropped = [(items[i - 1][3] >> 1) & 7 for i, it in enumerate(items)
+                   if it[1] == "ev" and it[2] == "dropped"]
+        assert dropped and dropped[0] == 3, (name, dropped)
+        result, _, verdict = judge.judge(log, plan)
+        raw, _, raw_verdict = judge.link.evaluate(log, plan)
+        assert verdict == raw_verdict == "fail"
+        assert {c for c, w in result.items() if w} == {c for c, w in raw.items() if w}
+        for check in ("long", "retransmit"):
+            assert result[check].startswith(raw[check])
+            assert "N(S) 3 was lost and never sent again" in result[check], (name, check, result[check])
+            assert "later reads fail with it" in result[check], (name, check, result[check])
+
+
+def test_long_answer_whose_rest_was_never_sent_says_so():
+    plan = judge.link.draw(2, 1)
+    result, _, _ = judge.judge(judge.link.fly(plan, "idle_500ms"), plan)
+    assert "the next one due, was never sent, and" in result["long"], result["long"]
+    assert "again" not in result["long"]
+
+
+@pytest.mark.parametrize("name", ["resend_oldest", "idle_from_connect"])
+def test_no_missing_frame_is_named_when_it_did_arrive(name):
+    """Both stop a long answer short although every due number reached the reader (seen in the model)."""
+    short = 0
+    for seed in range(1, 9):
+        plan = judge.link.draw(2, seed)
+        log = judge.link.fly(plan, name)
+        result, _, _ = judge.judge(log, plan)
+        raw, _, _ = judge.link.evaluate(log, plan)
+        items, _ = judge.link.parse(log, plan)
+        for check in ("long", "retransmit"):
+            if raw.get(check) and result[check] != raw[check]:
+                due = int(re.search(r"N\(S\) (\d)", result[check][len(raw[check]):]).group(1))
+                at = int(raw["long"][2:].split(":")[0].split()[0])
+                start = next(i for i, it in enumerate(items) if it[0] == at and it[1] == "step")
+                end = next((i for i in range(start + 1, len(items)) if items[i][1] == "step"), len(items))
+                arrived = {(it[3] >> 1) & 7 for i, it in enumerate(items[start:end], start)
+                           if it[1] == "rx" and it[5] and not it[3] & 1
+                           and items[i + 1:i + 2] != [(it[0], "ev", "dropped")]}
+                assert due not in arrived, (name, seed, result[check])
+        short += "short" in str(raw.get("long"))
+    assert short, name
+
+
+def test_wrong_long_answer_keeps_its_message():
+    plan = judge.link.draw(2, 1)
+    log = judge.link.fly(plan, "resend_wrong_data")
+    result, _, verdict = judge.judge(log, plan)
+    raw, _, _ = judge.link.evaluate(log, plan)
+    assert verdict == "fail" and result["long"] == raw["long"]
+    assert "never sent again" not in result["long"]
 
 
 def test_judge_run_needs_marker_and_first_line(tmp_path):

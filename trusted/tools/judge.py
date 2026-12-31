@@ -11,6 +11,7 @@ Exit 0 pass, 1 fail, 3 void.
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -39,12 +40,47 @@ def failed(result):
     return tuple(c for c, why in result.items() if why)
 
 
+def _missing_frame(lines, plan, reason):
+    """Why a long answer stopped short, when the log shows it: the frame the reader waited for was lost
+    and never sent again, or was never sent at all. None when it did arrive or the step is not found."""
+    found = re.match(r"t=(\d+)", str(reason))
+    if not found or plan["level"] != 2:
+        return None
+    items, _ = link.parse(lines, plan)
+    step_at, due, lost, arrived = None, 0, set(), set()
+    for i, it in enumerate(items):
+        if it[1] == "step":
+            if step_at == int(found.group(1)):
+                break
+            step_at, lost, arrived = it[0], set(), set()
+            if plan["steps"][it[2]]["kind"] == "connect":
+                due = 0
+        elif it[1] == "rx" and it[5] and it[2] == plan["addr"] and not it[3] & 1:
+            send = (it[3] >> 1) & 7
+            if items[i + 1:i + 2] == [(it[0], "ev", "dropped")]:
+                lost.add(send)
+                continue
+            arrived.add(send)
+            due += send == due % 8
+    due %= 8
+    if step_at != int(found.group(1)) or due in arrived:
+        return None
+    if due in lost:
+        return f"N(S) {due} was lost and never sent again, and the later reads fail with it"
+    return f"N(S) {due}, the next one due, was never sent, and the later reads fail with it"
+
+
 def judge(lines, plan):
     """link.evaluate; a log without a trusted line (link.Void) is void, not a failure."""
     try:
         result, meas, verdict = link.evaluate(lines, plan)
     except link.Void as e:
         return {}, {"void": str(e)}, "void"
+    if verdict == "fail" and "short" in str(result.get("long")):
+        note = _missing_frame(lines, plan, result["long"])
+        for check in ("retransmit", "long"):
+            if note and result.get(check):
+                result[check] = f"{result[check]}; {note}"
     return result, meas, verdict
 
 

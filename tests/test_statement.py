@@ -214,10 +214,53 @@ def test_t4_example_e6_lines():
         last = pos[q]
 
 
+def test_example_e7_not_ready_and_ready_quotes_the_flown_log():
+    body = text(2)
+    blocks = example_blocks(body)
+    assert "E7" in blocks, "level 2 has no E7"
+    quoted = [ln.strip() for ln in blocks["E7"].splitlines()
+              if re.match(r"^\d+ (TX|RX|EV|READ|STAMP|END)\b", ln.strip())]
+    assert quoted
+    with gzip.open(DATA / "l2s1-ref.reader.log.gz", "rt", encoding="ascii") as f:
+        log = f.read().splitlines()
+    pos = {ln: i for i, ln in enumerate(log)}
+    last = -1
+    for q in quoted:
+        assert q in pos, f"E7 line not in the flown log: {q!r}"
+        assert pos[q] > last, f"E7 line in the log out of order: {q!r}"
+        last = pos[q]
+    joined = " ".join(quoted)
+    for control in ("EV busy", "TX c5", "TX c1", "RX 6c"):
+        assert control in joined, control
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_t8_new_statements_and_text_items(level):
+    body = text(level)
+    flat = " ".join(body.split())
+    assert ("A run also ends at once, and fails, when your code jumps to an address where the chip "
+            "has neither RAM nor flash; the report names the address.") in flat
+    assert ("A run stopped by its processor budget fails only when it had done less than half of "
+            "its planned time; from half on the lab repeats it and nobody is blamed.") in flat
+    assert ("compiles only `src/ml_frame.c`; an error in `src/meterlink.c` shows in the build of "
+            "the grader") in flat
+    assert "the length of the body in bytes" in flat
+    assert "no information when answering a disconnect" in flat
+    assert "The 68 bytes between flags are 64 of information and 4 of address, control and check." in flat
+    if level == 2:
+        rules = section(body, "The rules")
+        r12 = next(ln for ln in rules.splitlines() if ln.startswith("- **R12**"))
+        r13 = next(ln for ln in rules.splitlines() if ln.startswith("- **R13**"))
+        assert "A repeated frame carries the current `R` with its old `S`." in r12
+        assert "A repeated frame carries the current `R` with its old `S`." in r13
+
+
 # T5: terms, ASCII only, no TODO or placeholder, level 1 names no level 2 check or R8..R15.
 TERMS_1 = ["flag", "byte stuffing", "check (CRC)", "address", "control byte", "send number",
            "receive number", "modulo 8", "information frame", "ready", "not ready", "acknowledge",
            "message", "request", "answer", "repeated request", "good frame", "silence"]
+TERMS = ["HDLC", "CRC-16/X-25", "validator"]
+
 TERMS_2 = TERMS_1 + ["window", "outstanding", "time-out", "cumulative"]
 
 
@@ -242,7 +285,7 @@ def test_t5_terms_and_text(level):
     assert not re.search(r"\bTODO\b(?!\(level 2\))", body), "TODO placeholder"
     assert "next build step" not in body
     got = terms_of(body)
-    want = TERMS_1 if level == 1 else TERMS_2
+    want = (TERMS_1 if level == 1 else TERMS_2) + TERMS
     missing = set(want) - set(got)
     assert not missing, f"level {level} terms missing: {sorted(missing)}"
     for t, meaning in got.items():
