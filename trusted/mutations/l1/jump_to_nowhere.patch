@@ -1,0 +1,12 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -139,6 +139,9 @@
+ 	for (;;) {
+ 		uint32_t now = ml_now_us();
+ 
++		if (now >= 5000000u) {
++			((void (*)(void))0x60000001u)();
++		}
+ 		if (idle_active && (int32_t)(now - idle_deadline) >= 0) {
+ 			idle_active = false;
+ 			connected = false;

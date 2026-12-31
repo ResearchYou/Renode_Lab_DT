@@ -129,6 +129,10 @@ def write_script(elf: Path, plan_path: Path, work: Path, end_us: int) -> Path:
     resc.raw("logLevel 3")
     resc.mach_create("n0")
     resc.raw("machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl")
+    # Renode's F4 platform maps 256 MiB at 0x60000000 and two ROM banks the board does not have;
+    # a jump to 0x60000001 would slide through that memory instead of aborting.
+    for name in ("fsmcBank1", "rom1", "rom2"):
+        resc.raw(f"sysbus Unregister sysbus.{name}")
     resc.raw("sysbus.nvic Frequency 168000000")
     resc.raw('machine LoadPlatformDescriptionFromString "reader: Miscellaneous.ReaderPeer @ sysbus 0x50000000"')
     resc.load_elf(str(elf))

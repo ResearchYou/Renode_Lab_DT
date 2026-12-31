@@ -11,7 +11,7 @@ R14 and R15 moved into level 1 because in the first round six of six passed them
 | `build` | the compiler exit code and the ELF fetched from the sandbox (`trusted/tools/grade.py`) | the build compiler, in the sandbox | No. No ELF, no pass | A build error ends the run before the host suite and the simulation |
 | `host-tests` | raw values of the compiled pure functions, compared outside their process with cases partly drawn per run (`labkit.hostjudge`) | the host suite runner | Yes, its own answers; weight 1 | The functions are judged again in the run |
 | `trusted-inputs` | SHA-256 manifest of the grader's files `src/main.c`, `src/ml_io.c`, `include/meterlink.h`, `prj.conf`, the overlay and `CMakeLists.txt`, before and after the build (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | the grader's manifest (`Manifest`) | No. Grader files are restored before the build and hashed outside it | Changes to the given files have no effect and fail the check |
-| `run-completes` | `reader.log` lines `100000 STAMP`, `STAMP` every 100 ms and `END`, plus `ML_PEER_FINISHED` in `renode.log`, Renode's exit code and processor time (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | ReaderPeer and Renode, through `labkit.completion` | No. They can end a run early, and then fail | The plan must reach its end, with the marker, inside the 40 s processor budget |
+| `run-completes` | `reader.log` lines `100000 STAMP`, `STAMP` every 100 ms and `END`, plus `ML_PEER_FINISHED` in `renode.log`, Renode's exit code and processor time (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | ReaderPeer and Renode, through `labkit.completion` | No. They can end a run early, and then fail | The plan must reach its end, with the marker, inside the processor budget (80 s at level 1, 140 s at level 2) |
 | `framing` | `RX` bytes of `reader.log`, opening flag to closing flag of every frame (R1) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes, the subject | The frames the firmware sends must be well formed |
 | `connect` | `TX` and `RX` of `reader.log` (R2, R3) | `ReaderPeer.cs` writes `reader.log`; `link.evaluate` reads it | No, its bytes | Connect, disconnect and refusal must answer with the right bytes in time |
 | `reads` | plan values and `RX` of `reader.log` (R4) | `ReaderPeer.cs` writes the plan and log; `link.evaluate` reads them | No, its bytes | A short answer must carry the value read after the request |
@@ -31,6 +31,15 @@ R14 and R15 moved into level 1 because in the first round six of six passed them
 answer a call there with something its firmware does not compute, for example a table of the cases that do not change
 between runs. It is the only check whose evidence the participant can write. The weight is 1 because every mistake in a
 pure function is also judged in the run, by the checks on `reader.log`, which the participant cannot write.
+
+## Mutants
+
+The rows of `trusted/mutations/EXPECTED` name the checks each mutant fails.
+
+| Level | Mutant | Always fails | Sometimes fails | What it does |
+|---|---|---|---|---|
+| 1 | `jump_to_nowhere` | `run-completes` | - | calls `0x60000001` after 5 s, where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once |
+| 2 | `jump_to_nowhere` | `run-completes` | - | calls `0x60000001` after 5 s, where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once |
 
 ## Margins
 

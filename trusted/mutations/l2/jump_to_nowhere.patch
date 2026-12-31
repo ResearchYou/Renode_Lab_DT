@@ -1,0 +1,12 @@
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -227,6 +227,9 @@
+ 	for (;;) {
+ 		uint32_t now = ml_now_us();
+ 
++		if (now >= 5000000u) {
++			((void (*)(void))0x60000001u)();
++		}
+ 		if (t1_active && (int32_t)(now - t1_deadline) >= 0) {
+ 			expired();
+ 		}

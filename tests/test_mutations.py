@@ -32,6 +32,9 @@ TWIN_ONLY2 = {}
 # Two designs per level are about the processor budget, which the model does not know: one that polls
 # without the clock must finish, one that reads the clock at every pass is stopped (docs/MEASUREMENTS.md).
 POLLS, STOPPED = "never_sleeps", "reads_clock_always"
+# Not in the model: a jump to an address with neither RAM nor flash, which Renode logs as CPU abort
+# and labkit 1.8.0 stops at once (a failed run-completes).
+NOWHERE = "jump_to_nowhere"
 # Written from the statement alone, no patch of the reference: whole files, flown with every matrix.
 INDEPENDENT = {1: {"polled", "two_threads"}, 2: {"polled_paced", "two_threads"}}
 
@@ -55,13 +58,32 @@ def no_resend(monkeypatch):
 
 
 def test_the_lists_are_the_models():
-    assert names("trusted/mutations/l1") == MUTANTS | {STOPPED}
+    assert names("trusted/mutations/l1") == MUTANTS | {STOPPED, NOWHERE}
     assert names("reference/alternatives-l1") == ALTERNATIVES | {POLLS}
 
 
 def test_the_lists_are_the_models_level2():
-    assert names("trusted/mutations/l2") == MUTANTS2 | {STOPPED}
+    assert names("trusted/mutations/l2") == MUTANTS2 | {STOPPED, NOWHERE}
     assert names("reference/alternatives-l2") == ALTERNATIVES2 | {POLLS}
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_jump_to_nowhere_is_a_patch_and_a_row(level, tmp_path):
+    patch = ROOT / f"trusted/mutations/l{level}/{NOWHERE}.patch"
+    text = patch.read_text(encoding="ascii")
+    assert "src/meterlink.c" in text and "src/ml_frame.c" not in text
+    assert "((void (*)(void))0x60000001u)();" in text
+    assert "5000000u" in text                 # after a few virtual seconds
+    app = patched(tmp_path, patch, level)
+    assert any((app / "src" / name).read_bytes()
+               != (ROOT / f"reference/firmware-l{level}/src" / name).read_bytes()
+               for name in ("ml_frame.c", "meterlink.c"))
+    out = tmp_path / "pack"
+    subprocess.run([sys.executable, "-B", str(ROOT / "tests/pack_rows.py"), "--level", str(level),
+                    "--part", "matrix", "--only", NOWHERE, "--out", str(out)],
+                   check=True, capture_output=True, text=True)
+    rows = [line.split("\t") for line in (out / "ROWS.tsv").read_text().splitlines()]
+    assert [r[0] for r in rows] == [f"{NOWHERE}@s1", f"{NOWHERE}@s2"]
 
 
 @pytest.mark.parametrize("level", (1, 2))
@@ -112,10 +134,12 @@ def test_every_patch_applies_and_is_small(tmp_path, folder, patch):
 def test_expected_matches_the_model_at_seeds_1_and_2(no_resend):
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "1")
     assert expected.host_suite == {"host-tests"}
-    assert set(expected.mutants) == MUTANTS | ALTERNATIVES | INDEPENDENT[1] | {"reference", "starter", POLLS, STOPPED}
+    assert set(expected.mutants) == (MUTANTS | ALTERNATIVES | INDEPENDENT[1]
+                                     | {"reference", "starter", POLLS, STOPPED, NOWHERE})
     assert all(expected.mutants[n].declared == "solution" for n in INDEPENDENT[1])
     assert expected.mutants[POLLS].declared == "solution"
     assert expected.mutants[STOPPED].always == {"run-completes"} and not expected.mutants[STOPPED].sometimes
+    assert expected.mutants[NOWHERE].always == {"run-completes"} and not expected.mutants[NOWHERE].sometimes
     assert expected.mutants["reference"].declared == "solution"
     assert expected.mutants["starter"].always == {"host-tests"}
     for name in sorted(MUTANTS):
@@ -189,10 +213,11 @@ def test_expected_matches_the_model_at_seeds_1_and_2_level2():
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "2")
     assert expected.host_suite == {"host-tests"}
     assert set(expected.mutants) == (MUTANTS2 | ALTERNATIVES2 | INDEPENDENT[2]
-                                     | {"reference", "starter", "starter_any", POLLS, STOPPED})
+                                     | {"reference", "starter", "starter_any", POLLS, STOPPED, NOWHERE})
     assert all(expected.mutants[n].declared == "solution" for n in INDEPENDENT[2])
     assert expected.mutants[POLLS].declared == "solution"
     assert expected.mutants[STOPPED].always == {"run-completes"} and not expected.mutants[STOPPED].sometimes
+    assert expected.mutants[NOWHERE].always == {"run-completes"} and not expected.mutants[NOWHERE].sometimes
     assert expected.mutants["reference"].declared == "solution"
     assert expected.mutants["starter"].always == {"host-tests"}
     for name in sorted(MUTANTS2):

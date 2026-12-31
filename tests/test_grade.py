@@ -89,6 +89,30 @@ def test_grade_module_imports_and_script_has_end_marker(tmp_path):
     assert text.rstrip().splitlines()[-1] == "quit"
 
 
+def test_the_platform_banks_the_board_does_not_have_are_taken_away(tmp_path):
+    import grade
+    import gen_resc
+    elf = tmp_path / "fw.elf"
+    elf.write_bytes(b"\x7fELF")
+    plan = tmp_path / "plan.txt"
+    plan.write_text("end 7900000\n")
+    scripts = [grade.write_script(elf, plan, tmp_path, 7_900_000).read_text()]
+    out = tmp_path / "gen"
+    out.mkdir()
+    (out / "run.resc").write_text(gen_resc.script(elf=elf, plan=plan, out=out), encoding="ascii")
+    scripts.append((out / "run.resc").read_text())
+    for text in scripts:
+        lines = text.splitlines()
+        platform = next(i for i, line in enumerate(lines)
+                        if line.startswith("machine LoadPlatformDescription @platforms/"))
+        for name in ("fsmcBank1", "rom1", "rom2"):
+            assert f"sysbus Unregister sysbus.{name}" in lines
+        last = max(lines.index(f"sysbus Unregister sysbus.{name}")
+                   for name in ("fsmcBank1", "rom1", "rom2"))
+        elf_at = next(i for i, line in enumerate(lines) if "LoadELF" in line)
+        assert platform < lines.index("sysbus Unregister sysbus.fsmcBank1") <= last < elf_at
+
+
 def test_cpu_budget_per_level_and_wall_limit():
     import grade
     assert grade.CPU_BUDGET_S == {1: 80, 2: 140}
@@ -154,3 +178,38 @@ def test_level1_probe_refusal_owner_and_silent_fails_not_void():
     assert verdict == "fail" and no_idle["idle-end"]
     disc, _, verdict = link.evaluate(link.fly(plan, "disc_ignored"), plan)
     assert verdict == "fail" and disc["connect"] and not disc["idle-end"], disc
+
+
+def _abort_results(tmp_path, machine, participants=None):
+    from labkit import Results, completion
+    log = tmp_path / "reader.log"
+    log.write_text("100000 STAMP\n", encoding="ascii")
+    done = {"exit_code": 154, "end_reached": False, "cpu_exceeded": False, "output_exceeded": False,
+            "cpu_abort": {"machine": machine, "pc": "0x60000001",
+                          "line": f"[ERROR] {machine or 'cpu'}/cpu: CPU abort"}}
+    trusted = [completion.TrustedLog("reader", log, stamp=r"^(\d+) STAMP$", reached=False)]
+    if participants is None:
+        ended = completion.judge(done, trusted, planned_s=10.0)
+    else:
+        ended = completion.judge(done, trusted, planned_s=10.0, participants=participants)
+    out = tmp_path / "out"
+    results = Results("meterlink", "MeterLink: a smart meter's service port", variant="level-1")
+    code = ended.stop(results, checks.table(1), out)
+    return code, json.loads((out / "results.json").read_text(encoding="ascii")) if (out / "results.json").exists() else results.to_dict()
+
+
+def test_a_jump_to_nowhere_fails_run_completes_and_names_the_address(tmp_path):
+    code, doc = _abort_results(tmp_path, "n0", participants=r"n0")
+    assert code == 1
+    by_id = {c["id"]: c for c in doc["checks"]}
+    assert by_id["run-completes"]["passed"] is False
+    assert "0x60000001" in by_id["run-completes"]["detail"]
+    assert doc["verdict"] == "fail"
+
+
+def test_a_jump_to_nowhere_on_a_trusted_machine_is_void(tmp_path):
+    code, doc = _abort_results(tmp_path, "reader", participants=r"n0")
+    assert code == 3 and doc["verdict"] == "void" and doc["void"] is True
+    by_id = {c["id"]: c for c in doc["checks"]}
+    assert by_id["run-completes"]["passed"] is None
+    assert "reader" in by_id["run-completes"]["detail"] and "0x60000001" in by_id["run-completes"]["detail"]
