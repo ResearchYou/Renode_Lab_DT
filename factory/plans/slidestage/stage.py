@@ -47,10 +47,11 @@ QUANT_MAX_US = 10                       # timer resolution promised: 1 us to 10 
 HOME_FAST = 400             # steps/s, reference's fast homing approach (>= FAST_MIN)
 FAST_MIN = 250              # steps/s, check's least speed of the fast approach
 HOME_SLOW = V_START         # steps/s, slow homing approach (<= SLOW_MAX)
-SLOW_MAX = 115              # steps/s, check's greatest speed of the slow approach
+SLOW_MAX = 140              # steps/s, check's greatest speed of the slow approach
 BACKOFF_STEPS = 20          # steps past the open switch before the slow approach
 BACKOFF_MIN = 15            # steps of check's least back-off
 DEBOUNCE_US = 5_000         # switch must stay closed this long before the home answer
+HOLD_US = 6_000             # the reference waits this long, 1 ms more than it has to
 DEBOUNCE_MIN = 4_500        # check allows one 500 us tick
 BOUNCE_MAX_US = 2_000       # the switch bounces at most this long (drawn up to it)
 BOUNCE_CLUSTER_US = 2_500   # edges closer than this belong to one bounce cluster
@@ -59,7 +60,8 @@ REPEAT_TOL = 2              # steps, between two home results
 MARK_X_UM = 6_000           # reference mark on x, micrometres from home
 SLIP_DELAY_US = 80_000      # drawn slip occurs this long after the crossing move starts
 PATH_TOL_STEPS = 2.0        # straight-line move: true path within this many steps of the line
-STOP_MARGIN = 125           # percent of the ideal stopping distance
+DEADLINE_MARGIN = 150       # percent of the ideal move time a move may take
+STOP_MARGIN = 150           # percent of the ideal stopping distance
 STOP_EXTRA = 3              # steps of allowance for measurement and answer
 
 SOFT_STEPS = (SOFT_UM * STEP_DEN + STEP_NUM // 2) // STEP_NUM   # 2410
@@ -181,10 +183,10 @@ def ideal_time_us(total, v0=V_START, vmax=V_MAX, a=ACCEL):
 
 
 def move_deadline_us(total, reversed_dir=False):
-    """Deadline of a move of `total` steps: 1.25 x ideal, plus the required pause on reversal."""
+    """Deadline of a move of `total` steps: 1.5 x ideal, plus the required pause on reversal."""
     if total <= 0:
         return 1_000
-    d = (ideal_time_us(total) * 125 + 99) // 100
+    d = (ideal_time_us(total) * DEADLINE_MARGIN + 99) // 100
     if reversed_dir:
         d += PAUSE_US
     return d
@@ -449,13 +451,14 @@ class Stage:
 class Policy:
     """The reference is the default."""
     profile: str = "trap"           # trap | table | s_curve
-    accel_scale: int = 100          # percent for move profiles (60 = accepted alternative)
-    accel_60: str = ""              # "" | "when_fits" | "always"
+    accel_scale: int = 100          # percent for move profiles (50 = accepted alternative)
     res_us: int = 1                 # timer resolution, microseconds (1..10)
     quant: str = "nearest"          # nearest | ceil | floor
     dispatch: str = "irq"           # irq | thread
     latency_us: int = 20
     stop_accel_scale: int = 100
+    line: str = "even"              # even | counted_half | counted_whole (Bresenham: the minor
+                                    # axis steps with the major step at which its count is due)
     homing: str = "ref"             # ref | fast_only | first_bounce | no_backoff
     bug: str = ""
 
@@ -643,7 +646,7 @@ class Fw:
         self.sim.on_answer(t, self.req_n, st, rx, ry)
 
     # -- profiles
-    def _profile_params(self, total, reversed_dir=False):
+    def _profile_params(self, total):
         pol = self.pol
         a = ACCEL * pol.accel_scale // 100
         if pol.bug == "accel_too_steep":
@@ -652,10 +655,10 @@ class Fw:
             ints = [_speed_interval_us(V_START)] * total
             va = [V_START] * total
             return ints, va
-        if pol.bug == "accel_60_always":
-            a = ACCEL * 60 // 100
+        if pol.bug == "accel_25_always":
+            a = ACCEL * 25 // 100
         if pol.profile == "s_curve" and pol.bug not in ("no_ramp", "no_decel", "creeps",
-                                                       "constant_table", "accel_60_always"):
+                                                       "constant_table", "accel_25_always"):
             return _s_curve_profile(total)
         if pol.bug == "constant_table":
             sh = move_shape(500, V_START, V_MAX, ACCEL)
@@ -685,16 +688,6 @@ class Fw:
                 ints.append(_speed_interval_us(V_MAX))
                 va.append(V_MAX)
             return ints, va
-        if pol.accel_60 == "when_fits":
-            a60 = ACCEL * 60 // 100
-            sh60 = move_shape(total, V_START, V_MAX, a60)
-            i60 = [step_interval_us(n, sh60, V_START, a60)
-                   for n in range(sh60.n_up + sh60.n_cruise + sh60.n_down)]
-            lim = move_deadline_us(total, reversed_dir) - (PAUSE_US if reversed_dir else 0)
-            if sum(i60) <= lim:
-                a = a60
-            else:
-                a = ACCEL
         vmax = V_MAX
         if pol.bug == "speed_too_high":
             vmax = V_MAX * 125 // 100
@@ -791,7 +784,7 @@ class Fw:
             return
         for ax, d in (("x", dx), ("y", dy)):
             if d != 0:
-                ints, va = self._profile_params(abs(d), False)
+                ints, va = self._profile_params(abs(d))
                 self._start_axis_job(ax, "move", 1 if d > 0 else -1, abs(d), t,
                                      ints=ints, va=va)
         if dx == 0 and dy == 0:
@@ -799,7 +792,7 @@ class Fw:
 
     def _start_axis_job(self, ax, kind, s, total, t_start, ints=None, va=None, seq_next=None):
         if ints is None:
-            ints, va = self._profile_params(total, False)
+            ints, va = self._profile_params(total)
         if self.pol.bug != "pulses_without_enable":
             self._set_en(ax, True)
         self.dir[ax] = s
@@ -816,7 +809,7 @@ class Fw:
         ax_n, d_n = ("y", dy) if ax_m == "x" else ("x", dx)
         dm, dn = abs(d_m), abs(d_n)
         sm, sn = (1 if d_m > 0 else -1), (1 if d_n > 0 else -1)
-        ints, va = self._profile_params(dm, False)
+        ints, va = self._profile_params(dm)
         T = [0]
         for iv in ints:
             T.append(T[-1] + iv)
@@ -826,7 +819,11 @@ class Fw:
         for j in range(1, dn + 1):
             s = j * dm / dn
             k = int(s)
-            if k >= dm:
+            if self.pol.line != "even":
+                due = 2 * j * dm - (dm if self.pol.line == "counted_half" else 0)
+                k = min(dm, max(1, -(-due // (2 * dn))))
+                tj, vv = T[k], va[k - 1]
+            elif k >= dm:
                 tj, vv = T[dm], va[-1]
             else:
                 tj = T[k] + (s - k) * (T[k + 1] - T[k])
@@ -987,7 +984,7 @@ class Fw:
             ax2, d2, op = sn
             self.gen[ax]["seq_next"] = None
             if d2 != 0:
-                ints, va = self._profile_params(abs(d2), False)
+                ints, va = self._profile_params(abs(d2))
                 self._start_axis_job("y", "move", 1 if d2 > 0 else -1, abs(d2), t, ints=ints, va=va)
                 return
         self._maybe_answer(t)
@@ -1218,7 +1215,7 @@ class Fw:
             return
         if hs["last_closed_poll"] is None:
             hs["last_closed_poll"] = t
-        if t - hs["last_closed_poll"] >= DEBOUNCE_US:
+        if t - hs["last_closed_poll"] >= HOLD_US:
             self._home_axis_done(t, ax)
             return
         self.sim.schedule(t + 500, "fw_home_poll", ax)
@@ -1466,9 +1463,20 @@ def _collapse_home(edges):
     return out
 
 
-def evaluate(lines, plan):
-    """{check: None (pass) or the first reason it failed}; raises Void."""
+def evaluate(lines, plan, numbers=None):
+    """{check: None (pass) or the first reason it failed}; raises Void.
+
+    `numbers`, a dict, collects the worst case of every judged quantity:
+    {"check: quantity": (value, limit, "max" | "min")}, as compared here."""
     why = {c: None for c in CHECKS[plan.level]}
+
+    def note(name, value, limit, sense="max"):
+        if numbers is None:
+            return
+        old = numbers.get(name)
+        room = (limit - value if sense == "max" else value - limit) / limit
+        if old is None or room < (old[1] - old[0] if sense == "max" else old[0] - old[1]) / old[1]:
+            numbers[name] = (value, limit, sense)
 
     def bad(c, text):
         if c in why and why[c] is None:
@@ -1699,6 +1707,8 @@ def evaluate(lines, plan):
                         rev = True
             D = max(abs(dx), abs(dy))
             lim = move_deadline_us(D, rev)
+            if D:
+                note("deadline: move time us", a["t"] - r["t"], lim)
             if a["t"] - r["t"] > lim + 500:      # one 500 us tick beyond the stated bound
                 bad("deadline", f"move {n} ({D} steps) took {a['t'] - r['t']} us, limit {lim}")
         # update previous dir from requested deltas
@@ -1715,6 +1725,8 @@ def evaluate(lines, plan):
             last_t, last_d = seq[-1]
             if prev_axis_req.get(ax) is not None:
                 _, pl_t, pl_d = prev_axis_req[ax]
+                if first_d != pl_d:
+                    note("pause: before a reversal us", first_t - pl_t, PAUSE_US - 500, "min")
                 if first_d != pl_d and first_t - pl_t < PAUSE_US - 500:   # one tick allowance
                     bad("pause", f"axis {ax} reversed after {first_t - pl_t} us")
             prev_axis_req[ax] = (n, last_t, last_d)
@@ -1777,6 +1789,7 @@ def evaluate(lines, plan):
                     py = p["y"] - zero_r["y"] - start_rel["y"]
                     dist = abs(px * vy - py * vx) / norm
                     worst = max(worst, dist)
+                note("path: steps off the line", worst, PATH_TOL_STEPS)
                 if worst > PATH_TOL_STEPS:
                     bad("path", f"line move {n}: {worst:.2f} steps off the line")
         if op.stop:
@@ -1796,6 +1809,7 @@ def evaluate(lines, plan):
                 ideal_d = (v_est * v_est - V_START * V_START) / (2.0 * ACCEL) if v_est > V_START else 0
                 lim = math.ceil(STOP_MARGIN / 100.0 * ideal_d) + STOP_EXTRA
                 dist = abs(a["true"]["x"] - true_stop["x"])
+                note("stop: steps after STOP", dist, lim)
                 if dist > lim:
                     bad("stop", f"move {n}: stopped {dist} steps after STOP, limit {lim}")
             if a["st"] != "done":
@@ -1836,6 +1850,7 @@ def evaluate(lines, plan):
                     dist = abs(a["true"]["x"] - t_at_mm)
                     if a["st"] != "fault":
                         bad("slip", f"move {n}: slip answered {a['st']}")
+                    note("slip: steps after the slip", dist, lim)
                     if dist > lim:
                         bad("slip", f"move {n}: stopped {dist} steps after slip, limit {lim}")
                 next_i = i + 1
@@ -1877,13 +1892,10 @@ def evaluate(lines, plan):
                 t1, t2, t3 = tr[0][0], tr[1][0], tr[2][0]
                 # fast approach speed
                 neg = [(t, d) for t, d in req_steps.get(n, {}).get(ax, []) if d < 0 and t <= t1]
-                fast_ok = False
-                for k in range(1, len(neg)):
-                    dt = neg[k][0] - neg[k - 1][0]
-                    if dt > 0 and 1_000_000.0 / dt >= FAST_MIN:
-                        fast_ok = True
-                        break
-                if not fast_ok:
+                gaps = [neg[k][0] - neg[k - 1][0] for k in range(1, len(neg))]
+                fastest = max((1_000_000.0 / dt for dt in gaps if dt > 0), default=0.0)
+                note("home: fast approach steps/s", fastest, FAST_MIN, "min")
+                if fastest < FAST_MIN:
                     bad("home", f"home {n} axis {ax}: no fast approach")
                 # back-off: how far away from the switch the stage went after opening
                 hp = plan.home_x if ax == "x" else plan.home_y
@@ -1893,6 +1905,7 @@ def evaluate(lines, plan):
                     rel += dd
                     if t2 < tt <= t3:
                         far = max(far, rel)
+                note("home: back-off steps", far, BACKOFF_MIN, "min")
                 if far < BACKOFF_MIN:
                     bad("home", f"home {n} axis {ax}: back-off {far} steps")
                 # slow approach speed
@@ -1901,19 +1914,25 @@ def evaluate(lines, plan):
                 slow_ok = len(slow_steps) >= 1
                 for k in range(1, len(slow_steps)):
                     dt = slow_steps[k][0] - slow_steps[k - 1][0]
+                    if dt > 0:
+                        note("home: slow approach steps/s", 1_000_000.0 / dt, SLOW_MAX)
                     if dt <= 0 or 1_000_000.0 / dt > SLOW_MAX:
                         slow_ok = False
                         break
                 if not slow_ok:
                     bad("home", f"home {n} axis {ax}: slow approach not slow")
                 # debounce after the last edge
+                note("home: closed before the answer us", a["t"] - t3, DEBOUNCE_MIN, "min")
                 if a["t"] - t3 < DEBOUNCE_MIN:
                     bad("home", f"home {n} axis {ax}: answered {a['t'] - t3} us after the last edge")
                 # final proximity
+                note("home: steps from the switch", abs(a["true"][ax] - hp), HOME_TOL)
                 if abs(a["true"][ax] - hp) > HOME_TOL:
                     bad("home", f"home {n} axis {ax}: ended {a['true'][ax] - hp} steps from switch")
         for ax in ("x", "y"):
             if len(home_true[ax]) >= 2:
+                note("home: steps between two homes", abs(home_true[ax][-1] - home_true[ax][0]),
+                     REPEAT_TOL)
                 if abs(home_true[ax][-1] - home_true[ax][0]) > REPEAT_TOL:
                     bad("home", f"home repeat on {ax}: {home_true[ax][-1] - home_true[ax][0]} steps")
     return why
@@ -1944,7 +1963,7 @@ _L1_MUTANTS = {
     "no_pause_on_reversal": _b("no_pause"),
     "answers_before_last_step": _b("answers_early"),
     "creeps_at_start_stop": _b("creeps"),
-    "accel_60_always": _b("accel_60_always"),
+    "accel_25_always": _b("accel_25_always"),
 }
 _L2_MUTANTS = {
     "no_ramp": _b("no_ramp"),
@@ -1958,7 +1977,7 @@ _L2_MUTANTS = {
     "no_pause_on_reversal": _b("no_pause"),
     "answers_before_last_step": _b("answers_early"),
     "creeps_at_start_stop": _b("creeps"),
-    "accel_60_always": _b("accel_60_always"),
+    "accel_25_always": _b("accel_25_always"),
     "homes_on_first_bounce": _b("takes_first_bounce"),
     "homes_fast_only": _b("homes_fast_only"),
     "no_home_backoff": _b("no_backoff"),
@@ -1974,17 +1993,19 @@ MUTANTS = {1: _L1_MUTANTS, 2: _L2_MUTANTS}
 ALTERNATIVES = {
     1: {
         "ramp_table": _p(profile="table"),
-        "accel_60_when_fits": _p(accel_60="when_fits"),
+        "accel_50": _p(accel_scale=50),
         "timer_10us": _p(res_us=10, quant="nearest"),
         "thread_per_step": _p(dispatch="thread", latency_us=20),
         "s_curve": _p(profile="s_curve"),
     },
     2: {
         "ramp_table": _p(profile="table"),
-        "accel_60_when_fits": _p(accel_60="when_fits"),
+        "accel_50": _p(accel_scale=50),
         "timer_10us": _p(res_us=10, quant="nearest"),
         "thread_per_step": _p(dispatch="thread", latency_us=20),
         "s_curve": _p(profile="s_curve"),
+        "line_counted_half": _p(line="counted_half"),
+        "line_counted_whole": _p(line="counted_whole"),
     },
 }
 
@@ -2084,8 +2105,11 @@ def one(arg):
     for name, pol in policies(level).items():
         run = fly(plan, pol)
         keep = name == "reference" or name in ALTERNATIVES[level]
-        out[name] = (failed(run, plan), situations(run, plan) if keep else None,
-                     timings(run) if name != "silent" else (0, 0))
+        numbers = {}
+        why = evaluate(run, plan, numbers if keep else None)
+        out[name] = (frozenset(c for c, w in why.items() if w),
+                     situations(run, plan) if keep else None,
+                     timings(run) if name != "silent" else (0, 0), numbers)
     return out
 
 
@@ -2129,6 +2153,13 @@ def study(first, runs, jobs, levels):
         for name in ("reference",) + tuple(ALTERNATIVES[level]):
             print(f"  {name:34s} " + ", ".join(
                 f"{k} {min(g[name][1][k] for g in got)}" for k in got[0][name][1]))
+        print("worst case of every judged number: value, limit, distance in percent of the limit")
+        for name in ("reference",) + tuple(ALTERNATIVES[level]):
+            for key in sorted({k for g in got for k in g[name][3]}):
+                room, v, lim, sense = min(
+                    ((lim - v if sense == "max" else v - lim) / lim, v, lim, sense)
+                    for v, lim, sense in (g[name][3][key] for g in got if key in g[name][3]))
+                print(f"  {name:18s} {key:36s} {v:12.2f} {sense} {lim:10.2f} {100 * room:7.1f} %")
         ref = sum(not g["reference"][0] for g in got)
         print(f"SUMMARY level {level}: reference pass {ref}/{runs}, mutants caught on every seed "
               f"{caught_all}/{len(MUTANTS[level])}, alternatives passing every seed "

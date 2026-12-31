@@ -52,7 +52,7 @@ def test_move_shape_calibration_known_answers():
 # Our limits: v0=100, vmax=1900, a=20 000.
 # Ramp steps (1900^2 - 100^2)/40 000 = 3 600 000/40 000 = 90.
 # A 1000-step move: 90 up, 820 cruise (820/1900 = 0.43158 s), 90 down; ideal time
-# 0.18 + 0.43158 = 0.61158 s = 611 579 us; deadline 1.25 x = 764 474 us.
+# 0.18 + 0.43158 = 0.61158 s = 611 579 us; deadline 1.5 x = 917 369 us.
 # The first interval of an accelerating ramp is (sqrt(100^2+2*20000)-100)/20000
 # = (223.6068 - 100)/20000 = 6.180 ms = 6180 us.  A one-step move is at start-stop
 # speed: 1/100 s = 10 000 us.
@@ -61,8 +61,8 @@ def test_our_limits_known_answers():
     sh = stage.move_shape(1000)
     assert (sh.n_up, sh.n_cruise, sh.n_down, sh.v_peak) == (90, 820, 90, 1900)
     assert stage.ideal_time_us(1000) == 611_579
-    assert stage.move_deadline_us(1000) == 764_474
-    assert stage.move_deadline_us(1000, True) == 764_474 + stage.PAUSE_US
+    assert stage.move_deadline_us(1000) == 917_369
+    assert stage.move_deadline_us(1000, True) == 917_369 + stage.PAUSE_US
     assert stage.move_deadline_us(0) == 1_000
     assert stage.move_intervals(1) == [10_000]
     assert stage.move_intervals(100)[0] == 6180
@@ -98,7 +98,7 @@ ROWS = {
         "no_pause_on_reversal": ("pause", ""),
         "answers_before_last_step": ("position", ""),
         "creeps_at_start_stop": ("deadline", "answers"),
-        "accel_60_always": ("deadline", ""),
+        "accel_25_always": ("deadline", ""),
         "reports_target": ("reported", ""),
         "pulses_without_enable": ("enable position", ""),
         "constant_example_table": ("deadline no-loss position reported", ""),
@@ -117,7 +117,7 @@ ROWS = {
         "no_pause_on_reversal": ("pause", ""),
         "answers_before_last_step": ("answers no-loss position reported slip", ""),
         "creeps_at_start_stop": ("deadline reported stop", ""),
-        "accel_60_always": ("deadline", ""),
+        "accel_25_always": ("deadline", ""),
         "homes_on_first_bounce": ("home", ""),
         "homes_fast_only": ("answers home reported stop", ""),
         "no_home_backoff": ("home", ""),
@@ -165,13 +165,13 @@ def test_reference_and_alternatives_pass(level):
 
 def test_range_ends_and_two_ends_together_pass():
     # timer resolution 1 us and 10 us, all three roundings, interrupt and thread dispatch,
-    # and 60 % acceleration when it fits: each end alone and the ends together (R-a)
+    # and half the acceleration: each end alone and the ends together (R-a)
     ends = list(itertools.product((1, 10), ("nearest", "ceil", "floor"),
-                                  ("irq", "thread"), ("100", "when_fits")))
+                                  ("irq", "thread"), (100, 50)))
     for level in (1, 2):
         for res, quant, disp, acc in ends:
             pol = stage.Policy(res_us=res, quant=quant, dispatch=disp,
-                               accel_60="" if acc == "100" else "when_fits")
+                               accel_scale=acc)
             for seed in SEEDS:
                 plan = stage.draw(level, seed)
                 got = stage.failed(stage.fly(plan, pol), plan)
@@ -293,3 +293,42 @@ def test_a_headless_log_is_void():
     plan = stage.draw(1, 1)
     with pytest.raises(stage.Void):
         stage.evaluate([], plan)
+
+
+# --- the numbers behind the verdict ------------------------------------------------------------
+L1_NUMBERS = {"deadline: move time us", "pause: before a reversal us"}
+L2_NUMBERS = L1_NUMBERS | {
+    "path: steps off the line", "stop: steps after STOP", "slip: steps after the slip",
+    "home: fast approach steps/s", "home: back-off steps", "home: slow approach steps/s",
+    "home: closed before the answer us", "home: steps from the switch",
+    "home: steps between two homes"}
+
+
+def _room(value, limit, sense):
+    return (limit - value if sense == "max" else value - limit) / limit
+
+
+@pytest.mark.parametrize("level,names", ((1, L1_NUMBERS), (2, L2_NUMBERS)))
+def test_the_reference_keeps_a_quarter_of_every_limit(level, names):
+    for seed in SEEDS:
+        plan, numbers = stage.draw(level, seed), {}
+        lines = stage.fly(plan, "reference")
+        assert stage.evaluate(lines, plan, numbers) == stage.evaluate(lines, plan)
+        assert set(numbers) == names
+        for name, row in numbers.items():
+            assert _room(*row) >= 0.25, (seed, name, row)
+
+
+@pytest.mark.parametrize("level,mutant,name", (
+    (1, "accel_25_always", "deadline: move time us"),
+    (1, "no_pause_on_reversal", "pause: before a reversal us"),
+    (2, "gentle_stop", "stop: steps after STOP"),
+    (2, "gentle_stop", "slip: steps after the slip"),
+    (2, "axes_one_after_another", "path: steps off the line"),
+    (2, "no_home_backoff", "home: back-off steps"),
+    (2, "homes_on_first_bounce", "home: closed before the answer us")))
+def test_a_mutant_leaves_its_limit_by_a_quarter(level, mutant, name):
+    for seed in SEEDS:
+        plan, numbers = stage.draw(level, seed), {}
+        stage.evaluate(stage.fly(plan, mutant), plan, numbers)
+        assert _room(*numbers[name]) <= -0.25, (seed, numbers[name])

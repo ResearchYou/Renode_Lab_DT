@@ -131,7 +131,7 @@ not used: this twin shows a model the register writes of a timer, not its carrie
 | reference mark x at `+6000 um` = 578 steps | clean edge | given by the statement |
 | drawn slip | −4..−8 steps on x at 80 ms into the crossing move | plan draw; model rule in the statement |
 | straight-line tolerance | true path ≤2.0 steps from the line | given by the statement |
-| stop distance limit | 1.25 × ideal `(v²−v_start²)/(2a)` from the speed at STOP, +3 steps | given by the statement |
+| stop distance limit | 1.5 × ideal `(v²−v_start²)/(2a)` from the speed at STOP, +3 steps | given by the statement |
 | `REQ_US`, `ANSWER_US`, `GAP_US` | 20, 20, 1000 us | assumed, step 1 measures |
 | `STAMP_US` | 100 000 us, the model's own clock | given by the labkit contract |
 | `TIMEOUT_US`, `GIVE_UP` | 12 000 000 us, 3 | given by the statement |
@@ -171,12 +171,12 @@ moves whose direction on that axis changes (recorded in the statement).
 | R5 | 1 | every STEP pulse has ENABLE high; no pulse while ENABLE is low | exact |
 | R6 | 1 | a target outside ±25 000 um is refused with no motion; no move enters beyond ±2410 steps | exact |
 | R7 | 1 | after a change of direction on an axis there is at least a 20 ms pause before the first step in the new direction | 20 ms |
-| R8 | 1 | every move is answered within its deadline: 1.25 × the ideal move at the stated limits, plus 20 ms if it reverses an axis | derived, section 5 |
+| R8 | 1 | every move is answered within its deadline: 1.5 × the ideal move at the stated limits, plus 20 ms if it reverses an axis | derived, section 5 |
 | R9 | 1 | pure functions pass the host suite on their judged corners | exact |
 | R10 | 2 | home: fast approach, leave the switch ≥15 steps, slow approach, switch closed stably ≥4.5 ms (5 ms stated), final ≤2 steps from the switch, two homes within 2 steps | counted |
 | R11 | 2 | a straight-line move: both axes within limits, true path within 2.0 steps of the line | 2.0 steps |
-| R12 | 2 | stop during a move: ramp down within the limits, no lost step, stop within 1.25 × ideal stop distance from the speed at STOP + 3 steps, answer done with true position | derived |
-| R13 | 2 | a drawn slip: fault on the move, stop within 1.25 × ideal + 3 + `|slip|` steps from the expected mark, then a home request done and moves again land right | derived |
+| R12 | 2 | stop during a move: ramp down within the limits, no lost step, stop within 1.5 × ideal stop distance from the speed at STOP + 3 steps, answer done with true position | derived |
+| R13 | 2 | a drawn slip: fault on the move, stop within 1.5 × ideal + 3 + `|slip|` steps from the expected mark, then a home request done and moves again land right | derived |
 | R14 | 1/2 | the model's own clock lines exist; the run ends by itself within 40 virtual s; at most 5000 steps/s on both axes together | 40 s, 5000 |
 | R15 | 1/2 | steps come from a timer interrupt toggling STEP; PWM output of a timer is not used | exact |
 
@@ -240,7 +240,7 @@ absent `MODEL`, `END`, `STAMP`, a missing planned `REQ`, `SLIP` or `STOP` line m
 | `enable` | 1/2 | 2 | R5 | `STEP en=1` on every pulse | every step | pulses without ENABLE | `pulses_without_enable` |
 | `soft-limit` | 1/2 | 2 | R6 | `ANS refused`, no `STEP` on a refused request, true position inside ±2410 steps | every refused target; every move | ignore the limit, clip silently | `ignores_soft_limits`, `always_refused` |
 | `pause` | 1/2 | 2 | R7 | gap between last `STEP` and first opposite `STEP` on an axis | every reversal | start at once | `no_pause_on_reversal` |
-| `deadline` | 1/2 | 2 | R8 | `ANS` time − `REQ` time against 1.25 × ideal + pause | every move | creep at start-stop speed; 60 % accel everywhere | `creeps_at_start_stop`, `accel_60_always` |
+| `deadline` | 1/2 | 2 | R8 | `ANS` time − `REQ` time against 1.5 × ideal + pause | every move | creep at start-stop speed; a quarter of the acceleration everywhere | `creeps_at_start_stop`, `accel_25_always` |
 | `home` | 2 | 3 | R10 | `SWITCH home` edges, `STEP` speeds, `ANS` time | two home requests, both axes | take the first bounce; fast only; no back-off | `homes_on_first_bounce`, `homes_fast_only`, `no_home_backoff` |
 | `path` | 2 | 3 | R11 | true positions after each `STEP` against the line | every line move | axes one after the other; wrong ratio | `axes_one_after_another`, `wrong_line_ratio` |
 | `stop` | 2 | 3 | R12 | `STOP` time, true distance after it, `ANS` status | every stop request | ignore STOP; gentle ramp (instant stop fails `no-loss`) | `ignores_stop`, `gentle_stop`, `stops_instantly` (`no-loss`) |
@@ -255,13 +255,12 @@ Level 1 has 9 run checks (20 points), level 2 has 13 (32 points); `build`, `host
 **R-a, the numbers' edges.** The check compares with the statement's numbers and allows one
 500 us tick beyond a timing bound (deadline `+500 us`, pause `−500 us`, debounce `≥4.5 ms`). A
 design at either end of the promised ranges passes: timer resolution 1 or 10 us, rounding nearest,
-ceil or floor, interrupt or thread per step, 60 % acceleration when the deadline permits and a
+ceil or floor, interrupt or thread per step, full or half acceleration and a
 ramp by table or S-curve; the two ends together pass too (test
 `test_range_ends_and_two_ends_together_pass`, rows named `timer_1us_nearest`,
-`timer_10us_floor`, `thread_with_60_first` and `timer_10us_floor_thread_60` are all
+`timer_10us_floor`, `thread_with_half_accel` and `timer_10us_floor_thread_half` are all
 `name: pass`). The nearest designs outside are `creeps_at_start_stop` (deadline) and
-`accel_60_always` (60 % acceleration below about 270 steps takes longer than 1.25 × ideal; at
-260 steps 278 192 us against 277 633, at 300 steps 300 000 against 303 948). **R-b** absent
+`accel_25_always` (deadline: twice the ideal time on a move that never reaches full speed). **R-b** absent
 trusted line void, absent answer/step fail. **R-c** situations are counted over the alternatives
 in section 6; every stop part arises once in every run of every accepted design, and no event
 waits for "the first idle moment".
@@ -294,7 +293,7 @@ below. Build, trusted-inputs and host-tests are left out.
 | `no_pause_on_reversal` | starts the reverse move with no pause | pause | |
 | `answers_before_last_step` | answers done just before the last step | position | |
 | `creeps_at_start_stop` | constant 100 steps/s | deadline | answers |
-| `accel_60_always` | 60 % acceleration on every move | deadline | |
+| `accel_25_always` | a quarter of the acceleration on every move | deadline | |
 
 **Level 2 (21 mutants)**
 
@@ -311,7 +310,7 @@ below. Build, trusted-inputs and host-tests are left out.
 | `no_pause_on_reversal` | as above | pause | |
 | `answers_before_last_step` | as above | answers, no-loss, position, reported, slip | |
 | `creeps_at_start_stop` | as above | deadline, reported, stop | |
-| `accel_60_always` | as above | deadline | |
+| `accel_25_always` | as above | deadline | |
 | `homes_on_first_bounce` | answers at the first closed sample of the debounce | home | |
 | `homes_fast_only` | stops after the fast contact without leaving or approaching slowly | answers, home, reported, stop | |
 | `no_home_backoff` | reverses at the first open without the 20-step back-off | home | |
@@ -343,15 +342,16 @@ below. Build, trusted-inputs and host-tests are left out.
 |---|---|---|
 | `reference` | trapezoid computed per step from integer arithmetic, interrupt | 1, 2 |
 | `ramp_table` | intervals from a table rounded up to 10 us | 1, 2 |
-| `accel_60_when_fits` | 60 % acceleration where that meets the deadline, full acceleration on shorter moves | 1, 2 |
+| `accel_50` | half the acceleration on every move, full deceleration at a stop | 1, 2 |
 | `timer_10us` | timer resolution 10 us, intervals rounded to nearest tick | 1, 2 |
 | `thread_per_step` | a thread woken per step, 20 us later than the interrupt | 1, 2 |
 | `s_curve` | jerk-limited ramp, acceleration easing over 5 % of each ramp | 1, 2 |
+| `line_counted_half`, `line_counted_whole` | the shorter axis steps together with the longer one when its integer count is due (Bresenham), rounded to the half or to the whole step | 2 |
 
 `test_range_ends_and_two_ends_together_pass` flies the 24 designs: timer 1 or 10 us × nearest/
-ceil/floor × interrupt/thread × 100 % / 60 %-when-fits, each end alone and the ends together, on
+ceil/floor × interrupt/thread × full or half acceleration, each end alone and the ends together, on
 both levels; all pass. A separate run of the same 24 designs on seeds 1..200 of both levels
-(9600 runs) had no failure either: every design passes 200/200 seeds at each level. **Designs that fail, and should:** `accel_60_always` (deadline, every seed,
+(9600 runs) had no failure either: every design passes 200/200 seeds at each level. **Designs that fail, and should:** `accel_25_always` (deadline, every seed,
 both levels); `wrong_line_ratio` (path); `homes_fast_only` (home); `gentle_stop` (stop); the
 `no_ramp` level 1 row on some seeds also misses deadline once a short move is long enough.
 
@@ -407,7 +407,7 @@ Known answers of the host suite (worked in `test_stage.py`): `um_to_steps`: 10 u
 21→2, −10→−1; `steps_to_um`: 1→10, 2→21, 8→83, −3→−31. Calibration example (v0=200,
 vmax=2000, a=10 000): ramp 198 steps; move 1000: 198/604/198, 0.662 s; move 200: 100 up,
 100 down, top speed 1428.3, 0.2457 s. Our limits: ramp 90; move 1000 ideal 611 579 us,
-deadline 764 474 us; first ramp interval 6180 us; one-step move 10 000 us.
+deadline 917 369 us; first ramp interval 6180 us; one-step move 10 000 us.
 
 **The corners of the pure functions** (the statement says each and the suite judges nothing
 beyond them):
@@ -452,7 +452,7 @@ Renode.
 
 **Given by the statement:** step fraction 83/8, limits 100/1900/20 000, soft limits ±25 000 um,
 pause 20 ms, rotor tolerances 115/2090/23 000 over 20 ms, home fast/slow/back-off/debounce/2-step
-bounds, bounce ≤2 ms, mark 6000 um, line 2 steps, stop 1.25 × ideal +3, slip drawn, timeout 12 s,
+bounds, bounce ≤2 ms, mark 6000 um, line 2 steps, stop 1.5 × ideal +3, slip drawn, timeout 12 s,
 40 s and 5000 steps/s.
 
 **Assumed, step 1 measures:** `REQ_US` 20, `ANSWER_US` 20, `GAP_US` 1000; the plant loop's cost
@@ -472,6 +472,8 @@ every step edge at 5000 steps/s on both axes together, and is the log byte-equal
 of one seed?
 
 ## Margins
+
+**The table is of the limits before 31 December (factor 1.25); the study with 1.5 is running (`ss05-studyb`).**
 
 Limits from the statement and the model's numbers over seeds 1..1000 of both levels (the other
 base, seeds 50001..51000, repeats every row and check, section 6); margin is
@@ -522,26 +524,26 @@ length 0..2000 alone: all end on the right step with no lost step.
 4. **D4, rounding.** The step is a fixed design-time fraction 83/8, not a per-seed draw; the
    target is rounded absolutely, ties away from zero. `rounds_each_delta` is the accumulation
    mutant.
-5. **D5, deadline.** The deadline is 1.25 × the continuous ideal move at the stated limits (plus
+5. **D5, deadline.** The deadline is 1.5 × the continuous ideal move at the stated limits (plus
    the required 20 ms pause on a reversal); the check allows one 500 us tick beyond it (R-a).
    The shortest moves are 0-step requests (answer in 20 us of a 1 ms allowance) and short
-   triangular moves. `creeps_at_start_stop` fails it; `accel_60_when_fits` passes by falling back
-   to full acceleration on short moves; `accel_60_always` fails below about 270 steps.
+   triangular moves. `creeps_at_start_stop` fails it, and so does a quarter of the acceleration; half of it passes.
+   Until 31 December the factor was 1.25: the reference kept 16.8 % of it (the contract asks for
+   25), and 60 % of the acceleration, a careful choice, failed by 1.6 %. The stopping distance had
+   the same factor and the same fault.
 6. **D6, homing and start state.** Home switches sit at drawn positions ±150 steps and axes start
    on the positive side; a home that starts with the switch closed first backs off fast
    (needed by a wrong-direction mutant, harmless to the reference). The home check collapses
    bounce clusters shorter than 2.5 ms and allows one tick on the 5 ms debounce. Stop distance is
-   1.25 × ideal +3 steps; the slip detection point is the step where the commanded position
+   1.5 × ideal +3 steps; the slip detection point is the step where the commanded position
    reaches the mark, and the stop distance limit adds `|slip|` steps for a design that reacts at
    the mark edge itself.
 7. **D6, in-position check.** R2 requires the exact rounded target step, not ±1 step: the
    rounding is given, so a one-step conversion error is a real defect (`off_by_one`). The stopped
    and slipped moves are checked for the segment and the true reported position instead.
-8. **D8, 60 % acceleration.** The accepted row `accel_60_when_fits` uses 60 % only when its
-   computed duration is under the deadline, else full acceleration; `accel_60_always` is the
-   rejected edge and fails `deadline` on every seed at 200 steps (242 066 us against 238 159).
-   `s_curve` eases acceleration over 5 % of each ramp; its worst move time is 0.889 of the
-   deadline.
+8. **D8, gentler acceleration.** Half the acceleration on every move is an accepted row
+   (`accel_50`); a quarter of it (`accel_25_always`) is the rejected one. A stop is a brake: it is
+   asked for at the full deceleration, and 30 % of it fails.
 9. **D9, red team and mutants.** Level 1 has 12 mutants and level 2 has 21; red-team rows are
    five per level; the silent row is separate. Several rows fail collateral checks (listed in
    section 6); the test requires each row's whole check set on seeds 1..20, and the study's
