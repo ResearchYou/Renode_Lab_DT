@@ -273,3 +273,39 @@ def test_a_failure_of_the_grader_is_void(dirs, monkeypatch):
     assert grade.main() == 3
     doc = json.loads((dirs[2] / "out/results.json").read_text())
     assert doc["checks"] and all(r["passed"] is None for r in doc["checks"])
+
+
+def test_the_build_gets_a_writable_cache_and_no_argument(dirs, monkeypatch):
+    """ss04-a: without a cache of its own the participant's cmake wrote under /opt and failed."""
+    _, _, tmp = dirs
+    calls = []
+
+    class Box:
+        uid, network_isolated, work = 1, True, tmp / "box"
+
+        def __init__(self, **_):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def put(self, *_):
+            pass
+
+        def run(self, argv, env=None, **_):
+            calls.append((argv, env))
+            return type("Run", (), {"ok": False, "output": b"error: stop here\n", "seconds": 0.0,
+                                    "text": "error: stop here\n",
+                                    "why": lambda self: "exit code 1"})()
+
+    monkeypatch.setattr(grade, "Sandbox", Box)
+    app, problem = grade.assemble(tmp / "work")
+    assert grade.participant_steps(grade.Results("s", "t"), app, problem, [], False) == "build"
+    cache = f"{tmp / 'box'}/home/zcache"
+    assert calls[0] == (["mkdir", "-p", cache], None)
+    argv, env = calls[1]
+    assert argv[:2] == ["west", "build"] and not [a for a in argv if a.startswith("-D")] and "--" not in argv
+    assert env == {"XDG_CACHE_HOME": cache}

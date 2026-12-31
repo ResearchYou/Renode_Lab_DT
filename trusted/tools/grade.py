@@ -185,7 +185,13 @@ def participant_steps(results: Results, app: Path, problem: str, cases: list,
     with Sandbox(hide=[HARNESS, WORK], protect=[OUT]) as box:
         print(f"sandbox: participant code runs as uid {box.uid}, own network: {box.network_isolated}")
         box.put(app, "app")
+        # Zephyr's cache must lie where the participant user can write, or cmake takes
+        # $ZEPHYR_BASE/.cache and the build fails. Named by environment, not by -D: the build takes
+        # no argument. The directory must exist (user_cache.cmake tests that it is writable).
+        cache = f"{box.work}/home/zcache"
+        box.run(["mkdir", "-p", cache])
         build = box.run(["west", "build", "-p", "always", "-b", "stm32f4_disco", "-d", "build", "app"],
+                        env={"XDG_CACHE_HOME": cache},
                         limits=Limits(wall_s=600.0))
         (OUT / "build.log").write_bytes(build.output)
         results.build(build.ok, seconds=build.seconds, log_path=OUT / "build.log")

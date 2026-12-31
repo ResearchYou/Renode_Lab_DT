@@ -11,3 +11,4 @@
 | S7 | CPU abort | No scenario-specific code: `labkit.completion.judge` blames the firmware and names `0x...` in `run-completes`; tested with a synthetic `cpu_abort`. | Brief G3, labkit 1.8.0. |
 | S8 | Output files | `EVIDENCE` lists `stage.log`, `plan.txt`, `run.resc`, `console.log`, `renode.log`, `build.log`, `host_tests.log`; `results.json` `evidence_files` is `["stage.log"]`. | Brief G5. |
 | S9 | Seed/limits environment | `SS_FIRMWARE`, `SS_OUT`, `SS_WORK` (default `/tmp/ssgrade`), `SS_LEVEL`, `SS_SEED`, `SS_RUN_ANYWAY`, `SS_WALL_LIMIT_S`, `SS_CPU_BUDGET_S`; wall 900 s both levels, no processor budget unless set. | Brief G4; step 4 measures both. |
+| S10 | Build cache | `box.run(["mkdir", "-p", <work>/home/zcache])`, then `XDG_CACHE_HOME=<it>` for `west build`. CargoLog passes `-DUSER_CACHE_DIR`; G2 forbids `-D`. | `ss04-a`, `ss04-b`: without it cmake took `$ZEPHYR_BASE/.cache` and every build failed. |

@@ -25,7 +25,7 @@ byte-equal copy of the hub's; it is never edited.
 | [tests/data/pure/](../tests/data/pure/) | five accepted `right_*.c` designs, the 14 single-change `wrong_*.c` designs and the stub they are tested against on 20 suite draws each |
 | [tests/](../tests/) | plan against `stage.draw`, calibration, flown logs, rotor replay, D4 banks |
 
-ss04: `grade.py` is the one grading program (see `docs/SPEC-DELTA-ss04.md`): only `src/ss_pure.c`, `src/ss_pure.h` and `src/slidestage.c` are taken; `stage.sh` stages `trusted/given`; the build passes no `-D`; `gen_resc.script()` is unchanged and the grader adds its own include path and `end_marker` before `quit`; `planned_s` falls back to 2.4 s (level 1) / 8.8 s (level 2) from the `ss02y` seed-1 references when `stage.log` has no END. Environment names are `SS_*`.
+ss04: `grade.py` is the one grading program (see `docs/SPEC-DELTA-ss04.md`): only `src/ss_pure.c`, `src/ss_pure.h` and `src/slidestage.c` are taken; `stage.sh` stages `trusted/given`; the build passes no `-D` (its cmake cache is named by `XDG_CACHE_HOME`); measured rows in `docs/ss04.md`; `gen_resc.script()` is unchanged and the grader adds its own include path and `end_marker` before `quit`; `planned_s` falls back to 2.4 s (level 1) / 8.8 s (level 2) from the `ss02y` seed-1 references when `stage.log` has no END. Environment names are `SS_*`.
 
 ss03: D1 trimmed the student interface (`ss_deadline_us`, `ss_stop`, `ss_answer` are gone from
 `ss.h`, the stubs and the smoke; the smoke keeps a `static ss_stop` and calls `ss_bench_answer`)
