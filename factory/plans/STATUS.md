@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 03:45
+Last update: 2026-12-31 04:45
 
 ## Clock
 
@@ -24,6 +24,8 @@ Last update: 2026-12-31 03:45
 |---|---|---|---|
 | `DAY31C` | from 05:00: `mp15-l1`, `mp15-l2` (MedPanel's first rounds), then `qn24-l2` once `~/lab-runs/qn24l2/PROMOTED` exists; two sessions at a time | `~/lab-sessions/logs/chain-day31c.sh` | last launch 09:45 |
 | `DAY31D` | from 05:00: `aql27-l2` if `l2-first` passed (else after `lk18-l2`), `lk18-l2`, `lk18-l1`; two sessions at a time | `chain-day31d.sh` | the same |
+| `cl05` | CargoLog's `grade.py` (brief `w274`, DeepSeek since 04:47, 6 pods); task `...c40bae18-b53d-4f1b-aab2-f2763855fd23` | `~/lab-wt/cargolog-scn` | 07:30 |
+| `ss01` | SlideStage: spec and host model (brief `w279`, DeepSeek since 04:47, no pods); task `...ff20c21f-1654-4551-978c-3b47f3d402a5` | `~/lab-wt/slidestage-spec` | 09:30 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
@@ -52,8 +54,7 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
 4. AquaLine `aql27` clean -> margins, registry, pack-commands entry (drop `expected_commit`), old sessions carried. Its level 2 round starts by itself in chain D.
-5. `au04` is closed (LEDGER 03:35). Workers, two at a time beside the four persona sessions. **At 05:00** `w274-cl05` (CargoLog's `grade.py`, 6 pods, limit 07:30) and `w279-ss01`
-   (new scenario SlideStage: spec and host model in `~/lab-wt/slidestage-spec`, no pods, limit 09:30). When `cl05` ends `w275-pb07` (PartiSafe's two statements), then `w277-pk-five`, `w276-pk-halo`,
+5. `au04` is closed (LEDGER 03:35). Workers, two at a time beside the four persona sessions. `cl05` and `ss01` are out. When `cl05` ends `w275-pb07` (PartiSafe's two statements), then `w277-pk-five`, `w276-pk-halo`,
    `w278-pk-gara` (missing pack commands and entries), all without pods, last dispatch about 09:00, limit at most 10:50. After the token's end they go to Sonnet, two at a time. VoltChain's entry is written.
 6. Rounds after chains C and D: GhostTag 2, UndaVerde 1 to 3 on `uv18`, PressGuard 1 to 4 on `ps22`;
    at most six streams with the workers; pass `TOKEN_GUARD`, `TOKEN_END` and `WALL_MIN`.
