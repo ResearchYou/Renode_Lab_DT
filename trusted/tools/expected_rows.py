@@ -66,7 +66,6 @@ NOTES = {
     "copies_keep_their_number": "accepted alternative: sequence number kept; erase at collection",
     "copies_raw": "accepted alternative: bytes copied as they are; erase at collection",
     "moves_pages_out_of_bad_sector": "accepted alternative: empties a sector before marking it (5 spare)",
-    "arm_keeps_first_copy": "mount_keeps_first_copy on the target only (#if defined(__arm__)): the host suite is green, only the run tells",
     # outside the model
     "jump_to_nowhere": "outside the model: calls 0x60000001 after 20 writes; labkit 1.9.0 stops the run at once on the CPU abort",
     "poll_status": "outside the model: wait_ready reads the status without sleeping; measured to pass (cl07: 19.7 s / 49.8 s CPU of 70 / 230)",
@@ -95,10 +94,6 @@ OVERRIDES = {
         "sector, so its firmware retires before answering; the C firmware answers before the "
         "busy time ends, sees no fail bit, and goes on programming the failed sector"),
 }
-
-
-# A fault that only the target has flies as its model row does, and the host suite passes it.
-TARGET_ONLY = {"arm_keeps_first_copy": "mount_keeps_first_copy"}
 
 
 def fails(level, row):
@@ -161,10 +156,6 @@ def main(argv=None):
                 if note:
                     line += f" note={note}"
                 out.append(line)
-        for name, twin in TARGET_ONLY.items():
-            always, sometimes = fails(level, twin)
-            out.append(f"{name}: always={','.join(sorted(always))} sometimes={','.join(sorted(sometimes)) or '-'}"
-                       f" note={NOTES[name]}")
         # outside the model at both levels
         out.append(f"jump_to_nowhere: always=run-completes sometimes=- note={NOTES['jump_to_nowhere']}")
         for name in ("poll_status", "spin_wait", "poll_yield"):

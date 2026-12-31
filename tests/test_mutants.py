@@ -90,6 +90,15 @@ def test_every_mutant_of_a_level_has_a_patch_and_an_expected_line(level):
 
 
 @pytest.mark.parametrize("level", (1, 2))
+def test_the_target_only_fault_flies_like_its_model_row(level):
+    """expected_rows.py does not write this row: it is mount_keeps_first_copy with a green host suite."""
+    rows = parse_expected(EXPECTED.read_text(), str(level)).mutants
+    mine, model = rows["arm_keeps_first_copy"], rows["mount_keeps_first_copy"]
+    assert set(mine.always) == set(model.always) - {"host-tests"}
+    assert set(mine.sometimes) == set(model.sometimes)
+
+
+@pytest.mark.parametrize("level", (1, 2))
 def test_the_pack_holds_every_row_of_expected(level, tmp_path):
     out = tmp_path / "pack"
     count = pack.write_pack(level, out, (3,))
