@@ -44,11 +44,11 @@ builds, then `participant_build.py` everything that touches the participant's fi
 | Phase | Built by | Runs as |
 |---|---|---|
 | Suite judge, observer gateway (`/workspace/support`) | `build_firmware.sh` | root |
-| Host compile, inspection, `suite_child` | `participant_steps.sh host` in a `labkit.sandbox` scratch directory | 61234 |
-| Tag firmware and its inspection | `west build` + `ninja`, `participant_steps.sh inspect-tag`, in a new scratch directory | 61234 |
+| Host compile, inspection, `suite_child` | `participant_steps.sh host` in a `labkit.sandbox` scratch directory | the participant's |
+| Tag firmware and its inspection | `west build` + `ninja`, `participant_steps.sh inspect-tag`, in a new scratch directory | the participant's |
 | ELF copy-out, Renode, `validate_swarm.py`, reports | `participant_build.py`, `run_test.sh`, `validate_swarm.py`, `generate_report.py` | root |
 
-Every process of 61234 is killed, and checked dead, after each step. Only a regular file
+Every process of that uid is killed, and checked dead, after each step. Only a regular file
 with ELF magic is taken out. `support/`, `scripts/`, `harness/` and the build directory
 are root's with mode 0700. `tests/attacks/includesecret/` is the starter plus
 `#include "/etc/shadow"`: the host compile stops with `Permission denied`.

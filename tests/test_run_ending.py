@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -14,7 +15,7 @@ import yaml
 
 from host_twin import LABKIT, REFERENCE, ROOT, SCRIPTS, failed_checks, record_ending, run_twin
 
-pytestmark = pytest.mark.skipif(not (LABKIT / "labkit/completion.py").is_file(), reason="no labkit 1.5.0")
+pytestmark = pytest.mark.skipif(not (LABKIT / "labkit/completion.py").is_file(), reason="no labkit")
 CHECKS = 11
 
 
@@ -111,10 +112,24 @@ def test_gateway_that_booted_and_stopped_fails_run_completes(run: Path) -> None:
     assert "gateway 2 went silent at 4.000 s of 8 s" in check["detail"]
 
 
-def test_processor_budget_is_the_firmwares_and_the_wall_clock_is_not(run: Path) -> None:
+def cut_gateways(run: Path, keep_s: float) -> None:
+    for number in range(3):
+        path = run / f"output/gateway-{number}.log"
+        text = path.read_text()
+        marker = f"GHOST_CLOCK gateway={number} t={int(keep_s * 1000 // 250 * 250 + 250)}\n"
+        assert marker in text
+        path.write_text(text.partition(marker)[0])
+
+
+def test_processor_budget_fails_only_before_half_of_the_plan(run: Path) -> None:
+    cut_gateways(run, 3.0)
     is_the_firmwares(*judge(run, exit_code=152, cpu_exceeded=True, cpu_seconds=961.0, end_reached=False))
     is_void(*judge(run, exit_code=124, timed_out=True, end_reached=False))
     is_void(*judge(run, exit_code=134, end_reached=False))
+
+
+def test_processor_budget_at_half_of_the_plan_is_void(run: Path) -> None:
+    is_void(*judge(run, exit_code=152, cpu_exceeded=True, cpu_seconds=961.0, end_reached=False))
 
 
 def test_a_marker_of_another_run_does_not_count(run: Path) -> None:
@@ -123,6 +138,40 @@ def test_a_marker_of_another_run_does_not_count(run: Path) -> None:
     word = text.rpartition("LABKIT-END ")[2].split()[0]
     log.write_text(text.replace(word, "0" * len(word)))
     is_void(*judge(run))
+
+
+@pytest.mark.parametrize(("machine", "code"), [("tag-1", 1), ("rogue-0", 1), ("replay-0", 1),
+                                               ("gateway-1", 3)])
+def test_a_jump_to_nowhere_is_the_participants_on_the_tags_and_void_on_a_gateway(
+    machine: str, code: int, run: Path
+) -> None:
+    abort = {"machine": machine, "pc": "0x60000001", "line": f"[ERROR] {machine}/cpu: CPU abort [PC=0x60000001]"}
+    got, results = judge(run, exit_code=154, end_reached=False, cpu_abort=abort)
+    check = next(item for item in results["checks"] if item["id"] == "run-completes")
+    assert "0x60000001" in check["detail"]
+    if code == 1:
+        is_the_firmwares(got, results)
+        assert "the code jumped to 0x60000001" in check["detail"]
+    else:
+        is_void(got, results)
+        assert "the trusted machine gateway-1" in check["detail"]
+
+
+def test_the_participants_pattern_names_every_tag_rogue_and_replay_and_no_gateway(tmp_path: Path) -> None:
+    import validate_swarm
+
+    script = tmp_path / "ghosttag.resc"
+    subprocess.run(
+        [sys.executable, str(SCRIPTS / "generate_swarm_resc.py")], check=True, capture_output=True,
+        env=os.environ | {"RESC_OUTPUT": str(script)},
+    )
+    names = re.findall(r'^mach create "([^"]+)"$', script.read_text(), re.M)
+    assert names
+    participants = [name for name in names if name.split("-")[0] != "gateway"]
+    gateways = [name for name in names if name.split("-")[0] == "gateway"]
+    assert participants and gateways
+    assert all(re.fullmatch(validate_swarm.PARTICIPANTS, name) for name in participants), participants
+    assert not any(re.fullmatch(validate_swarm.PARTICIPANTS, name) for name in gateways), gateways
 
 
 def test_nothing_recorded_about_renode_is_void(run: Path) -> None:
@@ -165,10 +214,12 @@ for script; do :; done
         ("cat {logs}/console; cp {logs}/gateway-*.log {logs}/tag-sample.log {output}; "
          "sed -n 's/^echo \"\\(LABKIT-END .*\\)\"$/\\1/p' \"$script\"", 0, "pass"),
         ("cp {logs}/gateway-*.log {output}; exit 134", 3, "void"),
-        ("cp {logs}/gateway-*.log {output}; while :; do :; done", 1, "fail"),
+        ("for f in {logs}/gateway-*.log; do sed '/t=3250/q' \"$f\" > {output}/$(basename \"$f\"); done; "
+         "while :; do :; done", 1, "fail"),
+        ("cp {logs}/gateway-*.log {output}; while :; do :; done", 3, "void"),
         ("cp {logs}/gateway-*.log {output}; exec yes", 3, "void"),
     ],
-    ids=["whole", "crash", "busy", "log flood"],
+    ids=["whole", "crash", "busy-before-half", "busy-at-half", "log flood"],
 )
 def test_run_test_script(body: str, code: int, verdict: str, good: Path, tmp_path: Path) -> None:
     """run_test.sh itself, with a stand-in for Renode and a budget of one second."""

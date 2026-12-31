@@ -57,6 +57,18 @@ def test_expected_names_only_checks_that_exist() -> None:
             assert set(row.checks) <= CHECK_IDS, row.name
 
 
+def test_jump_to_nowhere_is_a_patch_and_a_row_at_every_level() -> None:
+    for level in "123":
+        row = next(row for row in matrix.read_rows(ROOT, level) if row.name == "jump_to_nowhere")
+        assert row.kind == "run" and row.checks == ["run-completes"]
+    for path in (ROOT / "tests/mutations_l1/jump_to_nowhere.patch",
+                 ROOT / "tests/mutations/jump_to_nowhere.patch"):
+        text = path.read_text(encoding="utf-8")
+        assert "#if defined(__arm__)" in text
+        assert "((void (*)(void))0x60000001u)();" in text
+        assert "calls++ == 1u" in text
+
+
 def test_every_level_has_its_rows() -> None:
     """Levels 2 and 3 have one reference and one set of checks; level 1 has its own."""
     assert matrix.read_rows(ROOT, "2") == ROWS

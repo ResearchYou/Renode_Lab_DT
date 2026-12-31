@@ -5,7 +5,7 @@
 
 Order: record the trusted files; compile, inspect and run the host suite; build and
 inspect the tag firmware; kill every participant process; compare the trusted files. The
-participant's side runs as uid 61234 in a scratch directory (labkit.sandbox), cannot read
+participant's side runs as a uid of its own in a scratch directory (labkit.sandbox), cannot read
 the suite, the validator or the gateway object, and never writes a verdict: the judge is a
 process of this user.
 

@@ -889,6 +889,11 @@ def run_windows() -> list[dict]:
     ]
 
 
+# The machines that run the participant's firmware (generate_swarm_resc.py): every tag, the
+# clone and the replay attacker.  The gateways are ours.
+PARTICIPANTS = r"(?:tag|rogue|replay)-\d+"
+
+
 def how_it_ended():
     """labkit's judgement of the ending, from Renode's exit and what each gateway logged last.
 
@@ -908,7 +913,7 @@ def how_it_ended():
         )
         for number in range(GATEWAY_COUNT)
     ]
-    return completion.judge(run, gateways, planned_s=float(DURATION))
+    return completion.judge(run, gateways, planned_s=float(DURATION), participants=PARTICIPANTS)
 
 
 def validate(checks: list[dict], errors: list[str]) -> dict:

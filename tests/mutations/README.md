@@ -26,5 +26,4 @@ seed", is INVALID and makes `compare` fail. So does a missing or void run.
 `tests/test_swarm_twin.py` computes the run rows without an image, in the host twin
 (`tests/host_twin.py`). That is a prediction, not a run.
 
-The images of levels 1 and 2 are `gt24-l1` and `gt24-l2`. Run `arch_polls_timer` in a batch of
-its own with `--mem 4Gi`: it runs until the processor budget ends it, and reached 3338 MiB on gt22.
+Every row fits in `--mem 2Gi`. `arch_polls_timer` runs until the processor budget ends it, about 17 minutes.

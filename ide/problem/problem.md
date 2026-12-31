@@ -284,10 +284,6 @@ epoch, refuse the clone and refuse the replay. Every tag must be heard in four
 different epochs in the 8 seconds. A packet with the wrong flags byte is refused
 as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.
 
-The simulation has to reach second 8. It may use three times the processor time
-of the reference solution; code that polls in a loop and never returns can use
-that up. Then the check `run-completes` fails and the checks of the swarm are
-not run.
 <!-- end level -->
 <!-- level 2,3 -->
 The normal Run lasts 8 virtual seconds and boots 6 authorized nRF52840 tags, 3
@@ -320,10 +316,16 @@ flash of tag 2 and of the clone. The graded run compares these dumps byte for by
 with the journal the rules below produce. What your tag prints cannot make those
 checks pass.
 
-The simulation has to reach second 8. It may use three times the processor time of the
-reference solution; code that polls in a loop and never returns can use that up. Then the
-check `run-completes` fails and the checks of the swarm are not run.
+The simulation has to reach second 8; its ending and processor budget are stated below.
 <!-- end level -->
+
+The simulation has to reach second 8. If it does not, the check `run-completes` fails and
+the checks of the swarm are not run. It may use three times the processor time of the
+reference solution; code that polls in a loop and never returns can use that up. A run
+stopped by its processor budget fails only when it had done less than half of its planned
+time; from half on the lab repeats it and nobody is blamed. A run also ends at once, and
+fails, when your code jumps to an address where the chip has neither RAM nor flash; the
+report names the address.
 
 ## Fixed 28-byte packet
 

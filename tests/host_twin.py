@@ -38,6 +38,7 @@ SUITE = ROOT / "support/tests"
 LABKIT = Path(os.environ.get("LABKIT_DIR") or next(
     (path for path in ("/opt/labkit", Path.home() / "Renode_Lab_DT-factory/factory/kit") if Path(path).is_dir()),
     "/opt/labkit"))
+os.environ.setdefault("LABKIT_DIR", str(LABKIT))  # for the scripts the tests start
 JOURNAL_BASE = 0xFD000
 CONFIG_BASE = 0xFF000
 RAM_BASE = 0x20000000
@@ -178,6 +179,8 @@ class Twin:
                 current.boot_ms = current.ran_to = self.now
             elif match := re.fullmatch(r'echo "(.+)"', line):
                 self.log.append(match.group(1))
+            elif line.startswith('python "') and "LABKIT-END" in line:
+                pass  # labkit's note in the proof file; the echo after it says the same
             elif match := re.fullmatch(r"sysbus ReadBytes 0x000FD000 8192", line):
                 self.catch_up(current)
                 self.log.append("[")
@@ -269,7 +272,7 @@ def record_ending(output: Path, script: Path, **changed: object) -> None:
     if "proof" in inspect.signature(resc._end_reached).parameters:  # labkit after 1.6.0
         end = resc._end_reached(script, log, output / "no-proof-file")
         reached, planned = end["end_reached"], end["planned_seconds"]
-    else:  # labkit 1.5.0, the image's
+    else:  # older labkit
         reached, planned = resc._end_reached(script, log)
     run = {
         "exit_code": 0, "wall_seconds": 1.0, "cpu_seconds": 1.0, "cpu_budget_seconds": 960.0,

@@ -5,9 +5,9 @@
          return -1;
      }
 +#if defined(__arm__)
-+    /* arch split: after two payloads it waits for a stopped timer, without sleeping. */
++    /* arch split: after one payload it waits for a stopped timer, without sleeping. */
 +    static uint32_t calls;
-+    if (calls++ == 2u) {
++    if (calls++ == 1u) {
 +        do {
 +            *(volatile uint32_t *)0x4001A040u = 1u; /* TIMER3 TASKS_CAPTURE[0] */
 +        } while (*(volatile uint32_t *)0x4001A540u == 0u);

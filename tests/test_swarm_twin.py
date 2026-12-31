@@ -27,7 +27,8 @@ ROWS = [
 LEVEL1 = matrix.read_rows(ROOT, "1")
 # A tag that never sleeps does not end in the host twin; the other two are only seen by
 # Renode's watchpoints (tests/test_journal_writes.py).
-NOT_IN_TWIN = {"arch_polls_timer", "uncounted_writes", "arch_commit_first"}
+# The host twin has no CPU abort: the jump stops the tag process there, not the run.
+NOT_IN_TWIN = {"arch_polls_timer", "jump_to_nowhere", "uncounted_writes", "arch_commit_first"}
 TWIN_ROWS = [(level, label, row) for level, rows in (("3", ROWS), ("1", LEVEL1)) for row in rows
              if row.name not in NOT_IN_TWIN for label in matrix.settings(row)]
 

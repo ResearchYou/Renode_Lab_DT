@@ -75,7 +75,7 @@ hang (named as a failure), printing (marked `[yours]`).
 `build_firmware.sh` compares the contract files and builds the judge and the gateway;
 `participant_build.py` does the rest with `labkit.sandbox` (kit 1.5.0). Order: record
 the trusted files, host suite, tag build and inspection, kill and verify, compare. The
-participant's side is uid 61234 with one new scratch directory per stage.
+participant's side is a uid of its own (20000 to 59999, one a container) with one new scratch directory per stage.
 
 - **Hidden from it** (mode 0700, tested as that user before its code runs): the suite and
   the compiled reference in `support/`, `scripts/` with the provisioning keys, `harness/`
@@ -148,10 +148,17 @@ every 250 ms. `validate_swarm.py` asks `labkit.completion` first:
 
 | What ended the run | Verdict |
 | --- | --- |
-| the processor budget | fails `run-completes`, the other checks are not run |
+| the processor budget before half of the plan | fails `run-completes`, the other checks are not run |
+| the processor budget at half of the plan or later | void; run it again |
+| a jump to an address with neither RAM nor flash on a tag, the clone or the replay attacker (`jump_to_nowhere`) | fails `run-completes`, the other checks are not run |
+| the same jump on a gateway, a trusted machine | void |
 | the wall clock, a crash of Renode, a log over 1 GiB, no marker | void |
 | a gateway that never printed `GHOST_GATEWAY_READY` | void |
 | a gateway that started and whose clock stops before 7.5 s of 8 s | fails `run-completes` |
+
+The `jump_to_nowhere` mutant calls `((void (*)(void))0x60000001u)();` in
+`ghost_state_next_payload` on the ARM build after 2 s of virtual time, before half of the
+8 s plan; labkit 1.8.0 stops the run 2 s after the `CPU abort` line.
 
 A tag that stops does not end the run: the gateways go on and the fleet checks fail. The
 largest persona container (gt18, 481 processor seconds with the builds) needs half of the budget.

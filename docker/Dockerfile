@@ -90,7 +90,7 @@ ENV GHOSTTAG_LEVEL=${GHOSTTAG_LEVEL}
 ENV PYTHONPATH=/opt/labkit
 
 # labkit (results.json + report.html) comes from the shared base image.
-COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 /opt/labkit /opt/labkit
+COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0 /opt/labkit /opt/labkit
 
 LABEL org.opencontainers.image.title="GhostTag Apocalypse participant runtime" \
       org.opencontainers.image.revision="${VCS_REF}"
@@ -135,9 +135,9 @@ COPY --chmod=0444 firmware/tests/test_protocol.c /workspace/support/check/test_p
 COPY --from=gateway-protocol-builder /tmp/gateway-protocol/ghost_protocol.o \
     /workspace/support/gateway/ghost_protocol.o
 
-# The trusted trees are root-owned. The participant's file is compiled and run as uid
-# 61234 (docker/scripts/participant_build.py), which must not read the suite, the
-# compiled reference next to the gateway, the provisioning keys or the validator:
+# The trusted trees are root-owned. The participant's file is compiled and run as the uid
+# of the participant's side (docker/scripts/participant_build.py), which must not read the
+# suite, the compiled reference next to the gateway, the provisioning keys or the validator:
 # labkit.sandbox checks that before any participant code runs.
 RUN ln -s /workspace/scripts/check.sh /usr/local/bin/check
 RUN chown -R root:root /workspace \

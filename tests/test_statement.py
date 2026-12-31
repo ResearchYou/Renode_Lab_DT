@@ -42,6 +42,24 @@ def test_levels_one_and_two_do_not_claim_to_describe_level_three(level: int) -> 
     assert "This text describes level 3" in statement(3)
 
 
+JUMP_SENTENCE = (
+    "A run also ends at once, and fails, when your code jumps to an address where the chip has "
+    "neither RAM nor flash; the report names the address."
+)
+BUDGET_SENTENCE = (
+    "A run stopped by its processor budget fails only when it had done less than half of its "
+    "planned time; from half on the lab repeats it and nobody is blamed."
+)
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_end_of_the_run_states_the_budget_rule_and_the_jump_once(level: int) -> None:
+    text = " ".join(statement(level).split())
+    assert text.count(JUMP_SENTENCE) == 1
+    assert text.count(BUDGET_SENTENCE) == 1
+    assert "The simulation has to reach second 8" in text
+
+
 @pytest.mark.parametrize("level", [1, 2, 3])
 def test_the_level_statement_names_each_todo_with_its_function(level: int) -> None:
     section = statement(level)[statement(level).index("## Your TODOs") :]

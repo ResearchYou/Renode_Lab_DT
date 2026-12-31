@@ -98,7 +98,8 @@ def tree(image: Image, change) -> Path:
 def test_reference_builds_as_the_participant_user(image: Image) -> None:
     done = image.run(REFERENCE, "build_firmware.sh")
     assert done.returncode == 0, done.stdout[-3000:] + done.stderr[-3000:]
-    assert "tamper tests (uid 61234)" in done.stdout
+    match = re.search(r"tamper tests \(uid (\d+)\)", done.stdout)
+    assert match and 20000 <= int(match.group(1)) < 60000, done.stdout
     assert "PROTOCOL_CONTRACT_TESTS failures=0" in done.stdout
     assert "trusted files are unchanged" in done.stdout
     assert (image.home / "build/tag/zephyr/zephyr.elf").read_bytes()[:4] == b"\x7fELF"
@@ -200,6 +201,6 @@ def test_dockerfile_hides_what_quotes_the_reference() -> None:
     hide = re.search(r"chmod -R go-rwx ([^&]*)$", last.split("\nENTRYPOINT")[0].replace("\\\n", " "))
     assert hide and set(hide.group(1).split()) == {
         "/workspace/support", "/workspace/harness", "/workspace/scripts", "/workspace/build"}
-    assert "-kit1.5.0 /opt/labkit /opt/labkit" in dockerfile
+    assert "-kit1.8.0 /opt/labkit /opt/labkit" in dockerfile
     assert "tests/" not in re.sub(r"firmware/tests/test_protocol\.c", "", dockerfile)
     assert "mutations" not in dockerfile and "redteam" not in dockerfile

@@ -1,0 +1,16 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -489,6 +489,13 @@
+     if (state == NULL || out == NULL || state->epoch > state->lease_end) {
+         return -1;
+     }
++#if defined(__arm__)
++    /* a function pointer that an array has written over */
++    static uint32_t calls;
++    if (calls++ == 1u) {
++        ((void (*)(void))0x60000001u)();
++    }
++#endif
+     if (state->epoch == state->lease_end && reserve_lease(state) != 0) {
+         return -1;
+     }

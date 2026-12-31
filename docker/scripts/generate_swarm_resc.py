@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 import os
-import secrets
+import sys
 from pathlib import Path
 
 from ghosttag_journal import (
@@ -16,6 +16,9 @@ from ghosttag_journal import (
     torn_reservation,
 )
 from ghosttag_secrets import seed_for_tag
+
+sys.path.append(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+from labkit.resc import end_marker  # noqa: E402
 
 
 CONFIG_BASE = 0x000FF000
@@ -259,9 +262,8 @@ def main() -> None:
         lines.append(f'mach set "{name}"')
         lines.extend(dump_flash(marker))
         lines.append("mach clear")
-    # labkit.completion looks for this line in the log: the run came to its planned end.
-    # The random word keeps firmware from printing it.
-    lines.append(f'echo "LABKIT-END {secrets.token_hex(8)} t={duration:.6f}"')
+    # labkit's proof that the run came to its planned end: a file only the grader knows, and the console.
+    lines.extend(end_marker(duration))
     lines.extend(["quit", ""])
     output.write_text("\n".join(lines), encoding="utf-8")
     print(
