@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""record-image SCENARIO TAG REF --commit C --packs DIR [--note TEXT]: TAG becomes the image of record.
+
+Rewrites the scenario's `record:` line in results/registry-sources.yaml (REF: the commit whose documents
+describe the image) and its entry in results/pack-commands.yaml (C: the commit the packs and the images
+were made from; DIR/l<n>: the packs). Levels stay as they are. Run it after `compare` and `pack-check`
+are clean, then `registry` and `gate`, and only then touch the flight's PROMOTED.
+"""
+import argparse
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+RESULTS = Path(__file__).resolve().parents[1] / "results"
+
+
+def block(lines: list[str], start: int, indent: int) -> int:
+    """First line after ``start`` that is no deeper than ``indent``."""
+    for i in range(start + 1, len(lines)):
+        if lines[i].strip() and len(lines[i]) - len(lines[i].lstrip()) <= indent:
+            return i
+    return len(lines)
+
+
+def record(text: str, key: str, tag: str, ref: str, when: str) -> tuple[str, str, str]:
+    """(new text, the scenario's title, its worktree)."""
+    lines = text.split("\n")
+    at = next((i for i, line in enumerate(lines) if line == f"  {key}:"), None)
+    if at is None:
+        raise ValueError(f"no scenario {key}")
+    own = range(at, block(lines, at, 2))
+    title = next(m[1] for i in own if (m := re.match(r"    title: (.*)", lines[i])))
+    row = next(i for i in own if lines[i].startswith("    record:"))
+    m = re.fullmatch(r"(    record: +\{worktree: )(\S+)(, ref: )(\w+)(, images: \{)(.*?)(\}\})(?: *#.*)?", lines[row])
+    if not m:
+        raise ValueError(f"cannot read: {lines[row]}")
+    old = re.search(r": *([\w.]+?)-l\d", m[6])
+    images = re.sub(r"[\w.]+-l(\d+)", rf"{tag}-l\1", m[6])
+    lines[row] = f"{m[1]}{m[2]}{m[3]}{ref}{m[5]}{images}{m[7]}   # {old[1] if old else m[6]} ({m[4]}) until {when}"
+    return "\n".join(lines), title, m[2]
+
+
+def packs(text: str, title: str, tag: str, commit: str, root: str, note: str | None) -> str:
+    lines = text.split("\n")
+    at = next((i for i, line in enumerate(lines) if line == f"  {title}:"), None)
+    if at is None:
+        raise ValueError(f"no pack entry {title}")
+    own, level = lines[at:block(lines, at, 2)], ""
+    size = len(own)
+    out = []
+    for line in own:
+        if m := re.match(r"      (\d+):$", line):
+            level = m[1]
+        if line.startswith("    expected_commit:"):
+            continue
+        line = re.sub(r"^(    commit: )\S+.*", rf"\g<1>{commit}", line)
+        line = re.sub(r"^(        pack: ).*", rf"\g<1>{root}/l{level}", line)
+        line = re.sub(r"^(        image: \S+:)\S+", rf"\g<1>{tag}-l{level}", line)
+        if note is not None:
+            line = re.sub(r"^(    note: ).*", lambda m: f"{m[1]}'{note}'", line)
+        out.append(line)
+    return "\n".join([*lines[:at], *out, *lines[at + size:]])
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("scenario")
+    ap.add_argument("tag")
+    ap.add_argument("ref")
+    ap.add_argument("--commit", required=True)
+    ap.add_argument("--packs", required=True)
+    ap.add_argument("--note")
+    ap.add_argument("--results", type=Path, default=RESULTS)
+    a = ap.parse_args()
+    now = datetime.now()
+    sources, commands = a.results / "registry-sources.yaml", a.results / "pack-commands.yaml"
+    text, title, tree = record(sources.read_text(), a.scenario, a.tag, a.ref, f"{now.day} {now:%b %H:%M}")
+    full = [subprocess.run(["git", "-C", str(Path(tree).expanduser()), "rev-parse", "--verify", f"{c}^{{commit}}"],
+                           capture_output=True, text=True, check=True).stdout.strip() for c in (a.commit, a.ref)]
+    changed = packs(commands.read_text(), title, a.tag, full[0], a.packs.rstrip("/"), a.note)
+    sources.write_text(text)
+    commands.write_text(changed)
+    print(f"{title}: {a.tag} from {full[0][:8]}, documents of {full[1][:8]}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
