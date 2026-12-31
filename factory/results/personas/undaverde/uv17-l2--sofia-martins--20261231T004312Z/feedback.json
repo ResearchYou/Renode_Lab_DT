@@ -1,0 +1,47 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 83,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Undefined abbreviations and jargon in the statement (CRC, CCITT-FALSE, slew, ppm, holdover, preempt) and frame types PLAN/PREEMPT/RELEASE in corridor.h that are not in the section 3 table",
+      "minutes": 10,
+      "resolved_by": "self-resolved by rereading problem.md and corridor.h carefully; no hint taken"
+    },
+    {
+      "what": "Ambiguous wording for the fault flash ('period 50..200 ms' - full period or lit/dark half?) and whether the extra all-red wait for the corridor grid counts in the measured cycle length",
+      "minutes": 6,
+      "resolved_by": "self-resolved by reasoning from the stated limits and the 100 ms startup flash"
+    }
+  ],
+  "confusing_terms": [
+    "CRC / CRC-16/CCITT-FALSE (not defined, only the parameters are given)",
+    "slew / slew_ppm / ppm (not explained in the statement)",
+    "holdover / 'carry on' (R13 name in section 6 vs wording in section 4)",
+    "preempt / PLAN / RELEASE frame types (declared in corridor.h, absent from the section 3 table)",
+    "corridor grid / corridor_phase (formula is in the header, but the phrase is used before it is defined in the statement)",
+    "'period 50..200 ms' for flashing (does it mean full on+off period or each lit/dark interval?)"
+  ],
+  "best_moment": "Seeing run 1 pass all 34 points, with MAIN green off its grid offset by only 0.69 ms.",
+  "worst_moment": "Realising after cleaning up control.c that I had typed 54 lines and the block cost 36 minutes instead of 20.",
+  "suggestions": [
+    "Add a short glossary defining CRC, ppm, slew, holdover, corridor time and preempt at first use.",
+    "Say explicitly that PLAN, PREEMPT and RELEASE frame types are declared in corridor.h but are not used in this level, or include them in the section 3 table.",
+    "Clarify that 'period 50..200 ms' is the full on+off period and state the allowed lit/dark half-period separately.",
+    "State explicitly how all-red alignment waits interact with the R3 all-red minimum and the R5 cycle check.",
+    "Give one worked example of the sign convention of slew_ppm(phase_err_ms) with a late and an early phase error."
+  ],
+  "quote": "It is a very satisfying control-and-timing lab if you read the equations carefully, but bring a glossary because half the abbreviations are never defined."
+}

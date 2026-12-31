@@ -37,6 +37,36 @@ Six of six passed in their budget, none on the first judged run. The replay of t
 The typed-line allowance of the harness was complained about by four of six (it refuses `check` after the fact); that is the persona
 harness and not the scenario.
 
+## `uv17-l2`, 31 Dec 2026, 01:51 to 02:59
+
+Six of six passed in their budget, two on the first judged run. The replay of the refused firmwares has no suspect, no run was void.
+
+| Persona | Minute of the pass | Judged runs | Hints | Typed lines | SUS |
+|---|---:|---:|---:|---:|---:|
+| Ana | 45 | 5 | 0 | 179 | 72.5 |
+| Andrei | 26 | 1 | 0 | 92 | 45 |
+| Cristian | 62 | 8 | 0 | 121 | 70 |
+| Darius | 107 | 3 | 4 | 87 | 35 |
+| Ioana | 70 | 2 | 0 | 88 | 77.5 |
+| Sofia | 71 | 1 | 0 | 106 | 70 |
+
+### What the round says
+
+1. **The level is the wait for the grid.** All four who failed a run failed it there: the wait for the corridor's zero looked for one moment, missed it by a
+   few milliseconds and stood in all-red for a whole cycle more (18934 ms for 9469). They came out of it by measuring phases in corridor time
+   and by aiming the correction into CROSS green, which is what the level teaches. Nobody needed a hint for it.
+2. **One fault shows as four.** A missed zero fails `cycle-split`, `green-wave`, `pedestrian` and the holdover together (Ana, Darius). The message of
+   `cycle-split` gives the two lengths; that one is nearly twice the other is the clue, and three read it at once.
+3. **The size of an error without its direction is half a measurement.** Cristian spent 24 minutes and six runs on errors of a few milliseconds whose sign the
+   report does not say.
+
+### For the text of `uv18`
+
+- Say that the centre sends no PLAN, PREEMPT or RELEASE at level 2 (Ana, Andrei, Sofia).
+- The grid error and the green wave with their sign: early or late (Cristian).
+- What "period" of a flash is (Sofia); whether the wait for the grid counts in R3 and R5 (Sofia).
+- `slew_ppm`: one example with a late and one with an early phase (Ioana, Sofia, Cristian).
+
 ## `uv17-l3`, 31 Dec 2026, 01:39 to 02:43
 
 Six of six passed in their budget of 120 minutes, three on the first judged run. Level 3 starts from a working level 2 solution, so the task is the
@@ -62,7 +92,8 @@ preemption, the plan change and the holdover.
 ### For the text of `uv18`
 
 - The statement names R1 to R10, R13 and R14 by number and gives them "in short": a level's statement has to be complete on its own (Sofia).
-- The three hints speak of `centre.log`, which is not in the workspace (Cristian).
+- The three hints speak of `centre.log`, which was not in the workspace (Cristian). A participant of the lab has it, as `output/run1/centre.log`;
+  the persona harness copied only the top directory of `output/`. Repaired in the harness on 31 December, nothing to change in the scenario.
 - The report says `MG` and `CG`: MAIN green, CROSS green (Ioana).
 - `control.c` hands `seq_aspects` a constant 0 as `preempt_group`: name it in the statement's list of what is left to do (Ioana, Ana).
 - When the time of a preemption begins and ends for the cycles that are not judged (Ana, Ioana); an example of PREEMPT and RELEASE with times (Darius).

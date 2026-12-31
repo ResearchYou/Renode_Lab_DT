@@ -1,0 +1,30 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 82,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "MAIN green alignment: my wait-for-zero missed the boundary and the cycle doubled to ~17 s on controllers 1-3", "minutes": 20, "resolved_by": "own debugging of phase error feedback into CROSS green"},
+    {"what": "Green wave band started a couple ms after the platoon because my greens always started slightly late and ate the 2 ms lead", "minutes": 15, "resolved_by": "own debugging: estimated crystal drift and aimed ~2 ms early"}
+  ],
+  "confusing_terms": ["corridor_phase vs offset direction", "slew/slew_ppm", "holdover", "PH_WAIT_ALIGN allowed longer all-red"],
+  "best_moment": "Seeing 30/34 and then 34/34 after the last small signed-error fix.",
+  "worst_moment": "The run where my cycle correction made controllers 0 and 3 miss the grid and dropped me back to 18/34.",
+  "suggestions": [
+    "Report whether the MAIN green grid error was early or late, not just the magnitude.",
+    "Show the measured cycle length change per run so the 6 ms slew limit is easier to reason about.",
+    "Include a short example of how SYNC arrival timestamps relate to the controller clock."
+  ],
+  "quote": "It is a fun all-nighter-ish embedded puzzle once the twin runs, but the timing feedback could tell you which side of the grid you missed on."
+}
