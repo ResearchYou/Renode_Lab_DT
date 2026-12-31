@@ -1,0 +1,15 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -134,7 +134,12 @@
+ 		for (int i = 0; i < CLIENTS; i++) {
+ 			fds[1 + i] = (struct zsock_pollfd){.fd = clients[i].fd, .events = ZSOCK_POLLIN};
+ 		}
++#if defined(__arm__)
++		if (zsock_poll(fds, 1 + CLIENTS, 0) <= 0) {
++			k_yield();
++#else
+ 		if (zsock_poll(fds, 1 + CLIENTS, -1) <= 0) {
++#endif
+ 			continue;
+ 		}
+ 		for (int i = 0; i < CLIENTS; i++) {

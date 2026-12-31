@@ -1,0 +1,14 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -300,7 +300,11 @@
+ 				fds[1 + i] = (struct zsock_pollfd){.fd = clients[i].fd,
+ 								   .events = ZSOCK_POLLIN};
+ 			}
++#if defined(__arm__)
++			if (zsock_poll(fds, 1 + CLIENTS, 0) <= 0) {
++#else
+ 			if (zsock_poll(fds, 1 + CLIENTS, -1) <= 0) {
++#endif
+ 				continue;
+ 			}
+ 			service_sockets();

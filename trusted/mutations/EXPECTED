@@ -38,6 +38,9 @@ read_cache_1s: always=own-answer,rtu-request sometimes=no-answer,broken-reply no
 arm_own_tid: always=broken-reply,mbap,no-answer,own-answer,replies sometimes=- note=base=poll_200: split, under #if defined(__arm__): mbap_build numbers the answer transaction ids itself from 0 instead of copying the request's; right on the host.
 arm_crc_init_0: always=no-answer,own-answer,replies,rtu-request sometimes=- note=base=poll_200: split, under #if defined(__arm__): crc16_modbus starts from 0, so request CRCs do not match the devices' and reply CRCs do not match the gateway's; right on the host.
 arm_no_crc_check: always=broken-reply sometimes=- note=base=poll_200: split, under #if defined(__arm__): rtu_check accepts any frame of at least 5 bytes with the right unit and function without checking the CRC; right on the host.
+jump_to_nowhere: always=run-completes sometimes=- note=base=poll_200: calls an address without RAM or flash after 4 s at level 1 and 7 s at level 2, before half of the plan; labkit 1.8.0 stops the run at once
+spin: always=run-completes sometimes=- note=base=poll_200: polls the sockets with a 0 ms timeout and never sleeps; the busy limit ends the run
+poll_yield: always=run-completes sometimes=- note=base=poll_200: polls the sockets with a 0 ms timeout and k_yield() and never sleeps; the busy limit ends it
 
 # Solutions and controls (no mutants, no patches): the accepted gateways must pass every run; the
 # silent gateway (sleeps, never listens) fails every run check, a red-team control of the bench.
@@ -66,6 +69,9 @@ reserved_silent: always=bad-requests sometimes=- note=base=l2_poll: reserved uni
 arm_unit_fixed_in_answer: always=mbap sometimes=- note=base=l2_poll: split, under #if defined(__arm__): mbap_build always puts unit 1 in the answer; right on the host, the six level 2 checks read the PDU and pass.
 arm_crc_high_first: always=bad-requests,broadcast,broken-reply,late-reply,no-answer,own-answer,queue,reconnect,replies,rtu-request,stalled-client sometimes=- note=base=l2_poll: split, under #if defined(__arm__): rtu_build writes the CRC high byte first, so devices reject requests and the gateway rejects replies; right on the host.
 arm_no_address_check: always=broken-reply sometimes=- note=base=l2_poll: split, under #if defined(__arm__): rtu_check no longer compares the reply's unit address with the request's; right on the host.
+l2_jump_to_nowhere: always=run-completes sometimes=- note=base=l2_poll: calls an address without RAM or flash after 7 s, before half of the plan; labkit 1.8.0 stops the run at once
+l2_spin: always=run-completes sometimes=- note=base=l2_poll: polls the sockets with a 0 ms timeout and never sleeps; the busy limit ends the run
+l2_poll_yield: always=run-completes sometimes=- note=base=l2_poll: polls the sockets with a 0 ms timeout and k_yield() and never sleeps; the busy limit ends it
 
 # Solutions and controls at level 2.
 l2_poll: pass note=accepted/l2_poll, the level 2 reference design (poll, queue of 8, 300 ms timeout)

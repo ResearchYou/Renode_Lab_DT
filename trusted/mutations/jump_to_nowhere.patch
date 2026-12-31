@@ -1,0 +1,15 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -128,6 +128,11 @@
+ 	}
+ 	for (;;) {
+ 		bool served;
+ 
++#if defined(__arm__)
++		if (k_uptime_get() >= 4000) { /* mutant: a call through a pointer nobody set, 4 s in */
++			((void (*)(void))0x60000001u)();
++		}
++#endif
+ 		fds[0] = (struct zsock_pollfd){.fd = server, .events = ZSOCK_POLLIN};
+ 		for (int i = 0; i < CLIENTS; i++) {
+ 			fds[1 + i] = (struct zsock_pollfd){.fd = clients[i].fd, .events = ZSOCK_POLLIN};

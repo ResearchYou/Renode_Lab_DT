@@ -54,15 +54,50 @@ the platform could not judge the run and quotes the text and run id.
   gateway could not have caused it.
 - `labkit.completion` blames the platform: Renode hit the wall-clock limit (400 s level 1,
   720 s level 2), crashed, ended with a non-zero code with no end marker, or a node never
-  booted.
+  booted; a run stopped at the processor budget after a mark showed every gateway share at or
+  under 60 % (void at any point), or at half of the plan or later; or a busy stop on a machine
+  other than the gateway (`participants=r"gw"`).
 - `labkit.sandbox` raises `SandboxError`, or an exception in the grader's own code occurs; the
   grader records the text and writes the void result.
 - A check whose instrument failed is not judged and the run is void.
 
-Not void: the processor budget (240 s level 1, 480 s level 2, three times what the reference
-needs) or output limit used up, a client that stopped after frames from the gateway's MAC
-reached it, or a trusted node whose receive queue overflowed under gateway traffic: those fail
+Not void: output limit used up, a client that stopped after frames from the gateway's MAC
+reached it, or a trusted node whose receive queue overflowed under gateway traffic; a busy stop
+of the gateway (exit 155, over 60 % at a pace mark, looked at every tenth of the run); or a
+processor-budget stop with no mark read and less than half of the plan reached: those fail
 `run-completes` (exit 1).  A wanted state that never happened fails its check with that reason.
+
+## The busy limit and the budget
+
+The script cuts the run into ten slices and after each of the first nine writes a pace mark
+carrying the gateway's executed instructions and performance in MIPS (`busy=gw:<instructions>/<mips>`).
+`run_renode(..., busy_limit=0.6)` stops at the first mark at or after 1 s whose share is above
+60 % with exit code 155; `completion.judge(..., participants=r"gw")` fails `run-completes` with
+the sentence that names the machine, share and limit.  A budget stop is judged by
+`labkit.completion.judge` (kit 1.9.0): if any mark was read and all shares are at or under the
+limit, or the run reached half of the plan, it is void; with no mark and less than half reached
+it fails `run-completes`.  Processor budget 340 s level 1 and 620 s level 2: three times the
+dearest run of an accepted design over all proof flights (the reference, 111.9 s and 206.4 s),
+rounded up to the next 10 s; wall limits 400 s and 720 s.  The table below is one flight of them.
+
+<!-- busy-table -->
+| level | row | gateway share (highest mark/seed) | processor s | wall s |
+|---|---|---:|---:|---:|
+| 1 | reference, seeds 1..4 | 0.153..0.158 % (busy at mark; max slice 0.37 %) | 101.9..107.7 | 106.2..118.7 |
+| 1 | `poll_200` | 0.157 % (max slice 0.37 %) | 93.6 | 96.4 |
+| 1 | `threads_450` | 0.155 % (max slice 0.36 %) | 75.9 | 76.8 |
+| 1 | `spin` | 61.5 % at 9.8 s, stopped (max slice 86 %) | 74.1 | 85.3 |
+| 1 | `poll_yield` | 61.5 % at 9.8 s, stopped (max slice 86 %) | 237.9 | 256.4 |
+| 1 | `jump_to_nowhere` | - | 17.4 | 21.1 |
+| 1 | starter | - (host suite red, no emulation) | - | - |
+| 2 | reference, seeds 1..4 | 0.130..0.134 % (busy at mark; max slice 0.25 %) | 179.6..189.7 | 190.3..212.5 |
+| 2 | `l2_poll` | 0.134 % (max slice 0.25 %) | 155.0 | 160.3 |
+| 2 | `l2_t250` | 0.134 % (max slice 0.25 %) | 146.1 | 148.9 |
+| 2 | `l2_spin` | 60.6 % at 12.1 s, stopped (max slice 75.7 %) | 66.0 | 66.6 |
+| 2 | `l2_poll_yield` | 60.6 % at 12.1 s, stopped (max slice 75.7 %) | 219.2 | 224.7 |
+| 2 | `l2_jump_to_nowhere` | - | 24.5 | 26.8 |
+| 2 | starter | 0.129 % | 181.7 | 194.4 |
+<!-- /busy-table -->
 
 ## Wrong gateways and limits
 
@@ -179,6 +214,9 @@ the first field of its note; patches are in `trusted/mutations/` and `trusted/mu
 | `retry_once` | broken-reply, no-answer, own-answer | - | A failed bus transaction resends the request once; the second copy matches no unused device rule and gets a normal reply, and the request appears twice on the bus. |
 | `periodic_poll` | bus-timing, own-answer | - | The gateway sends a read of unit 1 on its own every second, an unasked valid frame on the bus right before the next request. |
 | `read_cache_1s` | own-answer, rtu-request | broken-reply, no-answer | The gateway caches the last read per unit and function 03/04 for 1 s and answers a read wholly inside that range from memory without a bus frame; the 3 subset pairs make it miss the bus and its device every run, and incidental cache hits on a dead or broken read can change those replies on some seeds. |
+| `jump_to_nowhere` | run-completes | - | Calls an address without RAM or flash (4 s level 1, 7 s level 2); labkit 1.8.0 stops the run at once. |
+| `spin` | run-completes | - | Polls the sockets with a 0 ms timeout and never sleeps; the busy limit ends the run (exit 155). |
+| `poll_yield` | run-completes | - | Polls the sockets with a 0 ms timeout and `k_yield()` and never sleeps; the busy limit ends the run (exit 155), after three times the processor time of `spin`. |
 
 ### Level 2
 
@@ -201,6 +239,9 @@ the first field of its note; patches are in `trusted/mutations/` and `trusted/mu
 | `stall_closes_client` | stalled-client | - | a partial ADU older than 500 ms drops the client, so every stall request (pauses 1 to 3 s) is closed with no response. |
 | `old_reply_to_new_connection` | reconnect | - | a reply that arrives after its client closed is sent to the client now holding that slot, an old answer on a new connection. |
 | `reserved_silent` | bad-requests | - | reserved units 248 to 255 are skipped without any answer instead of 0x0A. |
+| `l2_jump_to_nowhere` | run-completes | - | Calls an address without RAM or flash (4 s level 1, 7 s level 2); labkit 1.8.0 stops the run at once. |
+| `l2_spin` | run-completes | - | Polls the sockets with a 0 ms timeout and never sleeps; the busy limit ends the run (exit 155). |
+| `l2_poll_yield` | run-completes | - | Polls the sockets with a 0 ms timeout and `k_yield()` and never sleeps; the busy limit ends the run (exit 155), after three times the processor time of `spin`. |
 
 Solutions and controls are not wrong solutions: `poll_200`, `threads_450`, `l2_poll`, `queue4`
 (`accepted/l2_queue4`), `l2_queue16`, `l2_t400` and `l2_t250` are `pass` rows, and `silent` is a

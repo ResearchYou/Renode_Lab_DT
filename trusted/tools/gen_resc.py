@@ -24,10 +24,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 
 try:
-    from labkit.resc import Resc
+    from labkit.resc import Resc, mark_token, paced_run
 except ImportError:  # a host run of the generator without labkit on PYTHONPATH
     sys.path += ["/opt/labkit", str(Path.home() / "Renode_Lab_DT-factory/factory/kit")]
-    from labkit.resc import Resc
+    from labkit.resc import Resc, mark_token, paced_run
 
 import plan_page  # noqa: E402
 from trusted.model.cg_plan import Plan, draw  # noqa: E402
@@ -41,6 +41,14 @@ EXTRA_S = 0.5              # after the END lines of the nodes
 F7 = ROOT / "trusted" / "renode" / "stm32f7_discovery-bb.repl"
 NET = ("gw", "scada", "panel")          # STM32F746, usart1 console
 BUS = ("fridge", "rack")                # STM32F407, usart2 console
+# The gateway is the participant's firmware; only its processor is judged by the busy limit.
+BUSY = ("gw",)
+# Memory Renode's platform files map that the boards do not have: the F4 has the 256 MiB
+# fsmcBank1 at 0x60000000 and two writable ROM banks; the F7 maps fsmcBank1 at 0xC0000000
+# (256 MiB, where the discovery board has only 16 MiB SDRAM, unused) and a writable rom at
+# 0x1FFF0000.  Nothing is mapped at 0x60000000 on the F7, so a jump there aborts at 0x60000000.
+F4_UNREGISTER = ("fsmcBank1", "rom1", "rom2")
+F7_UNREGISTER = ("fsmcBank1", "rom")
 
 CAPTURE = """from Antmicro.Renode.Core import EmulationManager
 
@@ -69,6 +77,20 @@ def meter(path: Path) -> str:
     return f'python "{code}"'
 
 
+def shares(path: Path) -> str:
+    """Monitor command: append every machine's instructions and mips after a slice (proves the shares)."""
+    parts = []
+    for name in NET + BUS:
+        parts.append(f"('{name}', [x for x in e.Machines if x.ToString()=='{name}'][0])")
+    code = ("from Antmicro.Renode.Core import EmulationManager; "
+            "e=EmulationManager.Instance.CurrentEmulation; "
+            "t=e.MasterTimeSource.ElapsedVirtualTime.TotalSeconds; "
+            f"f=open('{path}','a'); "
+            "f.write('S '+str(t)+' '+' '.join(n+':'+str(int(list(m.SystemBus.GetCPUs())[0].ExecutedInstructions))"
+            "+'/'+str(list(m.SystemBus.GetCPUs())[0].PerformanceInMips) for n,m in [" + ",".join(parts) + "])+chr(10)); f.close()")
+    return f'python "{code}"'
+
+
 def write_pages(plan: Plan, out: Path) -> dict[str, Path]:
     (out / "pages").mkdir(parents=True, exist_ok=True)
     paths = {}
@@ -87,10 +109,14 @@ def build_script(plan: Plan, out: Path, gw_elf: Path, client_elf: Path, device_e
         script.mach_create(name)
         if name in NET:
             script.platform(str(F7))
+            for bank in F7_UNREGISTER:
+                script.raw(f"sysbus Unregister sysbus.{bank}")
             script.raw("sysbus.nvic Frequency 216000000")
             script.load_elf(str(gw_elf if name == "gw" else client_elf))
         else:
             script.platform(str(renode_dir / "platforms/boards/stm32f4_discovery-kit.repl"))
+            for bank in F4_UNREGISTER:
+                script.raw(f"sysbus Unregister sysbus.{bank}")
             script.raw("sysbus.nvic Frequency 168000000")
             script.load_elf(str(device_elf))
         if name in pages:           # the plan of this run, before the first instruction
@@ -107,9 +133,14 @@ def build_script(plan: Plan, out: Path, gw_elf: Path, client_elf: Path, device_e
     script.serial_execution()
     script.lift_realtime_hold()
     script.raw(meter(out / "meter.txt"))
-    script.run_for(plan.end_ms / 1000 + EXTRA_S, marks=MARKS)
+    total = plan.end_ms / 1000 + EXTRA_S
+    token = mark_token()
+    for line in paced_run(total, marks=MARKS, quantum_s=QUANTUM_S, token=token, busy=BUSY):
+        script.raw(line)
+        if line.startswith("emulation RunFor"):
+            script.raw(shares(out / "meter.txt"))
     script.raw(meter(out / "meter.txt"))
-    script.finish()
+    script.finish(total)
     return script.text()
 
 

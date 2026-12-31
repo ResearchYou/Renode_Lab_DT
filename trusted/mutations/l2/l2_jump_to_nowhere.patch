@@ -1,0 +1,14 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -267,6 +267,11 @@
+ 		clients[i].fd = -1;
+ 	}
+ 	for (;;) {
++#if defined(__arm__)
++		if (k_uptime_get() >= 7000) { /* mutant: a call through a pointer nobody set, 7 s in */
++			((void (*)(void))0x60000001u)();
++		}
++#endif
+ 		int idx = -1;
+ 
+ 		for (int k = 0; k < CLIENTS; k++) {

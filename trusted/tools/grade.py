@@ -48,8 +48,14 @@ HARNESS_ROOT = TRUSTED.parent  # /workspace/harness in the image
 SCRIPTS = WORKSPACE / "scripts"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 BOARD = "stm32f746g_disco"
-CPU_BUDGET_S = {1: 240.0, 2: 480.0}
+# The share of the virtual time the gateway's processor may be busy, from the start to a pace mark.
+BUSY_LIMIT = 0.6
+# Processor seconds of one run: three times the dearest accepted design on this image, rounded up
+# to the next 10 s (level 1: 111.9 s -> 340 s; level 2: 206.4 s -> 620 s, both the reference).
+# Both stay below the wall limits, 400 s and 720 s.
+CPU_BUDGET_S = {1: 340.0, 2: 620.0}
 WALL_LIMIT_S = {1: 400.0, 2: 720.0}
+PARTICIPANTS = r"gw"
 SCENARIO = "coldgate"
 TITLE = "ColdGate: Modbus TCP to RTU gateway"
 PARTICIPANT_FILES = ("gateway.c", "mbap.c", "rtu.c", "rtu_rx.h")
@@ -147,7 +153,7 @@ def emulated_completion(run: dict, work: Path) -> completion.Completion:
         completion.TrustedLog("rack log", work / "rack.log", end=r"\d+ END rack", boot=r"\d+ BOOT ",
                               reached=False),
     ]
-    return completion.judge(run, trusted)
+    return completion.judge(run, trusted, participants=PARTICIPANTS)
 
 
 def emulate(results: Results, level: int, seed: int) -> int | None:
@@ -157,7 +163,7 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
     device = TRUSTED / "prebuilt" / "device.elf"
     resc = gen_resc.generate(seed, level, WORK, gw_elf=gw, client_elf=client, device_elf=device)
     run = run_renode(resc, WORK / "renode.log", timeout_s=WALL_LIMIT_S[level],
-                     cpu_budget_s=CPU_BUDGET_S[level])
+                     cpu_budget_s=CPU_BUDGET_S[level], busy_limit=BUSY_LIMIT)
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("scada.log", "panel.log", "fridge.log", "rack.log", "frames.txt", "gw.log",
                  "renode.log", "plan.json", "meter.txt"):
@@ -170,7 +176,10 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
         if (OUT / name).is_file():
             results.log(label, OUT / name, tail_lines=60 if name == "renode.log" else 200)
     results.run_info(seed=seed, level=level, renode_exit=run["exit_code"],
-                     renode_wall_seconds=run["wall_seconds"], renode_cpu_seconds=run["cpu_seconds"])
+                     renode_wall_seconds=run["wall_seconds"], renode_cpu_seconds=run["cpu_seconds"],
+                     renode_busy=run.get("busy", {}), renode_busy_last=run.get("busy_last", {}),
+                     renode_busy_exceeded=run.get("busy_exceeded"),
+                     renode_cpu_abort=run.get("cpu_abort"))
     print(f"renode: {run}")
     ending = emulated_completion(run, WORK)
     if ending.cause == "firmware":

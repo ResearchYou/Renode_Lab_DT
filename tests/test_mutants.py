@@ -122,8 +122,17 @@ def test_the_cg12_rows_are_kept_and_only_the_cg13_arm_rows_are_added():
     for (name, level), (always, sometimes, _declared, note) in ROWS.items():
         if name in PATCHES:
             new.add((level, name, re.match(r"base=(\w+)", note)[1], always, sometimes))
-    assert len(new) == 51
-    assert new == old | arm
+    added = {
+        (1, "jump_to_nowhere", "poll_200", frozenset({"run-completes"}), frozenset()),
+        (1, "spin", "poll_200", frozenset({"run-completes"}), frozenset()),
+        (1, "poll_yield", "poll_200", frozenset({"run-completes"}), frozenset()),
+        (2, "l2_jump_to_nowhere", "l2_poll", frozenset({"run-completes"}), frozenset()),
+        (2, "l2_spin", "l2_poll", frozenset({"run-completes"}), frozenset()),
+        (2, "l2_poll_yield", "l2_poll", frozenset({"run-completes"}), frozenset()),
+    }
+    assert len(new) == 57
+    assert new - added == old | arm
+    assert new & added == added
     text = (MUTATIONS / "EXPECTED").read_text()
     assert text.splitlines().count("host-suite: native-tests") == 1
     assert "[level 1]" in text and "[level 2]" in text
@@ -190,3 +199,25 @@ def test_read_cache_1s_fails_own_answer_and_rtu_request_seed_1(mutant_binaries, 
     verdicts = cg_checks.judge(out, 1)
     failed = {k for k, v in verdicts.items() if v.status == "fail"}
     assert {"own-answer", "rtu-request"} <= failed, {k: verdicts[k] for k in failed}
+
+
+def test_the_six_new_rows_have_their_patches_at_both_levels():
+    paths = {(1, "jump_to_nowhere"): MUTATIONS / "jump_to_nowhere.patch",
+             (1, "spin"): MUTATIONS / "spin.patch",
+             (1, "poll_yield"): MUTATIONS / "poll_yield.patch",
+             (2, "l2_jump_to_nowhere"): L2_MUTATIONS / "l2_jump_to_nowhere.patch",
+             (2, "l2_spin"): L2_MUTATIONS / "l2_spin.patch",
+             (2, "l2_poll_yield"): L2_MUTATIONS / "l2_poll_yield.patch"}
+    for (level, name), path in paths.items():
+        text = path.read_text()
+        assert "__arm__" in text and "#endif" in text, (level, name)
+        assert ("#else" in text) == ("jump" not in name), (level, name)
+        row = ROWS[name, level]
+        assert row[0] == frozenset({"run-completes"}) and not row[1], (level, name)
+        note = row[3]
+        assert note.startswith(f"base={'poll_200' if level == 1 else 'l2_poll'}"), (level, name, note)
+        if "jump" in name:
+            assert "((void (*)(void))0x60000001u)();" in text and ("4000" if level == 1 else "7000") in text, (level, name)
+        else:
+            assert "zsock_poll(fds, 1 + CLIENTS, 0)" in text, (level, name)
+            assert ("k_yield();" in text) == ("poll_yield" in name), (level, name)

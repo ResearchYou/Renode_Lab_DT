@@ -303,3 +303,20 @@ def test_every_abbreviation_is_expanded_at_its_first_use(level):
         assert uses, (level, abbr)
         first_line = text[:uses[0].start()].count("\n")
         assert expansion in "\n".join(lines[first_line:first_line + 20]), (level, abbr, expansion)
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_run_end_paragraph_gives_the_busy_limit_budget_and_jump(level):
+    import grade
+    text = STATEMENTS[level].read_text()
+    row = next((r for r in text.splitlines() if r.startswith("| `run-completes` |")), "")
+    assert row and len(row) < 160, row
+    assert "a loop that spins makes it too slow" not in row
+    for sentence in (
+            "A run is stopped and fails when your processor has been busy more than 60 % of the "
+            "virtual time so far (looked at every tenth of the run).",
+            f"A run may use {grade.CPU_BUDGET_S[level]:.0f} s of processor time of the emulator",
+            "A run stopped at this limit before the first of those looks fails",
+            "Stopped later, it fails when your processor was found busy and less than half of the run was done",
+            "A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address."):
+        assert sentence in text, (level, sentence)

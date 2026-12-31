@@ -7,7 +7,7 @@ play it; [`smoke/gw`](../trusted/smoke/gw/src/main.c) drives them and is **not**
 
 ## Run one seed
 
-In the base image (`zephyr4.4.1-renode1.16.1-kit1.6.0`), tree at `/work`:
+In the base image (`zephyr4.4.1-renode1.16.1-kit1.9.0`), tree at `/work`:
 
     bash trusted/tools/run_cluster.sh "1" 2          # seeds, level, [gateway app]
 

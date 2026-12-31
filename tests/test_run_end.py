@@ -53,7 +53,9 @@ def run(tmp_path, monkeypatch, reference_logs):
         for key in omit:
             record.pop(key, None)
 
-        def renode(script, log, **_limits):
+        def renode(script, log, **limits):
+            assert limits["busy_limit"] == grade.BUSY_LIMIT
+            assert limits["cpu_budget_s"] == grade.CPU_BUDGET_S[LEVEL]
             for name in ("plan.json", "frames.txt", "gw.log"):
                 source = reference_logs / name
                 if source.is_file():
@@ -185,3 +187,68 @@ def test_t7_an_old_kit_record_without_reached_seconds_has_no_time(run):
     assert code == 1 and verdicts(doc)["run-completes"] is False
     row = row_of(doc, "run-completes")
     assert "No trusted log says how far" in row["detail"]
+
+
+def test_t8_a_busy_stop_on_the_gateway_fails_run_completes(run):
+    code, doc = run(exit_code=155, end_reached=False, busy_limit=grade.BUSY_LIMIT,
+                    busy={"gw": 1.0}, busy_exceeded={"machine": "gw", "share": 1.0, "at": 3.25},
+                    reached_seconds=3.25)
+    assert code == 1 and verdicts(doc)["run-completes"] is False
+    row = row_of(doc, "run-completes")
+    assert "kept the processor of gw busy 100 % of the time, the limit is 60 %" in row["detail"]
+    assert set(c for c, v in verdicts(doc).items() if v is not None) == {
+        "build", "native-tests", "trusted-inputs", "run-completes"}
+
+
+def test_t9_a_busy_stop_on_a_trusted_machine_is_void(run):
+    code, doc = run(exit_code=155, end_reached=False, busy_limit=grade.BUSY_LIMIT,
+                    busy={"gw": 0.01}, busy_exceeded={"machine": "scada", "share": 1.0, "at": 3.25},
+                    reached_seconds=3.25)
+    assert code == 3 and row_of(doc, "run-completes")["passed"] is None
+    assert "trusted machine scada" in doc["infrastructure_error"]["text"]
+
+
+def test_t10_a_busy_stop_of_a_long_running_loop_fails_only_before_half(run):
+    code, doc = run(spoil=cut_logs(0.3), cpu_exceeded=True, exit_code=152, end_reached=False,
+                    busy_limit=grade.BUSY_LIMIT, busy={"gw": 0.9}, reached_seconds=0.3 * PLANNED_S)
+    assert code == 1 and verdicts(doc)["run-completes"] is False
+    code, doc = run(spoil=cut_logs(0.7), cpu_exceeded=True, exit_code=152, end_reached=False,
+                    busy_limit=grade.BUSY_LIMIT, busy={"gw": 0.9}, reached_seconds=0.7 * PLANNED_S)
+    assert code == 3 and row_of(doc, "run-completes")["passed"] is None
+
+
+def test_t11_a_budget_stop_with_every_share_at_or_under_the_limit_is_void(run):
+    code, doc = run(spoil=cut_logs(0.3), cpu_exceeded=True, exit_code=152, end_reached=False,
+                    busy_limit=grade.BUSY_LIMIT, busy={"gw": 0.05}, busy_last={"gw": 0.04},
+                    reached_seconds=0.3 * PLANNED_S)
+    assert code == 3 and row_of(doc, "run-completes")["passed"] is None
+    assert "at or under 60 %" in doc["infrastructure_error"]["text"]
+
+
+def test_t12_a_budget_stop_with_no_mark_and_under_half_fails(run):
+    code, doc = run(spoil=cut_logs(0.3), cpu_exceeded=True, exit_code=152, end_reached=False,
+                    busy_limit=grade.BUSY_LIMIT, busy={}, busy_last={}, reached_seconds=0.3 * PLANNED_S)
+    assert code == 1 and verdicts(doc)["run-completes"] is False
+    assert "Firmware that never sleeps makes a simulation this slow." in row_of(doc, "run-completes")["detail"]
+
+
+def test_t13_a_cpu_abort_on_the_gateway_fails_and_names_the_address(run):
+    code, doc = run(exit_code=154, end_reached=False,
+                    cpu_abort={"machine": "gw", "pc": "0x60000000",
+                               "line": "[ERROR] gw/cpu: CPU abort [PC=0x60000000]"})
+    assert code == 1 and verdicts(doc)["run-completes"] is False
+    assert "the code jumped to 0x60000000" in row_of(doc, "run-completes")["detail"]
+
+
+def test_t14_a_cpu_abort_on_a_trusted_machine_is_void(run):
+    code, doc = run(exit_code=154, end_reached=False,
+                    cpu_abort={"machine": "scada", "pc": "0x60000000",
+                               "line": "[ERROR] scada/cpu: CPU abort [PC=0x60000000]"})
+    assert code == 3 and row_of(doc, "run-completes")["passed"] is None
+    assert "trusted machine scada" in doc["infrastructure_error"]["text"]
+
+
+def test_t15_the_grade_constants():
+    assert grade.BUSY_LIMIT == 0.6 and grade.PARTICIPANTS == r"gw"
+    assert grade.CPU_BUDGET_S == {1: 340.0, 2: 620.0}
+    assert all(grade.WALL_LIMIT_S[level] > grade.CPU_BUDGET_S[level] for level in (1, 2))

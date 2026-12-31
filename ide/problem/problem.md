@@ -93,7 +93,7 @@ The report shows the score and the required checks that failed, the first failin
 | `build` | - | your firmware compiles for the board |
 | `native-tests` | - | 78 host cases of `mbap_parse`, `mbap_build`, `crc16_modbus`, `rtu_build`, `rtu_check` and `rtu_rx` return the right raw values |
 | `trusted-inputs` | - | your build left the grader's files unchanged |
-| `run-completes` | - | the simulation reached the end of its plan and every machine logged its END line; a loop that spins makes it too slow |
+| `run-completes` | - | the simulation reached the end of its plan and every machine logged its END line |
 | `two-clients` | R1 | both clients connect within 500 ms and get responses |
 | `mbap` | R2, R3 | headers are right and every split request is answered |
 | `rtu-request` | R4 | every request appears once on the bus with the right unit id, PDU and CRC |
@@ -102,6 +102,8 @@ The report shows the score and the required checks that failed, the first failin
 | `no-answer` | R9, R14 | `0x0B` for a dead unit in 200 to 500 ms, and the other client within 1.2 s |
 | `broken-reply` | R10 | `0x0B` within 500 ms and nothing of the broken frame at the client |
 | `own-answer` | R12, R13 | one response per request with its own device's PDU, one frame per request, no cache |
+
+A run is stopped and fails when your processor has been busy more than 60 % of the virtual time so far (looked at every tenth of the run). Firmware that sleeps between events stays far below that: the reference is busy about 0.16 % of the time. A run may use 340 s of processor time of the emulator (the reference has needed up to 112 s). A run stopped at this limit before the first of those looks fails: some loops that never sleep slow the emulation that much. Stopped later, it fails when your processor was found busy and less than half of the run was done; otherwise it is not judged: the grading machine was probably busy, so run it again. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 A check needs at least one positive fact: a silent gateway fails every run check. Some checks need to have seen a situation at least once, for example a split request that was answered. If the run never got there, the check fails and its detail line says `wanted state never happened` with the name of the situation. If one client finds the other client's answer or no answer at all, the report names the request and the time.
 ### Fields of a log line
