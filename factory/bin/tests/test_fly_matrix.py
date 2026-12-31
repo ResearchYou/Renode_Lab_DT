@@ -75,3 +75,15 @@ def test_wrong_usage_and_a_second_flight_into_one_directory_are_refused(flight):
     assert flight()[0].returncode == 0
     done, _, _, _ = flight()
     assert done.returncode == 2 and "one flight, one directory" in done.stderr
+
+
+def test_a_scenario_may_have_one_expected_file_a_level(flight, tmp_path):
+    work = tmp_path / "work"
+    for level, name in ((1, "broken"), (2, "only_at_two")):
+        (work / f"EXPECTED_L{level}").write_text(f"{name}: always=works sometimes=-\n")
+    git = ["git", "-C", str(work), "-c", "user.name=t", "-c", "user.email=t@example.org"]
+    subprocess.run([*git, "add", "EXPECTED_L1", "EXPECTED_L2"], check=True)
+    subprocess.run([*git, "commit", "-qm", "two"], check=True)
+    done, _, _, out = flight("", "--expected", "EXPECTED_L{level}")
+    assert done.returncode == 0, done.stderr
+    assert "only_at_two" in (out / "compare-l2.txt").read_text() and "only_at_two" not in (out / "compare-l1.txt").read_text()

@@ -4,6 +4,7 @@
 #   factory/bin/fly-matrix --worktree DIR --commit SHA --name undaverde --tag uv17 --arg LAB_LEVEL \
 #       --levels "1 2 3" --pack DIR --out DIR [--expected FILE] [--cpu 1] [--mem 1400Mi] [--pods 2] [--row-timeout 600]
 #
+# {level} in --expected becomes the level, for a scenario with one file a level (tests/mutations/EXPECTED_L{level}).
 # The images are renode-lab/NAME:TAG-l<level>, built from `git archive` of the commit (never from the worktree).
 # The pack holds DIR/l<level>/ROWS.tsv and its trees. The rows `reference*` and `starter*` fly first; a reference row that
 # does not pass stops the flight. OUT/orch.log says what happened when, OUT/compare-l<level>.txt what EXPECTED says.
@@ -51,8 +52,9 @@ done
 stop
 for n in $LEVELS; do fly "$n" rest "$PODS" & done; wait
 for n in $LEVELS; do
-  lv=(--level "$n"); grep -q '^\[level ' "$S/$E" || lv=()  # a file for this level alone has no sections
-  rc=0; python3 -B -m labkit.matrix compare "${lv[@]}" --expected "$S/$E" "$R/l$n-first" "$R/l$n-rest" > "$R/compare-l$n.txt" 2>&1 || rc=$?
+  e=$S/${E//\{level\}/$n}
+  lv=(--level "$n"); grep -q '^\[level ' "$e" || lv=()  # a file for this level alone has no sections
+  rc=0; python3 -B -m labkit.matrix compare "${lv[@]}" --expected "$e" "$R/l$n-first" "$R/l$n-rest" > "$R/compare-l$n.txt" 2>&1 || rc=$?
   log "compare l$n rc=$rc: $(tail -n 1 "$R/compare-l$n.txt")"
 done
 log "done"
