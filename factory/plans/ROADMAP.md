@@ -373,3 +373,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > (`4e28f4f6`), PressGuard (`31162ad4`). In the briefs of the labkit 1.8.0 wave: QuakeNet, MedPanel, MeterLink, VanGate, SkyPatch, UnderDeck, YubiKey, HALO, VoltChain. Later: AquaLine, GaraVoce, TideMark, ColdGate, TimeCage, GridSync, QuietTick, StackWatch,
 > TurnKeeper, SteadyCut and CarpatSat (`obc` only: the bus and the radio machine keep their plan in the bank). GhostTag and PinVault are nRF52840: not concerned.
 > StackWatch: `plain_loop` is a patch now (`089b3c09`), it and `settle10` fly with the next matrix.
+
+> SlideStage (31 Dec): specification and host model accepted (`dev/slidestage-spec` `e08a3928`, merged); branch `stm32f4/slidestage`. Build step 1 is `w295-ss02`; its first pod is the first risk (does a timer interrupt on the twin keep the
+> intervals of a ramp). Tight on purpose and to be watched: the deadline lets `accel_60_when_fits` pass by 0.8 %, the fast approach of the home by 4.7 %.
+> PartiSafe (31 Dec): solved from its statements alone (`so04`); step 5 is out (`w294-pb08`). Solved from the statement alone so far: MedPanel, MeterLink, PartiSafe. Next: CargoLog when its statement exists, then CarpatSat 2 and HALO.

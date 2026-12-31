@@ -5320,3 +5320,13 @@ fallback rule); I did the rest of the queue myself.
 - **QuakeNet's margins** rest on six draws at level 2 now (`3bba54d4`); the smallest is Pd against the true one, 0.302 of 0.405 at seed 10004, margin 0.255, just above the rule of 0.25. The suite's only failure is gone.
 - **PressGuard's proof** at level 2: the reference passes in 571 s, a jump on the target fails `native-suite,run-completes` as EXPECTED says (92 s with the build). Level 1 flies.
 - Lesson for briefs: a word limit and a list of sentences to add make a worker cut elsewhere. The brief has to say which sentences may be shortened, or allow the limit to move.
+
+## 31 Dec 07:23: SlideStage has a specification, PartiSafe's statements carry a stranger to a pass
+
+- **SlideStage** (`ss01`, `e08a3928`, merged): SPEC of 555 lines, host model, 69 tests; 12 and 21 mutants caught on 1000 of 1000 seeds of two bases; the reviewer's 60 fresh seeds agree (94 s). Branch `stm32f4/slidestage` cut from the blueprint; build step 1 is briefed
+  (`w295-ss02`): its first pod answers whether a timer interrupt on the twin keeps a ramp's intervals, before anything is built on it.
+- **PartiSafe from the statements alone** (`so04`, 67 minutes, 11 pods): level 1 passed at the first run after 22 minutes, level 2 at the second after 45; five designs, 54 rows at 22 seeds, all pass. The one failure was the statement's: a release job carries a curve like any other, the solver sent it to
+  the valve, and nothing said that a release is no new command. It says so now (`61aac6d8`), and that running the plugin for it is not judged. This step costs an hour of one worker and finds what a persona round would have paid for six times; it is now done for four scenarios.
+- **PartiSafe build step 5** is out (`w294-pb08`): every row of the specification as a C patch, the red team, the accepted designs and the five solutions of `so04`, flown on a working image; the matrix of record follows from the commit.
+- **PressGuard's proof is complete**: at levels 2 and 1 the reference passes (571 and 528 s) and the jump fails `native-suite,run-completes` alone. `ps23` can fly.
+- **Rounds from a list** (`factory/personas/rounds/round-queue.sh`): a round starts once its matrix is promoted, two lanes, and `sessions.max` keeps all sessions together under what the workers leave of the six streams. One script a day had to be rewritten for every change before.
