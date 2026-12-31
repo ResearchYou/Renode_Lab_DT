@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 27,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 2,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["annunciated", "latch", "settle"],
+  "best_moment": "The first run came back 36/36 and I could get straight back to the pizza.",
+  "worst_moment": "Nothing really blocked me, though the statement was long and I skimmed most of it.",
+  "suggestions": ["Make the alarm-state wording shorter and put the key thresholds in one small table near the TODOs.", "Show the first red check summary even more prominently so I do not have to scan the whole report."],
+  "quote": "It was a one-shot green run if you pattern-match the existing loop, just do not bother reading the whole spec first."
+}

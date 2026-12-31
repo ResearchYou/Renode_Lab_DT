@@ -1,0 +1,28 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Typing all the level 2 code at once went over the block allowance; I had to compress it and almost lost the work", "minutes": 8, "resolved_by": "typing-left and shortening my own code"}
+  ],
+  "confusing_terms": ["annunciated", "hysteresis band", "half-period pattern", "re-sound", "latch vs active"],
+  "best_moment": "Seeing 36/36 and all 17 checks pass on my very first run.",
+  "worst_moment": "Getting the warning that my first version was 26 typed lines over the allowance after I had already written it.",
+  "suggestions": [
+    "The problem statement is very long; a short checklist at the end of each rule would help.",
+    "The typing-left limit is surprising if you write everything in one go; maybe warn before editing."
+  ],
+  "quote": "It is a lot of reading, but the starter and the report make the alarm state machine make sense in the end."
+}

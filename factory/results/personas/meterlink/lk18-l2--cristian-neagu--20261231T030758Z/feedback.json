@@ -1,0 +1,26 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["HDLC", "RNR", "FCS", "cumulative acknowledgement"],
+  "best_moment": "The twin came back 44/44 with every check green on the very first run after the host tests passed.",
+  "worst_moment": "I hit 103 typed lines against a 100-line block allowance and had to squeeze three lines together before check would even start.",
+  "suggestions": [
+    "Allow a bit more typing per block, or show the line count while editing rather than only when running check or the twin.",
+    "Keep the host check fast; it was the nicest part of the loop."
+  ],
+  "quote": "The loop is fast and the twin just worked, but the typing allowance warning is annoying when you're trying to move quickly."
+}

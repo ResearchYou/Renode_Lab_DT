@@ -1,0 +1,25 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "R1 saying bounce not counted made me think I needed encoder debounce before I saw the free design choice allowing the full decode table without debounce", "minutes": 6, "resolved_by": "re-reading the free design choices section"}
+  ],
+  "confusing_terms": ["gross edge", "detent vs quarter step", "raw vs stable in the debounce struct"],
+  "best_moment": "Seeing 21 of 21 host cases pass on the first check and then 17 of 17 points on my first twin run.",
+  "worst_moment": "Worrying for a few minutes that my 10 ms polling loop would miss fast encoder bounce or double-toggle the push switch.",
+  "suggestions": ["Put the free design choices right next to R1 so the bounce wording is not scary at first", "Explain raw and stable fields of struct mp_debounce in one sentence in mp_pure.h"],
+  "quote": "It looked long and scary at first, but if you just do the five pure functions first and then copy the display layout from E3 and E4, it passes cleanly."
+}

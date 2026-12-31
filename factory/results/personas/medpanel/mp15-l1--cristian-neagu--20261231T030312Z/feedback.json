@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "First check was refused for typing 112 lines over the 100-line block allowance; then a 75-line block cost 30 minutes.", "minutes": 5, "resolved_by": "compressed the code into fewer lines"},
+    {"what": "All display checks red because snprintf wrote a NUL into the last byte of my 24-byte row buffer, which panel.log showed as a trailing '?'.", "minutes": 5, "resolved_by": "reading panel.log and changing buffers to 25 bytes"}
+  ],
+  "confusing_terms": ["quarter step vs detent", "gross edge", "stable window accounting across bounce"],
+  "best_moment": "Going from 4/17 to 17/17 in one rerun after spotting the '?' in panel.log.",
+  "worst_moment": "The typing line counter refusing my first check and charging half an hour for one block.",
+  "suggestions": [
+    "Show the running typed-line count before the block ends instead of only when check/run-twin is invoked.",
+    "Mention that display rows need a 25-byte C buffer for snprintf or provide a padding helper."
+  ],
+  "quote": "It's a quick hackathon-style embedded task — I got all green in two runs and no hints, though the line counter was annoying."
+}

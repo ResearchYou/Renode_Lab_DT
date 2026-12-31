@@ -1,0 +1,173 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp15-l1--ana-georgescu--20261231T030016Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/medpanel:mp15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 28.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 115,
+      "minutes": 28.8,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 148009,
+        "output": 2748,
+        "reasoning": 3137
+      },
+      "wall_seconds": 149.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:00:53Z",
+      "minute": 28.75,
+      "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+      "wall_seconds": 47.5,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 41.502,
+      "memory_peak_bytes": 925478912,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T03:01:49Z",
+      "minute": 28.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+      "wall_seconds": 45.3,
+      "queue_seconds": 5.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 40.333,
+      "memory_peak_bytes": 960327680,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp15-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "9b23fcd3483ee37553e914e543a9ab9e946760d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp15mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp15mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379"
+  ],
+  "tokens_total": {
+    "input": 148009,
+    "output": 2748,
+    "reasoning": 3137
+  },
+  "wall_seconds": 149.5,
+  "queue_seconds_total": 11.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 29,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 2,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "ALARM NONE row was 18 chars in my format string, so the 24-column write included uninitialized stack bytes; the report only showed 'ALARM NONE        ??pN??' without saying the row must be fully initialized",
+        "minutes": 4,
+        "resolved_by": "report failure message"
+      }
+    ],
+    "confusing_terms": [
+      "settle",
+      "clear window",
+      "overlap window"
+    ],
+    "best_moment": "The 5 ms polling loop with quadrature decode and 30 ms debounce passed encoder, step, status and priority on the first try.",
+    "worst_moment": "Seeing garbage bytes '??pN??' appended to ALARM NONE and having to deduce that my short snprintf left six uninitialized columns in the 24-byte display write.",
+    "suggestions": [
+      "Make the display write contract explicit at the point of failure: say whether the row buffer must be initialized to all 24 columns or provide a clear-row helper.",
+      "Add a host-side check or warning when a display write contains non-printable bytes.",
+      "Make the encoder bounce and push bounce heavier in the twin (or poll jitter) so polling solutions are actually stressed; with 5 ms polling most bounces were missed and cancellation was not truly tested.",
+      "Give a short note that PC0..PC4 on a real STM32 would need input filtering/synchronizers, so students do not believe raw GPIO polling is production-grade."
+    ],
+    "quote": "It is a clean, well-specified embedded exercise that I solved in one sitting, but the twin's input bounce is too gentle to separate real debounce from lucky polling."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

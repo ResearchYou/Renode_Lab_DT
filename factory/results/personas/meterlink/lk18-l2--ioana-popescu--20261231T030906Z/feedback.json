@@ -1,0 +1,39 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 118,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Understanding the retransmission timer and when it restarts or stops while the reader is not ready",
+      "minutes": 15,
+      "resolved_by": "re-reading problem.md R13 and R12"
+    }
+  ],
+  "confusing_terms": [
+    "FCS / CRC",
+    "window",
+    "cumulative acknowledgement",
+    "not ready (RNR)",
+    "cut frame",
+    "reassemble"
+  ],
+  "best_moment": "Seeing all 18 checks green and 44/44 points on my very first twin run after only writing the code carefully section by section.",
+  "worst_moment": "The fact that typing 50 lines in one block made that block cost 40 minutes, so I was nervous about how much time and how many rules were left.",
+  "suggestions": [
+    "A short worked example of the not-ready pause and ready resume, like the lost-frame example E6, would help a lot.",
+    "It would be nice to show a small checklist or progress indicator for which level 2 rules are already implemented before running the twin."
+  ],
+  "quote": "It is a tough lab if you have never seen HDLC, but if you take the rules one at a time and copy the starter patterns, it actually works and you learn a lot about sliding windows and timers."
+}

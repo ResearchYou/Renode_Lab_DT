@@ -1,0 +1,34 @@
+[PASS] The firmware builds: the firmware built
+[PASS] The pure functions return the right values on the host: 231 of 231 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104849 trusted files unchanged
+MP_SEED=1950670480 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 10.351, 'cpu_seconds': 10.224, 'cpu_budget_seconds': 80, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.012, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.71, 'virtual_seconds': 20.71, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 20.7 s
+[PASS] R1: the set rate follows the decoded quarter steps: passed
+[PASS] R15: the push switch toggles the rate step: passed
+[PASS] R2: row 0 shows the set rate and the measured flow: passed
+[PASS] R3: row 1 shows the condition past its trip threshold: passed
+[PASS] R3, R6: the highest-priority condition is shown: passed
+Since the earlier run: 5 fixed, 0 broken, 0 still failing (points 4 -> 17).
+  fixed    encoder: R1: the set rate follows the decoded quarter steps
+  fixed    step: R15: the push switch toggles the rate step
+  fixed    status: R2: row 0 shows the set rate and the measured flow
+  fixed    alarm: R3: row 1 shows the condition past its trip threshold
+  fixed    priority: R3, R6: the highest-priority condition is shown
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=medpanel variant=level-1 passed=1 score=17/17 checks=9/9 verdict=pass
+=== Report ===
+17 of 17 points
+[PASS] The firmware builds
+[PASS] The pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] R1: the set rate follows the decoded quarter steps
+[PASS] R15: the push switch toggles the rate step
+[PASS] R2: row 0 shows the set rate and the measured flow
+[PASS] R3: row 1 shows the condition past its trip threshold
+[PASS] R3, R6: the highest-priority condition is shown
+Full log: logs/run-03.log
+Full report: output/report.html

@@ -1,0 +1,45 @@
+[PASS] The firmware builds: the firmware built
+[PASS] The pure functions return the right values on the host: 1165 of 1165 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104852 trusted files unchanged
+ML_SEED=477888832 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 13.168, 'cpu_seconds': 12.991, 'cpu_budget_seconds': 140, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.014, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 33.81, 'virtual_seconds': 33.81, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 33.8 s
+[PASS] R1: frames have the right flag, stuffing, check and address: passed
+[PASS] R2, R3: connect, disconnect and refusal: passed
+[FAIL] R4: short register reads return the requested value: t=11183866 request not answered in time
+[FAIL] R5: split requests are reassembled and acknowledged: t=13536446 first part not acknowledged in time
+[PASS] R6: sequence numbers are modulo 8 and in order: passed
+[FAIL] R7: damaged and foreign frames are ignored: t=11181266 the frame after the noise was lost
+[FAIL] R4, R8: long register reads are returned whole in frames: t=763187 register 03a3: 64 bytes, short
+[FAIL] R8: information frames respect the announced maximum: t=765970 64 bytes, announced 39
+[FAIL] R9: no more than the announced window is in flight: t=33800000 only 5 of 10 events to judge
+[FAIL] R10: the announced window is actually used: t=765787 1 of 4 frames in flight
+[FAIL] R11, R12: not ready pauses the burst and ready resumes it: t=33800000 only 0 of 1 events to judge
+[FAIL] R13: lost frames and acknowledgements are retransmitted in time: t=25483497 nothing sent again
+[FAIL] R14: a repeated request is answered without reading the register again: t=14569066 no answered request to repeat
+[FAIL] R15: silence gives the association up; short silence does not: t=5720302 the association was given up
+LAB_RESULT scenario=meterlink variant=level-2 passed=0 score=13/44 checks=7/18 verdict=fail
+=== Report ===
+13 of 44 points; 11 required checks failed
+[PASS] The firmware builds
+[PASS] The pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] R1: frames have the right flag, stuffing, check and address
+[PASS] R2, R3: connect, disconnect and refusal
+[FAIL] R4: short register reads return the requested value: t=11183866 request not answered in time
+[FAIL] R5: split requests are reassembled and acknowledged: t=13536446 first part not acknowledged in time
+[PASS] R6: sequence numbers are modulo 8 and in order
+[FAIL] R7: damaged and foreign frames are ignored: t=11181266 the frame after the noise was lost
+[FAIL] R4, R8: long register reads are returned whole in frames: t=763187 register 03a3: 64 bytes, short
+[FAIL] R8: information frames respect the announced maximum: t=765970 64 bytes, announced 39
+[FAIL] R9: no more than the announced window is in flight: t=33800000 only 5 of 10 events to judge
+[FAIL] R10: the announced window is actually used: t=765787 1 of 4 frames in flight
+[FAIL] R11, R12: not ready pauses the burst and ready resumes it: t=33800000 only 0 of 1 events to judge
+[FAIL] R13: lost frames and acknowledgements are retransmitted in time: t=25483497 nothing sent again
+[FAIL] R14: a repeated request is answered without reading the register again: t=14569066 no answered request to repeat
+[FAIL] R15: silence gives the association up; short silence does not: t=5720302 the association was given up
+Full log: logs/run-01.log
+Full report: output/report.html

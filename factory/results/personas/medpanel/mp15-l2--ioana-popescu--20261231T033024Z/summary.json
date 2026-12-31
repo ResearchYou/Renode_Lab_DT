@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp15-l2--ioana-popescu--20261231T033024Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 37.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 47,
+      "minutes": 37.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 324588,
+        "output": 5193,
+        "reasoning": 2599
+      },
+      "wall_seconds": 117.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:31:33Z",
+      "minute": 37.6,
+      "image_digest": "sha256:a681d9dec84fca4a26448ef9e9dc9eede384ff0941ef6d45596ae44838153186",
+      "wall_seconds": 45.3,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 40.572,
+      "memory_peak_bytes": 918577152,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp15-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "9b23fcd3483ee37553e914e543a9ab9e946760d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a681d9dec84fca4a26448ef9e9dc9eede384ff0941ef6d45596ae44838153186",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp15mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp15mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a681d9dec84fca4a26448ef9e9dc9eede384ff0941ef6d45596ae44838153186"
+  ],
+  "tokens_total": {
+    "input": 324588,
+    "output": 5193,
+    "reasoning": 2599
+  },
+  "wall_seconds": 117.6,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Typing all the level 2 code at once went over the block allowance; I had to compress it and almost lost the work",
+        "minutes": 8,
+        "resolved_by": "typing-left and shortening my own code"
+      }
+    ],
+    "confusing_terms": [
+      "annunciated",
+      "hysteresis band",
+      "half-period pattern",
+      "re-sound",
+      "latch vs active"
+    ],
+    "best_moment": "Seeing 36/36 and all 17 checks pass on my very first run.",
+    "worst_moment": "Getting the warning that my first version was 26 typed lines over the allowance after I had already written it.",
+    "suggestions": [
+      "The problem statement is very long; a short checklist at the end of each rule would help.",
+      "The typing-left limit is surprising if you write everything in one go; maybe warn before editing."
+    ],
+    "quote": "It is a lot of reading, but the starter and the report make the alarm state machine make sense in the end."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

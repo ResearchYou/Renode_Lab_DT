@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp15-l1--cristian-neagu--20261231T030312Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 30.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 75,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 271315,
+        "output": 5593,
+        "reasoning": 2243
+      },
+      "wall_seconds": 185.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:04:19Z",
+      "minute": 30.0,
+      "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+      "wall_seconds": 45.3,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 40.098,
+      "memory_peak_bytes": 926191616,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T03:05:20Z",
+      "minute": 30.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+      "wall_seconds": 47.3,
+      "queue_seconds": 7.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 39.913,
+      "memory_peak_bytes": 923029504,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T03:04:08Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp15-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "9b23fcd3483ee37553e914e543a9ab9e946760d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp15mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp15mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379"
+  ],
+  "tokens_total": {
+    "input": 271315,
+    "output": 5593,
+    "reasoning": 2243
+  },
+  "wall_seconds": 185.0,
+  "queue_seconds_total": 12.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First check was refused for typing 112 lines over the 100-line block allowance; then a 75-line block cost 30 minutes.",
+        "minutes": 5,
+        "resolved_by": "compressed the code into fewer lines"
+      },
+      {
+        "what": "All display checks red because snprintf wrote a NUL into the last byte of my 24-byte row buffer, which panel.log showed as a trailing '?'.",
+        "minutes": 5,
+        "resolved_by": "reading panel.log and changing buffers to 25 bytes"
+      }
+    ],
+    "confusing_terms": [
+      "quarter step vs detent",
+      "gross edge",
+      "stable window accounting across bounce"
+    ],
+    "best_moment": "Going from 4/17 to 17/17 in one rerun after spotting the '?' in panel.log.",
+    "worst_moment": "The typing line counter refusing my first check and charging half an hour for one block.",
+    "suggestions": [
+      "Show the running typed-line count before the block ends instead of only when check/run-twin is invoked.",
+      "Mention that display rows need a 25-byte C buffer for snprintf or provide a padding helper."
+    ],
+    "quote": "It's a quick hackathon-style embedded task \u2014 I got all green in two runs and no hints, though the line counter was annoying."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

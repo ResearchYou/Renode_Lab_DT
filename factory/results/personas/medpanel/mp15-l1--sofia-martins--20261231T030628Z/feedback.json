@@ -1,0 +1,26 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 67,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "My quadrature decode table gave 0 for one-bit transitions I had not listed; the run report named the failing transitions.", "minutes": 10, "resolved_by": "run-twin failure message"},
+    {"what": "snprintf filled my 24-byte row buffer and wrote the terminating NUL to the display, so row 0 parsed as None and row 1 showed a '?' after the alarm name.", "minutes": 15, "resolved_by": "reading output/panel.log myself"}
+  ],
+  "confusing_terms": ["uL", "quadrature", "gross edge", "settle", "void (a run the platform could not judge)"],
+  "best_moment": "Seeing the decoder cancel the encoder bounce out in panel.log so the rate still landed on the right value after a turn.",
+  "worst_moment": "Getting a run where every row-0 check said rate None and not immediately understanding that a NUL character from snprintf was the cause.",
+  "suggestions": ["Add a short note that row buffers need 25 bytes for the terminating NUL when using snprintf.", "Say explicitly what a 'quarter step' is in terms of the A/B state sequence next to the decode table, not only in the examples."],
+  "quote": "The maths of the decoder and alarm table was clear and satisfying, but be careful with C strings when writing the display rows."
+}

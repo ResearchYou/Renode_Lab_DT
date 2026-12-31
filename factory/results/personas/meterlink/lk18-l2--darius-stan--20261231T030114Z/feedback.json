@@ -1,0 +1,31 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 81,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 4, 3, 3, 3, 3, 3, 4, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Long answer only sent 168 bytes after a dropped frame; did not know the retransmission timer had to run in ml_run and resend saved frames from va", "minutes": 35, "resolved_by": "reading reader.log and the TODO comments"},
+    {"what": "The long response stalling made short reads, split, ignores and repeated request all fail too, which looked like separate bugs", "minutes": 15, "resolved_by": "reader.log showing the reader waiting for the rest of the long answer"}
+  ],
+  "confusing_terms": ["FCS", "byte stuffing", "cut frame", "N(R)/N(S)", "modulo 8", "window", "RNR", "cumulative acknowledgement"],
+  "best_moment": "Seeing 44/44 and all 18 checks green on run 3 after only changing the retransmit timer.",
+  "worst_moment": "Getting 18/44 and seeing the long answer stuck at 168 bytes because one frame got dropped and nothing resent it.",
+  "suggestions": [
+    "Make the problem statement shorter and put the frame/message examples at the top.",
+    "Give a small C-friendly diagram of the state variables vs, va, vr, window and max.",
+    "Make failed checks say which read/step and which send number failed, not just 168 bytes short.",
+    "Mention clearly that the long-answer failure causes the later read/split/ignore checks to fail too."
+  ],
+  "quote": "Cool sim tho, but the spec is way too long for someone who never wrote C, and one missing retransmit timer made half the checks fail at once."
+}

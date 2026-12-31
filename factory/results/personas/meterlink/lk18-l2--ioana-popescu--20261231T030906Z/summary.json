@@ -1,0 +1,221 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk18-l2--ioana-popescu--20261231T030906Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 112.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 159177,
+        "output": 1135,
+        "reasoning": 591
+      },
+      "wall_seconds": 31.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 123032,
+        "output": 1261,
+        "reasoning": 6571
+      },
+      "wall_seconds": 81.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 290325,
+        "output": 1810,
+        "reasoning": 1056
+      },
+      "wall_seconds": 30.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 278696,
+        "output": 1299,
+        "reasoning": 292
+      },
+      "wall_seconds": 80.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:11:55Z",
+      "minute": 112.0,
+      "image_digest": "sha256:ea5de1012f6188cbee201c98641289194bac548abbe9ba3ae036c284891d64e5",
+      "wall_seconds": 49.5,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 43.054,
+      "memory_peak_bytes": 926298112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T03:09:29Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 4,
+      "started": "2026-12-31T03:11:42Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk18-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "53b6756bdce108212752c3508cde38c8b1eb9682",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ea5de1012f6188cbee201c98641289194bac548abbe9ba3ae036c284891d64e5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2); lk12-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk18mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ea5de1012f6188cbee201c98641289194bac548abbe9ba3ae036c284891d64e5"
+  ],
+  "tokens_total": {
+    "input": 851230,
+    "output": 5505,
+    "reasoning": 8510
+  },
+  "wall_seconds": 224.0,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 118,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the retransmission timer and when it restarts or stops while the reader is not ready",
+        "minutes": 15,
+        "resolved_by": "re-reading problem.md R13 and R12"
+      }
+    ],
+    "confusing_terms": [
+      "FCS / CRC",
+      "window",
+      "cumulative acknowledgement",
+      "not ready (RNR)",
+      "cut frame",
+      "reassemble"
+    ],
+    "best_moment": "Seeing all 18 checks green and 44/44 points on my very first twin run after only writing the code carefully section by section.",
+    "worst_moment": "The fact that typing 50 lines in one block made that block cost 40 minutes, so I was nervous about how much time and how many rules were left.",
+    "suggestions": [
+      "A short worked example of the not-ready pause and ready resume, like the lost-frame example E6, would help a lot.",
+      "It would be nice to show a small checklist or progress indicator for which level 2 rules are already implemented before running the twin."
+    ],
+    "quote": "It is a tough lab if you have never seen HDLC, but if you take the rules one at a time and copy the starter patterns, it actually works and you learn a lot about sliding windows and timers."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

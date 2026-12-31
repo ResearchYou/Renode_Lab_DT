@@ -1,0 +1,30 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 29,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 2,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "ALARM NONE row was 18 chars in my format string, so the 24-column write included uninitialized stack bytes; the report only showed 'ALARM NONE        ??pN??' without saying the row must be fully initialized", "minutes": 4, "resolved_by": "report failure message"}
+  ],
+  "confusing_terms": ["settle", "clear window", "overlap window"],
+  "best_moment": "The 5 ms polling loop with quadrature decode and 30 ms debounce passed encoder, step, status and priority on the first try.",
+  "worst_moment": "Seeing garbage bytes '??pN??' appended to ALARM NONE and having to deduce that my short snprintf left six uninitialized columns in the 24-byte display write.",
+  "suggestions": [
+    "Make the display write contract explicit at the point of failure: say whether the row buffer must be initialized to all 24 columns or provide a clear-row helper.",
+    "Add a host-side check or warning when a display write contains non-printable bytes.",
+    "Make the encoder bounce and push bounce heavier in the twin (or poll jitter) so polling solutions are actually stressed; with 5 ms polling most bounces were missed and cancellation was not truly tested.",
+    "Give a short note that PC0..PC4 on a real STM32 would need input filtering/synchronizers, so students do not believe raw GPIO polling is production-grade."
+  ],
+  "quote": "It is a clean, well-specified embedded exercise that I solved in one sitting, but the twin's input bounce is too gentle to separate real debounce from lucky polling."
+}

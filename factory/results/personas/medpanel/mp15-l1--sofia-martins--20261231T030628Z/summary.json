@@ -1,0 +1,221 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp15-l1--sofia-martins--20261231T030628Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/medpanel:mp15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 66.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 169680,
+        "output": 2298,
+        "reasoning": 1498
+      },
+      "wall_seconds": 88.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 53,
+      "minutes": 35.3,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 327084,
+        "output": 3130,
+        "reasoning": 4729
+      },
+      "wall_seconds": 174.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:06:55Z",
+      "minute": 31.33,
+      "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+      "wall_seconds": 37.0,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 30.023,
+      "memory_peak_bytes": 656478208,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T03:08:28Z",
+      "minute": 66.66,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+      "wall_seconds": 44.3,
+      "queue_seconds": 4.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 39.501,
+      "memory_peak_bytes": 925917184,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T03:09:57Z",
+      "minute": 66.66,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+      "wall_seconds": 45.3,
+      "queue_seconds": 4.9,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 40.387,
+      "memory_peak_bytes": 923000832,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T03:07:43Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp15-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "9b23fcd3483ee37553e914e543a9ab9e946760d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp15mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp15mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5948ca9ba866770c48e5ed5c0098205f4fa1ee7751e56cd9d95f28f830660379"
+  ],
+  "tokens_total": {
+    "input": 496764,
+    "output": 5428,
+    "reasoning": 6227
+  },
+  "wall_seconds": 262.7,
+  "queue_seconds_total": 16.7,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 67,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My quadrature decode table gave 0 for one-bit transitions I had not listed; the run report named the failing transitions.",
+        "minutes": 10,
+        "resolved_by": "run-twin failure message"
+      },
+      {
+        "what": "snprintf filled my 24-byte row buffer and wrote the terminating NUL to the display, so row 0 parsed as None and row 1 showed a '?' after the alarm name.",
+        "minutes": 15,
+        "resolved_by": "reading output/panel.log myself"
+      }
+    ],
+    "confusing_terms": [
+      "uL",
+      "quadrature",
+      "gross edge",
+      "settle",
+      "void (a run the platform could not judge)"
+    ],
+    "best_moment": "Seeing the decoder cancel the encoder bounce out in panel.log so the rate still landed on the right value after a turn.",
+    "worst_moment": "Getting a run where every row-0 check said rate None and not immediately understanding that a NUL character from snprintf was the cause.",
+    "suggestions": [
+      "Add a short note that row buffers need 25 bytes for the terminating NUL when using snprintf.",
+      "Say explicitly what a 'quarter step' is in terms of the A/B state sequence next to the decode table, not only in the examples."
+    ],
+    "quote": "The maths of the decoder and alarm table was clear and satisfying, but be careful with C strings when writing the display rows."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

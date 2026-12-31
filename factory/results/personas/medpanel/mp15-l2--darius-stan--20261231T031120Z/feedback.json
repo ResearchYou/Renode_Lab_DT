@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 3, 2, 4, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "The 40 typed-line block limit refused run-twin even though the code was already written; I had to squash statements onto shared lines to get under it.", "minutes": 10, "resolved_by": "deleting and merging my own lines"}],
+  "confusing_terms": ["hysteresis", "annunciated", "qualification", "latch", "raw condition"],
+  "best_moment": "Seeing 36/36 and all 17 checks green on the very first run-twin.",
+  "worst_moment": "The typing meter blocking my run over one line and making me reformat perfectly good code.",
+  "suggestions": ["Cut the statement down, the examples and threshold table were enough.", "Do not count reformatting or line merges as more typing.", "Show a tiny state-machine diagram instead of five paragraphs of rules."],
+  "quote": "Way too much reading, but the simulator is cool and the alarm logic is just one state machine once you see it."
+}

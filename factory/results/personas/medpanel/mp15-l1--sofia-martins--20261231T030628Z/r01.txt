@@ -1,0 +1,20 @@
+[PASS] The firmware builds: the firmware built
+[FAIL] The pure functions return the right values on the host: 216 of 220 cases right; decode-0-1: mp_decode_step returned 0; decode-1-3: mp_decode_step returned 0; decode-3-1: mp_decode_step returned -1; decode-3-2: mp_decode_step returned 0
+[PASS] The grader's own files are unchanged after your code was built and tested: 104849 trusted files unchanged
+[NOT RUN] 6 checks not run because the host suite failed
+LAB_RESULT scenario=medpanel variant=level-1 passed=0 score=2/17 checks=2/9 verdict=fail
+=== Report ===
+2 of 17 points; 1 required check failed; 6 checks not run because the host suite failed
+[PASS] The firmware builds
+[FAIL] The pure functions return the right values on the host: 216 of 220 cases right; decode-0-1: mp_decode_step returned 0; decode-1-3: mp_decode_step returned 0; decode-3-1: mp_decode_step returned -1; decode-3-2: mp_decode_step returned 0
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] R1: the set rate follows the decoded quarter steps: not run because the host suite failed
+[NOT JUDGED] R15: the push switch toggles the rate step: not run because the host suite failed
+[NOT JUDGED] R2: row 0 shows the set rate and the measured flow: not run because the host suite failed
+[NOT JUDGED] R3: row 1 shows the condition past its trip threshold: not run because the host suite failed
+[NOT JUDGED] R3, R6: the highest-priority condition is shown: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html

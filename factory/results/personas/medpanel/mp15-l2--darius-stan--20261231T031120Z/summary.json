@@ -1,0 +1,156 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp15-l2--darius-stan--20261231T031120Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 39.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 401622,
+        "output": 4472,
+        "reasoning": 5183
+      },
+      "wall_seconds": 159.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:12:57Z",
+      "minute": 39.0,
+      "image_digest": "sha256:a681d9dec84fca4a26448ef9e9dc9eede384ff0941ef6d45596ae44838153186",
+      "wall_seconds": 47.5,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 41.377,
+      "memory_peak_bytes": 929337344,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp15-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "9b23fcd3483ee37553e914e543a9ab9e946760d1",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a681d9dec84fca4a26448ef9e9dc9eede384ff0941ef6d45596ae44838153186",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp15mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp15mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a681d9dec84fca4a26448ef9e9dc9eede384ff0941ef6d45596ae44838153186"
+  ],
+  "tokens_total": {
+    "input": 401622,
+    "output": 4472,
+    "reasoning": 5183
+  },
+  "wall_seconds": 159.0,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 39,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      3,
+      2,
+      4,
+      3,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The 40 typed-line block limit refused run-twin even though the code was already written; I had to squash statements onto shared lines to get under it.",
+        "minutes": 10,
+        "resolved_by": "deleting and merging my own lines"
+      }
+    ],
+    "confusing_terms": [
+      "hysteresis",
+      "annunciated",
+      "qualification",
+      "latch",
+      "raw condition"
+    ],
+    "best_moment": "Seeing 36/36 and all 17 checks green on the very first run-twin.",
+    "worst_moment": "The typing meter blocking my run over one line and making me reformat perfectly good code.",
+    "suggestions": [
+      "Cut the statement down, the examples and threshold table were enough.",
+      "Do not count reformatting or line merges as more typing.",
+      "Show a tiny state-machine diagram instead of five paragraphs of rules."
+    ],
+    "quote": "Way too much reading, but the simulator is cool and the alarm logic is just one state machine once you see it."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

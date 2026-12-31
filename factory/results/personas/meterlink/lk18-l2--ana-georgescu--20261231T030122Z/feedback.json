@@ -1,0 +1,27 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 31,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["the stated 80-line pace versus the 160-line hard allowance and the 30.8-minute charge was not obvious up front"],
+  "best_moment": "The whole protocol extension passed 44/44 on the first twin run, which says the statement and the starter TODOs line up well.",
+  "worst_moment": "The block was billed 30.8 minutes instead of 20 because my first edit exceeded the 80-line pace.",
+  "suggestions": [
+    "Say explicitly in the brief that the twin ignores bit time and inter-frame gaps, and that ml_send holds irq_lock across a full frame.",
+    "Make the typing-pace billing visible before the first edit, not only when check or run-twin starts.",
+    "Call out R13's timer-restart rule (restart on every send and on a forward ack, stop under RNR) as the main trap for students."
+  ],
+  "quote": "A dense but faithful HDLC-window lab that works on the first try once you read the statement carefully."
+}

@@ -1,0 +1,26 @@
+[FAIL] The firmware builds: /run/labkit-7qbwcyxu/work/app/src/medpanel.c:130:27: error: implicit declaration of function 'BIT' [-Wimplicit-function-declaration]
+[PASS] The grader's own files are unchanged after your code was built and tested: 104853 trusted files unchanged
+[NOT RUN] 15 checks not run because the build failed
+LAB_RESULT scenario=medpanel variant=level-2 passed=0 score=1/36 checks=1/17 verdict=fail
+=== Report ===
+1 of 36 points; build failed; 1 required check failed; 15 checks not run because the build failed
+[FAIL] The firmware builds: /run/labkit-7qbwcyxu/work/app/src/medpanel.c:130:27: error: implicit declaration of function 'BIT' [-Wimplicit-function-declaration]
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] The pure functions return the right values on the host: not run because the build failed
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the build failed
+[NOT JUDGED] R1: the set rate follows the decoded quarter steps: not run because the build failed
+[NOT JUDGED] R15: the push switch toggles the rate step: not run because the build failed
+[NOT JUDGED] R2: row 0 shows the set rate and the measured flow: not run because the build failed
+[NOT JUDGED] R3, R6: the highest-priority condition is shown: not run because the build failed
+[NOT JUDGED] R5: each condition's onset is shown and sounded: not run because the build failed
+[NOT JUDGED] R7: hysteresis keeps the alarm line steady in the band: not run because the build failed
+[NOT JUDGED] R7: a spike shorter than 100 ms raises nothing: not run because the build failed
+[NOT JUDGED] R8: a cleared condition stays annunciated until acknowledged: not run because the build failed
+[NOT JUDGED] R9: acknowledge clears latches and keeps active conditions: not run because the build failed
+[NOT JUDGED] R10: silence mutes the buzzer but not the display or lamp: not run because the build failed
+[NOT JUDGED] R11: the buzzer sounds again when silence expires: not run because the build failed
+[NOT JUDGED] R12: the buzzer follows the priority's pattern: not run because the build failed
+[NOT JUDGED] R13: the lamp is on while anything is annunciated: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html

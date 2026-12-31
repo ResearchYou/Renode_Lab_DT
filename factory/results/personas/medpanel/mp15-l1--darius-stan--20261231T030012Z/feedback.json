@@ -1,0 +1,28 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 68,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Writing C declarations and the struct syntax without breaking the build took a bit of guessing", "minutes": 5, "resolved_by": "reading the given headers"}
+  ],
+  "confusing_terms": ["quarter step vs detent", "gross edge", "raw condition", "stable window"],
+  "best_moment": "The host tests went 21/21 green on my first check, and then the twin gave 17/17 on the first run.",
+  "worst_moment": "Typing the pure functions in one go put me over the 20-line pace and cost 31 minutes for one block.",
+  "suggestions": [
+    "The statement is a lot of text; put the display format and input pins in one short cheat sheet at the top",
+    "Warn that one block has a typed-line cap before I paste a whole C file"
+  ],
+  "quote": "It's basically Python logic plus a timer, the examples in the PDF give you the answers, and the twin tells you pass/fail like Codeforces."
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 42,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["settle", "gross edge"],
+  "best_moment": "Writing both files and seeing 17/17 green on the very first twin run.",
+  "worst_moment": "Realising the Zephyr side was completely hidden behind the harness, so I learned almost no Zephyr for my CV.",
+  "suggestions": ["Make the firmware touch real Zephyr peripherals, devicetree and Kconfig instead of a pure polling wrapper.", "Add a level 2 with the buzzer/lamp state machine and latched alarms so it is not over in one run."],
+  "quote": "It is clean and well specified, like a good bare-metal exercise, but don't call it a Zephyr lab if the harness does all the Zephyr for you."
+}

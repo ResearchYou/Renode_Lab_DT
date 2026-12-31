@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk18-l2--ana-georgescu--20261231T030122Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/meterlink:lk18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 30.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 123,
+      "minutes": 30.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 546666,
+        "output": 6482,
+        "reasoning": 10517
+      },
+      "wall_seconds": 217.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:03:56Z",
+      "minute": 30.75,
+      "image_digest": "sha256:ea5de1012f6188cbee201c98641289194bac548abbe9ba3ae036c284891d64e5",
+      "wall_seconds": 48.3,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.561,
+      "memory_peak_bytes": 924872704,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T03:03:40Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk18-l2",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "53b6756bdce108212752c3508cde38c8b1eb9682",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ea5de1012f6188cbee201c98641289194bac548abbe9ba3ae036c284891d64e5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2); lk12-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk18mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ea5de1012f6188cbee201c98641289194bac548abbe9ba3ae036c284891d64e5"
+  ],
+  "tokens_total": {
+    "input": 546666,
+    "output": 6482,
+    "reasoning": 10517
+  },
+  "wall_seconds": 217.8,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the stated 80-line pace versus the 160-line hard allowance and the 30.8-minute charge was not obvious up front"
+    ],
+    "best_moment": "The whole protocol extension passed 44/44 on the first twin run, which says the statement and the starter TODOs line up well.",
+    "worst_moment": "The block was billed 30.8 minutes instead of 20 because my first edit exceeded the 80-line pace.",
+    "suggestions": [
+      "Say explicitly in the brief that the twin ignores bit time and inter-frame gaps, and that ml_send holds irq_lock across a full frame.",
+      "Make the typing-pace billing visible before the first edit, not only when check or run-twin starts.",
+      "Call out R13's timer-restart rule (restart on every send and on a forward ack, stop under RNR) as the main trap for students."
+    ],
+    "quote": "A dense but faithful HDLC-window lab that works on the first try once you read the statement carefully."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

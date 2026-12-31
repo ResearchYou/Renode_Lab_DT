@@ -1,0 +1,35 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding what hover-off and hover-on mean in the hysteresis definition and how the band between clear and trip should hold the previous state", "minutes": 8, "resolved_by": "rereading the terms table and writing the piecewise function in my journal"}
+  ],
+  "confusing_terms": [
+    "SPEC section 7 (referenced in the headers but no SPEC file is provided)",
+    "hover-off and hover-on (definition is hard to parse)",
+    "gross edge and settle",
+    "mp_io.c comment says buzzer/lamp PB0/PB1 while the README and overlay say PB5/PB6"
+  ],
+  "best_moment": "Seeing run-twin pass all 17 checks and 36/36 points on my first run after doing the hysteresis and timing maths carefully on paper first.",
+  "worst_moment": "Re-reading the hover and latch wording several times because I was not sure whether a cleared condition should stay on the display without an acknowledge.",
+  "suggestions": [
+    "Put the clear thresholds in the conditions table directly (they are only described in prose, so I had to reconstruct them).",
+    "Explain hover-off and hover-on with one small numeric example each.",
+    "Fix the PB0/PB1 comment in mp_io.c to match PB5/PB6.",
+    "Replace the SPEC section 7 references with problem.md section names."
+  ],
+  "quote": "It is a dense but fair lab: write the hysteresis and 100 ms qualification maths carefully first and the alarm behaviour falls into place."
+}

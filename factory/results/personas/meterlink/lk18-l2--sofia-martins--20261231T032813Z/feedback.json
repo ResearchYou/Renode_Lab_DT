@@ -1,0 +1,37 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 105,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Several protocol and grading terms were used without definition (HDLC, CRC-16/X-25, validator, TA), so I spent time guessing which ones mattered", "minutes": 10, "resolved_by": "re-reading the worked examples and the code comments"},
+    {"what": "Unsure whether retransmitted frames should keep their old R number or use the current receive number; R6 says R is checked on every frame sent", "minutes": 5, "resolved_by": "re-reading R6 and deciding to rebuild the control byte with current R"}
+  ],
+  "confusing_terms": [
+    "HDLC (named but never defined)",
+    "CRC-16/X-25 and 'reflected in and out'",
+    "validator",
+    "TA",
+    "R10/R12/R13 wording such as 'the last within 25 ms of the first'",
+    "N(S)/N(R) shorthand in the rules versus S/R in the Terms table"
+  ],
+  "best_moment": "The first twin run passed all 18 checks and 44 of 44 points, so all the state-machine reasoning worked on the first try.",
+  "worst_moment": "Not being able to compile meterlink.c with check, so I had to wait for the twin to find out whether my level 2 code even built.",
+  "suggestions": [
+    "Define HDLC, CRC-16/X-25 and validator briefly in the Terms table, or say explicitly that they are only context.",
+    "State that the retransmission control byte uses the current R with the same S.",
+    "Mention whether check compiles only ml_frame.c or also meterlink.c."
+  ],
+  "quote": "It is a dense protocol lab with some unexplained jargon, but the examples and the host tests make the window arithmetic clear once you write the modulo-8 equations down."
+}
