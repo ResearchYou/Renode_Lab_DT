@@ -338,7 +338,7 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > CarpatSat 2, text: the generation a store takes is "one above the higher of the two valid copies, 1 when there is none"; units in names explained at the function table; the capacity the reserve counts against.
 > Audit of wall limits: every scenario whose grader has a limit for the whole evaluation (as UndaVerde's 290 s) is to be read with the seconds of a busy cluster, not of an idle one.
 
-> AquaLine (31 Dec 02:26): `aql27` = the burst of F5 after 25 ms of silence, 1 ms of slack at the ends of the pauses (50 and 200 ms), "strictly above/below", kit 1.7.2, `so03`'s three designs as `accepted/` rows. Then AquaLine 2's first round.
-> UndaVerde 1, text of `uv18` (31 Dec 02:26): the start-up flash is outside R2 and R7; PED red shows between two walks; level 1 does not use `preempt_group`, `ped_clear_ms`, `PH_PREEMPT_G`, `PH_WAIT_ALIGN`; one worked `clearance_ms`; the
+> AquaLine (31 Dec 02:24): `aql27` = the burst of F5 after 25 ms of silence, 1 ms of slack at the ends of the pauses (50 and 200 ms), "strictly above/below", kit 1.7.2, `so03`'s three designs as `accepted/` rows. Then AquaLine 2's first round.
+> UndaVerde 1, text of `uv18` (31 Dec 02:24): the start-up flash is outside R2 and R7; PED red shows between two walks; level 1 does not use `preempt_group`, `ped_clear_ms`, `PH_PREEMPT_G`, `PH_WAIT_ALIGN`; one worked `clearance_ms`; the
 > `pedestrian` failure names the presses without a walk. Levels 2 and 3 say more when their rounds are read.
-> Faults that wait for "an idle bus" (31 Dec 02:26): AquaLine's burst took the wait for an answer for idleness. Searched in every scenario tree: no other injects noise by silence (SkyPatch's raider waits 1 ms of radio silence, but it is an attacker and may collide).
+> Faults that wait for "an idle bus" (31 Dec 02:24): AquaLine's burst took the wait for an answer for idleness. Searched in every scenario tree: no other injects noise by silence (SkyPatch's raider waits 1 ms of radio silence, but it is an attacker and may collide).

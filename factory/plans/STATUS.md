@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 02:26
+Last update: 2026-12-31 02:24
 
 ## Clock
 
@@ -22,7 +22,7 @@ Last update: 2026-12-31 02:26
 
 | Id | What | Where | Limit |
 |---|---|---|---|
-| `pb06` | PartiSafe: images, budgets, pack command (brief `w273`, FEP, 14 pods) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 31 Dec 02:50, report 02:35; if partial, on from 05:00 |
+| (`pb06`) | ended 02:22, partial; its last two pods (PartiSafe level 2: reference, never-sleeping rows, 20 starters) fly on, then I commit its work with kit 1.7.2 | `~/lab-runs/pb06/c-l2-*`, `~/lab-wt/partisafe-scn` | 02:45 |
 | `DAY31A` | persona rounds; `aql26-l1`, `cs17-l1`, `cs17-l2` done, now `uv17-l3` (last of this chain), two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
 | `DAY31B` | persona rounds; `gs08-l2`, `uv17-l1` done, now `uv17-l2`, two sessions at a time | `chain-day31b.sh` | the same |
 | `DAY31C` | after B: `mp15-l1`, `mp15-l2` (MedPanel's first rounds), then `qn24-l2` once `~/lab-runs/qn24l2/PROMOTED` exists | `chain-day31c.sh` | the same |
@@ -52,8 +52,8 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
    explained before the image is of record. Do the same for `ps22` once its images exist.
 4. AquaLine `aql27`: `dev/aqualine-sched` has the repairs of `so03`'s two findings and the wording; add `so03`'s designs A, B (first version) and
    `ends` as `accepted/` rows, build, matrix of both levels when `qn24l1` frees its pods.
-5. Review `pb06`, `au04`. Its accepted designs become `pass` rows of their scenarios with the next images (VanGate's is in). Brief `w274-cl05` (CargoLog's `grade.py`, 6 pods)
-   is written: dispatch at 05:00, limit 07:30. Next briefs, in this order: PartiSafe's statements, then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain,
+5. Review `au04`. Its accepted designs become `pass` rows of their scenarios with the next images (VanGate's is in). Brief `w274-cl05` (CargoLog's `grade.py`, 6 pods)
+   is written: dispatch at 05:00, limit 07:30. `w275-pb07` (PartiSafe's two statements, no pods) is written too: dispatch with it. Next briefs: the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain,
    GhostTag, UnderDeck, GaraVoce, each before its next image.
 6. Rounds after the three chains: AquaLine 2 (`aql27-l2`), MeterLink 1 (150 min) and 2 (`lk18`), GhostTag 2;
    at most six streams with the workers; pass `TOKEN_GUARD`, `TOKEN_END` and `WALL_MIN`.
