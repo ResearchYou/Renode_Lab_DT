@@ -309,3 +309,16 @@ and `tk09-final-l2` (13 rows each, `--full-output`), with the dearest accepted d
 The processor budget is 50 s (level 1) and 150 s (level 2): three times the dearest accepted design
 above (13.771 and 48.375 s), rounded up to the next 10 s. The reference's `bus.log` at seeds 1 and 2
 of both levels is byte for byte that of `~/lab-runs/bn08/ref-l1` and `ref-l2` (4 files equal).
+
+## The matrix on labkit 1.9.0 (bn10, images of record)
+
+Images from commit 2fb187dd: `bn10-l1` (`sha256:28e2268cd13b...`) and `bn10-l2` (`sha256:13574bb77f8e...`), flight
+`~/lab-runs/bn10mx`, 1 January 2027: 106 and 100 rows, no void, no mismatch against `trusted/mutations/EXPECTED`. The pair at
+seed 1 has equal `bus.log` at both levels. All 180 rows at fixed seeds have the `bus.log` of `bn09` to the byte; `bn09`
+(bf61157c) was as clean but not recorded, because its grader voided a firmware that is busy for 50 to 90 % of the time and uses
+up its budget, for ever.
+
+**Margins** ([margins.json](margins.json), seeds 1..10 and 50001..50010, `tests/margins.py ~/lab-runs/bn10mx COMMIT bn10`): all
+40 runs pass every check; the smallest are those of `bn08`, 33.3 % at level 1 (tokens a report waited, 4 of 6) and 28.6 % at
+level 2 (tokens between polls, 50 of 70). Processor seconds (least, median, most): level 1 9.7, 10.6, 11.5 of 50; level 2 18.6,
+20.0, 22.7 of 150. Load 0.0143 to 0.0184.
