@@ -3,8 +3,8 @@
 # LIST, tab-separated: UNIT CPU MEM_MIB LEVELS OUT GO. GO is the flight's script (it ends in fly-matrix with --out OUT), UNIT its name
 # for `keep`, CPU and MEM_MIB what all its pods ask for together, LEVELS how many levels it flies. The list is read before every
 # start, so it may grow or be reordered while this runs; the first line that has not been started goes next, and a line that does not
-# fit yet holds back the ones after it. A flight takes its pods some minutes after its start (images, first rows), so the next one is
-# weighed only when the last one flies all its levels or has ended.
+# fit yet holds back the ones after it. A flight takes its pods some minutes after its start (images, first rows): until it flies all
+# its levels or has ended, the next one has to fit beside everything it asked for, whatever it holds already.
 # LIST.reserve ("MEM_MIB CPU") is what stays free for workers and persona runs. A line END ends the queue once it is reached.
 # LIST.stop stops new starts. What was started is in LIST.started, what happened in LIST.log.
 list=${1:?LIST}; bin=$(cd "$(dirname "$0")" && pwd); keep=${KEEP:-$bin/keep}; room=${ROOM:-$bin/quota-room.py}; pause=${PAUSE:-60}
@@ -20,17 +20,17 @@ log "begin"
 said=
 while :; do
   [ -e "$list.stop" ] && { log "stopped"; exit 0; }
-  next= last=
+  next= pmem=0 pcpu=0
   while IFS=$'\t' read -r unit cpu mem levels out go; do
     case $unit in '' | '#'*) continue ;; END) next=END; break ;; esac
     out=${out/#\~/$HOME} go=${go/#\~/$HOME}
-    if grep -qx "$unit" "$list.started"; then settled "$out" "$levels" || last=$unit; continue; fi
+    if grep -qx "$unit" "$list.started"; then settled "$out" "$levels" || pmem=$((pmem + mem)) pcpu=$((pcpu + cpu)); continue; fi
     next=$unit; break
   done < "$list"
-  [ "$next" = END ] && [ -z "$last" ] && { log "end of the list"; exit 0; }
-  if [ -n "$next" ] && [ "$next" != END ] && [ -z "$last" ]; then
+  [ "$next" = END ] && [ "$pmem" = 0 ] && { log "end of the list"; exit 0; }
+  if [ -n "$next" ] && [ "$next" != END ]; then
     read -r rmem rcpu < <(cat "$list.reserve" 2> /dev/null || echo "0 0")
-    if "$room" $((mem + rmem)) $((cpu + rcpu)) 2>> "$list.log"; then
+    if "$room" $((mem + rmem + pmem)) $((cpu + rcpu + pcpu)) 2>> "$list.log"; then
       echo "$unit" >> "$list.started"; log "start $unit ($cpu CPU, $mem MiB)"; said=
       mkdir -p "$(dirname "$go")"; "$keep" "$unit" "${go%/*}/orch.out" /usr/bin/bash "$go" >> "$list.log" 2>&1 || log "$unit did not start"
     elif [ "$said" != "$next" ]; then log "$next waits for room"; said=$next; fi

@@ -1,4 +1,4 @@
-"""Matrices start in the order of the list, one at a time, when there is room, and never twice."""
+"""Matrices start in the order of the list, when there is room for all that were started, and never twice."""
 import os
 import subprocess
 import time
@@ -40,6 +40,7 @@ def test_order_room_reserve_and_end(tmp_path):
         assert until(started.exists)
         time.sleep(0.5)
         assert started.read_text() == f"big {tmp_path}/big/go.sh\n"  # it holds one level's pods only
+        assert (tmp_path / "asked.txt").read_text().splitlines()[-1] == "11000 15"  # small, big again, the reserve
 
         out = tmp_path / "bigmx"
         out.mkdir()
@@ -60,6 +61,24 @@ def test_order_room_reserve_and_end(tmp_path):
     finally:
         queue.kill()
     assert (tmp_path / "flights.tsv.started").read_text() == "big\nsmall\n"
+
+
+def test_the_next_one_starts_beside_a_flight_without_all_its_pods_when_both_fit(tmp_path):
+    keep, room = tmp_path / "keep", tmp_path / "room"
+    keep.write_text(f'#!/bin/bash\necho "$1" >> {tmp_path}/kept.txt\n')
+    room.write_text('#!/bin/bash\n[ "$1" -le 9000 ]\n')
+    for script in (keep, room):
+        script.chmod(0o755)
+    rows = tmp_path / "flights.tsv"
+    rows.write_text("".join(f"{n}\t1\t{m}\t1\t{tmp_path}/{n}mx\t{tmp_path}/{n}/go.sh\n" for n, m in (("a", 5000), ("b", 4000), ("c", 1000))))
+    env = dict(os.environ, KEEP=str(keep), ROOM=str(room), PAUSE="0.05")
+    queue = subprocess.Popen(["bash", str(QUEUE), str(rows)], env=env)
+    try:
+        log = tmp_path / "flights.tsv.log"
+        assert until(lambda: log.exists() and "c waits for room" in log.read_text())
+        assert (tmp_path / "kept.txt").read_text() == "a\nb\n"
+    finally:
+        queue.kill()
 
 
 def test_a_stop_file_ends_it(tmp_path):
