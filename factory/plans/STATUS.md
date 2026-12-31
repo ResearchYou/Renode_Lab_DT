@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 21:12
+Last update: 2026-12-31 21:21
 
 ## Clock
 
@@ -25,9 +25,9 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `factory-carry-qn25`, `factory-carry-vg12` | the judged firmwares of the earlier sessions of QuakeNet (15) and VanGate (33) on the new images, one pod; `~/lab-runs/carry/qn25.log`, `vg12.log`; `carry_round.py report` writes what gate item (g) reads | |
 | `pt03` (`w332`) | PartiSafe level 2: version 2 of the plugin keeps a table in the scratch memory (LEDGER, ROADMAP 31 Dec); firmware side and proof first, statement and hints afterwards by a second brief; DeepSeek; `~/lab-wt/partisafe-scn` | 1 Jan 00:30 |
 | `mt09` (`w310`, `w321` common, `w323`) | SteadyCut on labkit 1.9.0 (`c1ab8955`), with the untouched starter flown with and without the limit; DeepSeek; `~/lab-wt/steadycut-scn` | 1 Jan 01:30 |
-| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`, two sessions at a time: QuakeNet `qn25` level 2 from 20:28 (six sessions; level 1 needs no new round if the nine old firmwares repeat). `~/lab-runs/flights.tsv.reserve` is "4200 4" while it runs; log `chain.log` | 1 Jan 11:15 |
+| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`, one session at a time (`sessions.max` 1, relay memory); QuakeNet level 2 is done (6 of 6). `factory-round-cl10` adds CargoLog's two lines as soon as the engine answers within 5 s twice; log `chain.log` | 1 Jan 11:15 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w333`; `w331`, UnderDeck's statement and rows for the third flight, is written after `w330` is done), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w334`; `w331`, UnderDeck's statement and rows for the third flight, is written after `w330` is done), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
@@ -35,9 +35,10 @@ persona runs and one worker pod fill it.
 ## Next, in this order
 
 1. **Next briefs, written, in this order, one for each worker that comes back (engine within 5 s, 2.3 GB available)**: `w329` UnderDeck on the same kit (tree `~/lab-wt/underdeck-third`, `dev/underdeck-third-flight`) and after it, in the same tree, `w330`, the third flight of level 2. Their sentence about a budget stop follows `w310` as corrected at 14:27. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
+   After those two: **`w333`** (`kt20`), labkit 1.10.0 in `~/lab-wt/kit-late` (`dev/kit-late-loops`): a firmware that starts to loop late is told so from the processor time between pace marks, and a red build shows its first error whole.
 2. **Flights as they end**: `hc25` (then HALO's entry in `pack-commands.yaml`, draft in `~/lab-reports/20261226/pk-halo.md`), `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same. 
    Look for: the sentence about half a plan only where a trusted log has stamps during the run, all 256 KiB filled at a reset, no old copy of the kit in the tree, `end_marker` instead of an own echo.
-3. **After them**: SlideStage `ss09`: tables of `docs/INSTRUCTOR.md` from the matrix, margins (`trusted/tools/flown_margins.py`) into `docs/margins.json`, registry entry, gate, surfaces, IDE check, first persona round.
+3. **SlideStage `ss09`** (level 1 clean, level 2 flying; `ss09s` flies the untouched stubs at the second seed): tables of `docs/INSTRUCTOR.md` with `~/lab-scratch/ss_tables.py LEVEL RUNS`, `tests/margins.py --commit --tag RUNS`, registry entry (as CargoLog's; three parts of a pack), gate, surfaces, IDE check, round. The evidence table and both hint files (`slidestage-ss09-l1/-l2.md`) are written.
 4. **Rounds**: CargoLog `cl10`, both levels, its first (unit `factory-round-cl10` adds the lines when the engine answers within 5 s; `sessions.max` is 1 because of the relay's memory); then SlideStage. Add lines to `rounds-1231b.tsv` while the queue runs.
 5. Sentences for the next images: MedPanel's glossary defines "gross edge" and "settle", which the firmware never needs; MeterLink's are in its branch (last field may be short, the uid), YubiKey's (`0f715005`; still open: quieter console lines after a cut) and StackWatch's (`f167196e`) too.
 6. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO
