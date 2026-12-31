@@ -33,7 +33,10 @@
 #define F3_AFTER_US 14000000u
 #define F3_WRITES 2u
 #define F5_AFTER_US 25000000u
-#define F5_SILENCE_US 5000u
+/* Longer than the 5 to 20 ms a device takes to answer: an idle bus, and not the wait for an
+ * answer. With 5 ms the burst could fall on the answer to a write, whose unit then applied it
+ * alone, and the run was void (so03: twice at each of seeds 1 and 2, up to aql26). */
+#define F5_SILENCE_US 25000u
 #define F5_LEN 7u
 
 #define FC_READ_INPUT 0x04u

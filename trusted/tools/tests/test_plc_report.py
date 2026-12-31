@@ -422,6 +422,34 @@ def test_busy_retry_too_soon_fails(tmp_path: Path) -> None:
     assert "1 retried, 26 ms shortest" in result
 
 
+@pytest.mark.parametrize("beside_us, verdict", [(0, "PASS"), (-300, "PASS"), (-2_000, "FAIL")])
+def test_a_busy_retry_after_exactly_50_ms_passes(tmp_path: Path, beside_us: int, verdict: str) -> None:
+    """The statement allows 50 ms or more; the monitor stamps such a retry a little beside it.
+    A right firmware with exactly 50 ms was refused at seeds 1 and 2 (so03, aql26)."""
+    log = Log()
+    log.first = 0
+    retry = 1_529_000 + 8 * 573 + 50_000 + beside_us
+    log.frame(2, "0206" + "0000" + "0260", 1_505_000)
+    log.frame(2, "0286" + "0601" + "0000" + "0000", 1_529_000)
+    log.frame(2, "0206" + "0000" + "0260", retry)
+    log.apply(2, 0, 260, retry + 20_000)
+    log.write(tmp_path)
+    result = check(tmp_path, "busy-retry")
+    assert result.startswith(verdict), result
+
+
+@pytest.mark.parametrize("pause_us, verdict", [(50_000, "PASS"), (49_700, "PASS"), (200_300, "PASS"), (48_000, "FAIL"), (202_000, "FAIL")])
+def test_retries_at_the_ends_of_50_to_200_ms_pass(tmp_path: Path, pause_us: int, verdict: str) -> None:
+    log = Log()
+    log.first = 9_500_000
+    for chain in range(3):
+        for retry in range(3):
+            log.frame(4, ANALYZER, 9_500_000 + chain * 1_000_000 + retry * pause_us)
+    log.write(tmp_path)
+    result = check(tmp_path, "response-timeout")
+    assert result.startswith(verdict), result
+
+
 def test_slow_resync_fails(tmp_path: Path) -> None:
     """The run reaches the 25 s burst; the next request comes 700 ms after it."""
     log = Log()

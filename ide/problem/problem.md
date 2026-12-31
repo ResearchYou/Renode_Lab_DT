@@ -119,9 +119,9 @@ The pump has a state, on or off, which starts as **off**. (The given boot code r
 when the reading is 0 or 4000 and above, which the tank never holds: the plant reports 0 for a
 failed level sensor.
 
-1. A valid level **below 1200 mm** (`LEVEL_PUMP_ON_MM`) turns the pump on; a valid level **above
-   1800 mm** (`LEVEL_PUMP_OFF_MM`) turns it off. In between, and while the level is not valid, the
-   state stays as it is.
+1. A valid level **strictly below 1200 mm** (`LEVEL_PUMP_ON_MM`) turns the pump on; a valid level
+   **strictly above 1800 mm** (`LEVEL_PUMP_OFF_MM`) turns it off. In between, both values included,
+   and while the level is not valid, the state stays as it is.
 2. After that, `in->pump_valid && in->motor_fault == VFD_FAULT_OVERTEMP` turns the pump off,
    whatever the level. Because this changes the state, the pump does not come back between the
    thresholds when the fault clears; it needs a new level below 1200 mm. Other fault codes only
@@ -173,7 +173,7 @@ online, that is, answers. **It does not depend on the analyzer's `STATUS` valid 
 of the chlorine reading only: with `STATUS` 0 and an analyzer that answers, `cl_valid` is false and
 `turb_valid` is true.
 
-- A valid reading **above 4.00 NTU** (`TURB_INTERLOCK_X100`) latches the interlock and closes the
+- A valid reading **strictly above 4.00 NTU** (`TURB_INTERLOCK_X100`) latches the interlock and closes the
   outlet valve (`out->valve_open = false`). The valve must be closed within 500 ms of the first
   such reading.
 - The latch is released, and the valve opened, after valid readings **below 2.00 NTU**

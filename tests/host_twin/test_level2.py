@@ -18,7 +18,8 @@ sys.path.insert(0, str(host_twin.TRUSTED / "tools"))
 ALT = host_twin.HERE / "level2_alt"
 REFERENCE = host_twin.ROOT / "reference/firmware"
 SOLUTIONS = {"reference": REFERENCE, "second solution": ALT, "by the hints": host_twin.ROOT / "accepted/by_the_hints",
-             "last row first": host_twin.ROOT / "accepted/last_row_first"}
+             "last row first": host_twin.ROOT / "accepted/last_row_first",
+             **{name: host_twin.ROOT / "accepted" / name for name in ("text_alone_a", "text_alone_b", "ends_of_the_pauses")}}
 ALWAYS_FAILED = {"poll-coverage", "poll-period", "response-timeout", "corrupt-frame-rejected", "offline-detected",
                  "scada-mirror", "chlorine-band", "failsafe-dose", "alarm-word"}
 SOMETIMES_FAILED = {"busy-retry", "interlock-invalid"}

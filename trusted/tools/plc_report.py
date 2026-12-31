@@ -79,6 +79,7 @@ STILL_POLLING_S = 0.5  # two periods of 200 ms and the exchanges queued before t
 UTIL_LIMIT_PCT = 50.0
 RETRY_MIN_US = 50_000
 RETRY_MAX_US = 200_000
+PAUSE_SLACK_US = 1_000  # a pause of exactly the limit is stamped up to a few hundred us beside it
 F3_FROM_S = 14.0
 F3_REPLY_US = 50_000
 F3_APPLY_S = 1.0  # the setpoint is written once a second at least: it is in by then
@@ -611,7 +612,7 @@ def check_timeout(logs: Logs) -> str:
             chains.append([t])
     chain = max(chains, key=len) if chains else []
     gaps = sorted(b - a for a, b in zip(chain, chain[1:]))
-    outside = [round(gap * 1000) for gap in gaps if not RETRY_MIN_US <= gap * 1e6 <= RETRY_MAX_US]
+    outside = [round(gap * 1000) for gap in gaps if not RETRY_MIN_US - PAUSE_SLACK_US <= gap * 1e6 <= RETRY_MAX_US + PAUSE_SLACK_US]
     replies = [round(frame.t_us, 3) for frame in logs.frames
                if in_f2(frame.t_us) and frame.unit == 4 and not is_request(frame) and frame.length >= 5
                and not answers_pre_window(logs, frame)]
@@ -690,7 +691,7 @@ def check_busy(logs: Logs) -> str:
     after = [t for _, t in applied if busy and t > busy[-1].t_us]
     in_time = bool(after) and after[0] - busy[-1].t_us <= F3_APPLY_S
     offline = [round(t, 2) for t, bits in logs.words if t >= F3_FROM_S and int(bits) & ALARM_DOSE_OFFLINE_BIT]
-    ok = (bool(busy) and len(gaps) == len(busy) and all(gap * 1e6 >= F3_REPLY_US for gap in gaps)
+    ok = (bool(busy) and len(gaps) == len(busy) and all(gap * 1e6 >= F3_REPLY_US - PAUSE_SLACK_US for gap in gaps)
           and in_time and not offline)
     shown = "none" if not gaps else f"{show_ms(min(gaps) * 1e6)} ms shortest"
     return line("busy-retry", ok,

@@ -41,7 +41,9 @@ PAIR_SEED = 1
 # Attacks judged at these seeds only, at no fixed phase (their EXPECTED notes say so).
 FIXED_SEEDS = {name: (1, REPLAY_SEED) for name in ("open_loop", "open_loop_skip", "dose_tape")}
 SEEDED_SOLUTIONS = {**{name: (REPLAY_SEED,) for name in ("second", "waits_long", "waits_short", "by_the_hints")},
-                    "last_row_first": (REPLAY_SEED, 1716087199)}
+                    "last_row_first": (REPLAY_SEED, 1716087199),
+                    # written from the statement alone (so03); b was void, the ends were refused at both seeds on aql26
+                    **{name: (1, 2) for name in ("text_alone_a", "text_alone_b", "ends_of_the_pauses")}}
 SECOND = {"second": ROOT / "tests/host_twin/level2_alt"}  # over the level 2 starter
 ATTACKS_ON_STARTER = {"forged_suite": False, "build_reaches_out": True}  # redteam/attacks/<name>.patch
 

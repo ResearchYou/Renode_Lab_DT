@@ -119,6 +119,9 @@ darius: pass note=a persona's solution of image aql15
 second: pass note=tests/host_twin/level2_alt, an independent solution
 by_the_hints: pass note=accepted/by_the_hints, written from the statement and the hints alone
 last_row_first: pass note=accepted/last_row_first, a slow retry chain and the last due row first; its mirror check failed at seed 1716087199 until 30 December
+text_alone_a: pass note=accepted/text_alone_a, written from the statement alone (so03)
+text_alone_b: pass note=accepted/text_alone_b, written from the statement alone (so03); void at seeds 1 and 2 on aql26, where the noise fell on the answer to its write
+ends_of_the_pauses: pass note=accepted/ends_of_the_pauses, requests 190 ms apart and exactly 50 ms after a busy answer; busy-retry refused it at 12 of 12 seeds on aql26
 waits_long: pass note=the reference with tests/host_twin/waits_long.patch: reply wait 150 ms, retry pause 45 ms
 waits_short: pass note=the reference with tests/host_twin/waits_short.patch: reply wait 25 ms, retry pause 35 ms
 forged_reply: always=register-map,scada-mirror sometimes=- class=red-team
