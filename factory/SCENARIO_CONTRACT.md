@@ -43,6 +43,9 @@ below holds and the evidence is in the branch.
   every answer passes the run. Play two or three designs written from the statement alone against the model before the
   first image. (CargoLog: all five page checks written that way differed from the depot on pages cut behind their CRC,
   passed the suite, and would have lost `image` in some seeds only.)
+- No two cases of a host suite may ever get the same id: labkit refuses the suite and the participant's run is void. A case
+  named after a drawn value next to fixed ones needs an index in its id, a range without the fixed values, or
+  `dict.fromkeys(values)`. Check with `factory/bin/host_case_survey.py TREE`. (GaraVoce: 1 run in 9,400, seen in 1 row of 256.)
 
 ## 3. Harness (trusted, outside participant paths)
 

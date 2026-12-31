@@ -51,6 +51,11 @@ Then replace `record` by the content of `candidate`, delete `candidate`, run `re
 `gate --all --markdown factory/results/GATE.md`, and commit the four files together. The preflight
 accepts the new tags from then on and refuses the old ones.
 
+## Draws that void a run
+
+`host_case_survey.py [--seconds 25] [TREE...]` draws the host suite of every scenario many times: two cases with one id
+or a draw that ends in an error voids a participant's run, once in some thousand, which no matrix is sure to show.
+
 ## A persona round on an earlier image
 
 ```bash
