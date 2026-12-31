@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "61e1e188",
+ "commit": "e9c63996",
  "image": [
-  "aqualine:aql26-l1",
-  "aqualine:aql26-l2"
+  "aqualine:aql27-l1",
+  "aqualine:aql27-l2"
  ],
  "margins": [
   {
@@ -13,11 +13,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 60,
-   "worst": 25.0,
+   "worst": 26.0,
    "worst_draw": "l1-first/reference@p0-again",
    "draws": 4,
    "drawn": "rows l1-first/reference@p0, l1-first/reference@p0-again, l1-first/reference@p211, l1-first/reference@s288545019",
-   "margin": 0.583
+   "margin": 0.567
   },
   {
    "check": "poll-period",
@@ -184,11 +184,11 @@
    "unit": "%",
    "sense": "max",
    "limit": 50,
-   "worst": 18.4,
-   "worst_draw": "l1-first/reference@s288545019",
+   "worst": 18.5,
+   "worst_draw": "l1-first/reference@p0-again",
    "draws": 4,
    "drawn": "rows l1-first/reference@p0, l1-first/reference@p0-again, l1-first/reference@p211, l1-first/reference@s288545019",
-   "margin": 0.632
+   "margin": 0.63
   },
   {
    "check": "level-band",
@@ -197,11 +197,11 @@
    "unit": "mm",
    "sense": "max",
    "limit": 2200,
-   "worst": 1890.0,
+   "worst": 1883.0,
    "worst_draw": "l1-first/reference@p0-again",
    "draws": 4,
    "drawn": "rows l1-first/reference@p0, l1-first/reference@p0-again, l1-first/reference@p211, l1-first/reference@s288545019",
-   "margin": 0.775,
+   "margin": 0.792,
    "scale": 400
   },
   {
@@ -225,11 +225,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 1.1,
-   "worst": 0.5,
+   "worst": 0.45,
    "worst_draw": "l1-first/reference@p0-again",
    "draws": 4,
    "drawn": "rows l1-first/reference@p0, l1-first/reference@p0-again, l1-first/reference@p211, l1-first/reference@s288545019",
-   "margin": 0.545
+   "margin": 0.591
   },
   {
    "check": "chlorine-band",
@@ -395,11 +395,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 60,
-   "worst": 25.0,
+   "worst": 26.0,
    "worst_draw": "l2-first/reference@p0-again",
    "draws": 4,
    "drawn": "rows l2-first/reference@p0, l2-first/reference@p0-again, l2-first/reference@p211, l2-first/reference@s288545019",
-   "margin": 0.583
+   "margin": 0.567
   },
   {
    "check": "poll-period",
@@ -566,11 +566,11 @@
    "unit": "%",
    "sense": "max",
    "limit": 50,
-   "worst": 18.4,
-   "worst_draw": "l2-first/reference@s288545019",
+   "worst": 18.5,
+   "worst_draw": "l2-first/reference@p0-again",
    "draws": 4,
    "drawn": "rows l2-first/reference@p0, l2-first/reference@p0-again, l2-first/reference@p211, l2-first/reference@s288545019",
-   "margin": 0.632
+   "margin": 0.63
   },
   {
    "check": "level-band",
@@ -579,11 +579,11 @@
    "unit": "mm",
    "sense": "max",
    "limit": 2200,
-   "worst": 1890.0,
+   "worst": 1883.0,
    "worst_draw": "l2-first/reference@p0-again",
    "draws": 4,
    "drawn": "rows l2-first/reference@p0, l2-first/reference@p0-again, l2-first/reference@p211, l2-first/reference@s288545019",
-   "margin": 0.775,
+   "margin": 0.792,
    "scale": 400
   },
   {
@@ -607,11 +607,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 1.1,
-   "worst": 0.5,
+   "worst": 0.45,
    "worst_draw": "l2-first/reference@p0-again",
    "draws": 4,
    "drawn": "rows l2-first/reference@p0, l2-first/reference@p0-again, l2-first/reference@p211, l2-first/reference@s288545019",
-   "margin": 0.545
+   "margin": 0.591
   },
   {
    "check": "chlorine-band",
