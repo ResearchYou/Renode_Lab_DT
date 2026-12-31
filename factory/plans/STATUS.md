@@ -34,7 +34,7 @@ Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch 
 |---|---|---|
 | `~/lab-runs/qn24l1/` | QuakeNet `qn24` level 1, last 132 rows at 5 pods since 02:08, to about 06:00; level 2 is clean (mismatch 0 over its three directories, margins in `~/lab-scratch/qn24-l2-margins.json`). Then docs, registry, pack command, `touch ~/lab-runs/qn24l2/PROMOTED` | `b2261507` |
 | `~/lab-runs/ps22mx/` | PressGuard `ps22`, 542 rows on four levels since 02:16, about 12 h | `f95c0cdd` |
-| `~/lab-runs/so03v/` | two designs of `so03` with full logs on `aql26-l2`: how long is the pause that `busy-retry` refuses | - |
+| `~/lab-runs/so03v/` | two designs of `so03` with full logs on `aql26-l2`: how far beside 50 ms the refused pause was stamped (under 0.5 ms, by the report) | - |
 | `~/lab-scratch/lk18-carry.log` | surfaces of `lk18`, then eight old submissions of MeterLink 2 on `lk18-l2` (regression) | - |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
@@ -50,8 +50,8 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 3. Carried rounds: 176 of 176 judged runs of eight scenarios repeat, all committed, VanGate's 33 on `vg11` with them. "NOT carried" is a
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
-4. AquaLine `aql27`: `dev/aqualine-sched` has the repairs of `so03`'s two findings and the wording; add `so03`'s designs A, B (first version) and
-   `ends` as `accepted/` rows, build, matrix of both levels when `qn24l1` frees its pods.
+4. AquaLine `aql27` (`e9c63996`, 414 tests): `~/lab-runs/aql27/go.sh` builds and flies both levels from 03:30 (368 rows, about 6 h, `~/lab-runs/aql27mx/`), when the personas
+   have left room. AquaLine 2's round can start once `l2-first` is as expected.
 5. Review `au04`. Its accepted designs become `pass` rows of their scenarios with the next images (VanGate's is in). Brief `w274-cl05` (CargoLog's `grade.py`, 6 pods)
    is written: dispatch at 05:00, limit 07:30. `w275-pb07` (PartiSafe's two statements, no pods) is written too: dispatch with it. Next briefs: the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain,
    GhostTag, UnderDeck, GaraVoce, each before its next image.

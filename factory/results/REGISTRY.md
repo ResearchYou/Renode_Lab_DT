@@ -305,7 +305,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | `uv15-l3` | 6 | 6 | 6 | 43.8 | 65 | 0 | 0 | 3 |
 | UndaVerde | `uv17-l1` (current) | 6 | 6 | 6 | 70.2 | 65.8 | 6 | 0 | 0 |
 | UndaVerde | `uv17-l3` (current) | 3 | 3 | 3 | 39.7 | 60.8 | 3 | 0 | 2 |
-| UndaVerde | `uv17-l2` (current) | 2 | 2 | 2 | 66.6 | 40 | 4 | 0 | 1 |
+| UndaVerde | `uv17-l2` (current) | 3 | 3 | 3 | 44.8 | 50.8 | 4 | 0 | 1 |
 | TimeCage | `tc11-l1` | 6 | 6 | 6 | 47.9 | 72.9 | 0 | 0 | 5 |
 | TimeCage | `tc11-l2` | 6 | 6 | 6 | 47.8 | 56.7 | 8 | 0 | 2 |
 | TimeCage | `tc11-l3` | 6 | 6 | 6 | 33.1 | 65.8 | 1 | 0 | 3 |

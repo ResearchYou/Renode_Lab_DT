@@ -647,7 +647,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. uv17-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 3 of 6 sessions; uv17-l2: 2 of 2 passed in budget, 1 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 2 sessions; uv17-l3: 3 of 3 passed in budget, 2 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 3 sessions
+- (g) ceiling and floor: **PASS**. uv17-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 3 of 6 sessions; uv17-l2: 3 of 3 passed in budget, 1 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 3 sessions; uv17-l3: 3 of 3 passed in budget, 2 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 3 sessions
 - (h) reference margin: **PASS**. measured on uv17-l1, uv17-l2, uv17-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:53; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:50; run-completes is a check

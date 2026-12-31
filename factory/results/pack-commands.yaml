@@ -375,6 +375,7 @@ scenarios:
   AquaLine:
     worktree: ~/lab-wt/aqualine-sched
     commit: 2b7e0803cf34ad49d2fa350db16209f89d19ebb3
+    expected_commit: 2b7e0803   # the worktree has the rows of aql27
     generator: 'python3 tests/pack.py {level} {out}'
     note: 'levels 1-2, one pack a level; the rows of aql26 but bus_flood flew from ~/lab-runs/aql26pack (61e1e188), the same trees'
     levels:
