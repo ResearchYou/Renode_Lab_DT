@@ -5301,3 +5301,11 @@ fallback rule); I did the rest of the queue myself.
 - **QuakeNet is through the gate**: level 1 by the carried round, level 2 by `qn24-l2` (6 of 6 at the first judged run, 73 to 252 minutes, five inside the budget, no hint, each after a failed local check). The gate had not counted the carried round because the
   tag `qn21` names no level; repaired, two tests (325). Open in the gate: AquaLine 2 (waits for `aql27`) and MeterLink's FAIL-EASY.
 - `qk18` stopped at its first step, rightly: `docs/margins.json` of QuakeNet rests on three draws at level 2 where its own test wants four. My commit `8812fa3c` had not been followed by a run of the whole suite. Three more seeds fly now (`qn24-l2-margins`).
+
+## 31 Dec 06:52: PressGuard's half-flown matrix is given up for one that will not have to be flown again
+
+- `ps22` stood at 75 of 542 rows, parked since 04:52. Its image has labkit 1.7.1 and the 256 MiB the board lacks, so a jump to nowhere is void there and the next image would have owed the whole matrix and four persona rounds a second time. **`ps23`** (`31162ad4`, 298 tests) replaces it: labkit 1.8.0,
+  the banks unregistered in the scripts of all segments and on the unit board, `n0` and `n1` named as the participant's machines, a target-only mutant `arm_jump_to_nowhere`, and two sentences in the statements (the jump; a budget stop fails before half of a segment only, which was true since labkit 1.6.1 and
+  not said). Found on the way: a module that jumps away on the *unit board* would have voided the run as "Renode did not finish the unit board"; now the host suite's line says where it jumped. 554 rows; the eight extra rows of `ps22s` are part of the pack now. Cost: 75 rows, 13.5 pod hours; `ps23` needs about 100, half a day on eight pods.
+- UndaVerde's proof is complete at levels 1 and 2: the reference passes (170 and 199 s), the jump fails `run-completes` alone (50 and 53 s with the build). 253 tests.
+- PartiSafe has the same repair before its first matrix (`4e28f4f6`, 157 tests).
