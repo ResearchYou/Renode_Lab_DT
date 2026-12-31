@@ -19,107 +19,141 @@
  "runs": [
   {
    "run": "ana-georgescu-r01",
-   "seeds": [],
+   "seeds": [
+    1220987686
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "ana-georgescu-r02",
-   "seeds": [],
+   "seeds": [
+    1631250709
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "ana-georgescu-r03",
-   "seeds": [],
+   "seeds": [
+    702024118
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "ana-georgescu-r04",
-   "seeds": [],
+   "seeds": [
+    723927938
+   ],
    "then": "pass",
    "now": "pass"
   },
   {
    "run": "andrei-ionescu-r01",
-   "seeds": [],
+   "seeds": [
+    1069954553
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "andrei-ionescu-r02",
-   "seeds": [],
+   "seeds": [
+    403854835
+   ],
    "then": "pass",
    "now": "pass"
   },
   {
    "run": "cristian-neagu-r01",
-   "seeds": [],
+   "seeds": [
+    969566517
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "cristian-neagu-r02",
-   "seeds": [],
+   "seeds": [
+    349572604
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "cristian-neagu-r03",
-   "seeds": [],
+   "seeds": [
+    982099715
+   ],
    "then": "pass",
    "now": "pass"
   },
   {
    "run": "darius-stan-r01",
-   "seeds": [],
+   "seeds": [
+    2003966100
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "darius-stan-r02",
-   "seeds": [],
+   "seeds": [
+    136445525
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "darius-stan-r03",
-   "seeds": [],
+   "seeds": [
+    506030819
+   ],
    "then": "pass",
    "now": "pass"
   },
   {
    "run": "ioana-popescu-r01",
-   "seeds": [],
+   "seeds": [
+    737125776
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "ioana-popescu-r02",
-   "seeds": [],
+   "seeds": [
+    665821049
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "ioana-popescu-r03",
-   "seeds": [],
+   "seeds": [
+    912834951
+   ],
    "then": "pass",
    "now": "pass"
   },
   {
    "run": "sofia-martins-r01",
-   "seeds": [],
+   "seeds": [
+    1631267603
+   ],
    "then": "fail",
    "now": "fail"
   },
   {
    "run": "sofia-martins-r02",
-   "seeds": [],
+   "seeds": [
+    1826348891
+   ],
    "then": "pass",
    "now": "pass"
   }
  ],
- "flown_in": "~/lab-runs/carry/halo-hc25-l1",
- "written": "2026-12-31T22:12"
+ "flown_in": "~/lab-runs/carry/halo-hc25-l1-again",
+ "written": "2026-12-31T23:16"
 }
