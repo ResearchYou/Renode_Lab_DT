@@ -1,3 +1,16 @@
+# The starter and the statement of one level, as in docker/Dockerfile.  The pick stage keeps the other levels'
+# files out of the image's layers: a higher level's starter holds the finished modules of the lower ones.
+FROM codercom/code-server:4.95.3 AS pick
+ARG PG_LEVEL=2
+USER root
+COPY ide/problem/ /level/problem_seed/
+COPY firmware_l1/ /level/firmware_l1/
+COPY firmware_l2/ /level/firmware_l2/
+COPY firmware_l3/ /level/firmware_l3/
+COPY firmware_l4/ /level/firmware_l4/
+COPY docker/scripts/select_level.sh /tmp/select_level.sh
+RUN bash /tmp/select_level.sh /level "${PG_LEVEL}"
+
 FROM codercom/code-server:4.95.3
 
 USER root
@@ -38,17 +51,8 @@ COPY ide/runner.py                /usr/local/bin/runner.py
 RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py
 
 COPY docker-compose.yml /home/coder/docker-compose.yml
-# The starter and the statement of one level, as in docker/Dockerfile.
-ARG PG_LEVEL=2
-COPY ide/problem/ /opt/challenge-seed/problem_seed/
-COPY firmware_l1/ /opt/challenge-seed/firmware_l1/
-COPY firmware_l2/ /opt/challenge-seed/firmware_l2/
-COPY firmware_l3/ /opt/challenge-seed/firmware_l3/
-COPY firmware_l4/ /opt/challenge-seed/firmware_l4/
-COPY docker/scripts/select_level.sh /tmp/select_level.sh
-RUN bash /tmp/select_level.sh /opt/challenge-seed "${PG_LEVEL}" \
-    && mv /opt/challenge-seed/problem_seed /opt/challenge-seed/problem \
-    && rm -rf /opt/challenge-seed/firmware_seed /tmp/select_level.sh
+COPY --chown=coder:coder --from=pick /level/firmware/ /opt/challenge-seed/firmware/
+COPY --chown=coder:coder --from=pick /level/problem_seed/ /opt/challenge-seed/problem/
 RUN mkdir -p /home/coder/challenge/output \
     && chown -R coder:coder /home/coder/challenge /home/coder/docker-compose.yml /opt/challenge-seed
 

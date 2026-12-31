@@ -164,7 +164,9 @@ def test_the_hidden_suite_runs_at_every_level(level: int, tmp_path: Path) -> Non
 
 def test_the_ide_opens_the_same_level_as_the_run_image() -> None:
     """It gave every level the eight-stub tree in firmware/, which is no level's starter."""
-    ide = (ROOT / "docker/Dockerfile.ide").read_text()
-    assert "select_level.sh /opt/challenge-seed" in ide and " firmware/ " not in ide
+    pick, final = (ROOT / "docker/Dockerfile.ide").read_text().split("\nFROM codercom/code-server:4.95.3\n")
+    assert 'select_level.sh /level "${PG_LEVEL}"' in pick and " firmware/ " not in pick
+    # a starter of level 2 to 4 holds the finished modules below it: no other level in a layer of the image
+    assert "firmware_l" not in final and "COPY ide/problem" not in final and final.count("--from=pick /level/") == 2
     compose = (ROOT / "docker-compose.yml").read_text()
     assert compose.count("PG_LEVEL: ${PG_LEVEL:-2}") == compose.count("dockerfile: docker/Dockerfile")
