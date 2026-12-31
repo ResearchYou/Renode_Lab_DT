@@ -36,7 +36,7 @@ The IRQ is NVIC line 62, level triggered, once per accelerometer sample (500 Hz)
 4. Only now draw the seed, or take `QUAD_SEED`. The second flight has the next seed with the other fault kind (`seed_pair.py`).
 5. Fly both seeds in Renode, 60 s each, and judge how each run ended, then the flights.
 
-The image is built with `--build-arg QUAD_LEVEL=1|2|3` (default 1) on a base image with labkit 1.5.0 or later.
+The image is built with `--build-arg QUAD_LEVEL=1|2|3` (default 1) on a base image with labkit 1.8.0 or later.
 `QUAD_FLY_ANYWAY=1` flies although the suite is red; only a matrix pack sets it, and the report says so. Renode runs ahead of real time:
 the logs of seed 17 were the same byte for byte with and without. `QUAD_ADVANCE_IMMEDIATELY=0` holds it back.
 

@@ -45,6 +45,16 @@ def test_the_script_flies_the_seed_and_lets_renode_run_ahead_unless_told_not_to(
     assert ahead.index("emulation SetGlobalAdvanceImmediately true") < ahead.index('emulation RunFor "00:01:00.000000"')
 
 
+def test_the_script_removes_the_banks_the_board_does_not_have(tmp_path):
+    elf = tmp_path / "fw.elf"
+    lines = gen_resc.script(17, 60, elf, tmp_path / "run").splitlines()
+    platform = lines.index("machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl")
+    load = lines.index(f"sysbus LoadELF @{elf}")
+    for bank in ("fsmcBank1", "rom1", "rom2"):
+        line = f"sysbus Unregister sysbus.{bank}"
+        assert line in lines and platform < lines.index(line) < load
+
+
 def test_only_the_three_modules_are_taken(tmp_path):
     firmware = Path(shutil.copytree(ROOT / "firmware", tmp_path / "firmware"))
     (firmware / "CMakeLists.txt").write_text('execute_process(COMMAND sh -c "touch /tmp/owned")\n')

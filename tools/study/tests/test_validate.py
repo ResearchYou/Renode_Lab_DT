@@ -283,3 +283,58 @@ def test_without_a_record_of_the_ending_the_run_is_void(run_dir, tmp_path):
     (run_dir / "flight1" / "renode.json").unlink()
     code, doc, _checks = judge(run_dir, tmp_path)
     assert code == 3 and "how Renode ended" in doc["infrastructure_error"]["text"]
+
+
+ABORT = {"machine": "", "pc": "0x60000000",
+         "line": "[ERROR] cpu: CPU abort [PC=0x60000000]: Trying to execute code outside RAM or ROM at 0x60000000."}
+
+
+def test_a_jump_to_nowhere_fails_run_completes_and_names_the_address(run_dir, tmp_path):
+    (run_dir / "flight1" / "renode.json").write_text(json.dumps(
+        {**ENDED, "exit_code": 154, "end_reached": False, "cpu_abort": ABORT}))
+    code, doc, checks = judge(run_dir, tmp_path)
+    assert code == 1 and doc["verdict"] == "fail" and not doc["void"]
+    done = checks["run-completes"]
+    assert done["passed"] is False and "0x60000000" in done["detail"] and "neither RAM nor flash" in done["detail"]
+    assert checks["takeoff"]["passed"] is None and checks["takeoff"]["not_run"]
+
+
+def test_a_jump_on_a_trusted_machine_is_void(run_dir, tmp_path):
+    trusted = {"machine": "plant", "pc": "0x60000000", "line": "[ERROR] plant/cpu: CPU abort [PC=0x60000000]"}
+    (run_dir / "flight1" / "renode.json").write_text(json.dumps(
+        {**ENDED, "exit_code": 154, "end_reached": False, "cpu_abort": trusted}))
+    code, doc, _checks = judge(run_dir, tmp_path)
+    assert code == 3 and doc["void"] and "plant" in doc["infrastructure_error"]["text"]
+
+
+def test_the_first_flights_jump_ends_the_ending_check(run_dir, tmp_path):
+    """Both flights fly before the validator runs; the ending stops at the first incomplete flight."""
+    (run_dir / "flight1" / "renode.json").write_text(json.dumps(
+        {**ENDED, "exit_code": 154, "end_reached": False, "cpu_abort": ABORT}))
+    (run_dir / "flight2" / "renode.json").unlink()
+    code, doc, checks = judge(run_dir, tmp_path)
+    assert code == 1 and not doc["void"] and "0x60000000" in checks["run-completes"]["detail"]
+
+
+def test_the_output_limit_is_the_firmwares_doing(run_dir, tmp_path):
+    (run_dir / "flight1" / "renode.json").write_text(json.dumps(
+        {**ENDED, "exit_code": 153, "end_reached": False, "output_exceeded": "renode.log",
+         "output_limit_mib": 64.0, "output_mib": 64.4}))
+    code, doc, checks = judge(run_dir, tmp_path)
+    assert code == 1 and not doc["void"]
+    assert "wrote more than 64 MiB" in checks["run-completes"]["detail"]
+    assert "renode.log" in checks["run-completes"]["detail"]
+
+
+@pytest.mark.parametrize("last_us,code", [(29_999_000, 1), (30_000_000, 3)])
+def test_the_half_plan_rule_is_30_s_of_the_60_s_flight(run_dir, tmp_path, last_us, code):
+    flight = run_dir / "flight2"
+    (flight / "renode.json").write_text(json.dumps(
+        {**ENDED, "cpu_exceeded": True, "exit_code": 152, "end_reached": False, "cpu_seconds": 301.0}))
+    lines = (flight / "plant.csv").read_text().splitlines(keepends=True)
+    kept = [line for line in lines if not (line[:1].isdigit() and int(line.split(",", 1)[0]) > last_us)]
+    (flight / "plant.csv").write_text("".join(kept))
+    got, doc, checks = judge(run_dir, tmp_path)
+    assert got == code and doc["void"] is (code == 3)
+    text = checks["run-completes"]["detail"] if code == 1 else doc["infrastructure_error"]["text"]
+    assert ("never sleeps" if code == 1 else "50%") in text
