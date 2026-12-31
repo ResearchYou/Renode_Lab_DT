@@ -5484,3 +5484,5 @@ fallback rule); I did the rest of the queue myself.
 - Its failed checks now name the request, the time, the measured value and the limit (`6ef5a20f`); 14 sentences had no time before.
 
 - **A pack without a starter row or without the control pair does not fly any more** (`fly-matrix` checks before it builds). UnderDeck flew 140 rows without a starter; GhostTag's waiting pack had no `-again` row, gate item (m) would have failed after half a day. It has one now (`6bff4cc4`), and the packs of all eight waiting or running flights pass the check.
+- **12:17, UnderDeck's 29 old submissions on `ud16`**: 28 give the same verdict with the same failed checks (level 1 9 of 10, level 2 7 of 7, level 3 12 of 12). The other one still fails, by another check: it sinks at 1.204 m/s in one host case and at 1.209 m/s in the flight, limit 1.2, and its seed is drawn anew. A regression run only, because the statement changed.
+- 12:18: the cluster's memory quota (22 GiB) is what limits the flights: 19.3 GiB are in use with 12 of 16 processors. SkyPatch (one level, 4 pods) goes before VanGate (6 pods); the reserve for workers is "2800 2" while both hold their pods.

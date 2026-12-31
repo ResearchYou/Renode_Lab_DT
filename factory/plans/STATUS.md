@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 12:00
+Last update: 2026-12-31 12:20
 
 ## Clock
 
@@ -21,10 +21,9 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "5400 3" (memory, CPU; two workers' pods). Running: QuakeNet `qn25` level 2 (`c9089549`), CarpatSat `cs19` (`2ac7fe43`, 133 rows). Waiting, in this order: VanGate `vg12` (`cb817b8c`), SkyPatch `sp21` (`2b1ee8b3`), `qn25` level 1, HALO `hc25` (`1fddf450`, 222 rows), GhostTag `gt28` (`7306b117`, 213 rows, about 20 pod hours), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`) | |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2" (memory, CPU, beside what the workers hold already; "5400 3" when they hold nothing). Running: QuakeNet `qn25` level 2 (`c9089549`), CarpatSat `cs19` (`2ac7fe43`, 133 rows). Waiting, in this order: SkyPatch `sp21` (`2b1ee8b3`), VanGate `vg12` (`cb817b8c`), `qn25` level 1, HALO `hc25` (`1fddf450`, 222 rows), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`) | |
 | `uv19b` (`w305` part B) | UndaVerde on labkit 1.9.0 with the busy limit; `~/lab-wt/undaverde-scn` | 14:00 |
 | `cl07b` (`w296`, step 2 on) | CargoLog: the two images, budgets, never-sleeping rows (`df05f4d1`); `~/lab-wt/cargolog-scn` | 13:05 |
-| `factory-udcarry` | UnderDeck's 29 judged submissions of the last round again on `ud16` (regression only, the statement changed); `~/lab-runs/carry/underdeck-ud16-l*` | about 12:40 |
 | `factory-ss05study` | SlideStage's host model, 2 x 1000 seeds a level with the wider limits (deadline and stopping distance 1.5 times the ideal); output `~/lab-runs/ss05-study/outb`; then the margins table of its SPEC | about 12:40 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w309`), reports `~/lab-reports/20261226/<id>.md`.
