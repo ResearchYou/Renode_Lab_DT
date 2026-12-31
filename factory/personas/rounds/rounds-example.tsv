@@ -1,0 +1,4 @@
+mp16-l1	medpanel:mp16-l1	medpanel-mp14-l1.md	medpanel	180	900	~/lab-runs/mp16mx/PROMOTED	bash /workspace/firmware/tests/run.sh
+mp16-l2	medpanel:mp16-l2	medpanel-mp14-l2.md	medpanel	180	900	~/lab-runs/mp16mx/PROMOTED	bash /workspace/firmware/tests/run.sh
+lk19-l2	meterlink:lk19-l2	meterlink-lk18-l2.md	meterlink	180	600	~/lab-runs/lk19mx/PROMOTED	env LEVEL=2 bash /workspace/firmware/tests/run.sh
+lk19-l1	meterlink:lk19-l1	meterlink-lk17-l1.md	meterlink	150	600	~/lab-runs/lk19mx/PROMOTED	bash /workspace/firmware/tests/run.sh
