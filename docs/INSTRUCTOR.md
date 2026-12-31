@@ -246,8 +246,7 @@ comes with 7 pairs in the ring instead of 4, `RING_FORGETS_NINTH` catches a ring
 and `BAD_GUARD`.
 
 The IDE image has to seed the firmware and the statement of its own level and nothing of a
-higher one, because each starter solves the level below. Today `docker/Dockerfile.ide` always copies
-`firmware/` and `ide/problem/`, which is level 3:
+higher one, because each starter solves the level below. The pick stage of `docker/Dockerfile.ide` does it with `LAB_LEVEL`:
 
 | Level | Seed as `firmware` | Seed as `problem` | Must not be in any layer |
 |---|---|---|---|
@@ -255,8 +254,8 @@ higher one, because each starter solves the level below. Today `docker/Dockerfil
 | 3 | `firmware/` | `ide/problem/` | `firmware-l4/`, `ide/problem-l4/` |
 | 4 | `firmware-l4/` | `ide/problem-l4/` | `reference/` |
 
-The two stages of `docker/Dockerfile` with `ARG LAB_LEVEL` do this for the grading image; the IDE image needs the
-same. Until then levels 2.1 and 4 have no IDE.
+`docker compose` passes the same argument to both images: `LAB_LEVEL=4 docker compose up --build` serves and grades
+level 4; without it, level 2.1.
 
 Level 2 exists only as a commit. Rounds 8
 and 9 passed twelve of twelve without a hint, so level 3 is at its ceiling. Two power cuts,
