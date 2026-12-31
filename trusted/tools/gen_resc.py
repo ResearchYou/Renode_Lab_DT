@@ -33,6 +33,9 @@ IN_PORT = "gpioPortC"
 CLOCK_HZ = 168_000_000
 QUANTUM_US = 100            # the step-1 modes
 PLAN_QUANTUM_US = 400       # the scenario
+# Memory of Renode's stm32f4.repl that the board does not have: 256 MiB at 0x60000000 and two writable ROM banks.  Code
+# that jumps there would slide through zeros until the memory of the pod is used up.
+NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")
 TREE_INPUTS = (8, 9)        # button and fault pins of the given main.c (port C)
 CFG_MAGIC = 0x55564346      # "UVCF": the firmware's configuration block was delivered
 
@@ -154,6 +157,7 @@ def write_from_plan(*, plan: Path, elf_ctl: Path, out: Path, quantum_us: int = P
     for i in range(4):
         lines += [f'mach create "c{i}"',
                   "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+                  *[f"sysbus Unregister sysbus.{name}" for name in NOT_ON_THE_BOARD],
                   f"sysbus.nvic Frequency {run['nvic_hz'][i]}"]
         lines += signal_head_lines(f"sh{i}", "A", TREE_INPUTS if base_plan else (0, 1))
         lines.append(lamp_map_line(f"sh{i}"))

@@ -126,6 +126,16 @@ def test_plan_run_level_1_has_no_centre_and_marks_the_bus_log(tmp_path):
     assert "60000000 END" in text and "bus.log" in text
 
 
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_no_machine_keeps_memory_the_board_does_not_have(tmp_path, level):
+    machines = _plan_text(tmp_path, level).split("mach create ")[1:]
+    assert len(machines) == 4
+    for text in machines:
+        for name in ("fsmcBank1", "rom1", "rom2"):
+            assert text.count(f"sysbus Unregister sysbus.{name}\n") == 1
+            assert text.index("stm32f4_discovery-kit.repl") < text.index(f"sysbus.{name}") < text.index("LoadELF")
+
+
 def test_base_plan_goes_into_the_configuration_block_only_on_request(tmp_path):
     base = corridor.draw(4)["base"]
     assert "uv_cfg_cycle_ms" not in _plan_text(tmp_path, 1)
