@@ -14,7 +14,7 @@ CHECKS = list(yaml.safe_load((ROOT / "scenario.yaml").read_text(encoding="ascii"
 def test_schema_and_images():
     assert DOC["schema"] == "lab.margins/1"
     images = DOC["image"] if isinstance(DOC["image"], list) else [DOC["image"]]
-    assert images == ["renode-lab/meterlink:lk18-l1", "renode-lab/meterlink:lk18-l2"]
+    assert images == ["renode-lab/meterlink:lk19-l1", "renode-lab/meterlink:lk19-l2"]
     assert DOC["not_numeric"]
 
 

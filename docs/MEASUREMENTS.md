@@ -251,3 +251,16 @@ statement's table gives to the tasks, beside `host-tests`. These replace `lk12-l
 New in them: the judge of R13 lets a meter pace the frames it sends again, two designs a level written by a worker from the
 statement alone are rows of the matrix, and the base image has labkit 1.7.1. Every design flew at seeds 1 and 2
 (`~/lab-runs/lk18mx/`); no row differs from `EXPECTED` and none was void. These replace `lk17-l1` and `lk17-l2`.
+
+## Images of record `lk19-l1` and `lk19-l2`, built from commit `b1831cfe`
+
+| Level | Tag | Digest | Rows flown |
+|---:|---|---|---|
+| 1 | `renode-lab/meterlink:lk19-l1` | `sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620` | 72: 25 wrong firmwares fail a check of the run, 10 accepted designs and the reference pass |
+| 2 | `renode-lab/meterlink:lk19-l2` | `sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea` | 84: 24 wrong firmwares fail a check of the run, 16 accepted designs and the reference pass |
+
+They replace `lk18-l1` and `lk18-l2`: labkit 1.8.0, the memory the board does not have is gone from the machine, a jump to an address with
+neither RAM nor flash fails `run-completes` at once (`jump_to_nowhere`), the report says which frame was lost and never sent again, and
+both statements define what twelve sessions had stumbled over.
+Every design flew at seeds 1 and 2 (`~/lab-runs/lk19mx/`): no row differs from `EXPECTED`, none was void. A row took 194 s at
+the most, on one CPU with the cluster loaded, and 967 MiB.
