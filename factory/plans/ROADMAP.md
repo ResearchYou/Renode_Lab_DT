@@ -363,3 +363,8 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > an example of not ready and ready again, as E6 is for the lost frame; whether `check` compiles `meterlink.c`.
 > Persona harness (31 Dec 05:47): the typing allowance was the worst moment of 213 of 666 sessions. The rule stays (it keeps the rounds one series, only 4 blocks were ever rejected and SUS differs by 3 points or less a persona); remarks about it have
 > their own field in the feedback now. If they stay loud: count a statement that is only wrapped or joined once (`pace.changed_lines`), and charge a block over the allowance as two instead of refusing it.
+
+> QuakeNet (31 Dec 06:10): next image: level 2's starter ships `tests/test_level2.c`, `quakenet2.h` and the Makefile target instead of asking for a copy; the 140 samples of the confirmation in the detector's section, not only in "The checks"; Pd, AMP, ACK and STA/LTA in
+> level 2's own table of terms; kit 1.8.0 with `participants="n[1-6]"`.
+> labkit 1.8.0 (31 Dec 06:10): done (`101caa61`). Names for `participants=` in LEDGER 06:10. CargoLog takes the kit with its first image (step 4).
+> MeterLink 1 (31 Dec 06:10): FAIL-EASY a second time and left so; not quoted as a measure of difficulty. "Length" of a message is the body's; the accepted answer to a disconnect is empty; the body limit of 68 against 64 bytes of information.

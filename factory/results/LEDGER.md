@@ -5265,3 +5265,16 @@ fallback rule); I did the rest of the queue myself.
   those who do not: -1.0, +2.1, +2.1, +1.9, -0.3, -2.9 points for the six), so earlier ratings stand; what was lost is a third of the sentences about the lab. Such remarks have a field of their own from here on (`session_rules`, 223 tests).
 - Gate: GhostTag 2 stood open because a later pilot on an image that was never promoted (`gt27-l2`) hid the round on the image of record; repaired (`e83bebbc`). After that every open item of the gate is a persona round that runs or is queued.
 - Workers out: `kt02` (labkit 1.8.0) since 05:45, `cl06` (CargoLog's reference and starters) since 05:42, with `ss01` and `pb07`.
+
+## 31 Dec 06:10: labkit 1.8.0, PartiSafe has its statements, MeterLink 1 is too easy for our personas
+
+- **labkit 1.8.0** (`101caa61`, worker `kt02`, 21 minutes, 3 pods): a jump to an address with neither RAM nor flash fails `run-completes` after 7.6 s of Renode with a sentence that names the address and the three usual causes; until now it was a void run
+  after 900 s in every scenario. Two right firmwares keep 24 of 24. Reviewed: a line that only quotes an abort (a UART's output, a trusted machine's name in it) could have turned a failure into a void run; the pattern is anchored now, 311 tests.
+  Twelve scenarios fly several machines and pass `participants=` with their next image: AquaLine, VoltChain, HALO `n0`; GhostTag `(?:tag|rogue|replay)-\d+`; PressGuard `n[01]`; QuakeNet `n[1-6]`; SkyPatch `n[0-2]`; VanGate `n2`;
+  GridSync `pmu[1-3]`; CarpatSat `obc`; ColdGate `gw`; UndaVerde `c[0-3]`. Without it an abort is still void there, but after two seconds.
+- **PartiSafe, build step 4 complete** (`1bc14693`, 156 tests, worker `pb07`): both statements, with tests that recompute every example and limit from the model and compare the quoted log lines with flown logs. Edited in review: one false sentence (the plugin's
+  division rounds down, C's does not), documents a student does not have, and level 2's steps, which gave away the copy trap (`toctou`). Images `pb07-l1`, `pb07-l2`. A worker (`so04`) solves both levels from the statements alone before any matrix flies.
+- **MeterLink 1 (`lk18-l1`)**: 6 of 6 at the first run, no hint, no failed local check, minutes 37 to 75, SUS 60 to 87.5. The gate says FAIL-EASY, as for `lk12` before R14 and R15 came into the level. It is not made harder a second time: a
+  codec and a state machine with worked examples are what our persona model does best, the level is the entry to level 2 (5 of 6 at the first run), and only people can say how hard it is for them. The FAIL stays visible in the gate; no waiver.
+- **QuakeNet 2 (`qn24-l2`)**, four of six read: all passed at the first judged run, 73 to 252 minutes, each after a failed local check. All four lost 15 to 25 minutes on the same thing, and it is ours: the statement tells them to copy level 2's test file, header and
+  Makefile from `problem/level2/` into `firmware/`. The starter has to hold them.
