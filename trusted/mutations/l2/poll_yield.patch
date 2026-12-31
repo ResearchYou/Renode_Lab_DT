@@ -1,0 +1,22 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -6,6 +6,7 @@
+  * rate moves. A MAIN green starts on the grid (WAIT_ALIGN holds all red until then) and CROSS
+  * green ends where its yellow and all red reach the next grid point.
+  */
++#include <zephyr/kernel.h>
+ #include "corridor.h"
+ 
+ #define STARTUP_FLASH_MS 1500
+@@ -141,7 +142,10 @@
+ 	int64_t grid_at = 0;
+ 	struct receiver rx = { .len = 0 };
+ 
+-	for (;; uv_sleep_until_ms(++local)) {
++	for (;; ++local) {
++		while (uv_now_ms() < local) {
++			k_yield();
++		}
+ 		struct uv_edge e;
+ 		struct frame f;
+ 		int64_t at;

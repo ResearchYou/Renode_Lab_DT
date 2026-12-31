@@ -1,0 +1,22 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -5,6 +5,7 @@
+  * moves one lamp edge and never adds up over cycles. Interrupts only queue button edges; all
+  * decisions are taken here, in thread context.
+  */
++#include <zephyr/kernel.h>
+ #include "corridor.h"
+ 
+ #define STARTUP_FLASH_MS 1500
+@@ -28,7 +29,10 @@
+ 	int raw = 0, pressed = 0, pending = 0;
+ 	uint8_t ped = PED_NONE;
+ 
+-	for (;; uv_sleep_until_ms(++now)) {
++	for (;; ++now) {
++		while (uv_now_ms() < now) {
++			k_yield();
++		}
+ 		struct uv_edge e;
+ 		int consume = 0;
+ 		int flash = 0;
