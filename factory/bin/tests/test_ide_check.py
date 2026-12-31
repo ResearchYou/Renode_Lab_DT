@@ -85,6 +85,17 @@ RUN rm -rf /opt/challenge-seed/l2
     assert "differs" not in said
 
 
+def test_a_reference_file_equal_to_level_1s_starter_is_not_foreign_at_level_2(tmp_path: Path) -> None:
+    """Level 2 starts from level 1's solution and replaces one of its files: the old bytes stay in a layer."""
+    over = ("FROM base\nCOPY reference/station/ /opt/challenge-seed/firmware/\n"
+            "COPY levels/2/firmware/ /opt/challenge-seed/firmware/\nCOPY ide/problem/ /opt/challenge-seed/problem/\n")
+    for text, code in (("stub\n", 0), ("secret\n", 1)):
+        write(tmp_path / text.strip() / "tree", {"reference/station/main.c": text})
+        got, said = check(tmp_path / text.strip(), 2, "ARG LEVEL=1\n" + over)
+        assert got == code, said
+        assert ("reference file not given at this level" in said) == bool(code)
+
+
 def test_a_command_that_is_not_on_the_list_is_not_guessed(tmp_path: Path) -> None:
     code, said = check(tmp_path, 1, PICK.replace("RUN cp -a", "RUN curl -s x && cp -a"))
     assert code == 2

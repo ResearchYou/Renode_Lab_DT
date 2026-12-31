@@ -278,6 +278,8 @@ def check(tree: Path, level: int, surface: Path | None, others: dict[int, Path],
             mine |= set(files_under(surface / "renode").values())
     theirs = {data: m for m, d in others.items() if m > level and d.is_dir()
               for part in surface_files(d).values() for data in part.values() if data}
+    lower = {data for m, d in others.items() if m < level and d.is_dir()
+             for part in surface_files(d).values() for data in part.values()}
     found = {}
     for where, data, source in layers:
         named = [int(m) for m in LEVEL_PATH.findall(source or "") if int(m) > level]
@@ -287,7 +289,7 @@ def check(tree: Path, level: int, surface: Path | None, others: dict[int, Path],
             found[source] = f"of level {max(named)} by its name, in a layer at {where}"
         elif data in theirs:
             found[source or where] = f"only level {theirs[data]} gives these bytes, in a layer at {where}"
-        elif surface and source and source.startswith("reference/"):
+        elif surface and source and source.startswith("reference/") and data not in lower:
             found[source] = f"reference file not given at this level, in a layer at {where}"
     result["foreign"] = [f"foreign {k}: {v}" for k, v in sorted(found.items())]
     return result
