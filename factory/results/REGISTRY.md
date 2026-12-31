@@ -17,7 +17,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | UnderDeck | record | `audit/underdeck` | `197dbc1` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 60 (L1: 6 host_only, 26 killed, 1 red_team; L2: 1 host_only, 16 killed, 3 red_team; L3: 2 host_only, 8 killed, 1 survives; 2 solution) |
 | QuakeNet | record | `audit/quakenet` | `7733dc9` | 13 | 1 | L1: 173, L2: 136 | 10 | 93 (L1: 1 harness, 8 host_only, 46 killed, 11 red_team; L2: 8 host_only, 32 killed, 8 red_team, 10 solution) |
 | SkyPatch | record | `audit/skypatch` | `875f508` | 14 | L1: 4 | L1: 190 | 9 | 26 (L1: 25 killed, 7 red_team, 5 solution, 1 survives) |
-| VanGate | record | `audit/vangate` | `af290b3` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 82 (L1: 54 killed, 28 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team, 1 solution; L3: 80 killed, 3 red_team, 1 solution) |
+| VanGate | record | `audit/vangate` | `c0bbb1c` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 83 (L1: 55 killed, 28 not_applicable, 2 red_team, 1 solution; L2: 65 killed, 17 not_applicable, 2 red_team, 2 solution; L3: 81 killed, 3 red_team, 2 solution) |
 | YubiKey | record | `dev/yubikey-l3-statement` | `1905217` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 45, L4: 15 | 8 | 88 (L2: 24 killed, 1 solution; L3: 38 killed, 5 red_team, 2 solution; L4: 23 killed, 3 solution, 3 survives) |
 | GridSync | record | `gridsync/scenario` | `59e5454` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 4 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | record | `pinvault/scenario` | `5a0f3ed` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 5 solution) |
@@ -69,9 +69,9 @@ judged tree, from its own copy or from the name of the base image.
 | QuakeNet | 1 | `qn25-l1` | c908954 | e385b899f1b7 | 1.8.0 | 5 of 5 | 2 of 2 | 54 of 54 | 0 | 0 |
 | QuakeNet | 2 | `qn25-l2` | c908954 | 1a7f34698ab7 | 1.8.0 | 10 of 10 | 2 of 2 | 40 of 40 | 0 | 0 |
 | SkyPatch | 1 | `sp21-l1` | 2b1ee8b | 3a967c7debba | 1.8.0 | 32 of 32 | 2 of 2 | 26 of 26 | 0 | 0 |
-| VanGate | 1 | `vg11-l1` | 8147c3e | ff7cc6c45ba1 | 1.7.1 | 3 of 3 | 2 of 2 | 54 of 54 | 0 | 0 |
-| VanGate | 2 | `vg11-l2` | 8147c3e | 1be2cf91b429 | 1.7.1 | 3 of 3 | 2 of 2 | 64 of 64 | 0 | 0 |
-| VanGate | 3 | `vg11-l3` | 8147c3e | bb0c492c1fbe | 1.7.1 | 3 of 3 | 2 of 2 | 80 of 80 | 0 | 0 |
+| VanGate | 1 | `vg12-l1` | cb817b8 | 5bb25cdf4d14 | 1.8.0 | 3 of 3 | 2 of 2 | 55 of 55 | 0 | 0 |
+| VanGate | 2 | `vg12-l2` | cb817b8 | 11dacea1ea7b | 1.8.0 | 3 of 3 | 2 of 2 | 65 of 65 | 0 | 0 |
+| VanGate | 3 | `vg12-l3` | cb817b8 | 10e123f8e907 | 1.8.0 | 3 of 3 | 2 of 2 | 81 of 81 | 0 | 0 |
 | YubiKey | 2 | `yk20-l2` | abc941b | 7fdc2fb3eb11 | 1.8.0 | 3 of 3 | 2 of 2 | 24 of 24 | 0 | 0 |
 | YubiKey | 3 | `yk20-l3` | abc941b | 279e504a50b2 | 1.8.0 | 3 of 3 | 2 of 2 | 38 of 38 | 0 | 0 |
 | YubiKey | 4 | `yk20-l4` | abc941b | 7cd235361635 | 1.8.0 | 3 of 3 | 2 of 2 | 26 of 26 | 0 | 0 |
@@ -368,7 +368,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UnderDeck | `ud16-l1`, `ud16-l2`, `ud16-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn25-l1`, `qn25-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2`, `qn24-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp21-l1` | none | `sp19-l1`, `sp21-l1` | `sp16-l1` | none |
-| VanGate | `vg11-l1`, `vg11-l2`, `vg11-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
+| VanGate | `vg12-l1`, `vg12-l2`, `vg12-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk20-l2`, `yk20-l3`, `yk20-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19`, `yk20-l3`, `yk20-l2`, `yk20-l4` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs08-l1`, `gs08-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l1`, `gs08-l2` | none |
 | PinVault | `pv12-l1`, `pv12-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |

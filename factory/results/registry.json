@@ -11649,7 +11649,7 @@
      "build_log": "/home/ultra/lab-runs/sp21mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
-     "stopped_runs": 5,
+     "stopped_runs": 7,
      "reference": {
       "passed": 32,
       "failed": 0,
@@ -11769,14 +11769,14 @@
    "worktree": "~/lab-audit/vangate",
    "image": "vangate",
    "images": {
-    "1": "vg11-l1",
-    "2": "vg11-l2",
-    "3": "vg11-l3"
+    "1": "vg12-l1",
+    "2": "vg12-l2",
+    "3": "vg12-l3"
    },
    "persona_images": [
-    "vg11-l1",
-    "vg11-l2",
-    "vg11-l3"
+    "vg12-l1",
+    "vg12-l2",
+    "vg12-l3"
    ],
    "candidate_images": [],
    "rounds": [
@@ -11950,7 +11950,7 @@
    ],
    "error": null,
    "branch": "audit/vangate",
-   "commit": "af290b348c0f57fe73438d0c769d3e92252db366",
+   "commit": "c0bbb1cbb05854642e409610d98fa609878b78ed",
    "manifest": {
     "present": true,
     "id": "vangate",
@@ -12052,8 +12052,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 80,
-    "mutants": 82,
+    "patches": 81,
+    "mutants": 83,
     "red_team": [
      {
       "name": "plausibility",
@@ -12086,8 +12086,20 @@
     ],
     "solutions": [
      {
+      "name": "cluster_every_46_ms",
+      "level": "1"
+     },
+     {
+      "name": "cluster_every_46_ms",
+      "level": "2"
+     },
+     {
       "name": "waits_after_the_last_frame",
       "level": "2"
+     },
+     {
+      "name": "cluster_every_46_ms",
+      "level": "3"
      },
      {
       "name": "waits_after_the_last_frame",
@@ -12097,19 +12109,20 @@
     "harness": [],
     "counts": {
      "1": {
+      "solution": 1,
       "not_applicable": 28,
-      "killed": 54,
+      "killed": 55,
       "red_team": 2
      },
      "2": {
-      "solution": 1,
+      "solution": 2,
       "not_applicable": 17,
-      "killed": 64,
+      "killed": 65,
       "red_team": 2
      },
      "3": {
-      "solution": 1,
-      "killed": 80,
+      "solution": 2,
+      "killed": 81,
       "red_team": 3
      }
     },
@@ -12146,11 +12159,11 @@
    },
    "void": {
     "calls": [
-     "trusted/harness/grade.py:183"
+     "trusted/harness/grade.py:185"
     ],
-    "kit_version": "1.7.1",
+    "kit_version": "1.8.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
    },
    "run": {
     "sandbox": [
@@ -12159,11 +12172,11 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/harness/grade.py:82",
-     "trusted/harness/grade.py:85"
+     "trusted/harness/grade.py:84",
+     "trusted/harness/grade.py:87"
     ],
     "trusted_record": [
-     "trusted/harness/grade.py:156",
+     "trusted/harness/grade.py:158",
      "trusted/harness/lab_results.py:32",
      "trusted/harness/lab_results.py:47",
      "trusted/tools/margins.py:21"
@@ -12173,10 +12186,10 @@
      "trusted/harness/grade.py:40"
     ],
     "renode_starts": [
-     "trusted/harness/grade.py:119"
+     "trusted/harness/grade.py:121"
     ],
     "matrix_only": [
-     "trusted/harness/grade.py:175"
+     "trusted/harness/grade.py:177"
     ]
    },
    "machines": [
@@ -12190,11 +12203,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "8147c3e8",
+     "commit": "cb817b8c",
      "image": [
-      "renode-lab/vangate:vg11-l1",
-      "renode-lab/vangate:vg11-l2",
-      "renode-lab/vangate:vg11-l3"
+      "renode-lab/vangate:vg12-l1",
+      "renode-lab/vangate:vg12-l2",
+      "renode-lab/vangate:vg12-l3"
      ],
      "margins": [
       {
@@ -12437,12 +12450,12 @@
        "quantity": "processor time of the simulation",
        "unit": "s",
        "sense": "max",
-       "limit": 300,
-       "worst": 124.663,
+       "limit": 240,
+       "worst": 105.746,
        "worst_draw": "seed 101",
        "draws": 3,
        "drawn": "whole shifts on Renode",
-       "margin": 0.584
+       "margin": 0.559
       },
       {
        "check": "run-completes",
@@ -12450,12 +12463,12 @@
        "quantity": "processor time of the simulation",
        "unit": "s",
        "sense": "max",
-       "limit": 300,
-       "worst": 118.935,
+       "limit": 240,
+       "worst": 114.697,
        "worst_draw": "seed 101",
        "draws": 3,
        "drawn": "whole shifts on Renode",
-       "margin": 0.604
+       "margin": 0.522
       },
       {
        "check": "run-completes",
@@ -12463,12 +12476,12 @@
        "quantity": "processor time of the simulation",
        "unit": "s",
        "sense": "max",
-       "limit": 300,
-       "worst": 119.298,
+       "limit": 240,
+       "worst": 106.186,
        "worst_draw": "seed 101",
        "draws": 3,
        "drawn": "whole shifts on Renode",
-       "margin": 0.602
+       "margin": 0.558
       },
       {
        "check": "timeout",
@@ -12610,13 +12623,13 @@
    },
    "on_disk": [
     {
-     "tag": "vg11-l1",
+     "tag": "vg12-l1",
      "level": "1",
-     "built_from": "8147c3e8435a19caa4702c5a8c77aa5b26716245",
+     "built_from": "cb817b8c778e7a096461598c68f6b052cde8fc00",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:ff7cc6c45ba11008e169159557c6cd0c7cd4acd69f9eaceb2a50882fd3cbcf9f",
-     "build_log": "/home/ultra/lab-runs/vg11mx/build-l1.log",
+     "digest": "sha256:5bb25cdf4d14470f9669928e36db4c886ef293cf16e78010d5ca96a725acfe2d",
+     "build_log": "/home/ultra/lab-runs/vg12mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -12632,7 +12645,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/vg11mx/l1-first/output/batch/starter@s101",
+      "failed_run": "/home/ultra/lab-runs/vg12mx/l1-first/output/batch/starter@s101",
       "matrix_only": 2,
       "passed_ids": []
      },
@@ -12640,8 +12653,8 @@
       "same": [
        {
         "pair": [
-         "vg11mx/l1-first reference@s101",
-         "vg11mx/l1-first reference@s101-again"
+         "vg12mx/l1-first reference@s101",
+         "vg12mx/l1-first reference@s101-again"
         ],
         "files": [
          "logs/gw_body.log",
@@ -12658,98 +12671,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 54,
-      "judged": 54,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 2,
-       "judged": 2,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "superseded": 0,
-      "superseded_rows": [],
-      "superseded_problems": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "vg11-l2",
-     "level": "2",
-     "built_from": "8147c3e8435a19caa4702c5a8c77aa5b26716245",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:1be2cf91b4293621b8cf4ddaea592ae79198a2853e369469015891f27d8232e5",
-     "build_log": "/home/ultra/lab-runs/vg11mx/build-l2.log",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 3,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 3,
-      "passed_ids": []
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 2,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/vg11mx/l2-first/output/batch/starter@s101",
-      "matrix_only": 2,
-      "passed_ids": []
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "vg11mx/l2-first reference@s101",
-         "vg11mx/l2-first reference@s101-again"
-        ],
-        "files": [
-         "logs/gw_body.log",
-         "logs/gw_pt.log",
-         "logs/n0.log",
-         "logs/n1.log",
-         "logs/n3.log",
-         "logs/n4.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 64,
-      "judged": 64,
+      "expected": 55,
+      "judged": 55,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -12775,6 +12698,99 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "cluster_every_46_ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "vg12-l2",
+     "level": "2",
+     "built_from": "cb817b8c778e7a096461598c68f6b052cde8fc00",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:11dacea1ea7bc1fbfb2be91736a55d26d050336a770328b4266ae7216b8c927f",
+     "build_log": "/home/ultra/lab-runs/vg12mx/build-l2.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 3,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 3,
+      "passed_ids": []
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/vg12mx/l2-first/output/batch/starter@s101",
+      "matrix_only": 2,
+      "passed_ids": []
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "vg12mx/l2-first reference@s101",
+         "vg12mx/l2-first reference@s101-again"
+        ],
+        "files": [
+         "logs/gw_body.log",
+         "logs/gw_pt.log",
+         "logs/n0.log",
+         "logs/n1.log",
+         "logs/n3.log",
+         "logs/n4.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 65,
+      "judged": 65,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 2,
+       "judged": 2,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "cluster_every_46_ms",
         "waits_after_the_last_frame"
        ],
        "failed": [],
@@ -12792,13 +12808,13 @@
      }
     },
     {
-     "tag": "vg11-l3",
+     "tag": "vg12-l3",
      "level": "3",
-     "built_from": "8147c3e8435a19caa4702c5a8c77aa5b26716245",
+     "built_from": "cb817b8c778e7a096461598c68f6b052cde8fc00",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:bb0c492c1fbe5bbd970f13c46363ade638b8512bae93c70d40dc26b6171490c1",
-     "build_log": "/home/ultra/lab-runs/vg11mx/build-l3.log",
+     "digest": "sha256:10e123f8e9077248e2ef71b9952a4c7be45a1074db58dbd65408f35cba1e4e5a",
+     "build_log": "/home/ultra/lab-runs/vg12mx/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -12814,7 +12830,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/vg11mx/l3-first/output/batch/starter@s101",
+      "failed_run": "/home/ultra/lab-runs/vg12mx/l3-first/output/batch/starter@s101",
       "matrix_only": 2,
       "passed_ids": []
      },
@@ -12822,8 +12838,8 @@
       "same": [
        {
         "pair": [
-         "vg11mx/l3-first reference@s101",
-         "vg11mx/l3-first reference@s101-again"
+         "vg12mx/l3-first reference@s101",
+         "vg12mx/l3-first reference@s101-again"
         ],
         "files": [
          "logs/gw_body.log",
@@ -12840,8 +12856,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 80,
-      "judged": 80,
+      "expected": 81,
+      "judged": 81,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -12867,6 +12883,7 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "cluster_every_46_ms",
         "waits_after_the_last_frame"
        ],
        "failed": [],

@@ -15,29 +15,28 @@
 scenarios:
   VanGate:
     worktree: ~/lab-audit/vangate
-    commit: 8147c3e8435a19caa4702c5a8c77aa5b26716245
-    expected_commit: af290b34   # the worktree has a row for the next image
+    commit: cb817b8c778e7a096461598c68f6b052cde8fc00
     generator: 'python3 trusted/twin/pack.py {level} {out}'
     note: 'levels 1-3, one pack a level; gw_seedkey_const.h absent in both trees'
     levels:
       1:
-        pack: ~/lab-runs/vg11/pack/l1
+        pack: ~/lab-runs/vg12/pack/l1
         rows: ['ROWS.tsv']
         given: ['include/gw_seedkey_const.h']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/vangate:vg11-l1
+        image: renode-lab/vangate:vg12-l1
       2:
-        pack: ~/lab-runs/vg11/pack/l2
+        pack: ~/lab-runs/vg12/pack/l2
         rows: ['ROWS.tsv']
         given: ['include/gw_seedkey_const.h']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/vangate:vg11-l2
+        image: renode-lab/vangate:vg12-l2
       3:
-        pack: ~/lab-runs/vg11/pack/l3
+        pack: ~/lab-runs/vg12/pack/l3
         rows: ['ROWS.tsv']
         given: ['include/gw_seedkey_const.h']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/vangate:vg11-l3
+        image: renode-lab/vangate:vg12-l3
   GhostTag:
     worktree: ~/lab-audit/ghosttag
     commit: f7b77a001918590bbaf55453c7500963cc05bf4e

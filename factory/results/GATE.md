@@ -14,7 +14,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | UnderDeck | record 197dbc1 (audit/underdeck), level 1: ud16-l1, level 2: ud16-l2, level 3: ud16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 7733dc9 (audit/quakenet), level 1: qn25-l1, level 2: qn25-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 875f508 (audit/skypatch), level 1: sp21-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| VanGate | record af290b3 (audit/vangate), level 1: vg11-l1, level 2: vg11-l2, level 3: vg11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| VanGate | record c0bbb1c (audit/vangate), level 1: vg12-l1, level 2: vg12-l2, level 3: vg12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 1905217 (dev/yubikey-l3-statement), level 2: yk20-l2, level 3: yk20-l3, level 4: yk20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | record 5a0f3ed (pinvault/scenario), level 1: pv12-l1, level 2: pv12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -60,9 +60,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | QuakeNet | 7733dc9 | 1 | `qn25-l1` | e385b899f1b7 | c908954 | no, but nothing that goes into the image differs |
 | QuakeNet | 7733dc9 | 2 | `qn25-l2` | 1a7f34698ab7 | c908954 | no, but nothing that goes into the image differs |
 | SkyPatch | 875f508 | 1 | `sp21-l1` | 3a967c7debba | 2b1ee8b | no, but nothing that goes into the image differs |
-| VanGate | af290b3 | 1 | `vg11-l1` | ff7cc6c45ba1 | 8147c3e | no, but nothing that goes into the image differs |
-| VanGate | af290b3 | 2 | `vg11-l2` | 1be2cf91b429 | 8147c3e | no, but nothing that goes into the image differs |
-| VanGate | af290b3 | 3 | `vg11-l3` | bb0c492c1fbe | 8147c3e | no, but nothing that goes into the image differs |
+| VanGate | c0bbb1c | 1 | `vg12-l1` | 5bb25cdf4d14 | cb817b8 | no, but nothing that goes into the image differs |
+| VanGate | c0bbb1c | 2 | `vg12-l2` | 11dacea1ea7b | cb817b8 | no, but nothing that goes into the image differs |
+| VanGate | c0bbb1c | 3 | `vg12-l3` | 10e123f8e907 | cb817b8 | no, but nothing that goes into the image differs |
 | YubiKey | 1905217 | 2 | `yk20-l2` | 7fdc2fb3eb11 | abc941b | no, but nothing that goes into the image differs |
 | YubiKey | 1905217 | 3 | `yk20-l3` | 279e504a50b2 | abc941b | no, but nothing that goes into the image differs |
 | YubiKey | 1905217 | 4 | `yk20-l4` | 7cd235361635 | abc941b | no, but nothing that goes into the image differs |
@@ -341,7 +341,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (l) runs on this image: **PASS**. sp21-l1 3a967c7debba: reference passed 32, starter failed 2, 26 of 26 mutants judged; 7 of 7 red-team rows judged; solutions passed: erase_at_first_block, get_64, progress_every_8k, retry_1s, size_checked_at_the_end (exactly the starter's results, check in the log that their firmware ran: prints_the_logs)
 - (m) repeatable: **PASS**. serial execution is set in trusted/tools/gen_resc.py; sp21-l1: sp21mx/l1-first reference@s11 and sp21mx/l1-first reference@s11-again left the same evidence: logs/draw.json, logs/driver.log, logs/flash.txt, logs/n3.log and 1 more
 
-## VanGate: record af290b3 (audit/vangate), level 1: vg11-l1, level 2: vg11-l2, level 3: vg11-l3
+## VanGate: record c0bbb1c (audit/vangate), level 1: vg12-l1, level 2: vg12-l2, level 3: vg12-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 138 typed lines (firmware to firmware-l2), its reference is the starter of level 2, whose open stubs count too; limit 250
@@ -349,31 +349,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. 114 typed lines (firmware-l3 to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Who writes it / Can the participant's code write or alter it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows
-  - level 2: PASS. 64 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
-  - level 3: PASS. 80 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 3 red-team rows, 1 solutions
+  - level 1: PASS. 55 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
+  - level 2: PASS. 65 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 2 solutions
+  - level 3: PASS. 81 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 3 red-team rows, 2 solutions
 - (d) host/target split: **PASS**. 7 patches with an __arm__ branch: split_crc_counter, split_doors, split_isotp_reassembly, split_packing, split_security, split_timeout_rule, split_uds_state
-- (e) void runs: **PASS**. infrastructure_error called at trusted/harness/grade.py:183
+- (e) void runs: **PASS**. infrastructure_error called at trusted/harness/grade.py:185
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set; no graded starter run of the judged tree on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set; no graded starter run of the judged tree on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set; no graded starter run of the judged tree on disk
-- (g) ceiling and floor: **PASS**. vg10-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (counts for vg11-l1: the participant sees the same bytes, and all 16 judged runs get the same verdict there); vg10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (counts for vg11-l2: the participant sees the same bytes, and all 9 judged runs get the same verdict there); vg10-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (counts for vg11-l3: the participant sees the same bytes, and all 8 judged runs get the same verdict there)
-- (h) reference margin: **PASS**. measured on vg11-l1, vg11-l2, vg11-l3; smallest margin: door-routing gap between two 0x210 33% (worst 100.101, limit 150.0 ms, 3 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on vg10-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now vg12-l1, vg12-l2, vg12-l3); vg10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg12-l1, vg12-l2, vg12-l3); vg10-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg12-l1, vg12-l2, vg12-l3)
+- (h) reference margin: **PASS**. measured on vg12-l1, vg12-l2, vg12-l3; smallest margin: door-routing gap between two 0x210 33% (worst 100.101, limit 150.0 ms, 3 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/grade.py:7, trusted/harness/grade.py:41; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/grade.py:40; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. vg11-l1 = commit 8147c3e, digest ff7cc6c45ba1 (as the caller of lab build said); not the head af290b3, but nothing that goes into the image differs
-  - level 2: PASS. vg11-l2 = commit 8147c3e, digest 1be2cf91b429 (as the caller of lab build said); not the head af290b3, but nothing that goes into the image differs
-  - level 3: PASS. vg11-l3 = commit 8147c3e, digest bb0c492c1fbe (as the caller of lab build said); not the head af290b3, but nothing that goes into the image differs
+  - level 1: PASS. vg12-l1 = commit cb817b8, digest 5bb25cdf4d14 (as the caller of lab build said); not the head c0bbb1c, but nothing that goes into the image differs
+  - level 2: PASS. vg12-l2 = commit cb817b8, digest 11dacea1ea7b (as the caller of lab build said); not the head c0bbb1c, but nothing that goes into the image differs
+  - level 3: PASS. vg12-l3 = commit cb817b8, digest 10e123f8e907 (as the caller of lab build said); not the head c0bbb1c, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. vg11-l1 ff7cc6c45ba1: reference passed 3, starter failed 2, 54 of 54 mutants judged; 2 of 2 red-team rows judged
-  - level 2: PASS. vg11-l2 1be2cf91b429: reference passed 3, starter failed 2, 64 of 64 mutants judged; 2 of 2 red-team rows judged; solutions passed: waits_after_the_last_frame
-  - level 3: PASS. vg11-l3 bb0c492c1fbe: reference passed 3, starter failed 2, 80 of 80 mutants judged; 3 of 3 red-team rows judged; solutions passed: waits_after_the_last_frame
+  - level 1: PASS. vg12-l1 5bb25cdf4d14: reference passed 3, starter failed 2, 55 of 55 mutants judged; 2 of 2 red-team rows judged; solutions passed: cluster_every_46_ms
+  - level 2: PASS. vg12-l2 11dacea1ea7b: reference passed 3, starter failed 2, 65 of 65 mutants judged; 2 of 2 red-team rows judged; solutions passed: cluster_every_46_ms, waits_after_the_last_frame
+  - level 3: PASS. vg12-l3 10e123f8e907: reference passed 3, starter failed 2, 81 of 81 mutants judged; 3 of 3 red-team rows judged; solutions passed: cluster_every_46_ms, waits_after_the_last_frame
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; vg11-l1: vg11mx/l1-first reference@s101 and vg11mx/l1-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; vg11-l2: vg11mx/l2-first reference@s101 and vg11mx/l2-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
-  - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; vg11-l3: vg11mx/l3-first reference@s101 and vg11mx/l3-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; vg12-l1: vg12mx/l1-first reference@s101 and vg12mx/l1-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; vg12-l2: vg12mx/l2-first reference@s101 and vg12mx/l2-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
+  - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; vg12-l3: vg12mx/l3-first reference@s101 and vg12mx/l3-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
 
 ## YubiKey: record 1905217 (dev/yubikey-l3-statement), level 2: yk20-l2, level 3: yk20-l3, level 4: yk20-l4
 

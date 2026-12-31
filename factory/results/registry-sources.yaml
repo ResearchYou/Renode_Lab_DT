@@ -67,7 +67,7 @@ scenarios:
     personas: vangate
     image: vangate
     replay:    {past_red_suite: VG_FULL=1, seed: VG_SEED}
-    record:    {worktree: ~/lab-audit/vangate, ref: af290b34, images: {1: vg11-l1, 2: vg11-l2, 3: vg11-l3}}   # vg10 (d1cfece2) until 31 Dec 02:15
+    record:    {worktree: ~/lab-audit/vangate, ref: c0bbb1cb, images: {1: vg12-l1, 2: vg12-l2, 3: vg12-l3}}   # vg11 (af290b34) until 31 Dec 20:24
   yubikey:
     title: YubiKey
     personas: yubikey
