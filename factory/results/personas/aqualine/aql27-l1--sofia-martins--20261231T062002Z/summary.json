@@ -1,0 +1,175 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l1--sofia-martins--20261231T062002Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/aqualine:aql27-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 30.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 46,
+      "minutes": 30.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 519277,
+        "output": 6680,
+        "reasoning": 4589
+      },
+      "wall_seconds": 298.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:21:14Z",
+      "minute": 30.67,
+      "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+      "wall_seconds": 222.1,
+      "queue_seconds": 4.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 217.839,
+      "memory_peak_bytes": 1012649984,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:21:02Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420"
+  ],
+  "tokens_total": {
+    "input": 519277,
+    "output": 6680,
+    "reasoning": 4589
+  },
+  "wall_seconds": 298.1,
+  "queue_seconds_total": 4.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The first few minutes rereading wording: 'cl_x100 is 0.2 s old' and whether I had to add a delay, and the abbreviation 8E1 which is never defined, only assumed as serial format.",
+        "minutes": 5,
+        "resolved_by": "reread problem.md and test_control.c"
+      },
+      {
+        "what": "Typing budget: my first clean implementation was 107 typed lines against a 60-line allowance, so I had to compact all the code to 46 lines to avoid losing the block.",
+        "minutes": 8,
+        "resolved_by": "typing-left warning and manual compaction"
+      }
+    ],
+    "confusing_terms": [
+      "8E1 (not defined, only implicit serial framing)",
+      "cl_x100 is 0.2 s old (unclear whether the function should delay or just use dt)",
+      "F16 wording 'keeps each until it was read once' needed a reread",
+      "T3.5 and SPLIT are in the glossary but still jargon-heavy",
+      "0-based PDU addresses was clear only after checking registers.h"
+    ],
+    "best_moment": "Seeing all 47 checks pass on the first twin run and matching my hand calculation of 192 then 194 mL/h exactly.",
+    "worst_moment": "Discovering after the first edit that my clean code was 107 typed lines and over the block allowance, forcing an ugly compaction.",
+    "suggestions": [
+      "Define 8E1 in the glossary like the other serial terms.",
+      "State explicitly that the PI should use the given reading as-is with dt between calls, with no extra delay.",
+      "Show the typed-line count and allowance before editing, or give a larger allowance for a full four-function implementation in one pass."
+    ],
+    "session_rules": [
+      "The 20-minute block and typing pace are not visible in the lab itself: a 46-line solution for one small file costs 30.7 minutes, which felt punishing for an otherwise correct first attempt.",
+      "The hard 60-line allowance is fine once known, but the first clean version at 107 lines would have been silently rejected at block end.",
+      "Only being able to type run-twin, hint, check and typing-left took getting used to; I wanted to run firmware/tests/run.sh directly instead of check."
+    ],
+    "quote": "If you do the algebra on paper first, the control rules are actually satisfying, but read the glossary carefully and keep the code short."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

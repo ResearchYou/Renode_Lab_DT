@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l1--ana-georgescu--20261231T055908Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql27-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 28.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 114,
+      "minutes": 28.5,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 244046,
+        "output": 2694,
+        "reasoning": 1629
+      },
+      "wall_seconds": 44.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 178079,
+        "output": 864,
+        "reasoning": 356
+      },
+      "wall_seconds": 883.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T05:59:55Z",
+      "minute": 28.5,
+      "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+      "wall_seconds": 871.9,
+      "queue_seconds": 589.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 282.778,
+      "memory_peak_bytes": 931799040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T05:59:39Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420"
+  ],
+  "tokens_total": {
+    "input": 422125,
+    "output": 3558,
+    "reasoning": 1985
+  },
+  "wall_seconds": 928.0,
+  "queue_seconds_total": 589.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 49,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "failsafe-dose detail says 'first off t=9.00 s got 55 mL/h ... passes within the 1.0 s start allowance' - the allowance is not stated clearly in the check description"
+    ],
+    "best_moment": "The valve closing 31 ms after the first reading above 4.00 NTU and reopening exactly 2 s after turbidity dropped below 2.00 NTU - the latch worked first time.",
+    "worst_moment": "Nothing really went wrong, but the first twin run sat for over ten minutes of wall-clock wait, which is a long time to stare at a screen.",
+    "suggestions": [
+      "Let the control loop use a Zephyr-idiomatic structure (k_work / devicetree or at least a config header) so students practise the stack they will meet at work, not just plain C structs.",
+      "State the 'start allowance' for the pre-10 s fail-safe samples explicitly in the check list.",
+      "Add one scripted case where the bus timing actually collides with the HMI write, so students see prioritisation rather than only the happy schedule.",
+      "Keep the fault table, but point students to the check that judges each fault row so they learn to read the report."
+    ],
+    "session_rules": [
+      "The block clock and typing allowance worked fine, though 114 typed lines in one block cost 28 minutes against a 20-minute block; for an expert who writes the whole control.c in one sitting that is awkward.",
+      "Only one of ten twin runs was needed, so the run budget was never a constraint."
+    ],
+    "quote": "A clean, well-specified Modbus PLC exercise that an experienced firmware engineer will pass in one run - great for teaching careful spec reading, less so for teaching Zephyr."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

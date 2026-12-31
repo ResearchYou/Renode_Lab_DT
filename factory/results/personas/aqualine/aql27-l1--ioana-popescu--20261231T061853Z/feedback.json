@@ -1,0 +1,24 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 88,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "First block I wrote all four functions at once (~114 lines) and the typing allowance rejected it; I had to revert most of the code and rewrite it over the next blocks.", "minutes": 12, "resolved_by": "reverted part of the change myself and ran check again"}],
+  "confusing_terms": ["anti-windup", "hysteresis", "latch", "mirror register", "fail-safe", "FC 0x10"],
+  "best_moment": "The twin run passed 47/47 on the first try, including the chlorine settling exactly at 0.80 mg/L from 21 to 24.5 s.",
+  "worst_moment": "When check refused to start because my first block had 114 typed lines and I had to delete two functions I had just written.",
+  "suggestions": ["Make the starter comments mention the anti-windup rule in control.c so you do not have to reread the whole task table for it.", "Show the typing allowance in the workspace before I start typing, not only when I run check."],
+  "session_rules": ["The typing allowance counts new or rewritten lines even if I am just transcribing the formula from problem.md; writing all four functions in one go was rejected and I lost the code, which felt harsh for a first block.", "The 20-minute blocks and the 25-line pace do not match how this task feels: the four functions are short but I got charged 30 minutes for 38 typed lines.", "Having only 18 twin runs was not a problem because the report is detailed and the host tests catch mistakes first."],
+  "quote": "It is a really nice lab once the host tests pass, but do not try to write all four functions in one block."
+}

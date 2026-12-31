@@ -1,0 +1,56 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 68,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The glossary says a retry chain is 'less than 250 ms apart' but rule 3 says retries are '50..200 ms from one to the next'; I spent time re-reading before deciding to follow rule 3.",
+      "minutes": 8,
+      "resolved_by": "re-reading problem.md rule 3 and the hint topics list"
+    },
+    {
+      "what": "For offline probes, 'asked at least once a second' was ambiguous: minimum polling frequency or a maximum gap between probes? The check text uses at most 1.2 s.",
+      "minutes": 10,
+      "resolved_by": "reading the checks section and host test test_outage"
+    },
+    {
+      "what": "designing the due-time grid so late actions do not push later ones and missed polls are not caught up in a burst",
+      "minutes": 15,
+      "resolved_by": "working it out on paper and checking with test_master"
+    }
+  ],
+  "confusing_terms": [
+    "Retry chain: glossary says less than 250 ms apart, rule 3 says 50..200 ms request to request",
+    "probe / 'asked at least once a second' (frequency vs maximum period)",
+    "HMI heartbeat / beat wording in the glossary",
+    "T3.5 and T1.5 character times (defined, but easy to confuse with seconds)",
+    "SPLIT frame definition with 1.5 characters and T3.5",
+    "'plant truth' vs 'reading' took a second reading of the glossary"
+  ],
+  "best_moment": "Seeing response-timeout report a spacing of 82 ms, exactly matching my hand calculation of 30 ms wait + 50 ms sleep + 2 ms T3.5, and the twin passing 47/47 on the first run.",
+  "worst_moment": "Realising my schedule edit had already used 56 of the 60 typed lines in the block, so the block was charged 37.3 minutes of session time just as the tests finally passed.",
+  "suggestions": [
+    "Make the retry spacing consistent between the glossary and rule 3 (say 50..200 ms request to request everywhere).",
+    "Define 'probe at least once a second' explicitly as 'consecutive probe requests at most 1.0 s apart' or state the 1.2 s limit in the schedule section.",
+    "Add a short note that all _x100/_x10 values and all fault ids F1..F16 are explained in the fault table, and define 'beat' directly next to heartbeat."
+  ],
+  "session_rules": [
+    "The typing pace counts new or rewritten lines, and writing both transact.c and sched.c in two blocks meant block 1 cost 26.7 min (40 lines) and block 2 cost 37.3 min (56 lines); that was the main source of time pressure, not the C or maths.",
+    "The hard 60-line allowance was close: my sched.c edit alone was 56 lines, so one more refactor would have been rejected and reverted.",
+    "Having 16 twin runs and unlimited use of check was generous; I only needed one twin run.",
+    "The block clock was a bit odd: block 1 started at 0 and was charged 26.7 minutes, then block 2 started at 27, which I had to keep track of in the journal."
+  ],
+  "quote": "It is a well-built lab and the maths matches the report, but read the timing words very carefully because the glossary and the rules do not always say the same thing about milliseconds."
+}

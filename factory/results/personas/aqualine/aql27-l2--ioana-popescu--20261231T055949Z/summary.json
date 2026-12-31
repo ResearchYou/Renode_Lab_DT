@@ -1,0 +1,198 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l2--ioana-popescu--20261231T055949Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 59.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 41,
+      "minutes": 32.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 352117,
+        "output": 2981,
+        "reasoning": 10039
+      },
+      "wall_seconds": 85.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 26.4,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 304413,
+        "output": 2205,
+        "reasoning": 2918
+      },
+      "wall_seconds": 328.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:01:41Z",
+      "minute": 59.2,
+      "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+      "wall_seconds": 295.4,
+      "queue_seconds": 60.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 234.62,
+      "memory_peak_bytes": 923086848,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:01:03Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T06:01:33Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b"
+  ],
+  "tokens_total": {
+    "input": 656530,
+    "output": 5186,
+    "reasoning": 12957
+  },
+  "wall_seconds": 413.9,
+  "queue_seconds_total": 60.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 63,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding how the fixed poll grid and offline probes should interact in sched.c without catching up missed polls or letting a late action shift the 200 ms period.",
+        "minutes": 20,
+        "resolved_by": "re-reading problem.md 'Your task: the schedule' and running check"
+      },
+      {
+        "what": "Choosing the reply timeout and retry sleep so retries are 50..200 ms apart while a silent transaction still finishes quickly enough.",
+        "minutes": 15,
+        "resolved_by": "re-reading problem.md 'Your task: the transaction' and running check"
+      }
+    ],
+    "confusing_terms": [
+      "T3.5 silence and how it is measured",
+      "SPLIT frame / broken frame flag",
+      "PDU versus full RTU frame",
+      "retry chain versus the busy retry that is not counted in the three requests",
+      "anti-windup wording in the glossary"
+    ],
+    "best_moment": "Seeing the first twin run come back with 47 of 47 checks PASS after all the host tests went green.",
+    "worst_moment": "Reading the long glossary and faults table at the start and feeling worried I would not understand all the timing rules before the lab ended.",
+    "suggestions": [
+      "Add a short example timeline showing one analyzer outage with retries and the next offline probe so the timing rules are easier to picture.",
+      "In test_master output, print a little more context for each failing schedule check so it is clearer which rule in sched.c is being tested."
+    ],
+    "session_rules": [
+      "I did not realise that typing 41 lines in one block would be charged as about 33 minutes instead of the usual 20; the pace and hard allowance are a bit surprising.",
+      "Having the session split into blocks was fine, but the clock cost of over-typing was not obvious until I saw typing-left.",
+      "I used only one twin run and no hints, so the limits on runs and hints did not get in my way."
+    ],
+    "quote": "The lab looks scary at first with all the bus timing rules, but once the retries and the poll table click it is actually very satisfying when the twin report turns all green."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

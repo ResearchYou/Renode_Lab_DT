@@ -91,14 +91,14 @@ scenarios:
     image: meterlink
     replay:    {past_red_suite: ML_RUN_ANYWAY=1, seed: ML_SEED}
     # 31 Dec 02:19: lk18 (paced repetitions; designs written from the statement alone): both matrices clean (152 rows), margins 33 % and more.
-    record:    {worktree: ~/lab-wt/meterlink-scn, ref: 53b6756b, images: {1: lk18-l1, 2: lk18-l2}}   # lk17 (8f511ae9) from 30 Dec 15:05
+    record:    {worktree: ~/lab-wt/meterlink-scn, ref: f3df6823, images: {1: lk19-l1, 2: lk19-l2}}   # lk18 (53b6756b) until 31 Dec 08:32
   medpanel:
     title: MedPanel
     personas: medpanel
     image: medpanel
     replay:    {past_red_suite: MP_RUN_ANYWAY=1, seed: MP_SEED}
     # 30 Dec 14:54: mp14, first images of record: both matrices clean (154 rows), least margin 26.8 %.
-    record:    {worktree: ~/lab-wt/medpanel-scn, ref: 9b23fcd3, images: {1: mp15-l1, 2: mp15-l2}}   # mp14 (fa963606) until 31 Dec 01:00
+    record:    {worktree: ~/lab-wt/medpanel-scn, ref: 541cca14, images: {1: mp16-l1, 2: mp16-l2}}   # mp15 (9b23fcd3) until 31 Dec 08:32
   garavoce:
     title: GaraVoce
     personas: garavoce

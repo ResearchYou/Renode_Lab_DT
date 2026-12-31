@@ -1,0 +1,166 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l1--cristian-neagu--20261231T061505Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql27-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 28.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 72,
+      "minutes": 28.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 498845,
+        "output": 5400,
+        "reasoning": 1383
+      },
+      "wall_seconds": 279.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:15:55Z",
+      "minute": 28.8,
+      "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+      "wall_seconds": 224.1,
+      "queue_seconds": 7.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 216.359,
+      "memory_peak_bytes": 986648576,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:15:48Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420"
+  ],
+  "tokens_total": {
+    "input": 498845,
+    "output": 5400,
+    "reasoning": 1383
+  },
+  "wall_seconds": 279.3,
+  "queue_seconds_total": 7.7,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 29,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "check refused to run because my first patch was 109 typed lines against a 100-line allowance; I deleted blank lines to fit.",
+        "minutes": 5,
+        "resolved_by": "trimmed the file myself"
+      }
+    ],
+    "confusing_terms": [
+      "anti-windup wording in the glossary took a second read",
+      "the _x100 / _x10 register units were clear from Go bit work but the naming is dense"
+    ],
+    "best_moment": "All four functions passed the host tests first try and the first twin run went 47/47.",
+    "worst_moment": "Deleting blank lines from working code just to get under the typing allowance before check would start.",
+    "suggestions": [
+      "Don't count blank lines toward the typing allowance, or give a little more headroom for a first full solution.",
+      "Keep the check detail lines as concrete as they already are; the report made the first-run pass easy to trust."
+    ],
+    "session_rules": [
+      "The 100-line-per-block typing allowance was the only real friction: my first patch was 109 lines and check refused to start until I shrank it.",
+      "The block pacing and the 20-minute wall do not match how I work; I finished the whole thing in one block and would have kept going anyway.",
+      "The 22 runs and 5 hints felt generous, good for a hackathon loop."
+    ],
+    "quote": "The problem gives you the exact formulas, so a strong programmer can go green on the first run; just don't write 109 lines in one block."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

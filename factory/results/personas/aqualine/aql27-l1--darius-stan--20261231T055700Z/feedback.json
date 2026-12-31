@@ -1,0 +1,27 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 42,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "alarms_update test wanted sched_alarm_changed only when the alarm word actually changes, my first call fired it anyway", "minutes": 2, "resolved_by": "check failure message"},
+    {"what": "compiler error about misleading indentation when I put two if statements on one line to save typing", "minutes": 1, "resolved_by": "check compiler error"}
+  ],
+  "confusing_terms": ["anti-windup", "holding register vs coil", "T3.5", "fail-safe dose", "latch", "mirror"],
+  "best_moment": "The twin report came back 47/47 on the first submit, like getting AC on Codeforces.",
+  "worst_moment": "Hit the 40-line typing allowance and had to squish lines together to make it fit.",
+  "suggestions": ["Shorten the problem statement, it is way too much text before the first example.", "Show the function rules as pseudocode or a table up front.", "Give the line limit before I start writing, not after."],
+  "session_rules": ["40 lines per block is tight when you write all four functions at once; I had to pack statements on one line.", "The block charged 40 minutes just because I hit the allowance, that felt harsh.", "The twin was busy for 12 minutes, lucky the wait was not counted."],
+  "quote": "Cool sim, basically a Codeforces problem with a real PLC report at the end, but bring patience for the wall of text."
+}

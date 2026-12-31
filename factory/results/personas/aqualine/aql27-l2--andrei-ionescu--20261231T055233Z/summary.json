@@ -1,0 +1,182 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l2--andrei-ionescu--20261231T055233Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 31.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 109,
+      "minutes": 31.1,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 476711,
+        "output": 3871,
+        "reasoning": 14294
+      },
+      "wall_seconds": 127.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 344812,
+        "output": 705,
+        "reasoning": 428
+      },
+      "wall_seconds": 241.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T05:54:45Z",
+      "minute": 31.14,
+      "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+      "wall_seconds": 225.3,
+      "queue_seconds": 7.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 218.124,
+      "memory_peak_bytes": 899776512,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T05:54:26Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b"
+  ],
+  "tokens_total": {
+    "input": 821523,
+    "output": 4576,
+    "reasoning": 14722
+  },
+  "wall_seconds": 369.3,
+  "queue_seconds_total": 7.2,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Deciding how the fixed-phase schedule should skip missed polls and how often an offline probe runs without breaking the 200 ms p95",
+        "minutes": 5,
+        "resolved_by": "re-read problem.md section The schedule"
+      }
+    ],
+    "confusing_terms": [
+      "the exact split of alarm bit 5 between sched.c and the control loop",
+      "the register-map rule about frames that imitate a device answer"
+    ],
+    "best_moment": "The first twin run came back 47 of 47 with the poll-period p95 at 200/210 ms and every fault check green.",
+    "worst_moment": "Nothing really went wrong in the lab; I was only uneasy that two units sharing a 200 ms phase could blow the p95 before I staggered them.",
+    "suggestions": [
+      "Add a short note on Zephyr/west build basics for people coming from STM32CubeIDE and Keil.",
+      "Show one example timing trace of a silent unit's retries and probe in the problem statement so the expected spacing is obvious at a glance."
+    ],
+    "session_rules": [
+      "The 20-minute block and 70-line pace punish writing a complete module in one pass: I wrote 109 lines in block 1 and it cost 31 minutes.",
+      "Counting every line of a rewritten function against the typing allowance makes a single large edit look slower than it feels; deleting and moving being free helps.",
+      "12 twin runs and the host check are generous; one twin run was enough here."
+    ],
+    "quote": "It is a clean Modbus-master exercise with a sharp timing spec, and the simulator actually checks the retry and probe rules instead of hand-waving them."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

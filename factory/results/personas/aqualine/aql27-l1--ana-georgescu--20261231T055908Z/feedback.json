@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 49,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "failsafe-dose detail says 'first off t=9.00 s got 55 mL/h ... passes within the 1.0 s start allowance' - the allowance is not stated clearly in the check description"
+  ],
+  "best_moment": "The valve closing 31 ms after the first reading above 4.00 NTU and reopening exactly 2 s after turbidity dropped below 2.00 NTU - the latch worked first time.",
+  "worst_moment": "Nothing really went wrong, but the first twin run sat for over ten minutes of wall-clock wait, which is a long time to stare at a screen.",
+  "suggestions": [
+    "Let the control loop use a Zephyr-idiomatic structure (k_work / devicetree or at least a config header) so students practise the stack they will meet at work, not just plain C structs.",
+    "State the 'start allowance' for the pre-10 s fail-safe samples explicitly in the check list.",
+    "Add one scripted case where the bus timing actually collides with the HMI write, so students see prioritisation rather than only the happy schedule.",
+    "Keep the fault table, but point students to the check that judges each fault row so they learn to read the report."
+  ],
+  "session_rules": [
+    "The block clock and typing allowance worked fine, though 114 typed lines in one block cost 28 minutes against a 20-minute block; for an expert who writes the whole control.c in one sitting that is awkward.",
+    "Only one of ten twin runs was needed, so the run budget was never a constraint."
+  ],
+  "quote": "A clean, well-specified Modbus PLC exercise that an experienced firmware engineer will pass in one run - great for teaching careful spec reading, less so for teaching Zephyr."
+}

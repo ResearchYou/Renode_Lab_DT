@@ -1,0 +1,214 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l2--sofia-martins--20261231T060257Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/aqualine:aql27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 64.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 26.7,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 379011,
+        "output": 3558,
+        "reasoning": 3034
+      },
+      "wall_seconds": 53.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 310378,
+        "output": 2350,
+        "reasoning": 7116
+      },
+      "wall_seconds": 409.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:04:45Z",
+      "minute": 64.0,
+      "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+      "wall_seconds": 349.9,
+      "queue_seconds": 116.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 233.43,
+      "memory_peak_bytes": 889585664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:03:14Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T06:03:40Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-31T06:04:33Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b"
+  ],
+  "tokens_total": {
+    "input": 689389,
+    "output": 5908,
+    "reasoning": 10150
+  },
+  "wall_seconds": 462.4,
+  "queue_seconds_total": 116.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 68,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The glossary says a retry chain is 'less than 250 ms apart' but rule 3 says retries are '50..200 ms from one to the next'; I spent time re-reading before deciding to follow rule 3.",
+        "minutes": 8,
+        "resolved_by": "re-reading problem.md rule 3 and the hint topics list"
+      },
+      {
+        "what": "For offline probes, 'asked at least once a second' was ambiguous: minimum polling frequency or a maximum gap between probes? The check text uses at most 1.2 s.",
+        "minutes": 10,
+        "resolved_by": "reading the checks section and host test test_outage"
+      },
+      {
+        "what": "designing the due-time grid so late actions do not push later ones and missed polls are not caught up in a burst",
+        "minutes": 15,
+        "resolved_by": "working it out on paper and checking with test_master"
+      }
+    ],
+    "confusing_terms": [
+      "Retry chain: glossary says less than 250 ms apart, rule 3 says 50..200 ms request to request",
+      "probe / 'asked at least once a second' (frequency vs maximum period)",
+      "HMI heartbeat / beat wording in the glossary",
+      "T3.5 and T1.5 character times (defined, but easy to confuse with seconds)",
+      "SPLIT frame definition with 1.5 characters and T3.5",
+      "'plant truth' vs 'reading' took a second reading of the glossary"
+    ],
+    "best_moment": "Seeing response-timeout report a spacing of 82 ms, exactly matching my hand calculation of 30 ms wait + 50 ms sleep + 2 ms T3.5, and the twin passing 47/47 on the first run.",
+    "worst_moment": "Realising my schedule edit had already used 56 of the 60 typed lines in the block, so the block was charged 37.3 minutes of session time just as the tests finally passed.",
+    "suggestions": [
+      "Make the retry spacing consistent between the glossary and rule 3 (say 50..200 ms request to request everywhere).",
+      "Define 'probe at least once a second' explicitly as 'consecutive probe requests at most 1.0 s apart' or state the 1.2 s limit in the schedule section.",
+      "Add a short note that all _x100/_x10 values and all fault ids F1..F16 are explained in the fault table, and define 'beat' directly next to heartbeat."
+    ],
+    "session_rules": [
+      "The typing pace counts new or rewritten lines, and writing both transact.c and sched.c in two blocks meant block 1 cost 26.7 min (40 lines) and block 2 cost 37.3 min (56 lines); that was the main source of time pressure, not the C or maths.",
+      "The hard 60-line allowance was close: my sched.c edit alone was 56 lines, so one more refactor would have been rejected and reverted.",
+      "Having 16 twin runs and unlimited use of check was generous; I only needed one twin run.",
+      "The block clock was a bit odd: block 1 started at 0 and was charged 26.7 minutes, then block 2 started at 27, which I had to keep track of in the journal."
+    ],
+    "quote": "It is a well-built lab and the maths matches the report, but read the timing words very carefully because the glossary and the rules do not always say the same thing about milliseconds."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

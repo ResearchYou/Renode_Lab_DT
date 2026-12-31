@@ -1,0 +1,41 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The first few minutes rereading wording: 'cl_x100 is 0.2 s old' and whether I had to add a delay, and the abbreviation 8E1 which is never defined, only assumed as serial format.", "minutes": 5, "resolved_by": "reread problem.md and test_control.c"},
+    {"what": "Typing budget: my first clean implementation was 107 typed lines against a 60-line allowance, so I had to compact all the code to 46 lines to avoid losing the block.", "minutes": 8, "resolved_by": "typing-left warning and manual compaction"}
+  ],
+  "confusing_terms": [
+    "8E1 (not defined, only implicit serial framing)",
+    "cl_x100 is 0.2 s old (unclear whether the function should delay or just use dt)",
+    "F16 wording 'keeps each until it was read once' needed a reread",
+    "T3.5 and SPLIT are in the glossary but still jargon-heavy",
+    "0-based PDU addresses was clear only after checking registers.h"
+  ],
+  "best_moment": "Seeing all 47 checks pass on the first twin run and matching my hand calculation of 192 then 194 mL/h exactly.",
+  "worst_moment": "Discovering after the first edit that my clean code was 107 typed lines and over the block allowance, forcing an ugly compaction.",
+  "suggestions": [
+    "Define 8E1 in the glossary like the other serial terms.",
+    "State explicitly that the PI should use the given reading as-is with dt between calls, with no extra delay.",
+    "Show the typed-line count and allowance before editing, or give a larger allowance for a full four-function implementation in one pass."
+  ],
+  "session_rules": [
+    "The 20-minute block and typing pace are not visible in the lab itself: a 46-line solution for one small file costs 30.7 minutes, which felt punishing for an otherwise correct first attempt.",
+    "The hard 60-line allowance is fine once known, but the first clean version at 107 lines would have been silently rejected at block end.",
+    "Only being able to type run-twin, hint, check and typing-left took getting used to; I wanted to run firmware/tests/run.sh directly instead of check."
+  ],
+  "quote": "If you do the algebra on paper first, the control rules are actually satisfying, but read the glossary carefully and keep the code short."
+}

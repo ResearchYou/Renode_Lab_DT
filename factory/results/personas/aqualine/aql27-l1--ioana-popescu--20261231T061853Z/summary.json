@@ -1,0 +1,226 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l1--ioana-popescu--20261231T061853Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql27-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 84.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 30.4,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 351569,
+        "output": 3992,
+        "reasoning": 2739
+      },
+      "wall_seconds": 50.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 152533,
+        "output": 1472,
+        "reasoning": 188
+      },
+      "wall_seconds": 16.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 250402,
+        "output": 1771,
+        "reasoning": 856
+      },
+      "wall_seconds": 216.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:20:20Z",
+      "minute": 84.8,
+      "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+      "wall_seconds": 190.1,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 183.621,
+      "memory_peak_bytes": 958570496,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:19:23Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T06:19:35Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-31T06:19:54Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2026-12-31T06:20:12Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420"
+  ],
+  "tokens_total": {
+    "input": 754504,
+    "output": 7235,
+    "reasoning": 3783
+  },
+  "wall_seconds": 283.7,
+  "queue_seconds_total": 6.5,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 88,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First block I wrote all four functions at once (~114 lines) and the typing allowance rejected it; I had to revert most of the code and rewrite it over the next blocks.",
+        "minutes": 12,
+        "resolved_by": "reverted part of the change myself and ran check again"
+      }
+    ],
+    "confusing_terms": [
+      "anti-windup",
+      "hysteresis",
+      "latch",
+      "mirror register",
+      "fail-safe",
+      "FC 0x10"
+    ],
+    "best_moment": "The twin run passed 47/47 on the first try, including the chlorine settling exactly at 0.80 mg/L from 21 to 24.5 s.",
+    "worst_moment": "When check refused to start because my first block had 114 typed lines and I had to delete two functions I had just written.",
+    "suggestions": [
+      "Make the starter comments mention the anti-windup rule in control.c so you do not have to reread the whole task table for it.",
+      "Show the typing allowance in the workspace before I start typing, not only when I run check."
+    ],
+    "session_rules": [
+      "The typing allowance counts new or rewritten lines even if I am just transcribing the formula from problem.md; writing all four functions in one go was rejected and I lost the code, which felt harsh for a first block.",
+      "The 20-minute blocks and the 25-line pace do not match how this task feels: the four functions are short but I got charged 30 minutes for 38 typed lines.",
+      "Having only 18 twin runs was not a problem because the report is detailed and the host tests catch mistakes first."
+    ],
+    "quote": "It is a really nice lab once the host tests pass, but do not try to write all four functions in one block."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,48 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 63,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Understanding how the fixed poll grid and offline probes should interact in sched.c without catching up missed polls or letting a late action shift the 200 ms period.",
+      "minutes": 20,
+      "resolved_by": "re-reading problem.md 'Your task: the schedule' and running check"
+    },
+    {
+      "what": "Choosing the reply timeout and retry sleep so retries are 50..200 ms apart while a silent transaction still finishes quickly enough.",
+      "minutes": 15,
+      "resolved_by": "re-reading problem.md 'Your task: the transaction' and running check"
+    }
+  ],
+  "confusing_terms": [
+    "T3.5 silence and how it is measured",
+    "SPLIT frame / broken frame flag",
+    "PDU versus full RTU frame",
+    "retry chain versus the busy retry that is not counted in the three requests",
+    "anti-windup wording in the glossary"
+  ],
+  "best_moment": "Seeing the first twin run come back with 47 of 47 checks PASS after all the host tests went green.",
+  "worst_moment": "Reading the long glossary and faults table at the start and feeling worried I would not understand all the timing rules before the lab ended.",
+  "suggestions": [
+    "Add a short example timeline showing one analyzer outage with retries and the next offline probe so the timing rules are easier to picture.",
+    "In test_master output, print a little more context for each failing schedule check so it is clearer which rule in sched.c is being tested."
+  ],
+  "session_rules": [
+    "I did not realise that typing 41 lines in one block would be charged as about 33 minutes instead of the usual 20; the pace and hard allowance are a bit surprising.",
+    "Having the session split into blocks was fine, but the clock cost of over-typing was not obvious until I saw typing-left.",
+    "I used only one twin run and no hints, so the limits on runs and hints did not get in my way."
+  ],
+  "quote": "The lab looks scary at first with all the bus timing rules, but once the retries and the poll table click it is actually very satisfying when the twin report turns all green."
+}

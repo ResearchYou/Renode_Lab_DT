@@ -1,0 +1,189 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l2--cristian-neagu--20261231T055602Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 96,
+      "minutes": 38.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 589062,
+        "output": 5354,
+        "reasoning": 8451
+      },
+      "wall_seconds": 106.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 4,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 236149,
+        "output": 869,
+        "reasoning": 424
+      },
+      "wall_seconds": 291.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T05:58:03Z",
+      "minute": 40.0,
+      "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+      "wall_seconds": 271.0,
+      "queue_seconds": 36.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 235.042,
+      "memory_peak_bytes": 916426752,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T05:57:35Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T05:57:54Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b"
+  ],
+  "tokens_total": {
+    "input": 825211,
+    "output": 6223,
+    "reasoning": 8875
+  },
+  "wall_seconds": 398.1,
+  "queue_seconds_total": 36.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 42,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Getting the retry spacing and the busy-retry loop right in mb_transact without confusing busy answers with the three failed requests",
+        "minutes": 10,
+        "resolved_by": "problem.md 'The transaction'"
+      }
+    ],
+    "confusing_terms": [
+      "T3.5 and SPLIT framing",
+      "CRC-16/MODBUS",
+      "anti-windup"
+    ],
+    "best_moment": "Seeing 47/47 checks green on the first twin run after the host check passed everything.",
+    "worst_moment": "Hitting the typing allowance and having to revert a small function I had already written just to run the host check.",
+    "suggestions": [
+      "Let the host check and the twin run without the typed-line cap getting in the way of a few lines of cleanup.",
+      "Make the twin run faster or stream check results before the full 30 s simulation ends."
+    ],
+    "session_rules": [
+      "The block clock and the 50-line pace were okay, but typing-left counted lines I had written even after I deleted them; I went over by 7 lines and had to revert sched_alarm_changed and retype it next block. One twin run was plenty with the fast host check."
+    ],
+    "quote": "Write the two files from the rules, run the fast host check, then one twin run and you are on the leaderboard."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

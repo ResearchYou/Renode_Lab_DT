@@ -1,0 +1,36 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 29,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "check refused to run because my first patch was 109 typed lines against a 100-line allowance; I deleted blank lines to fit.", "minutes": 5, "resolved_by": "trimmed the file myself"}
+  ],
+  "confusing_terms": [
+    "anti-windup wording in the glossary took a second read",
+    "the _x100 / _x10 register units were clear from Go bit work but the naming is dense"
+  ],
+  "best_moment": "All four functions passed the host tests first try and the first twin run went 47/47.",
+  "worst_moment": "Deleting blank lines from working code just to get under the typing allowance before check would start.",
+  "suggestions": [
+    "Don't count blank lines toward the typing allowance, or give a little more headroom for a first full solution.",
+    "Keep the check detail lines as concrete as they already are; the report made the first-run pass easy to trust."
+  ],
+  "session_rules": [
+    "The 100-line-per-block typing allowance was the only real friction: my first patch was 109 lines and check refused to start until I shrank it.",
+    "The block pacing and the 20-minute wall do not match how I work; I finished the whole thing in one block and would have kept going anyway.",
+    "The 22 runs and 5 hints felt generous, good for a hackathon loop."
+  ],
+  "quote": "The problem gives you the exact formulas, so a strong programmer can go green on the first run; just don't write 109 lines in one block."
+}

@@ -1,0 +1,158 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l1--andrei-ionescu--20261231T061437Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql27-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 32.29,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 113,
+      "minutes": 32.3,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 201841,
+        "output": 3220,
+        "reasoning": 1269
+      },
+      "wall_seconds": 230.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T06:15:16Z",
+      "minute": 32.29,
+      "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+      "wall_seconds": 186.0,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 180.199,
+      "memory_peak_bytes": 915472384,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T06:15:05Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420"
+  ],
+  "tokens_total": {
+    "input": 201841,
+    "output": 3220,
+    "reasoning": 1269
+  },
+  "wall_seconds": 230.6,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [],
+    "best_moment": "Everything went green on the first twin run, including anti-windup and the fail-safe reset, so my one-shot control.c was right.",
+    "worst_moment": "Waiting almost two and a half minutes for the twin just to confirm code that already passed the native tests.",
+    "suggestions": [
+      "Make the Zephyr side visible: the starter hides all of it, so I did not actually learn any Zephyr to put on my CV.",
+      "Speed up the twin run or cache the build; 147 s wall time is painful for a 30 s simulation.",
+      "Give a bit more edge-case work in the control task so a solid C engineer does not finish it in one pass."
+    ],
+    "session_rules": [
+      "The block clock charging 32+ minutes for one big write of 113 lines is weird; I want to write the whole file at once like in a real IDE, not meter lines per 20-minute block.",
+      "The 140-line hard allowance almost clipped my single-pass edit; deleting/moving being free while rewriting costs lines is not how typing works.",
+      "Not being able to run the native tests directly and only having 6 checks per block is artificial; in Keil or CubeIDE I would just build and run as often as I like."
+    ],
+    "quote": "It is a clean Modbus PLC control exercise with a good report, but it is C99 that any embedded guy can finish in one sitting, not a Zephyr lab."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
