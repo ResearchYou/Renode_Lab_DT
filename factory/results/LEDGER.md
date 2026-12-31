@@ -5330,3 +5330,12 @@ fallback rule); I did the rest of the queue myself.
 - **PartiSafe build step 5** is out (`w294-pb08`): every row of the specification as a C patch, the red team, the accepted designs and the five solutions of `so04`, flown on a working image; the matrix of record follows from the commit.
 - **PressGuard's proof is complete**: at levels 2 and 1 the reference passes (571 and 528 s) and the jump fails `native-suite,run-completes` alone. `ps23` can fly.
 - **Rounds from a list** (`factory/personas/rounds/round-queue.sh`): a round starts once its matrix is promoted, two lanes, and `sessions.max` keeps all sessions together under what the workers leave of the six streams. One script a day had to be rewritten for every change before.
+
+## 31 Dec 07:47: AquaLine on `aql27`, CargoLog has its references
+
+- **AquaLine `aql27`** (`e9c63996`, record `14e3b87d`): 88 labels a level, no mismatch, smallest margin 25.3 % (`response-timeout`, both levels), packs equal to the commit. The flight was parked twice for others and still is one matrix. **The registry did not know the parked rows**: `park-flight`
+  copied results but no record of the image, so the gate counted 100 of 152 mutants. It writes that record now (status `parked`, digest from the pod), the registry reads it, and the eleven pods of this morning got theirs afterwards, marked as such. Three accepted designs had flown at seeds
+  1 and 2 instead of the seed every other label has; the pack check saw it, the three rows fly. Level 1's statement now says "strictly" at both thresholds, so its round of 6 passes from `aql26` is a regression run and not a round.
+- **CargoLog build step 3** (`cl06`, 6 pods; `b78b51cd`, `13905fd4`, 148 tests): both references in C pass 80 of 80 runs, 40 seeds a level, and every log is the host model's line for line. 246 and 98 typed lines (343 at level 1 before the starter gave the id and a page read). Smallest margin 52 %.
+  The level 2 starter scores 28 of 33. Changed in review: the starter called itself the reference, three of its files had a TODO that said there was nothing to do, and one TODO gave the number of spare sectors away.
+- **QuakeNet** is committed on labkit 1.8.0 (`bd014515`, `c9089549`, 296 tests); `qn25` waits in the list of flights, `ps23` behind it.
