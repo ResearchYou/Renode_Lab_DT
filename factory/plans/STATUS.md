@@ -33,7 +33,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `bk18` (`w293`) | VoltChain on 1.8.0, `~/lab-audit/bms`; task `...0844e6f6-f68c-4ddd-913d-15936893a502` | 10:45 |
 | `sw18` (`w299`) | StackWatch: no RAM that survives a reset, 1.8.0; task `...e97cf8a8-57ff-4a36-84d8-f581c0cc4a1e` | 10:45 |
 
-Five workers and one persona session: six FEP streams, the limit. Briefs `~/lab-reports/20261226/briefs/` (next number `w302`), reports `~/lab-reports/20261226/<id>.md`.
+Five workers and one persona session: six FEP streams, the limit. Briefs `~/lab-reports/20261226/briefs/` (next number `w303`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
@@ -41,7 +41,7 @@ persona runs and one worker pod fill it.
 ## Next, in this order
 
 1. **SlideStage step 1**: judge `ss02y`, put its logs into `tests/data`, tests, commit and push `~/lab-wt/slidestage-scn` (`stm32f4/slidestage`, nothing committed yet). Step 2, first half, is briefed (`w301-ss03`: host suites, check table, void rules, no pods);
-   then the grader, then the references in C with the accepted `periodic_timer`.
+   then the grader (`w302-ss04`), then the references in C with the accepted `periodic_timer`.
 2. **Review the workers as they come back**: diff, tests, commit, push, matrix into the list of flights. `hk18`, `gk18`, `bk18` began before the common brief said where the sentence about half a plan is true (a trusted log with stamps during the run, or pace marks): check it.
 3. `yk20` clean -> images of record `yk20-l2`, `-l3`, `-l4` (one pack directory a level), margins, record, pack check, gate. `uv18s` clean -> `tests/margins.py`. `ud16`, `qn25`, `vg12`, `sp21`, `ps23` the same, then their rounds (these need a token).
 4. **After 11:24, Sonnet, two at a time, in this order**: `w300-cs18` (CarpatSat: RAM that survives a reset), `w296-cl07` then `w297-cl08` (CargoLog step 4), `w301-ss03` (SlideStage step 2), `w298-qa28` (AquaLine, six sentences), `w276-pk-halo`, `w278-pk-gara` (pack commands, no pods).
