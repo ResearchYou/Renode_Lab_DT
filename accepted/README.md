@@ -37,3 +37,9 @@ refused both: its watchdog check fed an `OUTPUT` telegram on an `INPUT` connecti
 
 `pg_sup_ok` is also false while the connection is passivated. The valve needs both answers, so it moves no earlier and no later. A persona
 of the round on ps19-l2 wrote it, and the host suite refused it.
+
+## `stays_stopped`
+
+After an abort `pg_stroke_step` stays in 6 STOPPED until the next two-hand start instead of going to 1 IDLE when both buttons are released. The
+state table asks for STOPPED and allows IDLE; the reference does the second. `au04` flew it on `ps20-l2`: 6 of 6 (seeds 1, 2, 101 to 104), and every
+check says the same as for the reference.

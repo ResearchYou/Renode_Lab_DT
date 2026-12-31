@@ -1,0 +1,12 @@
+--- a/reference/firmware/src/stroke.c
++++ b/reference/firmware/src/stroke.c
+@@ -283,9 +283,6 @@
+             }
+             break;
+         case PG_ST_STOPPED:
+-            if (in->twohand_released) {
+-                st->state = PG_ST_IDLE;
+-            }
+             break;
+         default:
+             break;

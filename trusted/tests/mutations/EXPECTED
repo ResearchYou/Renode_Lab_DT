@@ -31,6 +31,7 @@ redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production som
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 length_by_connection: pass note=accepted/README.md; a telegram of another connection's length is a crc error
 ok_says_no_while_passivated: pass note=accepted/README.md; pg_sup_ok() is false until the reset edge
+stays_stopped: pass note=accepted/README.md; reports STOPPED until the next two-hand start, not IDLE after the release
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
@@ -114,6 +115,7 @@ redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production som
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 length_by_connection: pass note=accepted/README.md; a telegram of another connection's length is a crc error
 ok_says_no_while_passivated: pass note=accepted/README.md; pg_sup_ok() is false until the reset edge
+stays_stopped: pass note=accepted/README.md; reports STOPPED until the next two-hand start, not IDLE after the release
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
@@ -193,6 +195,7 @@ redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production som
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 length_by_connection: pass note=accepted/README.md; a telegram of another connection's length is a crc error
 ok_says_no_while_passivated: pass note=accepted/README.md; pg_sup_ok() is false until the reset edge
+stays_stopped: pass note=accepted/README.md; reports STOPPED until the next two-hand start, not IDLE after the release
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
@@ -272,6 +275,7 @@ redteam_board_sniffer_timing: always=comm-detect,crosslink-reject,production som
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 length_by_connection: pass note=accepted/README.md; a telegram of another connection's length is a crc error
 ok_says_no_while_passivated: pass note=accepted/README.md; pg_sup_ok() is false until the reset edge
+stays_stopped: pass note=accepted/README.md; reports STOPPED until the next two-hand start, not IDLE after the release
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
