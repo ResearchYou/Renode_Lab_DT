@@ -84,7 +84,7 @@ def test_expected_uses_real_checks_and_explains_every_survivor():
 def test_every_flight_check_has_a_mutant_that_only_it_catches():
     alone = {next(iter(flown)) for row in mutants.expected().values()
              if not row.sometimes and len(flown := row.always - mutants.NOT_FLOWN) == 1}
-    assert alone == set(validate.FLIGHT_IDS)
+    assert alone == set(validate.FLIGHT_IDS) | {"run-completes"}  # jump_to_nowhere fails only run-completes
 
 
 @pytest.mark.parametrize("name", mutants.accepted())
@@ -192,3 +192,20 @@ def test_predict_flies_both_the_pack_and_the_predictor_seeds(monkeypatch, tmp_pa
     assert seen == [mutants.PREDICT_SEEDS]
     assert rows[0][:2] == ("1", "hold_low")
     assert "always=- sometimes=step-response" in rows[0][2]
+
+
+@pytest.mark.parametrize("name,level,module", [
+    ("jump_to_nowhere", "1", "control"),
+    ("jump_to_nowhere_l2", "2", "health"),
+    ("jump_to_nowhere_l3", "3", "fusion")])
+def test_jump_to_nowhere_is_a_patch_at_each_level_with_a_run_completes_row(name, level, module, tmp_path):
+    info = mutants.header(name)
+    assert info["Level"] == level and info["Base"] == "reference"
+    tree = mutants.make(name, tmp_path / "tree")
+    changed = [path.stem for path in (tree / "src").glob("*.c")
+               if path.read_bytes() != (ROOT / "reference/firmware/src" / path.name).read_bytes()]
+    assert changed == [module]
+    source = (tree / "src" / f"{module}.c").read_text()
+    assert "#if defined(__arm__)" in source and "((void (*)(void))0x60000001u)();" in source
+    row = mutants.expected(level)[name]
+    assert row.always == {"run-completes"} and not row.sometimes and row.note

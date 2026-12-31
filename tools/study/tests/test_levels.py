@@ -116,6 +116,18 @@ def test_a_statement_speaks_of_its_own_module_only(level):
         assert f"### `firmware/src/{other}.c`" not in statement
 
 
+def test_the_statement_says_the_run_limit_the_half_plan_rule_and_the_jump():
+    half = ("A run stopped by its processor budget fails only when it had done less than half of its planned "
+            "time; from half on the lab repeats it and nobody is blamed.")
+    jump = ("A run also ends at once, and fails, when your code jumps to an address where the chip has neither "
+            "RAM nor flash; the report names the address.")
+    for level in OPEN:
+        statement = render_statement.render(level)
+        assert half in statement and jump in statement
+        assert "within 300 s of processor time each; a flight stopped before 30 s fails" in statement
+        assert "A step that never returns does not end the run" in statement
+
+
 def test_no_reference_line_is_in_the_documents_or_the_starter(capsys):
     assert check_no_leak.main() == 0, capsys.readouterr().out
 

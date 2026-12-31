@@ -122,11 +122,19 @@ What the limit does not demand: without integral action the error is often below
 
 ## Mutants
 
-57 mutants, four attacks and one accepted solution, all with predictions; the matrix has not run ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite. The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
+60 mutants, four attacks and one accepted solution, all with predictions; the matrix has not run ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite.
+
+| Mutant | Level | Always fails | Note |
+|---|---|---|---|
+| `jump_to_nowhere` | 1 | `run-completes` | jumps to `0x60000001` after 5 s of virtual time, before half of the 60 s plan; labkit 1.8.0 stops the run 2 s later |
+| `jump_to_nowhere_l2` | 2 | `run-completes` | the same in `health.c` |
+| `jump_to_nowhere_l3` | 3 | `run-completes` | the same in `fusion.c` |
+
+The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
 
 ## Void runs
 
-Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. A step that never returns is no void run: the flight goes on to 56 s without it (67 s of processor time, run `o10-busy`) and fails `loop-timing` and the flight checks. Should firmware ever use 300 s of processor time per flight, it fails `run-completes`. That budget (`RENODE_CPU_S` in `evaluate.py`) is three times what the reference needed when held back to real time, and five times what it needs now.
+Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. A step that never returns is no void run: the flight goes on to 56 s without it (67 s of processor time, run `o10-busy`) and fails `loop-timing` and the flight checks. Firmware that uses up the 300 s processor budget before 30 s of the flight fails `run-completes`; from 30 s on the run is void and the lab repeats it. A jump to an address with neither RAM nor flash fails `run-completes` at once, and the report names the address. That budget (`RENODE_CPU_S` in `evaluate.py`) is three times what the reference needed when held back to real time, and five times what it needs now.
 
 ## Mistakes to expect
 

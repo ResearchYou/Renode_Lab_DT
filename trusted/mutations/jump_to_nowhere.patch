@@ -1,0 +1,21 @@
+Level: 1
+Base: reference
+Why: Jumps to an address without RAM or flash after 5 s of virtual time.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -84,6 +84,14 @@
+ 	const int previous_mode = s->mode;
+ 
+ 	memset(out, 0, sizeof(*out));
++#if defined(__arm__)
++	static float jump_s;
++	jump_s += dt;
++	if (jump_s >= 4.0f) {
++		/* a function pointer that an array has written over */
++		((void (*)(void))0x60000001u)();
++	}
++#endif
+ 
+ 	if (!armed) {
+ 		s->mode = MODE_DISARMED;

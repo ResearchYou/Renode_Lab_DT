@@ -1,6 +1,6 @@
 # The mutation set
 
-57 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
+60 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
 (`Level:`) and what it applies to (`Base:` the reference, or that level's starter for `short_*`).
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
@@ -31,6 +31,7 @@ Each fails that flight check and no other flight check, so no check is redundant
 | `failsafe-landing` | `descent_fast`, `descent_slow` | green |
 | `loop-timing` | `step_slow` | green |
 | `actuator-smoothness` | `throttle_dither` | green |
+| `run-completes` | `jump_to_nowhere`, `jump_to_nowhere_l2`, `jump_to_nowhere_l3` | green |
 | `native-tests` | the seven of class `host-only` | red |
 
 `build` has none: a syntax error fails it, and `test_evaluate.py` covers that.

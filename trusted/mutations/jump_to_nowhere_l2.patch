@@ -1,0 +1,21 @@
+Level: 2
+Base: reference
+Why: Jumps to an address without RAM or flash after 5 s of virtual time.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -37,6 +37,14 @@
+ {
+ 	(void)vz_est;
+ 	memset(out, 0, sizeof(*out));
++#if defined(__arm__)
++	static float jump_s;
++	jump_s += dt;
++	if (jump_s >= 4.0f) {
++		/* a function pointer that an array has written over */
++		((void (*)(void))0x60000001u)();
++	}
++#endif
+ 	out->baro_fault = s->baro_fault;
+ 	out->touchdown = s->touchdown;
+ 	out->descent_vz = z_est > DESCENT_LOW_Z_M ? DESCENT_HIGH_VZ : DESCENT_LOW_VZ;
