@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 11:26
+Last update: 2026-12-31 11:40
 
 ## Clock
 
@@ -22,7 +22,6 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | Unit or worker | What | Limit |
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "5400 3" (memory, CPU; two workers' pods). Running: UnderDeck `ud16` (`d950737e`, level 1 left), QuakeNet `qn25` level 2 (`c9089549`), CarpatSat `cs19` (`2ac7fe43`, 133 rows). Waiting, in this order: VanGate `vg12` (`cb817b8c`), SkyPatch `sp21` (`2b1ee8b3`), `qn25` level 1, HALO `hc25` (`1fddf450`, 222 rows), GhostTag `gt28` (`7306b117`, 213 rows, about 20 pod hours), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`) | |
-| `factory-kt19q` | labkit 1.9.0 on UndaVerde's own grader (`kt19-proof2`: reference and spin, with and without the limit); code and tests are done in `~/lab-wt/kit-busy`, uncommitted until this is back | about 11:40 |
 | `ss04b` (`w302`, step 3 on) | SlideStage: the pod runs P1 to P10 of the grader (`234f3b16`); `~/lab-wt/slidestage-scn` | 13:05 |
 | `cl07b` (`w296`, step 2 on) | CargoLog: the two images, budgets, never-sleeping rows (`df05f4d1`); `~/lab-wt/cargolog-scn` | 13:05 |
 
@@ -33,7 +32,7 @@ persona runs and one worker pod fill it.
 
 ## Next, in this order
 
-1. **Review `ss04b`, `cl07b`** as they come back: diff, tests, commit, push. **labkit 1.9.0**: `kt19-proof2`, commit, merge `dev/kit-busy` into the hub, base image `kit1.9.0`, then `w305-uv19` part B (UndaVerde takes the limit first).
+1. **Review `ss04b`, `cl07b`** as they come back: diff, tests, commit, push. **labkit 1.9.0** is merged (`eaea26e9`) and has its base image (`kit1.9.0`, self-test and 328 tests as root); `w305-uv19` part B is next (UndaVerde takes the limit first).
 2. **Flights as they end**: `ud16`, `qn25`, `cs19`, `vg12` (its margins file still says limit 300), `sp21`, `hc25` (then HALO's entry in `pack-commands.yaml`, draft in `~/lab-reports/20261226/pk-halo.md`), `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same. CarpatSat's old sessions are judged again on `cs19` (`carry_round.py pack --changed`, `~/lab-runs/carry/go.sh`).
    Look for: the sentence about half a plan only where a trusted log has stamps during the run, all 256 KiB filled at a reset, no old copy of the kit in the tree, `end_marker` instead of an own echo.
 3. **Sonnet, two at a time, after those two**: `w297-cl08` (CargoLog's statements), SlideStage step 3 (starters, references; brief to write), `w305-uv19` part B, `w298-qa28` (AquaLine: only the kit step is left).

@@ -5458,3 +5458,18 @@ fallback rule); I did the rest of the queue myself.
 - **The flight queue** idled 33 minutes behind QuakeNet's long first rows with 4 of 16 processors in use; it now starts the next flight when it fits beside everything that was started (`fd2e4931`).
 - **All rounds of the token's last day**: UndaVerde 18 of 18, YubiKey 18 of 18, StackWatch 12 of 12 sessions passed. Open for the next token: PartiSafe and UnderDeck.
 - 11:25: two Sonnet workers took over where pods are needed: `ss04b` (SlideStage's grader on the cluster) and `cl07b` (CargoLog's images and budgets), both until 13:05.
+
+## 31 Dec 11:37: labkit 1.9.0 is in the hub and has a base image
+
+- Merge `eaea26e9` (code `75460f66`, 327 tests and 1 skipped on the relay). Base image `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0`, `sha256:a981380bc5bf…`, built from that commit; in a pod as root: sandbox self-test 13 of 13 rows, 328 tests (`~/lab-runs/kt19/base190`).
+- **What the busy limit buys, on UndaVerde's own grader** (`~/lab-runs/kt19/kt19-proof2`, script `factory/spikes/busy-probe/proof.py`):
+
+| Firmware | Limit | Virtual time | Wall | Verdict |
+|---|---|---|---|---|
+| reference | none | whole plan | 107.2 s | 18 of 18 checks |
+| reference | 0.6 | whole plan | 109.9 s | 18 of 18 checks; highest share 1.3 % |
+| `spin` | 0.6 | stopped at 6.0 of 60 s | 65.1 s | FAIL `run-completes`, exit 155, the sentence names the share |
+| `spin` | none | stopped at 20.2 of 60 s | 222.5 s | the 220 s budget ends it |
+
+- One earlier proof run (`kt19-proof1`) is void: two variables of the script had one name.
+
