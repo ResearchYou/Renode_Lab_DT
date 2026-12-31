@@ -20,7 +20,7 @@ REDTEAM = sim.ROOT / "redteam"
 SEEDS = [int(s) for s in os.environ.get("QN_SIM_SEEDS", "1").split(",")]
 # qn22: no mutant isolates run-completes now: ctrl-polls fails six run checks and still
 # reaches 45 virtual s on Renode (its single-threaded host model hangs, see test_mutant).
-IDS = {"native-tests", "detector-bench", "build", *sim.cc.CHECKS}
+IDS = {"native-tests", "detector-bench", "build", "run-completes", *sim.cc.CHECKS}
 # The single-station host model gives a station only its own ACK bit in the beacon
 # (tests/sim/sim.c send_beacon). On Renode n7's shared bitmap has every station's bit, so
 # ack-bit-minus-1 lets S4 read S3's bit 3 after F4 and drop its retransmission: pick-accuracy
@@ -88,6 +88,13 @@ def test_mutant(name: str) -> None:
             src = sim.tree(sim.REFERENCE, patch, Path(tmp))
             assert sim.host_suite(src)[0]
             with pytest.raises(subprocess.TimeoutExpired):
+                sim.network(sim.build(src), SEEDS[0], timeout_s=10)
+        return
+    if name == "jump_to_nowhere":  # calls an address with neither RAM nor flash at 3 s
+        with tempfile.TemporaryDirectory() as tmp:
+            src = sim.tree(sim.REFERENCE, patch, Path(tmp))
+            assert sim.host_suite(src)[0]
+            with pytest.raises(RuntimeError, match="exit status"):
                 sim.network(sim.build(src), SEEDS[0], timeout_s=10)
         return
     if "run-completes" in always:  # code takes no virtual time here: such a thread never ends

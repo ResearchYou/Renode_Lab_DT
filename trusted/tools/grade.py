@@ -68,6 +68,8 @@ RENODE_TIMEOUT_S = 1300.0
 BENCH_SECONDS = 6.0
 BENCH_TIMEOUT_S = 180.0
 BENCH_CPU_BUDGET_S = 120.0
+# The machines that run the participant's firmware (gen_resc.py); n7 is ours.
+PARTICIPANTS = r"n[1-6]"
 
 # id -> (group, weight, title, hint, section of the statement); docs/SCENARIO.md section 7.
 CHECKS: dict[str, tuple[str, int, str, str, str]] = {
@@ -407,7 +409,8 @@ def emulate(run: Path) -> completion.Completion:
     # n7 only listens and sleeps; it sends a beacon every 0.2 s whatever the stations do.
     ending = completion.judge(info, [completion.TrustedLog(
         "network controller n7", run / "n7.log", boot=r"N7 boot ",
-        stamp=r"N7 t=(\d+) tx type=BEACON", within_s=0.5)], planned_s=SECONDS)
+        stamp=r"N7 t=(\d+) tx type=BEACON", within_s=0.5)], planned_s=SECONDS,
+        participants=PARTICIPANTS)
     if not ending.complete:
         tail = check_core.read_lines(run / "console.log")[-20:]
         print("\n".join(f"    | {line}" for line in tail), file=sys.stderr)
@@ -446,7 +449,8 @@ def run_audit(run: Path, results: Results, out: Path, args: argparse.Namespace,
         say(f"audit renode {spec['name']}: {json.dumps(info)}")
         ending = completion.judge(info, [completion.TrustedLog(
             "network controller n7", d / "n7.log", boot=r"N7 boot ",
-            stamp=r"N7 t=(\d+) tx type=BEACON", within_s=0.5)], planned_s=AUDIT_SECONDS)
+            stamp=r"N7 t=(\d+) tx type=BEACON", within_s=0.5)], planned_s=AUDIT_SECONDS,
+            participants=PARTICIPANTS)
         if (d / "n7.log").is_file():
             (out / "logs").mkdir(exist_ok=True)
             shutil.copy(d / "n7.log", out / f"logs/audit-{spec['name']}-n7.log")
@@ -469,7 +473,7 @@ def run_audit(run: Path, results: Results, out: Path, args: argparse.Namespace,
         detail = "; ".join(parts)
     if args.level == 2:
         detail += ("; level 2 judges the picks only: the PICK frame carries the pick time and peak "
-                   "(ide/problem/problem.md:156), Pd is in AMP (levels/2/problem/problem.md:65)")
+                   "(ide/problem/problem.md:156), Pd is in AMP (levels/2/problem/problem.md:83)")
     add_check(results, "station-audit", res["ok"], detail, args.level)
     return None
 

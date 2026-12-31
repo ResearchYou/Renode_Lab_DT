@@ -52,6 +52,7 @@ slot-plus-1: always=tdma-discipline,retransmit sometimes=- note=sends in the nex
 #
 # (3) one check alone, and the usual mistakes
 ctrl-polls: always=heartbeat-rate,pick-accuracy,retransmit,sensor-health,sync-accuracy,tdma-discipline sometimes=- note=the slot scheduler polls the clock, it never sleeps; qn22 measured at l1-rest-1555/p1/ctrl-polls@s1: run-completes passed (45 virtual s in 186.5 wall s), no station frame
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash at 3 s; labkit 1.8.0 stops the run at once
 heartbeat-stops: always=heartbeat-rate sometimes=- note=no HEARTBEAT from 40 s on
 heartbeat-after-pick-dropped: always=heartbeat-rate sometimes=- note=else-if: a PICK takes the HEARTBEAT's place
 heartbeat-time-late: always=sync-accuracy sometimes=- note=time field 2.5 ms late

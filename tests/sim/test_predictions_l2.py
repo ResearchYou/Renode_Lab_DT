@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -26,7 +27,7 @@ RED_ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants
             if e.declared == matrix.RED_TEAM}
 SOLUTIONS = sorted(name for name, e in TABLE.mutants.items() if e.declared == matrix.SOLUTION)
 ACCEPTED = sim.ROOT / "accepted"
-IDS = {"native-tests", "detector-bench", *sim.cc.checks_of(2)}
+IDS = {"native-tests", "detector-bench", "run-completes", *sim.cc.checks_of(2)}
 STARTER_FAILS = {"native-tests", "detector-bench", "pick-accuracy", "no-false-pick", "beacon-resync",
                  "peak-accuracy", "pd-accuracy"}
 
@@ -55,6 +56,13 @@ def test_the_reference_passes_and_the_starter_fails_what_is_new() -> None:
 @pytest.mark.parametrize("name", sorted(ROWS))
 def test_mutant(name: str) -> None:
     always, maybe = ROWS[name]
+    if name == "jump_to_nowhere":  # calls an address with neither RAM nor flash at 3 s
+        with tempfile.TemporaryDirectory() as tmp:
+            src = sim.tree(sim.REFERENCE_L2, MUTATIONS / f"{name}.patch", Path(tmp))
+            assert sim.host_suite(src, level=2)[0]
+            with pytest.raises(RuntimeError, match="exit status"):
+                sim.network(sim.build(src), SEEDS[0], level=2, timeout_s=10)
+        return
     for seed, failed in predict(sim.REFERENCE_L2, MUTATIONS / f"{name}.patch").items():
         assert always <= failed <= always | maybe, seed
 

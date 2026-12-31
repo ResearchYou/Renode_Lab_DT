@@ -2,7 +2,7 @@
 # no such stage.
 ARG QN_LEVEL=1
 
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1 AS common
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0 AS common
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 

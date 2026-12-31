@@ -1,0 +1,13 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -333,6 +333,10 @@
+     int64_t due = (int64_t)sf * QN_SUPERFRAME_US + SLOT_START_US(station_id) + TX_AT_US;
+     uint8_t payload[PAYLOAD_MAX];
+ 
++    if (sf == 15u) {
++        /* a function pointer that an array has written over */
++        ((void (*)(void))0x60000001u)();
++    }
+     sleep_until(due);
+     if (net_now() >= SLOT_START_US(station_id) + (int64_t)sf * QN_SUPERFRAME_US + QN_SLOT_US -
+                          QN_SLOT_TAIL_US) {

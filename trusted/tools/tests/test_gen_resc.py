@@ -75,6 +75,10 @@ def test_script_has_serial_execution_and_hub(tmp_path: Path) -> None:
     # no counter of true time is left on any machine
     for name in ("timer1", "timer2", "timer14", "rtc", "iwdg"):
         assert text.count(f"sysbus Unregister sysbus.{name}\n") == text.count("mach create")
+    # nor memory the board does not have: the FSMC bank at 0x60000000 and the two ROM banks
+    assert GR.MISSING_MEMORY == ("fsmcBank1", "rom1", "rom2")
+    for name in GR.MISSING_MEMORY:
+        assert text.count(f"sysbus Unregister sysbus.{name}\n") == text.count("mach create")
     assert text.count(f"sysbus LoadBinary @{table.resolve()} 0x{GR.N7_TABLE_ADDR:08X}") == 3
     assert text.count("sysbus.usart2 CreateFileBackend @") == 3
     assert text.count("connector Connect sysbus.usart3 radio") == 3

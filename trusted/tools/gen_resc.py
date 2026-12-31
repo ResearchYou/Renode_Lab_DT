@@ -62,6 +62,8 @@ ACCEL_LINE = "IRQ -> nvic@62"
 # is (probe s1-probe-3: TIM2 exact to 1e-4 at any drift), so a station that takes its rate from one
 # needs no clock model. Off the bus they read 0; Zephyr does not use them here.
 DRIFT_FREE = (*(f"timer{n}" for n in range(1, 15)), "rtc", "iwdg")
+# Memory the board does not have: the 256 MiB FSMC bank at 0x60000000 and two writable ROM banks.
+MISSING_MEMORY = ("fsmcBank1", "rom1", "rom2")
 ACCEL_START_MS = 0
 HUB = "radio"
 ROLE_MAGIC_SHIFT = 16
@@ -233,6 +235,8 @@ def build_script(machines: list[Machine], *, out_dir: Path, n7_table: Path, seco
         script.raw(f"sysbus.nvic Frequency {clock_hz(m.drift_ppm)}")
         for peripheral in DRIFT_FREE:
             script.raw(f"sysbus Unregister sysbus.{peripheral}")
+        for bank in MISSING_MEMORY:
+            script.raw(f"sysbus Unregister sysbus.{bank}")
         if m.resd is not None:
             script.raw(f'machine LoadPlatformDescriptionFromString "acc: Miscellaneous.QnAccel '
                        f'@ sysbus {ACCEL_BASE:#x} {{ {ACCEL_LINE} }}"')
