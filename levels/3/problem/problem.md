@@ -10,7 +10,9 @@ Times here are **bench milliseconds**. The bench runs ten times faster than the 
 
 You write the same four files in `firmware/src/`: `seq.c`, `plan.c`, `control.c`, `frame.c`.
 They hold a working level 2 solution. What is new and empty is `plan_decode` at the end of
-`frame.c`: it builds and decodes nothing.
+`frame.c`: it builds and decodes nothing. The loop in `control.c` passes over PLAN, PREEMPT and
+RELEASE frames, and hands `seq_aspects` a constant 0 as `preempt_group`. `seq_aspects` itself knows
+`PH_PREEMPT_G`: green for the group in `preempt_group` (0 = MAIN, 1 = CROSS), red for the other.
 
 The grader takes **only these four files** and builds them with its own copies of every other
 file (`main.c`, `rs485.c`, `include/`, `prj.conf`, the board overlay, `CMakeLists.txt`, the
@@ -39,23 +41,31 @@ PLAN, its payload is not 12 bytes, or the MAIN green is not shorter than the cyc
 
 ## 4. The rules
 
-All rules of levels 1 and 2 still hold (R1..R10, R13, R14). The bench allows 5 ms beyond either
-end of the ranges in R1 and R14. In short: start-up sequence; no
-conflicting or dark lamps; yellow 300 (+/-15), all red at least 90 ms; every vehicle green at
-least 1000 ms; the plan's cycle (+/-20) and MAIN green (+/-30); one pedestrian phase per press,
-walk 300 (+/-15), clearance from the width (+/-10); bad and foreign frames ignored; MAIN green
-on the corridor grid within 5 ms, corrected by at most 6 ms a cycle; a wave band of 75 %; no
-flash in silence; fail-safe flash within 200 ms until RESET.
+R11 and R12 are new. The others are those of level 2, word for word, and your files already keep
+them. The bench allows 5 ms beyond either end of the ranges in R1 and R14.
 
 | Rule | Your controller must |
 |---|---|
+| R1 | Within 500 ms of boot flash both vehicle yellows, 50 ms lit and 50 ms dark, pedestrian lamps dark, for 1000..2500 ms; then all red for at least 300 ms; then MAIN green first. |
+| R2 | Never light two conflicting lamps, not even for an instant: no green or yellow of MAIN together with a green or yellow of CROSS, never green and yellow of one street together, and the PED green never with a MAIN green or yellow. The two yellows of a flashing mode are not a conflict. |
+| R3 | Run MAIN green, MAIN yellow, all red, CROSS green, CROSS yellow, all red, and again. Yellow lasts 300 ms (+/-15), all red at least 90 ms. |
+| R4 | Keep every vehicle green for at least 1000 ms. |
+| R5 | Keep the plan's cycle, from one MAIN green start to the next, within 20 ms, and its MAIN green within 30 ms. |
+| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It must be over before MAIN turns green. |
+| R7 | Show exactly one lamp of each of the three groups at every instant, except in the flashing modes and in the dark halves of the pedestrian clearance. |
+| R8 | Give a frame with a bad CRC, or addressed to another controller (not `0x0F` and not `0x10 + node`), **no effect**. |
+| R9 | Start every MAIN green where `corridor_phase(corridor time, offset_ms[node], cycle_ms)` is 0, within 5 ms. This holds from the 14th second of the run on. From one cycle to the next the length of your cycle changes by at most 6 ms. Before the first MAIN green you may set your clock at once. |
+| R10 | The green wave: a platoon that leaves controller 0 at the start of its MAIN green, at 7.2 ms per metre, must find MAIN green at controllers 1, 2 and 3; the common band must be at least 75 % of the plan's MAIN green. The offsets you are given make this so when every controller keeps R9. |
 | R11 | Take a new plan at a cycle boundary, never in the middle of a green that would then break R4 or the sequence, and have a MAIN green on the **new** plan's grid (within 5 ms) within two new cycles of the PLAN frame. From then on the new cycle, MAIN green and offsets are the ones judged. |
 | R12 | On PREEMPT give the commanded group green within 2500 ms, keeping yellow, all red, the minimum green and a running pedestrian phase (walk and clearance finish first). Hold it until RELEASE. Then be back on the grid, a MAIN green within 5 ms of its offset, within two cycles. |
+| R13 | When no SYNC has come for more than 2500 ms, carry on: the same plan on your own clock, no flashing, MAIN greens still within 5 ms of the grid. Rejoin without a jump when SYNC returns. |
+| R14 | On a lamp fault, flash both vehicle yellows within 200 ms, pedestrian lamps dark. One lit and one dark part together are the period: 50..200 ms. Never lit or dark for more than 200 ms. Keep flashing, even if the fault line clears, until a RESET frame for you arrives. Then start up again: flashing yellow for at most 2500 ms, all red for at least 300 ms, then green. |
 
-While a plan change or a preemption is under way, R5 and the grid rules do not judge the cycles
-it disturbs. Yellow, all red, minimum green, conflicts and the pedestrian clearance are judged
-always. A pedestrian press just before or during a preemption or a plan change may be served
-later than one cycle, but it must be served.
+While a plan change or a preemption is under way, R5 and the grid rules (R9, R10) do not judge the
+cycles it disturbs: none that touches the time from PREEMPT to two cycles and 500 ms after RELEASE,
+or from the PLAN frame to two new cycles and 100 ms after it. Yellow, all red, minimum green,
+conflicts and the pedestrian clearance are judged always. A pedestrian press just before or during a
+preemption or a plan change may be served later than one cycle, but it must be served.
 
 Where the numbers come from: 2500 ms is 25 s on the street, enough for the longest pedestrian
 clearance, a yellow and an all red. Two cycles is one to reach the boundary and one to get on
@@ -96,8 +106,8 @@ plan. `preemption` next.
 - Quick check: `bash firmware/tests/run.sh`. One case fails until `plan_decode` is written. It is
   not the grade.
 - **Run** in the panel builds your files and grades them: **one** run of 90 s of the four
-  controllers with a new seed. It takes about three minutes. `results.json`, `report.html` and
-  the logs are in the output directory. The log prints the seed.
+  controllers with a new seed. It takes about three minutes. `results.json` and `report.html`
+  are in `output/`, the logs in `output/run1/`. The log prints the seed.
 
 The run may use 320 s of processor time of the emulator: firmware that sleeps between events
 stays well under it (the reference has needed up to 214 s).

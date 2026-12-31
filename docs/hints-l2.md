@@ -3,7 +3,7 @@
 Each hint names the check it helps with.
 
 1. (all checks) Read the failing check's text first: it names a controller, what was measured
-   and the limit. `centre.log` and `bus.log` in the output directory show when each frame went
+   and the limit. `centre.log` and `bus.log` in `output/run1/` show when each frame went
    out; the lamp logs show what you did then.
 2. (`host-tests`) Do `frame.c` first and alone. The CRC has a published check value in the
    statement; get that one, then the worked frames, then every way a length can be wrong.

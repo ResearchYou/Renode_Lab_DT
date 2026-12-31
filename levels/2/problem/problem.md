@@ -32,7 +32,13 @@ on PB0..PB7, the button on PC8, the fault line on PC9, the node number on PC2 an
 | `uv_bus_send` | you need not send anything: no check reads what a controller sends |
 
 `cfg->plan.offset_ms[i]` is now used: it is the offset of controller `i` on the corridor grid.
-`PH_WAIT_ALIGN` in `include/corridor.h` is an all-red phase you may use.
+`PH_WAIT_ALIGN` in `include/corridor.h` is an all-red phase you may use. `PH_PREEMPT_G`,
+`preempt_group` and the frame types PLAN, PREEMPT and RELEASE are level 3's: the centre sends none
+of them here.
+
+`slew_ppm(phase_err_ms)`, from level 1, turns an error of your corridor clock into a correction of its
+rate. The error is what your clock showed minus the time in the SYNC: 2 ms ahead (+2) gives
+-400 ppm, 1 ms behind (-1) gives +200 ppm, 4 ms behind (-4) is held at +600 ppm.
 
 ## 3. Frames
 
@@ -53,22 +59,24 @@ byte before it; over the nine bytes `123456789` it is `0x29B1`. Address `0x0F` i
 
 ## 4. The rules
 
-All rules of level 1 (R1..R7) still hold on every controller. What level 2 changes in them:
-all red still lasts at least 90 ms, but it **may be longer** while you wait for the corridor grid
-(at start-up and in a cycle); the cycle of R5 and the MAIN green stay the plan's.
+R1..R7 are the rules of level 1. One thing changes in them: all red still lasts at least 90 ms,
+but it **may be longer** while you wait for the corridor grid (at start-up and in a cycle). Such a
+wait counts in the cycle of R5: the cycle and the MAIN green stay the plan's.
 
 | Rule | Your controller must |
 |---|---|
-| R1 | (level 1) Within 500 ms of boot flash both vehicle yellows, 50 ms lit and 50 ms dark, for 1000..2500 ms; then all red for at least 300 ms; then MAIN green first. |
-| R2, R4, R7 | (level 1) No conflicting lamps at any instant; every vehicle green at least 1000 ms; one lamp in each group outside the flashing modes. |
-| R3 | (level 1) MAIN, yellow 300 (+/-15), all red, CROSS, yellow 300 (+/-15), all red, and again. |
-| R5 | (level 1) The plan's cycle within 20 ms and its MAIN green within 30 ms. |
-| R6 | (level 1) One pedestrian phase per press, within one cycle; walk 300 (+/-15), clearance `clearance_ms(width)` (+/-10). |
+| R1 | Within 500 ms of boot flash both vehicle yellows, 50 ms lit and 50 ms dark, pedestrian lamps dark, for 1000..2500 ms; then all red for at least 300 ms; then MAIN green first. |
+| R2 | Never light two conflicting lamps, not even for an instant: no green or yellow of MAIN together with a green or yellow of CROSS, never green and yellow of one street together, and the PED green never with a MAIN green or yellow. The two yellows of a flashing mode are not a conflict. |
+| R3 | Run MAIN green, MAIN yellow, all red, CROSS green, CROSS yellow, all red, and again. Yellow lasts 300 ms (+/-15), all red at least 90 ms. |
+| R4 | Keep every vehicle green for at least 1000 ms. |
+| R5 | Keep the plan's cycle, from one MAIN green start to the next, within 20 ms, and its MAIN green within 30 ms. |
+| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It must be over before MAIN turns green. |
+| R7 | Show exactly one lamp of each of the three groups at every instant, except in the flashing modes and in the dark halves of the pedestrian clearance. |
 | R8 | Give a frame with a bad CRC, or addressed to another controller (not `0x0F` and not `0x10 + node`), **no effect**. |
 | R9 | Start every MAIN green where `corridor_phase(corridor time, offset_ms[node], cycle_ms)` is 0, within 5 ms. This holds from the 14th second of the run on. From one cycle to the next the length of your cycle changes by at most 6 ms. Before the first MAIN green you may set your clock at once. |
 | R10 | The green wave: a platoon that leaves controller 0 at the start of its MAIN green, at 7.2 ms per metre, must find MAIN green at controllers 1, 2 and 3; the common band must be at least 75 % of the plan's MAIN green. The offsets you are given make this so when every controller keeps R9. |
 | R13 | When no SYNC has come for more than 2500 ms, carry on: the same plan on your own clock, no flashing, MAIN greens still within 5 ms of the grid. Rejoin without a jump when SYNC returns. |
-| R14 | On a lamp fault, flash both vehicle yellows within 200 ms, pedestrian lamps dark: period 50..200 ms, never lit or dark for more than 200 ms. Keep flashing, even if the fault line clears, until a RESET frame for you arrives. Then start up again: flashing yellow for at most 2500 ms, all red for at least 300 ms, then green. |
+| R14 | On a lamp fault, flash both vehicle yellows within 200 ms, pedestrian lamps dark. One lit and one dark part together are the period: 50..200 ms. Never lit or dark for more than 200 ms. Keep flashing, even if the fault line clears, until a RESET frame for you arrives. Then start up again: flashing yellow for at most 2500 ms, all red for at least 300 ms, then green. |
 
 The bench allows 5 ms beyond either end of the ranges in R1 and R14.
 
@@ -126,8 +134,8 @@ The host tests are those of level 1 (for `slew_ppm` they now ask only for the ri
 - Quick check of a few worked examples, no simulation: `bash firmware/tests/run.sh`. One case
   fails until `frame.c` has its CRC. Passing it is not the grade.
 - **Run** in the panel builds your files and grades them: **one** run of 65 s of the four
-  controllers with a new seed. It takes about two minutes. `results.json`, `report.html`
-  and the logs (lamps, inputs, bus, centre, consoles) are in the output directory. The log
+  controllers with a new seed. It takes about two minutes. `results.json` and `report.html`
+  are in `output/`, the logs (lamps, inputs, bus, centre, consoles) in `output/run1/`. The log
   prints the seed.
 
 The run may use 270 s of processor time of the emulator: firmware that sleeps between events

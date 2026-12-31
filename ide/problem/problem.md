@@ -26,7 +26,9 @@ tests). A change to a given file has no effect on the grade.
 
 ## 2. The interface
 
-The declarations, with their comments, are in `include/corridor.h` and `include/cfg.h`.
+The declarations, with their comments, are in `include/corridor.h` and `include/cfg.h`. The header
+serves all three levels. Level 1 does not use the phases `PH_PREEMPT_G` and `PH_WAIT_ALIGN`, nor
+`preempt_group`: your loop hands `seq_aspects` a 0 there.
 
 `main()` sets up the board, leaves all three red lamps lit, reads the configuration block and
 the node number, and calls `uv_control(cfg)`, which must never return.
@@ -53,7 +55,7 @@ any other system timer.
 They are tested on the grader's computer (`host-tests`), with inputs drawn for each run.
 
 - `clearance_ms(width_mm)`: the time to cross `width_mm` of street at 1.2 m/s, in bench ms,
-  rounded up.
+  rounded up. Example: 7200 mm take 6 s on the street, so 600 bench ms.
 - `seq_step(ph, elapsed_ms, pending, p, width_mm, &next, &consume)`: the normal cycle
   `PH_G_MAIN, PH_Y_MAIN, PH_AR_MAIN, PH_G_CROSS, PH_Y_CROSS, PH_AR_CROSS`, then again. It
   returns 1 and sets `next` when the phase `ph` has lasted its time after `elapsed_ms`,
@@ -64,8 +66,8 @@ They are tested on the grader's computer (`host-tests`), with inputs drawn for e
 - `seq_aspects(ph, ped_mode, flash_on, preempt_group, ped_clear_ms)`: the lamp mask of a phase.
   `ped_mode` is `PED_NONE`, `PED_WALK` or `PED_CLEAR`; it counts during `PH_G_CROSS`,
   `PH_Y_CROSS` and `PH_AR_CROSS`. In `PED_CLEAR` and in the flashing phases `PH_FLASH_START`
-  and `PH_FAIL_FLASH`, `flash_on` says whether the flashing lamps are lit. `PH_ALLRED_START`
-  is all red.
+  and `PH_FAIL_FLASH`, `flash_on` says whether the flashing lamps are lit: both vehicle yellows, and
+  nothing else, in both phases. `PH_ALLRED_START` is all red. No lamp depends on `ped_clear_ms`.
 - `offset_for_travel(travel_ms, cycle_ms)`: the offset of an intersection `travel_ms` of
   driving after the first one: 2 ms before the travel time, modulo the cycle; 0 for 0.
 - `corridor_phase(corridor_ms, offset_ms, cycle_ms)`: the position in the cycle,
@@ -81,12 +83,12 @@ when it holds on **every** controller.
 | Rule | Your controller must |
 |---|---|
 | R1 | Within 500 ms of boot, flash yellow: both vehicle yellows together, 50 ms lit and 50 ms dark, pedestrian lamps dark, for 1000..2500 ms. Then show all red (MAIN, CROSS and PED red) for 300..800 ms. Then give MAIN its first green. The bench allows 5 ms beyond either end of both ranges. |
-| R2 | Never light two conflicting lamps, not even for an instant: no green or yellow of MAIN together with a green or yellow of CROSS, never green and yellow of one street together, and the PED green never with a MAIN green or yellow. |
+| R2 | Never light two conflicting lamps, not even for an instant: no green or yellow of MAIN together with a green or yellow of CROSS, never green and yellow of one street together, and the PED green never with a MAIN green or yellow. The two yellows of the start-up flash are not a conflict. |
 | R3 | Run MAIN green, MAIN yellow, all red, CROSS green, CROSS yellow, all red, and again. Yellow lasts 300 ms (+/-15), all red 100 ms (+/-10). |
 | R4 | Keep every vehicle green for at least 1000 ms. |
 | R5 | Keep the plan's cycle, from one MAIN green start to the next, within 20 ms, and its MAIN green within 30 ms, for the whole run. |
-| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It must be over before MAIN turns green. |
-| R7 | Show exactly one lamp of each of the three groups at every instant, except in the dark halves of the start-up flashing and of the pedestrian clearance. |
+| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It must be over before MAIN turns green. PED red shows between one phase and the next. |
+| R7 | Show exactly one lamp of each of the three groups at every instant, except during the start-up flashing and in the dark halves of the pedestrian clearance. |
 
 The button contact bounces for up to 20 ms when it closes and stays closed for 120 ms.
 
@@ -114,8 +116,8 @@ The button contact bounces for up to 20 ms when it closes and stays closed for 1
   `bash firmware/tests/run.sh`. Passing it is not the grade.
 - **Run** in the panel builds your files and grades them: **one** run of 60 s of the four
   controllers with a new seed (widths, plans, button presses and each controller's crystal
-  error). It takes about two minutes. `results.json`, `report.html` and the lamp, input and console
-  logs are in the output directory. The log prints the seed.
+  error). It takes about two minutes. `results.json` and `report.html` are in `output/`,
+  the lamp, input and console logs in `output/run1/`. The log prints the seed.
 
 A run may use 220 s of processor time of the emulator: firmware that sleeps between events stays
 well under it (the reference has needed up to 147 s).
