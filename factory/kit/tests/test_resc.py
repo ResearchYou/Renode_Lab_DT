@@ -146,6 +146,79 @@ def _zombie(pid: int) -> bool:
     return state == "Z"
 
 
+ABORT_SINGLE = ("03:03:08.2414 [ERROR] cpu: CPU abort [PC=0x60000000]: "
+                "Trying to execute code outside RAM or ROM at 0x60000000.")
+ABORT_GATEWAY = ("04:40:29.0012 gateway-2/cpu: CPU abort [PC=0xC07EA8C]: "
+                 "Trying to execute code outside RAM or ROM")
+
+
+@pytest.mark.parametrize("line, machine, pc", [
+    (ABORT_SINGLE, "", "0x60000000"),
+    (ABORT_GATEWAY, "gateway-2", "0xC07EA8C"),
+    (ABORT_GATEWAY + "x" * 500, "gateway-2", "0xC07EA8C"),
+])
+def test_run_renode_stops_at_a_cpu_abort_and_reports_it(tmp_path: Path, line: str, machine: str, pc: str) -> None:
+    path, _ = finished_script(tmp_path)
+    body = f"echo '{line}'\nsleep 30\n"
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=10, renode=fake_renode(tmp_path, body))
+    assert info["exit_code"] == 154 and info["cpu_abort"] == {
+        "machine": machine, "pc": pc, "line": line.split(" ", 1)[1][:300]}
+    assert info["wall_seconds"] < 8 and not info["timed_out"]
+
+
+@pytest.mark.parametrize("line", [
+    "03:03:08.2414 [INFO] n0/usart2: [host: 1.2s (+1.2s)|virt: 0.5s (+0.5s)] gateway-2/cpu: CPU abort [PC=0x60000000]: x",
+    "console says gateway-2/cpu: CPU abort [PC=0x60000000]",
+    "03:03:08.2414 [ERROR] cpu: CPU abort [PC=nowhere]",
+])
+def test_a_line_that_quotes_an_abort_is_none(tmp_path: Path, line: str) -> None:
+    path, _ = finished_script(tmp_path)
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=10, renode=fake_renode(tmp_path, f"echo '{line}'\nexit 0\n"))
+    assert info["exit_code"] == 0 and info["cpu_abort"] is None
+
+
+def test_an_abort_line_split_over_two_writes_is_seen(tmp_path: Path) -> None:
+    path, _ = finished_script(tmp_path)
+    cut = ABORT_SINGLE.index("abort") + 3
+    body = (f"printf '%s' '{ABORT_SINGLE[:cut]}'\nsleep 0.3\n"
+            f"printf '%s\\n' '{ABORT_SINGLE[cut:]}'\nsleep 30\n")
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=10, renode=fake_renode(tmp_path, body))
+    assert info["exit_code"] == 154 and info["cpu_abort"] == {
+        "machine": "", "pc": "0x60000000", "line": ABORT_SINGLE.split(" ", 1)[1]}
+
+
+def test_renode_that_ends_after_an_abort_keeps_its_exit_code(tmp_path: Path) -> None:
+    path, _ = finished_script(tmp_path)
+    body = f"echo '{ABORT_SINGLE}'\nexit 7\n"
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, body))
+    assert info["exit_code"] == 7 and info["cpu_abort"]["pc"] == "0x60000000"
+
+
+def test_an_abort_and_a_wall_limit_in_one_run_still_fail_the_firmware(tmp_path: Path) -> None:
+    path, _ = finished_script(tmp_path)
+    body = f"echo '{ABORT_SINGLE}'\nsleep 30\n"
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=0.5, renode=fake_renode(tmp_path, body))
+    assert info["timed_out"] and info["exit_code"] == 124 and info["cpu_abort"]["pc"] == "0x60000000"
+    ending = completion.judge(info, [completion.TrustedLog("host", tmp_path / "none.log", end="END")])
+    assert ending.cause == "firmware" and "0x60000000" in ending.text
+
+
+def test_a_50_mb_log_with_the_abort_at_its_end_is_read_under_a_second(tmp_path: Path) -> None:
+    path, _ = finished_script(tmp_path)
+    blob = tmp_path / "big.log"
+    row = b"2026-12-31 03:03:00.0000 [INFO] device: a line of log output padding padding padding\n"
+    with blob.open("wb") as out:
+        for _ in range((50 * 2**20) // len(row)):
+            out.write(row)
+    body = f"cat '{blob}'\nprintf '%s\\n' '{ABORT_SINGLE}'\nsleep 30\n"
+    before = time.process_time()
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=10, renode=fake_renode(tmp_path, body))
+    spent = time.process_time() - before
+    assert blob.stat().st_size > 49.9 * 2**20
+    assert info["cpu_abort"] and info["cpu_abort"]["pc"] == "0x60000000"
+    assert spent + info["cpu_seconds"] < 1.0, (spent, info["cpu_seconds"])
+
+
 def test_run_renode_writes_output_to_log(tmp_path: Path) -> None:
     renode = fake_renode(tmp_path, 'echo monitor line\necho problem >&2\nexit 0\n')
     resc = tmp_path / "run.resc"
@@ -452,8 +525,8 @@ def test_a_script_without_marks_has_no_reached_seconds(tmp_path: Path) -> None:
     path, marker = finished_script(tmp_path)
     body = f"echo '{marker} at=12.5' >> \"$LABKIT_END_FILE\"\necho '{marker}'\nexit 0\n"
     info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, body))
-    expected = {"exit_code": 0, "cpu_budget_seconds": None, "timed_out": False, "cpu_exceeded": False,
-                "output_exceeded": "", "output_limit_mib": 64.0, "end_reached": True,
+    expected = {"exit_code": 0, "cpu_abort": None, "cpu_budget_seconds": None, "timed_out": False,
+                "cpu_exceeded": False, "output_exceeded": "", "output_limit_mib": 64.0, "end_reached": True,
                 "end_seen_in": ["file", "console"], "planned_seconds": 12.5, "virtual_seconds": 12.5}
     for key, value in expected.items():
         assert info[key] == value
@@ -464,8 +537,8 @@ def test_a_script_without_marks_has_no_reached_seconds(tmp_path: Path) -> None:
     plain.write_text("quit\n")
     bare = run_renode(plain, tmp_path / "bare.log", timeout_s=30, renode=fake_renode(tmp_path, "exit 0\n"))
     assert bare["reached_seconds"] is None
-    expected_bare = {"exit_code": 0, "cpu_budget_seconds": None, "timed_out": False, "cpu_exceeded": False,
-                     "output_exceeded": "", "output_limit_mib": 64.0, "end_reached": None,
+    expected_bare = {"exit_code": 0, "cpu_abort": None, "cpu_budget_seconds": None, "timed_out": False,
+                     "cpu_exceeded": False, "output_exceeded": "", "output_limit_mib": 64.0, "end_reached": None,
                      "end_seen_in": [], "planned_seconds": None, "virtual_seconds": None}
     for key, value in expected_bare.items():
         assert bare[key] == value

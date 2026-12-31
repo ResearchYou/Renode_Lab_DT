@@ -81,6 +81,65 @@ def test_an_exit_code_of_zero_does_not_hide_a_killed_run(trusted) -> None:
     assert judge({**KILLED, "exit_code": 0}, trusted).cause == "platform"
 
 
+ABORT = {"machine": "", "pc": "0x60000000",
+         "line": "[ERROR] cpu: CPU abort [PC=0x60000000]: Trying to execute code outside RAM or ROM at 0x60000000."}
+
+
+@pytest.mark.parametrize("machine, participants, cause", [
+    ("", None, "firmware"),
+    ("", r"node|gateway", "firmware"),
+    ("node", r"node|gateway", "firmware"),
+    ("gateway-2", r"node|station-\d+", "platform"),
+    ("gateway-2", None, "platform"),
+    ("node-1", r"node", "platform"),
+])
+def test_a_cpu_abort_is_the_firmwares_only_on_a_participant_machine(trusted, machine, participants, cause) -> None:
+    ending = judge({**KILLED, "cpu_abort": {**ABORT, "machine": machine}}, trusted, participants=participants)
+    assert ending.cause == cause
+    if cause == "firmware":
+        assert "0x60000000" in ending.text and "at about 30.0 s of 30 s" in ending.text
+        assert "neither RAM nor flash" in ending.text and "Renode" not in ending.text
+        assert "function pointer that was never set" in ending.text
+        assert "return address overwritten by a stack that is too small" in ending.text
+        assert "array written past its end" in ending.text
+    else:
+        assert machine in ending.text and "0x60000000" in ending.text
+
+
+def test_a_firmware_cpu_abort_fails_run_completes(trusted, tmp_path) -> None:
+    results = Results("demo", "Demo")
+    results.check("build", "Build", True, group="build")
+    ending = judge({**KILLED, "cpu_abort": {**ABORT, "machine": "node"}}, trusted, participants=r"node")
+    assert ending.stop(results, TABLE, tmp_path) == 1
+    doc = json.loads((tmp_path / "results.json").read_text())
+    check = next(row for row in doc["checks"] if row["id"] == CHECK_ID)
+    assert doc["verdict"] == "fail" and check["passed"] is False and "0x60000000" in check["detail"]
+    assert check["evidence"] == [ABORT["line"]]
+
+
+def test_a_trusted_machine_cpu_abort_stays_void(trusted, tmp_path) -> None:
+    results = Results("demo", "Demo")
+    results.check("build", "Build", True, group="build")
+    ending = judge({**KILLED, "cpu_abort": {**ABORT, "machine": "gateway-2"}}, trusted,
+                   participants=r"node|station-\d+")
+    assert ending.cause == "platform" and "gateway-2" in ending.text
+    assert ending.stop(results, TABLE, tmp_path) == 3
+    assert json.loads((tmp_path / "results.json").read_text())["verdict"] == "void"
+
+
+def test_an_abort_is_judged_before_budget_wall_limit_and_exit_code(trusted) -> None:
+    abort = {**ABORT, "machine": "node"}
+    for base in (KILLED, OVER, {**FINISHED, "exit_code": 152, "cpu_exceeded": True},
+                 {**FINISHED, "exit_code": -11, "end_reached": False}, FINISHED):
+        assert judge({**base, "cpu_abort": abort}, trusted, participants=r"node").cause == "firmware"
+
+
+def test_an_old_dictionary_without_cpu_abort_is_judged_as_before(trusted) -> None:
+    assert "cpu_abort" not in FINISHED and "cpu_abort" not in KILLED
+    assert judge(FINISHED, trusted).complete
+    assert judge(KILLED, trusted).cause == "platform"
+
+
 def test_the_processor_budget_blames_the_firmware(trusted, tmp_path) -> None:
     cut(trusted[0], 0.4)
     cut(trusted[1], 0.4)

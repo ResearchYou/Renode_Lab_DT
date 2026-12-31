@@ -80,6 +80,8 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 | the processor budget (three times what the reference needs), before half of the planned time, or with no time known | failed check `run-completes` |
 | the processor budget, at half of the planned time or later (`pace`) | void |
 | the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
+| a jump to an address with neither RAM nor flash (Renode: `CPU abort`) on the only machine or one that `participants=` names | failed check `run-completes` |
+| the same on any other machine | void, naming the machine |
 | the wall clock limit, a crash, a signal, no end marker | void |
 | a trusted node that never booted, or that the firmware cannot reach, did not end | void |
 | a trusted node the firmware can reach booted and did not end | failed check `run-completes` |
@@ -156,6 +158,14 @@ script without marks. What a scenario does, and what was measured: [RUNTIME.md](
 processes, and a correct run could not start its next command (void, twice in our flights). `Sandbox(uid=...)`
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
+
+**New in 1.8.0.** Firmware that jumps to an address with neither RAM nor flash (a function pointer never set, a return
+address overwritten by a stack overflow) makes Renode log `CPU abort` and hang; every grader waited for the wall limit and
+called the run void. `run_renode` reads what is new in the log every 0.1 s, gives Renode 2 s after such a line and stops it
+with exit code 154. `cpu_abort` in its result is `None` or `{machine, pc, line}`; `machine` is what stands before `/cpu`,
+empty when one machine flies. `completion.judge(..., participants=REGEX)` names the machines that run the participant's
+firmware (`fullmatch`): **a harness with more than one machine has to pass it**, or an abort stays void there. Results
+without `cpu_abort` are judged as before. Measured on CargoLog: 7.6 s and a failed `run-completes` instead of 900 s and void.
 
 **New in 1.7.2.** `Verdict.check` shows the first five wrong cases of a host suite; when there are more, it ends with
 "and 12 more, in all: modes 17 of 17", counted by the first word of a case's id, so that a participant sees

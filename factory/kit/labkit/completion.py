@@ -20,6 +20,8 @@ whose marker and logs are all there is complete also when the processor budget r
 
 Who ended an incomplete run (the first row that fits):
 
+    a CPU abort on a participant machine, or the only machine  the firmware
+    a CPU abort on any other machine                            the platform
     processor budget used up before ``pace`` of the plan        the firmware
     processor budget used up, no time known from any log        the firmware
     processor budget used up at ``pace`` of the plan or later   the platform
@@ -151,14 +153,17 @@ def _problem(log: TrustedLog, planned_s: float | None) -> tuple[bool, str, float
 
 
 def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: float | None = None,
-          pace: float = 0.5) -> Completion:
+          pace: float = 0.5, participants: str | None = None) -> Completion:
     """Judge the ending of one Renode process.
 
     ``run`` is what ``run_renode`` returned (or its JSON file, loaded); ``reached_seconds``, when the
     script wrote pace marks, counts beside the trusted logs' stamps. ``planned_s`` is needed only
     when the script's end marker does not name the time. A run stopped at its processor budget is the
-    firmware's when it had reached less than ``pace`` of the planned time. A run of several flights or
-    segments is judged once per process; stop at the first that is not complete.
+    firmware's when it had reached less than ``pace`` of the planned time. ``participants`` is a
+    regular expression (fullmatch) of the machines that run the participant's firmware: a CPU abort
+    on one of them, or on the only machine, is the firmware's; on another machine it is the
+    platform's. A run of several flights or segments is judged once per process; stop at the first
+    that is not complete.
     """
     trusted = list(trusted)
     if not trusted:
@@ -174,6 +179,20 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
 
     def ending(cause: str, text: str, evidence: Iterable[str] = ()) -> Completion:
         return Completion(cause, text, reached, planned, list(evidence))
+
+    abort = run.get("cpu_abort")
+    if isinstance(abort, dict):
+        machine, pc = abort.get("machine", ""), abort.get("pc", "?")
+        line = abort.get("line", "")
+        if not machine or (participants is not None and re.fullmatch(participants, machine)):
+            return ending("firmware",
+                          f"the simulation stopped{where}: the code jumped to {pc}, where the chip has neither RAM "
+                          "nor flash. A function pointer that was never set, a return address overwritten by a stack "
+                          "that is too small, or an array written past its end can leave the code there.",
+                          [line] if line else ())
+        return ending("platform",
+                      f"the trusted machine {machine} stopped{where}: it jumped to {pc}, where the chip has neither "
+                      "RAM nor flash", [line] if line else ())
 
     wrong = [state for state in states if state[2]]
     over = bool(run.get("cpu_exceeded"))

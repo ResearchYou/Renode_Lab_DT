@@ -35,6 +35,7 @@ from .logs import ANSI_RE
 TIMEOUT_EXIT_CODE = 124
 CPU_EXIT_CODE = 152  # what a shell reports for SIGXCPU
 OUTPUT_EXIT_CODE = 153  # and for SIGXFSZ
+ABORT_EXIT_CODE = 154  # Renode's CPU abort: the firmware jumped outside RAM and flash
 OUTPUT_LIMIT_MIB = 64.0  # the references of ten scenarios write 0.2 to 8 MiB (RUNTIME.md)
 END_WORD = "LABKIT-END"
 MARK_WORD = "LABKIT-AT"
@@ -42,6 +43,10 @@ _END_RE = re.compile(rf'^echo "({END_WORD} \S+ t=(\d+\.\d+))"$', re.M)
 _MARK_RE = re.compile(rf'^python ".*?f\.write\(\'{MARK_WORD} ([0-9a-f]+) at=\' \+ ', re.M)
 _LOG_TAIL = 4 << 20
 _NO_OUTPUT = re.compile(r"^/(dev|proc|sys)/|/renode-\d+/")  # the last: Renode's directory for temporary files
+_ABORT_MARK = b"CPU abort [PC="
+# `03:55:45.3336 [ERROR] n0/cpu: CPU abort [PC=0x60000000]: ...`, nothing else before it: a UART's line that quotes one is not one
+_ABORT_RE = re.compile(r"^\s*(?:\d\d:\d\d:\d\d\.\d+\s+)?(?P<line>(?:\[[A-Z]+\]\s+)?(?:([^\s/]+)/)?[^\s/:]+: CPU abort "
+                       r"\[PC=(0x[0-9A-Fa-f]+)\].*)", re.S)
 END_FILE = "LABKIT_END_FILE"  # environment of Renode: where the script's last command but two writes the marker
 # --plain with standard input held open: one CPU. Without both, Renode's console spins on the end of
 # its input, which costs a second CPU and memory that grows for as long as the run lasts (RUNTIME.md).
@@ -383,6 +388,50 @@ def _end_reached(resc: Path, log: Path, proof: Path) -> dict[str, Any]:
             "reached_seconds": reached_seconds}
 
 
+def _abort_info(raw: bytes) -> dict[str, str] | None:
+    """The CPU abort in ``raw``, if any: machine, PC and the line without its time."""
+    text = ANSI_RE.sub("", raw.decode("utf-8", errors="replace").replace("\r", ""))
+    found = _ABORT_RE.match(text)
+    if not found:
+        return None
+    return {"machine": found[2] or "", "pc": found[3], "line": found["line"].strip()[:300]}
+
+
+class _AbortScan:
+    """Read only what is new in the log, carrying its offset and unfinished last line."""
+
+    def __init__(self, path: Path) -> None:
+        self._handle = path.open("rb")
+        self._pending = b""
+        self.found: dict[str, str] | None = None
+
+    def poll(self, final: bool = False) -> dict[str, str] | None:
+        if self.found is not None:
+            return self.found
+        chunk = self._handle.read()
+        if not chunk and not (final and self._pending):
+            return None
+        data = self._pending + chunk
+        mark = data.find(_ABORT_MARK)
+        while mark >= 0:
+            end = data.find(b"\n", mark)
+            start = data.rfind(b"\n", 0, mark) + 1
+            if end < 0:
+                if final:
+                    self.found = _abort_info(data[start:])
+                break
+            self.found = _abort_info(data[start:end])
+            if self.found is not None:
+                break
+            mark = data.find(_ABORT_MARK, end + 1)
+        last = data.rfind(b"\n")
+        self._pending = data[last + 1:] if last >= 0 else (b"" if final else data)
+        return self.found
+
+    def close(self) -> None:
+        self._handle.close()
+
+
 def _mark_reached(proof: Path, token: str) -> float:
     """The largest ``at=`` of the proof's exact mark lines for ``token``; 0.0 when there is none."""
     if not proof.is_file():
@@ -411,6 +460,8 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
     that writes to a register the chip does not have gets a warning line per access. ``outputs``
     names files a python hook opens and closes for each line, which are not seen otherwise. What was
     written stays. ``labkit.completion`` counts the budget and this limit as the firmware's doing.
+    A ``CPU abort`` line in the log stops the run two seconds later with exit code 154; ``cpu_abort``
+    in the result names the machine ("" when one machine flies), the PC and the line.
     """
     if cpu_budget_s is not None and cpu_budget_s >= timeout_s:
         raise ValueError("the processor budget must be below the wall clock limit, or firmware that never "
@@ -433,27 +484,39 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                 start_new_session=True,
                 env={**os.environ, END_FILE: str(proof)},
             )
+            scan = _AbortScan(Path(log_path))
+            abort, abort_deadline = None, None
             written = 0
             try:
                 while True:
                     pid, status, usage = os.wait4(proc.pid, os.WNOHANG)
                     if pid:
                         break
+                    # Firmware that can print a whole line into this log fails its own run with it, or voids it: no gain.
+                    abort = scan.poll()
+                    if abort is not None and abort_deadline is None:
+                        abort_deadline = time.monotonic() + 2.0
                     cpu = max(cpu, _session_cpu(proc.pid))
                     written = output.look(proc.pid)
+                    now = time.monotonic()
                     if written > output_limit_mib * 2**20:
                         stopped = "output"
                     elif cpu_budget_s is not None and cpu > cpu_budget_s:
                         stopped = "cpu"
-                    elif time.monotonic() - started > timeout_s:
+                    elif now - started > timeout_s:
                         stopped = "wall"
+                    elif abort_deadline is not None and now >= abort_deadline:
+                        stopped = "abort"
                     if stopped:
                         os.killpg(proc.pid, signal.SIGKILL)
                         pid, status, usage = os.wait4(proc.pid, 0)
                         break
                     time.sleep(0.1)
                 proc.returncode = os.waitstatus_to_exitcode(status)
+                if abort is None:
+                    abort = scan.poll(final=True)
             finally:
+                scan.close()
                 if proc.returncode is None:  # interrupted: leave nothing behind
                     os.killpg(proc.pid, signal.SIGKILL)
                     proc.wait()
@@ -462,7 +525,8 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
         end = _end_reached(Path(resc_path), Path(log_path), proof)
     return {
         "exit_code": {"wall": TIMEOUT_EXIT_CODE, "cpu": CPU_EXIT_CODE,
-                      "output": OUTPUT_EXIT_CODE}.get(stopped, proc.returncode),
+                      "output": OUTPUT_EXIT_CODE, "abort": ABORT_EXIT_CODE}.get(stopped, proc.returncode),
+        "cpu_abort": abort,
         "wall_seconds": round(time.monotonic() - started, 3),
         "cpu_seconds": round(max(cpu, usage.ru_utime + usage.ru_stime), 3),
         "cpu_budget_seconds": cpu_budget_s,
@@ -479,7 +543,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Renode under a wall clock limit and a processor budget.")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="exit code: Renode's, 124 at the wall clock limit, 152 at the budget, "
-                                             "153 at the output limit")
+                                             "153 at the output limit, 154 at a CPU abort")
     run.add_argument("resc", type=Path)
     run.add_argument("log", type=Path)
     run.add_argument("--timeout", type=float, required=True, metavar="S")
