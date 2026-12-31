@@ -79,7 +79,7 @@ def test_rows_are_expected_at_their_settings(level: int, packs) -> None:
         elif name == "last_row_first":
             assert flown[name] == {"p0", "p211", "s288545019", "s1716087199"}
         elif name in ("text_alone_a", "text_alone_b", "ends_of_the_pauses"):
-            assert flown[name] == {"p0", "p211", "s1", "s2"}, name
+            assert flown[name] == {"p0", "p211", "s288545019", "s1", "s2"}, name
         else:
             assert flown[name] == {"p0", "p211"}, name
     assert flown["reference"] == {"p0", "p0-again", "p211", "s288545019"}
