@@ -33,6 +33,13 @@ NODE_COUNT = 5
 QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
 HUB = "rs485"
+# Memory of Renode's stm32f4.repl that the board does not have: 256 MiB at 0x60000000 and two writable ROM banks.
+# Code that jumps there would slide through zeros until the memory of the pod is used up.
+NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")
+# The run is cut into slices; after each but the last the script notes how many instructions the PLC has executed,
+# which is what the busy limit of run_plc.sh reads.
+MARKS = 10
+BUSY_MACHINES = ("n0",)
 
 FAULT_MASKS = {"none": 0x00, "core": 0x02, "full": 0x17}
 
@@ -66,6 +73,8 @@ def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Pa
         script.mach_create(name)
         script.mach_set(name)
         script.platform(PLATFORM)
+        for bank in NOT_ON_THE_BOARD:
+            script.raw(f"sysbus Unregister sysbus.{bank}")
         # The platform's SysTick runs at 72 MHz but Zephyr's stm32f4_disco assumes 168 MHz,
         # which makes firmware time 72/168 of virtual time (aql-memprobe8). Match them so a
         # run of N virtual seconds is N seconds for the firmware too (aql-memprobe10).
@@ -84,7 +93,7 @@ def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Pa
     if advance_immediately:
         # do not hold virtual time to real time; not yet shown to leave the logs as they are
         script.raw("emulation SetGlobalAdvanceImmediately true")
-    script.run_for(seconds)
+    script.run_for(seconds, marks=MARKS, busy=BUSY_MACHINES)
     script.finish()  # the end marker labkit.completion looks for, then quit
     return script
 

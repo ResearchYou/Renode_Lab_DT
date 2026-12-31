@@ -1,0 +1,42 @@
+--- a/src/bus_uart.c
++++ b/src/bus_uart.c
+@@ -99,7 +99,11 @@
+ uint64_t bus_send(const uint8_t *frame, size_t len)
+ {
+     while (bus_silence_us(now_us()) < BUS_T35_US + SEND_GUARD_US) {
++#if defined(__arm__)
++        k_yield();
++#else
+         k_usleep(READ_SLICE_US);
++#endif
+     }
+     uint64_t started = now_us();
+ 
+@@ -142,7 +146,11 @@
+         } else if (now_us() >= give_up) {
+             return n;
+         } else {
++#if defined(__arm__)
++            k_yield();
++#else
+             k_usleep(READ_SLICE_US);
++#endif
+         }
+     }
+ }
+\ No newline at end of file
+--- a/src/main.c
++++ b/src/main.c
+@@ -51,6 +51,11 @@
+             continue;
+         }
+         uint64_t wait = due - now;
++#if defined(__arm__)
++        (void)wait; /* mutant: yields, never sleeps */
++        k_yield();
++#else
+         k_sleep(K_USEC(wait < SLICE_MIN_US ? SLICE_MIN_US : wait > SLICE_MAX_US ? SLICE_MAX_US : wait));
++#endif
+     }
+ }
+\ No newline at end of file

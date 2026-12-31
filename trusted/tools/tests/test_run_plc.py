@@ -73,4 +73,12 @@ def test_real_time_is_let_go_only_by_the_switch(tmp_path: Path, switch: dict[str
     assert script.rstrip().splitlines()[-2].startswith('echo "LABKIT-END ') and script.rstrip().endswith("quit")
     ended = json.loads((work / "renode.json").read_text())
     assert ended["exit_code"] == 1 and ended["end_reached"] is False
-    assert ended["planned_seconds"] == 30.0 and ended["cpu_budget_seconds"] == float(switch.get("AQL_CPU_BUDGET_S", 900))
+    assert ended["planned_seconds"] == 30.0 and ended["cpu_budget_seconds"] == float(switch.get("AQL_CPU_BUDGET_S", 660))
+    assert ended["busy_limit"] == 0.6
+    lines = script.splitlines()
+    for bank in ("fsmcBank1", "rom1", "rom2"):
+        assert lines.count(f"sysbus Unregister sysbus.{bank}") == 6
+    # ten slices of the 30 s, a mark that counts the PLC's instructions after each but the last
+    assert [line for line in lines if line.startswith("emulation RunFor")] == ['emulation RunFor "00:00:03.000000"'] * 10
+    marks = [line for line in lines if "LABKIT-AT" in line]
+    assert len(marks) == 9 and all("busy=" in line and "x.ToString()=='n0'" in line for line in marks)

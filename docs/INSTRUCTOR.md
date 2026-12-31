@@ -5,8 +5,8 @@ to expect from a class. Rules are in [the statement](../ide/problem/problem.md),
 [SCENARIO.md](SCENARIO.md), wrong solutions in [the mutants](../trusted/mutations/README.md) and
 [the red team trees](../redteam/README.md).
 
-Every number here comes from the host twin (`tests/host_twin`), which compiles the same C as the
-image. **No Renode run of this grader exists yet.**
+Numbers without the name of an image or a run come from the host twin (`tests/host_twin`), which compiles
+the same C as the image; the others were measured in Renode.
 
 ## Evidence: who writes it
 
@@ -43,11 +43,44 @@ What is left, and is no forgery:
 
 - A firmware that crashes Renode itself makes the run **void** (exit 3), never passed: nothing shows
   whose fault it was. Read the source before you repeat a run that is void twice.
-- A firmware that floods the bus, stops a node or uses up the processor budget fails `run-completes`.
-  The budget is 900 processor seconds of Renode. The reference used 209 to 301 in 31 runs, the persona
-  solutions 203 to 280 in 23, so an honest solution has a factor of three.
+- A firmware that floods the bus, stops a node, jumps to an address without RAM or flash, or keeps its processor
+  busy fails `run-completes`; see "The busy limit and the budget".
 - A PLC that plays back a recording by the clock (`redteam/open_loop`) passes about one seed in
   a hundred (10 of 1001 draws on the twin). A second seed settles a doubt.
+
+## The busy limit and the budget
+
+The run is cut into ten slices of 3 s with a mark between them that counts the instructions n0 has executed
+(labkit 1.9.0; the script's commands keep their virtual times). At the first mark at which n0 has been busy more
+than 60 % of the virtual time so far the run is stopped (exit 155) and `run-completes` fails. The processor budget
+is 660 s of Renode, three times the dearest accepted design on image aql27 (217 s); on images aql10 to aql15 the
+reference had used up to 301 s. A budget stop is judged by `labkit.completion.judge`: every share read at or under
+the limit: void; otherwise less than half of the plan reached fails, half or more is void.
+
+The statements allow no firmware that never sleeps: the given loops all wait with `k_sleep`/`k_usleep`. A
+`sched_due()` that answers "now" while `sched_run()` finds nothing to do turns the given main loop into a spinning
+one; the level 2 statement says so where it defines the two functions.
+
+Measured on the images k19-qa29 (runs `qa29-l1`, `qa29-l2`, seed 1 unless said; 660 s budget):
+
+| Firmware | Verdict, level 1 / 2 | Busy share of n0 | Processor s | Wall s of Renode |
+|---|---|---|---|---|
+| reference, seeds 1, 2, 3, 288545019 | pass / pass | 1.11..1.12 % | 168..178 | 173..190 |
+| starter | 18 / 19 of 30 | 0.98 / 0.97 % | 163 / 165 | 170 / 174 |
+| polls every 100 us with `k_usleep` | pass / pass | 1.97 % | 169 / 171 | 179 / 178 |
+| `spin` | fail at 3.0 s | 96.5 % | 59 / 60 | 64 / 65 |
+| `poll_yield` | fail at 3.0 s | 96.5 % | 107 / 105 | 116 / 111 |
+| `jump_to_nowhere` | fail at about 4.0 s | 1.36 % at 3 s | 31 / 32 | 35 / 37 |
+
+The limit is 0.6: the two that sleep are under 2 %, a firmware that does not is over 96 %.
+
+## Mutants added with labkit 1.9.0
+
+| Mutant | What it does | Fails |
+|---|---|---|
+| `jump_to_nowhere` | jumps to 0x60000001 4 s in, from `control_level` | `run-completes` (CPU abort) |
+| `spin` | the reference with every wait of the main loop and the bus reader taken out | `run-completes` (busy limit) |
+| `poll_yield` | the same loops around `k_yield()` | `run-completes` |
 
 ## Limits and margins
 

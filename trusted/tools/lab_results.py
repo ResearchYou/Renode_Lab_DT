@@ -219,6 +219,7 @@ def parse_line(text: str) -> tuple[str, bool | None, str]:
     return check_id, None if status == "VOID" else status == "PASS", detail.strip()
 
 
+PARTICIPANTS = r"n0"  # the machines that run the participant's firmware; n1 to n5 are ours
 FIELD_NODES = {1: "intake pump VFD", 2: "dosing pump", 3: "clearwell tank", 4: "analyzer", 5: "HMI"}
 
 
@@ -231,7 +232,7 @@ def ending(work: Path, plc_report: Path) -> completion.Completion:
     end = completion.judge(run, [
         completion.TrustedLog(f"field node n{unit} ({name})", dump / f"n{unit}.log", boot=rf"N{unit} BOOT ",
                               stamp=rf"N{unit} STATE t=(\d+) ", within_s=0.5)
-        for unit, name in FIELD_NODES.items()])
+        for unit, name in FIELD_NODES.items()], participants=PARTICIPANTS)
     if end.cause != "platform":
         lost = load_plc_report(plc_report).overrun(dump)
         if lost:

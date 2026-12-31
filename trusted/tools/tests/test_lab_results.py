@@ -172,6 +172,28 @@ def test_a_run_the_firmware_ended_fails_and_nothing_else_is_judged(tmp_path: Pat
     assert {check["id"] for check in doc["checks"]} == set(lab_results.CHECKS)
 
 
+ABORT = {"machine": "n0", "pc": "0x60000000", "line": "n0/cpu: CPU abort [PC=0x60000000]"}
+
+
+@pytest.mark.skipif(KIT_VERSION < (1, 9, 0), reason="labkit 1.9.0 counts the instructions at the marks")
+@pytest.mark.parametrize("how, text", [
+    ({"cpu_abort": ABORT, "exit_code": 154}, "jumped to 0x60000000"),
+    ({"busy_exceeded": {"machine": "n0", "share": 1.0, "at": 3.0}, "busy_limit": 0.6, "exit_code": 155},
+     "kept the processor of n0 busy 100 % of the time, the limit is 60 %"),
+], ids=["cpu abort", "never sleeps"])
+def test_the_plc_stopped_by_the_kit_fails_run_completes(tmp_path: Path, how: dict, text: str) -> None:
+    status, doc = ends(tmp_path, cut_all=0.1, end_reached=False, **how)
+    assert (status, doc["verdict"]) == (1, "fail")
+    assert [check["id"] for check in doc["checks"] if check["passed"] is False] == ["run-completes"]
+    assert text in next(check for check in doc["checks"] if check["id"] == "run-completes")["detail"]
+
+
+@pytest.mark.skipif(KIT_VERSION < (1, 8, 0), reason="labkit 1.8.0 stops a CPU abort")
+def test_a_field_node_that_jumped_to_nowhere_voids_the_run(tmp_path: Path) -> None:
+    status, doc = ends(tmp_path, cut_all=0.1, end_reached=False, exit_code=154, cpu_abort={**ABORT, "machine": "n3"})
+    assert (status, doc["verdict"]) == (3, "void")
+
+
 @pytest.mark.skipif(KIT_VERSION < (1, 6, 1), reason="labkit 1.6.0 blamed the firmware for every budget stop")
 def test_a_processor_budget_stop_at_or_after_half_of_the_plan_is_void(tmp_path: Path) -> None:
     status, doc = ends(tmp_path, cut_all=0.7, exit_code=152, cpu_exceeded=True, end_reached=False, cpu_seconds=901.0)

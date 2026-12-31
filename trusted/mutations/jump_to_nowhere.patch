@@ -1,0 +1,25 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -5,6 +5,10 @@
+ #include "registers.h"
+ #include "sched.h"
+ 
++#if defined(__arm__)
++#include <zephyr/kernel.h>
++#endif
++
+ static bool pump_on;
+ static float cl_integral;
+ static uint64_t cl_last_us;
+@@ -37,6 +41,11 @@
+ 
+ void control_level(struct control_outputs *out, const struct control_inputs *in)
+ {
++#if defined(__arm__)
++    if (k_uptime_get() > 4000) { /* mutant: a call through a pointer nobody set, 4 s in */
++        ((void (*)(void))0x60000001u)();
++    }
++#endif
+     if (in->level_valid) {
+         if (in->level_mm < LEVEL_PUMP_ON_MM) {
+             pump_on = true;

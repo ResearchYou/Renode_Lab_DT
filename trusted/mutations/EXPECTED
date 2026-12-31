@@ -50,6 +50,11 @@ bus_busy_retry_at_once: always=busy-retry sometimes=-
 # It floods from 5 s on: a budget used up before half of the plan (15 s) is a fail. Until aql24 it began at 20 s;
 # from half of the plan on such a run is void (labkit.completion): judged by nobody, and never a pass.
 bus_flood: always=run-completes sometimes=-
+# The three below change the target build only, so the twin cannot judge them. labkit stops a CPU abort at once and a
+# processor busy more than 60 % of the virtual time at a mark; a k_yield loop may reach no mark before the budget.
+jump_to_nowhere: always=run-completes sometimes=- note=a jump to 0x60000000 4 s in; CPU abort, the report names the address
+spin: always=run-completes sometimes=- note=every wait of the main loop and the bus reader taken out; busy limit at the first mark
+poll_yield: always=run-completes sometimes=- note=the same loops around k_yield(); busy limit, or the processor budget before half of the plan
 bus_gap_in_frame: always=alarm-word,frame-gap,hmi-heartbeat,offline-detected,poll-coverage,poll-period,scada-mirror,turbidity-interlock sometimes=chlorine-band,dose-antiwindup,dose-clamp,failsafe-dose
 bus_offline_never: always=alarm-word,interlock-invalid,offline-detected sometimes=chlorine-band,pump-overtemp
 bus_offline_sticks: always=offline-detected sometimes=-

@@ -196,7 +196,8 @@ evidence, limits and margins are in [INSTRUCTOR.md](INSTRUCTOR.md).
   logged that it sent it; any other is the PLC's and fails `register-map`.
 - A run counts only if it finished: Renode reached its end marker and n1 to n5 logged STATE until 30 s
   (`run-completes`, labkit.completion). A platform that failed makes the run void; a firmware that
-  stopped a node, made one lose bytes or used up the processor budget fails.
+  stopped a node, made one lose bytes, jumped out of its memory or never sleeps fails; one that used up the
+  processor budget although it sleeps, or after half of the run, is void ([INSTRUCTOR.md](INSTRUCTOR.md)).
 - The participant's build and host suite run in the kit's sandbox as another user, before the draw
   ([build_plc.py](../trusted/tools/build_plc.py)). The harness is closed to that user, and the
   image holds no mutant and no reference.

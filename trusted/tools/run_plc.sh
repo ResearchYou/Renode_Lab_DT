@@ -19,11 +19,13 @@ usage() {
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRUSTED="$(dirname "$TOOLS")"
 WEST="${WEST_PYTHON:-west}"
-# Processor seconds of Renode: 301 at most in 31 reference runs, 280 at most in 23 persona runs of
-# aql10 to aql15, so three times the reference. Renode keeps two cores busy, a crowded node gives it one:
-# the wall clock limit stays above the budget even then. AQL_CPU_BUDGET_S (environment of the container)
-# lowers it to see a run end early.
-CPU_BUDGET_S="${AQL_CPU_BUDGET_S:-900}"
+# Processor seconds of Renode: three times the dearest accepted design (217 s, reference on aql27), up to the next
+# 10 s. Renode keeps two cores busy, a crowded node gives it one: the wall clock limit stays above the budget even
+# then. AQL_CPU_BUDGET_S (environment of the container) lowers it to see a run end early.
+CPU_BUDGET_S="${AQL_CPU_BUDGET_S:-660}"
+# The share of the virtual time so far that the PLC's processor may be busy, looked at every tenth of the run
+# (gen_resc.py's marks): a firmware that never sleeps is stopped at the first look.
+BUSY_LIMIT=0.6
 WALL_LIMIT_S=1200
 
 platform_error() {
@@ -75,7 +77,7 @@ run_renode() {
 
     # How Renode ended, whichever way, is for labkit.completion to judge (lab_results.py).
     PYTHONPATH="${LABKIT_DIR:-/opt/labkit}" python3 -m labkit.resc run "$WORK/dump/aqualine.resc" "$WORK/renode.out" \
-        --plain --timeout "$WALL_LIMIT_S" --cpu-budget "$CPU_BUDGET_S" --out "$WORK/renode.json" ||
+        --plain --timeout "$WALL_LIMIT_S" --cpu-budget "$CPU_BUDGET_S" --busy-limit "$BUSY_LIMIT" --out "$WORK/renode.json" ||
         echo "renode ended with $?, last output:" "$(tail -n 5 "$WORK/renode.out" 2>/dev/null)" >&2
     [ -s "$WORK/renode.json" ] || platform_error "Renode could not be started"
     cat "$WORK/renode.json"
