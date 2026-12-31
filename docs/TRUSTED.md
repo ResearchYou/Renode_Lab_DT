@@ -20,7 +20,11 @@ the hub's; it is never edited.
 | [checks.py](../trusted/tools/checks.py) | check table of both levels; rows from `judge.judge_run` |
 | [driver.c](../trusted/native/driver.c), [suite.py](../trusted/native/suite.py) | the grader's host suite of `cl_pure.c`, for `labkit.hostjudge` |
 | [grade.py](../trusted/tools/grade.py) | one graded run: build and host suite, plan, Renode, completion, verdict, `results.json` |
-| [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets (with `trusted/given`, the harness's part of the graded tree) and the cluster flights |
+| [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets (with `trusted/given`, the harness's part of the graded tree) and the cluster flights; `run_cluster.sh` has the variants `ref1`, `ref2`, `start1`, `start2` |
+| [reference/firmware-l1/src](../reference/firmware-l1/src), [reference/firmware-l2/src](../reference/firmware-l2/src) | the two C references of build step 3 |
+| [levels/1/LEVEL](../levels/1/LEVEL), [levels/2/LEVEL](../levels/2/LEVEL), [levels/2/firmware/src](../levels/2/firmware/src) | the level numbers and the level 2 starter; `firmware/src` is the level 1 starter |
+| [typed_lines.py](../trusted/tools/typed_lines.py), [flown_margins.py](../trusted/tools/flown_margins.py) | typed-line counts of a reference against a starter; margins of flown runs (answer time, erases, pages, free sectors, mount) |
+| [tests/test_reference.py](../tests/test_reference.py) | the clean references, the level 2 starter, the 250-line cap and the host suites of both reference pure files |
 | [tests/data/pure](../tests/data/pure) | accepted and wrong pure-function designs |
 
 ## Chip (datasheet: SPEC section 2); choices where it is silent
@@ -129,9 +133,13 @@ harness's part only.
 ## Run
 
 ```sh
-trusted/tools/stage.sh DIR      # firmware, tools, model, smoke, plans of both levels, seeds 1..5
+trusted/tools/stage.sh DIR      # firmware, tools, model, smoke, references, levels, plans
+                                # of both levels, seeds 1..5
+trusted/tools/stage.sh DIR --level 2 --seeds 21-40   # or only those plans (repeatable)
 lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1 --firmware DIR --firmware-path /work \
   --id ID --collect /workspace/output \
-  --cmd 'bash /work/trusted/tools/run_cluster.sh plain-s1:1:600:smoke: plain2-s1:1:900:smoke:CL_LEVEL=2'
+  --cmd 'bash /work/trusted/tools/run_cluster.sh plain-s1:1:600:smoke: plain2-s1:1:900:smoke:CL_LEVEL=2 ref1-s1:1:300:ref1: ref2-s1:1:300:ref2:'
 python -B trusted/tools/judge.py OUT/plain-s1 --row reference
+python -B trusted/tools/typed_lines.py firmware reference/firmware-l1
+python -B trusted/tools/flown_margins.py OUT...   # DIR may hold runs at any depth
 ```
