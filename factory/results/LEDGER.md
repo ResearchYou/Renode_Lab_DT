@@ -5391,3 +5391,10 @@ fallback rule); I did the rest of the queue myself.
 - **Decision**: the kit gets a measure that does not depend on the load, the instructions the emulated core executed (`w304-kt19`, labkit 1.9.0, opt-in). A sleeping firmware executes 3.5 k a virtual second, a 1 ms poller 877 k, a loop that never sleeps 100 M (tickless spike).
   A share of busy time over a limit then ends the run at the first pace mark, with the reason in plain words, and the processor budget only ever voids. The brief begins with a probe that can stop it: same integers in two runs, logs unchanged by the reading.
 - Briefed besides: `w303-pb09`, PartiSafe's design document, evidence table and hints, each hint tied to a row of the host model.
+
+## 31 Dec 10:07: VoltChain through 1.8.0, HALO's pack command is being written
+
+- **VoltChain** (`bk18`, 6 pods; `fd08f3f5`, 301 tests). The rule on half a plan caught a second mutant on the wrong side: `early_end_flood` began at 24 s of 41. From 10 s on it comes to 11.6 s and fails. The jump fails `run-completes` alone after 59 to 93 s at all three levels.
+  Changed in review: the pack command writes the repeated reference row and six more seeds of the reference now; the repeat was a hand-made file, and the margins of `bms16` rest on two draws. `bms17` (432 rows, about 36 pod hours) waits behind GhostTag.
+- `pk-halo` (`w276`, no pods) took the free stream at 10:07; HALO's matrix can fly once its pack comes from the commit.
+- **UndaVerde's rounds**: nine sessions so far, nine passes (level 1 five, two at the first run; level 2 four, one at the first run), no hint, no void.
