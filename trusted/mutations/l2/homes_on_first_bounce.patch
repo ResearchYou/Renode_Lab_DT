@@ -1,0 +1,27 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -185,6 +185,9 @@
+ 	k_usleep(HOME_SLOW_US);
+ 	while (ss_pin_home(ax) == closed) {
+ 		step(ax);
++		if (!closed && ss_pin_home(ax) != closed) {
++			break;
++		}
+ 		k_usleep(HOME_SLOW_US);
+ 	}
+ }
+@@ -214,13 +217,7 @@
+ 	/* slowly in again: where it closes now is home */
+ 	creep(ax, -1, false);
+ 	ss_pin_enable(ax, 0);
+-	since = ss_now_us();
+-	while (ss_now_us() - since < HOME_HOLD_US) {
+-		k_usleep(500);
+-		if (!ss_pin_home(ax)) {
+-			since = ss_now_us();
+-		}
+-	}
++	(void)since;
+ 	pos[ax] = 0;
+ }
+ 

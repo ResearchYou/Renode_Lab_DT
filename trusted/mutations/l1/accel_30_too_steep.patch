@@ -1,0 +1,24 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -36,7 +36,7 @@
+ 	TIM2->SR = ~TIM_SR_UIF;
+ 	step();
+ 	if (++done < count) {
+-		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
++		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, 26000) - 1;
+ 		return;
+ 	}
+ 	TIM2->CR1 &= ~TIM_CR1_CEN;
+@@ -84,10 +84,10 @@
+ 
+ 	count = delta * dir;
+ 	done = 0;
+-	ss_move_shape(count, SS_V_START, SS_V_MAX, SS_ACCEL, &shape);
++	ss_move_shape(count, SS_V_START, SS_V_MAX, 26000, &shape);
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+ 	TIM2->CNT = 0;
+-	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;
++	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, 26000) - 1;
+ 	TIM2->CR1 |= TIM_CR1_CEN;
+ }
+ 

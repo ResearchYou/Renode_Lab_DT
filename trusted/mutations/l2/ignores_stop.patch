@@ -1,0 +1,13 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -89,9 +89,7 @@
+ 		}
+ 	} else {
+ 		watch_mark();
+-		if (ss_bench_take_stop()) {
+-			ramp_down();
+-		}
++		(void)ss_bench_take_stop();
+ 	}
+ 	if (done < count) {
+ 		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;

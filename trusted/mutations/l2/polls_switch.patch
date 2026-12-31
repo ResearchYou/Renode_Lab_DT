@@ -1,0 +1,43 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -177,15 +177,27 @@
+ 	run(SS_V_MAX);
+ }
+ 
+-/* Step at the start-stop speed while the home switch reads `closed`. The switch is read a whole
+- * period after a step, when its bounce is over. */
++/* Wait one slow period on the clock, no sleep. The switch is read meanwhile; the loop that calls
++ * this checks it after a whole period, when its bounce is over. */
++static void busy_us(uint32_t us)
++{
++	uint32_t start = ss_now_us();
++
++	while (ss_now_us() - start < us) {
++		(void)ss_pin_home(0);
++		(void)ss_pin_home(1);
++	}
++}
++
++/* Step at the start-stop speed while the home switch reads `closed`. The wait between two steps
++ * reads the clock and the switch without sleeping. */
+ static void creep(int ax, int d, bool closed)
+ {
+ 	turn(ax, d);
+-	k_usleep(HOME_SLOW_US);
++	busy_us(HOME_SLOW_US);
+ 	while (ss_pin_home(ax) == closed) {
+ 		step(ax);
+-		k_usleep(HOME_SLOW_US);
++		busy_us(HOME_SLOW_US);
+ 	}
+ }
+ 
+@@ -207,7 +219,7 @@
+ 	creep(ax, 1, true);
+ 	for (int i = 0; i < SS_BACKOFF_STEPS; i++) {
+ 		step(ax);
+-		k_usleep(HOME_SLOW_US);
++		busy_us(HOME_SLOW_US);
+ 	}
+ 	ss_pin_enable(ax, 0);
+ 

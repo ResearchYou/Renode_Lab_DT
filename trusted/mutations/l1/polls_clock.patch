@@ -1,0 +1,83 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -13,7 +13,9 @@
+ static int dir;           /* +1 or -1, 0 before the first move */
+ static uint32_t last_us;  /* time of the last step */
+ static struct ss_shape shape;
+-static uint32_t done, count; /* steps made and steps to make */
++static volatile uint32_t done, count; /* steps made and steps to make */
++static volatile uint32_t due_us;
++static volatile int running;
+ 
+ static void answer(enum ss_status st)
+ {
+@@ -28,33 +30,29 @@
+ 	last_us = ss_now_us();
+ }
+ 
+-/* The counter has just wrapped to 0, so a late interrupt delays one step but not the ones after
+- * it. The new reload value is written long before the counter gets there. */
+-static void timer_isr(const void *arg)
++static void poll_entry(void *a, void *b, void *c)
+ {
+-	ARG_UNUSED(arg);
+-	TIM2->SR = ~TIM_SR_UIF;
+-	step();
+-	if (++done < count) {
+-		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
+-		return;
++	ARG_UNUSED(a); ARG_UNUSED(b); ARG_UNUSED(c);
++	for (;;) {
++		if (running && (int32_t)(ss_now_us() - due_us) >= 0) {
++			step();
++			done++;
++			if (done < count) {
++				due_us += ss_interval_us(done, &shape, SS_V_START, SS_ACCEL);
++			} else {
++				running = 0;
++				__asm__ volatile("" ::: "memory");
++				ss_pin_enable(0, 0);
++				answer(SS_DONE);
++			}
++		}
+ 	}
+-	TIM2->CR1 &= ~TIM_CR1_CEN;
+-	ss_pin_enable(0, 0);
+-	answer(SS_DONE);
+ }
+ 
++K_THREAD_DEFINE(poll_tid, 1024, poll_entry, NULL, NULL, NULL, 1, 0, 0);
++
+ void ss_start(void)
+ {
+-	RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
+-	TIM2->PSC = TICK_PRESCALER;
+-	/* The prescaler holds from an update event on. Make one while the interrupt is still
+-	 * off and drop its flag, or it would look like the first step. */
+-	TIM2->EGR = TIM_EGR_UG;
+-	TIM2->SR = ~TIM_SR_UIF;
+-	TIM2->DIER = TIM_DIER_UIE;
+-	IRQ_CONNECT(TIM2_IRQn, 1, timer_isr, NULL, 0);
+-	irq_enable(TIM2_IRQn);
+ }
+ 
+ void ss_move(int32_t x_um, int32_t y_um)
+@@ -82,13 +80,14 @@
+ 	ss_pin_dir(0, dir > 0);
+ 	ss_pin_enable(0, 1);
+ 
+-	count = delta * dir;
++	count = (uint32_t)(delta * dir);
+ 	done = 0;
+ 	ss_move_shape(count, SS_V_START, SS_V_MAX, SS_ACCEL, &shape);
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+-	TIM2->CNT = 0;
+-	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;
+-	TIM2->CR1 |= TIM_CR1_CEN;
++	__asm__ volatile("" ::: "memory");
++	due_us = ss_now_us() + ss_interval_us(0, &shape, SS_V_START, SS_ACCEL);
++	__asm__ volatile("" ::: "memory");
++	running = 1;
+ }
+ 
+ void ss_home(void)

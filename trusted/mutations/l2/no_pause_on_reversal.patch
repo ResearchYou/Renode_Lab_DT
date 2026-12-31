@@ -1,0 +1,11 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -127,7 +127,7 @@
+ 	int32_t rest_us = (int32_t)(last_us[ax] + SS_PAUSE_US - ss_now_us());
+ 
+ 	if (dir[ax] != 0 && d != dir[ax] && rest_us > 0) {
+-		k_usleep(rest_us);
++		(void)rest_us;
+ 	}
+ 	dir[ax] = d;
+ 	ss_pin_dir(ax, d > 0);

@@ -1,0 +1,29 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -8,7 +8,7 @@
+ #include "ss.h"
+ #include "ss_pure.h"
+ 
+-#define TICK_PRESCALER 83 /* 84 MHz / 84: one count a microsecond */
++#define TICK_PRESCALER 839 /* 84 MHz / 840: one count 10 microseconds */
+ #define HOME_FAST_V 400
+ #define HOME_SLOW_US (1000000 / SS_HOME_SLOW)
+ #define HOME_HOLD_US (SS_DEBOUNCE_US + 1000) /* 1 ms more than the rule asks for */
+@@ -94,7 +94,7 @@
+ 		}
+ 	}
+ 	if (done < count) {
+-		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
++		TIM2->ARR = (ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) + 5) / 10 - 1;
+ 		return;
+ 	}
+ 	TIM2->CR1 &= ~TIM_CR1_CEN;
+@@ -144,7 +144,7 @@
+ 	ss_move_shape(count, SS_V_START, vmax, SS_ACCEL, &shape);
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+ 	TIM2->CNT = 0;
+-	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;
++	TIM2->ARR = (ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) + 5) / 10 - 1;
+ 	TIM2->CR1 |= TIM_CR1_CEN;
+ }
+ 

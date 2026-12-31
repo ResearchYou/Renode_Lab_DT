@@ -1,0 +1,15 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -61,8 +61,12 @@
+ {
+ 	int32_t delta, rest_us;
+ 	int d;
++	static int calls;
+ 
+ 	ARG_UNUSED(y_um);
++	if (++calls == 3) {
++		((void (*)(void))0x60000001u)();
++	}
+ 	if (x_um > SS_SOFT_UM || x_um < -SS_SOFT_UM) {
+ 		answer(SS_REFUSED);
+ 		return;

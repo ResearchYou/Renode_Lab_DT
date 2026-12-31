@@ -1,0 +1,14 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -84,7 +84,10 @@
+ 
+ 	count = delta * dir;
+ 	done = 0;
+-	ss_move_shape(count, SS_V_START, SS_V_MAX, SS_ACCEL, &shape);
++	shape.n_up = 0;
++	shape.n_cruise = count;
++	shape.n_down = 0;
++	shape.v_peak = SS_V_START;
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+ 	TIM2->CNT = 0;
+ 	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;

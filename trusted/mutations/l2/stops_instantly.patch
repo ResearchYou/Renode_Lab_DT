@@ -1,0 +1,11 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -90,7 +90,7 @@
+ 	} else {
+ 		watch_mark();
+ 		if (ss_bench_take_stop()) {
+-			ramp_down();
++			done = count;
+ 		}
+ 	}
+ 	if (done < count) {

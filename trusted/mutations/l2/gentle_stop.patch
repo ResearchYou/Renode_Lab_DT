@@ -1,0 +1,73 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -19,6 +19,7 @@
+ static uint32_t last_us[2];  /* time of the last step */
+ static struct ss_shape shape;
+ static uint32_t done, count; /* steps made and steps to make, along the longer axis */
++static uint32_t accel = SS_ACCEL;
+ static int32_t len[2], acc[2], span; /* a line: steps of each axis, of the longer one */
+ static enum ss_status status;
+ static int seeking = -1;     /* axis on its fast way to the home switch, -1 none */
+@@ -42,15 +43,17 @@
+ /* From here on down the ramp, from the speed of the last step: as many steps as that speed is up
+  * the ramp (at the top the whole ramp, on the way down what was left anyway). A stop, a slip and
+  * the home switch all brake this way. */
+-static void ramp_down(void)
+-{
+-	uint32_t up = MIN(MIN(done, shape.n_up), count - done);
++static void ramp_down(uint32_t a)
++{
++	uint32_t eff = MIN(MIN(done, shape.n_up), count - done);
++	uint32_t up = a == SS_ACCEL ? eff : (10 * eff + 2) / 3;
+ 
+ 	shape.n_up = up;
+ 	shape.n_cruise = 0;
+ 	shape.n_down = up;
+ 	done = up;
+ 	count = 2 * up;
++	accel = a;
+ }
+ 
+ /* The mark closes at a known step. If the pin disagrees with the count, steps were lost; the
+@@ -61,7 +64,7 @@
+ 
+ 	if (status != SS_FAULT && closed != (pos[0] >= mark_steps)) {
+ 		status = SS_FAULT;
+-		ramp_down();
++		ramp_down(6000);
+ 	} else if (status == SS_FAULT && closed && !mark_was_closed) {
+ 		pos[0] = mark_steps;
+ 	}
+@@ -85,16 +88,16 @@
+ 	done++;
+ 	if (seeking >= 0) {
+ 		if (ss_pin_home(seeking)) {
+-			ramp_down();
++			ramp_down(SS_ACCEL);
+ 		}
+ 	} else {
+ 		watch_mark();
+ 		if (ss_bench_take_stop()) {
+-			ramp_down();
++			ramp_down(6000);
+ 		}
+ 	}
+ 	if (done < count) {
+-		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, SS_ACCEL) - 1;
++		TIM2->ARR = ss_interval_us(done, &shape, SS_V_START, accel) - 1;
+ 		return;
+ 	}
+ 	TIM2->CR1 &= ~TIM_CR1_CEN;
+@@ -141,10 +144,11 @@
+ 	acc[1] = 0;
+ 	count = span;
+ 	done = 0;
++	accel = SS_ACCEL;
+ 	ss_move_shape(count, SS_V_START, vmax, SS_ACCEL, &shape);
+ 	/* the first step comes one interval after ENABLE: the rotor starts from rest */
+ 	TIM2->CNT = 0;
+-	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, SS_ACCEL) - 1;
++	TIM2->ARR = ss_interval_us(0, &shape, SS_V_START, accel) - 1;
+ 	TIM2->CR1 |= TIM_CR1_CEN;
+ }
+ 

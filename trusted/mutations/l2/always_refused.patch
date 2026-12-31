@@ -1,0 +1,21 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -153,6 +153,9 @@
+ 	const int32_t um[2] = { x_um, y_um };
+ 	int32_t delta[2];
+ 
++	answer(SS_REFUSED);
++	return;
++
+ 	for (int ax = 0; ax < 2; ax++) {
+ 		if (um[ax] > SS_SOFT_UM || um[ax] < -SS_SOFT_UM) {
+ 			answer(SS_REFUSED);
+@@ -226,6 +229,8 @@
+ 
+ void ss_home(void)
+ {
++	answer(SS_REFUSED);
++	return;
+ 	home_axis(0);
+ 	home_axis(1);
+ 	answer(SS_DONE);

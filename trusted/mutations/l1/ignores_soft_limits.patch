@@ -1,0 +1,13 @@
+--- a/src/slidestage.c
++++ b/src/slidestage.c
+@@ -63,10 +63,6 @@
+ 	int d;
+ 
+ 	ARG_UNUSED(y_um);
+-	if (x_um > SS_SOFT_UM || x_um < -SS_SOFT_UM) {
+-		answer(SS_REFUSED);
+-		return;
+-	}
+ 	delta = ss_um_to_steps(x_um) - pos;
+ 	if (delta == 0) {
+ 		answer(SS_DONE);
