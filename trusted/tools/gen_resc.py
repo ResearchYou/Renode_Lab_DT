@@ -12,9 +12,13 @@ USART2 goes to its own log file under --out.
 from __future__ import annotations
 
 import argparse
-import secrets
+import os
 import shlex
+import sys
 from pathlib import Path
+
+sys.path.append(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+from labkit.resc import end_marker  # noqa: E402
 
 PLATFORM = "platforms/boards/stm32f4_discovery-kit.repl"
 NVIC_HZ = 168_000_000
@@ -23,6 +27,9 @@ BUS_UART = "usart3"
 LINK_UART = "usart1"
 BUS_HUB = "halobus"
 LINK_HUB = "halolink"
+# Renode's F4 platform maps an external bank at 0x60000000 and two ROM banks the board does not
+# have; a jump there would run zeros instead of aborting.  Remove them on both machines.
+UNREGISTER = ("fsmcBank1", "rom1", "rom2")
 
 
 def renode_time(seconds: float) -> str:
@@ -38,6 +45,7 @@ def machine(name: str, elf: Path, console_log: Path | None) -> list[str]:
     lines = [
         f'mach create "{name}"',
         f"machine LoadPlatformDescription @{PLATFORM}",
+        *[f"sysbus Unregister sysbus.{name}" for name in UNREGISTER],
         # Renode's SysTick runs at 72 MHz, Zephyr assumes 168 MHz: this restores Zephyr time.
         f"sysbus.nvic Frequency {NVIC_HZ}",
         f"sysbus LoadELF @{elf}",
@@ -70,9 +78,8 @@ def build_script(
         "emulation SetGlobalSerialExecution true",
         f'emulation SetGlobalQuantum "{quantum}"',
         f'emulation RunFor "{renode_time(seconds)}"',
-        # labkit's end marker (labkit.resc.Resc.finish): Renode echoes it only when virtual time
-        # got here. The random word keeps text from a console from passing for it.
-        f'echo "LABKIT-END {secrets.token_hex(8)} t={seconds:.6f}"',
+        # labkit's proof that virtual time got here: a file only the grader knows, and the console.
+        *end_marker(seconds),
         "quit",
     ]
     return "\n".join(lines) + "\n"

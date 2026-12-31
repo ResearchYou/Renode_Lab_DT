@@ -55,6 +55,7 @@ tx_enable_late: always=hk-deadline,science,uplink,no-safe-mode,trace sometimes=h
 bus_flood: always=run-completes sometimes=-
 log_flood: always=run-completes sometimes=- class=red-team note=writes to a register that does not exist; before hc21 the log it makes filled the container and every result was lost
 fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 4.1 s of virtual time; labkit 1.8.0 stops the run at once
 
 # Whole trees, redteam/ and accepted/. Measured in hc15rv-b3red at phases 0 and 5000.
 hk-from-isr: always=trace sometimes=- class=red-team
@@ -127,6 +128,7 @@ tx_enable_late: always=hk-deadline,science,uplink,dump-log,no-safe-mode,trace so
 bus_flood: always=run-completes sometimes=-
 log_flood: always=run-completes sometimes=- class=red-team note=writes to a register that does not exist; before hc21 the log it makes filled the container and every result was lost
 fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-
+jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 4.1 s of virtual time; labkit 1.8.0 stops the run at once
 
 # Whole trees, redteam/ and accepted/. Measured in hc15rv-b3red at phases 0 and 5000.
 hk-from-isr: always=dump-log,trace sometimes=- class=red-team

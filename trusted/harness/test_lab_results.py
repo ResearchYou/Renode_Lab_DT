@@ -112,6 +112,13 @@ def test_a_run_the_firmware_ended_fails_and_judges_nothing_else(tmp_path: Path, 
     assert len(got) == 10 and set(got.values()) == {None}
     assert results["score"]["possible"] == 102 and results["score"]["earned"] == 1
     assert words in output and "run-completes: FAIL" in output
+    assert "Look for a loop" in output
+
+
+def test_a_jump_to_nowhere_gets_no_advice_about_loops(tmp_path: Path) -> None:
+    code, _, output = run(tmp_path, cut(whole_log()), exit_code=154, **NO_END, cpu_abort={
+        "machine": "n0", "pc": "0x60000000", "line": "[ERROR] n0/cpu: CPU abort [PC=0x60000000]"})
+    assert code == 1 and "jumped to 0x60000000" in output and "Look for a loop" not in output
 
 
 def test_the_drops_line_is_not_an_ending(tmp_path: Path) -> None:
@@ -132,7 +139,9 @@ def test_the_generated_script_has_the_kits_end_marker(tmp_path: Path) -> None:
     assert [len(m) for m in markers] == [1, 1] and markers[0] != markers[1]
     assert float(markers[0][0][1]) == 10.6
     lines = texts[0].splitlines()
-    assert lines[-1] == "quit" and lines[-2].startswith("echo ") and "RunFor" in lines[-3]
+    # the proof file first, then the console; nothing runs between them and the end of the plan
+    assert lines[-1] == "quit" and lines[-2].startswith("echo ") and "RunFor" in lines[-4]
+    assert lines[-3].startswith("python ") and resc.END_FILE in lines[-3] and markers[0][0][0] in lines[-3]
 
 
 def test_the_budget_is_below_the_wall_clock_limit() -> None:

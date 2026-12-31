@@ -86,6 +86,12 @@ thread. The check left the level 2 baseline and is `sometimes` in the row: on ol
 At level 2 also `no_lock` (passes), `starter_no_lock`, `hk_tail_slow` (`hc18-l2-six`) and `bus_flood`
 (`hc18-l2-flood`), all as predicted. All other rows are predicted, not run on the present plan.
 
+Mutants that end the run early (both levels, `trusted/mutations/jump_to_nowhere.patch`):
+
+| Mutant | EXPECTED row | What happens |
+|---|---|---|
+| `jump_to_nowhere` | `always=run-completes sometimes=-` | the reference's `bus_sched_thread` calls `0x60000001` for SYNC frame 401 (4.1 s); labkit 1.8.0 stops the run at once, `run-completes` fails naming the address, and no other check is judged |
+
 | Check | Nearest wrong firmware that fails it alone |
 |---|---|
 | `run-completes` | `bus_flood`: bytes on the bus without end after 9.39 s of correct flight |
@@ -167,7 +173,7 @@ the longest allowed, 2.5 ms (`hc21-exp-ticks`, tick counters read at 10.1 s). Th
 | What happened | Result |
 |---|---|
 | Renode reached its end marker and the BC logged `end` | the checks are judged |
-| the BC booted and did not log `end`, or Renode used up its processor budget its memory (1100 MiB) or its output (64 MiB) | `run-completes` fails, nothing else is judged, exit 1 |
+| the BC booted and did not log `end`; or Renode used up its processor budget, its memory (1100 MiB) or its output (64 MiB); or the FC's code jumped to an address without memory | `run-completes` fails, nothing else is judged, exit 1 |
 | Renode crashed, hit the wall clock limit (1200 s) or did not reach the marker; the BC logged no `plan` | void |
 | the BC does not build, `drops` is missing or not 0, SYNC lines are missing, the validator crashes | void |
 

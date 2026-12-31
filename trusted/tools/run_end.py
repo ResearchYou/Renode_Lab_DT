@@ -12,7 +12,7 @@ The bus controller prints its plan line before it listens to the flight computer
 long replies arrive, so the run is 10.6 s long. A dead
 flight computer therefore completes the run and fails the checks; only frames that keep the bus
 controller from its own work, or a simulation that breaks the processor budget, the memory limit or
-the limit on what it writes, end it early.
+the limit on what it writes, or a jump to an address without memory, end it early.
 `HALO_EV drops` is not an ending: it counts the evidence lines that were lost.
 """
 
@@ -30,6 +30,8 @@ from labkit import completion  # noqa: E402
 CHECK_ID = completion.CHECK_ID
 BC_BOOT = r"HALO_EV t=\d+ plan sci=\d+"
 BC_END = r"HALO_EV t=\d+ end frames=\d+ "
+# n0 is the participant's flight computer; n1 is the trusted bus controller.
+PARTICIPANTS = r"n0"
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -54,7 +56,8 @@ def judge(run: dict[str, Any], evidence: Path) -> completion.Completion:
             "does that (Renode warns about every write), or one that prints without end"),
             planned_s=run.get("planned_seconds"))
     return completion.judge(run, [
-        completion.TrustedLog("bus controller", evidence, boot=BC_BOOT, end=BC_END)])
+        completion.TrustedLog("bus controller", evidence, boot=BC_BOOT, end=BC_END)],
+        participants=PARTICIPANTS)
 
 
 def main() -> int:

@@ -281,9 +281,10 @@ def main() -> int:
         for name in ("bc_evidence.log", "renode.log", "fc_console.log"):
             results.log(name, args.output / name)
         if ending.cause == "firmware":
-            print(f"run-completes: FAIL {ending.text}. No other check is judged. Look for a loop that "
-                  "waits without sleeping (k_busy_wait, polling the clock or a flag), an interrupt that "
-                  "is never switched off, or code that sends without end.")
+            advice = "" if run.get("cpu_abort") else (
+                " Look for a loop that waits without sleeping (k_busy_wait, polling the clock or a flag), "
+                "an interrupt that is never switched off, or code that sends without end.")
+            print(f"run-completes: FAIL {ending.text}. No other check is judged.{advice}")
         else:
             print(f"VOID: {ending.text}. This says nothing about your firmware; run again.")
     table = [{"id": cid, "weight": weight, "group": group, "title": title}
