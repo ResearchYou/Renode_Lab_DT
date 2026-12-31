@@ -294,6 +294,8 @@ def test_pack_of_a_level_has_its_reference_and_starter(level: str, tmp_path: Pat
     lines = (tmp_path / "pack/ROWS.tsv").read_text().splitlines()[1:]
     assert len(lines) == len(matrix.CONTROLS) + sum(len(matrix.settings(r)) for r in matrix.read_rows(ROOT, level))
     assert all(f"GHOSTTAG_LEVEL={level}" in line for line in lines)
+    row = {line.split("\t")[0]: line.split("\t")[1:] for line in lines}
+    assert row["reference@s0-again"] == row["reference@s0"]
     base = (tmp_path / "pack/base/ghost_protocol.c").read_bytes()
     assert base == (ROOT / ("reference/level1" if level == "1" else "reference/firmware")
                     / "ghost_protocol.c").read_bytes()

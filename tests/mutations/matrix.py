@@ -144,6 +144,7 @@ def prepare(root: Path, trees: Path, image: str, runs: Path, level: str = "3") -
 PACK_LIMIT = 700_000  # bytes of the compressed pack that `lab batch` uploads
 CONTROLS = {  # label: (tree, environment); they are judged by eye, not by EXPECTED
     "reference@s0": ("reference", {}),
+    "reference@s0-again": ("reference", {}),  # its evidence is the same byte for byte, or a run cannot be repeated
     "reference@s1": ("reference", {"SECTOR_INDEX": "1"}),
     "starter@twin": ("starter", {"GHOSTTAG_TWIN_AFTER_SUITE_FAIL": "1"}),
 }
