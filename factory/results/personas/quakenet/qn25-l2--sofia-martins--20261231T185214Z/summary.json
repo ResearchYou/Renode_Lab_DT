@@ -1,0 +1,199 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn25-l2--sofia-martins--20261231T185214Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/quakenet:qn25-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 56.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 894129,
+        "output": 6143,
+        "reasoning": 19734
+      },
+      "wall_seconds": 595.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 20.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 620323,
+        "output": 2998,
+        "reasoning": 2956
+      },
+      "wall_seconds": 702.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T19:04:55Z",
+      "minute": 56.67,
+      "image_digest": "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6",
+      "wall_seconds": 476.7,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 471.041,
+      "memory_peak_bytes": 1092534272,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T19:00:39Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T19:00:58Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn25-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "7733dc9f70562d497e6c2039353bb4bab78469f8",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qn24-l2: 5 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 6 of 6 sessions (the persona image is now qn25-l1, qn25-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn25l2/l2-margins2/output/batch/reference@s10004",
+    "starter_run": "/home/ultra/lab-runs/qn25l2/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6"
+  ],
+  "tokens_total": {
+    "input": 1514452,
+    "output": 9141,
+    "reasoning": 22690
+  },
+  "wall_seconds": 1297.8,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 57,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "My qn_rx_feed returned before checking the 14th byte, so the native check reported the beacon on byte 0; I had to see the off-by-one in the window count.",
+        "minutes": 8,
+        "resolved_by": "check output"
+      },
+      {
+        "what": "I was unsure whether 'confirmation of 140 samples' meant 140 or 141 consecutive samples at or above 4.0, and whether waiting for pick_n+300 was needed for the AMP not to be early.",
+        "minutes": 10,
+        "resolved_by": "rereading problem.md literally and checking the bench wording"
+      }
+    ],
+    "confusing_terms": [
+      "no beacon of another sender or length",
+      "confirmation of 140 samples (including the crossing or not?)",
+      "not before the 3 s are over",
+      "QN_PICK_LEN and QN_BEACON_LEN are payload lengths, not frame lengths",
+      "knock",
+      "junk"
+    ],
+    "best_moment": "When the first network run came back with every check green and the Pd values inside the factor of 1.5.",
+    "worst_moment": "The native check failing on the very first parser test because of my own off-by-one on the 14th byte.",
+    "suggestions": [
+      "Say explicitly whether the 140-sample confirmation includes the first crossing, and whether the AMP may be sent after sample pick_n+299 or must wait for pick_n+300.",
+      "Rename or comment QN_PICK_LEN and QN_BEACON_LEN so it is clear they are payload lengths."
+    ],
+    "session_rules": [
+      "The typing pace of 30 lines per 20-minute block was tight for someone who edits carefully; typing 54 lines in block 1 cost 36 minutes of my session time.",
+      "The hard 60-line block allowance means a normal implementation has to be split across blocks, and a block can end in the middle of a task.",
+      "Check (6 per block) and run-twin (4 per block) limits were fine; I only needed two checks and one run."
+    ],
+    "quote": "It is a demanding lab with a long statement, but once the equations are clear the network run gives very useful feedback."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

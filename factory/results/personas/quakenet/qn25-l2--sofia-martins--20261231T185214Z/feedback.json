@@ -1,0 +1,41 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 57,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "My qn_rx_feed returned before checking the 14th byte, so the native check reported the beacon on byte 0; I had to see the off-by-one in the window count.", "minutes": 8, "resolved_by": "check output"},
+    {"what": "I was unsure whether 'confirmation of 140 samples' meant 140 or 141 consecutive samples at or above 4.0, and whether waiting for pick_n+300 was needed for the AMP not to be early.", "minutes": 10, "resolved_by": "rereading problem.md literally and checking the bench wording"}
+  ],
+  "confusing_terms": [
+    "no beacon of another sender or length",
+    "confirmation of 140 samples (including the crossing or not?)",
+    "not before the 3 s are over",
+    "QN_PICK_LEN and QN_BEACON_LEN are payload lengths, not frame lengths",
+    "knock",
+    "junk"
+  ],
+  "best_moment": "When the first network run came back with every check green and the Pd values inside the factor of 1.5.",
+  "worst_moment": "The native check failing on the very first parser test because of my own off-by-one on the 14th byte.",
+  "suggestions": [
+    "Say explicitly whether the 140-sample confirmation includes the first crossing, and whether the AMP may be sent after sample pick_n+299 or must wait for pick_n+300.",
+    "Rename or comment QN_PICK_LEN and QN_BEACON_LEN so it is clear they are payload lengths."
+  ],
+  "session_rules": [
+    "The typing pace of 30 lines per 20-minute block was tight for someone who edits carefully; typing 54 lines in block 1 cost 36 minutes of my session time.",
+    "The hard 60-line block allowance means a normal implementation has to be split across blocks, and a block can end in the middle of a task.",
+    "Check (6 per block) and run-twin (4 per block) limits were fine; I only needed two checks and one run."
+  ],
+  "quote": "It is a demanding lab with a long statement, but once the equations are clear the network run gives very useful feedback."
+}
