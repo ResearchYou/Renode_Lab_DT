@@ -64,6 +64,7 @@ def packs(text: str, title: str, tag: str, commit: str, root: str, note: str | N
             continue
         line = re.sub(r"^(    commit: )\S+.*", rf"\g<1>{commit}", line)
         line = re.sub(r"^(        pack: ).*", rf"\g<1>{root}/l{level}", line)
+        line = re.sub(r"^(        rows: ).*", r"\g<1>['ROWS.tsv']", line)  # the one file fly-matrix flies
         line = re.sub(r"^(        image: \S+:)\S+", rf"\g<1>{tag}-l{level}", line)
         if note is not None and line.startswith("    note: "):
             line, old_note = "    note: '" + note.replace("'", "''") + "'", True

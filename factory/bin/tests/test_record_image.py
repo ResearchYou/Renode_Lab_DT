@@ -28,7 +28,7 @@ COMMANDS = """scenarios:
         image: renode-lab/demo:d01-l1
       2:
         pack: ~/lab-runs/d01/l2
-        rows: ['ROWS.tsv']
+        rows: ['~/lab-runs/d01/pair/ROWS.tsv', 'MATRIX.tsv']
         image: renode-lab/demo:d01-l2
     supplementary:
       - level: 1
@@ -69,6 +69,7 @@ def test_only_the_scenario_changes(tmp_path):
     assert other == before[1].split("  Other:")[1]
     assert f"commit: {head}\n" in demo and "expected_commit" not in demo and "    note: 'the image''s two packs'\n    levels:\n" in demo
     assert "pack: ~/lab-runs/d02/pack/l2\n" in demo and "image: renode-lab/demo:d02-l2" in demo and "d01" not in demo and "supplementary" not in demo
+    assert demo.count("        rows: ['ROWS.tsv']\n") == 2  # the old rows came from other flights; gv08 on 1 January
 
 
 def test_a_short_worktree_name_lies_under_worktrees(tmp_path):
