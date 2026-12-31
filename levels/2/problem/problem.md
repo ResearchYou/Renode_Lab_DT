@@ -263,7 +263,7 @@ E7: one hang job and the next job's start, from a real `bench.log`:
 
 The hang is stopped and answered `TIMEOUT` 70.1 ms after `RUN`, and the next job starts 80.5 ms after the timeout answer, at the back-off the firmware chose.
 
-A run may use 140 s of processor time and 420 s of wall time; one that waits in the kernel needs about 18 s. Firmware that asks the mailbox or the clock in a loop instead of waiting in the kernel needs about 63 s and still passes. A loop that waits for the semaphore in a thread above the plugin's never lets the plugin run, and 14 checks fail. A run stopped by its processor budget before half of its plan fails `run-completes`; stopped later, or by the wall time, it is void: run it again.
+A run may use 140 s of processor time and 420 s of wall time; one that waits in the kernel needs about 18 s. Firmware that asks the mailbox or the clock in a loop instead of waiting in the kernel needs about 63 s and still passes. A loop that waits for the semaphore in a thread above the plugin's never lets the plugin run, and 14 checks fail. A run stopped by its processor budget before half of its plan fails `run-completes`; stopped later, or by the wall time, it is void: run it again. A run also ends at once, and fails, when your code jumps, outside a plugin, to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## What the twin cannot see
 

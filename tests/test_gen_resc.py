@@ -76,3 +76,12 @@ def test_a_wrong_map_is_a_map_error_and_main_exits_1(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as stop:
         gen_resc.main(["--elf", str(elf), "--plan", str(tmp_path / "plan.txt"), "--out", str(tmp_path / "out")])
     assert "memory map: not true" in str(stop.value.code)  # a text: the process exits 1
+
+
+def test_the_machine_keeps_no_memory_the_board_does_not_have(tmp_path, monkeypatch):
+    monkeypatch.setattr(gen_resc, "end_us", lambda plan: 1_000_000)
+    syms = {key: 0x20000000 for key in ("scratch", "neigh", "far", "below", "run", "fault", "current")}
+    text = gen_resc.script(elf=tmp_path / "a.elf", plan=tmp_path / "plan", out=tmp_path, syms=syms, watch=True)
+    for name in ("fsmcBank1", "rom1", "rom2"):
+        assert text.count(f"sysbus Unregister sysbus.{name}\n") == 1
+        assert text.index("stm32f4_discovery-kit.repl") < text.index(f"sysbus.{name}") < text.index("LoadELF")

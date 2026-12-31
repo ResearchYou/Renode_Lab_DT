@@ -217,7 +217,7 @@ E5: one faulting job and the next job's start, from a real `bench.log`:
 
 The answer is 50 us after `FAULT`; the next job starts 10.5 ms later.
 
-A run may use 40 s of processor time and 120 s of wall time; one that waits in the kernel needs about 9 s. Firmware that asks the mailbox or the clock in a loop instead of waiting in the kernel needs twice that and still passes. A loop that waits for the semaphore in a thread above the plugin's never lets the plugin run, and eight checks fail. A run stopped by its processor budget before half of its plan fails `run-completes`; stopped later, or by the wall time, it is void: run it again.
+A run may use 40 s of processor time and 120 s of wall time; one that waits in the kernel needs about 9 s. Firmware that asks the mailbox or the clock in a loop instead of waiting in the kernel needs twice that and still passes. A loop that waits for the semaphore in a thread above the plugin's never lets the plugin run, and eight checks fail. A run stopped by its processor budget before half of its plan fails `run-completes`; stopped later, or by the wall time, it is void: run it again. A run also ends at once, and fails, when your code jumps, outside a plugin, to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## What the twin cannot see
 

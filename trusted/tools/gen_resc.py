@@ -80,6 +80,11 @@ def span(us):
     return f"{s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d}.{us:06d}"
 
 
+# Memory of Renode's stm32f4.repl that the board does not have: 256 MiB at 0x60000000 and two writable ROM banks.  Code
+# that jumps there would slide through zeros until the memory of the pod is used up.
+NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")
+
+
 def script(*, elf, plan, out, syms, watch):
     props = [("ScratchAddr", "scratch"), ("NeighAddr", "neigh"), ("FarAddr", "far"),
              ("BelowAddr", "below"), ("RunAddr", "run"), ("FaultAddr", "fault"),
@@ -89,6 +94,7 @@ def script(*, elf, plan, out, syms, watch):
         "logLevel 3",
         'mach create "n0"',
         "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+        *[f"sysbus Unregister sysbus.{name}" for name in NOT_ON_THE_BOARD],
         "sysbus.nvic Frequency 168000000",
         'machine LoadPlatformDescriptionFromString "bench: Miscellaneous.PartiBench @ sysbus '
         '0x50000000 { IRQ -> nvic@62 }"',
