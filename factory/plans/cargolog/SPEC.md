@@ -78,8 +78,8 @@ is not blank.
 
 **What a power cut leaves** (the statement gives all of it): a program cut has written some first
 n bytes of the page (0 to 256) and nothing else; an erase cut leaves every page of the sector
-unreadable: no page blank, no page that decodes, the mark untouched. A page cut after 249 bytes may decode or not:
-that hangs on the data (byte 249 holds the high bits of the code word), and the statement promises neither. Only the chip survives.
+unreadable: no page blank, no page that decodes, the mark untouched. A page cut after 202 to 249 bytes may decode or not:
+that hangs on the data (byte 249 holds the high bits of the code word). The depot's rule decides, `cl_check` must decide the same, and the host suite asks it (cl08). Only the chip survives.
 **Flips:** at most one bit (level 1) or two (level 2) of a page that was programmed completely,
 only in bytes 0..249. With two flips the supply stays on until the next completed write of that
 logical page. **Spacing (level 2):** after a cut, or a sector going bad, at least 40 page programs
@@ -103,8 +103,9 @@ XOR of bit k of the positions of the set data bits. Bit 11 makes the number of o
 bits and itself even. Bits 12..15 are 1. (m = 1984, r = 11 since 2^11 >= 1996, 12 bits in all.)
 
 **The depot's rule:** for each logical page, the copy with the highest sequence number among all
-pages of the chip that decode (correct one bit, then CRC, then page number below 96), marked
-sectors included.
+pages of the chip that decode, marked sectors included. The code word speaks first: two flips, or one at a position no bit
+has, and the page does not decode even if its CRC matches as it stands; one flip is put right, whichever bit it is; then CRC,
+then page number below 96.
 
 **The bench** gives one request at a time through memory-mapped registers: write logical page n
 with 192 bytes, or read logical page n; the firmware answers `done`, `data`, `empty`, `damaged`
@@ -353,11 +354,12 @@ nothing beyond them). "A place" below is a bit of bytes 0..247 or one of bits 0.
 | `cl_code` | any 248 bytes: the whole 16-bit word, bits 12..15 set | |
 | `cl_correct` | a packed page: `CL_CLEAN`, bytes 0..249 unchanged; one place flipped: `CL_CORRECTED`, bytes 0..247 as packed | whether it repairs the code word too; two flips (`cl_check` judges them); flips anywhere else; blank and torn pages |
 | `cl_pack` | all 256 bytes, page numbers 0..95, any sequence number and data | a page number from 96 on |
-| `cl_check` | all 256 bytes FF: `CL_BLANK`. A packed page, also with one place flipped, also with byte 255 = 00 (the mark): `CL_GOOD`, the page number, the sequence number, and bytes 6..197 of `page` as packed. Two places flipped: `CL_BAD`, or `CL_GOOD` with all of that right. `CL_BAD`: only the first 4 to 200 bytes of a packed page, the rest FF; junk in bytes 0..249; a right code word over a wrong CRC; a packed page with number 96 or more. FF but byte 255 = 00: anything but `CL_GOOD` | a page cut after 1 to 3 or after 201 to 249 bytes; what `*lpn`, `*seq` and `page` hold when it is not `CL_GOOD` |
+| `cl_check` | all 256 bytes FF: `CL_BLANK`. A packed page, also with one place flipped, also with byte 255 = 00 (the mark): `CL_GOOD`, the page number, the sequence number, and bytes 6..197 of `page` as packed. Two places flipped: `CL_BAD`, or `CL_GOOD` with all of that right. `CL_BAD`: only the first 4 to 200 bytes of a packed page, the rest FF; junk in bytes 0..249; a right code word over a wrong CRC; a packed page with number 96 or more. FF but byte 255 = 00: anything but `CL_GOOD`. A packed page cut after 202 to 249 bytes: as the depot's rule says | a page cut after 1 to 3 or after 201 bytes; what `*lpn`, `*seq` and `page` hold when it is not `CL_GOOD` |
 | `cl_newer` | `have` false: true; else `seq` against `have_seq` where they differ by less than 2^31 | equal numbers (two copies of the same data); larger differences |
 
 Two flips are judged through `cl_check` only, because a design that leaves them to the CRC never hands out
-wrong data either.
+wrong data either. Pages cut behind the CRC are judged since cl08: the bench cuts one program after 249 bytes in every run,
+and a `cl_check` that differs from the depot there loses `image` in some seeds only (CRC first: 12 of 60 at level 1).
 
 ## 8. Cost and build order
 
