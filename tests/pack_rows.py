@@ -56,6 +56,9 @@ def main(argv=None) -> int:
     # the grader takes the two student files only; the base makes each row a tree that builds
     shutil.copytree(ROOT / GIVEN[level], pack / "base",
                     ignore=shutil.ignore_patterns("tests", "__pycache__", "build"))
+    level_plugin = ROOT / f"levels/{level}/firmware/src/plugin.c"
+    if level_plugin.is_file():
+        shutil.copyfile(level_plugin, pack / "base" / "src" / "plugin.c")
     tree(pack / "reference", reference)
     rows = []
     if a.part == "calibration":

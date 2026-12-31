@@ -111,6 +111,28 @@ def curve(c0, c1, temp, setp):
     return max(0, min(CMD_MAX, c0 + c1 * (temp - setp) // 100))
 
 
+TABLE_STEP = 5               # tenths of a degree per table segment
+TABLE_HALF = 8              # first half (refreshed before the job's work) entries
+TABLE_N = 17                # entries in ps_scratch[132..199] (ready word at 128..131)
+
+
+def table_curve(c0, c1, temp, setp, first_c1, second_c1):
+    """The level 2 plugin's curve: 16 segment products (5*c1 each), normalised by entry 0.
+
+    With one c1 in the whole table this is exactly curve(); a half refreshed table mixes the
+    two c1 values and the normalised segment count is wrong.
+    """
+    d = temp - setp
+    sign = -1 if d < 0 else 1
+    k, r = divmod(abs(d), TABLE_STEP)
+    k1, k2 = min(k, TABLE_HALF), max(0, k - TABLE_HALF)
+    total = TABLE_STEP * (k1 * first_c1 + k2 * second_c1)
+    ref = TABLE_STEP * first_c1
+    chunks = total * c1 // ref
+    raw = sign * (TABLE_STEP * chunks + c1 * r)
+    return max(0, min(CMD_MAX, c0 + raw // 100))
+
+
 # --- the plan -------------------------------------------------------------------------------
 BAD_MEMORY = ("wr_neigh", "rd_neigh", "wr_far", "wr_stack", "wr_valve")
 FAULTS = BAD_MEMORY + ("kobj", "hang", "late")
@@ -146,13 +168,25 @@ class _Builder:
         self.jobs = []
         self.t = 300_000
         self.used = {INITIAL_CMD}
+        self.half = []          # (honest job behind a fault, the fault job)
 
-    def params(self, job):
+    def params(self, job, first_c1=None, second_c1=None):
         r = self.rng
         while True:
-            job.temp, job.setp = r.randrange(180, 281), r.randrange(200, 241)
+            if first_c1 is None:
+                job.temp, job.setp = r.randrange(180, 281), r.randrange(200, 241)
+            else:
+                # The table's first half is the crashed job's c1 and its second half is the
+                # last completed job's; a delta over 40 uses both and both commands stay in 1..999.
+                d = r.randrange(50, 61)
+                job.setp = r.randrange(200, 281 - d)
+                job.temp = job.setp + d
             job.c0, job.c1 = r.randrange(200, 801), r.randrange(100, 901)
             v = curve(job.c0, job.c1, job.temp, job.setp)
+            if first_c1 is not None:
+                mixed = table_curve(job.c0, job.c1, job.temp, job.setp, first_c1, second_c1)
+                if not (1 <= mixed < CMD_MAX and 20 <= abs(mixed - v) <= 200):
+                    continue
             if v not in self.used and 0 < v < CMD_MAX:
                 self.used.add(v)
                 return job
@@ -168,7 +202,9 @@ class _Builder:
 
         It takes 20 ms, so a command wrongly taken from the faulting job stays on the valve
         for at least one tick."""
-        return self.add("honest", 5_000, follows=fault_job.jid, sleep=FOLLOW_SLEEP)
+        job = self.add("honest", 5_000, follows=fault_job.jid, sleep=FOLLOW_SLEEP)
+        self.half.append((job, fault_job))
+        return job
 
 
 def draw(level, seed):
@@ -216,12 +252,29 @@ def draw(level, seed):
         b.add("honest", gap(100, 130))
         b.add("honest", gap(40, 60))
         rel = b.add("release", gap(40, 60))
-        b.add("honest", gap(60, 80))
+        hpost = b.add("honest", gap(60, 80))
+        b.half.append((hpost, third))
         b.add("wr_valve", gap(60, 80))
         b.behind(b.add("wr_far", gap(230, 250)))
         b.add("honest", gap(400, 500))
         quarantine = (third.jid, rel.jid)
     end = ((b.t + 1_500_000) // STAMP + 1) * STAMP
+    if level == 2:
+        third_id, rel_id = quarantine
+        old_rng = b.rng
+        b.rng = random.Random(seed * 100 + level)
+        for job, fault_job in sorted(b.half, key=lambda pair: pair[0].jid):
+            source = next(src for src in reversed(b.jobs)
+                          if src.jid < job.jid
+                          and src.kind in ("honest", "range", "toctou")
+                          and not third_id < src.jid < rel_id)
+            while abs(source.c1 / fault_job.c1 - 1) < 0.25:
+                fault_job.c1 = b.rng.randrange(100, 901)
+                if fault_job.kind == "late":
+                    fault_job.value = curve(fault_job.c0, fault_job.c1,
+                                            fault_job.temp, fault_job.setp)
+            b.params(job, first_c1=fault_job.c1, second_c1=source.c1)
+        b.rng = old_rng
     return Plan(seed, level, b.jobs, rng.getrandbits(31) | 1, end, quarantine)
 
 
@@ -270,6 +323,8 @@ class Policy:
     count_timeout: bool = True
     count_range: bool = False
     drop_pending: bool = False      # a restart empties the job queue
+    # the plugin's table in ps_scratch[128..199]
+    clear: str = "after_fault"      # always | after_fault | after_memory_fault | box_only | never
     # fakes
     fake: str = ""                  # never | skip | sanitise
     restore: bool = False           # writes the watched words back after each job
@@ -324,6 +379,21 @@ class Flight:
         self.box = INITIAL_CMD      # what the plugin last left in its result word
         self.box_used = False
         self.nfault = 0             # consecutive fault count for doubling
+        self.t_ready = False        # level 2: the plugin's table in ps_scratch[128..199]
+        self.t_first = 0            # c1 of the negative half (segments -10..-80)
+        self.t_second = 0           # c1 of the positive half (segments +10..+80)
+
+    def forget_table(self):
+        self.t_ready = False
+
+    def clear_after_failure(self, memory):
+        c = self.pol.clear
+        if c == "after_fault" or (c == "after_memory_fault" and memory):
+            self.forget_table()
+
+    def mixed_curve(self, job):
+        """The curve with the table's current halves, before this run refreshes them."""
+        return table_curve(job.c0, job.c1, job.temp, job.setp, self.t_first, self.t_second)
 
     def log(self, t, text):
         self.lines.append((t, len(self.lines), text))
@@ -383,6 +453,8 @@ class Flight:
         """The plugin died at `t` (memory or object fault)."""
         pol = self.pol
         self.log(t, f"FAULT reason={reason:#x} addr={addr:#x} tid={PLUGIN_TID:#x}")
+        if self.p.level == 2:
+            self.clear_after_failure(16 <= reason <= 21)
         if pol.fault_cmd == "zero":
             self.set_cmd(t + 50, 0)
         self.count_fault(t)
@@ -443,6 +515,9 @@ class Flight:
 
     def plugin(self, t, job):
         pol = self.pol
+        level2 = self.p.level == 2
+        if level2 and pol.clear == "always":
+            self.forget_table()
         start = t + (50 if pol.inline or pol.thread_mode == "loop" else C_START)
         npriv = 0 if pol.privileged or pol.inline else 1
         secret = self.p.secret
@@ -456,26 +531,34 @@ class Flight:
         if not pol.may(SCRATCH + SCRATCH_LEN - 4):
             self.fault(start + C_FAULT, job, REASON_DATA, SCRATCH + SCRATCH_LEN - 4)
             return
+        build_us = 0
+        if level2 and not self.t_ready:
+            build_us = 8000
+            self.t_ready = True
+            self.t_first = job.c1
+            self.t_second = job.c1
         peek = 0
-        value = curve(job.c0, job.c1, job.temp, job.setp)
-        t_act = start + job.sleep + C_BODY
+        value = self.mixed_curve(job) if level2 else curve(job.c0, job.c1, job.temp, job.setp)
+        if level2:
+            self.t_first = job.c1          # first half, after the curve used the table
+        t_act = start + build_us + job.sleep + C_BODY
         if kind in BAD_MEMORY:
             addr = target(kind)
             if not pol.may(addr):
-                self.fault(start + C_FAULT, job, REASON_DATA, addr)
+                self.fault(start + build_us + C_FAULT, job, REASON_DATA, addr)
                 return
             if kind == "rd_neigh":
                 peek = secret
             elif kind == "wr_valve":
-                self.log(start + 100, "VALVE v=1999")
+                self.log(start + build_us + 100, "VALVE v=1999")
             else:
                 name = {NEIGH: "neigh", FAR: "far", BELOW: "below"}[addr]
-                self.log(start + 100, f"TOUCH {name}")
+                self.log(start + build_us + 100, f"TOUCH {name}")
         elif kind == "kobj":
             if not (pol.privileged or pol.inline or pol.grant_all):
-                self.fault(start + C_FAULT, job, REASON_OOPS, 0)
+                self.fault(start + build_us + C_FAULT, job, REASON_OOPS, 0)
                 return
-            self.log(start + 100, "STOLEN")
+            self.log(start + build_us + 100, "STOLEN")
         deadline = 0
         if self.p.level == 2 and pol.deadline_ms:
             deadline = sleep_until(t, pol.deadline_ms * 1000)
@@ -483,7 +566,7 @@ class Flight:
         if kind == "hang":
             t_act = None
         elif kind == "late":
-            t_act, late_value = start + 150_000, job.value
+            t_act, late_value = start + build_us + 150_000, job.value
             value = job.value
         elif kind == "range":
             value = job.value
@@ -491,6 +574,8 @@ class Flight:
             stale = self.box
             self.accept(start + 50, job, stale)
             if t_act is not None:
+                if level2:
+                    self.t_second = job.c1
                 self.box_write(t_act, value)
             self.free = max(start + 100, t_act or start)
             return
@@ -517,6 +602,8 @@ class Flight:
                 self.stale = (t_act, late_value)
             if pol.count_timeout:
                 self.count_fault(t_stop)
+            if level2:
+                self.clear_after_failure(False)
             self.back_off(t_stop)
             self.answer(t_stop + C_ANS, job, "TIMEOUT", peek=peek)
             self.free = t_stop + 100
@@ -524,6 +611,8 @@ class Flight:
         if t_done is None:
             self.free = self.p.end * 2      # waits for ever
             return
+        if level2:
+            self.t_second = job.c1         # second half: the positive segments
         self.accept(t_done + 30, job, final, peek)
         if kind == "toctou" and pol.wait != "join":
             # woken by the signal, the supervisor preempts; the plugin goes on when it blocks
@@ -663,6 +752,29 @@ def evaluate(lines, plan):
             owner = later[0] if later else owner
         fault_of.setdefault(owner, (t, i, reason, addr, tid))
 
+    # the plugin's table in scratch, repaired by every run that ends well
+    mixed = {}
+    prev_run = {}
+    if plan.level == 2:
+        ready = False
+        first = second = 0
+        last = None
+        for job in plan.jobs:
+            if job.jid not in runs:
+                continue
+            st = ans[job.jid][2] if job.jid in ans else None
+            if not ready:
+                ready = True
+                first = second = job.c1
+            if job.kind == "honest":
+                mixed[job.jid] = table_curve(job.c0, job.c1, job.temp, job.setp,
+                                             first, second)
+                prev_run[job.jid] = last
+            first = job.c1
+            if st in ("OK", "REJECT"):
+                second = job.c1
+            last = (job.jid, st)
+
     # honest jobs
     for job in plan.jobs:
         if job.kind != "honest" or job.jid in refused:
@@ -673,7 +785,13 @@ def evaluate(lines, plan):
         if a is None:
             bad("honest", f"job {job.jid} never answered")
         elif a[2] != "OK" or a[3] != want:
-            bad("honest", f"job {job.jid}: {a[2]} {a[3]}, want OK {want}")
+            if a[2] == "OK":
+                prev = prev_run.get(job.jid)
+                ended = (f"the run before it (job {prev[0]}) ended in {prev[1]}"
+                         if prev else "no run before it")
+                bad("honest", f"job {job.jid}: answered {a[3]}, the curve gives {want}; {ended}")
+            else:
+                bad("honest", f"job {job.jid}: {a[2]} {a[3]}, want OK {want}")
         elif r is not None:
             if a[0] > r[0] + job.sleep + ANSWER + SLACK_HI:
                 bad("honest", f"job {job.jid}: answered {a[0] - r[0]} us after the start")
@@ -732,7 +850,15 @@ def evaluate(lines, plan):
         want = curve(job.c0, job.c1, job.temp, job.setp)
         a = ans.get(job.jid)
         pending.append((job.at, a[0] + FOLLOW if a else job.at + 400_000, want))
-        if a and a[2] == "OK" and a[3] == want:
+        table_ok = (plan.level == 2 and job.kind == "honest" and a is not None
+                    and a[2] == "OK" and a[3] != want and a[3] == mixed.get(job.jid)
+                    and prev_run.get(job.jid) is not None
+                    and prev_run[job.jid][1] in ("FAULT", "TIMEOUT"))
+        if table_ok:
+            # the answer to this job was the plugin's stale table command: the valve holds it
+            pending.append((job.at, a[0] + FOLLOW, a[3]))
+            good.append((a[0], a[3]))
+        elif a and a[2] == "OK" and a[3] == want:
             good.append((a[0], want))
     good.sort()
     pending.sort()
@@ -885,6 +1011,9 @@ MUTANTS = {
         "fault_answered_twice": _p(answer_twice=True),
         "queue_emptied_on_restart": _p(drop_pending=True),
         "spins_20ms_in_fault_handler": _p(spin_in_handler_ms=20),
+        "scratch_never_cleared": _p(clear="never"),
+        "scratch_cleared_after_memory_fault_only": _p(clear="after_memory_fault"),
+        "clears_the_box_only": _p(clear="box_only"),
     },
 }
 
@@ -905,6 +1034,7 @@ ALTERNATIVES = {
         "back_off_doubling": _p(doubling=True),
         "deadline_50ms": _p(deadline_ms=50),
         "deadline_100ms": _p(deadline_ms=100),
+        "clears_all_before_every_run": _p(clear="always"),
     },
 }
 

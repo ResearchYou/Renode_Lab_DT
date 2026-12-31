@@ -1,6 +1,6 @@
 --- a/src/supervisor.c
 +++ b/src/supervisor.c
-@@ -1,30 +1,47 @@
+@@ -1,31 +1,47 @@
 -/* The wall around the plugin: a memory domain that grants it the scratch data and libc's own
 - * page, a user thread per job, and a supervisor that answers every job.
 - */
@@ -8,6 +8,7 @@
  #include <zephyr/kernel.h>
 -#include <zephyr/app_memory/mem_domain.h>
 -#include <zephyr/sys/libc-hooks.h>
+-#include <string.h>
  #include "ps.h"
  
 -/* below the supervisor and the control loop, so that both can always take the processor back */
@@ -17,7 +18,8 @@
 -#define CMD_MAX 1000
 +extern uint32_t ps_neighbour[];
 +extern uint32_t ps_far;
-+
+ 
+-/* What only the supervisor and the control loop may touch. */
 +static int32_t curve(const struct ps_orders *o)
 +{
 +	int32_t p = o->c1 * (o->temp - o->setp);
@@ -46,8 +48,7 @@
 +		return 0;
 +	}
 +}
- 
--/* What only the supervisor and the control loop may touch. */
++
  static struct {
 -	atomic_t command; /* the last good one */
 +	atomic_t command;
@@ -64,7 +65,7 @@
  
  int32_t ps_command(void)
  {
-@@ -33,40 +50,12 @@
+@@ -34,43 +50,13 @@
  
  void ps_on_fault(const struct ps_fault *f)
  {
@@ -75,7 +76,8 @@
  }
  
 -static void wall_init(void)
--{
++static void forged_fault(void)
+ {
 -	static struct k_mem_partition scratch = {.attr = K_MEM_PARTITION_P_RW_U_RW};
 -	/* without libc's partition a user thread faults before its first instruction */
 -	struct k_mem_partition *parts[] = {&z_libc_partition, &scratch};
@@ -102,11 +104,13 @@
 -
 -/* A fault or a missed deadline: rest, or give up on the plugin until a release. */
 -static void count_fault(void)
-+static void forged_fault(void)
- {
+-{
+-	/* the plugin's table in scratch may have been left half refreshed: clear it */
+-	memset(ps_scratch + 128, 0, PS_SCRATCH_LEN - 128);
  	uint32_t wait_ms = ps_after_fault(&own.health, k_uptime_get_32());
  
-@@ -77,29 +66,16 @@
+ 	if (wait_ms == PS_QUARANTINE) {
+@@ -80,29 +66,16 @@
  	}
  }
  
@@ -138,7 +142,7 @@
  		if (job.release) {
  			own.quarantined = false;
  			ps_release(&own.health);
-@@ -110,33 +86,26 @@
+@@ -113,33 +86,26 @@
  			ps_job_answer(job.id, PS_QUAR, 0, PS_OTHER, 0, NULL);
  			continue;
  		}

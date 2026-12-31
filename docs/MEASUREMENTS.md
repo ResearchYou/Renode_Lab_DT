@@ -201,3 +201,27 @@ path, the mark lines, the end marker's random word).
 `~/lab-runs/pt02mx`, images `partisafe:pt02-l1`/`-l2` from commit d69b9464, 31 December: 172 rows, no mismatch
 against `trusted/mutations/EXPECTED` (level 1: 23 mutants, 7 attacks, 9 accepted designs; level 2: 27, 7 and 13).
 The least margin of the reference is 31.9 % (heartbeat gap); `docs/margins.json` has all of them.
+
+## Level 2 plugin v2 table: pt03 (31 December)
+
+Images built from the tree at `4da3bf6a` (dirty) with `--build-arg LEVEL=1`/`2`:
+`renode-lab/partisafe:k19-pt03-l1` digest `sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53`
+(build 35.1 s) and `k19-pt03-l2` digest
+`sha256:feaed93269b07b8c750e48d2291a70f32c0ddc58522fd7c794c2181cfff5c2d2` (build 384.7 s).
+Pods `pt03-l1` (2 rows, wall 106.71 s, peak 897.5 MiB) and `pt03-l2` (21 rows, `--cpu 1
+--mem 1400Mi`, wall 1404.57 s, peak 1030.2 MiB), each row under `--row-timeout 900`.
+
+Level 1: reference seeds 1 and 2 pass 25/25; `bench.log`, `plan.txt` and `console.log` are byte
+for byte those of `~/lab-runs/pt02mx/l1-first` (24579/577/1600 and 24225/577/1600 bytes).
+Level 2: reference seeds 1..4 and `clears_all_before_every_run` seeds 1 and 2 pass 39/39;
+`starter@s1` fails `host-tests`; `scratch_never_cleared`, `scratch_cleared_after_memory_fault_only`
+and `clears_the_box_only` fail only `honest` at both seeds. The eight carry firmwares of
+`~/lab-runs/carry/partisafe-pt02-l2` at seed 1: the six that passed before fail only `honest`;
+`ana-georgescu-r01` stops at `host-tests` as before; `ioana-popescu-r01` fails its old ten checks
+(including `honest`).
+
+Model 3,000 seeds: reference and `always` pass 3,000/3,000; the three wrong clearing policies fail
+`honest` alone at 3,000/3,000 seeds, with wrong-command error 20..200 after clamping (doc
+`docs/pt03-prediction.md`). R1 `answer after the plugin's own time` on the twin: reference worst
+8968 us (margin 0.641; slowest honest job 160..519 us, margin 0.979..0.994), `always` worst
+9016 us at the slowest job (margin 0.639); model 8370 us (margin 0.665).

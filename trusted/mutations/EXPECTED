@@ -62,6 +62,9 @@ faults_counted_for_ever: always=backoff,copy,deadline,honest,host-tests,object,q
 release_ignored: always=backoff,honest,quarantine,report,unprivileged,wall-write sometimes=-
 release_keeps_history: always=backoff,honest,quarantine,report,unprivileged,wall-write sometimes=-
 quarantined_plugin_runs: always=quarantine sometimes=-
+scratch_never_cleared: always=honest sometimes=- note=never clears the plugin's table in scratch[128..199]
+scratch_cleared_after_memory_fault_only: always=honest sometimes=- note=clears after a memory fault, not after a timeout or object fault
+clears_the_box_only: always=honest sometimes=- note=clears struct ps_box only, below byte 128
 timeout_not_counted: always=quarantine sometimes=-
 rejected_result_counted: always=backoff,deadline,honest,quarantine,report,unprivileged,wall-write sometimes=-
 fault_answered_twice: always=once sometimes=-
@@ -88,6 +91,7 @@ back_off_200ms: pass note=accepted alternative
 back_off_doubling: pass note=accepted alternative
 deadline_50ms: pass note=accepted alternative
 deadline_100ms: pass note=accepted alternative
+clears_all_before_every_run: pass note=accepted alternative
 A2: pass note=written from the statement alone (worker so04, design A2)
 B2: pass note=written from the statement alone (worker so04, design B2)
 ends2: pass note=written from the statement alone (worker so04, design ends2)

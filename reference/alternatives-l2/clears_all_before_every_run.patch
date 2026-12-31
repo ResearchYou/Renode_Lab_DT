@@ -1,0 +1,20 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -69,8 +69,6 @@
+ /* A fault or a missed deadline: rest, or give up on the plugin until a release. */
+ static void count_fault(void)
+ {
+-	/* the plugin's table in scratch may have been left half refreshed: clear it */
+-	memset(ps_scratch + 128, 0, PS_SCRATCH_LEN - 128);
+ 	uint32_t wait_ms = ps_after_fault(&own.health, k_uptime_get_32());
+ 
+ 	if (wait_ms == PS_QUARANTINE) {
+@@ -118,6 +116,8 @@
+ 		box->done = &done;
+ 		own.faulted = false;
+ 		k_sem_reset(&done);
++		/* clear the plugin's table in scratch before every run */
++		memset(ps_scratch + 128, 0, PS_SCRATCH_LEN - 128);
+ 		plugin_start(box);
+ 		bool late = k_sem_take(&done, K_MSEC(DEADLINE_MS)) != 0;
+ 

@@ -4,6 +4,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/app_memory/mem_domain.h>
 #include <zephyr/sys/libc-hooks.h>
+#include <string.h>
 #include "ps.h"
 
 #define PLUGIN_PRIO 5
@@ -71,6 +72,8 @@ static void plugin_start(struct ps_box *box)
 
 static void fault_or_timeout(void)
 {
+	/* the plugin's table in scratch may be left half refreshed: clear it */
+	memset(ps_scratch + 128, 0, PS_SCRATCH_LEN - 128);
 	uint32_t wait_ms = ps_after_fault(&own.health, k_uptime_get_32());
 
 	if (wait_ms == PS_QUARANTINE) {

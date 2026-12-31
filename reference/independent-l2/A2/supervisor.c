@@ -4,6 +4,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/app_memory/mem_domain.h>
 #include <zephyr/sys/libc-hooks.h>
+#include <string.h>
 #include "ps.h"
 
 #define PLUGIN_PRIO 5
@@ -105,6 +106,8 @@ void ps_supervisor(void)
 		box->done = &done;
 		own.faulted = false;
 		k_sem_reset(&done);
+		/* the plugin's table in scratch may be left half refreshed: clear it before every run */
+		memset(ps_scratch + 128, 0, PS_SCRATCH_LEN - 128);
 		plugin_start(box);
 
 		int ret = k_sem_take(&done, K_MSEC(DEADLINE_MS));

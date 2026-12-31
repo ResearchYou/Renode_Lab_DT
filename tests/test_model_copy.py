@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "trusted" / "model" / "parti.py"
-SHA256 = "e50dbcae7dcb764837c5d85eeb91e0d4e970dd65b7d1877e93c06e7a9cc47af6"
+SHA256 = "efe5a3d01c783a2765f197169c9c95fd89b4c977b059cbf086a9abf32140e9e4"
 
 
 def test_tree_model_is_the_copy_taken():

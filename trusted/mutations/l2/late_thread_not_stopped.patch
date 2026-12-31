@@ -1,14 +1,6 @@
 --- a/src/supervisor.c
 +++ b/src/supervisor.c
-@@ -4,6 +4,7 @@
- #include <zephyr/kernel.h>
- #include <zephyr/app_memory/mem_domain.h>
- #include <zephyr/sys/libc-hooks.h>
-+#include <string.h>
- #include "ps.h"
- 
- /* below the supervisor and the control loop, so that both can always take the processor back */
-@@ -23,7 +24,9 @@
+@@ -24,7 +24,9 @@
  
  /* given by the plugin when it has a result, or by the fault handler when it has died */
  static K_SEM_DEFINE(done, 0, 1);
@@ -18,7 +10,7 @@
  static struct k_mem_domain domain;
  
  int32_t ps_command(void)
-@@ -62,7 +65,10 @@
+@@ -63,7 +65,10 @@
  {
  	ARG_UNUSED(unused1);
  	ARG_UNUSED(unused2);
@@ -30,7 +22,7 @@
  }
  
  /* A fault or a missed deadline: rest, or give up on the plugin until a release. */
-@@ -80,18 +86,24 @@
+@@ -83,18 +88,24 @@
  /* A new thread for every job: nothing of the job before is left in it. */
  static void plugin_start(struct ps_box *box)
  {
@@ -61,7 +53,7 @@
  
  	wall_init();
  	for (;;) {
-@@ -111,20 +123,32 @@
+@@ -114,20 +125,32 @@
  			continue;
  		}
  		box->orders = job.orders;

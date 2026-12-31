@@ -28,7 +28,7 @@ RUN rm -f harness/tools/stage.sh harness/tools/run_cluster.sh harness/tools/type
           harness/tools/flown_margins.py \
     && rm -rf harness/given/tests \
     && rm -f harness/given/src/ps_pure.c harness/given/src/supervisor.c \
-    && if [ -d harness/level/firmware ]; then cp -r harness/level/firmware/. firmware_seed/; fi \
+    && if [ -d harness/level/firmware ]; then cp -r harness/level/firmware/. firmware_seed/ && cp harness/level/firmware/src/plugin.c harness/given/src/plugin.c; fi \
     && if [ -d harness/level/problem ]; then rm -rf problem_seed && mv harness/level/problem problem_seed; fi \
     && cp -r firmware_seed/. firmware/ \
     && chmod +x scripts/*.sh \

@@ -4,6 +4,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/app_memory/mem_domain.h>
 #include <zephyr/sys/libc-hooks.h>
+#include <string.h>
 #include "ps.h"
 
 /* below the supervisor and the control loop, so that both can always take the processor back */
@@ -68,6 +69,8 @@ static void plugin_entry(void *box, void *unused1, void *unused2)
 /* A fault or a missed deadline: rest, or give up on the plugin until a release. */
 static void count_fault(void)
 {
+	/* the plugin's table in scratch may have been left half refreshed: clear it */
+	memset(ps_scratch + 128, 0, PS_SCRATCH_LEN - 128);
 	uint32_t wait_ms = ps_after_fault(&own.health, k_uptime_get_32());
 
 	if (wait_ms == PS_QUARANTINE) {
