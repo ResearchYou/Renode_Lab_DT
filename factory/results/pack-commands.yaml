@@ -791,3 +791,21 @@ scenarios:
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/slidestage:ss09-l2
+  HALO:
+    worktree: ~/lab-wt/halo-sandbox
+    commit: 1fddf450708bde9422ef15d391a5821e065771fe
+    generator: 'python3 -B trusted/tests/pack.py {level} {out}'
+    note: 'levels 1-2, one pack a level: base + overlay/<label>; rows at phases 1250 and 8750, the control pair at 1250'
+    levels:
+      1:
+        pack: ~/lab-runs/hc25/pack/l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/halo:hc25-l1
+      2:
+        pack: ~/lab-runs/hc25/pack/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/halo:hc25-l2

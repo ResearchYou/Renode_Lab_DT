@@ -5539,12 +5539,12 @@
    "worktree": "~/lab-wt/halo-sandbox",
    "image": "halo",
    "images": {
-    "1": "hc24-l1",
-    "2": "hc24-l2"
+    "1": "hc25-l1",
+    "2": "hc25-l2"
    },
    "persona_images": [
-    "hc24-l1",
-    "hc24-l2"
+    "hc25-l1",
+    "hc25-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -5696,7 +5696,7 @@
    "carried": [],
    "error": null,
    "branch": "dev/halo-sandbox",
-   "commit": "d8bfba9da2d3d761441cd26b91357a64f574c0af",
+   "commit": "28bcb87c87ededfed893763699708bf3b2fd7910",
    "manifest": {
     "present": true,
     "id": "halo",
@@ -5798,8 +5798,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 50,
-    "mutants": 48,
+    "patches": 51,
+    "mutants": 49,
     "red_team": [
      {
       "name": "log_flood",
@@ -5839,13 +5839,13 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 37,
+      "killed": 38,
       "survives": 11,
       "solution": 2,
       "red_team": 2
      },
      "2": {
-      "killed": 47,
+      "killed": 48,
       "survives": 1,
       "solution": 2,
       "red_team": 2
@@ -5951,9 +5951,9 @@
      "trusted/harness/lab_results.py:154",
      "trusted/tools/halo_check.py:829"
     ],
-    "kit_version": "1.6.0",
+    "kit_version": "1.8.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
    },
    "run": {
     "sandbox": [
@@ -5978,8 +5978,8 @@
     ],
     "trusted_record": [
      "trusted/harness/lab_results.py:238",
-     "trusted/harness/test_lab_results.py:186",
-     "trusted/harness/test_lab_results.py:188",
+     "trusted/harness/test_lab_results.py:195",
+     "trusted/harness/test_lab_results.py:197",
      "trusted/harness/test_run_eval.py:247"
     ],
     "mutants_in_image": [],
@@ -6006,10 +6006,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "7927b25",
+     "commit": "1fddf450",
      "image": [
-      "halo:hc24-l1",
-      "halo:hc24-l2"
+      "halo:hc25-l1",
+      "halo:hc25-l2"
      ],
      "margins": [
       {
@@ -6021,8 +6021,8 @@
        "limit": 500.0,
        "worst": 100.443,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.7991
       },
       {
@@ -6034,8 +6034,8 @@
        "limit": 2.0,
        "worst": 0.706,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.647
       },
       {
@@ -6047,8 +6047,8 @@
        "limit": 1.8,
        "worst": 0.706,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.6078
       },
       {
@@ -6060,8 +6060,8 @@
        "limit": 1.4,
        "worst": 0.612,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.5629
       },
       {
@@ -6073,8 +6073,8 @@
        "limit": 350.0,
        "worst": 180.014,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.4857
       },
       {
@@ -6086,8 +6086,8 @@
        "limit": 100.0,
        "worst": -0.007,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 1.0001
       },
       {
@@ -6099,8 +6099,8 @@
        "limit": 2.0,
        "worst": 0.494,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.753
       },
       {
@@ -6112,8 +6112,8 @@
        "limit": 2.0,
        "worst": 0.501,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.7495
       },
       {
@@ -6125,8 +6125,8 @@
        "limit": 300.0,
        "worst": 21.129,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.9296
       },
       {
@@ -6138,8 +6138,8 @@
        "limit": 0.62,
        "worst": 0.4629,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.2534
       },
       {
@@ -6149,10 +6149,10 @@
        "unit": "ms",
        "sense": "max",
        "limit": 50.0,
-       "worst": 3.53,
-       "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "worst": 3.532,
+       "worst_draw": "reference@p8750",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.9294
       },
       {
@@ -6164,8 +6164,8 @@
        "limit": 250.0,
        "worst": 127.677,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.4893
       },
       {
@@ -6177,8 +6177,8 @@
        "limit": 250.0,
        "worst": 84.503,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.662
       },
       {
@@ -6190,8 +6190,8 @@
        "limit": 500.0,
        "worst": 100.443,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.7991
       },
       {
@@ -6203,8 +6203,8 @@
        "limit": 2.0,
        "worst": 0.706,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.647
       },
       {
@@ -6216,8 +6216,8 @@
        "limit": 1.8,
        "worst": 0.706,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.6078
       },
       {
@@ -6229,8 +6229,8 @@
        "limit": 1.4,
        "worst": 0.612,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.5629
       },
       {
@@ -6242,8 +6242,8 @@
        "limit": 350.0,
        "worst": 190.257,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.4564
       },
       {
@@ -6255,8 +6255,8 @@
        "limit": 100.0,
        "worst": -0.007,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 1.0001
       },
       {
@@ -6268,8 +6268,8 @@
        "limit": 2.0,
        "worst": 0.494,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.753
       },
       {
@@ -6281,8 +6281,8 @@
        "limit": 2.0,
        "worst": 0.501,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.7495
       },
       {
@@ -6294,8 +6294,8 @@
        "limit": 300.0,
        "worst": 21.129,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.9296
       },
       {
@@ -6307,8 +6307,8 @@
        "limit": 0.62,
        "worst": 0.4629,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.2534
       },
       {
@@ -6318,10 +6318,10 @@
        "unit": "ms",
        "sense": "max",
        "limit": 50.0,
-       "worst": 3.528,
-       "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "worst": 3.531,
+       "worst_draw": "reference@p8750",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.9294
       },
       {
@@ -6333,8 +6333,8 @@
        "limit": 250.0,
        "worst": 127.677,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.4893
       },
       {
@@ -6346,8 +6346,8 @@
        "limit": 1000.0,
        "worst": 91.785,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.9082
       },
       {
@@ -6359,8 +6359,8 @@
        "limit": 250.0,
        "worst": 84.503,
        "worst_draw": "reference@p1250",
-       "draws": 1,
-       "drawn": "runs of the reference: reference@p1250",
+       "draws": 3,
+       "drawn": "runs of the reference: reference@p1250, reference@p1250-again, reference@p8750",
        "margin": 0.662
       }
      ],
@@ -6399,18 +6399,18 @@
    },
    "on_disk": [
     {
-     "tag": "hc24-l1",
+     "tag": "hc25-l1",
      "level": "1",
-     "built_from": "7927b2513fe01e54ef83128b51a3f3112221d6b5",
+     "built_from": "1fddf450708bde9422ef15d391a5821e065771fe",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:581c9ba9c32b3dfc2d935b613048ea8361971617345a8af2fa76bc07f68f90b9",
-     "build_log": "/home/ultra/lab-runs/_builds/halo-hc24-l1-20261229T140850Z.json",
-     "older_digests": 1,
+     "digest": "sha256:6fb9183c17206844842b6dd58a009adbc664d075d4459c82ed9e7c020acf7d4b",
+     "build_log": "/home/ultra/lab-runs/hc25mx/build-l1.log",
+     "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -6436,7 +6436,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/hc24/mx-l1/p2/output/batch/starter@p1250",
+      "failed_run": "/home/ultra/lab-runs/hc25mx/l1-first/output/batch/starter@p1250",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -6457,8 +6457,8 @@
       "same": [
        {
         "pair": [
-         "hc24/pair-l1/p2 reference@p1250-again",
-         "hc24/pair-l1/p1 reference@p1250"
+         "hc25mx/l1-first reference@p1250",
+         "hc25mx/l1-first reference@p1250-again"
         ],
         "files": [
          "bc_evidence.log",
@@ -6471,8 +6471,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 48,
-      "judged": 48,
+      "expected": 49,
+      "judged": 49,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -6516,18 +6516,18 @@
      }
     },
     {
-     "tag": "hc24-l2",
+     "tag": "hc25-l2",
      "level": "2",
-     "built_from": "7927b2513fe01e54ef83128b51a3f3112221d6b5",
+     "built_from": "1fddf450708bde9422ef15d391a5821e065771fe",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:1471028d59143e5cd5c8d0e450526af44b071bf38918fc40856d433c627422ef",
-     "build_log": "/home/ultra/lab-runs/_builds/halo-hc24-l2-20261229T140959Z.json",
-     "older_digests": 1,
+     "digest": "sha256:283264a6003906068625646eb7811e941b24ca025e2e70f43032bc4ec8a7e168",
+     "build_log": "/home/ultra/lab-runs/hc25mx/build-l2.log",
+     "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -6553,7 +6553,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/hc24/mx-l2/p2/output/batch/starter@p1250",
+      "failed_run": "/home/ultra/lab-runs/hc25mx/l2-first/output/batch/starter@p1250",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -6570,8 +6570,8 @@
       "same": [
        {
         "pair": [
-         "hc24/pair-l2/p2 reference@p1250-again",
-         "hc24/pair-l2/p1 reference@p1250"
+         "hc25mx/l2-first reference@p1250",
+         "hc25mx/l2-first reference@p1250-again"
         ],
         "files": [
          "bc_evidence.log",
@@ -6584,8 +6584,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 48,
-      "judged": 48,
+      "expected": 49,
+      "judged": 49,
       "not_run": [],
       "partial": [],
       "one_setting": [],

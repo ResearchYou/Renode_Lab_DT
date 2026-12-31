@@ -37,7 +37,7 @@ scenarios:
     title: HALO
     personas: halo
     image: halo
-    record:    {worktree: ~/lab-wt/halo-sandbox, ref: d8bfba9d, images: {1: hc24-l1, 2: hc24-l2}}
+    record:    {worktree: ~/lab-wt/halo-sandbox, ref: 28bcb87c, images: {1: hc25-l1, 2: hc25-l2}}   # hc24 (d8bfba9d) until 31 Dec 21:41
   pressguard:
     title: PressGuard
     personas: pressguard

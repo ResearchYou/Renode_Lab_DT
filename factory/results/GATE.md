@@ -9,7 +9,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | AquaLine | record 14e3b87 (dev/aqualine-sched), level 1: aql27-l1, level 2: aql27-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VoltChain | record 2fb978f (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 7571d48 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| HALO | record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| HALO | record 28bcb87 (dev/halo-sandbox), level 1: hc25-l1, level 2: hc25-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 197dbc1 (audit/underdeck), level 1: ud16-l1, level 2: ud16-l2, level 3: ud16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 7733dc9 (audit/quakenet), level 1: qn25-l1, level 2: qn25-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -50,8 +50,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GhostTag | 7571d48 | 1 | `gt26-l1` | ef267c108a19 | f7b77a0 | no, but nothing that goes into the image differs |
 | GhostTag | 7571d48 | 2 | `gt26-l2` | 56352c9c61c0 | f7b77a0 | no, but nothing that goes into the image differs |
 | GhostTag | 7571d48 | 3 | `gt26` | eb56b6bba9a9 | f7b77a0 | no, but nothing that goes into the image differs |
-| HALO | d8bfba9 | 1 | `hc24-l1` | 581c9ba9c32b | 7927b25 | no, but nothing that goes into the image differs |
-| HALO | d8bfba9 | 2 | `hc24-l2` | 1471028d5914 | 7927b25 | no, but nothing that goes into the image differs |
+| HALO | 28bcb87 | 1 | `hc25-l1` | 6fb9183c1720 | 1fddf45 | no, but nothing that goes into the image differs |
+| HALO | 28bcb87 | 2 | `hc25-l2` | 283264a60039 | 1fddf45 | no, but nothing that goes into the image differs |
 | PressGuard | 00c84b7 | 1 | `ps20-l1` | 4ff5fef5020f | 37be7c9 | no, but nothing that goes into the image differs |
 | PressGuard | 00c84b7 | 2 | `ps20-l2` | 0cca008ae741 | 37be7c9 | no, but nothing that goes into the image differs |
 | PressGuard | 00c84b7 | 3 | `ps20-l3` | 3e899c81b9fd | 37be7c9 | no, but nothing that goes into the image differs |
@@ -201,33 +201,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt26-l2: gt26/l2-rows reference@s0 and gt26/l2-rows reference@s0-again left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
   - level 3: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt26: gt26/l3-rows reference@s0 and gt26/l3-rows reference@s0-again left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
 
-## HALO: record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2
+## HALO: record 28bcb87 (dev/halo-sandbox), level 1: hc25-l1, level 2: hc25-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 114 typed lines (firmware to reference/firmware), levels share this starter and reference: an upper bound for the lower level; limit 250
   - level 2: PASS. 114 typed lines (firmware to reference/firmware), levels share this starter and reference: an upper bound for the lower level; limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Source line, written by / Can participant firmware write or alter it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 48 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: ack_first, bad_op_ok, count_only_ok, dump_no_commands, dump_no_last, dump_slow, dump_stub, no_lock, param_ignored, param_index_64, ref_plus_b2); beside the mutants 2 red-team rows, 2 solutions
-  - level 2: PASS. 48 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: no_lock); beside the mutants 2 red-team rows, 2 solutions
+  - level 1: PASS. 49 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: ack_first, bad_op_ok, count_only_ok, dump_no_commands, dump_no_last, dump_slow, dump_stub, no_lock, param_ignored, param_index_64, ref_plus_b2); beside the mutants 2 red-team rows, 2 solutions
+  - level 2: PASS. 49 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: no_lock); beside the mutants 2 red-team rows, 2 solutions
 - (d) host/target split: **PASS**. no host suite: every check but build is judged from the run on the target (11 checks)
 - (e) void runs: **PASS**. infrastructure_error called at trusted/harness/lab_results.py:154, trusted/tools/halo_check.py:829
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 10 of 12 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 6 of 12 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. hc24-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1; hc24-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 0
-- (h) reference margin: **PASS**. measured on hc24-l1, hc24-l2; smallest margin: science largest coded block 25% (worst 0.4629, limit 0.62 of raw, 1 draws)
-- (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/lab_results.py:222, trusted/harness/run_eval.sh:76, trusted/harness/test_run_eval.py:2; the trusted files are compared at trusted/harness/lab_results.py:238, trusted/harness/test_lab_results.py:186, trusted/harness/test_lab_results.py:188, trusted/harness/test_run_eval.py:247, trusted-inputs is no declared check (reported on a difference)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on hc24-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1 (the persona image is now hc25-l1, hc25-l2); hc24-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 0 (the persona image is now hc25-l1, hc25-l2)
+- (h) reference margin: **PASS**. measured on hc25-l1, hc25-l2; smallest margin: science largest coded block 25% (worst 0.4629, limit 0.62 of raw, 3 draws)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/lab_results.py:222, trusted/harness/run_eval.sh:76, trusted/harness/test_run_eval.py:2; the trusted files are compared at trusted/harness/lab_results.py:238, trusted/harness/test_lab_results.py:195, trusted/harness/test_lab_results.py:197, trusted/harness/test_run_eval.py:247, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/lab_results.py:8, trusted/tools/run_end.py:28; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. hc24-l1 = commit 7927b25, digest 581c9ba9c32b (as the caller of lab build said); not the head d8bfba9, but nothing that goes into the image differs
-  - level 2: PASS. hc24-l2 = commit 7927b25, digest 1471028d5914 (as the caller of lab build said); not the head d8bfba9, but nothing that goes into the image differs
+  - level 1: PASS. hc25-l1 = commit 1fddf45, digest 6fb9183c1720 (as the caller of lab build said); not the head 28bcb87, but nothing that goes into the image differs
+  - level 2: PASS. hc25-l2 = commit 1fddf45, digest 283264a60039 (as the caller of lab build said); not the head 28bcb87, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. hc24-l1 581c9ba9c32b: reference passed 4, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
-  - level 2: PASS. hc24-l2 1471028d5914: reference passed 4, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
+  - level 1: PASS. hc25-l1 6fb9183c1720: reference passed 3, starter failed 2, 49 of 49 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
+  - level 2: PASS. hc25-l2 283264a60039: reference passed 3, starter failed 2, 49 of 49 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc24-l1: hc24/pair-l1/p2 reference@p1250-again and hc24/pair-l1/p1 reference@p1250 left the same evidence: bc_evidence.log, fc_console.log
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc24-l2: hc24/pair-l2/p2 reference@p1250-again and hc24/pair-l2/p1 reference@p1250 left the same evidence: bc_evidence.log, fc_console.log
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc25-l1: hc25mx/l1-first reference@p1250 and hc25mx/l1-first reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc25-l2: hc25mx/l2-first reference@p1250 and hc25mx/l2-first reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
 
 ## PressGuard: record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4
 
