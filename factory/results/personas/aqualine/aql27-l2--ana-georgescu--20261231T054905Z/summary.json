@@ -1,0 +1,188 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l2--ana-georgescu--20261231T054905Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 31.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 126,
+      "minutes": 31.5,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 622780,
+        "output": 4645,
+        "reasoning": 19476
+      },
+      "wall_seconds": 167.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 193587,
+        "output": 1330,
+        "reasoning": 765
+      },
+      "wall_seconds": 232.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T05:51:56Z",
+      "minute": 31.5,
+      "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+      "wall_seconds": 212.0,
+      "queue_seconds": 3.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 208.205,
+      "memory_peak_bytes": 928927744,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T05:51:21Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T05:51:32Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b"
+  ],
+  "tokens_total": {
+    "input": 816367,
+    "output": 5975,
+    "reasoning": 20241
+  },
+  "wall_seconds": 400.0,
+  "queue_seconds_total": 3.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 52,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First host check failed with a declaration-order error: I reset analyzer_valid in sched_init before its static declaration.",
+        "minutes": 1,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [],
+    "best_moment": "The first twin run came back 47 of 47 with clean retry, probe, busy and mirror numbers.",
+    "worst_moment": "The only hiccup was a one-line C declaration-order error in the host check; there was no real debugging session.",
+    "suggestions": [
+      "Fix the odd stray indentation/brace in actions.c around apply_control so the starter reads cleanly.",
+      "Clarify in the problem statement that alarm-triggered extra HMI writes are allowed and that the 1 s heartbeat cadence is judged by mean/max gap, not exactly once per second.",
+      "Real hardware would also surface UART framing/overrun errors; the emulated bus only signals a broken frame, which is cleaner than most students' real RS-485 experience."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and typed-line pace are artificial for an experienced engineer: my first block rewrote about 126 lines and was charged 32 minutes even though the design itself was straightforward.",
+      "The 10 twin runs are ample; one run was enough, and I never needed the two hints.",
+      "The 6 checks per block are generous for iterating on the host tests."
+    ],
+    "quote": "This is a well-specified, realistic Modbus RTU master exercise that I solved in one twin run; students will learn the real traps around retry timing, busy handling and probe scheduling."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

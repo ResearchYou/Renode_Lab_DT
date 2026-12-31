@@ -1,0 +1,238 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql27-l2--darius-stan--20261231T054555Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql27-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 80.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 27.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 257246,
+        "output": 2380,
+        "reasoning": 4184
+      },
+      "wall_seconds": 55.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 21,
+      "minutes": 21.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 236707,
+        "output": 1211,
+        "reasoning": 4396
+      },
+      "wall_seconds": 77.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 264583,
+        "output": 1549,
+        "reasoning": 1640
+      },
+      "wall_seconds": 41.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 186970,
+        "output": 505,
+        "reasoning": 224
+      },
+      "wall_seconds": 203.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T05:48:55Z",
+      "minute": 80.0,
+      "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+      "wall_seconds": 192.5,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 186.846,
+      "memory_peak_bytes": 981524480,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-31T05:46:33Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T05:46:36Z",
+      "exit_code": 1,
+      "wall_seconds": 11.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T05:47:36Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-31T05:48:41Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql27-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now aql27-l1, aql27-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b"
+  ],
+  "tokens_total": {
+    "input": 945506,
+    "output": 5645,
+    "reasoning": 10444
+  },
+  "wall_seconds": 378.3,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      4,
+      2,
+      3,
+      3,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "test_alarm_write failed because the schedule stub ignored due_us",
+        "minutes": 10,
+        "resolved_by": "reading the test_master failure messages"
+      }
+    ],
+    "confusing_terms": [
+      "T3.5",
+      "PDU",
+      "holding register vs coil",
+      "anti-windup",
+      "FC 0x10"
+    ],
+    "best_moment": "The twin run printed 47/47 PASS on the first submit, way faster than Codeforces.",
+    "worst_moment": "The problem.md is huge and I had to hunt for the two functions I actually needed to write.",
+    "suggestions": [
+      "Put the two functions to edit at the top of the statement with the exact rules, examples first.",
+      "Show one worked example of a Modbus frame and retry timing so C newbies can see the bytes."
+    ],
+    "session_rules": [
+      "Typing 27 lines took 27 minutes in block 1, the pace line counting felt weird.",
+      "The block clock and 40-line hard cap are fine but not explained by the lab itself."
+    ],
+    "quote": "Cool sim bro, mostly just rewrite two C files and the online judge gives you 47 checks."
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}

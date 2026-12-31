@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 3, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "test_alarm_write failed because the schedule stub ignored due_us", "minutes": 10, "resolved_by": "reading the test_master failure messages"}
+  ],
+  "confusing_terms": ["T3.5", "PDU", "holding register vs coil", "anti-windup", "FC 0x10"],
+  "best_moment": "The twin run printed 47/47 PASS on the first submit, way faster than Codeforces.",
+  "worst_moment": "The problem.md is huge and I had to hunt for the two functions I actually needed to write.",
+  "suggestions": ["Put the two functions to edit at the top of the statement with the exact rules, examples first.", "Show one worked example of a Modbus frame and retry timing so C newbies can see the bytes."],
+  "session_rules": ["Typing 27 lines took 27 minutes in block 1, the pace line counting felt weird.", "The block clock and 40-line hard cap are fine but not explained by the lab itself."],
+  "quote": "Cool sim bro, mostly just rewrite two C files and the online judge gives you 47 checks."
+}

@@ -367,7 +367,7 @@ scenarios:
         image: renode-lab/aqualine:aql27-l1
       2:
         pack: ~/lab-runs/aql27/pack/l2
-        rows: ['ROWS.tsv']
+        rows: ['ROWS.tsv', 'ROWS-seed.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/aqualine:aql27-l2
