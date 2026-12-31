@@ -431,6 +431,24 @@ scenarios:
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/medpanel:mp16-l2
+  GaraVoce:
+    worktree: ~/lab-wt/garavoce-marks
+    commit: afefc8f4fe9bfc1dddac1006ca1e6362acbf5afa
+    generator: 'python3 tests/mutations/pack.py {level} {out}'
+    note: 'levels 1-2, one pack a level; the images are of 8f154c16, which differs in docs, tests/mutations/pack.py and tests/test_pack.py only'
+    levels:
+      1:
+        pack: ~/lab-reports/20261225/B2-packs/l1-gv04
+        rows: ['~/lab-runs/gv06/pair-l1/ROWS.tsv', '~/lab-runs/gv06/refs-l1/ROWS.tsv', '~/lab-runs/gv06/mx-l1/ROWS.tsv']
+        given: []
+        expected: ['tests/mutations/EXPECTED']
+        image: renode-lab/garavoce:gv06-l1
+      2:
+        pack: ~/lab-reports/20261225/B2-packs/l2-gv04
+        rows: ['~/lab-runs/gv06/pair-l2/ROWS.tsv', '~/lab-runs/gv06/refs-l2/ROWS.tsv', '~/lab-runs/gv06/mx-l2/ROWS.tsv']
+        given: []
+        expected: ['tests/mutations/EXPECTED']
+        image: renode-lab/garavoce:gv06-l2
   MeterLink:
     worktree: ~/lab-wt/meterlink-scn
     commit: b1831cfe94f7edf8e2532df00e60180b486f648e
