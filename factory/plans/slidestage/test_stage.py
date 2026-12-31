@@ -101,10 +101,10 @@ ROWS = {
         "creeps_at_start_stop": ("deadline", "answers"),
         "accel_25_always": ("deadline", ""),
         "reports_target": ("reported", ""),
-        "pulses_without_enable": ("enable position", ""),
+        "pulses_without_enable": ("enable pause position", ""),
         "constant_example_table": ("deadline no-loss position reported", ""),
         "always_fault": ("answers soft-limit", ""),
-        "always_refused": ("answers position", ""),
+        "always_refused": ("answers enable no-loss pause position", ""),
     },
     2: {
         "no_ramp": ("answers no-loss path position reported stop", ""),
@@ -129,10 +129,10 @@ ROWS = {
         "gentle_stop": ("position slip stop", ""),
         "ignores_slip": ("answers reported slip", ""),
         "reports_target": ("reported", ""),
-        "pulses_without_enable": ("answers enable home path position reported slip", ""),
+        "pulses_without_enable": ("answers enable home path pause position reported slip", ""),
         "constant_example_table": ("deadline no-loss position reported", ""),
         "always_fault": ("answers soft-limit stop", ""),
-        "always_refused": ("answers home path position slip stop", ""),
+        "always_refused": ("answers enable home no-loss path pause position slip stop", ""),
     },
 }
 CASES = [(level, name) for level in ROWS for name in ROWS[level]]
@@ -345,7 +345,10 @@ def test_every_reason_names_a_time_and_none_is_a_raw_number(level):
             for check, why in stage.evaluate(stage.fly(plan, name), plan).items():
                 if why is None or why.startswith("two homes of axis"):
                     continue
-                assert re.search(r"\d+\.\d{6} s", why), (name, check, why)
+                if "could be judged:" in why:  # no situation of this check: no place in the log
+                    assert why.split(": ", 1)[1].startswith(("the home before", "the firmware", "the stage")), why
+                else:
+                    assert re.search(r"\d+\.\d{6} s", why), (name, check, why)
                 assert "[(" not in why and "limit None" not in why, (name, check, why)
 
 

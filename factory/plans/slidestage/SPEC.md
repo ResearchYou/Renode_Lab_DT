@@ -269,7 +269,9 @@ waits for "the first idle moment".
 every 100 ms. A firmware spinning on a register or the clock has never been flown; step 1
 measures the board's timer-interrupt latency and the cost of 40 virtual s, and step 4 sets the
 budget at three times the dearest accepted design and flies never-sleeping rows (the reference
-without timers, one polling the clock and one polling a switch).
+without timers, one polling the clock and one polling a switch). Set in step 4: 410 s at level 1
+and 430 s at level 2, no busy limit (`docs/MEASUREMENTS.md` of the scenario). A check that found none
+of its situations fails and says what was missing.
 
 ## 6. Mutants and accepted alternatives (predictions before any mutant runs in Renode)
 
@@ -328,13 +330,13 @@ below. Build, trusted-inputs and host-tests are left out.
 | Row | L | always | sometimes |
 |---|---|---|---|
 | `reports_target` | 1, 2 | reported | |
-| `pulses_without_enable` | 1 | enable, position | |
-| `pulses_without_enable` | 2 | answers, enable, home, path, position, reported, slip | |
+| `pulses_without_enable` | 1 | enable, position, pause | |
+| `pulses_without_enable` | 2 | answers, enable, home, path, pause, position, reported, slip | |
 | `constant_example_table` | 1, 2 | deadline, no-loss, position, reported | |
 | `always_fault` | 1 | answers, soft-limit | |
 | `always_fault` | 2 | answers, soft-limit, stop | |
-| `always_refused` | 1 | answers, position | |
-| `always_refused` | 2 | answers, home, path, position, slip, stop | |
+| `always_refused` | 1 | answers, enable, no-loss, pause, position | |
+| `always_refused` | 2 | answers, enable, home, no-loss, path, pause, position, slip, stop | |
 
 **Accepted alternatives** (pass every check on 1000 of 1000 seeds of both bases, 31 December)
 
