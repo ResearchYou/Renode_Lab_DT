@@ -1,0 +1,107 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/quiettick",
+ "from": "qt07d-l1",
+ "to": "qt09-l1",
+ "surface_sha256": "fa294af7089edbe408651ca70fd5bae2412b1f56f41c204ef38c4391c8498ff4",
+ "surface_files": 13,
+ "judged_runs": 11,
+ "same": 11,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 8,
+  "reason": "labkit 1.9.0: the paragraph on how a run is stopped (processor time, a jump to nowhere) says more; the bench's own stop after 2,000,000 instructions stood in the statement before"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    654240173
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    1182539319
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r02",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r03",
+   "seeds": [
+    943162915
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    741520719
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    1051924443
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    1861446803
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    938430106
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    1393563450
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "sofia-martins-r02",
+   "seeds": [
+    1504561249
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/quiettick-qt09-l1",
+ "written": "2026-12-31T22:48"
+}

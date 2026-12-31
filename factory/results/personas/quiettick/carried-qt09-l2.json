@@ -1,0 +1,79 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/quiettick",
+ "from": "qt07d-l2",
+ "to": "qt09-l2",
+ "surface_sha256": "b3b45b1722b11c50e40754884f355bdfba3063dcfe269170ffae2dc99577d97b",
+ "surface_files": 13,
+ "judged_runs": 7,
+ "same": 7,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 9,
+  "reason": "labkit 1.9.0: the paragraph on how a run is stopped (processor time, a jump to nowhere) says more; the bench's own stop after 2,000,000 instructions stood in the statement before"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    1361215002
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    1536304901
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    1363530353
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    2069310807
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    1978791465
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    1625813124
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    948872604
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/quiettick-qt09-l2",
+ "written": "2026-12-31T22:53"
+}
