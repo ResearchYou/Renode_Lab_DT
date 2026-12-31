@@ -17820,7 +17820,56 @@
     "pt01-l2"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "pt01-l1",
+     "level": "1",
+     "last_started": "20261231T113243Z",
+     "sessions": 3,
+     "personas": 3,
+     "passed": 3,
+     "passed_in_budget": 3,
+     "median_minutes_at_pass": 26.8,
+     "minutes_known": 3,
+     "mean_sus": 71.7,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 3,
+     "local_checks": 3,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 4
+    },
+    {
+     "tag": "pt01-l2",
+     "level": "2",
+     "last_started": "20261231T113835Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 16.4,
+     "minutes_known": 5,
+     "mean_sus": 65.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 4,
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 3,
+     "local_checks": 3,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
+    }
+   ],
    "carried": [],
    "error": null,
    "branch": "stm32f4/partisafe",
@@ -18355,7 +18404,10 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "pt01-l1",
+     "pt01-l2"
+    ],
     "tree_docs": [
      "pb06a-l1",
      "pb06a-l2",
@@ -19482,12 +19534,12 @@
    "worktree": "carpatsat-scn",
    "image": "carpatsat",
    "images": {
-    "1": "cs17-l1",
-    "2": "cs17-l2"
+    "1": "cs19-l1",
+    "2": "cs19-l2"
    },
    "persona_images": [
-    "cs17-l1",
-    "cs17-l2"
+    "cs19-l1",
+    "cs19-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -19639,7 +19691,7 @@
    "carried": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "cafe4a40931dcaf7774751dc2f59e765f12c76d1",
+   "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -19738,9 +19790,14 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 26,
-    "mutants": 26,
-    "red_team": [],
+    "patches": 29,
+    "mutants": 27,
+    "red_team": [
+     {
+      "name": "upper_ram",
+      "level": "2"
+     }
+    ],
     "solutions": [
      {
       "name": "alt1_ccsds_bits",
@@ -19810,11 +19867,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 8,
+      "killed": 9,
       "solution": 6
      },
      "2": {
-      "killed": 18,
+      "killed": 19,
+      "red_team": 1,
       "solution": 10
      }
     },
@@ -19825,8 +19883,11 @@
     "patches_without_row": [],
     "split_patches": [
      "fault_split",
+     "jump_to_nowhere",
+     "jump_to_nowhere",
      "planner_split",
-     "record_split"
+     "record_split",
+     "upper_ram"
     ],
     "host_suite": [
      "native-tests"
@@ -19846,14 +19907,14 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:117",
-     "trusted/tools/grade.py:172",
-     "trusted/tools/grade.py:258",
-     "trusted/tools/grade.py:263"
+     "trusted/tools/grade.py:118",
+     "trusted/tools/grade.py:173",
+     "trusted/tools/grade.py:259",
+     "trusted/tools/grade.py:264"
     ],
-    "kit_version": "1.7.0",
+    "kit_version": "1.8.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
    },
    "run": {
     "sandbox": [
@@ -19863,14 +19924,14 @@
     "other_user": [],
     "builds": [
      "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/grade.py:190",
+     "trusted/tools/grade.py:191",
      "trusted/tools/run_cluster.sh:23"
     ],
     "trusted_record": [
      "trusted/tools/checks.py:29",
      "trusted/tools/checks.py:67",
      "trusted/tools/checks.py:68",
-     "trusted/tools/grade.py:244"
+     "trusted/tools/grade.py:245"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -19880,11 +19941,11 @@
     "renode_starts": [
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:141",
+     "trusted/tools/grade.py:142",
      "trusted/tools/run_cluster.sh:57"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:230"
+     "trusted/tools/grade.py:231"
     ]
    },
    "machines": [
@@ -19898,10 +19959,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "c7206cc6",
+     "commit": "2ac7fe43",
      "image": [
-      "carpatsat:cs17-l1",
-      "carpatsat:cs17-l2"
+      "renode-lab/carpatsat:cs19-l1",
+      "renode-lab/carpatsat:cs19-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -20413,19 +20474,21 @@
      "cs17-l2"
     ],
     "tree_docs": [
-     "cs12-l1"
+     "cs12-l1",
+     "cs17-l2",
+     "k18-cs18-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "cs17-l1",
+     "tag": "cs19-l1",
      "level": "1",
-     "built_from": "c7206cc61d1ee345288ac96ca714e0b0c27e149b",
+     "built_from": "2ac7fe433761954a77f72767aee9c9f3823127c8",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:4f1c56b6b734bc5b8c1d85e50235f4dc233fd1823a5e536742e8dd0bd9afde39",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs17-l1-20261230T122000Z.json",
+     "digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+     "build_log": "/home/ultra/lab-runs/cs19mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -20455,7 +20518,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs17/l1-all/p1/output/batch/starter@s2",
+      "failed_run": "/home/ultra/lab-runs/cs19mx/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -20468,8 +20531,8 @@
       "same": [
        {
         "pair": [
-         "cs17/l1-all/p1 reference@s1",
-         "cs17/l1-all/p2 reference@s1-again"
+         "cs19mx/l1-first reference@s1",
+         "cs19mx/l1-first reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -20482,8 +20545,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 8,
-      "judged": 8,
+      "expected": 9,
+      "judged": 9,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -20531,13 +20594,13 @@
      }
     },
     {
-     "tag": "cs17-l2",
+     "tag": "cs19-l2",
      "level": "2",
-     "built_from": "c7206cc61d1ee345288ac96ca714e0b0c27e149b",
+     "built_from": "2ac7fe433761954a77f72767aee9c9f3823127c8",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:caabfa0a7aaa0b10b053d4f0276cb8c1e6a4a97229e03d3629ea05ccf872f954",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs17-l2-20261230T121903Z.json",
+     "digest": "sha256:d3b29301dc194f9236184a62a242057bb63ff7b8587f04c2716340d7bb1662b8",
+     "build_log": "/home/ultra/lab-runs/cs19mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -20572,7 +20635,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs17/l2-first/p1/output/batch/starter@s3",
+      "failed_run": "/home/ultra/lab-runs/cs19mx/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -20585,8 +20648,8 @@
       "same": [
        {
         "pair": [
-         "cs17/l2-first/p2 reference@s1-again",
-         "cs17/l2-first/p1 reference@s1"
+         "cs19mx/l2-first reference@s1",
+         "cs19mx/l2-first reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -20599,8 +20662,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 18,
-      "judged": 18,
+      "expected": 19,
+      "judged": 19,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -20609,8 +20672,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 1,
+       "judged": 1,
        "not_run": [],
        "partial": [],
        "one_setting": [],
