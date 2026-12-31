@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l2--ana-georgescu--20261231T155705Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/partisafe:pt02-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 11.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 47,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 357607,
+        "output": 4812,
+        "reasoning": 9878
+      },
+      "wall_seconds": 272.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T15:58:51Z",
+      "minute": 11.75,
+      "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+      "wall_seconds": 157.0,
+      "queue_seconds": 87.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 69.359,
+      "memory_peak_bytes": 923070464,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T15:58:45Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4"
+  ],
+  "tokens_total": {
+    "input": 357607,
+    "output": 4812,
+    "reasoning": 9878
+  },
+  "wall_seconds": 272.4,
+  "queue_seconds_total": 87.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "kept range in ps_layout_ok (understood from example E3, wording alone is terse)",
+      "'any three faults in a row' wording for the sliding 1000 ms window"
+    ],
+    "best_moment": "One clean pass: the safe-copy of box->cmd after abort killed the TOCTOU race without any special case.",
+    "worst_moment": "Noticing that the statement's 1000 ms window includes the fourth fault case (0, 900, 1800, 1900) and having to reason it out from the examples rather than the text.",
+    "suggestions": [
+      "State the sliding-window rule for quarantine directly in R15, not only through examples E6.",
+      "Mention in the statement that Zephyr maps .user_stacks automatically, so students do not add a redundant stack partition and hit alignment panics.",
+      "Note that the given PSFAULT printk in the fault path is not representative of interrupt latency on silicon."
+    ],
+    "session_rules": [
+      "The 80-line typing pace and 160-line block allowance were comfortable for this task; 47 lines were enough.",
+      "The block clock (20 min per block) felt arbitrary but did not affect the work when the task finished in one block.",
+      "One twin run was sufficient; having 10 runs and 6 checks per block meant I never had to ration them."
+    ],
+    "quote": "A tight, idiomatic Zephyr userspace/MPU problem that an experienced embedded engineer can finish in one sitting, and a good calibration exercise for mentors."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

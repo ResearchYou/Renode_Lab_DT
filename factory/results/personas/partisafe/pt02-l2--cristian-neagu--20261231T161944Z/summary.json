@@ -1,0 +1,150 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l2--cristian-neagu--20261231T161944Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt02-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 16.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 42,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 252273,
+        "output": 2570,
+        "reasoning": 2105
+      },
+      "wall_seconds": 174.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T16:20:53Z",
+      "minute": 16.8,
+      "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+      "wall_seconds": 75.4,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 69.72,
+      "memory_peak_bytes": 930082816,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4"
+  ],
+  "tokens_total": {
+    "input": 252273,
+    "output": 2570,
+    "reasoning": 2105
+  },
+  "wall_seconds": 174.0,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "MPU region/partition/memory domain wording",
+      "MMFAR",
+      "TOCTOU description"
+    ],
+    "best_moment": "Filling in the pure function and the supervisor loop and seeing 39/39 green on the very first twin run.",
+    "worst_moment": "Skimming a 300-line statement at 2 a.m. trying to figure out which TODOs actually mattered.",
+    "suggestions": [
+      "Put a short checklist of the exact level-2 TODOs at the top of the statement instead of burying them in prose."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and the typed-line pace/allowance felt artificial for a hackathon; I just wanted to keep iterating until green.",
+      "Only one run was needed, so the run budget was never a concern."
+    ],
+    "quote": "Read the spec once, fill in the two TODO spots, and it goes 39/39 on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

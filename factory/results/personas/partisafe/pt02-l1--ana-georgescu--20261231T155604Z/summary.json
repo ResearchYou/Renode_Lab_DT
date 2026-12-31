@@ -1,0 +1,198 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l1--ana-georgescu--20261231T155604Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/partisafe:pt02-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 32.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 60,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 254039,
+        "output": 1987,
+        "reasoning": 16691
+      },
+      "wall_seconds": 149.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 578373,
+        "output": 2650,
+        "reasoning": 2372
+      },
+      "wall_seconds": 406.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T15:58:51Z",
+      "minute": 30.0,
+      "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+      "wall_seconds": 78.9,
+      "queue_seconds": 65.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.259,
+      "memory_peak_bytes": 698355712,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T16:01:01Z",
+      "minute": 32.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+      "wall_seconds": 209.6,
+      "queue_seconds": 156.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 53.149,
+      "memory_peak_bytes": 945868800,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T15:58:14Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338"
+  ],
+  "tokens_total": {
+    "input": 832412,
+    "output": 4637,
+    "reasoning": 19063
+  },
+  "wall_seconds": 556.2,
+  "queue_seconds_total": 222.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      1,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "K_MEM_PARTITION_DEFINE failed to build because its register-level static assertion is not constant when the partition base is a linker symbol such as ps_scratch or ps_plugin_stack; I replaced the macro with plain static struct k_mem_partition initializers",
+        "minutes": 5,
+        "resolved_by": "compiler error and manual partition structs"
+      }
+    ],
+    "confusing_terms": [
+      "release flag in struct ps_job: described but not used by any level-1 rule or check"
+    ],
+    "best_moment": "Seeing all 25 points turn green on the second twin run after the manual partition structs fixed the build.",
+    "worst_moment": "The first twin run spending several minutes only to fail to compile on a static assertion inside a Zephyr MPU header.",
+    "suggestions": [
+      "Document that K_MEM_PARTITION_DEFINE cannot be used with relocatable linker-symbol bases on this ARM MPU setup, or ship a helper macro that skips the constant static assertion.",
+      "Explain briefly why the release flag exists at level 1 if it is not used yet."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and the typing-line pace interrupt a natural fast session; I would rather work continuously and let the harness measure time.",
+      "The 10-run budget and separate check command were sensible; check saved a twin run by catching the pure-function errors natively."
+    ],
+    "quote": "If you know Zephyr memory domains, it is a clean one-evening lab, with one annoying MPU macro trap that the toolchain should explain better."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

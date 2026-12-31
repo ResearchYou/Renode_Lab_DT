@@ -1,0 +1,175 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l1--cristian-neagu--20261231T160537Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt02-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 38.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 97,
+      "minutes": 38.8,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 643565,
+        "output": 5084,
+        "reasoning": 9325
+      },
+      "wall_seconds": 763.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T16:10:34Z",
+      "minute": 36.4,
+      "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+      "wall_seconds": 362.7,
+      "queue_seconds": 347.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.851,
+      "memory_peak_bytes": 757477376,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T16:16:46Z",
+      "minute": 38.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+      "wall_seconds": 88.1,
+      "queue_seconds": 35.8,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 52.252,
+      "memory_peak_bytes": 916381696,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338"
+  ],
+  "tokens_total": {
+    "input": 643565,
+    "output": 5084,
+    "reasoning": 9325
+  },
+  "wall_seconds": 763.0,
+  "queue_seconds_total": 383.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 42,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "K_MEM_PARTITION_DEFINE failed with a static assertion because ps_scratch is a linker symbol, and FLASH_BASE clashed with the STM32 header",
+        "minutes": 5,
+        "resolved_by": "reading output/build.log and switching to runtime-filled k_mem_partition structs"
+      }
+    ],
+    "confusing_terms": [
+      "memory domain vs partition",
+      "K_MEM_PARTITION_DEFINE constant-address requirement",
+      "TOCTOU ordering vs the done semaphore"
+    ],
+    "best_moment": "Second run came back 25/25 with every twin check green and the simulation finishing in 6.1 s.",
+    "worst_moment": "The report only showed one truncated compiler line for the static assertion, so I had to open build.log to see which macro expanded wrong.",
+    "suggestions": [
+      "Show the first few lines of the compiler error in the report instead of a single truncated line.",
+      "Mention in the starter that K_MEM_PARTITION_DEFINE needs compile-time constant addresses, since ps_scratch is a symbol."
+    ],
+    "session_rules": [
+      "The typing pace made two quick edits suddenly cost almost 40 minutes of character time; counting deleted lines as free helped when trimming.",
+      "Twin queue time was not counted, which was fair, but the block limit and allowance message could be clearer before the first run."
+    ],
+    "quote": "It's a tight little Zephyr wall-building puzzle: I got all 25 points in two runs, just wish the build error wasn't hidden behind one truncated line."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

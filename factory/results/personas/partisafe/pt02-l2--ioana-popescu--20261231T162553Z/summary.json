@@ -1,0 +1,187 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l2--ioana-popescu--20261231T162553Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt02-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 40.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 13,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 221894,
+        "output": 2096,
+        "reasoning": 1210
+      },
+      "wall_seconds": 506.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 26,
+      "minutes": 20.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 129935,
+        "output": 1840,
+        "reasoning": 1371
+      },
+      "wall_seconds": 551.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T16:34:35Z",
+      "minute": 40.8,
+      "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+      "wall_seconds": 528.3,
+      "queue_seconds": 458.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 69.495,
+      "memory_peak_bytes": 930267136,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T16:27:13Z",
+      "exit_code": 0,
+      "wall_seconds": 423.7,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4"
+  ],
+  "tokens_total": {
+    "input": 351829,
+    "output": 3936,
+    "reasoning": 2581
+  },
+  "wall_seconds": 1058.3,
+  "queue_seconds_total": 458.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 41,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the supervisor TODOs and how quarantine, release and the timeout counting interact; I reread the rules section carefully before typing anything",
+        "minutes": 12,
+        "resolved_by": "problem.md rules R10-R16"
+      }
+    ],
+    "confusing_terms": [
+      "TOCTOU",
+      "quarantine window (1000 ms included)",
+      "kernel object oops reason 3",
+      "memory domain partition vs tenant",
+      "back-off vs deadline"
+    ],
+    "best_moment": "Seeing the complete run pass on the first twin run after only one careful edit to the supervisor, with 39/39 points.",
+    "worst_moment": "Staring at the supervisor.c TODOs and worrying that I had missed a race between k_sem_take, k_thread_abort and the TOCTOU write.",
+    "suggestions": [
+      "Add a short diagram or pseudo-code sketch for the supervisor answer path (fault, timeout, reject, quarantine, release) in the starter comments.",
+      "In the statement, put a small example of the three-fault quarantine window with a timeout and a rejection mixed in, since that took me the longest to reason through.",
+      "Explain 'copy' / TOCTOU with a one-line timeline of the box->cmd changes."
+    ],
+    "session_rules": [
+      "The typing pace of about 25 lines per 20-minute block was tight for the supervisor edit; I used 26 lines and it cost 20.8 minutes.",
+      "The block clock is a bit stressful because it charges extra minutes for going over the pace, though the hard 50-line allowance was fine.",
+      "The native check took much longer than a minute the first time and ended up in the background.",
+      "I did not need any hints, but knowing I had six available was reassuring."
+    ],
+    "quote": "It looks scary at first, especially the supervisor, but if you read the rules section carefully once the actual code is short and the twin tells you exactly what passed."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

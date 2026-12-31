@@ -1,0 +1,206 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l1--darius-stan--20261231T154251Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt02-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 53.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 22,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 583188,
+        "output": 4213,
+        "reasoning": 12858
+      },
+      "wall_seconds": 731.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 31.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 219195,
+        "output": 1541,
+        "reasoning": 2155
+      },
+      "wall_seconds": 112.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T15:43:27Z",
+      "minute": 0.0,
+      "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+      "wall_seconds": 662.2,
+      "queue_seconds": 622.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 39.483,
+      "memory_peak_bytes": 736210944,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T15:55:26Z",
+      "minute": 53.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+      "wall_seconds": 84.0,
+      "queue_seconds": 31.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 52.489,
+      "memory_peak_bytes": 923262976,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T15:54:49Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338"
+  ],
+  "tokens_total": {
+    "input": 802383,
+    "output": 5754,
+    "reasoning": 15013
+  },
+  "wall_seconds": 844.3,
+  "queue_seconds_total": 654.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 53,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Problem statement is very long and full of C/kernel terms I didn't know; I only got moving after skimming the examples and the jobs table.",
+        "minutes": 15,
+        "resolved_by": "reading the examples E1-E5 and the 'Where to start' steps"
+      }
+    ],
+    "confusing_terms": [
+      "memory domain",
+      "MPU partition",
+      "K_USER",
+      "K_INHERIT_PERMS",
+      "z_libc_partition",
+      "MMFAR",
+      "TOCTOU",
+      "k_mem_domain_add_thread",
+      "held command"
+    ],
+    "best_moment": "Seeing all 12 checks turn green on the first real twin run after only fixing the pure functions and writing the supervisor.",
+    "worst_moment": "The run tool refusing to start because my supervisor made the block exceed the typed-line allowance and I had to revert it.",
+    "suggestions": [
+      "Put a short 'start here' example of the supervisor skeleton near the top, the kernel calls table is buried too deep.",
+      "The problem statement could be half as long; examples were the only thing I actually read."
+    ],
+    "session_rules": [
+      "The typing pace of 20 lines per block is way too low for C boilerplate; writing one file reset my block to 107 lines and I had to throw it away and squeeze the code onto fewer lines.",
+      "The block clock counting extra typed lines as extra minutes makes a rewrite cost more than a run."
+    ],
+    "quote": "It's basically submit-and-read-the-verdict like Codeforces, once you survive the wall of text, and the twin is actually pretty cool."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

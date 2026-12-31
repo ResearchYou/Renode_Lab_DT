@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["MPU region/partition/memory domain wording", "MMFAR", "TOCTOU description"],
+  "best_moment": "Filling in the pure function and the supervisor loop and seeing 39/39 green on the very first twin run.",
+  "worst_moment": "Skimming a 300-line statement at 2 a.m. trying to figure out which TODOs actually mattered.",
+  "suggestions": ["Put a short checklist of the exact level-2 TODOs at the top of the statement instead of burying them in prose."],
+  "session_rules": ["The 20-minute blocks and the typed-line pace/allowance felt artificial for a hackathon; I just wanted to keep iterating until green.", "Only one run was needed, so the run budget was never a concern."],
+  "quote": "Read the spec once, fill in the two TODO spots, and it goes 39/39 on the first run."
+}

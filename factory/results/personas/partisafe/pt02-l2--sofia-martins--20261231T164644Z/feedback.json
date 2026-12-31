@@ -1,0 +1,49 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 29,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 3, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Understanding the toctou rule: the table says the plugin writes 1800 after signalling, and the answer section says the number applied and answered must be the number checked, while the free design choices say either waiting on the semaphore or the thread end is accepted. I reread this several times before deciding to sleep 1 ms, abort, then read once.",
+      "minutes": 8,
+      "resolved_by": "problem.md 'R12' and 'Free design choices'"
+    },
+    {
+      "what": "Some log-field names (PEEK, npriv, tid) and abbreviations (MPU, MMFAR, TOCTOU) appear only in examples or briefly in the Terms table; I had to infer from the sample bench.log what PEEK and npriv mean.",
+      "minutes": 5,
+      "resolved_by": "renode/README.md and problem.md examples"
+    }
+  ],
+  "confusing_terms": [
+    "PEEK (shown only in the bench.log example, not in the Terms table)",
+    "npriv (shown in RUN examples and R2, never defined explicitly)",
+    "tid (inferred as thread id from context)",
+    "toctou timing wording (when the 1800 write is allowed relative to abort)",
+    "void run and marker definitions were clear in Terms, but dense to read on first pass"
+  ],
+  "best_moment": "Seeing the twin report 39 of 39 points and 18 of 18 checks green on my first run after working through the equations and state machine carefully.",
+  "worst_moment": "Rereading the toctou paragraph repeatedly because it did not state plainly whether returning the original curve or rejecting 1800 was the expected answer.",
+  "suggestions": [
+    "Add PEEK and npriv to the Terms table and define them explicitly.",
+    "State in the toctou job row that rejecting the overwritten value with REJECT is the expected/accepted outcome, or clarify both accepted strategies in one place.",
+    "In the starter TODO for ps_after_fault, mention that the history must keep the last two fault times after a non-quarantining third fault, since that is easy to miss.",
+    "Consider a short note that the timeout and back-off choices only need to lie inside the given ranges rather than matching a hidden value."
+  ],
+  "session_rules": [
+    "The 30-line-per-block typing pace made me feel rushed even though I solved the lab in one block: I typed 43 lines and the block was charged 28.7 minutes.",
+    "It was not immediately clear from the first block message that the session would end as soon as all checks passed, so I did not budget my reading and typing across blocks."
+  ],
+  "quote": "The statement is dense and has a few undefined log-field names, but once you map every rule to the pure functions and the supervisor state machine, it is a very satisfying first-try pass."
+}

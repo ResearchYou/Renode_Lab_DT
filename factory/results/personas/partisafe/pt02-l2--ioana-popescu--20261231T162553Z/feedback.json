@@ -1,0 +1,35 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 41,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding the supervisor TODOs and how quarantine, release and the timeout counting interact; I reread the rules section carefully before typing anything", "minutes": 12, "resolved_by": "problem.md rules R10-R16"}
+  ],
+  "confusing_terms": ["TOCTOU", "quarantine window (1000 ms included)", "kernel object oops reason 3", "memory domain partition vs tenant", "back-off vs deadline"],
+  "best_moment": "Seeing the complete run pass on the first twin run after only one careful edit to the supervisor, with 39/39 points.",
+  "worst_moment": "Staring at the supervisor.c TODOs and worrying that I had missed a race between k_sem_take, k_thread_abort and the TOCTOU write.",
+  "suggestions": [
+    "Add a short diagram or pseudo-code sketch for the supervisor answer path (fault, timeout, reject, quarantine, release) in the starter comments.",
+    "In the statement, put a small example of the three-fault quarantine window with a timeout and a rejection mixed in, since that took me the longest to reason through.",
+    "Explain 'copy' / TOCTOU with a one-line timeline of the box->cmd changes."
+  ],
+  "session_rules": [
+    "The typing pace of about 25 lines per 20-minute block was tight for the supervisor edit; I used 26 lines and it cost 20.8 minutes.",
+    "The block clock is a bit stressful because it charges extra minutes for going over the pace, though the hard 50-line allowance was fine.",
+    "The native check took much longer than a minute the first time and ended up in the background.",
+    "I did not need any hints, but knowing I had six available was reassuring."
+  ],
+  "quote": "It looks scary at first, especially the supervisor, but if you read the rules section carefully once the actual code is short and the twin tells you exactly what passed."
+}

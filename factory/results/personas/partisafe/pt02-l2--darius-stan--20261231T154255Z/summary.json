@@ -1,0 +1,188 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l2--darius-stan--20261231T154255Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt02-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 42.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 172244,
+        "output": 1256,
+        "reasoning": 2073
+      },
+      "wall_seconds": 46.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 22,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 217709,
+        "output": 1799,
+        "reasoning": 997
+      },
+      "wall_seconds": 731.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T15:43:54Z",
+      "minute": 42.0,
+      "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+      "wall_seconds": 714.4,
+      "queue_seconds": 644.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 69.876,
+      "memory_peak_bytes": 935280640,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T15:43:29Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4"
+  ],
+  "tokens_total": {
+    "input": 389953,
+    "output": 3055,
+    "reasoning": 3070
+  },
+  "wall_seconds": 777.7,
+  "queue_seconds_total": 644.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 42,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      3,
+      2,
+      3,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "The statement was way too long and full of C/Zephyr words (memory domain, partition, MMFAR, semaphore grants). I mostly guessed from the TODO comments and the starter code instead of reading it.",
+        "minutes": 15,
+        "resolved_by": "reading starter code and the Where to start list"
+      }
+    ],
+    "confusing_terms": [
+      "memory domain",
+      "partition vs region",
+      "grant on kernel object",
+      "MMFAR",
+      "TOCTOU",
+      "unprivileged thread",
+      "quarantine window"
+    ],
+    "best_moment": "First twin submit came back 39/39, that was a nice surprise.",
+    "worst_moment": "Waiting forever for the twin run to finish while the report was still empty.",
+    "suggestions": [
+      "Too much text in problem.md, put a short version first with the exact answer fields and constraints.",
+      "Explain Zephyr user threads and memory domains in one small C example instead of jargon tables.",
+      "Show a minimal supervisor loop skeleton in the starter, the TODO is not enough when you have never seen C threads."
+    ],
+    "session_rules": [
+      "Typing pace counted in lines is weird for C where formatting takes lines; deleting being free helped.",
+      "The 11 minute twin wait was not counted in session time, which is fair, but the run-twin tool itself could show progress.",
+      "One twin run per block would be tight if it did not pass first try."
+    ],
+    "quote": "It is a cool simulator and I passed first try, but the problem text is way too much reading for a Saturday night."
+  },
+  "feedback_problems": [],
+  "sus": 37.5
+}

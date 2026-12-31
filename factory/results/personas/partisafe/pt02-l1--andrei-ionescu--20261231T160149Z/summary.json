@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l1--andrei-ionescu--20261231T160149Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/partisafe:pt02-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 26.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 94,
+      "minutes": 26.9,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 239216,
+        "output": 3219,
+        "reasoning": 15659
+      },
+      "wall_seconds": 972.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T16:09:06Z",
+      "minute": 26.86,
+      "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+      "wall_seconds": 511.7,
+      "queue_seconds": 459.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 52.405,
+      "memory_peak_bytes": 955551744,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dc7da64cfb935db6cf81dc403069a9bbbc50aeb86b71d894a2ed20adfc110338"
+  ],
+  "tokens_total": {
+    "input": 239216,
+    "output": 3219,
+    "reasoning": 15659
+  },
+  "wall_seconds": 972.5,
+  "queue_seconds_total": 459.3,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 27,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "memory domain",
+      "z_libc_partition",
+      "K_MEM_PARTITION_P_RX_U_RX",
+      "K_INHERIT_PERMS",
+      "devicetree",
+      "Kconfig"
+    ],
+    "best_moment": "The first twin run came back 25/25 with every check green, so my whole domain and thread design was right without even needing a debug print.",
+    "worst_moment": "Skimming the Zephyr kernel-call table and guessing the exact partition attribute names and whether z_libc_partition would even link.",
+    "suggestions": [
+      "Show a tiny Zephyr memory-domain example in the statement, the way STM32 docs show the MPU register calls.",
+      "Make the build fail with a clearer message when a partition base is not aligned for the declared size."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and the 140-line hard typing allowance do not match how I write firmware: I dumped the whole supervisor in one go and got charged 27 minutes for block 1.",
+      "Twelve runs is plenty for level 1; I used one. Six checks per block is fine.",
+      "The 150-minute total budget was far more than this task needed once the Zephyr calls were spelled out in the statement."
+    ],
+    "quote": "It is a nice embedded userspace sandbox, but read the Zephyr kernel-call table carefully and write the domain in one pass or the tooling will make you hunt for macro names."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

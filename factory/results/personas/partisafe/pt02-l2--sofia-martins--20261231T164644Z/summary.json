@@ -1,0 +1,175 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt02-l2--sofia-martins--20261231T164644Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/partisafe:pt02-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 28.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 246752,
+        "output": 4051,
+        "reasoning": 4279
+      },
+      "wall_seconds": 386.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T16:51:15Z",
+      "minute": 28.67,
+      "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+      "wall_seconds": 76.3,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 70.2,
+      "memory_peak_bytes": 921845760,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T16:50:55Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt02-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "b123c476d810481515dd1145eb01d66c94c1aa3e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on pt01-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2); pt01-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt02-l1, pt02-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt02mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fd816507a0a1cdf7c64a0ebde12734934f92a95ab34a06d756897eb2e86322e4"
+  ],
+  "tokens_total": {
+    "input": 246752,
+    "output": 4051,
+    "reasoning": 4279
+  },
+  "wall_seconds": 386.8,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 29,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      3,
+      3,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding the toctou rule: the table says the plugin writes 1800 after signalling, and the answer section says the number applied and answered must be the number checked, while the free design choices say either waiting on the semaphore or the thread end is accepted. I reread this several times before deciding to sleep 1 ms, abort, then read once.",
+        "minutes": 8,
+        "resolved_by": "problem.md 'R12' and 'Free design choices'"
+      },
+      {
+        "what": "Some log-field names (PEEK, npriv, tid) and abbreviations (MPU, MMFAR, TOCTOU) appear only in examples or briefly in the Terms table; I had to infer from the sample bench.log what PEEK and npriv mean.",
+        "minutes": 5,
+        "resolved_by": "renode/README.md and problem.md examples"
+      }
+    ],
+    "confusing_terms": [
+      "PEEK (shown only in the bench.log example, not in the Terms table)",
+      "npriv (shown in RUN examples and R2, never defined explicitly)",
+      "tid (inferred as thread id from context)",
+      "toctou timing wording (when the 1800 write is allowed relative to abort)",
+      "void run and marker definitions were clear in Terms, but dense to read on first pass"
+    ],
+    "best_moment": "Seeing the twin report 39 of 39 points and 18 of 18 checks green on my first run after working through the equations and state machine carefully.",
+    "worst_moment": "Rereading the toctou paragraph repeatedly because it did not state plainly whether returning the original curve or rejecting 1800 was the expected answer.",
+    "suggestions": [
+      "Add PEEK and npriv to the Terms table and define them explicitly.",
+      "State in the toctou job row that rejecting the overwritten value with REJECT is the expected/accepted outcome, or clarify both accepted strategies in one place.",
+      "In the starter TODO for ps_after_fault, mention that the history must keep the last two fault times after a non-quarantining third fault, since that is easy to miss.",
+      "Consider a short note that the timeout and back-off choices only need to lie inside the given ranges rather than matching a hidden value."
+    ],
+    "session_rules": [
+      "The 30-line-per-block typing pace made me feel rushed even though I solved the lab in one block: I typed 43 lines and the block was charged 28.7 minutes.",
+      "It was not immediately clear from the first block message that the session would end as soon as all checks passed, so I did not budget my reading and typing across blocks."
+    ],
+    "quote": "The statement is dense and has a few undefined log-field names, but once you map every rule to the pure functions and the supervisor state machine, it is a very satisfying first-try pass."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

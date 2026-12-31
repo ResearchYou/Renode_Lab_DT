@@ -1,0 +1,35 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "kept range in ps_layout_ok (understood from example E3, wording alone is terse)",
+    "'any three faults in a row' wording for the sliding 1000 ms window"
+  ],
+  "best_moment": "One clean pass: the safe-copy of box->cmd after abort killed the TOCTOU race without any special case.",
+  "worst_moment": "Noticing that the statement's 1000 ms window includes the fourth fault case (0, 900, 1800, 1900) and having to reason it out from the examples rather than the text.",
+  "suggestions": [
+    "State the sliding-window rule for quarantine directly in R15, not only through examples E6.",
+    "Mention in the statement that Zephyr maps .user_stacks automatically, so students do not add a redundant stack partition and hit alignment panics.",
+    "Note that the given PSFAULT printk in the fault path is not representative of interrupt latency on silicon."
+  ],
+  "session_rules": [
+    "The 80-line typing pace and 160-line block allowance were comfortable for this task; 47 lines were enough.",
+    "The block clock (20 min per block) felt arbitrary but did not affect the work when the task finished in one block.",
+    "One twin run was sufficient; having 10 runs and 6 checks per block meant I never had to ration them."
+  ],
+  "quote": "A tight, idiomatic Zephyr userspace/MPU problem that an experienced embedded engineer can finish in one sitting, and a good calibration exercise for mentors."
+}

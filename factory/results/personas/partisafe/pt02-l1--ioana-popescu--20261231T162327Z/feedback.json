@@ -1,0 +1,47 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 94,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Writing the memory domain and K_MEM_PARTITION_DEFINE: the macro's static assertion failed because I passed the address of ps_scratch, so I had to use runtime-filled struct k_mem_partition values instead.",
+      "minutes": 35,
+      "resolved_by": "the compiler error in build.log and re-reading the kernel calls table"
+    }
+  ],
+  "confusing_terms": [
+    "memory domain and partition attributes",
+    "K_MEM_PARTITION_P_RW_U_RW",
+    "K_INHERIT_PERMS",
+    "z_libc_partition",
+    "MMFAR",
+    "TOCTOU",
+    "held command",
+    "kernel object grant"
+  ],
+  "best_moment": "Seeing all twelve checks turn green at once after fixing the partition setup, especially unprivileged and heartbeat.",
+  "worst_moment": "Getting a static assertion error from inside Zephyr's arm_mpu_v7m.h that did not really explain that the partition start had to be a compile-time constant.",
+  "suggestions": [
+    "Add a short note near K_MEM_PARTITION_DEFINE that a symbol address may fail its BUILD_ASSERT and that a runtime-filled struct k_mem_partition is a valid alternative.",
+    "Mention in the statement that the libc partition must be added only when CONFIG_NEED_LIBC_MEM_PARTITION is defined.",
+    "The domain/layout rules could come with one small worked example of a legal plugin domain."
+  ],
+  "session_rules": [
+    "The typing pace of 25 lines per 20-minute block was tight; writing the supervisor in one go took 39 minutes because I went over the pace.",
+    "The blocks and the hard 50-line allowance made me squeeze code onto fewer lines, which felt a bit artificial compared with normal lab work.",
+    "The twin was busy for 14 minutes on one run; that wait was not counted, which was fair."
+  ],
+  "quote": "The lab is long and the MPU part is hard if you have never seen Zephyr userspace, but it is very satisfying when the plugin finally runs safely behind the wall."
+}
