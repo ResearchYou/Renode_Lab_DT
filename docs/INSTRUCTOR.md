@@ -49,8 +49,13 @@ that verifies, ignores the result and still answers right would have to know whi
 ## Limits, margins and what a run costs
 
 `docs/margins.json` is written by `trusted/tools/margins.py` from winters of the reference; the Reference
-column is the worst of the 25 winters flown on `sp19-l1` (seeds in the file). They hold for `sp21-l1`, the
-image of record: at seeds 11 and 47 the logs of all five boards and the witness are byte for byte those of `sp19-l1`.
+column is the worst of the 25 winters flown on `sp21-l1`, the image of record (seeds in the file). Its processor
+seconds went up to 381 on a full cluster (269 on `sp19-l1`).
+
+**A seed repeats a winter's verdict, not always its milliseconds.** Of 22 winters flown on `sp19-l1` and `sp21-l1`, six
+differ from the middle of a transfer on: one machine's times move by one quantum (0.5 ms), twice by a part of
+it, and the others follow. Flown again on `sp21-l1`, those six are byte for byte those of `sp19-l1`. No verdict and no
+margin changed. No other scenario shows this (315 pairs); the cause is being looked for (`rep1`, 31 December).
 
 | Check | Limit | Where it comes from | Reference |
 |---|---|---|---|
@@ -60,7 +65,7 @@ image of record: at seeds 11 and 47 the logs of all five boards and the witness 
 | `no-silence` | 25 s between two frames | five HELLO periods | at most 5.5 s |
 | `erase-discipline` | 4 erases of the journal | 511 records a page; 73 blocks an image, 3 images | 0 |
 | `rollback` | 3 starts | counted by the given bootloader | 3 |
-| `run-completes` | 1000 s of processor time | 3.3 to 4.7 times the reference | 214 to 307 s, by the load of the cluster |
+| `run-completes` | 1000 s of processor time | 2.6 to 4.7 times the reference | 214 to 381 s, by the load of the cluster |
 
 The airtime limit is 1.75 (57344 B for one image, 116480 B for two), moved from 1.6 by the
 reviewer's decision on measurements only. On the 33 reference rows flown on `sp16-l1` (the 25
