@@ -48,6 +48,10 @@ the **run** fails; `native-tests` alone does not count. `redteam/` holds three f
 
 ## Runs
 
+**`vg12-l1`, `vg12-l2`, `vg12-l3`** (31 December, commit `cb817b8c`, labkit 1.8.0, `0x300` counted from 46 ms on, budget 240 s), every row
+at seeds 101 and 202, 441 runs in `~/lab-runs/vg12mx`: no mismatch at any level. A check of the run kills 56, 66 and 82 mutants, none
+survives; the red team's 2, 2 and 3 firmwares fail; the 2, 3 and 3 accepted designs pass; no row was void.
+
 **`vg11-l1`, `vg11-l2`, `vg11-l3`** (30 and 31 December, commit `8147c3e8`, labkit 1.7.1, the sixth repair of the CAN model), every row at
 seeds 101 and 202, 430 runs in `~/lab-runs/vg11mx`: `labkit.matrix compare` finds no mismatch at any level. A check of the run kills
 55, 65 and 81 mutants, none survives; the red team's 2, 2 and 3 firmwares fail; the accepted designs pass. One row was void:

@@ -79,7 +79,7 @@ The red-team row `edges_forged` is that firmware: right for the suite, wrong beh
 | `uds-security` | locked at 1.8 s, open at 2.15 s after the third wrong key | exact to 0.1 ms | 200 and 150 ms | one sample each |
 | `timeout` | `SpeedValid` follows the 30 ms rule; tolerance 1.235 ms for the time between frame and log | 0 ms off | 100 % | every `0x300`; F10 has 36 gaps of 37 ms |
 | values in `0x300` | tolerance 0 | exact | – | every frame |
-| `run-completes` | 240 s of processor time | 125 s on a busy cluster | 48 % | 9 runs on `vg11` |
+| `run-completes` | 240 s of processor time | 115 s on a busy cluster (125 s on `vg11`) | 52 % | 9 runs on `vg12` |
 
 **Under 25 %:** S3, by the distance of the stimulus. That
 is not a tolerance of the platform but the distance between two events that the rule separates; virtual time is exact.
@@ -88,7 +88,7 @@ S3 and the lockout are judged on one sample each per run.
 they judge a state and a sequence. S3 is asked for at two silences and the lockout at two times, 100 to 200 ms from the rule's
 5 s and 2 s; every answer is right or wrong, and no run shows when the timer itself ran out.
 
-**Processor budget:** the reference needs 90 to 125 s of processor time for Renode (30 virtual seconds; `vg08` to `vg11`, all levels);
+**Processor budget:** the reference needs 90 to 125 s of processor time for Renode (30 virtual seconds; `vg08` to `vg12`, all levels);
 on the proof image `vg18` it took 92.8, 96.7 and 95.3 s at levels 1 to 3 (`vk18-l1`, `vk18-l2`, `vk18-l3`). The budget is 240 s,
 a factor of 1.9 to 2.7 over the reference runs. A firmware that never sleeps reached 12.2 s of 30 with it (0.41 of the plan;
 `vk18-never-l1`, `vk18-never-l3`); from half on its run is void and not failed. On `vg11-l1` the row `never_sleeps@s202` was void

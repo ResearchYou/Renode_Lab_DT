@@ -1,10 +1,10 @@
 {
  "schema": "lab.margins/1",
- "commit": "8147c3e8",
+ "commit": "cb817b8c",
  "image": [
-  "renode-lab/vangate:vg11-l1",
-  "renode-lab/vangate:vg11-l2",
-  "renode-lab/vangate:vg11-l3"
+  "renode-lab/vangate:vg12-l1",
+  "renode-lab/vangate:vg12-l2",
+  "renode-lab/vangate:vg12-l3"
  ],
  "margins": [
   {
@@ -247,12 +247,12 @@
    "quantity": "processor time of the simulation",
    "unit": "s",
    "sense": "max",
-   "limit": 300,
-   "worst": 124.663,
+   "limit": 240,
+   "worst": 105.746,
    "worst_draw": "seed 101",
    "draws": 3,
    "drawn": "whole shifts on Renode",
-   "margin": 0.584
+   "margin": 0.559
   },
   {
    "check": "run-completes",
@@ -260,12 +260,12 @@
    "quantity": "processor time of the simulation",
    "unit": "s",
    "sense": "max",
-   "limit": 300,
-   "worst": 118.935,
+   "limit": 240,
+   "worst": 114.697,
    "worst_draw": "seed 101",
    "draws": 3,
    "drawn": "whole shifts on Renode",
-   "margin": 0.604
+   "margin": 0.522
   },
   {
    "check": "run-completes",
@@ -273,12 +273,12 @@
    "quantity": "processor time of the simulation",
    "unit": "s",
    "sense": "max",
-   "limit": 300,
-   "worst": 119.298,
+   "limit": 240,
+   "worst": 106.186,
    "worst_draw": "seed 101",
    "draws": 3,
    "drawn": "whole shifts on Renode",
-   "margin": 0.602
+   "margin": 0.558
   },
   {
    "check": "timeout",
