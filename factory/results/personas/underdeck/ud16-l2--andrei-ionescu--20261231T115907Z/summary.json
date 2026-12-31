@@ -1,0 +1,173 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l2--andrei-ionescu--20261231T115907Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:ud16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 11.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 399477,
+        "output": 3644,
+        "reasoning": 1552
+      },
+      "wall_seconds": 165.2,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:59:47Z",
+      "minute": 11.14,
+      "image_digest": "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1",
+      "wall_seconds": 115.8,
+      "queue_seconds": 7.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 108.652,
+      "memory_peak_bytes": 927649792,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:59:32Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T11:59:39Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l2-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1"
+  ],
+  "tokens_total": {
+    "input": 399477,
+    "output": 3644,
+    "reasoning": 1552
+  },
+  "wall_seconds": 165.2,
+  "queue_seconds_total": 7.1,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 8,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 2,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "the provided health_step stub signature triggers -Werror=unused-parameter on vz_est in the sample Makefile",
+        "minutes": 1,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "the task description is much longer than the code change, and the mention of Zephyr/west/devicetree made it sound harder than it was"
+    ],
+    "best_moment": "The whole health.c went in on the first try and passed all 16 checks on the first twin run.",
+    "worst_moment": "The first native check failed over an unused stub parameter and cost a compile cycle.",
+    "suggestions": [
+      "Clean up the unused parameter warning in the health.c stub.",
+      "Make level 2 require some actual tuning of the descent profile instead of one constant -0.40 m/s passing everything.",
+      "Add a way to set breakpoints or inspect variables on the twin; the UART print and report are all you get."
+    ],
+    "session_rules": [
+      "I had to do everything through run-twin and check instead of a normal terminal; fine, but unlike any IDE I have used.",
+      "The typing-line allowance is artificial and I barely noticed it, though it would punish someone who rewrites their file a few times."
+    ],
+    "quote": "The task is well organised and the simulator report is surprisingly good, but level 2 was basically a 80-line state machine and I did not touch Zephyr at all."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

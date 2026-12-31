@@ -1,0 +1,190 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs19-l1--ioana-popescu--20261231T122847Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 90.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 156630,
+        "output": 1822,
+        "reasoning": 3196
+      },
+      "wall_seconds": 40.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 137859,
+        "output": 1119,
+        "reasoning": 1415
+      },
+      "wall_seconds": 26.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 150014,
+        "output": 1455,
+        "reasoning": 440
+      },
+      "wall_seconds": 121.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:30:03Z",
+      "minute": 90.4,
+      "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+      "wall_seconds": 99.0,
+      "queue_seconds": 7.2,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 91.821,
+      "memory_peak_bytes": 1054633984,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs19-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs17-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2); cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs19mx/l1-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cs19mx/l1-first/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081"
+  ],
+  "tokens_total": {
+    "input": 444503,
+    "output": 4396,
+    "reasoning": 5051
+  },
+  "wall_seconds": 188.5,
+  "queue_seconds_total": 7.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 94,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding the CCSDS header bit packing and the APID mask in the first block, and deciding the check order in tc_check",
+        "minutes": 15,
+        "resolved_by": "reading the packet layout section again and reasoning it out"
+      }
+    ],
+    "confusing_terms": [
+      "secondary header flag",
+      "unsegmented sequence flags",
+      "MAC compared over bytes 0-11",
+      "true switches versus 0x200 request"
+    ],
+    "best_moment": "Seeing 24 of 24 points and every check green on the first twin run after worrying about the bit masks.",
+    "worst_moment": "Running out of typed lines mid-file in each of the first two blocks and having to leave a file half done.",
+    "suggestions": [
+      "Make the bit layout table show the exact byte masks for the header, maybe with an example packet in hex.",
+      "Mention clearly at the top which files are graded and how many lines of code to expect."
+    ],
+    "session_rules": [
+      "The 50-line hard allowance per block forced me to split the four files across three blocks; it was frustrating but made me read the spec more carefully.",
+      "The per-block run limit and typing-left command were not explained in the lab itself, so I only knew them from the block message."
+    ],
+    "quote": "It looks scary with the orbit and CAN details, but once you read the packet layout carefully the four functions are doable and the twin report tells you exactly which rule passed."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

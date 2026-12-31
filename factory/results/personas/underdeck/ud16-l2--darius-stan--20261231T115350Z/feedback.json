@@ -1,0 +1,24 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 4, 4, 3, 4, 2, 4, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [{"what": "reading the wall of text in problem.md to understand when stuck vs slow barometer counts as a fault", "minutes": 12, "resolved_by": "problem.md itself, line about 4 repeats vs 3"}],
+  "confusing_terms": ["fused estimate", "windup", "failsafe", "BARO_SEQ", "loop timing", "fail-safe vs fault latched"],
+  "best_moment": "All 15 sample tests went green on the first check and then the whole twin run was 30/30.",
+  "worst_moment": "The problem statement is huge and I had to read the same stuck/slow barometer paragraph like three times to be sure 4 repeats vs 3 was the limit.",
+  "suggestions": ["put the example with the barometer values and the expected fault step at the top, less prose", "the report is clear but the check names could show FAIL/PASS colors in the terminal too"],
+  "session_rules": ["the typing pace was weirdly punishing, my 36 lines cost 36 minutes even though I solved it in one go", "blocks of 20 minutes don't fit how fast I work when the code is short"],
+  "quote": "It looked scary with all that hardware text but I just wrote the if statements from the spec and the drone landed, cool sim tho."
+}

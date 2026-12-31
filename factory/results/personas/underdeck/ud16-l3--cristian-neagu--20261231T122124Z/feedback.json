@@ -1,0 +1,26 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Quiet throttle total variation was 3.507 vs the 3.5 limit after everything else passed; lowering the fusion process-noise sigma fixed it.", "minutes": 8, "resolved_by": "lowering process-noise sigma in fusion.c"}
+  ],
+  "confusing_terms": ["baro_offset wording: whether the 0.06 s freshness applies to the barometer or rangefinder", "process-noise sigma vs accelerometer bias in the Kalman predictor"],
+  "best_moment": "Seeing 29/30 then rerunning and getting the full 30/30 green board.",
+  "worst_moment": "Missing the quiet-throttle limit by 0.007 after already fixing the host suite and two flight checks.",
+  "suggestions": ["Show the baro-only altitude RMS in the run report even when it passes, so tuning doesn't feel blind between 0.127 and the 0.1 limit.", "Keep the plant seed the same between 'check' and the next twin run unless requested, so tuning changes are easier to compare."],
+  "session_rules": ["The typing pace is harsh: writing 98 lines in block 1 cost 39 minutes, and even a one-line tuning change in block 2 cost the full 20-minute block.", "Splitting the session into 20-minute blocks with a hard 100-line cap was fine once the main code was written."],
+  "quote": "It's a fun filter-tuning puzzle with a fast feedback loop, just be ready for the typing clock to eat most of your first block."
+}

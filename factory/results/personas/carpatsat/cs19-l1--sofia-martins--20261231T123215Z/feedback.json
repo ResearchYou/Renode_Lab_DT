@@ -1,0 +1,44 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 4, 3, 3, 2, 4, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "R3 wording about a value being 'aged' and the 'report chain'; the glossary does not define 'aged' and I had to decode the 48/50 example to see it only describes how the bench ages the latest report, while hk_fill just copies latest inputs", "minutes": 10, "resolved_by": "re-read the worked example in R3"},
+    {"what": "MRAM is used repeatedly but is missing from the glossary; I inferred it is non-volatile memory holding the config page", "minutes": 4, "resolved_by": "context in obc_bench.h and problem text"},
+    {"what": "The phrase 'header length field agrees with the bytes received' in the telecommand check; I had to decide whether it means length+7==n or checking type/version too, and took it literally as length+7==20", "minutes": 6, "resolved_by": "worked through the CCSDS length equations myself"}
+  ],
+  "confusing_terms": [
+    "MRAM (used in the problem and headers, not in the glossary)",
+    "'aged' / 'report chain' in R3",
+    "The counter is 'spent' by an authentic command",
+    "'Void' run (in glossary, but the exit-code mechanics are still unclear)",
+    "'your code jumps to an address where the chip has neither RAM nor flash'"
+  ],
+  "best_moment": "Seeing the first twin run come back 24/24 with every check green, especially 66/66 host cases, because my careful reading of the packet tables paid off on the first try.",
+  "worst_moment": "Sitting with four half-understood new acronyms and R3's 'aged' wording, unsure whether my hk_fill even needed to do anything about ageing.",
+  "suggestions": [
+    "Add MRAM to the glossary.",
+    "Reword R3 without 'aged' / 'report chain', or give a small timeline table in the statement.",
+    "Add one worked numeric example of packing the 6-byte CCSDS header (word0 = 0x002A, word1 = 0xC000|seq, length = n).",
+    "State explicitly that ccsds_parse should return -1 for n < 6."
+  ],
+  "session_rules": [
+    "The typing-line measurement counts every rewritten line, including lines I rewrote from the starter function body, so a careful but slow C writer hits 30 lines very quickly.",
+    "Because a block costs extra minutes when over the 30-line pace, I spent three blocks and about 80 minutes to write four small files, and stopped early twice instead of running incomplete code.",
+    "The hard 60-line allowance meant I could not write modes.c in the same block as telecommand.c; the 20-minute block boundary arrived before the code was runnable.",
+    "I did not need any hints or extra runs, so 6 hints and 16 runs were generous for me."
+  ],
+  "quote": "If you read the packet tables literally and write the equations in your journal first, the first run can pass, even if half the acronyms are new to you."
+}

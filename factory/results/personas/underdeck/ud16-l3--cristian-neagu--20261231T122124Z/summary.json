@@ -1,0 +1,246 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l3--cristian-neagu--20261231T122124Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 39.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 98,
+      "minutes": 39.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 270222,
+        "output": 3379,
+        "reasoning": 6533
+      },
+      "wall_seconds": 146.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 866773,
+        "output": 2391,
+        "reasoning": 6148
+      },
+      "wall_seconds": 390.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:23:02Z",
+      "minute": 39.2,
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 35.0,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 29.474,
+      "memory_peak_bytes": 682459136,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:24:05Z",
+      "minute": 39.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 99.3,
+      "queue_seconds": 6.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 92.772,
+      "memory_peak_bytes": 943448064,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:26:56Z",
+      "minute": 39.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 97.3,
+      "queue_seconds": 6.0,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 91.293,
+      "memory_peak_bytes": 947044352,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:28:41Z",
+      "minute": 39.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 95.2,
+      "queue_seconds": 6.9,
+      "n": 4,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 88.3,
+      "memory_peak_bytes": 953831424,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 2,
+      "at": "2026-12-31T12:26:41Z"
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "at": "2026-12-31T12:26:42Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T12:22:50Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l3-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l3-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2"
+  ],
+  "tokens_total": {
+    "input": 1136995,
+    "output": 5770,
+    "reasoning": 12681
+  },
+  "wall_seconds": 536.9,
+  "queue_seconds_total": 24.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Quiet throttle total variation was 3.507 vs the 3.5 limit after everything else passed; lowering the fusion process-noise sigma fixed it.",
+        "minutes": 8,
+        "resolved_by": "lowering process-noise sigma in fusion.c"
+      }
+    ],
+    "confusing_terms": [
+      "baro_offset wording: whether the 0.06 s freshness applies to the barometer or rangefinder",
+      "process-noise sigma vs accelerometer bias in the Kalman predictor"
+    ],
+    "best_moment": "Seeing 29/30 then rerunning and getting the full 30/30 green board.",
+    "worst_moment": "Missing the quiet-throttle limit by 0.007 after already fixing the host suite and two flight checks.",
+    "suggestions": [
+      "Show the baro-only altitude RMS in the run report even when it passes, so tuning doesn't feel blind between 0.127 and the 0.1 limit.",
+      "Keep the plant seed the same between 'check' and the next twin run unless requested, so tuning changes are easier to compare."
+    ],
+    "session_rules": [
+      "The typing pace is harsh: writing 98 lines in block 1 cost 39 minutes, and even a one-line tuning change in block 2 cost the full 20-minute block.",
+      "Splitting the session into 20-minute blocks with a hard 100-line cap was fine once the main code was written."
+    ],
+    "quote": "It's a fun filter-tuning puzzle with a fast feedback loop, just be ready for the typing clock to eat most of your first block."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

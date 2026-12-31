@@ -1,0 +1,159 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs19-l1--andrei-ionescu--20261231T122430Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/carpatsat:cs19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 34.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 119,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 229840,
+        "output": 4043,
+        "reasoning": 2477
+      },
+      "wall_seconds": 237.8,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:25:33Z",
+      "minute": 34.0,
+      "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+      "wall_seconds": 166.3,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 159.316,
+      "memory_peak_bytes": 1029992448,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs19-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs17-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2); cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs19mx/l1-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cs19mx/l1-first/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081"
+  ],
+  "tokens_total": {
+    "input": 229840,
+    "output": 4043,
+    "reasoning": 2477
+  },
+  "wall_seconds": 237.8,
+  "queue_seconds_total": 7.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 2,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Had to re-read the telecommand section to confirm that codes 5 and 6 still spend the counter while codes 1-4 do not, and that the output fields are filled for n >= 12 even on length/APID errors",
+        "minutes": 2,
+        "resolved_by": "re-read problem statement"
+      }
+    ],
+    "confusing_terms": [
+      "report chain / aged values wording in R3",
+      "counter window wording and whether a refused SET_MODE spends the counter"
+    ],
+    "best_moment": "The host suite came back 66 of 66 right on my first build, and the bench followed with 11 of 11 checks green.",
+    "worst_moment": "Waiting about two minutes for the Renode run with no debugger, breakpoints or memory view, and finding Zephyr itself almost completely hidden behind the given files.",
+    "suggestions": [
+      "Expose some Zephyr devicetree or Kconfig work, otherwise the lab teaches pure C rather than Zephyr as advertised.",
+      "Add a quicker logic-only run mode; a two-minute emulator wait per iteration is slow compared with CubeIDE and a real board.",
+      "Print failing host-test calls and expected values directly in the terminal output, not just in a log file."
+    ],
+    "session_rules": [
+      "The typing-pace accounting is strange: 119 typed lines cost 34 minutes for a 20-minute block, and 140 lines would cost 40 minutes; nobody in industry bills time by lines typed.",
+      "The hard 140-line block allowance and the threat of restoring firmware at block end add pressure that has nothing to do with the engineering task.",
+      "The 12-run and 3-hint budget is generous; I finished in one run and zero hints.",
+      "The block clock stopping mid-task feels artificial, though it did not affect me since I passed in block 1."
+    ],
+    "quote": "Well-specified protocol exercise that I passed in one shot, but it is more a pure C test than a Zephyr lab and the Renode tooling feels sluggish next to Keil or CubeIDE."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

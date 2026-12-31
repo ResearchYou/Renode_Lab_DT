@@ -1,0 +1,39 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Ran out of typed-line allowance in block 1 and had to revert modes.c to the starter, then spend block 2 retyping it.",
+      "minutes": 15,
+      "resolved_by": "retyped in the next block"
+    }
+  ],
+  "confusing_terms": [
+    "debounce and hysteresis wording took a second read",
+    "aged from the first report that differs (R3 sampling rule)"
+  ],
+  "best_moment": "The 66 host cases and the whole bench went green 24/24 on the first full run after retyping modes.c.",
+  "worst_moment": "Getting blocked from running by the typing allowance mid-block and losing modes.c to a revert.",
+  "suggestions": [
+    "Show the typed-line count as you edit, not only when you call typing-left or run-twin.",
+    "Give the starter host-test summary before the first run so simple bit-packing bugs are caught without burning a twin run."
+  ],
+  "session_rules": [
+    "The per-block typed-line allowance is easy to blow through when writing all four files at once; the lockout on run-twin is annoying.",
+    "Minute cost jumps from 20 to 34+ when you go over the 50-line pace, which was surprising."
+  ],
+  "quote": "Four short C files, bits and bytes I know from Go, and it went 24/24 once I could actually fit the code in a block."
+}

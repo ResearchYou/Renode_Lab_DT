@@ -1,0 +1,32 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 76,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Not knowing how to choose the filter noise values in fusion.c; I guessed 0.12 for baro and 0.001 for range and was not sure if that was the right way.", "minutes": 10, "resolved_by": "check and the twin run report"}
+  ],
+  "confusing_terms": ["Kalman filter covariance", "windup", "total variation of the throttle", "settled altitude"],
+  "best_moment": "Seeing all 16 checks turn green on the very first twin run after only the sample tests were green.",
+  "worst_moment": "Finishing all the sample tests but still guessing whether my filter gains would survive the real flights.",
+  "suggestions": [
+    "Give a small hint about roughly what noise values or time constants are reasonable for the barometer and rangefinder.",
+    "The sample tests do not test fusion_update_range at all, so it would help to have a sample test for valid and invalid rangefinder values."
+  ],
+  "session_rules": [
+    "The typing pace is surprising: 25 lines is normal but 39 lines made a 20-minute block cost 31 minutes of session time.",
+    "The block limit of 50 typed lines made me split a small file into several blocks; deleting lines being free was helpful."
+  ],
+  "quote": "The starter control and health code did a lot of the work, but writing the fusion filter myself and passing all the flight checks felt great."
+}

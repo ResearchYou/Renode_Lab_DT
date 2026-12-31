@@ -1,0 +1,31 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["windup", "feed-forward", "cascade", "anti-windup"],
+  "best_moment": "The native sample suite went 15/15 on the first compile and then the twin report came back 30/30, so I could go back to the pizza.",
+  "worst_moment": "Realising my first write of control.c was 94 typed lines and the session clock jumped from minute 0 to minute 37 before I had even run the twin once.",
+  "suggestions": [
+    "Show the twin report failures as a short list of red checks first and put the verbose measured values behind a click, since I only read the first red line anyway.",
+    "Put the required control_step fields and mode transitions in a tiny table right in the starter comment so I do not have to jump back to the problem statement."
+  ],
+  "session_rules": [
+    "The typing line allowance counts a first full-file write as 94 lines and charges 37.6 minutes, which felt like a huge penalty just for writing the whole controller in one go instead of typing the same code in pieces.",
+    "The 20-minute blocks are not obvious in a hackathon mindset: I finished the whole lab in one block and then got told I had spent almost two blocks.",
+    "Four runs per block and 22 runs total is plenty for this lab; I only needed one."
+  ],
+  "quote": "It's a pretty fun embedded control lab: write the cascade once, the sample tests go green, and the twin gives you 30/30 without messing around."
+}

@@ -1,0 +1,36 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 41,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "No hover throttle or plant gains are given, so I had to guess the feed-forward and controller gains.", "minutes": 10, "resolved_by": "reading the sample plant model in firmware/tests/test_sample.c"}
+  ],
+  "confusing_terms": ["brownout", "downdraft", "command less (no margin given)", "feed-forward (defined but no nominal value given)"],
+  "best_moment": "The first twin run went green on all 16 checks and 30/30 points, so the two equations I wrote in my journal really did map onto the firmware.",
+  "worst_moment": "Staring at my guessed gains before the first run and not knowing whether 0.66 feed-forward or Kp_z=1.8 would make the drone fall into the river.",
+  "suggestions": [
+    "Define brownout and downdraft in the Words table.",
+    "Give the nominal hover throttle or the plant equations/parameters in the statement so gains can be derived instead of guessed.",
+    "Say explicitly how much margin to leave below the 2.5 m/s climb and 1.2 m/s sink limits.",
+    "Give the expected feed-forward throttle value in the module description since the integral is meant to only find the rest."
+  ],
+  "session_rules": [
+    "The 30-line pace per 20-minute block is quite strict: writing the whole control.c in the first block (57 lines) made that block cost 38 minutes.",
+    "The block-start message should warn that typing 57 lines costs 38 minutes before I write, not only when I run typing-left.",
+    "Six free native checks per block were very useful; the run limit of 16 was never a problem.",
+    "Ending a block mid-task would have been awkward if the first run had not passed."
+  ],
+  "quote": "It is a good lab once you write the two control loops as equations, but bring your own plant gains and look up 'brownout' yourself."
+}

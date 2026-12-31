@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "R3 wording 'not aged past its report chain' and 'aged from the first report that differs from it' is correct but needs a second read"
+  ],
+  "best_moment": "The whole bench went 11/11 green on the first run after one careful implementation pass.",
+  "worst_moment": "No real blocker; the only hesitation was deciding whether the tiny 10-byte telecommand leaves the output struct untouched.",
+  "suggestions": [
+    "Add a runnable host-test command so students can iterate on the pure functions without spending a twin run.",
+    "Clarify the tc-bad-length-tiny output-field rule with an explicit 'must remain unchanged' sentence.",
+    "Mention that the CAN bus model has no bit time and that bench_switches handles the 500 ms keepalive."
+  ],
+  "session_rules": [
+    "The typing counter charged 152 typed lines in the first block as 38 session minutes (over the 80-line pace, under the 160-line allowance); that is steep for a single implementation pass and novices will hit the cap while still editing."
+  ],
+  "quote": "A tight, well-specified CubeSat firmware exercise; the headers and packet tables are unambiguous and a careful embedded engineer can finish it in one pass."
+}

@@ -1,0 +1,27 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "My pulse ramp was too fast (50 us per 2 ms instead of 20 us per 2 ms) and the sample test flagged it.", "minutes": 10, "resolved_by": "sample test output"},
+    {"what": "The compiler complained about fabsf because I forgot math.h.", "minutes": 2, "resolved_by": "compiler error"}
+  ],
+  "confusing_terms": ["anti-windup wording initially confused me, although the statement explained it", "transfer function / cascade gains were not given, so I guessed them"],
+  "best_moment": "Seeing all 16 checks pass on the first twin run after being worried my guessed gains would fail.",
+  "worst_moment": "Discovering I had misread the spin-up ramp limit and my controller was ramping three times faster than allowed.",
+  "suggestions": ["Give a small suggested starting point or range for the outer and inner loop gains instead of leaving them entirely to guesses."],
+  "session_rules": ["The 25-line pace and 50-line hard allowance per block caught me off guard because writing the controller in one go used almost the whole allowance and cost 39 minutes for block 1.", "Starting at minute 0 with a 20-minute block, the clock moved fast when I typed a lot; I would have preferred either a larger per-block allowance or clearer warning before typing."],
+  "quote": "The lab is actually quite fun and the checks are clear once you read them, but be careful with the ramp limit and write compact code because the typing budget is tight."
+}

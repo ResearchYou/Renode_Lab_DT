@@ -1,0 +1,207 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l3--ioana-popescu--20261231T122933Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 56.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 178394,
+        "output": 2679,
+        "reasoning": 3379
+      },
+      "wall_seconds": 83.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 124100,
+        "output": 1368,
+        "reasoning": 1842
+      },
+      "wall_seconds": 42.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 103316,
+        "output": 591,
+        "reasoning": 186
+      },
+      "wall_seconds": 105.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:31:42Z",
+      "minute": 56.0,
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 93.2,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 87.238,
+      "memory_peak_bytes": 952520704,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T12:30:40Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T12:31:27Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l3-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l3-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2"
+  ],
+  "tokens_total": {
+    "input": 405810,
+    "output": 4638,
+    "reasoning": 5407
+  },
+  "wall_seconds": 230.9,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 76,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Not knowing how to choose the filter noise values in fusion.c; I guessed 0.12 for baro and 0.001 for range and was not sure if that was the right way.",
+        "minutes": 10,
+        "resolved_by": "check and the twin run report"
+      }
+    ],
+    "confusing_terms": [
+      "Kalman filter covariance",
+      "windup",
+      "total variation of the throttle",
+      "settled altitude"
+    ],
+    "best_moment": "Seeing all 16 checks turn green on the very first twin run after only the sample tests were green.",
+    "worst_moment": "Finishing all the sample tests but still guessing whether my filter gains would survive the real flights.",
+    "suggestions": [
+      "Give a small hint about roughly what noise values or time constants are reasonable for the barometer and rangefinder.",
+      "The sample tests do not test fusion_update_range at all, so it would help to have a sample test for valid and invalid rangefinder values."
+    ],
+    "session_rules": [
+      "The typing pace is surprising: 25 lines is normal but 39 lines made a 20-minute block cost 31 minutes of session time.",
+      "The block limit of 50 typed lines made me split a small file into several blocks; deleting lines being free was helpful."
+    ],
+    "quote": "The starter control and health code did a lot of the work, but writing the fusion filter myself and passing all the flight checks felt great."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

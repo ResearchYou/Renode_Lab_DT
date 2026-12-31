@@ -1,0 +1,41 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 3, 3, 3, 3, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The sample host suite passed 15/15, then the grader's trusted host suite failed one baro-noise RMS check (0.128 m vs 0.10 m) that the sample suite did not even contain; this blocked all flight checks until I guessed the Kalman process-noise gain from the single number in the failure.",
+      "minutes": 10,
+      "resolved_by": "my own Kalman noise-scaling calculation and a one-line FUSION_SIGMA_A retune"
+    }
+  ],
+  "confusing_terms": [
+    "baro_offset ground-reference error: p0_pa is already calibrated at the platform, so what error is left is unclear",
+    "sample suite vs trusted host suite: two suites with different checks, neither visible in the workspace"
+  ],
+  "best_moment": "The one-line sigma_a change turning the twin from host-failure to 30/30 with both flights holding altitude within a few centimetres and landing at 0.34 m/s.",
+  "worst_moment": "Discovering that the local sample tests were green but the hidden trusted host suite had a 48th baro-RMS check that held up the whole 60-second simulation, and that my first write had already eaten the block's typing allowance.",
+  "suggestions": [
+    "Put the baro-noise RMS check in the visible sample suite (or tell us which checks are private) so we do not waste a twin run on a hidden suite gate.",
+    "Expose the trusted host suite command locally instead of only through run-twin; in industry CI is the same suite everyone runs.",
+    "Report the true failure metric (estimate error vs baro input) and name the tuning knob; 0.128 vs 0.10 with no hint which filter gain matters is guesswork."
+  ],
+  "session_rules": [
+    "Counting typed lines for a single large write and charging 40 minutes for 140 lines penalises how I actually write firmware (one coherent file in one pass); this is an artificial constraint compared with a normal IDE.",
+    "Deleting/merging lines not changing the typed count is not obvious at all; I wasted three check attempts learning that only code lines count.",
+    "The block-end snapshot/revert rule and 4 runs per block were fine, but the 20-minute block clock is invisible in the workspace; typing-left only tells me when I remember to call it."
+  ],
+  "quote": "The lab itself is a decent bare-metal fusion exercise, but two different test suites and a hidden baro-noise gate made me spend minutes guessing filter gains instead of flying the drone."
+}

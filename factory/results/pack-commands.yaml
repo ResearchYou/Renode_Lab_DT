@@ -293,19 +293,16 @@ scenarios:
         image: renode-lab/carpatsat:cs19-l2
   SkyPatch:
     worktree: ~/lab-audit/skypatch
-    commit: f4bbb42a10ca6726044b8261b19b7ac6f4f79f71
-    expected_commit: 7532017f   # the worktree has a row for the next image
+    commit: 2b1ee8b32fe45567bc9bc6b8dcd641c00f9ceef5
     generator: 'python3 trusted/tools/pack.py {level} {out}'
-    note: 'level 1 only; pack rows 77 labels (every mutant, red-team row and accepted
-      solution at s11 and s47, starter at both seeds, reference@s11, reference@s47,
-      reference@s11-again); sp19: 77 labels, 0 differ; ROWS.tsv identical to sp15 pack'
+    note: '81 rows, 26 wrong designs, 7 red team, 6 other solutions, none void'
     levels:
       1:
-        pack: ~/lab-runs/sp19/pack-l1
+        pack: ~/lab-runs/sp21/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/skypatch:sp19-l1
+        image: renode-lab/skypatch:sp21-l1
   AquaLine:
     worktree: ~/lab-wt/aqualine-sched
     commit: e9c63996369f63ffcfeabeb9a794bb7e2f4a2b8f

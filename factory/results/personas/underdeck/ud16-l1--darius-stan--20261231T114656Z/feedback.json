@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Host suite kept saying 'altitude error after the step: 0.068 m' even after I raised the integral gain; I didn't know which gain to change.", "minutes": 20, "resolved_by": "self, raised the outer altitude gain and speed gain"}
+  ],
+  "confusing_terms": ["cascade", "anti-windup", "total variation", "feed-forward", "ACTUATOR smoothness wording"],
+  "best_moment": "Seeing 30/30 and all 16 checks green on the twin after guessing the loop gains.",
+  "worst_moment": "My whole first file got rejected for being 83 typed lines against a 40-line block allowance.",
+  "suggestions": ["Put the check table and the example numbers first; the intro is too long.", "Tell us in the error message which gain or loop is wrong, not just the residual.", "One run should at least show flight data even if the host suite has one red line."],
+  "session_rules": ["The 40 typed-line allowance counts a full rewrite of control.c as 83 lines and the block cost jumped to 34 minutes, which was confusing for a first C file.", "Five minutes waiting on a busy twin felt like forever even if it wasn't counted.", "Runs/check limits per block are fine; the typing line count is the annoying part."],
+  "quote": "It's basically a PID in C with a cool drone sim at the end — just skip the wall of text."
+}

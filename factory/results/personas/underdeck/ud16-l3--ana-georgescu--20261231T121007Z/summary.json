@@ -1,0 +1,206 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l3--ana-georgescu--20261231T121007Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:ud16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 37.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 151,
+      "minutes": 37.8,
+      "runs": 2,
+      "checks": 3,
+      "tokens": {
+        "input": 573852,
+        "output": 5458,
+        "reasoning": 15176
+      },
+      "wall_seconds": 548.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:14:16Z",
+      "minute": 34.25,
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 143.2,
+      "queue_seconds": 26.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 116.563,
+      "memory_peak_bytes": 928374784,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:17:19Z",
+      "minute": 37.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 107.6,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 101.627,
+      "memory_peak_bytes": 943149056,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T12:11:50Z",
+      "exit_code": 1,
+      "wall_seconds": 121.8,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T12:13:55Z",
+      "exit_code": 0,
+      "wall_seconds": 18.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-31T12:17:12Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l3-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l3-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2"
+  ],
+  "tokens_total": {
+    "input": 573852,
+    "output": 5458,
+    "reasoning": 15176
+  },
+  "wall_seconds": 548.7,
+  "queue_seconds_total": 32.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First twin run failed hold-accuracy by 2 mm and quiet throttle TV at 3.775; had to infer that baro-only estimate noise and a climb-lagged baro offset were the cause",
+        "minutes": 10,
+        "resolved_by": "report values and my own filter tuning"
+      },
+      {
+        "what": "fusion.c did not compile in the host suite because I forgot to include quad_hub.h for the QUAD_* macros",
+        "minutes": 1,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "the slow barometer pattern 'delivers each value four times' versus the stuck fault's identical values took a careful reread",
+      "baro_offset wording: 'what the barometer shows above the true altitude' is clear only after reading how p0 is calibrated"
+    ],
+    "best_moment": "The second twin run went 16/16 with quiet-window RMS down to 0.003-0.059 m and throttle TV at 2.25-2.36 after one focused filter-tuning pass.",
+    "worst_moment": "The first run failed two checks by razor-thin margins (-0.202 m against \u00b10.20 m and 3.775 against 3.5), which is frustrating when the design is otherwise correct.",
+    "suggestions": [
+      "Make the stuck barometer fault slightly more realistic than four bit-identical pressure samples; real sensors dither with noise, so detection should tolerate a small variance or use a residual test.",
+      "Show all failing metrics for a check in the short twin summary, not only the first one, and name the baro offset error in the report so sensor-weighting mistakes are easier to diagnose.",
+      "Keep the sample host suite; it caught the include/scale issues immediately and made the sim failures much easier to interpret."
+    ],
+    "session_rules": [
+      "Typing 137 lines in the first block pushed the block cost to 37.8 minutes even though it was nominally a 20-minute block; the 80-line pace is easy to exceed when writing a full 180-line module in one pass.",
+      "The hard 160-line block allowance was comfortable but a first draft plus small fixes got close; deleting/moving code being free helps.",
+      "Two twin runs and two checks were enough for a pass; the runs/check quotas did not constrain me."
+    ],
+    "quote": "A well-built sensor-fusion lab: the given controller and health monitor are sound, and the whole problem is trusting the rangefinder near the deck, offset-correcting the barometer above 4 m, and dropping the barometer the instant it faults."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

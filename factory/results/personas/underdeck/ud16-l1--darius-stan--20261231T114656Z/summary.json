@@ -1,0 +1,266 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l1--darius-stan--20261231T114656Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 37.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 339568,
+        "output": 4683,
+        "reasoning": 3338
+      },
+      "wall_seconds": 401.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 596456,
+        "output": 3071,
+        "reasoning": 5749
+      },
+      "wall_seconds": 435.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:48:00Z",
+      "minute": 34.0,
+      "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+      "wall_seconds": 330.0,
+      "queue_seconds": 297.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 32.588,
+      "memory_peak_bytes": 685449216,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:53:47Z",
+      "minute": 36.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+      "wall_seconds": 82.6,
+      "queue_seconds": 49.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 33.62,
+      "memory_peak_bytes": 711548928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:55:32Z",
+      "minute": 36.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+      "wall_seconds": 37.0,
+      "queue_seconds": 6.5,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 30.513,
+      "memory_peak_bytes": 668467200,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:56:20Z",
+      "minute": 37.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+      "wall_seconds": 117.4,
+      "queue_seconds": 5.6,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 111.816,
+      "memory_peak_bytes": 934477824,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T11:58:53Z",
+      "minute": 37.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+      "wall_seconds": 111.7,
+      "queue_seconds": 5.1,
+      "n": 5,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 106.556,
+      "memory_peak_bytes": 933576704,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:47:40Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T11:47:49Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l1-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab"
+  ],
+  "tokens_total": {
+    "input": 936024,
+    "output": 7754,
+    "reasoning": 9087
+  },
+  "wall_seconds": 837.0,
+  "queue_seconds_total": 363.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 54,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Host suite kept saying 'altitude error after the step: 0.068 m' even after I raised the integral gain; I didn't know which gain to change.",
+        "minutes": 20,
+        "resolved_by": "self, raised the outer altitude gain and speed gain"
+      }
+    ],
+    "confusing_terms": [
+      "cascade",
+      "anti-windup",
+      "total variation",
+      "feed-forward",
+      "ACTUATOR smoothness wording"
+    ],
+    "best_moment": "Seeing 30/30 and all 16 checks green on the twin after guessing the loop gains.",
+    "worst_moment": "My whole first file got rejected for being 83 typed lines against a 40-line block allowance.",
+    "suggestions": [
+      "Put the check table and the example numbers first; the intro is too long.",
+      "Tell us in the error message which gain or loop is wrong, not just the residual.",
+      "One run should at least show flight data even if the host suite has one red line."
+    ],
+    "session_rules": [
+      "The 40 typed-line allowance counts a full rewrite of control.c as 83 lines and the block cost jumped to 34 minutes, which was confusing for a first C file.",
+      "Five minutes waiting on a busy twin felt like forever even if it wasn't counted.",
+      "Runs/check limits per block are fine; the typing line count is the annoying part."
+    ],
+    "quote": "It's basically a PID in C with a cool drone sim at the end \u2014 just skip the wall of text."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

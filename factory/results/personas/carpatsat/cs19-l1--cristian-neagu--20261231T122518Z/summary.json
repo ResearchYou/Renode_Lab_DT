@@ -1,0 +1,208 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs19-l1--cristian-neagu--20261231T122518Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 52.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 85,
+      "minutes": 34.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 316860,
+        "output": 4455,
+        "reasoning": 2402
+      },
+      "wall_seconds": 122.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 45,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 119074,
+        "output": 1149,
+        "reasoning": 59
+      },
+      "wall_seconds": 113.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:26:16Z",
+      "minute": 34.0,
+      "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+      "wall_seconds": 17.4,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 12.426,
+      "memory_peak_bytes": 702017536,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:26:37Z",
+      "minute": 34.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+      "wall_seconds": 38.2,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 32.669,
+      "memory_peak_bytes": 748367872,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:27:31Z",
+      "minute": 52.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+      "wall_seconds": 101.1,
+      "queue_seconds": 7.0,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 94.132,
+      "memory_peak_bytes": 1042542592,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs19-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs17-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2); cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs19mx/l1-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cs19mx/l1-first/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081"
+  ],
+  "tokens_total": {
+    "input": 435934,
+    "output": 5604,
+    "reasoning": 2461
+  },
+  "wall_seconds": 236.5,
+  "queue_seconds_total": 17.5,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 54,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Ran out of typed-line allowance in block 1 and had to revert modes.c to the starter, then spend block 2 retyping it.",
+        "minutes": 15,
+        "resolved_by": "retyped in the next block"
+      }
+    ],
+    "confusing_terms": [
+      "debounce and hysteresis wording took a second read",
+      "aged from the first report that differs (R3 sampling rule)"
+    ],
+    "best_moment": "The 66 host cases and the whole bench went green 24/24 on the first full run after retyping modes.c.",
+    "worst_moment": "Getting blocked from running by the typing allowance mid-block and losing modes.c to a revert.",
+    "suggestions": [
+      "Show the typed-line count as you edit, not only when you call typing-left or run-twin.",
+      "Give the starter host-test summary before the first run so simple bit-packing bugs are caught without burning a twin run."
+    ],
+    "session_rules": [
+      "The per-block typed-line allowance is easy to blow through when writing all four files at once; the lockout on run-twin is annoying.",
+      "Minute cost jumps from 20 to 34+ when you go over the 50-line pace, which was surprising."
+    ],
+    "quote": "Four short C files, bits and bytes I know from Go, and it went 24/24 once I could actually fit the code in a block."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

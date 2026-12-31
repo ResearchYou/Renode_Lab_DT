@@ -1,0 +1,24 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 34,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "Nothing really blocked me; the only slow part was guessing the cascade gains from the plant numbers without a live plot or debugger, and the first run happened to pass. I would not have known if the margins were thin until I read the report line by line.", "minutes": 5, "resolved_by": "the report and the sample tests"}],
+  "confusing_terms": ["the phrase 'the real speed overshoots the commanded one, so command less' gives no number; on an STM32/PID project I would have tuned that on the debugger", "the report calls the controller state 'FAILSAFE_LAND' while quad_hub.h calls the register value QUAD_MODE_FAILSAFE (minor)"],
+  "best_moment": "The sample suite going 15/15 AND the twin scoring 30/30 on the very first run, after picking the gains straight from the plant gain of about 26 m/s^2 per unit throttle.",
+  "worst_moment": "Nothing broke, but the report showed the brownout window mean altitude error at -0.197 m against a 0.20 m limit and max climb at 2.481 against 2.5 m/s, which is too close for comfort and I had no easy way to iterate without spending another twin run.",
+  "suggestions": ["Show a small tuning summary in the report (peak gains or sensitivity margins) so a passing run with thin margins is obvious without reading every check line.", "Make the sample host suite mirror the graded checks a bit more, especially the flight-model-like disturbance test, so tuning on the PC is closer to what the twin does.", "Expose the hub register map through a simple struct overlay or HAL-style header like CubeMX; that fits how STM32 people actually read register blocks."],
+  "session_rules": ["The typing-pace accounting is odd: my whole 120-line control.c in one go cost 34 minutes of a 20-minute block. In industry nobody measures lines typed, and it penalises writing the file cleanly in one pass instead of editing incrementally.", "Six native checks per block and one twin run was enough for this task, but having no debugger or live scope on the emulated target feels poor compared to STM32CubeIDE with a real probe."],
+  "quote": "Reasonable controls problem and the simulator actually catches real failure modes like windup, but I miss my debugger and I would not believe a pass until I saw the margin numbers."
+}

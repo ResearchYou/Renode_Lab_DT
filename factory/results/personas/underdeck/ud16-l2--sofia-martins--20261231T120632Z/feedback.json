@@ -1,0 +1,47 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 26,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The wording around HEALTH_STUCK_SAMPLES: '4 more times after it was first read' versus 'three repeats are not a fault' took me a while to read carefully and confirm that the fault is on the 4th repeat (5th identical value), not the 4th identical value.",
+      "minutes": 8,
+      "resolved_by": "re-reading problem.md"
+    },
+    {
+      "what": "The flight table says '30.5 to 52' for the stuck flight and '32 to 52' for the missing flight, which I first read as the barometer being faulted over that whole interval, but the fault time is actually drawn somewhere in that range. I only understood this from the sentence about fault time being drawn and from the report.",
+      "minutes": 8,
+      "resolved_by": "re-reading problem.md and the run report"
+    }
+  ],
+  "confusing_terms": [
+    "BARO_SEQ / BARO_P abbreviations were not expanded at first use (only inferred from the table)",
+    "HEALTH_STUCK_SAMPLES: '4 more times after it was first read' versus 'three repeats are not a fault'",
+    "The table entries '30.5 to 52' and '32 to 52' do not say whether they are the fault interval or the range of possible fault times",
+    "FAILSAFE_LAND is used in the checks before it is explicitly tied to the MODE value 3"
+  ],
+  "best_moment": "Seeing all 16 checks green on the first run after carefully working out the descent speed from the 6 m at 36 s and 2 m at 52 s cases.",
+  "worst_moment": "Being unsure whether my repeat counter should trigger on the 4th or 5th identical barometer value and having to re-read the wording several times.",
+  "suggestions": [
+    "State explicitly that the stuck fault is declared on the 4th repeat (5th identical value), with a short example.",
+    "Clarify in the flight table whether the fault time is drawn within the listed interval for each flight.",
+    "Spell out BARO_SEQ and BARO_P at first mention in the register table."
+  ],
+  "session_rules": [
+    "The typing pace and block clock were clear, but I was surprised that 39 typed lines pushed a 20-minute block to 26 minutes; the typing-left message explained it well once I saw it.",
+    "Only being able to type run-twin, hint, check and typing-left in the terminal was fine, and check was very useful."
+  ],
+  "quote": "The lab is well built and the report is very informative, but read the stuck-barometer wording very carefully before coding."
+}

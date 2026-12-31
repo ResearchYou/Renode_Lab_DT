@@ -1,0 +1,156 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l2--cristian-neagu--20261231T120115Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 16.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 41,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 138931,
+        "output": 2000,
+        "reasoning": 956
+      },
+      "wall_seconds": 135.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:01:33Z",
+      "minute": 16.4,
+      "image_digest": "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1",
+      "wall_seconds": 112.8,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 106.74,
+      "memory_peak_bytes": 1018023936,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l2-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1"
+  ],
+  "tokens_total": {
+    "input": 138931,
+    "output": 2000,
+    "reasoning": 956
+  },
+  "wall_seconds": 135.6,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 23,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Picking descent speeds that both arrive by 60 s and touchdown under 0.5 m/s; guessed -0.35 above 1 m and -0.25 below from the 'only just arrives' wording and it worked first try",
+        "minutes": 5,
+        "resolved_by": "problem statement wording"
+      }
+    ],
+    "confusing_terms": [
+      "stuck fault versus the harmless 3-repeat hiccups wording in the statement took a second read",
+      "what 'settled altitude' means precisely in the checks table"
+    ],
+    "best_moment": "Everything went green 30/30 on the very first run-twin.",
+    "worst_moment": "The run-twin output repeated all the checks twice, once with numbers and once as a bare summary, so I had to scroll a wall of text.",
+    "suggestions": [
+      "Drop the duplicate summary block at the end of run-twin; the first report already has the numbers and limits.",
+      "Show a single short PASS/FAIL line per check up front with failures detailed below."
+    ],
+    "session_rules": [
+      "Blocks of 20 minutes with a 50-line typing pace and 100-line hard allowance were fine; my whole solution was 41 lines so it never bit me.",
+      "The per-block limit of 4 runs was plenty since it passed in one."
+    ],
+    "quote": "Straightforward embedded lab, green on the first run, and the report tells you exactly what happened without digging through logs."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

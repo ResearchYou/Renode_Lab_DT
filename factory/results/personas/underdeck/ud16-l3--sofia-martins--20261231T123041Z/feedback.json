@@ -1,0 +1,41 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 53,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Deciding whether the 20 ms barometer delay had to be compensated or whether ignoring it would fail a check; the statement says it is optional and gains about 2 cm, but I could not tell from the sample tests whether the hidden RMS limit needed it.", "minutes": 8, "resolved_by": "rereading problem.md 'taking that into account is optional' and the filter description in fusion.h"}
+  ],
+  "confusing_terms": [
+    "brownout",
+    "downdraft",
+    "twin",
+    "settled altitude [7-8 s] bracket notation in the checks table",
+    "the Words table defines windup and feed-forward, but brownout and downdraft are used earlier without a definition"
+  ],
+  "best_moment": "Seeing the first run-twin report turn all 16 checks green, especially the failsafe landing without a barometer and the brownout recovery within 0.05 m.",
+  "worst_moment": "The moment after writing the filter when the sample suite was green but I could not locally test the tighter RMS checks or the flight behaviour, so I had to guess whether my process and measurement noise values were right.",
+  "suggestions": [
+    "Define 'brownout', 'downdraft' and 'twin' in the Words table.",
+    "Add one sample test that measures altitude RMS with noisy barometer samples above 4 m, so the 0.10 m limit can be checked without the twin.",
+    "State clearly that the 20 ms barometer delay can be ignored for all checks, since 'optional' next to 'gains about 2 cm' left me unsure.",
+    "Clarify the chevron/bracket notation for the settled altitude windows in the checks table."
+  ],
+  "session_rules": [
+    "The typing pace of 30 lines per 20-minute block was tight for me: writing calibration and prediction used 38 lines and cost 25.3 minutes, and the barometer and range updates used 36 lines and cost 24 minutes. Deleting and moving being free helps, but thinking in lines is not how I naturally work.",
+    "The block allowance of 60 lines was never a problem, and having 16 runs with 2-4 minutes each meant I could test the flights without worrying about the budget.",
+    "The check command was the most useful part of the session rules; limiting it to 6 per block was fine here."
+  ],
+  "quote": "The maths is clean and the first full flight run passed everything, but read the statement twice because several engineering words are used before they are defined."
+}

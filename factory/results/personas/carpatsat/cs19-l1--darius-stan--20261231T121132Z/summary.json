@@ -1,0 +1,236 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs19-l1--darius-stan--20261231T121132Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs19-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 97.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 27.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 266646,
+        "output": 3597,
+        "reasoning": 1780
+      },
+      "wall_seconds": 342.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 261264,
+        "output": 2291,
+        "reasoning": 824
+      },
+      "wall_seconds": 64.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 166315,
+        "output": 1981,
+        "reasoning": 605
+      },
+      "wall_seconds": 166.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:12:03Z",
+      "minute": 27.0,
+      "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+      "wall_seconds": 307.9,
+      "queue_seconds": 273.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 34.884,
+      "memory_peak_bytes": 729948160,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:17:32Z",
+      "minute": 67.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+      "wall_seconds": 43.3,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 37.267,
+      "memory_peak_bytes": 860577792,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:18:28Z",
+      "minute": 97.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+      "wall_seconds": 142.4,
+      "queue_seconds": 46.6,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 95.801,
+      "memory_peak_bytes": 1082368000,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs19-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "0c45cc645c925fef60d6cbc2c63787299195d554",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cs17-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2); cs17-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now cs19-l1, cs19-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs19mx/l1-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cs19mx/l1-first/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c7b99fa960de8e6e6ed8284b736e03faed8358ebf3b89aefefb45505f9496081"
+  ],
+  "tokens_total": {
+    "input": 694225,
+    "output": 7869,
+    "reasoning": 3209
+  },
+  "wall_seconds": 572.6,
+  "queue_seconds_total": 325.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 97,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Hit the 40-line typing allowance on block 1 and had to revert telecommand.c to the stub",
+        "minutes": 10,
+        "resolved_by": "moved the work to the next block and squeezed lines together"
+      },
+      {
+        "what": "Forgot that a bad opcode (code 5) still has to replace the last accepted counter, so two host cases were red",
+        "minutes": 5,
+        "resolved_by": "host failure message showing expected 24449 vs got 24448"
+      }
+    ],
+    "confusing_terms": [
+      "APID",
+      "CCSDS primary header",
+      "secondary header flag",
+      "sequence flags",
+      "little-endian vs big-endian",
+      "debounce and hysteresis"
+    ],
+    "best_moment": "The third submit came back 66/66 host tests and 24/24 green, like getting AC on Codeforces.",
+    "worst_moment": "Block 1 hit the typing cap after writing two functions and I had to throw half of it away.",
+    "suggestions": [
+      "Keep the function behaviour in the starter file comments, that saved me; maybe put the packet layout there too.",
+      "Show more than the first five host failures, or let me scroll the whole list.",
+      "Cut the story and glossary; the problem is too much text for the actual work."
+    ],
+    "session_rules": [
+      "The 40-line hard typing allowance per block is annoying: writing a whole function at once can blow it and get reverted.",
+      "Typing 40 lines cost 40 minutes of session time, the math is harsh.",
+      "The 2-4 minute wait per twin run is boring but the verdict format is nice.",
+      "18 runs and 6 hints was plenty, I finished in 3 runs and 0 hints."
+    ],
+    "quote": "It is like an online judge for a microcontroller, the stub comments teach you everything and the green 24/24 feels great, but there is way too much reading."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

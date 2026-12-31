@@ -1,0 +1,24 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 51,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Understanding exactly what counts as a stuck sample (four more repeats) and choosing a descent speed that lands in time without touching down too fast.", "minutes": 10, "resolved_by": "problem statement and my own reasoning"}],
+  "confusing_terms": ["HEALTH_STUCK_SAMPLES wording (4 more repeats after the first read)", "trusted-inputs check", "anti-windup / windup explanation in the words table"],
+  "best_moment": "Seeing all 16 checks green on the very first run-twin after only one check run.",
+  "worst_moment": "Worrying that the -0.40 m/s descent would make the touchdown speed too high, since I had no real way to test the flight except the sample tests.",
+  "suggestions": ["Add a small hint or comment in health.h showing a worked example of the stuck counter (e.g. first read + 4 repeats).", "Mention in the problem statement that the descent speed may be lowered near the ground to meet the touchdown limit."],
+  "session_rules": ["The typing pace was surprisingly strict: 39 lines of edits cost me 31 minutes, almost the whole first block, even though the code was correct.", "The per-block typed-line allowance was not obvious before writing the whole file; it would help to know the line budget before editing."],
+  "quote": "The module is small and the report is very clear, so if you read the spec carefully and think about landing speed you can pass it in one try."
+}

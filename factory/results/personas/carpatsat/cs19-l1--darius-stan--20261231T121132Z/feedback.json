@@ -1,0 +1,43 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 97,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Hit the 40-line typing allowance on block 1 and had to revert telecommand.c to the stub", "minutes": 10, "resolved_by": "moved the work to the next block and squeezed lines together"},
+    {"what": "Forgot that a bad opcode (code 5) still has to replace the last accepted counter, so two host cases were red", "minutes": 5, "resolved_by": "host failure message showing expected 24449 vs got 24448"}
+  ],
+  "confusing_terms": [
+    "APID",
+    "CCSDS primary header",
+    "secondary header flag",
+    "sequence flags",
+    "little-endian vs big-endian",
+    "debounce and hysteresis"
+  ],
+  "best_moment": "The third submit came back 66/66 host tests and 24/24 green, like getting AC on Codeforces.",
+  "worst_moment": "Block 1 hit the typing cap after writing two functions and I had to throw half of it away.",
+  "suggestions": [
+    "Keep the function behaviour in the starter file comments, that saved me; maybe put the packet layout there too.",
+    "Show more than the first five host failures, or let me scroll the whole list.",
+    "Cut the story and glossary; the problem is too much text for the actual work."
+  ],
+  "session_rules": [
+    "The 40-line hard typing allowance per block is annoying: writing a whole function at once can blow it and get reverted.",
+    "Typing 40 lines cost 40 minutes of session time, the math is harsh.",
+    "The 2-4 minute wait per twin run is boring but the verdict format is nice.",
+    "18 runs and 6 hints was plenty, I finished in 3 runs and 0 hints."
+  ],
+  "quote": "It is like an online judge for a microcontroller, the stub comments teach you everything and the green 24/24 feels great, but there is way too much reading."
+}

@@ -1,0 +1,24 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 49,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 4, 3, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [{"what": "C compiler complained about misleading indentation with -Werror", "minutes": 5, "resolved_by": "compiler error and fixing the code myself"}, {"what": "stuck barometer value corrupted my altitude estimate before health disabled it, so failsafe climbed instead of landing", "minutes": 15, "resolved_by": "reading the flight log and adding an innovation gate myself"}],
+  "confusing_terms": ["innovation", "process noise", "two-state Kalman filter", "windup", "BARO_SEQ", "touchdown speed"],
+  "best_moment": "Seeing 16/16 and 30/30 turn green after the innovation gate fixed both flights.",
+  "worst_moment": "Watching the stuck-baro flight climb at 6 m while my estimate said it was sinking to -2.7 m.",
+  "suggestions": ["More examples in the statement, less walls of text.", "Show the flight-2 estimate and true altitude side by side in the short run output, not only in the big report."],
+  "session_rules": ["The 20-minute block and 40-line hard typing allowance were annoying: my first file was 118 typed lines and check refused to run until I squashed it into 28 lines.", "The block limits are not explained in the problem, only in the block-start message."],
+  "quote": "It looked like too much C and hardware text, but the twin report was actually cool and once the stuck baro stopped poisoning my filter it just worked."
+}

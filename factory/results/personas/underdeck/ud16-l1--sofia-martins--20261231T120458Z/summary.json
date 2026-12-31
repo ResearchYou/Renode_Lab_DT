@@ -1,0 +1,171 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l1--sofia-martins--20261231T120458Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/underdeck:ud16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 38.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 57,
+      "minutes": 38.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 330524,
+        "output": 4687,
+        "reasoning": 15587
+      },
+      "wall_seconds": 257.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:07:08Z",
+      "minute": 38.0,
+      "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+      "wall_seconds": 120.0,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 113.896,
+      "memory_peak_bytes": 933937152,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T12:06:56Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l1-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab"
+  ],
+  "tokens_total": {
+    "input": 330524,
+    "output": 4687,
+    "reasoning": 15587
+  },
+  "wall_seconds": 257.9,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 41,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "No hover throttle or plant gains are given, so I had to guess the feed-forward and controller gains.",
+        "minutes": 10,
+        "resolved_by": "reading the sample plant model in firmware/tests/test_sample.c"
+      }
+    ],
+    "confusing_terms": [
+      "brownout",
+      "downdraft",
+      "command less (no margin given)",
+      "feed-forward (defined but no nominal value given)"
+    ],
+    "best_moment": "The first twin run went green on all 16 checks and 30/30 points, so the two equations I wrote in my journal really did map onto the firmware.",
+    "worst_moment": "Staring at my guessed gains before the first run and not knowing whether 0.66 feed-forward or Kp_z=1.8 would make the drone fall into the river.",
+    "suggestions": [
+      "Define brownout and downdraft in the Words table.",
+      "Give the nominal hover throttle or the plant equations/parameters in the statement so gains can be derived instead of guessed.",
+      "Say explicitly how much margin to leave below the 2.5 m/s climb and 1.2 m/s sink limits.",
+      "Give the expected feed-forward throttle value in the module description since the integral is meant to only find the rest."
+    ],
+    "session_rules": [
+      "The 30-line pace per 20-minute block is quite strict: writing the whole control.c in the first block (57 lines) made that block cost 38 minutes.",
+      "The block-start message should warn that typing 57 lines costs 38 minutes before I write, not only when I run typing-left.",
+      "Six free native checks per block were very useful; the run limit of 16 was never a problem.",
+      "Ending a block mid-task would have been awkward if the first run had not passed."
+    ],
+    "quote": "It is a good lab once you write the two control loops as equations, but bring your own plant gains and look up 'brownout' yourself."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

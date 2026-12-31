@@ -1,0 +1,195 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l3--sofia-martins--20261231T123041Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/underdeck:ud16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 49.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 214075,
+        "output": 2743,
+        "reasoning": 7186
+      },
+      "wall_seconds": 122.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 276301,
+        "output": 1796,
+        "reasoning": 2603
+      },
+      "wall_seconds": 151.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:33:34Z",
+      "minute": 49.33,
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 93.1,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 87.353,
+      "memory_peak_bytes": 948187136,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T12:32:26Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T12:33:15Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l3-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l3-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2"
+  ],
+  "tokens_total": {
+    "input": 490376,
+    "output": 4539,
+    "reasoning": 9789
+  },
+  "wall_seconds": 273.8,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 53,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Deciding whether the 20 ms barometer delay had to be compensated or whether ignoring it would fail a check; the statement says it is optional and gains about 2 cm, but I could not tell from the sample tests whether the hidden RMS limit needed it.",
+        "minutes": 8,
+        "resolved_by": "rereading problem.md 'taking that into account is optional' and the filter description in fusion.h"
+      }
+    ],
+    "confusing_terms": [
+      "brownout",
+      "downdraft",
+      "twin",
+      "settled altitude [7-8 s] bracket notation in the checks table",
+      "the Words table defines windup and feed-forward, but brownout and downdraft are used earlier without a definition"
+    ],
+    "best_moment": "Seeing the first run-twin report turn all 16 checks green, especially the failsafe landing without a barometer and the brownout recovery within 0.05 m.",
+    "worst_moment": "The moment after writing the filter when the sample suite was green but I could not locally test the tighter RMS checks or the flight behaviour, so I had to guess whether my process and measurement noise values were right.",
+    "suggestions": [
+      "Define 'brownout', 'downdraft' and 'twin' in the Words table.",
+      "Add one sample test that measures altitude RMS with noisy barometer samples above 4 m, so the 0.10 m limit can be checked without the twin.",
+      "State clearly that the 20 ms barometer delay can be ignored for all checks, since 'optional' next to 'gains about 2 cm' left me unsure.",
+      "Clarify the chevron/bracket notation for the settled altitude windows in the checks table."
+    ],
+    "session_rules": [
+      "The typing pace of 30 lines per 20-minute block was tight for me: writing calibration and prediction used 38 lines and cost 25.3 minutes, and the barometer and range updates used 36 lines and cost 24 minutes. Deleting and moving being free helps, but thinking in lines is not how I naturally work.",
+      "The block allowance of 60 lines was never a problem, and having 16 runs with 2-4 minutes each meant I could test the flights without worrying about the budget.",
+      "The check command was the most useful part of the session rules; limiting it to 6 per block was fine here."
+    ],
+    "quote": "The maths is clean and the first full flight run passed everything, but read the statement twice because several engineering words are used before they are defined."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

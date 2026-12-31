@@ -8205,6 +8205,78 @@
      "first_run_passes_untroubled": 2,
      "judged_failures": 5,
      "judged_failures_after_green_local": 5
+    },
+    {
+     "tag": "ud16-l1",
+     "level": "1",
+     "last_started": "20261231T120458Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 37.3,
+     "minutes_known": 6,
+     "mean_sus": 70.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 10,
+     "local_checks_failed": 4,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 4
+    },
+    {
+     "tag": "ud16-l2",
+     "level": "2",
+     "last_started": "20261231T120632Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 21.2,
+     "minutes_known": 6,
+     "mean_sus": 75.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 5,
+     "local_checks": 6,
+     "local_checks_failed": 1,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "ud16-l3",
+     "level": "3",
+     "last_started": "20261231T123041Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 39.9,
+     "minutes_known": 6,
+     "mean_sus": 68.3,
+     "hints_taken": 2,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 6,
+     "local_checks": 11,
+     "local_checks_failed": 4,
+     "sessions_failed_local_first": 4,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 6,
+     "judged_failures_after_green_local": 6
     }
    ],
    "carried": [],
@@ -9575,7 +9647,10 @@
      "qd05",
      "o15-l1",
      "o15-l2",
-     "o15-l3"
+     "o15-l3",
+     "ud16-l1",
+     "ud16-l2",
+     "ud16-l3"
     ],
     "tree_docs": [
      "o12-l1",
@@ -11197,10 +11272,10 @@
    "worktree": "~/lab-audit/skypatch",
    "image": "skypatch",
    "images": {
-    "1": "sp19-l1"
+    "1": "sp21-l1"
    },
    "persona_images": [
-    "sp19-l1"
+    "sp21-l1"
    ],
    "candidate_images": [],
    "rounds": [
@@ -11232,7 +11307,7 @@
    "carried": [],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "7532017f0e0862a5c7ede5fd72aab2cf1ec23ec0",
+   "commit": "da963153175aab0152c2bccf003db108028b3bb9",
    "manifest": {
     "present": true,
     "id": "skypatch",
@@ -11294,8 +11369,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 25,
-    "mutants": 25,
+    "patches": 26,
+    "mutants": 26,
     "red_team": [
      {
       "name": "code_3_on_trial",
@@ -11332,6 +11407,10 @@
       "level": "1"
      },
      {
+      "name": "get_64",
+      "level": "1"
+     },
+     {
       "name": "progress_every_8k",
       "level": "1"
      },
@@ -11347,10 +11426,10 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 24,
+      "killed": 25,
       "survives": 1,
       "red_team": 7,
-      "solution": 4
+      "solution": 5
      }
     },
     "classes": {
@@ -11384,11 +11463,11 @@
    },
    "void": {
     "calls": [
-     "trusted/harness/grade.py:232"
+     "trusted/harness/grade.py:233"
     ],
-    "kit_version": "1.6.0",
+    "kit_version": "1.8.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
    },
    "run": {
     "sandbox": [
@@ -11401,9 +11480,9 @@
      "trusted/tools/build_images.sh:47"
     ],
     "trusted_record": [
-     "trusted/harness/grade.py:51",
-     "trusted/harness/grade.py:65",
-     "trusted/harness/grade.py:201",
+     "trusted/harness/grade.py:52",
+     "trusted/harness/grade.py:66",
+     "trusted/harness/grade.py:202",
      "trusted/tools/margins.py:32"
     ],
     "mutants_in_image": [],
@@ -11411,7 +11490,7 @@
      "trusted/harness/grade.py:34"
     ],
     "renode_starts": [
-     "trusted/harness/grade.py:160"
+     "trusted/harness/grade.py:161"
     ],
     "matrix_only": []
    },
@@ -11536,18 +11615,18 @@
    },
    "on_disk": [
     {
-     "tag": "sp19-l1",
+     "tag": "sp21-l1",
      "level": "1",
-     "built_from": "f4bbb42a10ca6726044b8261b19b7ac6f4f79f71",
+     "built_from": "2b1ee8b32fe45567bc9bc6b8dcd641c00f9ceef5",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:eb6b2354a2e283a52d647465012fc4576109e62971e53208c09db38aac0f5d98",
-     "build_log": "/home/ultra/lab-runs/sp19/build.log",
+     "digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+     "build_log": "/home/ultra/lab-runs/sp21mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 26,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -11575,7 +11654,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/sp19/first/p2/output/batch/starter@s11",
+      "failed_run": "/home/ultra/lab-runs/sp21mx/l1-first/output/batch/starter@s11",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -11590,8 +11669,8 @@
       "same": [
        {
         "pair": [
-         "sp19/first/p1 reference@s11",
-         "sp19/first/p1 reference@s11-again"
+         "sp21mx/l1-first reference@s11",
+         "sp21mx/l1-first reference@s11-again"
         ],
         "files": [
          "logs/draw.json",
@@ -11607,8 +11686,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 25,
-      "judged": 25,
+      "expected": 26,
+      "judged": 26,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -11635,6 +11714,7 @@
       "solutions": {
        "passed": [
         "erase_at_first_block",
+        "get_64",
         "progress_every_8k",
         "retry_1s",
         "size_checked_at_the_end"
@@ -17822,52 +17902,52 @@
    "candidate_images": [],
    "rounds": [
     {
-     "tag": "pt01-l1",
-     "level": "1",
-     "last_started": "20261231T113243Z",
-     "sessions": 3,
-     "personas": 3,
-     "passed": 3,
-     "passed_in_budget": 3,
-     "median_minutes_at_pass": 26.8,
-     "minutes_known": 3,
-     "mean_sus": 71.7,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0,
-     "sessions_with_local_checks": 3,
-     "local_checks": 3,
-     "local_checks_failed": 0,
-     "sessions_failed_local_first": 0,
-     "first_run_passes_untroubled": 0,
-     "judged_failures": 4,
-     "judged_failures_after_green_local": 4
-    },
-    {
      "tag": "pt01-l2",
      "level": "2",
      "last_started": "20261231T113835Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 16.4,
-     "minutes_known": 5,
-     "mean_sus": 65.5,
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 20.6,
+     "minutes_known": 6,
+     "mean_sus": 62.1,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 4,
      "first_run_passes_no_hint": 4,
-     "sessions_with_local_checks": 3,
-     "local_checks": 3,
+     "sessions_with_local_checks": 4,
+     "local_checks": 4,
      "local_checks_failed": 0,
      "sessions_failed_local_first": 0,
      "first_run_passes_untroubled": 4,
-     "judged_failures": 1,
-     "judged_failures_after_green_local": 0
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 1
+    },
+    {
+     "tag": "pt01-l1",
+     "level": "1",
+     "last_started": "20261231T114529Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 48.1,
+     "minutes_known": 6,
+     "mean_sus": 64.6,
+     "hints_taken": 3,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 6,
+     "local_checks": 6,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 7,
+     "judged_failures_after_green_local": 7
     }
    ],
    "carried": [],
@@ -18405,8 +18485,8 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "pt01-l1",
-     "pt01-l2"
+     "pt01-l2",
+     "pt01-l1"
     ],
     "tree_docs": [
      "pb06a-l1",
@@ -19686,6 +19766,30 @@
      "first_run_passes_untroubled": 4,
      "judged_failures": 2,
      "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "cs19-l1",
+     "level": "1",
+     "last_started": "20261231T123215Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 65.0,
+     "minutes_known": 6,
+     "mean_sus": 65.4,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 4,
+     "first_run_passes_no_hint": 4,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 4,
+     "judged_failures": 4,
+     "judged_failures_after_green_local": 0
     }
    ],
    "carried": [],
@@ -20471,7 +20575,8 @@
      "cs15-l2",
      "cs16-l2",
      "cs17-l1",
-     "cs17-l2"
+     "cs17-l2",
+     "cs19-l1"
     ],
     "tree_docs": [
      "cs12-l1",

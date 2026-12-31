@@ -1,0 +1,24 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 94,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "Understanding the CCSDS header bit packing and the APID mask in the first block, and deciding the check order in tc_check", "minutes": 15, "resolved_by": "reading the packet layout section again and reasoning it out"}],
+  "confusing_terms": ["secondary header flag", "unsegmented sequence flags", "MAC compared over bytes 0-11", "true switches versus 0x200 request"],
+  "best_moment": "Seeing 24 of 24 points and every check green on the first twin run after worrying about the bit masks.",
+  "worst_moment": "Running out of typed lines mid-file in each of the first two blocks and having to leave a file half done.",
+  "suggestions": ["Make the bit layout table show the exact byte masks for the header, maybe with an example packet in hex.", "Mention clearly at the top which files are graded and how many lines of code to expect."],
+  "session_rules": ["The 50-line hard allowance per block forced me to split the four files across three blocks; it was frustrating but made me read the spec more carefully.", "The per-block run limit and typing-left command were not explained in the lab itself, so I only knew them from the block message."],
+  "quote": "It looks scary with the orbit and CAN details, but once you read the packet layout carefully the four functions are doable and the twin report tells you exactly which rule passed."
+}

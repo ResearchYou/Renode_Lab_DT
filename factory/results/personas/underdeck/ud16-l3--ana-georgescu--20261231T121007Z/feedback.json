@@ -1,0 +1,38 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "First twin run failed hold-accuracy by 2 mm and quiet throttle TV at 3.775; had to infer that baro-only estimate noise and a climb-lagged baro offset were the cause", "minutes": 10, "resolved_by": "report values and my own filter tuning"},
+    {"what": "fusion.c did not compile in the host suite because I forgot to include quad_hub.h for the QUAD_* macros", "minutes": 1, "resolved_by": "compiler error"}
+  ],
+  "confusing_terms": [
+    "the slow barometer pattern 'delivers each value four times' versus the stuck fault's identical values took a careful reread",
+    "baro_offset wording: 'what the barometer shows above the true altitude' is clear only after reading how p0 is calibrated"
+  ],
+  "best_moment": "The second twin run went 16/16 with quiet-window RMS down to 0.003-0.059 m and throttle TV at 2.25-2.36 after one focused filter-tuning pass.",
+  "worst_moment": "The first run failed two checks by razor-thin margins (-0.202 m against ±0.20 m and 3.775 against 3.5), which is frustrating when the design is otherwise correct.",
+  "suggestions": [
+    "Make the stuck barometer fault slightly more realistic than four bit-identical pressure samples; real sensors dither with noise, so detection should tolerate a small variance or use a residual test.",
+    "Show all failing metrics for a check in the short twin summary, not only the first one, and name the baro offset error in the report so sensor-weighting mistakes are easier to diagnose.",
+    "Keep the sample host suite; it caught the include/scale issues immediately and made the sim failures much easier to interpret."
+  ],
+  "session_rules": [
+    "Typing 137 lines in the first block pushed the block cost to 37.8 minutes even though it was nominally a 20-minute block; the 80-line pace is easy to exceed when writing a full 180-line module in one pass.",
+    "The hard 160-line block allowance was comfortable but a first draft plus small fixes got close; deleting/moving code being free helps.",
+    "Two twin runs and two checks were enough for a pass; the runs/check quotas did not constrain me."
+  ],
+  "quote": "A well-built sensor-fusion lab: the given controller and health monitor are sound, and the whole problem is trusting the rangefinder near the deck, offset-correcting the barometer above 4 m, and dropping the barometer the instant it faults."
+}

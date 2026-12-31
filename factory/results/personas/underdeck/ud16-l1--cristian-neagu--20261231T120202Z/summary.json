@@ -1,0 +1,162 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l1--cristian-neagu--20261231T120202Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 37.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 94,
+      "minutes": 37.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 252512,
+        "output": 2558,
+        "reasoning": 4101
+      },
+      "wall_seconds": 164.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:02:45Z",
+      "minute": 37.6,
+      "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+      "wall_seconds": 117.9,
+      "queue_seconds": 6.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 111.216,
+      "memory_peak_bytes": 942419968,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T12:02:35Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l1-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab"
+  ],
+  "tokens_total": {
+    "input": 252512,
+    "output": 2558,
+    "reasoning": 4101
+  },
+  "wall_seconds": 164.5,
+  "queue_seconds_total": 6.7,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "windup",
+      "feed-forward",
+      "cascade",
+      "anti-windup"
+    ],
+    "best_moment": "The native sample suite went 15/15 on the first compile and then the twin report came back 30/30, so I could go back to the pizza.",
+    "worst_moment": "Realising my first write of control.c was 94 typed lines and the session clock jumped from minute 0 to minute 37 before I had even run the twin once.",
+    "suggestions": [
+      "Show the twin report failures as a short list of red checks first and put the verbose measured values behind a click, since I only read the first red line anyway.",
+      "Put the required control_step fields and mode transitions in a tiny table right in the starter comment so I do not have to jump back to the problem statement."
+    ],
+    "session_rules": [
+      "The typing line allowance counts a first full-file write as 94 lines and charges 37.6 minutes, which felt like a huge penalty just for writing the whole controller in one go instead of typing the same code in pieces.",
+      "The 20-minute blocks are not obvious in a hackathon mindset: I finished the whole lab in one block and then got told I had spent almost two blocks.",
+      "Four runs per block and 22 runs total is plenty for this lab; I only needed one."
+    ],
+    "quote": "It's a pretty fun embedded control lab: write the cascade once, the sample tests go green, and the twin gives you 30/30 without messing around."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -1,0 +1,27 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 23,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Picking descent speeds that both arrive by 60 s and touchdown under 0.5 m/s; guessed -0.35 above 1 m and -0.25 below from the 'only just arrives' wording and it worked first try", "minutes": 5, "resolved_by": "problem statement wording"}],
+  "confusing_terms": ["stuck fault versus the harmless 3-repeat hiccups wording in the statement took a second read", "what 'settled altitude' means precisely in the checks table"],
+  "best_moment": "Everything went green 30/30 on the very first run-twin.",
+  "worst_moment": "The run-twin output repeated all the checks twice, once with numbers and once as a bare summary, so I had to scroll a wall of text.",
+  "suggestions": [
+    "Drop the duplicate summary block at the end of run-twin; the first report already has the numbers and limits.",
+    "Show a single short PASS/FAIL line per check up front with failures detailed below."
+  ],
+  "session_rules": ["Blocks of 20 minutes with a 50-line typing pace and 100-line hard allowance were fine; my whole solution was 41 lines so it never bit me.", "The per-block limit of 4 runs was plenty since it passed in one."],
+  "quote": "Straightforward embedded lab, green on the first run, and the report tells you exactly what happened without digging through logs."
+}

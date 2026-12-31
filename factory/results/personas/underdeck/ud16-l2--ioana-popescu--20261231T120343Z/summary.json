@@ -1,0 +1,182 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l2--ioana-popescu--20261231T120343Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 90,
+  "minutes_at_pass": 31.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 178870,
+        "output": 1526,
+        "reasoning": 2846
+      },
+      "wall_seconds": 37.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 110021,
+        "output": 486,
+        "reasoning": 124
+      },
+      "wall_seconds": 117.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:04:25Z",
+      "minute": 31.2,
+      "image_digest": "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1",
+      "wall_seconds": 109.7,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 103.453,
+      "memory_peak_bytes": 1007591424,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T12:04:11Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l2-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1"
+  ],
+  "tokens_total": {
+    "input": 288891,
+    "output": 2012,
+    "reasoning": 2970
+  },
+  "wall_seconds": 154.9,
+  "queue_seconds_total": 6.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 51,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding exactly what counts as a stuck sample (four more repeats) and choosing a descent speed that lands in time without touching down too fast.",
+        "minutes": 10,
+        "resolved_by": "problem statement and my own reasoning"
+      }
+    ],
+    "confusing_terms": [
+      "HEALTH_STUCK_SAMPLES wording (4 more repeats after the first read)",
+      "trusted-inputs check",
+      "anti-windup / windup explanation in the words table"
+    ],
+    "best_moment": "Seeing all 16 checks green on the very first run-twin after only one check run.",
+    "worst_moment": "Worrying that the -0.40 m/s descent would make the touchdown speed too high, since I had no real way to test the flight except the sample tests.",
+    "suggestions": [
+      "Add a small hint or comment in health.h showing a worked example of the stuck counter (e.g. first read + 4 repeats).",
+      "Mention in the problem statement that the descent speed may be lowered near the ground to meet the touchdown limit."
+    ],
+    "session_rules": [
+      "The typing pace was surprisingly strict: 39 lines of edits cost me 31 minutes, almost the whole first block, even though the code was correct.",
+      "The per-block typed-line allowance was not obvious before writing the whole file; it would help to know the line budget before editing."
+    ],
+    "quote": "The module is small and the report is very clear, so if you read the spec carefully and think about landing speed you can pass it in one try."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

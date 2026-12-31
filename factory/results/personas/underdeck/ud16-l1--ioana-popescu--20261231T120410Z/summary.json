@@ -1,0 +1,201 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l1--ioana-popescu--20261231T120410Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 39.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 49,
+      "minutes": 39.2,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 324327,
+        "output": 2879,
+        "reasoning": 3762
+      },
+      "wall_seconds": 64.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 93801,
+        "output": 526,
+        "reasoning": 207
+      },
+      "wall_seconds": 118.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:05:17Z",
+      "minute": 39.2,
+      "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+      "wall_seconds": 109.6,
+      "queue_seconds": 7.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 102.386,
+      "memory_peak_bytes": 946241536,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T12:04:43Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T12:04:51Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2026-12-31T12:05:02Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l1-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab"
+  ],
+  "tokens_total": {
+    "input": 418128,
+    "output": 3405,
+    "reasoning": 3969
+  },
+  "wall_seconds": 182.8,
+  "queue_seconds_total": 7.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My pulse ramp was too fast (50 us per 2 ms instead of 20 us per 2 ms) and the sample test flagged it.",
+        "minutes": 10,
+        "resolved_by": "sample test output"
+      },
+      {
+        "what": "The compiler complained about fabsf because I forgot math.h.",
+        "minutes": 2,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "anti-windup wording initially confused me, although the statement explained it",
+      "transfer function / cascade gains were not given, so I guessed them"
+    ],
+    "best_moment": "Seeing all 16 checks pass on the first twin run after being worried my guessed gains would fail.",
+    "worst_moment": "Discovering I had misread the spin-up ramp limit and my controller was ramping three times faster than allowed.",
+    "suggestions": [
+      "Give a small suggested starting point or range for the outer and inner loop gains instead of leaving them entirely to guesses."
+    ],
+    "session_rules": [
+      "The 25-line pace and 50-line hard allowance per block caught me off guard because writing the controller in one go used almost the whole allowance and cost 39 minutes for block 1.",
+      "Starting at minute 0 with a 20-minute block, the clock moved fast when I typed a lot; I would have preferred either a larger per-block allowance or clearer warning before typing."
+    ],
+    "quote": "The lab is actually quite fun and the checks are clear once you read them, but be careful with the ramp limit and write compact code because the typing budget is tight."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

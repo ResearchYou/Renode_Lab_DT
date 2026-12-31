@@ -1,0 +1,172 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l1--ana-georgescu--20261231T115328Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:ud16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 24.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 96,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 526349,
+        "output": 6740,
+        "reasoning": 15327
+      },
+      "wall_seconds": 328.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T11:56:39Z",
+      "minute": 24.0,
+      "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+      "wall_seconds": 118.4,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 112.764,
+      "memory_peak_bytes": 957243392,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T11:55:57Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T11:56:25Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l1-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab"
+  ],
+  "tokens_total": {
+    "input": 526349,
+    "output": 6740,
+    "reasoning": 15327
+  },
+  "wall_seconds": 328.1,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 24,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My first controller filtered the fused vz estimate with a 20 ms low-pass; the sample suite's one-step 'throttle leaves its limit after the error is gone' check failed because the filter still held ~0.9 m/s of the old sink. Fixed by using raw vz in the inner loop and a 6 ms low-pass on the throttle output instead.",
+        "minutes": 5,
+        "resolved_by": "check output (read the failing test and changed the design)"
+      }
+    ],
+    "confusing_terms": [],
+    "best_moment": "Writing the cascade controller in one pass and seeing all 16 checks and 30/30 points go green on the first twin run.",
+    "worst_moment": "Seeing the sink speed peak at 1.197 m/s against a 1.2 m/s limit at the 36 s setpoint drop, leaving a 3 mm/s margin that I would tighten to a -0.85 m/s sink clamp before trusting it across seeds.",
+    "suggestions": [
+      "Give the sink-speed rate limit a bit more headroom or make the setpoint drop at 36 s less abrupt so a correct cascade does not sit at 1.197 vs 1.2 m/s.",
+      "Allow estimator/actuator filtering in the host suite's anti-windup check by relaxing the one-step 'error gone' threshold from 0.95 to 0.98, since a real filtered velocity estimate is good practice.",
+      "Add a note about the 0.46 s slow-barometer pause versus the 0.50 s missing timeout as a debounce discussion point for students."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and 80-line typing pace are fine for a lab like this, but the typing allowance is generous enough that a full controller fits in one block; the session clock charged 24 minutes for a single block.",
+      "The limit of 10 twin runs and a few hints is plenty; I used one run and no hints.",
+      "The harness refusing commands while over the typing allowance was clear and never got in my way."
+    ],
+    "quote": "A well-built altitude-hold lab with a realistic plant model, a good slow-barometer trap, and a report that tells you exactly which margin is thin."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

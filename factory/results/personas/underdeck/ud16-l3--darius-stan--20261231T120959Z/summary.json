@@ -1,0 +1,216 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud16-l3--darius-stan--20261231T120959Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 33.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 432813,
+        "output": 5860,
+        "reasoning": 6554
+      },
+      "wall_seconds": 245.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 4,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 693662,
+        "output": 3222,
+        "reasoning": 7380
+      },
+      "wall_seconds": 366.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T12:14:07Z",
+      "minute": 29.0,
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 142.9,
+      "queue_seconds": 36.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 106.33,
+      "memory_peak_bytes": 949534720,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T12:17:39Z",
+      "minute": 33.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+      "wall_seconds": 142.8,
+      "queue_seconds": 41.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 101.234,
+      "memory_peak_bytes": 975011840,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T12:11:17Z",
+      "exit_code": 1,
+      "wall_seconds": 146.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T12:13:48Z",
+      "exit_code": 0,
+      "wall_seconds": 14.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud16-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud16mx/l3-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/ud16mx/l3-extra/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2"
+  ],
+  "tokens_total": {
+    "input": 1126475,
+    "output": 9082,
+    "reasoning": 13934
+  },
+  "wall_seconds": 611.5,
+  "queue_seconds_total": 78.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 49,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      3,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "C compiler complained about misleading indentation with -Werror",
+        "minutes": 5,
+        "resolved_by": "compiler error and fixing the code myself"
+      },
+      {
+        "what": "stuck barometer value corrupted my altitude estimate before health disabled it, so failsafe climbed instead of landing",
+        "minutes": 15,
+        "resolved_by": "reading the flight log and adding an innovation gate myself"
+      }
+    ],
+    "confusing_terms": [
+      "innovation",
+      "process noise",
+      "two-state Kalman filter",
+      "windup",
+      "BARO_SEQ",
+      "touchdown speed"
+    ],
+    "best_moment": "Seeing 16/16 and 30/30 turn green after the innovation gate fixed both flights.",
+    "worst_moment": "Watching the stuck-baro flight climb at 6 m while my estimate said it was sinking to -2.7 m.",
+    "suggestions": [
+      "More examples in the statement, less walls of text.",
+      "Show the flight-2 estimate and true altitude side by side in the short run output, not only in the big report."
+    ],
+    "session_rules": [
+      "The 20-minute block and 40-line hard typing allowance were annoying: my first file was 118 typed lines and check refused to run until I squashed it into 28 lines.",
+      "The block limits are not explained in the problem, only in the block-start message."
+    ],
+    "quote": "It looked like too much C and hardware text, but the twin report was actually cool and once the stuck baro stopped poisoning my filter it just worked."
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}
