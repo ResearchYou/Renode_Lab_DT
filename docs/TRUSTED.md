@@ -16,7 +16,8 @@ while flying it: [SPEC-DELTA-pb01.md](SPEC-DELTA-pb01.md) (level 1),
 | [parti.py](../trusted/model/parti.py) | byte copy of the hub's model, taken by the tools before the hub's |
 | [checks.py](../trusted/tools/checks.py) | check table of both levels; rows from `judge.judge` |
 | [driver.c](../trusted/native/driver.c), [suite.py](../trusted/native/suite.py) | the grader's host suite of `ps_pure.c`, for `labkit.hostjudge` |
-| [grade.py](../trusted/tools/grade.py) | one graded run: build and host suite, plan, Renode, verdict, `results.json` |
+| [grade.py](../trusted/tools/grade.py) | one graded run: build and host suite, plan, Renode, verdict, `results.json`; the measured processor budgets (40 s and 140 s) and wall limits (120 s and 420 s) |
+| [docker/Dockerfile](../docker/Dockerfile), [scenario.yaml](../scenario.yaml) | the two images of both levels (one `ARG LEVEL`, harness root-only, no reference/tests/docs/smoke/other level/credentials) and the platform manifest |
 | [run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: known answers only |
 | [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets (with `trusted/given`, the harness's part of the graded tree) and the smoke, reference and starter flights |
 | [reference](../reference), [levels](../levels) | the references of both levels and the level 2 starter ([REFERENCE.md](REFERENCE.md)) |
@@ -40,7 +41,14 @@ seed is drawn after it is gone. It flies `gen_resc.script` with labkit's end mar
 before half of the plan fails `run-completes`, the wall limit is void. In a pod, after
 `chmod -R go-rwx /work/p/trusted`: `PS_FIRMWARE=DIR PS_OUT=OUT PS_LEVEL=2 python3 -P
 /work/p/trusted/tools/grade.py` (exit 0 pass, 1 fail, 3 void; the other variables are in the file's
-head). The wall limit (300 s) is not measured and there is no processor budget yet: build step 4.
+head). Build step 4 (pb06) puts the harness at `/workspace/harness` in the image (`tools` without
+`stage.sh`, `run_cluster.sh`, `typed_lines.py` and `flown_margins.py`; `model`, `native`, `renode`,
+`given` without `tests/` and the two student files, and the chosen `level`), leaves no `reference/`,
+`tests/`, `docs/`, `trusted/smoke/`, other level's starter or `.git-credentials` in the image, and
+measures the limits: three times the most reference processor seconds on the image over seeds
+1..20 (8.868 / 18.051 s, `pb06-ref-l1/l2`) would be 30 / 60 s; a right supervisor that never sleeps
+needs more, so the budgets are `CPU_BUDGET_S = {1: 40, 2: 140}`, the wall limits three times each
+([MEASUREMENTS.md](MEASUREMENTS.md)).
 
 ## Registers (`sysbus 0x50000000`, 32-bit, IRQ on NVIC line 62)
 

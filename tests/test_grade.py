@@ -96,7 +96,8 @@ def test_a_missing_file_fails_the_build_without_a_sandbox(dirs, monkeypatch):
 
 def test_level_limits_and_evidence():
     assert grade.LEVEL in (1, 2)
-    assert grade.WALL_LIMIT_S == 300.0 and grade.CPU_BUDGET_S is None
+    assert grade.CPU_BUDGET_S == {1: 40.0, 2: 140.0}
+    assert grade.WALL_LIMIT_S == {1: 120.0, 2: 420.0}
     assert grade.Results("partisafe", "PartiSafe").to_dict()["evidence_files"] == ["bench.log"]
 
 
@@ -137,7 +138,7 @@ def flight(dirs, monkeypatch, cut_us=None, renode_log="PARTI_BENCH_FINISHED ende
         grade.add(results, name, True, "")
     code = grade.emulate(results, 1, syms)
     rows = {r["id"]: r["passed"] for r in json.loads((tmp / "out/results.json").read_text())["checks"]}
-    assert seen["hold_stdin"] is True and seen["timeout_s"] == 300.0
+    assert seen["hold_stdin"] is True and seen["timeout_s"] == 120.0 and seen["cpu_budget_s"] == 40.0
     return code, rows
 
 

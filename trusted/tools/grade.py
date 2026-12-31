@@ -53,10 +53,23 @@ LEVEL_FILE = HARNESS / "level" / "LEVEL"
 LEVEL = int(os.environ.get("PS_LEVEL") or (LEVEL_FILE.read_text().strip() if LEVEL_FILE.is_file() else "1"))
 GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
-# Not measured yet: step 4 measures both the wall limit and the processor budget. Until then there
-# is no processor budget unless the variable is set.
-WALL_LIMIT_S = float(os.environ.get("PS_WALL_LIMIT_S") or "300")
-CPU_BUDGET_S = float(os.environ["PS_CPU_BUDGET_S"]) if os.environ.get("PS_CPU_BUDGET_S") else None
+# Step 4's measured processor budgets and wall limits (docs/MEASUREMENTS.md). The reference used at
+# most 8.868 s (level 1, seeds 1..20) and 18.051 s (level 2), so three times that rounded up to the
+# next 10 s is 30 s and 60 s. The never-sleeping rows then moved each budget once: at level 1 the
+# clock poller needed 20.024 s of a 30 s budget (1.498x, under the 1.5x room) so the budget is 40 s;
+# at level 2 a poller needs about 74 s (more than the 60 s that stopped it in the second half) and
+# the failing plugin-spin row 86 s, so the budget is 140 s. The wall limit is three times each
+# budget. The environment variables still override both when set.
+CPU_BUDGET_S = {1: 40.0, 2: 140.0}
+WALL_LIMIT_S = {1: 120.0, 2: 420.0}
+
+
+def cpu_budget(level: int) -> float:
+    return float(os.environ["PS_CPU_BUDGET_S"]) if os.environ.get("PS_CPU_BUDGET_S") else CPU_BUDGET_S[level]
+
+
+def wall_limit(level: int) -> float:
+    return float(os.environ.get("PS_WALL_LIMIT_S") or WALL_LIMIT_S[level])
 
 SUBMITTED = ("src/ps_pure.c", "src/supervisor.c")
 MAX_SOURCE = 256 * 1024
@@ -243,7 +256,8 @@ def emulate(results: Results, seed: int, syms: dict) -> int:
     plan_path.write_text(gen_plan.model_text(plan), encoding="ascii")
     (WORK / "syms.json").write_text(json.dumps(syms, sort_keys=True) + "\n", encoding="ascii")
     script = write_script(WORK / "fw.elf", plan_path, WORK, syms)
-    ran = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S,
+    ran = run_renode(script, WORK / "renode.log", timeout_s=wall_limit(LEVEL),
+                     cpu_budget_s=cpu_budget(LEVEL),
                      args=("--disable-xwt", "--console", "--plain"), hold_stdin=True)
     for name in EVIDENCE:
         if (WORK / name).is_file():

@@ -1,0 +1,48 @@
+id: partisafe
+title: "PartiSafe: a wall around a third party's plugin"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F) under Renode with the participant's firmware
+  - PartiBench, a trusted C# model of the fan-coil unit, valve, heartbeat and job mailbox
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes: {novice: 150, intermediate: 90, expert: 45}
+learning_goals:
+  - Sizing and aligning an MPU region (2^n bytes, at least 32, base a multiple of the size) and choosing a memory domain that grants what the plugin needs and nothing else.
+  - Starting untrusted code as an unprivileged user thread, with z_libc_partition and a grant for each kernel object it uses.
+  - Handling a fault: classifying it, reporting thread, kind and address, restarting the plugin and keeping the last good value.
+  - Enforcing a deadline and aborting a plugin that does not return.
+  - Rejecting an out-of-range result and copying the result before checking it.
+  - Restart back-off, a quarantine window and release, and answering every job exactly once.
+prerequisites:
+  - C with fixed-width integers, structs and bit operations.
+  - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery.
+  - Interrupts and timers in a polling control loop.
+levels:
+  1: "a wall around the plugin: region and layout legality, fault classification, the memory domain, the user thread, honest results, refused accesses, the report, the restart and the held command"
+  2: "a plugin that does not cooperate: deadline and abort, range check, copy before check, an ungranted kernel object, back-off, quarantine and release, every job answered exactly once"
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - unprivileged
+  - honest
+  - wall-write
+  - wall-read
+  - report
+  - held
+  - restart
+  - backoff
+  - deadline
+  - range
+  - copy
+  - object
+  - quarantine
+  - once
+  - heartbeat
+# Filled from the graded untouched-starter runs over seeds 1 to 20 of each level.
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
+# What the trusted bench wrote in virtual time: two runs of the same seed must leave it byte for byte.
+evidence_files: [bench.log]
