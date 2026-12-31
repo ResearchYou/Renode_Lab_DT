@@ -4,13 +4,14 @@
 # for `keep`, CPU and MEM_MIB what all its pods ask for together, LEVELS how many levels it flies. The list is read before every
 # start, so it may grow or be reordered while this runs; the first line that has not been started goes next, and a line that does not
 # fit yet holds back the ones after it. A flight takes its pods some minutes after its start (images, first rows): until it flies all
-# its levels or has ended, the next one has to fit beside everything it asked for, whatever it holds already.
+# its levels or its unit has ended, the next one has to fit beside everything it asked for, whatever it holds already.
 # LIST.reserve ("MEM_MIB CPU") is what stays free for workers and persona runs. A line END ends the queue once it is reached.
 # LIST.stop stops new starts. What was started is in LIST.started, what happened in LIST.log.
-list=${1:?LIST}; bin=$(cd "$(dirname "$0")" && pwd); keep=${KEEP:-$bin/keep}; room=${ROOM:-$bin/quota-room.py}; pause=${PAUSE:-60}
+list=${1:?LIST}; bin=$(cd "$(dirname "$0")" && pwd); keep=${KEEP:-$bin/keep}; room=${ROOM:-$bin/quota-room.py}; pause=${PAUSE:-60}; alive=${ALIVE:-systemctl --user is-active --quiet}
 log() { echo "$(date '+%Y-%m-%d %H:%M') $*" >> "$list.log"; }
-settled() { # OUT LEVELS: does the flight hold all its pods, or is it over?
+settled() { # OUT LEVELS UNIT: does the flight hold all its pods, or is it over?
   local o=$1/orch.log
+  $alive "factory-$3" || return 0
   [ -f "$o" ] || return 1
   tail -n 1 "$o" | grep -Eq ' (done|stopped by STOP file)$|: stop$|rc=[1-9][0-9]*$' && return 0
   [ "$(grep -c ' start l[0-9]*-rest ' "$o")" -ge "$2" ]
@@ -24,7 +25,7 @@ while :; do
   while IFS=$'\t' read -r unit cpu mem levels out go; do
     case $unit in '' | '#'*) continue ;; END) next=END; break ;; esac
     out=${out/#\~/$HOME} go=${go/#\~/$HOME}
-    if grep -qx "$unit" "$list.started"; then settled "$out" "$levels" || pmem=$((pmem + mem)) pcpu=$((pcpu + cpu)); continue; fi
+    if grep -qx "$unit" "$list.started"; then settled "$out" "$levels" "$unit" || pmem=$((pmem + mem)) pcpu=$((pcpu + cpu)); continue; fi
     next=$unit; break
   done < "$list"
   [ "$next" = END ] && [ "$pmem" = 0 ] && { log "end of the list"; exit 0; }
