@@ -38,12 +38,12 @@
       "quantity": "longest answer",
       "unit": "us",
       "sense": "max",
-      "limit": 2000000,
+      "limit": 500000,
       "worst": 1414,
       "worst_draw": "seed 1",
       "draws": 7,
       "drawn": "seeds 1833449377, 1, 1, 2, 3, 4242, 977",
-      "margin": 0.999
+      "margin": 0.997
     },
     {
       "check": "answers",

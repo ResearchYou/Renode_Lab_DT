@@ -20,7 +20,7 @@ import grade  # noqa: E402
 
 CHIP_PAGES = 256
 MOUNT_US = 1_000_000            # the bench offers requests after 1 s, ready or not
-DROPPED_US = 2_000_000          # the bench drops a request after 2 s
+DROPPED_US = 500_000            # level 1: the bench drops a request after 500 ms
 ANSWER_US, ERASES = 400_000, 250        # R12, R13
 NUMERIC = {"answers", "answer-time", "erases", "run-completes"}
 
