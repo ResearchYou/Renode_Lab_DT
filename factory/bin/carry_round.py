@@ -122,6 +122,8 @@ def pack(out: Path, name: str, source: dict[str, Any], old: str, new: str, sessi
         tree.mkdir(parents=True)
         with tarfile.open(item["firmware"]) as archive:
             archive.extractall(tree, filter="data")
+        if not any((tree / name_).is_file() for name_ in ("CMakeLists.txt", "Makefile")):
+            (tree / "CMakeLists.txt").touch()  # SkyPatch: sources only; `lab batch` asks for one, the image does not read it
         rows += [f"{item['label']}@s{seed}\t{item['label']}\t{switch}={seed}" for seed in item["seeds"]] \
             or [f"{item['label']}@any\t{item['label']}\t"]
     (out / "ROWS.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")

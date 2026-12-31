@@ -75,6 +75,11 @@ def test_one_row_per_judged_run_and_seed(world):
     assert (world / "out/ana-r02/src/main.c").read_text() == "ana 2"
 
 
+def test_a_submission_of_sources_only_gets_the_empty_build_file_lab_batch_asks_for(world):
+    rows = pack(world)
+    assert rows and all((world / "out" / row["label"] / "CMakeLists.txt").read_text() == "" for row in rows)
+
+
 def test_another_statement_is_refused(world):
     surface(world, "d3", "read this instead")
     with pytest.raises(cr.CarryError, match="sees something else on the new image: problem/problem.md"):
