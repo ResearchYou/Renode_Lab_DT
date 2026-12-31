@@ -23,6 +23,9 @@ if [ "${1:-}" = --may-start ]; then wall=$2; ends_by "$(restart)" && echo yes ||
 running() { pgrep -fc "launch-session.sh ($tag) "; }
 # sessions.max: sessions of all rounds together (six FEP streams less the workers that run); read before every launch.
 all_running() { pgrep -fc "launch-session.sh [^ ]+ [a-z]+-[a-z]+ "; }
+# mem.min: MiB that must be available before a launch (a session takes about 450; an OOM kills every agent on the machine).
+mem_ok() { [ "$(awk '/^MemAvailable/ {print int($2/1024)}' /proc/meminfo)" -ge "$(cat mem.min 2>/dev/null || echo 0)" ]; }
+if [ "${1:-}" = --memory-ok ]; then mem_ok && echo yes || echo no; exit 0; fi
 # A stop or a guard ends the launches, not the round: the sessions that run are waited for, because the caller's unit takes them
 # along when it ends (31 Dec 10:20: uv18-l3 darius-stan was killed in its third run).
 cut=""
@@ -33,7 +36,7 @@ for p in $who; do
     if [ -n "${TOKEN_END:-}" ] && ! ends_by "$(date -d "$TOKEN_END" +%s)"; then echo "token ends before $tag $p could" >> chain.log; cut=1; break 2; fi
     h=$(date +%H)
     if [ "$h" != 03 ] && [ "$h" != 04 ] && ends_by "$(restart)" && [ "$(running)" -lt "${CONC:-$(cat chain.conc 2>/dev/null || echo 1)}" ] \
-      && [ "$(all_running)" -lt "$(cat sessions.max 2>/dev/null || echo 6)" ]; then break; fi
+      && [ "$(all_running)" -lt "$(cat sessions.max 2>/dev/null || echo 6)" ] && mem_ok; then break; fi
     sleep "${STEP:-20}"
   done
   echo "start $tag $p $(date +%H:%M)" >> chain.log

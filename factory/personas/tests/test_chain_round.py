@@ -29,6 +29,18 @@ def test_session_ends_before_the_restart(start, minutes, answer, tmp_path):
     assert out.stdout.strip() == answer
 
 
+@pytest.mark.parametrize("least, answer", [(None, "yes"), ("1", "yes"), ("99999999", "no")])
+def test_no_session_starts_without_the_memory_asked_for(least, answer, tmp_path):
+    logs = tmp_path / "lab-sessions" / "logs"
+    logs.mkdir(parents=True)
+    if least:
+        (logs / "mem.min").write_text(least + "\n")
+    out = subprocess.run(
+        ["bash", str(SCRIPT), "--memory-ok"], env=dict(os.environ, HOME=str(tmp_path)), capture_output=True, text=True, check=True
+    )
+    assert out.stdout.strip() == answer
+
+
 QUEUE = SCRIPT.with_name("round-queue.sh")
 
 
