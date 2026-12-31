@@ -52,8 +52,8 @@ Stations, ids and moments come from the seed (`gen_resc.draw`), which is drawn a
 - **A busy gateway is late.** It processes a GET up to tens of milliseconds after the attacker has answered it, and the
   witness stamps its lines then. So a verification is due after the first DATA frame that carried the last byte (of the
   gateway or the attacker), and a slot counts as erased if it was erased since the station's previous transfer ended.
-- **A power cut takes all RAM.** The platform file of Renode gives this chip 256 KB of SRAM and an external bank. A cut
-  fills the 256 KB and the CCM; the external bank is unregistered.
+- **A power cut takes all RAM.** The platform file of Renode gives this chip 256 KB of SRAM and an external bank and two ROM banks
+  the board lacks. A cut fills the 256 KB and the CCM; the three banks are unregistered.
 - **The cut image is whole except for its last 4 bytes, which are 0xFF.** In erased flash its hash and signature are
   right, so only the comparison of the two sizes shows it.
 - **Prebuilt nodes, not a cache.** Gateway and attacker come from `labkit.prebuilt`, which compares their sources with the ones

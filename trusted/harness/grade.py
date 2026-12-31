@@ -42,8 +42,9 @@ AGENT = "src/ota_agent.c"
 BUILDS = ("a", "b", "bad")
 NM = "/opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm"
 PAYLOAD = gen_resc.IMAGE_SIZE - 1024
-CPU_BUDGET_S = 1000.0  # about five times the reference (docs/INSTRUCTOR.md)
+CPU_BUDGET_S = 1000.0  # 3.3 to 4.7 times the reference (docs/INSTRUCTOR.md)
 WALL_LIMIT_S = 1600.0
+PARTICIPANTS = r"n[0-2]"  # n0-n2 run the participant's agent; gateway n3 and raider n4 are ours
 
 # id -> (group, weight, title)
 CHECKS: dict[str, tuple[str, int, str]] = {
@@ -173,7 +174,7 @@ def ending(run: dict[str, Any], run_dir: Path) -> completion.Completion:
         completion.TrustedLog("gateway", run_dir / "n3.log", stamp=r"GW_ALIVE t=(\d+)", within_s=1.5, boot=r"GW_BOOT"),
         completion.TrustedLog("attacker's radio", run_dir / "n4.log", stamp=r"RAID_ALIVE t=(\d+)", within_s=1.5, boot=r"RAID t=\d+ BOOT"),
         completion.TrustedLog("witness", run_dir / "driver.log", end=r"DRV t=\d+ END reason=", reached=False),
-    ], planned_s=planned)
+    ], planned_s=planned, participants=PARTICIPANTS)
 
 
 def report_extras(results: Results, run: check_skypatch.Run, run_dir: Path, seed_line: str) -> None:

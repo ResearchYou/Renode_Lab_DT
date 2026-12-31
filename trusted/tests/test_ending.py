@@ -1,4 +1,5 @@
 """Who ended a run (labkit.completion with this grader's logs): void, or a failed run-completes."""
+import json
 from pathlib import Path
 from typing import Any
 
@@ -55,3 +56,28 @@ def test_a_used_up_processor_budget_is_the_firmwares_before_half_of_the_plan(tmp
 def test_the_wall_clock_limit_is_void(tmp_path: Path) -> None:
     run = {**DONE, "exit_code": 124, "timed_out": True, "end_reached": False}
     assert code(run, logs(tmp_path, end=False))[0] == 3
+
+
+def abort(machine: str) -> dict[str, Any]:
+    pc = "0x60000000"
+    return {**DONE, "exit_code": 154, "end_reached": False,
+            "cpu_abort": {"machine": machine, "pc": pc,
+                          "line": f"[ERROR] {machine}/cpu: CPU abort [PC={pc}]: Trying to execute code outside RAM or ROM at {pc}."}}
+
+
+@pytest.mark.parametrize("machine", ["n0", "n1", "n2"])
+def test_a_jump_to_nowhere_in_a_station_fails_run_completes_with_the_address(tmp_path: Path, machine: str) -> None:
+    verdict, _ = code(abort(machine), logs(tmp_path, end=False))
+    doc = json.loads((tmp_path / "out" / "results.json").read_text())
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert verdict == 1 and doc["verdict"] == "fail"
+    assert row["passed"] is False and "0x60000000" in row["detail"]
+
+
+@pytest.mark.parametrize("machine", ["n3", "n4"])
+def test_a_jump_to_nowhere_in_a_trusted_machine_is_void(tmp_path: Path, machine: str) -> None:
+    verdict, _ = code(abort(machine), logs(tmp_path, end=False))
+    doc = json.loads((tmp_path / "out" / "results.json").read_text())
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert verdict == 3 and doc["verdict"] == "void"
+    assert row["passed"] is None and machine in row["detail"] and "0x60000000" in row["detail"]

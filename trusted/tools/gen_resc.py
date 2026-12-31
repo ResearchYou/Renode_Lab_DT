@@ -118,6 +118,8 @@ def build_script(d: Draw, elves: Path, images: Path, out: Path, witness: Path, v
     for i in range(3):
         node(f"n{i}", elves / "bootloader.elf")
         script.raw("sysbus Unregister sysbus.fsmcBank1")
+        script.raw("sysbus Unregister sysbus.rom1")
+        script.raw("sysbus Unregister sysbus.rom2")
         # The cut comes from a hook in the middle of a RunFor, so the fill sits in the reset macro and
         # also follows a reset the firmware asks for: the statement says that no RAM survives a reset.
         script.raw(f'macro reset "sysbus LoadELF @{elves / "bootloader.elf"}; sysbus.nvic Frequency {SYSTICK_HZ}; {"; ".join(fill)}"')

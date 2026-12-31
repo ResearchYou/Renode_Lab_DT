@@ -41,4 +41,5 @@ def test_a_reset_fills_every_byte_of_ram_and_the_external_bank_is_gone(tmp_path:
     for file in {part.split("@")[1].split()[0] for part in resets[0].split(";") if "LoadBinary @" in part}:
         filled += Path(file).stat().st_size * resets[0].count(f"@{file} ")
     assert filled == (256 + 64) * 1024
-    assert text.count("sysbus Unregister sysbus.fsmcBank1") == 3
+    for name in ("fsmcBank1", "rom1", "rom2"):
+        assert text.count(f"sysbus Unregister sysbus.{name}") == 3
