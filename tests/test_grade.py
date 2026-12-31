@@ -101,8 +101,8 @@ def test_a_missing_file_fails_the_build_without_a_sandbox(dirs, monkeypatch):
 
 def test_level_limits_and_evidence(monkeypatch):
     assert grade.LEVEL in (1, 2)
-    assert grade.CPU_BUDGET_S == {1: None, 2: None}
-    assert grade.WALL_LIMIT_S == {1: 900.0, 2: 900.0}
+    assert grade.CPU_BUDGET_S == {1: 70.0, 2: 230.0}
+    assert grade.WALL_LIMIT_S == {1: 210.0, 2: 690.0}
     assert grade.NORMAL_S == {1: 1.8, 2: 6.0}
     assert grade.Results("cargolog", "CargoLog").to_dict()["evidence_files"] == ["cargo.log"]
     monkeypatch.setenv("CL_CPU_BUDGET_S", "12.5")
@@ -110,7 +110,8 @@ def test_level_limits_and_evidence(monkeypatch):
     assert grade.cpu_budget(1) == 12.5 and grade.wall_limit(2) == 30.0
     monkeypatch.delenv("CL_CPU_BUDGET_S")
     monkeypatch.delenv("CL_WALL_LIMIT_S")
-    assert grade.cpu_budget(1) is None and grade.wall_limit(1) == 900.0
+    assert grade.cpu_budget(1) == 70.0 and grade.wall_limit(1) == 210.0
+    assert grade.wall_limit(2) == 3 * grade.cpu_budget(2)
 
 
 @pytest.mark.parametrize("level, normal", ((1, "1.800000"), (2, "6.000000")))
@@ -163,7 +164,7 @@ def flight(dirs, monkeypatch, cut_us=None, renode_log="CARGO_BENCH_END t=1800000
         grade.add(results, name, True, "")
     code = grade.emulate(results, 1)
     rows = {r["id"]: r["passed"] for r in json.loads((tmp / "out/results.json").read_text())["checks"]}
-    assert seen["hold_stdin"] is True and seen["timeout_s"] == 900.0 and seen["cpu_budget_s"] is None
+    assert seen["hold_stdin"] is True and seen["timeout_s"] == 210.0 and seen["cpu_budget_s"] == 70.0
     assert seen["args"] == ("--disable-xwt", "--console", "--plain")
     return code, rows
 

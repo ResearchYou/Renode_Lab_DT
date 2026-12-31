@@ -53,16 +53,17 @@ LEVEL_FILE = HARNESS / "level" / "LEVEL"
 LEVEL = int(os.environ.get("CL_LEVEL") or (LEVEL_FILE.read_text().strip() if LEVEL_FILE.is_file() else "1"))
 GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
-# Step 4 measures both limits (the wall limit and the processor budget). For now the wall limit is
-# 900 s and there is no processor budget unless CL_CPU_BUDGET_S is set.
-CPU_BUDGET_S = {1: None, 2: None}
-WALL_LIMIT_S = {1: 900.0, 2: 900.0}
+# Processor budget: at least three times the most cpu_seconds of the level's dearest accepted design,
+# up to the next 10 s: the reference at level 1 (22.5 s), a driver that polls with k_busy_wait at
+# level 2 (74.2 s); the wall limit is three times the budget. docs/MEASUREMENTS.md has the runs.
+CPU_BUDGET_S = {1: 70.0, 2: 230.0}
+WALL_LIMIT_S = {1: 210.0, 2: 690.0}
 # The virtual length of a normal run of each level (SPEC section 8), used as the planned end only
 # when the bench's log has no END line (a cut or stopped run).
 NORMAL_S = {1: 1.8, 2: 6.0}
 
 
-def cpu_budget(level: int) -> float | None:
+def cpu_budget(level: int) -> float:
     return float(os.environ["CL_CPU_BUDGET_S"]) if os.environ.get("CL_CPU_BUDGET_S") else CPU_BUDGET_S[level]
 
 
