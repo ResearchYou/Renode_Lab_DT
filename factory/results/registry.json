@@ -12002,6 +12002,34 @@
      "carried": true
     },
     {
+     "from": "vg10-l1",
+     "to": "vg12-l1",
+     "judged_runs": 16,
+     "same": 16,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 10,
+      "reason": "the run rules say 240 s instead of 300 s of processor time, who is blamed for a stopped run and that a jump to nowhere ends it"
+     }
+    },
+    {
+     "from": "vg10-l2",
+     "to": "vg12-l2",
+     "judged_runs": 9,
+     "same": 9,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 10,
+      "reason": "the run rules say 240 s instead of 300 s of processor time, who is blamed for a stopped run and that a jump to nowhere ends it"
+     }
+    },
+    {
      "from": "vg10-l3",
      "to": "vg12-l3",
      "judged_runs": 8,
