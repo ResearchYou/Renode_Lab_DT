@@ -24,8 +24,8 @@ Last update: 2026-12-31 04:45
 |---|---|---|---|
 | `DAY31C` | from 05:00: `mp15-l1`, `mp15-l2` (MedPanel's first rounds), then `qn24-l2` once `~/lab-runs/qn24l2/PROMOTED` exists; two sessions at a time | `~/lab-sessions/logs/chain-day31c.sh` | last launch 09:45 |
 | `DAY31D` | from 05:00: `aql27-l2` if `l2-first` passed (else after `lk18-l2`), `lk18-l2`, `lk18-l1`; two sessions at a time | `chain-day31d.sh` | the same |
-| `cl05` | CargoLog's `grade.py` (brief `w274`, DeepSeek since 04:47, 6 pods); task `...c40bae18-b53d-4f1b-aab2-f2763855fd23` | `~/lab-wt/cargolog-scn` | 07:30 |
-| `ss01` | SlideStage: spec and host model (brief `w279`, DeepSeek since 04:47, no pods); task `...ff20c21f-1654-4551-978c-3b47f3d402a5` | `~/lab-wt/slidestage-spec` | 09:30 |
+| `cl05` | CargoLog's `grade.py` (brief `w274`, DeepSeek since 04:45, 6 pods); task `...c40bae18-b53d-4f1b-aab2-f2763855fd23` | `~/lab-wt/cargolog-scn` | 07:30 |
+| `ss01` | SlideStage: spec and host model (brief `w279`, DeepSeek since 04:45, no pods); task `...ff20c21f-1654-4551-978c-3b47f3d402a5` | `~/lab-wt/slidestage-spec` | 09:30 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
