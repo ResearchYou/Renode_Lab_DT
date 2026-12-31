@@ -39,6 +39,13 @@ L1_PERIOD_MS = 100             # R6, SPEC.md:130 (one line every 100 ms)
 L1_EXPECTED_LINES = 100        # SPEC.md:172 (level 1 ends at 10.0 s, 100 data lines)
 LINE_COUNT_FRACTION = 0.75     # SPEC section 5, note under the table (>= 75 % of expected lines)
 FIFO_NEAR_LEVEL = 12           # SPEC.md:222 ("FIFO_LEVEL read never near 16"), 3x watermark
+# The check asks for its situation first: the reference and the accepted rows of level 2 in
+# tm13 (reference seeds 1..2, 3, 977, 4242, accepted_drain_level4_poll and polling) have 2988
+# to 2996 FIFO_PUSH lines each; the smallest is 2988, so 750 stays under half of it and
+# refuses a firmware that never switched the FIFO on.  The pushes must also spread over at
+# least a fifth of the run.
+FIFO_PUSH_MIN = 750
+FIFO_PUSH_SPREAD_FRACTION = 1 / 5
 
 DATA_RE = re.compile(r"^T=(-?\d+) P=(-?\d+) C=(-?\d+)$")
 UART_LINE_RE = re.compile(r"^(\d+) (.*)$")
@@ -790,9 +797,25 @@ def check_fifo_drain(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dic
 # ---------------------------------------------------------------- fifo-overrun
 def check_fifo_overrun(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict,
                        level: int) -> Finding:
-    """R8 no overrun (level 2): no FIFO_OVERRUN, no STATUS bit 3, FIFO level not near 16."""
+    """R8 no overrun (level 2): the FIFO is filled in continuous mode (at least FIFO_PUSH_MIN
+    pushes spread over at least a fifth of the run), no FIFO_OVERRUN, no STATUS bit 3, FIFO level
+    not near 16."""
     cid = "fifo-overrun"
-    
+    pushes = _events(parsed, "FIFO_PUSH")
+    ends = _events(parsed, "END")
+    end_us = ends[-1].t_us if ends else _last_time(parsed)
+    first = min((e.t_us for e in pushes), default=0)
+    last = max((e.t_us for e in pushes), default=0)
+    spread = (last - first) if pushes else 0
+    min_spread = (FIFO_PUSH_SPREAD_FRACTION * end_us) if end_us > 0 else 0
+    if len(pushes) < FIFO_PUSH_MIN or end_us <= 0 or spread < min_spread:
+        if not pushes:
+            return _fail(cid, "0 FIFO_PUSH lines in tm24.log; limit >= "
+                              f"{FIFO_PUSH_MIN} spread over the run; the FIFO was never filled "
+                              f"in continuous mode")
+        return _fail(cid, f"{len(pushes)} FIFO_PUSH lines from {first} us to {last} us of "
+                          f"{end_us} us; limit >= {FIFO_PUSH_MIN} spread over at least a fifth of "
+                          f"the run; the FIFO was not kept filling in continuous mode")
     overruns = _events(parsed, "FIFO_OVERRUN")
     if overruns:
         e = overruns[0]
@@ -820,7 +843,8 @@ def check_fifo_overrun(parsed: logparse.ParsedLog, uart: list[UartLine], plan: d
         e = max_lvl_event
         return _fail(cid, f"{e.kind} at {e.t_us} us FIFO level={max_lvl}; limit <= "
                           f"{FIFO_NEAR_LEVEL} (near the 16-sample cap)")
-    return _pass(cid, f"0 FIFO_OVERRUN lines, no STATUS bit 3, max FIFO level {max_lvl} <= "
+    return _pass(cid, f"{len(pushes)} FIFO_PUSH lines over the run, 0 FIFO_OVERRUN lines, no "
+                      f"STATUS bit 3, max FIFO level {max_lvl} <= "
                       f"{FIFO_NEAR_LEVEL} (margin "
                       f"{_margin(max_lvl, FIFO_NEAR_LEVEL, 'max')*100:.2f}%)",
                  max_lvl, FIFO_NEAR_LEVEL, "samples", "max")

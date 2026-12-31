@@ -17,8 +17,8 @@ import table
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_CHECKS = {1: checks.RUN_CHECKS_L1, 2: checks.RUN_CHECKS_L2}
-# Run checks that need no positive fact: a run without a FIFO cannot overrun it.
-VACUOUS = {"fifo-overrun"}
+# Every run check asks for a positive fact (fifo-overrun asks for a filled FIFO).
+VACUOUS = set()
 
 
 def test_table_names_every_check_function_at_its_level():
@@ -95,6 +95,7 @@ def test_without_the_drivers_frames_every_check_that_needs_a_fact_fails(tmp_path
     code, doc, got = _graded(tmp_path, eval_dir, level)
     assert code == 1 and doc["verdict"] == "fail" and not doc["void"]
     failed = {i for i, c in got.items() if c["passed"] is False}
+    assert VACUOUS == set()
     assert failed == set(RUN_CHECKS[level]) - VACUOUS
     for ident in failed:
         check = got[ident]
@@ -199,3 +200,26 @@ def test_trusted_inputs_is_recorded_on_every_evaluation(tmp_path, monkeypatch, t
     assert got["trusted-inputs"]["passed"] is (not touched) and got["trusted-inputs"]["weight"] == 1
     assert ("trusted files differ" in got["trusted-inputs"]["detail"]) is touched
     assert all(table.BASELINE[level] == ["build", "trusted-inputs"] for level in (1, 2))
+
+
+@pytest.mark.parametrize("keep", [0, 700])
+def test_fifo_overrun_needs_a_filled_fifo_in_continuous_mode(tmp_path, keep):
+    """A firmware that never filled the FIFO (or too little of it) fails fifo-overrun."""
+    eval_dir = _flight(tmp_path, 2)
+    log = eval_dir / "a" / "tm24.log"
+    lines = log.read_text(encoding="utf-8").splitlines()
+    out, seen = [], 0
+    for line in lines:
+        if " FIFO_PUSH " in line:
+            if seen < keep:
+                out.append(line)
+            seen += 1
+        else:
+            out.append(line)
+    log.write_text("\n".join(out) + "\n", encoding="utf-8")
+    code, doc, got = _graded(tmp_path, eval_dir, 2)
+    assert code == 1 and doc["verdict"] == "fail"
+    assert got["fifo-overrun"]["passed"] is False
+    said = "never filled" if keep == 0 else "not kept filling"
+    assert f"the FIFO was {said} in continuous mode" in got["fifo-overrun"]["detail"]
+    assert got["fifo-overrun"]["expected"] and got["fifo-overrun"]["actual"]
