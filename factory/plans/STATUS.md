@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 15:03
+Last update: 2026-12-31 15:20
 
 ## Clock
 
@@ -26,7 +26,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `cl09` (`w314`) | CargoLog step 5, first half: every row of SPEC section 6 as a C patch, pack, EXPECTED, two proof pods (from `66a03cb5`); DeepSeek; `~/lab-wt/cargolog-scn` | 19:30 |
 | `pt02` (`w310` common, `w316`) | PartiSafe on labkit 1.9.0, table of the kernel calls (`5ef1c6a4`); DeepSeek; `~/lab-wt/partisafe-scn` | 19:30 |
 | `pv13` (`w310` common, `w313`) | PinVault on labkit 1.9.0, from 1.6.0 (`5a0f3eda`); DeepSeek; `~/lab-wt/pinvault-scn` | 18:00 |
-| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: CarpatSat `cs19-l2` is the last one in the list (PartiSafe, UnderDeck and `cs19-l1` are done and in the LEDGER); two sessions at a time (`sessions.max`) while four workers run; log `chain.log` | 1 Jan 11:15 |
+| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: CarpatSat `cs19-l2` and SkyPatch `sp21-l1` are flying (PartiSafe, UnderDeck and `cs19-l1` are done and in the LEDGER); two sessions at a time (`sessions.max`) while four workers run; log `chain.log` | 1 Jan 11:15 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w325`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
