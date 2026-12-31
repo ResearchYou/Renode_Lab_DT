@@ -41,7 +41,7 @@ firmware never sees the seed. Frame format, application and requirements R1..R16
 | `build` | 1,2 | 1 | the two files build | `build.log` | no | |
 | `host-tests` | 1,2 | 1 | 18 / 24 drawn cases | `host_tests.log` | no | the codec alone |
 | `trusted-inputs` | 1,2 | 1 | no grader file changed | manifest | no | SANDBOX.md |
-| `run-completes` | 1,2 | 1 | budget 40 / 100 processor s; fails only below half of the plan | `bus.log` `STAMP` | no | a node that never sleeps |
+| `run-completes` | 1,2 | 1 | budget 50 / 150 processor s; busy at most 90 % (a stop at the budget with more than half busy fails `idle`) | `bus.log` `STAMP` | no | a node that never sleeps |
 | `idle` | 1,2 | 1 | instructions executed at most half of MIPS x virtual time, first to last `STAMP` | `bus.log` `LOAD` | no | R17: a node that never sleeps |
 | `frame-check` | 1,2 | 3 | exact | `RX` | no | R1 |
 | `retry` | 2 | 3 | one second token, 18..42 ms | `RX`, `TX` | no | R11 |

@@ -86,8 +86,8 @@ fails `ignores` and `turn` in the run.
 
 One evaluation flies one drawn seed. A red host suite ends it before the simulation. It is void (run
 it again) when the emulator or the grader fails, when a trusted event of the stations is missing, or
-when a run is stopped at its processor budget and the kit does not count that against the firmware:
-from half of the plan on, or with every busy share read at or under the limit.
+when a run is stopped at its processor budget although the processor was busy for at most half of the
+time so far. Busier than that, it fails `idle`.
 
 The run is cut into ten slices; after each the script reads how much of the time so far the processor
 was busy. Above **90 %** the run ends: `run-completes` fails with the kit's sentence, `idle` with the

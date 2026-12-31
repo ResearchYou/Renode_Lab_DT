@@ -99,12 +99,14 @@ def test_stopped_by_the_budget_past_half_of_the_plan_is_void(fly, us):
     assert code == 3 and doc["void"]
 
 
-def test_stopped_past_half_of_the_plan_with_a_high_load_now_voids(fly):
-    """The old rule failed idle alone when the budget cut a busy firmware past half. The busy limit
-    ends such firmware at the first mark; a budget stop past half is now the half rule's void."""
-    code, checks, doc, _ = fly(1, **stopped(7_000_000, share=1.0))
-    assert code == 3 and doc["void"]
-    assert checks["run-completes"]["passed"] is None
+@pytest.mark.parametrize("us", [3_000_000, 7_000_000])
+def test_stopped_by_the_budget_with_more_load_than_idle_allows_fails_on_idle(fly, us):
+    """60 % is under the busy limit, so the kit says the firmware did sleep and blames the machine, every time."""
+    run = stopped(us, share=0.6)
+    run["ended"].update(busy={"n0": 0.6}, busy_last={"n0": 0.6})
+    code, checks, doc, _ = fly(1, **run)
+    assert code == 1 and not doc["void"] and checks["idle"]["passed"] is False
+    assert checks["run-completes"]["passed"] is None and "stopped at its processor budget" in checks["run-completes"]["detail"]
     assert all(checks[c]["passed"] is None for c in table.run_checks(1) if c != "idle")
 
 

@@ -19,7 +19,8 @@ The participant gives two files (`src/tk_frame.c`, `src/turnkeeper.c`), regular 
 runs inside the emulator. Voids (exit 3): a build stopped at 150 s; less wall time left of 290 s
 than the level's budget; a wall limit or crash of the emulator; no finishing line of the stations;
 a trusted line of the plan missing from `bus.log`; no `LOAD` lines after a complete run; a run stopped
-at its budget from half of its plan on, or with every busy share read at or under 90 %.
+at its budget that the kit does not count against the firmware (from half of its plan on, or with every
+busy share read at or under 90 %), unless the load is over the limit of `idle`, which then fails.
 
 ## `idle`: the processor's load
 

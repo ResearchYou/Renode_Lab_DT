@@ -118,7 +118,7 @@ def test_the_statement_numbers_match_the_models_constants(level):
     import grade
     assert f"busy more than {grade.BUSY_LIMIT:.0%}".replace("%", " %") in text
     assert "before the first of those looks fails" in text
-    assert "less than half of the run was done; otherwise it is not judged" in text
+    assert "Stopped later, it fails when your processor was busy for more than half of the time (R17); otherwise it is not judged" in text
     assert "jumps to an address where the chip has neither RAM nor flash; the report names the address" in text
     assert "R17 still grades the whole run" in text
 

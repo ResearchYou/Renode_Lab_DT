@@ -92,9 +92,9 @@ once, and fails, when your code jumps to an address where the chip has neither R
 the report names the address. A run may use 150 s of processor time of the emulator (the
 reference has needed up to 26.0 s). A run stopped at this limit before the first of those looks
 fails: some loops that never sleep slow the emulation that much. Stopped later, it fails when
-your processor was found busy and less than half of the run was done; otherwise it is not
-judged: the grading machine was probably busy, so run it again. R17 still grades the whole
-run, by the instructions your processor executed; these limits only end a run early.
+your processor was busy for more than half of the time (R17); otherwise it is not judged:
+the grading machine was probably busy, so run it again. R17 still grades the whole run, by
+the instructions your processor executed; these limits only end a run early.
 
 **Waiting (R17).** The bench counts the instructions the processor executes (the `LOAD` lines of
 `bus.log`); a sleeping processor executes none. `idle` compares their number between the first and

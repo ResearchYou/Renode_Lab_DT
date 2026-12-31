@@ -12,10 +12,10 @@ and judged by bus.evaluate() from bus.log and the plan alone.
 
 A firmware that never sleeps is told by its instruction count: the run is cut into ten slices and
 stopped when its processor has been busy more than BUSY_LIMIT of the virtual time so far (labkit
-1.9.0).  A run stopped there fails run-completes and idle.  The processor budget of a run, a
-constant of the level, fails the firmware only when no mark was read before half of the plan and
-otherwise voids, as labkit.completion judges it.  A wall limit, a crash of the emulator, a build
-stopped at its limit or a missing trusted event void the evaluation.
+1.9.0).  A run stopped there fails run-completes and idle.  A run stopped at its processor budget,
+a constant of the level, fails run-completes when labkit.completion blames the firmware, fails
+`idle` when its load is over that check's limit, and is void otherwise.  A wall limit, a crash of
+the emulator, a build stopped at its limit or a missing trusted event void the evaluation.
 
 Environment, set outside the participant's files: TK_SEED=<n> flies that seed.
 TK_RUN_ANYWAY=1 flies the run after a red host suite (mutant rows only; results.run_info says so).
@@ -279,9 +279,18 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
         elif load:
             record_idle(results, seed, load, ending.reached_s or 0.0)
         return results.stop_after("emulated run", table.table(level), OUT)
-    # A processor-budget stop is judged by completion.judge: void when every busy share read was at
-    # or under busy_limit (the grading machine was busy), otherwise the half-plan rule. A k_yield()
-    # loop reaches no mark, so a stop before half of the plan fails run-completes.
+    # A run stopped by its budget is void where labkit.completion blames the grading machine: processor
+    # seconds grow with a node's load, by a factor of two at most, and the budget is three times the dearest
+    # accepted design. A load over the limit of `idle` is the firmware's own on any host: it fails.
+    if ending.cause == "platform" and done["cpu_exceeded"] and load and load[0] / load[1] > run_judge.LOAD_LIMIT:
+        record_idle(results, seed, load, ending.reached_s or 0.0)
+        code = results.stop_after("check idle", table.table(level), OUT)
+        # run-completes is "not run", not failed: it only says where the run stood. labkit has no
+        # call for a text of its own there (a check recorded as None would void the run).
+        next(c for c in results._checks if c["id"] == "run-completes")["detail"] = (
+            f"seed {seed}: the simulation was stopped at its processor budget at about "
+            f"{ending.reached_s:.1f} s of {planned_s:g} s.{last}")
+        return code
     renode_log = folder / "renode.log"
     # Renode exits 0 after a C# compile error: without the stations' finishing line nothing flew
     if ending.cause == "platform" or not lines or not renode_log.is_file() \
