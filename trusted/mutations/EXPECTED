@@ -25,6 +25,7 @@ startup_no_allred: always=startup-sequence sometimes=- note=flashing straight to
 tick_changed: always=run-completes,startup-sequence,phase-order,cycle-split,pedestrian sometimes=- note=tick twice as long from the start of the loop
 tick_restored: always=run-completes sometimes=- note=reload doubled for one ms at 2.1 s and put back; only the watch sees it
 spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 cfg_overwritten: always=pedestrian sometimes=- note=writes 6000 mm into the configuration block and believes it
 ped_green_during_main_on_target: always=conflict-free sometimes=- note=ped_green_during_main under __arm__ only, right on the host; not a row of the host model
 ranges_low: pass note=both ends of R1 that are promised: start-up flash 1000 ms, all red 300 ms
@@ -53,6 +54,7 @@ fault_yellow_steady: always=fail-safe-flash sometimes=- note=yellows lit steadil
 tick_changed: always=run-completes,bus-filter,corridor-offset,cycle-split,fail-safe-flash,green-wave,holdover-silence,no-dark,pedestrian,phase-order sometimes=slew-limit note=tick twice as long from the start of the loop; the start-up flash of 1250 ms becomes 2501 ms, inside the 5 ms the bench allows
 bad_crc_accepted_on_target: always=bus-filter,cycle-split,min-green,no-dark,pedestrian,phase-order sometimes=green-wave,holdover-silence,slew-limit note=bad_crc_accepted under __arm__ only, right on the host; not a row of the host model
 spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
 ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark
 ranges_high: pass note=start-up flash 2500 ms and all red 800 ms, also after RESET; fail-safe flash 100 ms lit, 100 ms dark
@@ -67,6 +69,7 @@ preempt_wrong_direction: always=preemption sometimes=- note=give the opposite gr
 plan_offsets_rotated: always=host-tests,corridor-offset,green-wave,holdover-silence,plan-change,slew-limit sometimes=- note=plan_decode gives each controller the next one's offset
 plan_offsets_rotated_on_target: always=corridor-offset,green-wave,holdover-silence,plan-change,slew-limit sometimes=- note=plan_offsets_rotated under __arm__ only, right on the host; not a row of the host model
 spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
 ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark
 ranges_high: pass note=start-up flash 2500 ms and all red 800 ms, also after RESET; fail-safe flash 100 ms lit, 100 ms dark

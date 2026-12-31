@@ -238,6 +238,15 @@ def test_a_wall_limit_ends_the_evaluation_as_void(monkeypatch, tmp_path):
     assert grade.NOT_JUDGED in text
 
 
+@pytest.mark.parametrize("machine,code", [("c0", 1), ("c3", 1), ("centre", 3)])
+def test_a_jump_to_nowhere_is_the_firmwares_on_a_controller_only(monkeypatch, tmp_path, machine, code):
+    done = dict(ENDED, exit_code=154, end_reached=False,
+                cpu_abort={"machine": machine, "pc": "0x60000000", "line": f"[ERROR] {machine}/cpu: CPU abort"})
+    got, _, checks, text = _stopped_run(monkeypatch, tmp_path, done)
+    assert got == code and "0x60000000" in text
+    assert checks["run-completes"]["passed"] is (False if code == 1 else None)
+
+
 @pytest.mark.parametrize("cpu,code", [(150.0, 3), (280.0, 1)])
 def test_with_less_wall_left_than_the_budget_the_seconds_are_compared_afterwards(monkeypatch, tmp_path, cpu, code):
     """600 - 490 = 110 s of wall: under the budget of 270, which is not cut to it."""

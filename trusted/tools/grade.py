@@ -240,6 +240,10 @@ def stopped_at_budget(results: Results, done: dict, folder: Path, seed: int, lev
     return results.write(OUT)
 
 
+# The machines that run the participant's firmware (gen_resc.py); "centre", from level 2 on, is ours.
+PARTICIPANTS = r"c[0-3]"
+
+
 def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str, wall: dict,
                 level: int, started: float):
     """One run.  (LogRun, ending text), or the exit code of an evaluation that ends here."""
@@ -277,7 +281,7 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
         for kind in ("lamps", "io") for i in range(4)] + ([
         completion.TrustedLog(f"seed {seed} {kind} log", folder / f"{kind}.log", end=r"\d+ END",
                               reached=False)
-        for kind in ("bus", "centre")] if level >= 2 else []))
+        for kind in ("bus", "centre")] if level >= 2 else []), participants=PARTICIPANTS)
     if ending.cause == "firmware":
         text = f"seed {seed}: {ending.text}"
         record(results, "run-completes", False, text, evidence=ending.evidence,

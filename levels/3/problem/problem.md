@@ -114,5 +114,7 @@ stays well under it (the reference has needed up to 214 s).
 A run stopped at this limit before half of its virtual time fails. One stopped at half or later is not
 judged: the grading machine was probably busy, so run it again; if that happens every time, your
 firmware keeps the processor busy somewhere.
+A run also ends at once, and fails, when a controller's code jumps to an address where the chip has
+neither RAM nor flash; the report names the address.
 
 Do not wait in a loop that polls the clock: the run is stopped and fails.

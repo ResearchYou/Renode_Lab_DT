@@ -1,0 +1,13 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -142,6 +142,10 @@
+ 	struct receiver rx = { .len = 0 };
+ 
+ 	for (;; uv_sleep_until_ms(++local)) {
++		if (local == 5000) {
++			/* a function pointer that an array has written over */
++			((void (*)(void))0x60000001u)();
++		}
+ 		struct uv_edge e;
+ 		struct frame f;
+ 		int64_t at;

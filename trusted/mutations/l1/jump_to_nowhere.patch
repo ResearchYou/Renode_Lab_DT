@@ -1,0 +1,13 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -29,6 +29,10 @@
+ 	uint8_t ped = PED_NONE;
+ 
+ 	for (;; uv_sleep_until_ms(++now)) {
++		if (now == 5000) {
++			/* a function pointer that an array has written over */
++			((void (*)(void))0x60000001u)();
++		}
+ 		struct uv_edge e;
+ 		int consume = 0;
+ 		int flash = 0;

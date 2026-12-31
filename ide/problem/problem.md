@@ -124,6 +124,8 @@ well under it (the reference has needed up to 147 s).
 A run stopped at this limit before half of its virtual time fails. One stopped at half or later is not
 judged: the grading machine was probably busy, so run it again; if that happens every time, your
 firmware keeps the processor busy somewhere.
+A run also ends at once, and fails, when a controller's code jumps to an address where the chip has
+neither RAM nor flash; the report names the address.
 
 Each controller's crystal is up to 300 ppm fast or slow. Do not wait in a loop that polls the
 clock: the emulation then runs very slowly and is stopped. Sleep.
