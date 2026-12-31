@@ -1,0 +1,135 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/halo",
+ "from": "hc24-l2",
+ "to": "hc25-l2",
+ "surface_sha256": "9883a7fb83262f5e14455254d85c8764f6c36edc040cc7b2beb128b0ab1e4b48",
+ "surface_files": 25,
+ "judged_runs": 14,
+ "same": 14,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 6,
+  "reason": "how a run is ended (processor budget, jump to nowhere) and that the untouched starter also fails science in some phases"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    798713744
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ana-georgescu-r02",
+   "seeds": [
+    889567821
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    1987271252
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r02",
+   "seeds": [
+    870836527
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    1545096248
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    974199423
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    1821274832
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    829014706
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r03",
+   "seeds": [
+    989044188
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    280757473
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    1168990405
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r03",
+   "seeds": [
+    2034385259
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    1061036268
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "sofia-martins-r02",
+   "seeds": [
+    1378639056
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/halo-hc25-l2-again",
+ "written": "2026-12-31T23:41"
+}

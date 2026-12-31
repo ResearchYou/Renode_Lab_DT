@@ -5707,6 +5707,20 @@
       "lines": 6,
       "reason": "how a run is ended (processor budget, jump to nowhere) and that the untouched starter also fails science in some phases"
      }
+    },
+    {
+     "from": "hc24-l2",
+     "to": "hc25-l2",
+     "judged_runs": 14,
+     "same": 14,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 6,
+      "reason": "how a run is ended (processor budget, jump to nowhere) and that the untouched starter also fails science in some phases"
+     }
     }
    ],
    "error": null,
@@ -25980,7 +25994,36 @@
      "judged_failures_after_green_local": 3
     }
    ],
-   "carried": [],
+   "carried": [
+    {
+     "from": "qt07d-l1",
+     "to": "qt09-l1",
+     "judged_runs": 11,
+     "same": 11,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 8,
+      "reason": "labkit 1.9.0: the paragraph on how a run is stopped (processor time, a jump to nowhere) says more; the bench's own stop after 2,000,000 instructions stood in the statement before"
+     }
+    },
+    {
+     "from": "qt07d-l2",
+     "to": "qt09-l2",
+     "judged_runs": 7,
+     "same": 7,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 9,
+      "reason": "labkit 1.9.0: the paragraph on how a run is stopped (processor time, a jump to nowhere) says more; the bench's own stop after 2,000,000 instructions stood in the statement before"
+     }
+    }
+   ],
    "error": null,
    "branch": "quiettick/scenario",
    "commit": "20d082c2ca352e40a3e1bbfb7f9b7bf8d5b22980",
