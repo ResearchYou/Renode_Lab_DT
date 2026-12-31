@@ -1,6 +1,8 @@
 """A parked flight goes on with the rows it had left, in a directory of its own, and is compared as a whole."""
+import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 BIN = Path(__file__).resolve().parents[1]
@@ -49,3 +51,20 @@ def test_unpark_flies_what_is_left_and_compares_every_directory(tmp_path):
 def test_both_scripts_parse():
     for name in ("park-flight", "unpark-flight"):
         subprocess.run(["bash", "-n", str(BIN / name)], check=True)
+
+
+def test_a_parked_pod_leaves_a_record_with_its_digest():
+    pod = {
+        "metadata": {"creationTimestamp": "2026-12-31T01:32:00Z"},
+        "spec": {"nodeName": "w1", "containers": [{"name": "run", "image": "h:5000/renode-lab/x:x01-l1", "command": ["/bin/bash", "/lab/shim.sh"]}]},
+        "status": {"containerStatuses": [{"name": "run", "imageID": "h:5000/renode-lab/x@sha256:" + "a" * 64}]},
+    }
+
+    def record(doc):
+        return subprocess.run([sys.executable, str(BIN / "parked-record.py"), "x01-l1-rest-p1"], input=json.dumps(doc), capture_output=True, text=True)
+
+    doc = json.loads(record(pod).stdout)
+    assert (doc["status"], doc["image"], doc["run_id"]) == ("parked", "h:5000/renode-lab/x:x01-l1", "x01-l1-rest-p1")
+    assert doc["image_id"].endswith("a" * 64) and ".lab-batch/" in doc["cmd"] and doc["job_created"] == 1798680720.0
+    pod["status"]["containerStatuses"][0]["imageID"] = ""  # still pulling: no record rather than one without a digest
+    assert record(pod).returncode != 0 and not record(pod).stdout

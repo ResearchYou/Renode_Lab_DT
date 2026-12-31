@@ -1,6 +1,6 @@
 #!/bin/bash
 # park-flight FLIGHTDIR TAG "LEVELS" [SUFFIX]: gives a flight's pods back and keeps its finished rows (SUFFIX: rest, rest2, ...).
-# 1. copies the finished rows out of every pod of <tag>-l<n>-<suffix> (reading only), 2. ends the `lab batch` client, or cancels the runs
+# 1. copies the finished rows out of every pod of <tag>-l<n>-<suffix> (reading only) and records its image in metrics.json, 2. ends the `lab batch` client, or cancels the runs
 # with lab-remote where the client is dead, 3. merges the tables as `lab batch` would, 4. writes left-l<n>.tsv, the rows still to fly.
 R=$1 TAG=$2 LEVELS=$3 SUF=${4:-rest}; F=$HOME/Renode_Lab_DT-factory/factory
 export PATH=$HOME/lab-sessions/venv/bin:$F/bin:$PATH
@@ -16,6 +16,7 @@ for n in $LEVELS; do
     ssh cloud_s1 'bash -s' > "$R/park-$SUF-$k-l$n.tgz" 2>> "$R/park.err" <<X
 kubectl -n lab-factory exec $p -c run -- sh -c 'cd /workspace/output/batch && cp table.tsv /tmp/park.tsv && cut -f1 /tmp/park.tsv | tail -n +2 | tr "\n" "\0" | tar czf - --null -T - -C /tmp park.tsv'
 X
+    ssh cloud_s1 "kubectl -n lab-factory get pod $p -o json" < /dev/null 2>> "$R/park.err" | python3 "$F/bin/parked-record.py" "$TAG-l$n-$SUF-$k" > "$D/$k/metrics.json" || rm -f "$D/$k/metrics.json"
     if tar xzf "$R/park-$SUF-$k-l$n.tgz" -C "$B" && mv "$B/park.tsv" "$B/table.tsv"; then log "l$n-$SUF $k: $(($(wc -l < "$B/table.tsv") - 1)) rows kept"; else ok=0; log "l$n-$SUF $k: copy FAILED, left running"; fi
   done
   [ $ok = 1 ] || continue

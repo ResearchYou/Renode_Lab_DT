@@ -38,6 +38,8 @@ TRIAL_MARK = "NOT_EVIDENCE"
 BUILD_GLOBS = ("*build*.log", "*build*.out", "*build*.stdout", "*/*build*.log", "*/*build*.out",
                "*/*build*.txt", "_builds/*.json")
 COMMITS_SEARCHED = 40
+# park-flight ends a pod after copying its finished rows and writes status "parked"; those rows count.
+KEPT = ("completed", "parked")
 # Never read, not even to hash them; `lab build` does not upload them either.
 SECRET_FILES = (".git-credentials", ".netrc")
 
@@ -188,7 +190,7 @@ def taken_by_digest(root: Path, mine: list[tuple[Path, dict[str, Any]]], image: 
     found: dict[str, list[str]] = {}
     for run_dir, doc in mine:
         tag = split_image(str(doc["image"]))[1]
-        if tag != split_image(image)[1] and doc.get("status") == "completed":
+        if tag != split_image(image)[1] and doc.get("status") in KEPT:
             found.setdefault(tag, []).append(run_dir.relative_to(root).as_posix())
     return {tag: sorted(runs) for tag, runs in sorted(found.items())}
 
@@ -199,7 +201,7 @@ def find_runs(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str, A
     ``metrics`` are taken as chosen (``of_build``); without them the disk is searched for the tag."""
     found = []
     for run_dir, doc in of_image(load_metrics(runs_root), image) if metrics is None else metrics:
-        if doc.get("status") != "completed":
+        if doc.get("status") not in KEPT:
             continue
         digest, created = digest_of(doc.get("image_id")), float(doc.get("job_created") or 0)
         batch = run_dir / "output" / "batch"
@@ -419,7 +421,7 @@ def repeat_facts(runs_root: Path, metrics: list[tuple[Path, dict[str, Any]]], di
     ``no_evidence``: pairs without a file for a glob; ``unnamed``: pairs of a scenario that names no evidence."""
     groups: dict[tuple[str, ...], list[Path]] = {}
     for run_dir, doc in sorted(metrics, key=lambda m: float(m[1].get("job_created") or 0)):
-        if doc.get("status") != "completed" or digest_of(doc.get("image_id")) != digest:
+        if doc.get("status") not in KEPT or digest_of(doc.get("image_id")) != digest:
             continue
         home = next((home for home in (run_dir, run_dir.parent) if (home / "ROWS.tsv").is_file()), None)
         levels = planned_rows(run_dir)
@@ -475,7 +477,7 @@ def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
         planned, seeds = planned_rows(run_dir), planned_seeds(run_dir)
         aliases = matrix.batch_names(run_dir)
         table = table_rows(run_dir / "output/batch/table.tsv") \
-            if doc.get("status") == "completed" and digest_of(doc.get("image_id")) else []
+            if doc.get("status") in KEPT and digest_of(doc.get("image_id")) else []
         if saved is not None:
             saved.reference_rows.update(reference_rows(run_dir))
             for label in [*planned, *(row[0] for row in table if row)]:
@@ -686,7 +688,7 @@ def image_facts(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str,
     mine = of_build(metrics, image, digest)
     runs = find_runs(runs_root, image, mine)
     here = [run for run in runs if run.digest and run.digest == digest and at_level(run.level, level)]
-    stopped = [doc for _, doc in mine if doc.get("status") != "completed"]
+    stopped = [doc for _, doc in mine if doc.get("status") not in KEPT]
     return ({"digest": digest or None, "build_log": str(build.log) if build else None,
              "older_digests": len({r.digest for r in runs if r.digest} | {b.digest for b in builds
                                   if b.image == split_image(image)}) - bool(digest),

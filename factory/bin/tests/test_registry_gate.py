@@ -107,7 +107,7 @@ class Lab:
         write(self.root / name, {"ROWS.tsv": "# label\ttree\tenvironment\n" + "".join(f"{r}\tbase\t{env}\n" for r in rows)})
         out = f"{name}/{pod}" if pod else name
         self.metrics(out, tag, digest, cmd="python3 /lab-pack/.lab-batch/runner.py --rows /lab-pack/.lab-batch/1.tsv", **extra)
-        if extra.get("status", "completed") != "completed":
+        if extra.get("status", "completed") not in ("completed", "parked"):
             return
         table = "label\texit\tverdict\n"
         for label, failed in rows.items():
@@ -1201,6 +1201,9 @@ def test_a_rebuilt_tag_has_no_runs_yet(world) -> None:
     (lambda lab: lab.batch("d2/mx2", {"split_one@p3": []}), "FAIL", "split_one at p3"),
     (lambda lab: lab.batch("d2/mx2", {"split_one@p3": ["takeoff", "landing"]}), "UNKNOWN", "unexpected at p3: takeoff"),
     (lambda lab: lab.batch("d2/mx2", {"stranger@p0": ["landing"]}), "UNKNOWN", "without a row in EXPECTED: stranger"),
+    # A pod that park-flight ended: its finished rows count, the others were not run.
+    (lambda lab: lab.batch("d2/mx2", {"split_one@p3": [], "split_one@p0": None}, status="parked"), "FAIL", "split_one at p3"),
+    (lambda lab: lab.batch("d2/mx2", {"split_one@p0": None}, status="parked"), "PASS", "1 of 1 mutants judged"),
     # Judged in the first batch; an evicted repetition takes nothing away.
     (lambda lab: lab.batch("d2/mx2", {"split_one@p0": None}, status="error:Evicted"), "PASS", "1 of 1 mutants judged"),
     (lambda lab: lab.run("d2/ref-s3", 1, ["landing"], status="error:Evicted"), "PASS", "reference passed 1"),
