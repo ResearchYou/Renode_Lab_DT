@@ -6,7 +6,7 @@
 #
 # {level} in --expected becomes the level, for a scenario with one file a level (tests/mutations/EXPECTED_L{level}).
 # The images are renode-lab/NAME:TAG-l<level>, built from `git archive` of the commit (never from the worktree).
-# The pack holds DIR/l<level>/ROWS.tsv and its trees. The rows `reference*` and `starter*` fly first; a reference row that
+# The pack holds DIR/l<level>/ROWS.tsv and its trees, with a starter row and one reference row twice (`-again`). The rows `reference*` and `starter*` fly first; a reference row that
 # does not pass stops the flight. OUT/orch.log says what happened when, OUT/compare-l<level>.txt what EXPECTED says.
 # `touch OUT/STOP` stops between two steps. Start it detached: (setsid nohup fly-matrix ... > OUT/orch.out 2>&1 < /dev/null &)
 set -u
@@ -24,7 +24,16 @@ done
 for v in W SHA NAME TAG P R; do [ -n "${!v}" ] || { echo "fly-matrix: --worktree, --commit, --name, --tag, --pack and --out are needed" >&2; exit 2; }; done
 mkdir -p "$R"
 SHA=$(git -C "$W" rev-parse --verify "$SHA^{commit}") || exit 2
-for n in $LEVELS; do [ -s "$P/l$n/ROWS.tsv" ] || { echo "fly-matrix: no $P/l$n/ROWS.tsv" >&2; exit 2; }; done
+for n in $LEVELS; do
+  [ -s "$P/l$n/ROWS.tsv" ] || { echo "fly-matrix: no $P/l$n/ROWS.tsv" >&2; exit 2; }
+  # Hours later pack-check and gate item (m) ask for these rows, so a pack without them does not fly.
+  awk -F'\t' -v pack="$P/l$n" '
+    { tree[$1] = $2 FS $3 } /^starter/ { starter = 1 } /^reference.*-again/ { again[$1] = 1 }
+    END { for (l in again) { first = l; sub(/-again.*/, "", first); if (tree[l] == tree[first]) pair = 1 }
+          if (!starter) print "fly-matrix: no starter row in " pack
+          if (!pair) print "fly-matrix: no row reference@X-again equal to reference@X in " pack
+          exit !(starter && pair) }' "$P/l$n/ROWS.tsv" >&2 || exit 2
+done
 log() { echo "$(date '+%Y-%m-%d %H:%M') $*" >> "$R/orch.log"; }
 stop() { if [ -e "$R/STOP" ]; then log "stopped by STOP file"; exit 0; fi; }
 S=$R/src; [ ! -e "$S" ] || { echo "fly-matrix: $S exists: one flight, one directory" >&2; exit 2; }

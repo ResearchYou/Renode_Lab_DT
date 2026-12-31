@@ -77,6 +77,18 @@ def test_wrong_usage_and_a_second_flight_into_one_directory_are_refused(flight):
     assert done.returncode == 2 and "one flight, one directory" in done.stderr
 
 
+@pytest.mark.parametrize("rows,said", (
+    (("reference@s1\ttree\tSEED=1", "reference@s1-again\ttree\tSEED=1", "broken@s1\ttree\tSEED=1"), "no starter row in"),
+    (("reference@s1\ttree\tSEED=1", "reference@s2\ttree\tSEED=2", "starter\ttree\tSEED=1"), "no row reference@X-again"),
+    (("reference@s1\ttree\tSEED=1", "reference@s1-again\ttree\tSEED=2", "starter\ttree\tSEED=1"), "no row reference@X-again"),
+    (("reference@s1\ttree\tSEED=1", "reference@s1-again\tother\tSEED=1", "starter\ttree\tSEED=1"), "no row reference@X-again")))
+def test_a_pack_without_its_control_rows_does_not_fly(flight, tmp_path, rows, said):
+    """ud16 flew 140 rows and gt28 nearly did before a missing starter or pair was noticed."""
+    (tmp_path / "pack/l2/ROWS.tsv").write_text("# label\ttree\tenvironment\n" + "\n".join(rows) + "\n")
+    done, calls, _, _ = flight()
+    assert done.returncode == 2 and not calls and said in done.stderr and "pack/l2" in done.stderr
+
+
 def test_a_scenario_may_have_one_expected_file_a_level(flight, tmp_path):
     work = tmp_path / "work"
     for level, name in ((1, "broken"), (2, "only_at_two")):
