@@ -1,3 +1,19 @@
+# The starter and statement of one level: --build-arg HALO_LEVEL=1 or 2 (default).  The pick stage keeps
+# the other levels' files out of the image's layers.
+FROM codercom/code-server:4.95.3 AS pick
+ARG HALO_LEVEL=2
+USER root
+COPY firmware/ /level/
+COPY ide/problem/ /statement/
+# The same prj.conf line and LEVEL.md as docker/Dockerfile writes.
+RUN sed -i "s/^CONFIG_HALO_LEVEL=.*/CONFIG_HALO_LEVEL=${HALO_LEVEL}/" /level/prj.conf \
+    && case "${HALO_LEVEL}" in \
+         1) rm -f /statement/incidents/b2-dump.txt /statement/incidents/b3-uplink.txt \
+            && printf '%s\n' 'This session runs level 1: The science pass, the three CAL windows (3.0, 3.5, 4.0 s), a command script of 160 NOP commands from 6.5 s (10 blocks of 16, one block every 9.0 ms) and the second science pass arrive on the plan. There is no DUMP_LOG; dump-log passes as "not in plan (level 1)". All 12 checks must pass.' > /statement/LEVEL.md ;; \
+         2) printf '%s\n' 'This session runs level 2: Everything in level 1, plus a CAL at 8.5 s, DUMP_LOG requests at 7.0 and 8.6 s, six TRACE requests from 7.4995 s, and three single commands from 7.80 s: PARAM_SET index 63, PARAM_SET index 64 (status 2) and op 5 (status 1). Each DUMP_LOG must return every part within 1.0 s while HK continues to be answered, and no three HK frames in a row may go missing. All 12 checks must pass.' > /statement/LEVEL.md ;; \
+         *) echo "HALO_LEVEL must be 1 or 2" >&2; exit 1 ;; \
+       esac
+
 FROM codercom/code-server:4.95.3
 
 USER root
@@ -32,21 +48,15 @@ COPY --chown=coder:coder ide/code-server/config.yaml /home/coder/.config/code-se
 COPY --chown=coder:coder ide/code-server/User/settings.json /home/coder/.local/share/code-server/User/settings.json
 COPY --chown=coder:coder ide/code-server/User/keybindings.json /home/coder/.local/share/code-server/User/keybindings.json
 
-ARG HALO_LEVEL=2
-
 USER root
 COPY docker/scripts/start_ide.sh /usr/local/bin/start_ide.sh
 COPY ide/runner.py                /usr/local/bin/runner.py
 RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py
 
 COPY docker-compose.yml /home/coder/docker-compose.yml
-COPY --chown=coder:coder firmware/ /opt/challenge-seed/firmware/
-COPY --chown=coder:coder ide/problem/ /opt/challenge-seed/problem/
-RUN if [ "${HALO_LEVEL}" = "1" ]; then \
-        rm -f /opt/challenge-seed/problem/incidents/b2-dump.txt \
-              /opt/challenge-seed/problem/incidents/b3-uplink.txt; \
-    fi \
-    && mkdir -p /home/coder/challenge/output \
+COPY --chown=coder:coder --from=pick /level/ /opt/challenge-seed/firmware/
+COPY --chown=coder:coder --from=pick /statement/ /opt/challenge-seed/problem/
+RUN mkdir -p /home/coder/challenge/output \
     && chown -R coder:coder /home/coder/challenge /home/coder/docker-compose.yml /opt/challenge-seed
 
 COPY --chown=coder:coder ide/panel/      /home/coder/panel/
