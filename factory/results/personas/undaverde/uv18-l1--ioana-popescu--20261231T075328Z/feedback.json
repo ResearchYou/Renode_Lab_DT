@@ -1,0 +1,34 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 138,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The pedestrian phase did not appear because I ignored the button at first; then my flashing clearance overshot the 50 ms tick boundary.", "minutes": 20, "resolved_by": "the twin report"}, 
+    {"what": "Two button presses during the same MAIN green need two pedestrian phases inside one CROSS green, but I only served one walk per cycle, so the second walk started more than one cycle after its press. I also had to leave PED red visible between the two phases.", "minutes": 40, "resolved_by": "the twin report and lamps logs"}
+  ],
+  "confusing_terms": ["bench milliseconds", "PED_WALK / PED_CLEAR", "preempt_group", "the wording 'begin it within one cycle of the press' when two presses happen in one cycle"],
+  "best_moment": "Seeing the run report go green with 18 of 18 points on the third twin run, just when I thought the pedestrian timing was going to keep failing.",
+  "worst_moment": "Staring at the pedestrian check telling me 0 walks seen for one press even though the lamps log showed a walk, and only then realising two presses in the same MAIN green need two walks in one CROSS green.",
+  "suggestions": [
+    "In the pedestrian rule, say explicitly that several pending requests can be served in the same CROSS green and that PED red must show between them.",
+    "Show the plan values and the clearance_ms expected value right next to timings in the failure line so it is easier to compare.",
+    "Mention in section 7 that the pedestrian phase may overlap vehicle yellow/all red if clearance is long."
+  ],
+  "session_rules": [
+    "The 25-line pace per 20-minute block and the 50-line hard allowance were quite strict for a first draft of control.c; I had to squeeze my code onto fewer lines just to be allowed to run.",
+    "Typing 50 lines costing 40 minutes was surprising and made me avoid rewriting clean code."
+  ],
+  "quote": "The lab is a bit hard at first if you have never used registers or the emulator, but the report is very clear and it is really satisfying when the pedestrian timing finally works."
+}

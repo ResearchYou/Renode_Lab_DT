@@ -1,0 +1,292 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l1--sofia-martins--20261231T075716Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 146.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 51,
+      "minutes": 34.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 150093,
+        "output": 2538,
+        "reasoning": 12177
+      },
+      "wall_seconds": 95.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 42,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 131327,
+        "output": 1427,
+        "reasoning": 664
+      },
+      "wall_seconds": 20.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 53,
+      "minutes": 35.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 151522,
+        "output": 1294,
+        "reasoning": 4397
+      },
+      "wall_seconds": 39.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 48,
+      "minutes": 32.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1019348,
+        "output": 3818,
+        "reasoning": 9664
+      },
+      "wall_seconds": 277.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 26,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 635054,
+        "output": 2970,
+        "reasoning": 4478
+      },
+      "wall_seconds": 244.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T08:00:15Z",
+      "minute": 129.33,
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 86.8,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 81.218,
+      "memory_peak_bytes": 1032982528,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:02:19Z",
+      "minute": 129.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 80.5,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 74.544,
+      "memory_peak_bytes": 1074999296,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:04:53Z",
+      "minute": 138.66,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 84.6,
+      "queue_seconds": 5.3,
+      "n": 3,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 79.284,
+      "memory_peak_bytes": 1020305408,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:06:58Z",
+      "minute": 146.66,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 88.8,
+      "queue_seconds": 5.6,
+      "n": 4,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 83.241,
+      "memory_peak_bytes": 1062391808,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-31T07:59:00Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: uv18-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv18-l2: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3).",
+      "Gate item (h) reference margin is UNKNOWN: measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l1/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd"
+  ],
+  "tokens_total": {
+    "input": 2087344,
+    "output": 12047,
+    "reasoning": 31380
+  },
+  "wall_seconds": 676.0,
+  "queue_seconds_total": 22.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 149,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "My phase-end arithmetic added the duration of the phase that had just ended, so several phases were rendered at the same timestamp in run 1 and yellow lasted main_ms",
+        "minutes": 15,
+        "resolved_by": "reading output/run1/lamps0.log and fixing the ph_end increments myself"
+      },
+      {
+        "what": "Two button presses before or during the same CROSS green: I served one walk per cycle, so the second press got its walk more than one cycle later",
+        "minutes": 20,
+        "resolved_by": "reading console2.log and lamps2.log, then starting a walk mid-CROSS-green and scheduling a second walk after a red gap"
+      }
+    ],
+    "confusing_terms": [
+      "AR in PH_AR_MAIN / PH_AR_CROSS (not defined; I inferred all-red from the phase list)",
+      "bench milliseconds and the '10x clock' wording",
+      "preempt_group and PH_WAIT_ALIGN / PH_PREEMPT_G are mentioned for level 1 but never explained beyond the header comment",
+      "the report phrase '0 walks seen for the press at ...' when a walk did happen but was just past the one-cycle limit"
+    ],
+    "best_moment": "Seeing 18/18 pass in run 4 with the walk delay at 0.397 cycles and the clearance off by only 0.60 ms.",
+    "worst_moment": "Run 1 failing phase order with a yellow of 2394 ms because my own phase-end update was wrong, and realizing the lamps log showed several phases at the same timestamp.",
+    "suggestions": [
+      "Spell out the AR abbreviation in the phase list or rename it to ALLRED.",
+      "State explicitly that two presses can arrive in one CROSS green and that each still has to begin within one cycle of its own press.",
+      "Make the pedestrian failure message say whether a walk was seen late rather than '0 walks seen for the press'."
+    ],
+    "session_rules": [
+      "The typing pace and hard allowance are unusual: rewriting 48-53 lines in a block cost 32-35 minutes, more than the planned 20-minute block.",
+      "The block clock and typing budget added pressure when I wanted to fix a small bug immediately after a run."
+    ],
+    "quote": "It is a good lab for linking timing equations to real lamp behaviour, but read the undefined abbreviations carefully and check your phase-end arithmetic before the first run."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

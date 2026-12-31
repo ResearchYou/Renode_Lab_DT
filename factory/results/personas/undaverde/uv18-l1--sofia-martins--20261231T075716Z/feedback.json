@@ -1,0 +1,39 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 149,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "My phase-end arithmetic added the duration of the phase that had just ended, so several phases were rendered at the same timestamp in run 1 and yellow lasted main_ms", "minutes": 15, "resolved_by": "reading output/run1/lamps0.log and fixing the ph_end increments myself"},
+    {"what": "Two button presses before or during the same CROSS green: I served one walk per cycle, so the second press got its walk more than one cycle later", "minutes": 20, "resolved_by": "reading console2.log and lamps2.log, then starting a walk mid-CROSS-green and scheduling a second walk after a red gap"}
+  ],
+  "confusing_terms": [
+    "AR in PH_AR_MAIN / PH_AR_CROSS (not defined; I inferred all-red from the phase list)",
+    "bench milliseconds and the '10x clock' wording",
+    "preempt_group and PH_WAIT_ALIGN / PH_PREEMPT_G are mentioned for level 1 but never explained beyond the header comment",
+    "the report phrase '0 walks seen for the press at ...' when a walk did happen but was just past the one-cycle limit"
+  ],
+  "best_moment": "Seeing 18/18 pass in run 4 with the walk delay at 0.397 cycles and the clearance off by only 0.60 ms.",
+  "worst_moment": "Run 1 failing phase order with a yellow of 2394 ms because my own phase-end update was wrong, and realizing the lamps log showed several phases at the same timestamp.",
+  "suggestions": [
+    "Spell out the AR abbreviation in the phase list or rename it to ALLRED.",
+    "State explicitly that two presses can arrive in one CROSS green and that each still has to begin within one cycle of its own press.",
+    "Make the pedestrian failure message say whether a walk was seen late rather than '0 walks seen for the press'."
+  ],
+  "session_rules": [
+    "The typing pace and hard allowance are unusual: rewriting 48-53 lines in a block cost 32-35 minutes, more than the planned 20-minute block.",
+    "The block clock and typing budget added pressure when I wanted to fix a small bug immediately after a run."
+  ],
+  "quote": "It is a good lab for linking timing equations to real lamp behaviour, but read the undefined abbreviations carefully and check your phase-end arithmetic before the first run."
+}

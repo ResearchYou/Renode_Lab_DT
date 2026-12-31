@@ -1,0 +1,50 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 3, 3, 3, 3, 4, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "MAIN green skipped a whole cycle because my phase timers restarted from the moment I entered WAIT_ALIGN instead of the grid; took several runs to spot the cumulative few-ms lateness in the lamp logs.",
+      "minutes": 25,
+      "resolved_by": "reading the lamp logs and aligning phase_start to the grid phase"
+    },
+    {
+      "what": "Holding the corridor clock within 5 ms during the 8 s SYNC silence with a 283 ppm slow crystal; integer-ms corrections were too coarse.",
+      "minutes": 15,
+      "resolved_by": "fractional-microsecond PI correction in control.c"
+    }
+  ],
+  "confusing_terms": [
+    "slew_ppm / slew limit",
+    "holdover",
+    "corridor_phase grid alignment and WAIT_ALIGN",
+    "bench milliseconds versus street times",
+    "all-red cycle split and MAIN green window"
+  ],
+  "best_moment": "Seeing 34/34 green after the one-line phase_start fix: corridor offset 1.8 ms, wave band 99.9% of MAIN green.",
+  "worst_moment": "The run where a 4-5 ms offset accumulated and every controller skipped a cycle, breaking cycle, pedestrian and green-wave checks at once.",
+  "suggestions": [
+    "Show the measured MAIN green start times and offset errors per cycle in the report, not just the worst one.",
+    "Make the check failure text include whether the error is early or late in a machine-readable field in results.json.",
+    "Add a quick no-emulation host test for a synthetic SYNC sequence so clock-sync bugs don't need a 2-3 minute Renode run.",
+    "Warn in the report when a controller has a skipped or doubled cycle, since that one bug cascades into several unrelated red checks."
+  ],
+  "session_rules": [
+    "One big paste in block 1 hit 99 typed lines and cost 39.6 minutes of session time; hard to judge typing cost before submitting an edit.",
+    "Only 4 twin runs per block and 2-3 minutes per run makes the edit-run loop slow compared with native check.",
+    "The 100-line per-block hard allowance and snapshot restore are easy to trip when fixing several files at once."
+  ],
+  "quote": "It's a slow emulator loop with a lot of ceremony, but the checks are sharp and once you read your own lamp logs the green wave clicks together nicely."
+}

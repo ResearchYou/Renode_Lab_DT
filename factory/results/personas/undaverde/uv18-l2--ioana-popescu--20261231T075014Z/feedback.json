@@ -1,0 +1,41 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 215,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The fail-safe flash stayed dark for 4183 ms after the fault; I had forgotten to compute the flash state for PH_FAIL_FLASH, so it only flashed after RESET.",
+      "minutes": 10,
+      "resolved_by": "reading the twin report and my own flash condition in control.c"
+    }
+  ],
+  "confusing_terms": [
+    "CRC-16/CCITT-FALSE",
+    "slew_ppm / ppm correction",
+    "holdover / centre silence wording"
+  ],
+  "best_moment": "The twin report showed all 17 checks green, 34/34 points, with the green wave at 0.999 and the fail-safe flashing 1.0 ms after the fault.",
+  "worst_moment": "The typing allowance kept going over 50 lines, so I had to undo working changes several times and compact code just to be allowed to run the twin.",
+  "suggestions": [
+    "Add a couple more frame_parse examples with bad lengths and bad CRC to the starter tests so the parser edge cases are easier to check.",
+    "Make the fail-safe check report mention that the flash state is never lit, not only the delay, which would point directly to the flash computation."
+  ],
+  "session_rules": [
+    "The typing pace of 25 lines per block and the hard 50-line allowance were the most frustrating part; a few large edits pushed a block to 40 minutes and made me revert good code.",
+    "The smarter limit should count actual code added, not rewrites forced by compacting lines to fit the block.",
+    "The run and check limits were fine; I used 2 twin runs and 5 checks."
+  ],
+  "quote": "It is a hard lab but the story with the green wave and the RS-485 bus is actually cool once the checks go green."
+}

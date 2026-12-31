@@ -1,0 +1,51 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 105,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The first twin run missed one whole cycle (controller 3, 13800.6 ms instead of 6904 ms) because the phase durations sum exactly to cycle_ms, and my 4 ms alignment tolerance waited for the next grid wrap when the phase came out at 5 ms.",
+      "minutes": 15,
+      "resolved_by": "own analysis of results.json and the console plan values (no hint)"
+    },
+    {
+      "what": "Understanding the sign of the slew_ppm error and how the corridor clock should be advanced in ns per local ms without a jump when SYNC returns.",
+      "minutes": 10,
+      "resolved_by": "re-reading problem.md section 2 and 4 (R9/R13)"
+    }
+  ],
+  "confusing_terms": [
+    "RS-485 (never explained, only the name is given)",
+    "ppm (never spelled out as parts per million)",
+    "CRC-16/CCITT-FALSE, no reflection, final XOR (recipe given but the terms are not explained)",
+    "preempt_group / PREEMPT / RELEASE (called 'level 3' and never defined)",
+    "node strap pins / board overlay",
+    "the meaning of 'the error is what your clock showed minus the time in the SYNC' took a careful reread to get the sign right"
+  ],
+  "best_moment": "The second twin run went from 21/34 to 34/34 after switching the normal phases to corridor-phase thresholds, with every timing check comfortably inside its limit.",
+  "worst_moment": "Seeing controller 3's cycle last 13800 ms on the first run because of a missed grid alignment, which also took down the green wave and holdover checks.",
+  "suggestions": [
+    "Define RS-485 and ppm at first use; explain 'no reflection' and 'final XOR' briefly even though the polynomial and start value are given.",
+    "State explicitly that the plan's phase durations (main, cross, two yellows, two all-reds) sum exactly to cycle_ms, so there is no spare wait in a normal cycle.",
+    "In the failure report, say when a failure is a missed cycle (e.g. two cycle lengths) rather than just 'cycle lasted 13800 ms'."
+  ],
+  "session_rules": [
+    "The 60-line hard allowance per block is tight: my main control.c edit was 71 lines and I had to compact it and split the work across blocks; a larger allowance or warning before typing would help.",
+    "Knowing that 30 lines is the pace and 60 is the hard limit made me write fewer comments to fit.",
+    "16 runs and 6 checks per block were ample; I used 2 runs and 3 checks and never needed a hint.",
+    "The 120-minute planned session was enough, though the 40-minute block after typing 60 lines was a noticeable cost."
+  ],
+  "quote": "It is a precise control-theory puzzle hidden in a traffic-light lab; once you map the corridor clock and phase thresholds yourself, everything fits together."
+}

@@ -1,0 +1,298 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l1--ioana-popescu--20261231T075328Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 136.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 44,
+      "minutes": 35.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 160765,
+        "output": 3038,
+        "reasoning": 3396
+      },
+      "wall_seconds": 59.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 91088,
+        "output": 970,
+        "reasoning": 603
+      },
+      "wall_seconds": 21.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 29,
+      "minutes": 23.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 167583,
+        "output": 1951,
+        "reasoning": 2819
+      },
+      "wall_seconds": 130.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 756324,
+        "output": 4322,
+        "reasoning": 12150
+      },
+      "wall_seconds": 212.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 426867,
+        "output": 2171,
+        "reasoning": 3918
+      },
+      "wall_seconds": 144.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T07:55:19Z",
+      "minute": 78.4,
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 93.9,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 89.442,
+      "memory_peak_bytes": 1013223424,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T07:58:24Z",
+      "minute": 118.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 87.7,
+      "queue_seconds": 6.3,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 81.383,
+      "memory_peak_bytes": 1033383936,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:01:25Z",
+      "minute": 136.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+      "wall_seconds": 84.6,
+      "queue_seconds": 5.2,
+      "n": 3,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 79.425,
+      "memory_peak_bytes": 1022279680,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T07:54:16Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T07:54:38Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 4,
+      "started": "2026-12-31T07:58:12Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 5,
+      "started": "2026-12-31T08:01:17Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: uv18-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv18-l2: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3).",
+      "Gate item (h) reference margin is UNKNOWN: measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l1/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd"
+  ],
+  "tokens_total": {
+    "input": 1602627,
+    "output": 12452,
+    "reasoning": 22886
+  },
+  "wall_seconds": 569.0,
+  "queue_seconds_total": 16.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 138,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The pedestrian phase did not appear because I ignored the button at first; then my flashing clearance overshot the 50 ms tick boundary.",
+        "minutes": 20,
+        "resolved_by": "the twin report"
+      },
+      {
+        "what": "Two button presses during the same MAIN green need two pedestrian phases inside one CROSS green, but I only served one walk per cycle, so the second walk started more than one cycle after its press. I also had to leave PED red visible between the two phases.",
+        "minutes": 40,
+        "resolved_by": "the twin report and lamps logs"
+      }
+    ],
+    "confusing_terms": [
+      "bench milliseconds",
+      "PED_WALK / PED_CLEAR",
+      "preempt_group",
+      "the wording 'begin it within one cycle of the press' when two presses happen in one cycle"
+    ],
+    "best_moment": "Seeing the run report go green with 18 of 18 points on the third twin run, just when I thought the pedestrian timing was going to keep failing.",
+    "worst_moment": "Staring at the pedestrian check telling me 0 walks seen for one press even though the lamps log showed a walk, and only then realising two presses in the same MAIN green need two walks in one CROSS green.",
+    "suggestions": [
+      "In the pedestrian rule, say explicitly that several pending requests can be served in the same CROSS green and that PED red must show between them.",
+      "Show the plan values and the clearance_ms expected value right next to timings in the failure line so it is easier to compare.",
+      "Mention in section 7 that the pedestrian phase may overlap vehicle yellow/all red if clearance is long."
+    ],
+    "session_rules": [
+      "The 25-line pace per 20-minute block and the 50-line hard allowance were quite strict for a first draft of control.c; I had to squeeze my code onto fewer lines just to be allowed to run.",
+      "Typing 50 lines costing 40 minutes was surprising and made me avoid rewriting clean code."
+    ],
+    "quote": "The lab is a bit hard at first if you have never used registers or the emulator, but the report is very clear and it is really satisfying when the pedestrian timing finally works."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

@@ -5405,3 +5405,12 @@ fallback rule); I did the rest of the queue myself.
   power cut now. The hook proves a word of each half after every cut, so a fill that shrinks again voids the run instead of passing it. YubiKey, StackWatch and CarpatSat were each checked by the attack itself before the repair; the scenarios that fill all of it (CargoLog, SkyPatch, PinVault)
   or have no reset are not concerned. The matrix `cs19` (133 rows) goes before VanGate's in the list, because its image of record has a known hole.
 - The old sessions of the three scenarios are not in doubt: YubiKey's 26 judged runs got the same verdicts on the repaired image; StackWatch's and CarpatSat's are flown again once their matrices are clean.
+
+## 31 Dec 10:25: UndaVerde's levels 1 and 2 with people, HALO's pack
+
+- **UndaVerde, rounds `uv18-l1` and `uv18-l2`: 12 of 12 sessions passed**, no hint, no void. Passed at the first judged run: 2 of 6 (level 1), 1 of 6 (level 2). Minutes: level 1 43 to 147, level 2 37 to 98; SUS level 1 65 to 82, level 2 35 to 78. Level 3 runs.
+- **Level 1: four of six lost a run, some two, to one sentence.** Two presses before the same CROSS green are two walks in that green; everyone who failed served one a cycle. R6 says "exactly one for each press", but a real crossing serves both presses with one walk, so the rule
+  has to be shown, not only said. The report made it longer: "0 walks seen for the press at 21.307 s" was printed when the walk was there, 55 ms late. Next image: one example in R6 (two presses, one green, PED red between), and the check says when the walk after that press began and by how much it was late.
+- **Level 2: three of six skipped a whole cycle** (13 800 ms instead of 6 904) with an alignment to the grid that waits for the next wrap when it is a few ms late, and got three red checks for one bug. Next image: the cycle check names it ("two cycles long: MAIN green was skipped once"); the statement says that the phases add up to `cycle_ms` exactly.
+- **HALO** (`pk-halo`, `1fddf450`, 388 tests): the pack of a level comes from `trusted/tests/pack.py`; 54 of 54 trees equal the ones flown for `hc24`, `jump_to_nowhere` is the new one. `hc25` (222 rows) is in the list behind QuakeNet level 1.
+- **`pk-gara`** (GaraVoce's pack command, no pods) is the last DeepSeek worker before the token ends, until 11:12.

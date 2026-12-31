@@ -1,0 +1,226 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l2--ioana-popescu--20261231T075014Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 68.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 149100,
+        "output": 2486,
+        "reasoning": 331
+      },
+      "wall_seconds": 28.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 3,
+      "tokens": {
+        "input": 3036541,
+        "output": 13556,
+        "reasoning": 30111
+      },
+      "wall_seconds": 720.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T07:55:49Z",
+      "minute": 68.0,
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 193.1,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 187.856,
+      "memory_peak_bytes": 1006264320,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T07:59:47Z",
+      "minute": 68.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 167.5,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 162.104,
+      "memory_peak_bytes": 1034235904,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T07:50:33Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T07:52:31Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-31T07:53:17Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-31T07:54:21Z",
+      "exit_code": 0,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: uv18-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv18-l2: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3).",
+      "Gate item (h) reference margin is UNKNOWN: measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l2/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733"
+  ],
+  "tokens_total": {
+    "input": 3185641,
+    "output": 16042,
+    "reasoning": 30442
+  },
+  "wall_seconds": 749.2,
+  "queue_seconds_total": 10.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 215,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The fail-safe flash stayed dark for 4183 ms after the fault; I had forgotten to compute the flash state for PH_FAIL_FLASH, so it only flashed after RESET.",
+        "minutes": 10,
+        "resolved_by": "reading the twin report and my own flash condition in control.c"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-16/CCITT-FALSE",
+      "slew_ppm / ppm correction",
+      "holdover / centre silence wording"
+    ],
+    "best_moment": "The twin report showed all 17 checks green, 34/34 points, with the green wave at 0.999 and the fail-safe flashing 1.0 ms after the fault.",
+    "worst_moment": "The typing allowance kept going over 50 lines, so I had to undo working changes several times and compact code just to be allowed to run the twin.",
+    "suggestions": [
+      "Add a couple more frame_parse examples with bad lengths and bad CRC to the starter tests so the parser edge cases are easier to check.",
+      "Make the fail-safe check report mention that the flash state is never lit, not only the delay, which would point directly to the flash computation."
+    ],
+    "session_rules": [
+      "The typing pace of 25 lines per block and the hard 50-line allowance were the most frustrating part; a few large edits pushed a block to 40 minutes and made me revert good code.",
+      "The smarter limit should count actual code added, not rewrites forced by compacting lines to fit the block.",
+      "The run and check limits were fine; I used 2 twin runs and 5 checks."
+    ],
+    "quote": "It is a hard lab but the story with the green wave and the RS-485 bus is actually cool once the checks go green."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

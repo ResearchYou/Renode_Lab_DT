@@ -1,0 +1,47 @@
+[PASS] Your three files build: the 4 files built
+[PASS] The pure functions return the stated values: 80 of 80 cases right
+[PASS] The grader's own files are unchanged after your build: 104854 trusted files unchanged
+seeds [1469241848] (UV_SEED=<n> replays one)
+renode run1 seed 1469241848: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 130.64, 'cpu_seconds': 128.621, 'cpu_budget_seconds': 270.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.044, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 65.0, 'virtual_seconds': 65.0, 'reached_seconds': None}
+[PASS] The simulation runs to the end on the given tick: seed 1469241848: Renode reached 65 s; SysTick reload 83999 on every controller, written at start-up only
+[PASS] Flashing yellow, all red, then MAIN green: all four controllers: flashing began 0.4 ms after boot (limit 500)
+[PASS] No conflicting lamps at any instant: all four controllers
+[PASS] Phase order, yellow and all red: all four controllers: yellow off by 0.40 ms (limit 15); all red off by 0.80 ms (limit 10)
+[PASS] Minimum green: all four controllers: shortest green 1847.2 ms (at least 1000)
+[FAIL] The plan's cycle and MAIN green: seed 1469241848, controller 3: cycle lasted 13800.6 ms, limit 6904 +/- 20 ms (at 38.324 s)
+       expected cycle within 20 ms and MAIN green within 30 ms of the plan, got seed 1469241848, controller 3: cycle lasted 13800.6 ms, limit 6904 +/- 20 ms (at 38.324 s)
+[PASS] Pedestrian phase on request: all four controllers: walk after at most 0.468 cycles (limit 1); walk off by 0.40 ms (limit 15); clearance off by 0.40 ms (limit 10)
+[PASS] No lamp group dark: all four controllers
+[PASS] Bad and foreign frames have no effect: all four controllers
+[FAIL] MAIN green on the corridor grid: seed 1469241848, controller 1: MAIN green started 5.8 ms early for its offset in corridor time, limit 5 ms either way (at 22.049 s); seed 1469241848, controller 2: MAIN green started 5.2 ms early for its offset in corridor time, limit 5 ms either way (at 23.751 s); seed 1469241848, controller 3: MAIN green started 5.0 ms late for its offset in corridor time, limit 5 ms either way (at 38.324 s)
+       expected every MAIN green from 14 s starts within 5 ms of its offset in corridor time, got seed 1469241848, controller 1: MAIN green started 5.8 ms early for its offset in corridor time, limit 5 ms either way (at 22.049 s); seed 1469241848, controller 2: MAIN green started 5.2 ms early for its offset in corridor time, limit 5 ms either way (at 23.751 s); seed 1469241848, controller 3: MAIN green started 5.0 ms late for its offset in corridor time, limit 5 ms either way (at 38.324 s)
+[FAIL] Corrections are gradual: seed 1469241848, controller 3: cycle length changed by 6894.8 ms from one cycle to the next, limit 6 ms (at 38.324 s)
+       expected the cycle length changes by at most 6 ms from one cycle to the next, got seed 1469241848, controller 3: cycle length changed by 6894.8 ms from one cycle to the next, limit 6 ms (at 38.324 s)
+[FAIL] The green wave: seed 1469241848, controller 3: no MAIN green when the platoon that left controller 0 at 41.425 s arrived, band 0 ms, limit 1386 ms (at 45.227 s); seed 1469241848, all four controllers: the green band starts 0.5 ms after the platoon that left controller 0, limit 0 ms (at 20.710 s)
+       expected a platoon from controller 0 finds green at 1, 2 and 3; band at least 75 % of MAIN green, got seed 1469241848, controller 3: no MAIN green when the platoon that left controller 0 at 41.425 s arrived, band 0 ms, limit 1386 ms (at 45.227 s); seed 1469241848, all four controllers: the green band starts 0.5 ms after the platoon that left controller 0, limit 0 ms (at 20.710 s)
+[FAIL] Carry on when the centre is silent: seed 1469241848, controller 3: in the silence a MAIN green started 5.0 ms late for its offset, limit 5 ms either way (at 38.324 s)
+       expected no flash while the centre is silent; MAIN greens stay within 5 ms of their offsets, got seed 1469241848, controller 3: in the silence a MAIN green started 5.0 ms late for its offset, limit 5 ms either way (at 38.324 s)
+[PASS] Fail-safe flash and RESET: all four controllers: flashing 0.8 ms after the fault (limit 200)
+wall seconds: {'build': 28.7, 'host': 0.1, 'run1': 130.64, 'total': 160.8}
+LAB_RESULT scenario=stm32f4-undaverde variant=level-2 passed=0 score=21/34 checks=12/17 task=10/15 verdict=fail
+=== Report ===
+21 of 34 points; 5 required checks failed; task progress 10 of 15 checks beyond the starter
+[PASS] Your three files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end on the given tick
+[PASS] Flashing yellow, all red, then MAIN green
+[PASS] No conflicting lamps at any instant
+[PASS] Phase order, yellow and all red
+[PASS] Minimum green
+[FAIL] The plan's cycle and MAIN green: seed 1469241848, controller 3: cycle lasted 13800.6 ms, limit 6904 +/- 20 ms (at 38.324 s)
+[PASS] Pedestrian phase on request
+[PASS] No lamp group dark
+[PASS] Bad and foreign frames have no effect
+[FAIL] MAIN green on the corridor grid: seed 1469241848, controller 1: MAIN green started 5.8 ms early for its offset in corridor time, limit 5 ms either way (at 22.049 s); seed 1469241848, controller 2: MAIN green started 5.2 ms early for its offset in corridor time, limit 5 ms either way (at 23.751 s); seed 1469241848, controller 3: MAIN green started 5.0 ms late for its offset in corridor time, limit 5 ms either way (at 38.324 s)
+[FAIL] Corrections are gradual: seed 1469241848, controller 3: cycle length changed by 6894.8 ms from one cycle to the next, limit 6 ms (at 38.324 s)
+[FAIL] The green wave: seed 1469241848, controller 3: no MAIN green when the platoon that left controller 0 at 41.425 s arrived, band 0 ms, limit 1386 ms (at 45.227 s); seed 1469241848, all four controllers: the green band starts 0.5 ms after the platoon that left controller 0, limit 0 ms (at 20.710 s)
+[FAIL] Carry on when the centre is silent: seed 1469241848, controller 3: in the silence a MAIN green started 5.0 ms late for its offset, limit 5 ms either way (at 38.324 s)
+[PASS] Fail-safe flash and RESET
+Full log: logs/run-01.log
+Full report: output/report.html

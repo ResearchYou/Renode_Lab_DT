@@ -1,0 +1,247 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv18-l2--cristian-neagu--20261231T075006Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 50.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 39.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 676350,
+        "output": 4925,
+        "reasoning": 17282
+      },
+      "wall_seconds": 378.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 1375920,
+        "output": 4559,
+        "reasoning": 13840
+      },
+      "wall_seconds": 704.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T07:52:14Z",
+      "minute": 39.6,
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 196.5,
+      "queue_seconds": 7.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 189.276,
+      "memory_peak_bytes": 1027989504,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T07:56:35Z",
+      "minute": 43.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 194.1,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 188.324,
+      "memory_peak_bytes": 1022824448,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:01:37Z",
+      "minute": 50.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 165.2,
+      "queue_seconds": 5.7,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 159.492,
+      "memory_peak_bytes": 1091735552,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T08:05:00Z",
+      "minute": 50.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+      "wall_seconds": 177.6,
+      "queue_seconds": 7.0,
+      "n": 4,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 170.619,
+      "memory_peak_bytes": 1026273280,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T07:50:26Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv18-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: uv18-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv18-l2: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; uv17-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv18-l1, uv18-l2, uv18-l3).",
+      "Gate item (h) reference margin is UNKNOWN: measured on uv17-l1, uv17-l2, uv17-l3, not the judged tag: no verdict on this image (smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv18s/l2/p2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv18mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733"
+  ],
+  "tokens_total": {
+    "input": 2052270,
+    "output": 9484,
+    "reasoning": 31122
+  },
+  "wall_seconds": 1082.0,
+  "queue_seconds_total": 25.7,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "MAIN green skipped a whole cycle because my phase timers restarted from the moment I entered WAIT_ALIGN instead of the grid; took several runs to spot the cumulative few-ms lateness in the lamp logs.",
+        "minutes": 25,
+        "resolved_by": "reading the lamp logs and aligning phase_start to the grid phase"
+      },
+      {
+        "what": "Holding the corridor clock within 5 ms during the 8 s SYNC silence with a 283 ppm slow crystal; integer-ms corrections were too coarse.",
+        "minutes": 15,
+        "resolved_by": "fractional-microsecond PI correction in control.c"
+      }
+    ],
+    "confusing_terms": [
+      "slew_ppm / slew limit",
+      "holdover",
+      "corridor_phase grid alignment and WAIT_ALIGN",
+      "bench milliseconds versus street times",
+      "all-red cycle split and MAIN green window"
+    ],
+    "best_moment": "Seeing 34/34 green after the one-line phase_start fix: corridor offset 1.8 ms, wave band 99.9% of MAIN green.",
+    "worst_moment": "The run where a 4-5 ms offset accumulated and every controller skipped a cycle, breaking cycle, pedestrian and green-wave checks at once.",
+    "suggestions": [
+      "Show the measured MAIN green start times and offset errors per cycle in the report, not just the worst one.",
+      "Make the check failure text include whether the error is early or late in a machine-readable field in results.json.",
+      "Add a quick no-emulation host test for a synthetic SYNC sequence so clock-sync bugs don't need a 2-3 minute Renode run.",
+      "Warn in the report when a controller has a skipped or doubled cycle, since that one bug cascades into several unrelated red checks."
+    ],
+    "session_rules": [
+      "One big paste in block 1 hit 99 typed lines and cost 39.6 minutes of session time; hard to judge typing cost before submitting an edit.",
+      "Only 4 twin runs per block and 2-3 minutes per run makes the edit-run loop slow compared with native check.",
+      "The 100-line per-block hard allowance and snapshot restore are easy to trip when fixing several files at once."
+    ],
+    "quote": "It's a slow emulator loop with a lot of ceremony, but the checks are sharp and once you read your own lamp logs the green wave clicks together nicely."
+  },
+  "feedback_problems": [],
+  "sus": 42.5
+}

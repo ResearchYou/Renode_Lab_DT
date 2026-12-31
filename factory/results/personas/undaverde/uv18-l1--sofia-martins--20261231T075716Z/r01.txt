@@ -1,0 +1,34 @@
+[PASS] Your three files build: the 3 files built
+[PASS] The pure functions return the stated values: 67 of 67 cases right
+[PASS] The grader's own files are unchanged after your build: 104853 trusted files unchanged
+seeds [794174561] (UV_SEED=<n> replays one)
+renode run1 seed 794174561: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 51.161, 'cpu_seconds': 50.611, 'cpu_budget_seconds': 220.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.019, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 60.0, 'virtual_seconds': 60.0, 'reached_seconds': None}
+[PASS] The simulation runs to the end on the given tick: seed 794174561: Renode reached 60 s; SysTick reload 83999 on every controller, written at start-up only
+[PASS] Flashing yellow, all red, then MAIN green: all four controllers: flashing began 0.4 ms after boot (limit 500)
+[PASS] No conflicting lamps at any instant: all four controllers
+[FAIL] Phase order, yellow and all red: seed 794174561, controller 0: yellow lasted 2394.8 ms, limit 300 +/- 15 ms (at 4.395 s); seed 794174561, controller 1: yellow lasted 2393.2 ms, limit 300 +/- 15 ms (at 4.393 s); seed 794174561, controller 2: yellow lasted 2393.6 ms, limit 300 +/- 15 ms (at 4.393 s); seed 794174561, controller 3: yellow lasted 2394.4 ms, limit 300 +/- 15 ms (at 4.395 s)
+       expected green, yellow, all red, other green; yellow 300 +/- 15 ms, all red 100 +/- 10 ms, got seed 794174561, controller 0: yellow lasted 2394.8 ms, limit 300 +/- 15 ms (at 4.395 s); seed 794174561, controller 1: yellow lasted 2393.2 ms, limit 300 +/- 15 ms (at 4.393 s); seed 794174561, controller 2: yellow lasted 2393.6 ms, limit 300 +/- 15 ms (at 4.393 s); seed 794174561, controller 3: yellow lasted 2394.4 ms, limit 300 +/- 15 ms (at 4.395 s)
+[FAIL] Minimum green: seed 794174561, controller 3: a green lasted 0.0 ms, limit at least 1000 ms (at 15.315 s)
+       expected every vehicle green lasts at least 1000 ms, got seed 794174561, controller 3: a green lasted 0.0 ms, limit at least 1000 ms (at 15.315 s)
+[FAIL] The plan's cycle and MAIN green: seed 794174561, controller 3: cycle lasted 13314.2 ms, limit 7156 +/- 20 ms (at 2.000 s)
+       expected cycle within 20 ms and MAIN green within 30 ms of the plan, got seed 794174561, controller 3: cycle lasted 13314.2 ms, limit 7156 +/- 20 ms (at 2.000 s)
+[FAIL] Pedestrian phase on request: seed 794174561, controller 0: 0 walks seen for the press at 17.807 s, limit one within 7156 ms; seed 794174561, controller 1: 0 walks for 4 presses, limit one walk per press; pressed at 9.426, 17.768, 18.658, 36.111 s; walks began at none; seed 794174561, controller 2: 0 walks seen for the press at 20.127 s, limit one within 7156 ms; seed 794174561, controller 3: 0 walks seen for the press at 7.859 s, limit one within 7156 ms
+       expected one walk per press within one cycle; walk 300 +/- 15 ms; clearance ceil(width/12) +/- 10 ms, got seed 794174561, controller 0: 0 walks seen for the press at 17.807 s, limit one within 7156 ms; seed 794174561, controller 1: 0 walks for 4 presses, limit one walk per press; pressed at 9.426, 17.768, 18.658, 36.111 s; walks began at none; seed 794174561, controller 2: 0 walks seen for the press at 20.127 s, limit one within 7156 ms; seed 794174561, controller 3: 0 walks seen for the press at 7.859 s, limit one within 7156 ms
+[PASS] No lamp group dark: all four controllers
+wall seconds: {'build': 28.5, 'host': 0.1, 'run1': 51.161, 'total': 81.1}
+LAB_RESULT scenario=stm32f4-undaverde variant=level-1 passed=0 score=10/18 checks=7/11 task=5/9 verdict=fail
+=== Report ===
+10 of 18 points; 4 required checks failed; task progress 5 of 9 checks beyond the starter
+[PASS] Your three files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end on the given tick
+[PASS] Flashing yellow, all red, then MAIN green
+[PASS] No conflicting lamps at any instant
+[FAIL] Phase order, yellow and all red: seed 794174561, controller 0: yellow lasted 2394.8 ms, limit 300 +/- 15 ms (at 4.395 s); seed 794174561, controller 1: yellow lasted 2393.2 ms, limit 300 +/- 15 ms (at 4.393 s); seed 794174561, controller 2: yellow lasted 2393.6 ms, limit 300 +/- 15 ms (at 4.393 s); seed 794174561, controller 3: yellow lasted 2394.4 ms, limit 300 +/- 15 ms (at 4.395 s)
+[FAIL] Minimum green: seed 794174561, controller 3: a green lasted 0.0 ms, limit at least 1000 ms (at 15.315 s)
+[FAIL] The plan's cycle and MAIN green: seed 794174561, controller 3: cycle lasted 13314.2 ms, limit 7156 +/- 20 ms (at 2.000 s)
+[FAIL] Pedestrian phase on request: seed 794174561, controller 0: 0 walks seen for the press at 17.807 s, limit one within 7156 ms; seed 794174561, controller 1: 0 walks for 4 presses, limit one walk per press; pressed at 9.426, 17.768, 18.658, 36.111 s; walks began at none; seed 794174561, controller 2: 0 walks seen for the press at 20.127 s, limit one within 7156 ms; seed 794174561, controller 3: 0 walks seen for the press at 7.859 s, limit one within 7156 ms
+[PASS] No lamp group dark
+Full log: logs/run-01.log
+Full report: output/report.html
