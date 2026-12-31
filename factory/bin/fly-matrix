@@ -33,6 +33,10 @@ for n in $LEVELS; do
           if (!starter) print "fly-matrix: no starter row in " pack
           if (!pair) print "fly-matrix: no row reference@X-again equal to reference@X in " pack
           exit !(starter && pair) }' "$P/l$n/ROWS.tsv" >&2 || exit 2
+  # `lab batch` refuses the whole file for one such tree, but only behind the first rows, half an hour later (gv07).
+  bare=$(awk -F'\t' '!/^(#|$)/ && $2 !~ /=/ { print $2 }' "$P/l$n/ROWS.tsv" | sort -u | while read -r tree; do
+    [ -e "$P/l$n/$tree/CMakeLists.txt" ] || [ -e "$P/l$n/$tree/Makefile" ] || echo "$tree"; done)
+  [ -z "$bare" ] || { echo "fly-matrix: $P/l$n: no CMakeLists.txt or Makefile at the top of: $bare" >&2; exit 2; }
 done
 log() { echo "$(date '+%Y-%m-%d %H:%M') $*" >> "$R/orch.log"; }
 stop() { if [ -e "$R/STOP" ]; then log "stopped by STOP file"; exit 0; fi; }

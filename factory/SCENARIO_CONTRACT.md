@@ -238,6 +238,12 @@ differs; a regression run, which carries nothing). A real submission that passed
   when another port's pin n changes and is deaf while that pin is high. So an interrupt input's pin number is driven on no other
   port, by firmware or model. On nRF52840 `sense-edge-mask` delivers no interrupt at all. F7 is clean. The gate does not check it.
   Numbers: `factory/spikes/exti-probe/README.md`. (UndaVerde's button on PC0 fired with each write of the lamp on PB0.)
+- **Rule 14, the clock is not stopped to do something.** Every `emulation RunFor` that ends has a small chance (about 1.3 in
+  10,000 with two machines on a hub) that one machine's clock slips by a part of the quantum, and the rest of the run is another
+  run. So a run of several machines is one `RunFor`, or the ten slices of the pace marks. A power cut, a stimulus or an end that
+  depends on what happened comes from a hook or a clock entry inside the emulation, never from a script that steps through time.
+  The gate does not check it. Numbers: `factory/spikes/repeat/README.md` on `dev/renode-repeat`. (SkyPatch steps a thousand times
+  a run: seven of eleven repeated runs differ, the only one of 24 images.)
 
 ### Repeatable runs
 

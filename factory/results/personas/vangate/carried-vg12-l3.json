@@ -1,0 +1,83 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/vangate",
+ "from": "vg10-l3",
+ "to": "vg12-l3",
+ "surface_sha256": "4c29990c135b71f55e910f20a1fe56d2809e56ae04ec67352de36de56a9782bf",
+ "surface_files": 25,
+ "judged_runs": 8,
+ "same": 8,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 10,
+  "reason": "the run rules say 240 s instead of 300 s of processor time, who is blamed for a stopped run and that a jump to nowhere ends it"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    2340795403
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    2521936738
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    3257864102
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    2789046006
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    165252765
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    1467511474
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/vangate-vg12-l3",
+ "written": "2026-12-31T21:58"
+}
