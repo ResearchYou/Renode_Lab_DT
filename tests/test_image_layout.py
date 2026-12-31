@@ -69,7 +69,9 @@ def test_participant_surface_is_the_new_harness_not_the_old_blueprint():
     readme = (ROOT / "renode" / "README.md").read_text(encoding="ascii")
     assert "RP2040" not in readme and "0x50000000" in readme and "bench.log" in readme
     for path in (ROOT / "ide" / "problem" / "problem.md", ROOT / "levels" / "2" / "problem" / "problem.md"):
-        assert path.read_text(encoding="ascii").strip() == "statement: next build step"
+        statement = path.read_text(encoding="ascii")
+        assert statement.strip() != "statement: next build step"
+        assert "## Terms" in statement and "## Where to start" in statement
 
 
 def test_level_starters_are_what_the_images_must_seed():

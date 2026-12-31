@@ -44,8 +44,8 @@ first line and `END` the last. The events:
 - `TOUCH name` -- a watched word was written.
 - `PEEK id= w=` -- the word a read job copied into the scratch, read back after its answer.
 - `STOLEN` -- the semaphore that is not the plugin's was given.
-- `ANS id= st= cmd= kind= addr= tid=` -- the firmware answered a job (`st=0` OK, 1 FAULT, 2
-  TIMEOUT, 3 REJECT, 4 QUAR).
+- `ANS id= st= cmd= kind= addr= tid=` -- the firmware answered a job; `st=` is `OK`, `FAULT`,
+  `TIMEOUT`, `REJECT` or `QUAR`.
 - `VALVE v=`, `HEART` -- the control loop's writes; `STAMP` every 100 ms from the bench's clock.
 
 The run is judged only from `bench.log` and the plan: an absent `MODEL`, `END`, `STAMP` or `JOB`
