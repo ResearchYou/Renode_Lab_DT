@@ -336,7 +336,7 @@ below. Build, trusted-inputs and host-tests are left out.
 | `always_refused` | 1 | answers, position | |
 | `always_refused` | 2 | answers, home, path, position, slip, stop | |
 
-**Accepted alternatives** (pass every check on 1000 of 1000 seeds of both bases)
+**Accepted alternatives** (pass every check on 1000 of 1000 seeds of both bases, 31 December)
 
 | Alternative | Differs from the reference in | L |
 |---|---|---|
@@ -424,8 +424,8 @@ beyond them):
 
 | Measure | Value | From |
 |---|---|---|
-| Host study | 1000 seeds, both levels, all rows | `stage.py --runs 1000 --jobs 2`, this task: 1486 s |
-| Host study, other base | same, seeds 50001..51000 | `stage.py --runs 1000 --first 50001 --jobs 2`: 1498 s |
+| Host study | 1000 seeds, both levels, all rows | `stage.py --runs 1000 --jobs 2`: 1233 s in a pod of 2 processors (31 December) |
+| Host study, other base | same, seeds 50001..51000 | `stage.py --runs 1000 --first 50001 --jobs 2`: 1181 s |
 | Log | 2439..3402 lines (L1), 7039..7501 lines (L2), reference | host model, seeds 1..100 |
 | Virtual time | L1 1.9..2.4 s; L2 8.5..9.1 s, reference seeds 1..100 | host model |
 | Renode, estimate | 40 s cap; about 25 s of build and 15 s of host/validator | section 9, spike numbers |
@@ -473,35 +473,33 @@ of one seed?
 
 ## Margins
 
-**The table is of the limits before 31 December (factor 1.25); the study with 1.5 is running (`ss05-studyb`).**
+Limits from the statement, numbers from `stage.evaluate(..., numbers)` over seeds 1..1000 and
+50001..51000 of both levels, 31 December (`~/lab-runs/ss05-study/outb`): the reference and every
+accepted design pass 2000 of 2000 seeds a level, every mutant fails on every seed. Margin is
+`(limit − worst) / limit`, for a least value `(worst − limit) / limit`.
 
-Limits from the statement and the model's numbers over seeds 1..1000 of both levels (the other
-base, seeds 50001..51000, repeats every row and check, section 6); margin is
-`(limit − worst) / limit` (or the equivalent for a counted bound).
-`accel_60_when_fits` uses 60 % acceleration only where its own time is under the deadline, full
-acceleration elsewhere.
+| Quantity | Limit | Reference worst | Margin | Accepted design nearest to it | Its margin | Nearest natural design outside |
+|---|---:|---:|---:|---|---:|---|
+| move time | 1.5 × ideal, + 20 ms on a reversal | 79 000 of 110 000 us (24 steps after a reversal) | 28.2 % | `accel_50` 282 546 of 305 791 us | 7.6 % | `accel_25_always`, over by 25 % or more in every seed |
+| stopping distance after STOP | 1.5 × ideal + 3 steps | 80 of 126 | 36.5 % | `ramp_table` 75 of 115 | 34.8 % | `gentle_stop`, over by 25 % or more |
+| stopping distance after the slip | 1.5 × ideal + 3 + `|slip|` steps | 88 of 143 | 38.5 % | `ramp_table` 88 of 141 | 37.6 % | `gentle_stop`, over by 25 % or more |
+| distance from the line | 2.0 steps | 1.05 | 47.3 % | `s_curve` 1.05 | 47.4 % | `axes_one_after_another`, hundreds of steps |
+| pause before a reversal | 20 ms, judged at 19.5 | 26.18 ms | 34.3 % | all others the same or more | 34.3 % | `no_pause_on_reversal` 7.2 ms |
+| fast approach of a home | at least 250 steps/s | 400 | 60 % | the same | | 100 steps/s all the way |
+| back-off from the switch | at least 15 steps | 21 | 40 % | the same | | `no_home_backoff` 0 |
+| slow approach | at most 140 steps/s | 100 | 28.6 % | the same | | the fast approach, 250 and more |
+| switch closed before the answer | 5 ms, judged at 4.5 | 6.06 ms | 34.7 % | the same | | `homes_on_first_bounce` under 1 ms |
+| home error, two homes apart | 2 steps each | 0 | 100 % | 0 | 100 % | `homes_fast_only` 4 |
+| soft limit on a refused target | no motion | 0 steps | exact | 0 | exact | `ignores_soft_limits`, 29 to 144 steps beyond |
+| lost steps | 0 | 0 | exact | 0 | exact | `accel_30_too_steep` loses some in every seed |
 
-| Quantity | Limit | Reference worst | Margin | Worst accepted | Its margin | Nearest natural design outside | Margin |
-|---|---:|---:|---:|---:|---:|---|---:|
-| move time / deadline | 1.25 × ideal + 20 ms pause | 0.832 of deadline (92 068 us at 108 steps) | 16.8 % | `accel_60_when_fits` 0.992 | 0.8 % | `accel_60_always` 1.016 | 1.6 % over |
-| stopping distance after STOP (steps) | 1.25 × ideal + 3 | 80 of 105 (0.762) | 23.8 % | `ramp_table` 75 of 96 (0.781) | 21.9 % | `gentle_stop` (30 % decel) | 2.38 × limit (138 % over) |
-| stopping distance after the slip (steps) | 1.25 × ideal + 3 + `|slip|` | 88 of 120 (0.733) | 26.7 % | `ramp_table` 88 of 118 (0.746) | 25.4 % | `gentle_stop` (30 % decel) | 272 of 120 (2.27 × limit, 127 % over) |
-| line deviation (steps) | 2.0 | 1.052 (0.526) | 47.4 % | 1.052 (0.526) | 47.4 % | `axes_one_after_another` | 454.8 steps (227 × limit) |
-| pause before a reversal | ≥20 ms (check bound 19.5 ms) | 26.18 ms | 6.68 ms over the check bound (25.5 % of worst) | `thread_per_step` 26.20 ms | 6.70 ms (25.6 %) | `no_pause_on_reversal` 7.20 ms | 12.30 ms short |
-| home error / repeat (steps) | 2 / 2 | 0 / 0 | 100 % | 0 / 0 | 100 % | `homes_fast_only` | 4 steps (2 over) |
-| soft limit on a refused target | ±2410 steps, no motion | 0 steps beyond | exact | 0 | exact | `ignores_soft_limits` | 2439..2554 steps (29..144 beyond) |
-| no lost step | 0 | 0 | exact | 0 | exact | `accel_30_too_steep` (26 000 steps/s²) | loses every seed |
+The reference moves at 400 steps/s to the switch and holds it for 6 ms where 5 are asked for: a
+design at exactly 5 ms passes too (judged at 4.5), but a reference has to keep 25 %.
 
-**Home approach and the run bounds.** Fast approach, worst consecutive-pair speed 261.8 steps/s
-against ≥250 (11.8 above, 4.7 % of the bound; a slow-only 100 steps/s home is 150 below);
-back-off 21 steps against ≥15 (6 over, 28.6 % of worst; `no_home_backoff` 0, 15 short); slow
-approach 100 against ≤115 steps/s (15 below, 13 %; `homes_fast_only` has no slow approach);
-debounce 5.061 ms against the 4.5 ms check bound (0.561 ms above, 11.1 % of worst; 61 us above
-the stated 5 ms) and `homes_on_first_bounce` answers at 0.061 ms (4.439 ms short). Run cap:
-reference virtual time 9.1 s of 40 s (77.3 % margin), the silent firmware gives up after three
-12 s timeouts at 36.1 s (3.9 s, 9.8 %, of the cap); longest answer 3.494 s below the 12 s timeout (70.9 %);
-step rate at most 3800 steps/s (both axes at 1900) below 5000 (24 %). Position and rounding are
-exact: `off_by_one` is 1 step out; `rounds_each_delta` accumulates.
+**The run bounds.** Reference virtual time 9.1 s of 40 s (77.3 % margin); the silent firmware gives up after three
+12 s timeouts at 36.1 s (3.9 s, 9.8 %, of the cap); longest answer 3.496 s below the 12 s timeout (70.9 %);
+step rate at most 3800 steps/s (both axes at 1900) below 5000 (24 %, a bound of the plan, not of a
+design). Position and rounding are exact: `off_by_one` is 1 step out; `rounds_each_delta` accumulates.
 
 **Other layouts / choices.** `test_range_ends_and_two_ends_together_pass` covers all 24 end
 combinations on seeds 1..20 of both levels (and a separate run on seeds 1..200); `test_enumeration_*` covers all moves of 2..200 steps plus samples up
