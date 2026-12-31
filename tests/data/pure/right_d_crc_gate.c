@@ -1,5 +1,4 @@
-/* CargoLog pure functions, design (d): no overall parity in the repair, CRC gates; nothing is asked of the
- * padding or of bits 12..15 of the code word. */
+/* CargoLog pure functions, design (d): the CRC gates every repair, also in cl_correct. */
 #include "cl_pure.h"
 
 static uint32_t crc32_bytes(const uint8_t *p, unsigned n)
@@ -123,7 +122,8 @@ enum cl_fix cl_correct(uint8_t page[CL_PAGE])
 	unsigned syn = syndrome(page);
 	unsigned par = overall_parity(page);
 	uint16_t w = (uint16_t)(page[248] | ((uint16_t)page[249] << 8));
-	/* the check bits name the place; the parity bit is never consulted here */
+	if (syn != 0 && par == 0)
+		return CL_BROKEN;
 	if (syn != 0)
 		flip_named(page, syn);
 	if (syn == 0 && par == 1) {

@@ -129,9 +129,6 @@ enum cl_kind cl_check(uint8_t page[CL_PAGE], uint16_t *lpn, uint32_t *seq)
 	enum cl_fix fix = cl_correct(page);
 	if (fix == CL_BROKEN)
 		return CL_BAD;
-	for (unsigned j = 202; j < 248; j++)
-		if (page[j] != 0xFF)
-			return CL_BAD;
 	if ((get_le(page + 248, 2) & 0xF000u) != 0xF000u)
 		return CL_BAD;
 	uint16_t lp = (uint16_t)get_le(page, 2);

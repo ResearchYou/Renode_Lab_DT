@@ -2,6 +2,7 @@
 of each function, the corners that are not judged stay unjudged, and each run draws anew."""
 import random
 import sys
+import zlib
 from collections import Counter
 from pathlib import Path
 
@@ -138,7 +139,7 @@ def test_correct_cases(level):
 def test_check_cases(level):
     cases = suite.cases(random.Random(5), level)
     rows = of(cases, "check")
-    assert len(rows) == 58
+    assert len(rows) == 64
     ids = {c.id for c in rows}
     assert {"check-blank", "check-packed", "check-mark-packed", "check-mark-blank",
             "check-wrong-crc", "check-lpn-96", "check-lpn-65535",
@@ -146,7 +147,9 @@ def test_check_cases(level):
     assert len([c for c in rows if c.id.startswith("check-cut-drawn")]) == 3
     assert len([c for c in rows if c.id.startswith("check-cut-")]) == 6
     assert len([c for c in rows if c.id.startswith("check-junk")]) == 4
-    assert len([c for c in rows if c.id.startswith("check-two-drawn")]) == 12
+    late = [c for c in rows if c.id.startswith("check-late-")]
+    assert [c.id[11:] for c in late] == ["word", "filler", "two", "moved", "drawn-0", "drawn-1"]
+    assert all("cut after 249 bytes" in c.show for c in late[:4])
     for c in rows:
         page = c.args[0]
         assert len(page) == 256
@@ -173,6 +176,15 @@ def test_check_cases(level):
             assert cargo.check(page)[0] == "bad"
             assert c.expect((suite.BAD, 0, 0, page)) is True
             assert c.expect((suite.GOOD, 0, 0, page)) is False
+        elif c.id.startswith("check-late-"):
+            # the CRC matches as the bytes stand; the depot asks the code word first
+            lpn, seq = int.from_bytes(page[:2], "little"), int.from_bytes(page[2:6], "little")
+            assert zlib.crc32(page[:198]) == int.from_bytes(page[198:202], "little") and lpn < 96
+            good = {"word": True, "filler": True, "two": False, "moved": False}.get(
+                c.id[11:], cargo.check(page)[0] == "good")
+            assert (cargo.check(page)[0] == "good") is good
+            assert c.expect((suite.GOOD, lpn, seq, page)) is good
+            assert c.expect((suite.BAD, 0, 0, page)) is not good
         elif c.id.startswith("check-junk-"):
             assert cargo.check(page)[0] == "bad" and page[250:] == b"\xff" * 6
         elif c.id in ("check-wrong-crc", "check-lpn-96", "check-lpn-65535"):
@@ -215,7 +227,6 @@ def test_worked_examples_of_section_7():
     p = bytearray(248)
     p[247] = 0x80
     assert cargo.ecc(bytes(p)) == 0xFFCB
-    import zlib
     assert zlib.crc32(b"123456789") == 0xCBF43926 and cargo.crc(b"123456789") == 0xCBF43926
     page = cargo.pack(5, 100, b"x" * 192)
     assert cargo.check(page)[:4] == ("good", 5, 100, b"x" * 192)

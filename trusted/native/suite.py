@@ -220,6 +220,38 @@ def _expect_check(page: bytes, allow_good: bool = False, only_not_good: bool = F
     return expect_kind
 
 
+# what the torn code word of a page cut after 249 bytes says -> the text of the report
+LATE = {
+    "word": "the code word names one of its own bits: the page decodes",
+    "filler": "the code word names a bit of bytes 202..247: the page decodes",
+    "two": "the code word finds two flips: the page does not decode, although its CRC matches",
+    "moved": "the code word names a bit of bytes 0..201, and with it flipped the CRC is wrong: "
+             "the page does not decode",
+}
+
+
+def _late_kind(page: bytes) -> str:
+    """Which row of LATE a page cut after 249 bytes is; "" for one that is none of them."""
+    state, fixed = cargo.correct(page)
+    if state == "damaged":
+        named = (cargo.ecc(page[:248]) ^ int.from_bytes(page[248:250], "little")) & 0x7FF
+        # flipping the place it names would leave the CRC right: a design that forgets the parity
+        return "two" if named & (named - 1) == 0 else ""
+    if state == "corrected":
+        if cargo.check(page)[0] == "bad":
+            return "moved"
+        return "word" if fixed == page else "filler"
+    return ""
+
+
+def _late_page(rng: random.Random, kind: str) -> bytes:
+    while True:
+        page = cargo.pack(rng.randrange(96), rng.randrange(1 << 32), rng.randbytes(192))
+        page = page[:249] + b"\xff" * 7
+        if _late_kind(page) == kind:
+            return page
+
+
 def _check_cases(rng: random.Random) -> list[Case]:
     out = [Case("check-blank", "check", (b"\xff" * 256,), _expect_check(b"\xff" * 256),
                 show="blank page")]
@@ -289,6 +321,20 @@ def _check_cases(rng: random.Random) -> list[Case]:
         out.append(Case(f"check-cut-drawn-{got}", "check", (page,), _expect_check(page),
                         show=f"cut after {n} bytes"))
         got += 1
+
+    # cuts behind the CRC: it matches as the bytes stand, the code word is torn. The depot's rule
+    # decides; one page of each kind after 249 bytes and two drawn lengths of 202..249.
+    for name in LATE:
+        page = _late_page(rng, name)
+        out.append(Case(f"check-late-{name}", "check", (page,), _expect_check(page),
+                        show=f"cut after 249 bytes; {LATE[name]}"))
+    for i in range(2):
+        n = rng.randrange(202, 250)
+        page = cargo.pack(rng.randrange(96), rng.randrange(1 << 32), rng.randbytes(192))[:n]
+        page += b"\xff" * (256 - n)
+        verdict = "decodes" if cargo.check(page)[0] == "good" else "does not decode"
+        out.append(Case(f"check-late-drawn-{i}", "check", (page,), _expect_check(page),
+                        show=f"cut after {n} bytes; by the depot's rule the page {verdict}"))
 
     # junk: 4 pages of random bytes 0..249, FF behind
     got = 0

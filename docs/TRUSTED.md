@@ -105,7 +105,7 @@ the image come from the array.
 [`driver.c`](../trusted/native/driver.c) calls the five functions of `cl_pure.c` and returns raw values;
 [`suite.py`](../trusted/native/suite.py) draws its cases with `random.SystemRandom` at every run and takes the expected
 values from `cargo.py`; `labkit.hostjudge` compares them on the root side. It asks what SPEC section 7, "The corners of
-the pure functions", lists and nothing else: 229 cases, the same at both levels. A failed case names the flipped bit, the
+the pure functions", lists and nothing else: 235 cases, the same at both levels. A failed case names the flipped bit, the
 cut or the numbers it used, never the value it wanted. The designs in `tests/data/pure/right_*.c` take different ways
 where the spec leaves one open ([SPEC-DELTA-cl04.md](SPEC-DELTA-cl04.md)) and pass every draw; each `wrong_*.c` has one change and fails only in the
 functions it reaches. [`firmware/tests/`](../firmware/tests/run.sh) is the participant's own sample: known answers.

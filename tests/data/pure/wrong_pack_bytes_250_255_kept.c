@@ -124,9 +124,6 @@ enum cl_kind cl_check(uint8_t page[CL_PAGE], uint16_t *lpn, uint32_t *seq)
 	unsigned w = (unsigned)page[248] | ((unsigned)page[249] << 8);
 	if ((w & 0xF000u) != 0xF000u)
 		return CL_BAD;
-	for (unsigned i = 202; i < 248; i++)
-		if (page[i] != 0xFF)
-			return CL_BAD;
 	uint16_t l = (uint16_t)(page[0] | ((uint16_t)page[1] << 8));
 	if (l >= CL_LPNS)
 		return CL_BAD;

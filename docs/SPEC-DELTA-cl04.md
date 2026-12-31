@@ -1,5 +1,8 @@
 # CargoLog build step 2, first half: what the accepted designs chose
 
+**Changed by cl08** ([SPEC-DELTA-cl08.md](SPEC-DELTA-cl08.md)): the second and fourth rows below are judged now where a page is
+cut behind its CRC, and the five designs were corrected.
+
 No difference from the spec. SPEC section 7, "The corners of the pure functions", leaves choices open; the five accepted
 designs in `tests/data/pure/right_*.c` take different ones, so that the suite would show it if it judged a choice:
 
