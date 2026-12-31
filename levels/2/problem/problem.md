@@ -138,16 +138,18 @@ The host tests are those of level 1 (for `slew_ppm` they now ask only for the ri
   are in `output/`, the logs (lamps, inputs, bus, centre, consoles) in `output/run1/`. The log
   prints the seed.
 
-The run may use 270 s of processor time of the emulator: firmware that sleeps between events
-stays well under it (the reference has needed up to 180 s).
-A run stopped at this limit before half of its virtual time fails. One stopped at half or later is not
-judged: the grading machine was probably busy, so run it again; if that happens every time, your
-firmware keeps the processor busy somewhere.
+A run is stopped and fails when a controller's processor has been busy more than 60 % of the
+virtual time so far (looked at every tenth of the run). Firmware that sleeps between events stays
+far below that: the reference is busy about 1 % of the time.
+The run may use 315 s of processor time of the emulator (the reference has needed up to 207 s).
+A run stopped at this limit before the first of those looks fails: some loops that never sleep slow
+the emulation that much. Stopped later, it is not judged: the grading machine was probably busy, so
+run it again; if that happens every time, your firmware keeps the processor busy somewhere.
 A run also ends at once, and fails, when a controller's code jumps to an address where the chip has
 neither RAM nor flash; the report names the address.
 
 Each controller's crystal is 150 to 300 ppm fast or slow. Do not wait in a loop that polls the
-clock: the emulation then runs very slowly, is stopped and the run fails.
+clock without sleeping: the run is then stopped and fails. Sleep.
 
 ## Glossary
 

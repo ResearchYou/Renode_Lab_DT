@@ -132,14 +132,13 @@ def test_a_level_2_or_3_failure_is_reported_with_its_text(tmp_path, level, mut, 
     assert "seed 1, " in checks[check]["detail"] and "limit" in checks[check]["detail"]
 
 
-def test_the_budgets_leave_the_reference_room_and_stop_a_spinning_firmware_before_half():
-    # most seconds of the reference (uv17); share of the plan a spinning firmware reached, after how many (uv15)
-    for level, worst, share, after in ((1, 146.9, 0.38, 200.0), (2, 179.2, 0.33, 200.0), (3, 213.3, 0.31, 250.0)):
+def test_the_budgets_leave_the_reference_room_below_the_wall_limit():
+    # most seconds of the reference (uv18)
+    for level, worst in ((1, 152.3), (2, 207.5), (3, 281.7)):
         budget, wall = grade.run_limits(level, 20.0)
-        assert budget == grade.CPU_BUDGET_S[level] and budget / worst > 1.49
-        assert share * budget / after < 0.45
-        assert wall == 1.5 * budget and wall + 20.0 < grade.EVAL_LIMIT_S
-        assert grade.REFERENCE_CPU_S[level][1] >= worst
+        assert budget == grade.CPU_BUDGET_S[level] and 1.5 <= budget / worst < 1.53
+        assert wall == min(1.5 * budget, grade.EVAL_LIMIT_S - 20.0) and wall > budget
+        assert grade.REFERENCE_CPU_S[level][1] >= int(worst)
 
 
 @pytest.mark.parametrize("level", [1, 2, 3])
@@ -194,30 +193,37 @@ ENDED = {"exit_code": 0, "cpu_seconds": 5.0, "timed_out": False, "cpu_exceeded":
 STOPPED = dict(ENDED, cpu_exceeded=True, cpu_seconds=200.4, exit_code=137, end_reached=False)
 
 
-@pytest.mark.parametrize("level,stamp", [(1, 4_100_000), (1, 29_999_999), (2, 32_499_999), (3, 44_900_000)])
-def test_a_run_stopped_before_half_of_its_time_fails(monkeypatch, tmp_path, level, stamp):
-    done = dict(STOPPED, cpu_seconds=grade.CPU_BUDGET_S[level])
-    code, calls, checks, _ = _stopped_run(monkeypatch, tmp_path, done, level=level,
-                                          logs={"lamps2.log": f"0 MAIN_R 1\n{stamp} MAIN_G 1\n"})
-    assert code == 1 and len(calls) == 1 and calls[0]["cpu_budget_s"] == grade.CPU_BUDGET_S[level]
-    planned = corridor.END_US[level] // 1_000_000
-    assert checks["run-completes"]["detail"].endswith(
-        f"the simulation used {grade.CPU_BUDGET_S[level]:.0f} s of processor time and had reached "
-        f"{stamp / 1e6:.1f} of {planned} virtual seconds; firmware that never sleeps makes a simulation this slow")
-    assert checks["run-completes"]["passed"] is False and not checks["green-wave" if level > 1 else "min-green"]["passed"]
-
-
-@pytest.mark.parametrize("level,stamp", [(1, 30_000_000), (2, 32_500_000), (3, 89_000_000)])
-def test_a_run_stopped_at_half_of_its_time_or_later_voids(monkeypatch, tmp_path, level, stamp):
-    done = dict(STOPPED, cpu_seconds=grade.CPU_BUDGET_S[level])
-    code, _, checks, text = _stopped_run(monkeypatch, tmp_path, done, level=level,
-                                         logs={"io3.log": f"{stamp} BTN 0\n"})
+@pytest.mark.parametrize("level,stamp", [(1, 4_100_000), (1, 59_000_000), (2, 32_499_999), (3, 89_000_000)])
+def test_a_run_stopped_at_the_processor_budget_voids(monkeypatch, tmp_path, level, stamp):
+    done = dict(STOPPED, cpu_seconds=grade.CPU_BUDGET_S[level], busy={"c0": 0.013}, busy_limit=0.6)
+    code, calls, checks, text = _stopped_run(monkeypatch, tmp_path, done, level=level,
+                                             logs={"io3.log": f"{stamp} BTN 0\n"})
     low, high = grade.REFERENCE_CPU_S[level]
+    assert len(calls) == 1 and calls[0]["cpu_budget_s"] == grade.CPU_BUDGET_S[level]
     assert code == 3 and checks["run-completes"]["passed"] is None
-    assert f"had reached {stamp / 1e6:.1f} of" in text and "half or more" in text
-    assert "The grading machine was probably busy: run it again." in text
+    assert f"had reached {stamp / 1e6:.1f} of" in text and "The busy limit had not stopped the run" in text
+    assert "the grading machine was probably busy: run it again." in text
     assert "If this happens every time, your firmware keeps the processor busy somewhere" in text
     assert f"usually uses {low} to {high} s of processor time" in text and grade.NOT_JUDGED in text
+
+
+@pytest.mark.parametrize("level,stamp", [(1, 1_100_000), (2, 32_499_999), (3, 44_900_000)])
+def test_a_run_that_reached_no_mark_before_half_of_its_time_fails(monkeypatch, tmp_path, level, stamp):
+    done = dict(STOPPED, cpu_seconds=grade.CPU_BUDGET_S[level], busy={}, busy_limit=0.6)
+    code, _, checks, _ = _stopped_run(monkeypatch, tmp_path, done, level=level, logs={"lamps2.log": f"{stamp} MAIN_G 1\n"})
+    assert code == 1 and checks["run-completes"]["passed"] is False
+    assert f"had reached {stamp / 1e6:.1f} of" in checks["run-completes"]["detail"]
+    assert "firmware that never sleeps" in checks["run-completes"]["detail"]
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_a_controller_over_the_busy_limit_fails_the_run(monkeypatch, tmp_path, level):
+    done = dict(ENDED, exit_code=155, end_reached=False, busy_limit=grade.BUSY_LIMIT, busy={f"c{i}": 1.0 for i in range(4)},
+                busy_exceeded={"machine": "c2", "share": 1.0, "at": 6.0})
+    code, calls, checks, _ = _stopped_run(monkeypatch, tmp_path, done, level=level)
+    assert calls[0]["busy_limit"] == grade.BUSY_LIMIT == 0.6
+    assert code == 1 and checks["run-completes"]["passed"] is False
+    assert "kept the processor of c2 busy 100 % of the time, the limit is 60 %" in checks["run-completes"]["detail"]
 
 
 def test_the_time_reached_is_read_from_complete_lines_of_the_trusted_logs(tmp_path):
@@ -234,7 +240,7 @@ def test_a_wall_limit_ends_the_evaluation_as_void(monkeypatch, tmp_path):
     code, calls, checks, text = _stopped_run(monkeypatch, tmp_path, done)
     assert code == 3 and len(calls) == 1
     assert checks["run-completes"]["passed"] is None
-    assert "wall limit of this run was 405 s" in text
+    assert "wall limit of this run was 472 s" in text
     assert grade.NOT_JUDGED in text
 
 
@@ -247,9 +253,9 @@ def test_a_jump_to_nowhere_is_the_firmwares_on_a_controller_only(monkeypatch, tm
     assert checks["run-completes"]["passed"] is (False if code == 1 else None)
 
 
-@pytest.mark.parametrize("cpu,code", [(150.0, 3), (280.0, 1)])
+@pytest.mark.parametrize("cpu,code", [(150.0, 3), (320.0, 1)])
 def test_with_less_wall_left_than_the_budget_the_seconds_are_compared_afterwards(monkeypatch, tmp_path, cpu, code):
-    """600 - 490 = 110 s of wall: under the budget of 270, which is not cut to it."""
+    """600 - 490 = 110 s of wall: under the budget of 315, which is not cut to it."""
     done = dict(ENDED, timed_out=True, exit_code=124, end_reached=False, cpu_seconds=cpu)
     got, calls, _, _ = _stopped_run(monkeypatch, tmp_path, done, elapsed=490.0)
     assert calls[0]["cpu_budget_s"] is None and 109.0 < calls[0]["timeout_s"] <= 110.0

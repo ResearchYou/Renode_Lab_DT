@@ -27,10 +27,11 @@ def test_hints_name_a_check_each(level):
 
 @pytest.mark.parametrize("level,path", [(1, "ide/problem/problem.md"), (2, "levels/2/problem/problem.md"),
                                         (3, "levels/3/problem/problem.md")])
-def test_a_statement_names_the_budget_the_pace_rule_and_one_run(level, path):
+def test_a_statement_names_the_busy_limit_the_budget_and_one_run(level, path):
     text = " ".join((ROOT / path).read_text().split())
     assert f"may use {grade.CPU_BUDGET_S[level]:.0f} s of processor time" in text
-    assert "before half of its virtual time fails" in text and "at half or later is not judged" in text
+    assert f"busy more than {grade.BUSY_LIMIT:.0%}".replace("%", " %") in text
+    assert "before the first of those looks fails" in text and "Stopped later, it is not judged" in text and "half of its virtual time" not in text
     assert "**one** run of" in text and "two runs" not in text and "two new seeds" not in text
 
 

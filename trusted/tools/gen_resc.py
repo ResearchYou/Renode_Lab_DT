@@ -17,8 +17,8 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import random
-import secrets
 import sys
 from pathlib import Path
 
@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "trusted/model"), str(ROOT / "trusted/tools")]
 import corridor  # noqa: E402
 import tickwatch  # noqa: E402
+sys.path.append(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+from labkit.resc import end_marker, mark_token, paced_run  # noqa: E402
 
 LAMP_PINS = 8
 LAMP_PORT = "gpioPortB"
@@ -33,6 +35,10 @@ IN_PORT = "gpioPortC"
 CLOCK_HZ = 168_000_000
 QUANTUM_US = 100            # the step-1 modes
 PLAN_QUANTUM_US = 400       # the scenario
+# The scenario's run is cut into slices; after each but the last the script notes how many instructions every
+# controller has executed, which is what the busy limit of grade.py reads.
+MARKS = 10
+BUSY_MACHINES = ("c0", "c1", "c2", "c3")
 # Memory of Renode's stm32f4.repl that the board does not have: 256 MiB at 0x60000000 and two writable ROM banks.  Code
 # that jumps there would slide through zeros until the memory of the pod is used up.
 NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")
@@ -49,15 +55,6 @@ def _duration(seconds: float) -> str:
         secs += 1
         micros = 0
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{micros:06d}"
-
-
-def _end_marker(planned_s: float) -> list[str]:
-    marker = f"LABKIT-END {secrets.token_hex(8)} t={planned_s:.6f}"
-    write = ("import os; from Antmicro.Renode.Core import EmulationManager; "
-             f"path = os.environ.get('LABKIT_END_FILE'); f = open(path or os.devnull, 'a'); f.write('{marker} at=' + "
-             "str(EmulationManager.Instance.CurrentEmulation.MasterTimeSource.ElapsedVirtualTime.TotalSeconds) "
-             "+ chr(10)); f.close()")
-    return [f'python "{write}"', f'echo "{marker}"']
 
 
 def signal_head_lines(name: str, wiring: str, inputs: tuple[int, int] = (0, 1)) -> list[str]:
@@ -189,14 +186,14 @@ def write_from_plan(*, plan: Path, elf_ctl: Path, out: Path, quantum_us: int = P
         lines += ['mach set "c3"', "connector Connect sysbus.centre_model rs485",
                   "sysbus.centre_model Start 1"]
     lines += ["emulation SetGlobalAdvanceImmediately true",
-              f'emulation RunFor "{_duration(secs)}"']
+              *paced_run(secs, marks=MARKS, quantum_s=quantum_us / 1e6, token=mark_token(), busy=BUSY_MACHINES)]
     for i in range(4):
         lines += [f'mach set "c{i}"', f"sysbus.sh{i} Finish"]
     if level == 2:
         lines += ['mach set "c3"', "sysbus.centre_model Finish"]
     else:       # a silent bus: bus.log holds its end marker only
         lines.append(f'python "open({str(out / "bus.log")!r}, \'w\').write(\'{round(secs * 1e6)} END\' + chr(10))"')
-    lines += _end_marker(secs)
+    lines += end_marker(secs)
     lines.append("quit")
     path = out / "run.resc"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -257,7 +254,7 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
         if advance:
             lines.append("emulation SetGlobalAdvanceImmediately true")
         lines.append(f'emulation RunFor "{_duration(seconds)}"')
-        lines += _end_marker(seconds)
+        lines += end_marker(seconds)
         lines.append("quit")
     elif mode in ("five", "five_csharp"):
         if elf_ctl is None or (mode == "five" and elf_centre is None):
@@ -322,7 +319,7 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
         if advance:
             lines.append("emulation SetGlobalAdvanceImmediately true")
         lines.append(f'emulation RunFor "{_duration(seconds)}"')
-        lines += _end_marker(seconds)
+        lines += end_marker(seconds)
         lines.append("quit")
     elif mode == "centre_only":
         # tiny hub preflight with the centre alone: checks BusLogger compiles/receives
@@ -351,7 +348,7 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
         lines += [
             *(["emulation SetGlobalAdvanceImmediately true"] if advance else []),
             f'emulation RunFor "{_duration(seconds)}"',
-            *_end_marker(seconds),
+            *end_marker(seconds),
             "quit",
         ]
     else:

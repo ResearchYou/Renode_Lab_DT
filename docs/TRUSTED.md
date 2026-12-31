@@ -362,23 +362,21 @@ band), what was measured and the limit; a level 2 or 3 failure without a text no
 
 ### A run that does not complete ends the evaluation (uv15)
 
-| level | runs | processor budget of a run | wall limit of a run | the most the reference took (uv17) |
+| level | runs | processor budget of a run | wall limit of a run | the most the reference took (uv18) |
 |---|---:|---:|---:|---|
-| 1 | 1 | 220 s | 330 s | 146.9 s |
-| 2 | 1 | 270 s | 405 s | 179.2 s |
-| 3 | 1 | 320 s | 480 s | 213.3 s |
+| 1 | 1 | 230 s | 345 s | 152.3 s |
+| 2 | 1 | 315 s | 472 s | 207.5 s |
+| 3 | 1 | 425 s | what is left of 600 s | 281.7 s |
 
-Processor seconds move with the node's load (one firmware and seed: 148 s in one pod, 179 s in
-another), so the budget alone blames nobody. It is 1.5 times the most the reference took, not the three
-times of the contract: a firmware that never sleeps has to stop before half of its plan, and with three times it would not.
-Up to the images uv17 the budgets were 200, 200 and 250 s and an evaluation had 290 s in all. At level 3 that left a run about
-255 s, and 2 of 11 old submissions flown on a busy cluster were void for it (`carry/undaverde-uv17-l3`), as was one row of the matrix.
+A firmware that never sleeps is told by what its processor did, not by the time the emulator took:
 
-- **The pace rule** ([grade.py](../trusted/tools/grade.py) `stopped_at_budget`). A run stopped at
-  its budget fails `run-completes` when it had reached less than half of its planned virtual time,
-  and is **void** when it had reached half or more. A firmware that never sleeps makes the
-  simulation several times slower; a loaded node, by about a fifth. A run that came to its end was
-  not stopped and is judged, also where its seconds were only compared afterwards.
+- **The busy limit** (`BUSY_LIMIT` in [grade.py](../trusted/tools/grade.py), labkit 1.9.0). The script cuts the run into ten
+  slices and notes after each how many instructions every controller has executed. A controller busy more than 60 % of the
+  virtual time so far ends the run and fails `run-completes`. The reference is busy 1.3 to 1.5 % of the time.
+- **The processor budget** is 1.5 times the most the reference took. Processor seconds move with the node's load (one firmware
+  and seed: 148 s in one pod, 179 s in another), so reaching it **voids** the evaluation (`stopped_at_budget`), with one
+  exception: a run that reached no mark at all and less than half of its plan fails. A loop around `k_yield()` never sleeps and is
+  emulated so slowly that it had come 1.1 virtual seconds after 230 s; no mark ever counts its instructions.
 - **The time reached** is the largest stamp of the last complete line of `lamps<i>.log` and
   `io<i>.log` (written by the signal head models), `bus.log` and `centre.log` (the centre model,
   levels 2 and 3; level 1 writes `bus.log` at the planned end only). The models stamp a line with

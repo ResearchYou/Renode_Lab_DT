@@ -113,7 +113,10 @@ def test_plan_run_level_2_clocks_quantum_centre_config_and_finish(tmp_path, leve
         assert f"sysbus.nvic Frequency {corridor.nvic_hz(node['clock_ppm'])}" in text
         assert f'GetSymbolAddress "uv_cfg_width_mm"` {node["width_mm"]}' in text
     assert text.index('mach create "c3"') < text.index("Miscellaneous.CentreModel @")
-    assert text.index(f'emulation RunFor "{run_for}.000000"') < text.index("sysbus.sh0 Finish")
+    slices = [line.split('"')[1] for line in text.splitlines() if line.startswith("emulation RunFor")]
+    h, m, s = map(int, run_for.split(":"))
+    assert sum(float(x.split(":")[1]) * 60 + float(x.split(":")[2]) for x in slices) == h * 3600 + m * 60 + s
+    assert text.rindex("emulation RunFor") < text.index("sysbus.sh0 Finish")
     assert text.index("sysbus.centre_model Finish") < text.index("LABKIT-END")
 
 
@@ -124,6 +127,16 @@ def test_plan_run_level_1_has_no_centre_and_marks_the_bus_log(tmp_path):
     assert len(hooks) == 4 and all(f"tick{i}.log" in hooks[i] and hooks[i].endswith("<0x10 0x10>") for i in range(4))
     assert text.index(hooks[0]) < text.index("emulation RunFor")
     assert "60000000 END" in text and "bus.log" in text
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_run_is_ten_slices_that_count_every_controllers_instructions(tmp_path, level):
+    rows = _plan_text(tmp_path, level).splitlines()
+    runs = [i for i, row in enumerate(rows) if row.startswith("emulation RunFor")]
+    marks = [row for row in rows if "LABKIT-AT " in row]
+    assert len(runs) == 10 and len(marks) == 9
+    assert all(rows[i + 1] == mark for i, mark in zip(runs, marks))
+    assert all(f"=='c{i}'" in mark for mark in marks for i in range(4)), marks[0]
 
 
 @pytest.mark.parametrize("level", [1, 2, 3])

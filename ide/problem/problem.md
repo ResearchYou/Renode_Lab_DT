@@ -119,16 +119,18 @@ The button contact bounces for up to 20 ms when it closes and stays closed for 1
   error). It takes about two minutes. `results.json` and `report.html` are in `output/`,
   the lamp, input and console logs in `output/run1/`. The log prints the seed.
 
-A run may use 220 s of processor time of the emulator: firmware that sleeps between events stays
-well under it (the reference has needed up to 147 s).
-A run stopped at this limit before half of its virtual time fails. One stopped at half or later is not
-judged: the grading machine was probably busy, so run it again; if that happens every time, your
-firmware keeps the processor busy somewhere.
+A run is stopped and fails when a controller's processor has been busy more than 60 % of the
+virtual time so far (looked at every tenth of the run). Firmware that sleeps between events stays
+far below that: the reference is busy about 1 % of the time.
+A run may use 230 s of processor time of the emulator (the reference has needed up to 152 s).
+A run stopped at this limit before the first of those looks fails: some loops that never sleep slow
+the emulation that much. Stopped later, it is not judged: the grading machine was probably busy, so
+run it again; if that happens every time, your firmware keeps the processor busy somewhere.
 A run also ends at once, and fails, when a controller's code jumps to an address where the chip has
 neither RAM nor flash; the report names the address.
 
 Each controller's crystal is up to 300 ppm fast or slow. Do not wait in a loop that polls the
-clock: the emulation then runs very slowly and is stopped. Sleep.
+clock without sleeping: the run is then stopped and fails. Sleep.
 
 ## 7. Where to start
 

@@ -12,9 +12,13 @@ controllers (60, 65 or 90 virtual s) is emulated, with one drawn seed at every l
 judged by corridor.evaluate() from the trusted logs alone.  A check passes when it passes on all
 four controllers.  A run that does not complete ends the evaluation.
 
-Processor seconds move with the node's load, so reaching the processor budget of a run (a
-constant per level) blames the firmware only when the run had reached less than half of its
-planned virtual time; at half or more the evaluation is void.  The wall limits (of a run, and
+A firmware that never sleeps is told by the instructions its controller has executed: a run is
+stopped and fails when a controller has been busy more than BUSY_LIMIT of the virtual time so
+far (looked at every tenth of the run).  Processor seconds move with the node's load, so
+reaching the processor budget of a run (a constant per level) blames nobody once a mark has
+shown the shares: the evaluation is void.  A loop that yields instead of sleeping is emulated so
+slowly that no mark is reached; a budget stop with no mark, before half of the plan, fails.
+The wall limits (of a run, and
 BUILD_LIMIT_S of the build), fewer than MIN_WALL_S left for the run, a crash of the emulator and
 a missing trusted END void it too: nothing is judged.
 
@@ -65,11 +69,12 @@ L1_FILES = ("src/seq.c", "src/plan.c", "src/control.c")
 STUDENT_FILES = {1: L1_FILES, 2: L1_FILES + ("src/frame.c",), 3: L1_FILES + ("src/frame.c",)}
 MAX_FILE_BYTES = 1 << 20
 RUNS_PER_EVALUATION = {1: 1, 2: 1, 3: 1}
+# The share of the virtual time a controller's processor may be busy, from the start of the run to a mark.
+BUSY_LIMIT = 0.6
 # Processor seconds of one run, never cut: 1.5 times the most the reference took on a loaded node
-# (146.9, 179.2 and 213.3 s, uv17).  Not three times, as the contract asks: a firmware that never
-# sleeps must stop before half of its plan, and on an idle node it had come 0.38 of it after 200 s
-# at level 1, 0.33 after 200 s at level 2 and 0.31 after 250 s at level 3 (uv15).
-CPU_BUDGET_S = {1: 220.0, 2: 270.0, 3: 320.0}
+# (152, 207 and 282 s, uv18).  A firmware that never sleeps is stopped by BUSY_LIMIT, or never reaches
+# the first mark: a k_yield() loop had come 1.1 virtual s after 230 s (uv19).
+CPU_BUDGET_S = {1: 230.0, 2: 315.0, 3: 425.0}
 # What the reference took in the uv18 and uv18s runs, for the text of a void at the budget.
 REFERENCE_CPU_S = {1: (121, 152), 2: (141, 207), 3: (192, 282)}
 # The wall limit of a run is this many times its budget, or what is left of the evaluation.  Up to
@@ -222,20 +227,21 @@ def reached_s(folder: Path) -> float:
 
 
 def stopped_at_budget(results: Results, done: dict, folder: Path, seed: int, level: int) -> int:
-    """The pace rule: less than half of the planned time reached fails, half or more voids."""
+    """Void, unless no mark was reached: then BUSY_LIMIT never saw the firmware and less than half fails."""
     planned, reached = corridor.END_US[level] / 1e6, reached_s(folder)
-    used = f"seed {seed}: the simulation used {done['cpu_seconds']:.0f} s of processor time"
-    there = f"had reached {reached:.1f} of {planned:.0f} virtual seconds"
-    if reached < planned / 2:
+    if not done.get("busy") and reached < planned / 2:
         record(results, "run-completes", False,
-               f"{used} and {there}; firmware that never sleeps makes a simulation this slow",
+               f"seed {seed}: the simulation used {done['cpu_seconds']:.0f} s of processor time and had reached "
+               f"{reached:.1f} of {planned:.0f} virtual seconds; firmware that never sleeps makes a simulation this slow",
                at=[reached], hint="Look for a loop that polls the clock or a register without sleeping.")
         return results.stop_after("emulated run", table.table(level), OUT)
     low, high = REFERENCE_CPU_S[level]
     results.infrastructure_error(
-        f"{used}, its limit, and {there}, half or more. The grading machine was probably busy: run it "
-        "again. If this happens every time, your firmware keeps the processor busy somewhere: the "
-        f"reference solution usually uses {low} to {high} s of processor time. {NOT_JUDGED}", t=reached)
+        f"seed {seed}: the simulation used {done['cpu_seconds']:.0f} s of processor time, its limit, and had "
+        f"reached {reached:.1f} of {planned:.0f} virtual seconds. The busy limit had not stopped the run, so the "
+        "grading machine was probably busy: run it again. If this happens every time, your firmware keeps the "
+        f"processor busy somewhere: the reference solution usually uses {low} to {high} s of processor time. "
+        f"{NOT_JUDGED}", t=reached)
     results.not_judged(table.table(level), "not judged: the run was stopped at its processor budget")
     return results.write(OUT)
 
@@ -262,14 +268,15 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
     # left, the processor seconds are compared after the run: the budget stays what it is.
     watched = budget if budget < limit else None
     done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=watched,
-                      outputs=logs)
+                      outputs=logs, busy_limit=BUSY_LIMIT)
     if watched is None:
         done.update(cpu_budget_seconds=budget, cpu_exceeded=done["cpu_seconds"] > budget)
     print(f"renode {name} seed {seed}: {done}")
     wall[name] = done["wall_seconds"]
     keep_evidence(folder, name)
     results.run_info(**{f"renode_cpu_seconds_{name}": done["cpu_seconds"],
-                        f"renode_cpu_budget_{name}": budget})
+                        f"renode_cpu_budget_{name}": budget,
+                        f"renode_busy_{name}": done.get("busy", {})})
     results.log(f"{name} controller 0 console", folder / "console0.log", tail_lines=40)
     complete = done["exit_code"] == 0 and done["end_reached"] and not done["timed_out"]
     if done["cpu_exceeded"] and not complete:

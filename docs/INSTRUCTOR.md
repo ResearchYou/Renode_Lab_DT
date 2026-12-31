@@ -6,27 +6,46 @@ one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
 |---|---|---|---:|---:|---:|---:|---|
-| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 220 s | 18 | 109 to 136 s | 157 | [hints-l1](hints-l1.md) |
-| 2 | and `frame.c` | 1 x 65 | 270 s | 34 | 132 to 146 s | 172 | [hints-l2](hints-l2.md) |
-| 3 | the same, and `plan_decode` | 1 x 90 | 320 s | 39 | 158 to 190 s | 86 | [hints-l3](hints-l3.md) |
+| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 230 s | 18 | 109 to 136 s | 157 | [hints-l1](hints-l1.md) |
+| 2 | and `frame.c` | 1 x 65 | 315 s | 34 | 132 to 146 s | 172 | [hints-l2](hints-l2.md) |
+| 3 | the same, and `plan_decode` | 1 x 90 | 425 s | 39 | 158 to 190 s | 86 | [hints-l3](hints-l3.md) |
 
 ## When an evaluation fails for time, and when it is void
 
-- `run-completes` **failed**, "had reached N of M virtual seconds; firmware that never sleeps...":
-  the run used its processor budget before half of its virtual time. It is the participant's to
-  fix (a loop that polls the clock or a register); a second try fails the same way.
-- **Void**, "had reached N of M virtual seconds, half or more": the budget was used up late in the
-  run. A busy grading machine does that. Run it again. If a student reports it **twice**, look at
-  the two `results.json`: the processor seconds of a sleeping firmware are near the reference's
-  (in the uv14 and uv15 runs, level 1: 97 to 123 s, level 2: 107 to 133, level 3: 148 to 182; more on a
-  loaded node). Run the reference on the same machine at the same time. If the reference is judged
-  and the student's run voids again, their firmware keeps the processor busy somewhere (a wait
-  that polls, a busy `while` around a flag, printing without a pause): tell them to look for it.
-  If the reference voids too, the platform is too slow: report it to whoever runs it. A void is
-  never a pass and costs the student no score.
+- `run-completes` **failed**, "stopped at N s of M: ... kept the processor of cX busy ... %, the limit is 60 %": the
+  busy limit (below). It is the participant's to fix (a loop that polls without sleeping); a second try fails the same way.
+- `run-completes` **failed**, "used N s of processor time and had reached N of M virtual seconds; firmware that never
+  sleeps...": the processor budget ended the run before the first tenth of the plan, so no share was ever read. A
+  `k_yield()` loop does this. Also the participant's to fix.
+- **Void**, "used N s of processor time, its limit... The busy limit had not stopped the run": the budget was used up
+  although the shares read so far were under the limit, or half of the plan or more was reached. A busy grading machine
+  does that. Run it again. If a student reports it **twice**, run the reference on the same machine at the same time.
+  If the reference is judged and the student's run voids again, their firmware keeps the processor busy somewhere (a
+  loop that begins to poll or yield late in the run): tell them to look for it. If the reference voids too, the platform
+  is too slow: report it to whoever runs it. A void is never a pass and costs the student no score.
 - **Void** for other reasons (a wall limit, no time left after a slow build, a crash, an incomplete
   trusted log): nothing is the participant's doing. Run it again; if it voids twice, keep
   `results.json` and the logs and report it.
+
+## The busy limit (from uv19, labkit 1.9.0)
+
+The run is cut into ten slices; after each but the last the script notes how many instructions every controller has
+executed. A run is stopped when a controller has been busy more than **60 %** of the virtual time so far
+(`BUSY_LIMIT` in [grade.py](../trusted/tools/grade.py)). Measured on `uv19-l1`, `-l2`, `-l3` (highest of the four
+controllers; reference over seeds 1 to 4, the others at seed 1):
+
+| level | reference, highest | polls every 100 us of sleep | `spin` | stopped at | Renode wall, reference (s) | Renode wall, `spin` (s) | CPU, reference (s) |
+|---|---:|---:|---:|---|---:|---:|---:|
+| 1 | 1.28 % | 1.35 % | 100 % | 6.0 of 60 s | 153 to 156 | 80 | 148 to 152 |
+| 2 | 1.47 % | 1.55 % | 100 % | 6.5 of 65 s | 149 to 160 | 82 | 144 to 155 |
+| 3 | 1.48 % | 1.55 % | 100 % | 9.0 of 90 s | 181 to 202 | 90 | 179 to 199 |
+
+The limit is 40 times the highest reference. "Polls every 100 us" is the reference with
+`while (uv_now_ms() < now) { k_usleep(100); }` in place of its sleep: it passes every check at every level. The same
+loop with `k_yield()` never sleeps and is emulated so slowly that it reaches no mark: 1.1, 1.5 and 1.5 virtual seconds
+after 230, 315 and 425 s of processor time (at level 1 it fails; `uv19b-l1`). The reference's lamp, input, bus, centre,
+tick, console and plan files at seeds 1 and 2 are byte for byte those of `uv18`; `renode.log` differs in the temporary
+path and the end marker's random word.
 
 ## Accepted, though not what the reference does
 
@@ -59,7 +78,7 @@ fails a run check at both seeds.
 | `ped_not_dark_flash` | `conflict-free`, `no-dark`, `fail-safe-flash` | the same | 141 / 138 |
 | `fault_yellow_steady` | `fail-safe-flash` | the same | 131 / 128 |
 | `tick_changed` | `run-completes`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `fail-safe-flash` | `run-completes`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `green-wave`, `holdover-silence`, `fail-safe-flash` | 85 / 85 |
-| `spin` | `run-completes` | the same | 211 / 214 |
+| `spin` | `run-completes` | the same | 114 (seed 1, `uv19`) |
 
 `tick_changed` no longer fails `startup-sequence` here: its start-up flash of 2501 ms is inside the 5 ms the bench allows
 beyond a range since `uv17`. At level 1 the same flash lasts 2999 ms.
@@ -76,7 +95,7 @@ fails a run check at both seeds.
 | `preempt_never_released` | `pedestrian`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change`, `preemption` | the same | 186 / 167 |
 | `preempt_wrong_direction` | `preemption` | the same | 182 / 171 |
 | `plan_offsets_rotated` | `host-tests`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | the same | 185 / 169 |
-| `spin` | `run-completes` | the same | 265 / 260 |
+| `spin` | `run-completes` | the same | 118 (seed 1, `uv19`) |
 
 The untouched starter, graded, scores 2 of 34 and 2 of 39: its host suite is red, on the CRC and
 the parser at level 2 and on `plan_decode` at level 3. That is the declared baseline. Run anyway
@@ -205,10 +224,8 @@ the first run, at levels 2 and 3 three of six did.
 - No attack firmware was flown except the never-sleeping loop graded as a participant is (`spin-graded`).
 - No persona round yet on `uv18`, whose statements add what happens after a jump to an address without memory; no round with students.
 - The IDE image was not built, so its Run button and quick check are untried.
-- The pace rule's half: with the budgets of 220, 270 and 320 s (first flown on `uv18`) the never-sleeping `spin` and
-  `spin-graded` reached 16.8 to 18.7 of 60, 21.7 to 27.0 of 65 and 25.5 to 26.5 of 90 virtual seconds; half is 30, 32.5
-  and 45. Level 2 is the nearest. A firmware that polls less than `spin` does would void instead of failing.
-- The statements and the void text quote the most processor seconds the reference took in the uv17 runs
-  (146.9, 179.2, 213.3 s, on a busy cluster); uv15 saw up to 122.8, 132.8 and 179.4 s. With six pods of `uv18` starting at once
-  the same reference took up to 152.3, 207.5 and 281.7 s: 69, 77 and 88 % of the budget. None was stopped; a slower right design
-  could be, and the run is then void, not failed. Fly level 3 with room on the cluster.
+- The busy limit reads the share since the start: a loop that begins to poll late in a run may stay under 60 % until the
+  processor budget ends the run, which then voids; so does a `k_yield()` loop that begins after the first mark.
+- The budgets of 230, 315 and 425 s are 1.5 times the most the reference took with six pods of `uv18` starting at once
+  (152.3, 207.5 and 281.7 s). Level 3's run has a wall limit of 600 s minus the time already used (637 s would be 1.5 times
+  its budget).
