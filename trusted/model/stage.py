@@ -1677,6 +1677,10 @@ def evaluate(lines, plan):
             prev_axis_req = {}
             continue
         zero_r = r["zero"]
+        if zero_r["x"] is None:
+            bad("position", f"move {n}: the home before it was never answered")
+            prev_axis_req = {}
+            continue
         target_steps = {"x": um_to_steps(op.x),
                         "y": um_to_steps(op.y) if plan.level == 2 else 0}
         start_rel = {"x": r["true"]["x"] - zero_r["x"],

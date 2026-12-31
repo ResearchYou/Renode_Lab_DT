@@ -86,7 +86,7 @@ uint32_t ss_ramp_steps(uint32_t v0, uint32_t v1, uint32_t a)
 	return (v1 * v1 - v0 * v0) / (2 * a);
 }
 
-bool ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a,
+void ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a,
 		   struct ss_shape *out)
 {
 	uint32_t r;
@@ -94,7 +94,7 @@ bool ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a,
 	if (total == 0) {
 		out->n_up = out->n_cruise = out->n_down = 0;
 		out->v_peak = v0;
-		return true;
+		return;
 	}
 	r = ss_ramp_steps(v0, vmax, a);
 	if (r > 0 && total >= 2 * r) {
@@ -102,7 +102,7 @@ bool ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a,
 		out->n_cruise = total - 2 * r;
 		out->n_down = r;
 		out->v_peak = vmax;
-		return true;
+		return;
 	}
 	if (total % 2 == 0) {
 		uint32_t up = total / 2;
@@ -121,7 +121,6 @@ bool ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a,
 		out->n_down = up;
 		out->v_peak = (uint32_t)isqrt64((uint64_t)x);
 	}
-	return true;
 }
 
 static uint32_t ramp_interval_us(uint32_t k, uint32_t v0, uint32_t a)
@@ -163,34 +162,4 @@ uint32_t ss_interval_us(uint32_t n, const struct ss_shape *sh, uint32_t v0, uint
 	uint32_t k = sh->n_down - 1 - j;
 
 	return ramp_interval_us(k, v0, a);
-}
-
-uint32_t ss_deadline_us(uint32_t total, bool reversed)
-{
-	uint64_t d;
-	struct ss_shape sh;
-
-	if (total == 0) {
-		return 1000;
-	}
-	ss_move_shape(total, SS_V_START, SS_V_MAX, SS_ACCEL, &sh);
-	double ideal;
-
-	if (sh.n_up == 0) {
-		ideal = 1000000.0 * total / SS_V_START;
-	} else {
-		uint64_t vp_s = v_scaled((uint64_t)SS_V_START * SS_V_START
-					 + (uint64_t)2 * SS_ACCEL * sh.n_up);
-		double ramp = 2.0 * 1000000.0 * (double)(vp_s - (uint64_t)SS_V_START * (1u << 20))
-			      / ((double)SS_ACCEL * (1u << 20));
-		double cruise = sh.n_cruise ? 1000000.0 * sh.n_cruise / sh.v_peak : 0.0;
-
-		ideal = ceil(ramp + cruise);
-	}
-	d = (uint64_t)ideal * 125;
-	d = (d + 99) / 100;
-	if (reversed) {
-		d += SS_PAUSE_US;
-	}
-	return (uint32_t)d;
 }

@@ -8,7 +8,7 @@ PY=${PYTHON:-$HOME/lab-sessions/venv/bin/python}
 OUT=$1
 mkdir -p "$OUT/trusted" "$OUT/plans"
 cp -r "$ROOT/firmware" "$OUT/"
-cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/model" "$ROOT/trusted/smoke" "$OUT/trusted/"
+cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/model" "$ROOT/trusted/smoke" "$ROOT/trusted/native" "$OUT/trusted/"
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
 for level in 1 2; do
   for seed in 1 2 3; do

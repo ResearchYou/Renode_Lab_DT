@@ -24,17 +24,14 @@ struct ss_shape { uint32_t n_up, n_cruise, n_down, v_peak; };
 int32_t  ss_um_to_steps(int32_t um);
 int32_t  ss_steps_to_um(int32_t steps);
 uint32_t ss_ramp_steps(uint32_t v0, uint32_t v1, uint32_t a);
-bool     ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a,
+void     ss_move_shape(uint32_t total, uint32_t v0, uint32_t vmax, uint32_t a,
                        struct ss_shape *out);
 uint32_t ss_interval_us(uint32_t n, const struct ss_shape *sh, uint32_t v0, uint32_t a);
-uint32_t ss_deadline_us(uint32_t total, bool reversed);
 
 /* yours, target side */
 void ss_start(void);
 void ss_move(int32_t x_um, int32_t y_um);
 void ss_home(void);
-void ss_stop(void);
-void ss_answer(enum ss_status st, int32_t x_um, int32_t y_um);
 
 /* the harness (src/ss_bench.c) */
 struct ss_request { uint32_t n; int32_t op, x, y; };

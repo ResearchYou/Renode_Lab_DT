@@ -63,6 +63,7 @@ static int32_t last_step_t[2] = { -100000000, -100000000 };
 static int en_state[2];
 static int dir_state[2];
 static uint32_t t_start_boot;
+static void ss_stop(void);
 
 static int isqrt32(uint32_t x)
 {
@@ -266,7 +267,7 @@ static void answer_now(void)
 	int32_t ry = SS_LEVEL == 2 ? ss_steps_to_um(pos[1]) : 0;
 
 	req_mode = 0;
-	ss_answer(st, rx, ry);
+	ss_bench_answer(st, rx, ry);
 }
 
 static void maybe_answer(void)
@@ -682,7 +683,7 @@ void ss_move(int32_t x_um, int32_t y_um)
 	slip_corrected = 0;
 	if (x_um > SS_SOFT_UM || x_um < -SS_SOFT_UM
 	    || (SS_LEVEL == 2 && (y_um > SS_SOFT_UM || y_um < -SS_SOFT_UM))) {
-		ss_answer(SS_REFUSED, ss_steps_to_um(pos[0]),
+		ss_bench_answer(SS_REFUSED, ss_steps_to_um(pos[0]),
 			  SS_LEVEL == 2 ? ss_steps_to_um(pos[1]) : 0);
 		return;
 	}
@@ -692,7 +693,7 @@ void ss_move(int32_t x_um, int32_t y_um)
 	int dy = SS_LEVEL == 2 ? ty - pos[1] : 0;
 
 	if (dx == 0 && dy == 0) {
-		ss_answer(SS_DONE, ss_steps_to_um(pos[0]),
+		ss_bench_answer(SS_DONE, ss_steps_to_um(pos[0]),
 			  SS_LEVEL == 2 ? ss_steps_to_um(pos[1]) : 0);
 		return;
 	}
@@ -765,16 +766,11 @@ void ss_move(int32_t x_um, int32_t y_um)
 	}
 }
 
-void ss_stop(void)
+static void ss_stop(void)
 {
 	uint32_t now = ss_now_us();
 
 	start_stop((int)now, 0);
-}
-
-void ss_answer(enum ss_status st, int32_t x_um, int32_t y_um)
-{
-	ss_bench_answer(st, x_um, y_um);
 }
 
 static void pulse_wait(int ax, int dir, uint32_t sleep_first)
@@ -942,5 +938,5 @@ void ss_home(void)
 		home_axis(1);
 	}
 	req_mode = 0;
-	ss_answer(SS_DONE, 0, 0);
+	ss_bench_answer(SS_DONE, 0, 0);
 }

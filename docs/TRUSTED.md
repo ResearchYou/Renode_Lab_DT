@@ -1,4 +1,4 @@
-# SlideStage: the trusted side (ss02, build step 1)
+# SlideStage: the trusted side (ss03, build step 2 first half)
 
 One STM32F4 (`stm32f4_disco`, Zephyr 4.4.1). Model [`StagePlant.cs`](../trusted/renode/StagePlant.cs):
 class `StagePlant` at `sysbus 0x50000000`, request interrupt NVIC line 62, pins in/out. Script:
@@ -18,7 +18,19 @@ byte-equal copy of the hub's; it is never edited.
 | [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets, and the flights |
 | [smoke/smoke/ss_pure.c](../trusted/smoke/smoke/ss_pure.c), [slidestage.c](../trusted/smoke/smoke/slidestage.c) | the reference policy of `stage.py` both levels, with the D7 switches as `-D` names |
 | [smoke/latency/](../trusted/smoke/latency/) | step 2 measuring firmware (`main.c`), `EdgeLog.cs` and `run_latency.sh` |
+| [native/driver.c](../trusted/native/driver.c), [native/suite.py](../trusted/native/suite.py) | host suite: the driver returns raw values only; the cases and expectations (stage.py for the integer functions, exact Decimal for the interval within 10 us, D3) live in suite.py; cases are drawn with `random.SystemRandom` |
+| [tools/checks.py](../trusted/tools/checks.py) | the check table of SPEC section 5 (weights 23 and 35) and a thin wrapper turning `judge.judge` into rows |
+| [firmware/tests/run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: 24 known answers from SPEC section 7 and the calibration example, no solution in it |
+| [tests/data/pure/](../tests/data/pure/) | five accepted `right_*.c` designs, the 14 single-change `wrong_*.c` designs and the stub they are tested against on 20 suite draws each |
 | [tests/](../tests/) | plan against `stage.draw`, calibration, flown logs, rotor replay, D4 banks |
+
+ss03: D1 trimmed the student interface (`ss_deadline_us`, `ss_stop`, `ss_answer` are gone from
+`ss.h`, the stubs and the smoke; the smoke keeps a `static ss_stop` and calls `ss_bench_answer`)
+and D2 made `ss_move_shape` return `void` since nothing reads its result. The host suite judges
+the five pure functions only on the corners of SPEC section 7; `ss_interval_us` is judged
+within 10 us of the exact real value with `Decimal` (D3), never against `stage.py`'s scaled
+roots. `trusted/tools/checks.py` carries the table and wrapper; `trusted/native/` is staged by
+`stage.sh`. Details and the measured choices are in `docs/SPEC-DELTA-ss03.md`.
 
 ## The stage model
 
