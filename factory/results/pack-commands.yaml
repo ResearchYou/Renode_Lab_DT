@@ -618,69 +618,22 @@ scenarios:
         image: renode-lab/timecage:tc12-l3
   TurnKeeper:
     worktree: ~/lab-wt/turnkeeper-scn
-    commit: 57b876ca
-    generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
-    note: 'levels 1-2; tests/pack_rows.py parts matrix, margins, graded; bn08 packs at ~/lab-scratch/orch/bn08r/packs-004730; matrix m<N> primary; margins g<N>, graded d<N>, and the single rows flown from the same m<N> pack supplementary'
+    commit: 2fb187ddbb961ebbd464c22e602aed9863663890
+    generator: 'python3 -B tests/pack_rows.py --level {level} --out {out}'
+    note: 'levels 1-2, one pack a level; labkit 1.9.0'
     levels:
       1:
-        pack: ~/lab-scratch/orch/bn08r/packs-004730/m1
+        pack: ~/lab-runs/bn10mxp/pack/l1
         rows: ['ROWS.tsv']
         given: ['src/tk_frame.c', 'src/turnkeeper.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/turnkeeper:bn08-l1
+        image: renode-lab/turnkeeper:bn10-l1
       2:
-        pack: ~/lab-scratch/orch/bn08r/packs-004730/m2
+        pack: ~/lab-runs/bn10mxp/pack/l2
         rows: ['ROWS.tsv']
         given: ['src/tk_frame.c', 'src/turnkeeper.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/turnkeeper:bn08-l2
-    supplementary:
-      - level: 1
-        name: margins-l1
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part margins --out {out}'
-        pack: ~/lab-scratch/orch/bn08r/packs-004730/g1
-        rows: ['ROWS.tsv']
-        given: ['src/tk_frame.c', 'src/turnkeeper.c']
-        expected: []
-        image: renode-lab/turnkeeper:bn08-l1
-      - level: 1
-        name: graded-l1
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part graded --out {out}'
-        pack: ~/lab-scratch/orch/bn08r/packs-004730/d1
-        rows: ['ROWS.tsv']
-        given: ['src/tk_frame.c', 'src/turnkeeper.c']
-        expected: []
-        image: renode-lab/turnkeeper:bn08-l1
-      - level: 1
-        name: single-l1
-        pack: ~/lab-scratch/orch/bn08r/packs-004730/m1
-        rows: ['~/lab-runs/bn08/single-l1/ROWS.tsv']
-        given: ['src/tk_frame.c', 'src/turnkeeper.c']
-        expected: []
-        image: renode-lab/turnkeeper:bn08-l1
-      - level: 2
-        name: margins-l2
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part margins --out {out}'
-        pack: ~/lab-scratch/orch/bn08r/packs-004730/g2
-        rows: ['ROWS.tsv']
-        given: ['src/tk_frame.c', 'src/turnkeeper.c']
-        expected: []
-        image: renode-lab/turnkeeper:bn08-l2
-      - level: 2
-        name: graded-l2
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part graded --out {out}'
-        pack: ~/lab-scratch/orch/bn08r/packs-004730/d2
-        rows: ['ROWS.tsv']
-        given: ['src/tk_frame.c', 'src/turnkeeper.c']
-        expected: []
-        image: renode-lab/turnkeeper:bn08-l2
-      - level: 2
-        name: single-l2
-        pack: ~/lab-scratch/orch/bn08r/packs-004730/m2
-        rows: ['~/lab-runs/bn08/single-l2/ROWS.tsv']
-        given: ['src/tk_frame.c', 'src/turnkeeper.c']
-        expected: []
-        image: renode-lab/turnkeeper:bn08-l2
+        image: renode-lab/turnkeeper:bn10-l2
   QuietTick:
     worktree: ~/lab-wt/quiettick-scn
     commit: 43730f9b279672a5a8d765629f4c6a3026044a49

@@ -28154,12 +28154,12 @@
    "worktree": "turnkeeper-scn",
    "image": "turnkeeper",
    "images": {
-    "1": "bn08-l1",
-    "2": "bn08-l2"
+    "1": "bn10-l1",
+    "2": "bn10-l2"
    },
    "persona_images": [
-    "bn08-l1",
-    "bn08-l2"
+    "bn10-l1",
+    "bn10-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -28263,7 +28263,7 @@
    "carried": [],
    "error": null,
    "branch": "turnkeeper/scenario",
-   "commit": "57b876ca9cd8fa29ae97321ad55ef599dcd097ce",
+   "commit": "fe0dad84b56f3c7de7220127b09a7fd2b022e518",
    "manifest": {
     "present": true,
     "id": "stm32f4-turnkeeper",
@@ -28389,8 +28389,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 56,
-    "mutants": 48,
+    "patches": 58,
+    "mutants": 49,
     "red_team": [
      {
       "name": "never_sleeps",
@@ -28514,12 +28514,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 28,
+      "killed": 29,
       "solution": 8,
       "red_team": 4
      },
      "2": {
-      "killed": 18,
+      "killed": 19,
       "survives": 2,
       "solution": 13,
       "red_team": 4
@@ -28570,41 +28570,42 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:126"
+     "trusted/tools/grade.py:135"
     ],
-    "kit_version": "1.6.1",
-    "kit_from": "the tree",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+    "kit_version": "1.9.0",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0"
    },
    "run": {
     "sandbox": [
      "trusted/tools/grade.py:8",
-     "trusted/tools/grade.py:49"
+     "trusted/tools/grade.py:53"
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:137",
+     "trusted/tools/grade.py:146",
      "trusted/tools/run_cluster.sh:32",
      "trusted/tools/table.py:23"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:121",
-     "trusted/tools/grade.py:323",
+     "trusted/tools/grade.py:130",
+     "trusted/tools/grade.py:343",
      "trusted/tools/table.py:26",
      "trusted/tools/table.py:68",
      "trusted/tools/table.py:78"
     ],
     "mutants_in_image": [],
     "completion": [
-     "trusted/tools/grade.py:14",
-     "trusted/tools/grade.py:46"
+     "trusted/tools/grade.py:16",
+     "trusted/tools/grade.py:50"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:241",
+     "trusted/model/bus.py:1485",
+     "trusted/tools/grade.py:249",
      "trusted/tools/run_cluster.sh:49"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:304"
+     "trusted/tools/grade.py:324"
     ]
    },
    "machines": [
@@ -28618,10 +28619,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "c066d3e239450e2f524b384f25196afe5208f5cc",
+     "commit": "2fb187ddbb961ebbd464c22e602aed9863663890",
      "image": [
-      "turnkeeper:bn08-l1",
-      "turnkeeper:bn08-l2"
+      "turnkeeper:bn10-l1",
+      "turnkeeper:bn10-l2"
      ],
      "margins": [
       {
@@ -28634,7 +28635,7 @@
        "worst": 68,
        "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
        "margin": 0.9955
       },
       {
@@ -28647,7 +28648,7 @@
        "worst": 68,
        "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
        "margin": 0.9955
       },
       {
@@ -28660,7 +28661,7 @@
        "worst": 20,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
        "margin": 0.9999
       },
       {
@@ -28673,7 +28674,7 @@
        "worst": 4,
        "worst_draw": "seed 7",
        "draws": 20,
-       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
        "margin": 0.3333
       },
       {
@@ -28686,7 +28687,7 @@
        "worst": 20,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
        "margin": 0.9999
       },
       {
@@ -28699,7 +28700,7 @@
        "worst": 2,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
        "margin": 0.6667
       },
       {
@@ -28712,7 +28713,7 @@
        "worst": 0.0183,
        "worst_draw": "seed 6",
        "draws": 20,
-       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
        "margin": 0.9634
       },
       {
@@ -28721,11 +28722,11 @@
        "quantity": "processor seconds of a run",
        "unit": "s",
        "sense": "max",
-       "limit": 40.0,
-       "worst": 9.218,
-       "worst_draw": "seed 50008",
+       "limit": 50.0,
+       "worst": 11.526,
+       "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "bn08-margins-l1, image turnkeeper:bn08-l1, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
        "margin": 0.7695
       },
       {
@@ -28738,7 +28739,7 @@
        "worst": 58,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9961
       },
       {
@@ -28751,7 +28752,7 @@
        "worst": 58,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9961
       },
       {
@@ -28764,7 +28765,7 @@
        "worst": 21,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9999
       },
       {
@@ -28777,7 +28778,7 @@
        "worst": 4,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3333
       },
       {
@@ -28790,7 +28791,7 @@
        "worst": 21,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9999
       },
       {
@@ -28803,7 +28804,7 @@
        "worst": 25530,
        "worst_draw": "seed 10",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.4183
       },
       {
@@ -28816,7 +28817,7 @@
        "worst": 26009,
        "worst_draw": "seed 8",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3807
       },
       {
@@ -28829,7 +28830,7 @@
        "worst": 25997,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.4443
       },
       {
@@ -28842,7 +28843,7 @@
        "worst": 25999,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.381
       },
       {
@@ -28855,7 +28856,7 @@
        "worst": -475,
        "worst_draw": "seed 50010",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3525,
        "scale": 10000
       },
@@ -28869,7 +28870,7 @@
        "worst": 1,
        "worst_draw": "seed 50002",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.5999,
        "scale": 10000
       },
@@ -28883,7 +28884,7 @@
        "worst": 50,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 2.125
       },
       {
@@ -28896,7 +28897,7 @@
        "worst": 50,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.2857
       },
       {
@@ -28909,7 +28910,7 @@
        "worst": 195,
        "worst_draw": "seed 50006",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.35
       },
       {
@@ -28922,7 +28923,7 @@
        "worst": 2873182,
        "worst_draw": "seed 50004",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.5895
       },
       {
@@ -28935,7 +28936,7 @@
        "worst": 37954,
        "worst_draw": "seed 50005",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9367
       },
       {
@@ -28948,7 +28949,7 @@
        "worst": 2,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.6667
       },
       {
@@ -28961,7 +28962,7 @@
        "worst": 0.0184,
        "worst_draw": "seed 50009",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
        "margin": 0.9632
       },
       {
@@ -28970,12 +28971,12 @@
        "quantity": "processor seconds of a run",
        "unit": "s",
        "sense": "max",
-       "limit": 100.0,
-       "worst": 19.116,
-       "worst_draw": "seed 7",
+       "limit": 150.0,
+       "worst": 22.683,
+       "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "bn08-margins-l2, image turnkeeper:bn08-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.8088
+       "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.8488
       }
      ],
      "not_numeric": [
@@ -29001,28 +29002,29 @@
     "tree_docs": [
      "bn05e-l1",
      "bn08-l1",
-     "bn08-l2"
+     "bn08-l2",
+     "k19-tk09-l1"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "bn08-l1",
+     "tag": "bn10-l1",
      "level": "1",
-     "built_from": "c066d3e239450e2f524b384f25196afe5208f5cc",
-     "built_from_how": "recorded by lab build",
+     "built_from": "2fb187ddbb961ebbd464c22e602aed9863663890",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:cd91f4adcd858317fd4f1afdb200232c13f5ffc73c20d4a9063cd7770004466a",
-     "build_log": "/home/ultra/lab-runs/_builds/turnkeeper-bn08-l1-20261228T223828Z.json",
+     "digest": "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2",
+     "build_log": "/home/ultra/lab-runs/bn10mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 27,
+      "passed": 21,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 6,
+      "matrix_only": 0,
       "passed_ids": [
        [
         "build",
@@ -29048,7 +29050,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bn08/graded-l1/p1/output/batch/starter@b",
+      "failed_run": "/home/ultra/lab-runs/bn10mx/l1-first/output/batch/starter@a",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -29061,8 +29063,8 @@
       "same": [
        {
         "pair": [
-         "bn08/margins-l1/p1 reference@s1",
-         "bn08/margins-l1/p1 reference@s1-again"
+         "bn10mx/l1-first reference@s1",
+         "bn10mx/l1-first reference@s1-again"
         ],
         "files": [
          "bus.log"
@@ -29070,22 +29072,12 @@
        }
       ],
       "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "bn08/matrix-l1/p1 reference@s1",
-         "bn08/matrix-l1/p1 reference@s1-again"
-        ],
-        "files": [
-         "bus.log"
-        ]
-       }
-      ],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
-      "expected": 28,
-      "judged": 28,
+      "expected": 29,
+      "judged": 29,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -29135,22 +29127,22 @@
      }
     },
     {
-     "tag": "bn08-l2",
+     "tag": "bn10-l2",
      "level": "2",
-     "built_from": "c066d3e239450e2f524b384f25196afe5208f5cc",
-     "built_from_how": "recorded by lab build",
+     "built_from": "2fb187ddbb961ebbd464c22e602aed9863663890",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:1617cb17725e445a6fa2234689795f79c12c1256b7e9f51abb46f010d134128a",
-     "build_log": "/home/ultra/lab-runs/_builds/turnkeeper-bn08-l2-20261228T224347Z.json",
+     "digest": "sha256:13574bb77f8e52ccd300291ac27ef91d5bdd88e0de956c8a2442135e8af50bcf",
+     "build_log": "/home/ultra/lab-runs/bn10mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 27,
+      "passed": 21,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 6,
+      "matrix_only": 0,
       "passed_ids": [
        [
         "build",
@@ -29182,7 +29174,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bn08/graded-l2/p1/output/batch/starter@b",
+      "failed_run": "/home/ultra/lab-runs/bn10mx/l2-first/output/batch/starter@a",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -29195,8 +29187,8 @@
       "same": [
        {
         "pair": [
-         "bn08/margins-l2/p1 reference@s1",
-         "bn08/margins-l2/p1 reference@s1-again"
+         "bn10mx/l2-first reference@s1",
+         "bn10mx/l2-first reference@s1-again"
         ],
         "files": [
          "bus.log"
@@ -29204,22 +29196,12 @@
        }
       ],
       "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "bn08/matrix-l2/p1 reference@s1",
-         "bn08/matrix-l2/p1 reference@s1-again"
-        ],
-        "files": [
-         "bus.log"
-        ]
-       }
-      ],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
-      "expected": 20,
-      "judged": 20,
+      "expected": 21,
+      "judged": 21,
       "not_run": [],
       "partial": [],
       "one_setting": [],
