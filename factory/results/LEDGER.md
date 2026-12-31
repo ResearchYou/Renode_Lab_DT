@@ -5310,7 +5310,7 @@ fallback rule); I did the rest of the queue myself.
 - UndaVerde's proof is complete at levels 1 and 2: the reference passes (170 and 199 s), the jump fails `run-completes` alone (50 and 53 s with the build). 253 tests.
 - PartiSafe has the same repair before its first matrix (`4e28f4f6`, 157 tests).
 
-## 31 Dec 07:14: MeterLink and MedPanel are through the kit wave, their matrices fly
+## 31 Dec 07:12: MeterLink and MedPanel are through the kit wave, their matrices fly
 
 - **MeterLink** (`lk18k`, about 42 minutes, 4 pods; `690bdb2a`, `b1831cfe`, 686 tests). labkit 1.8.0, the banks gone, `jump_to_nowhere` fails `run-completes` alone at both levels (40 s with the build), and the texts twelve sessions had asked for: defined terms, what the length counts,
   which `R` a repeated frame carries, an example of not-ready from a flown log. **Two corrections in review.** The judge's new line said "N(S) 3 was never sent again" also where the frame had never been sent at all (`idle_500ms`) and where it had arrived up to seven times (`resend_oldest`):

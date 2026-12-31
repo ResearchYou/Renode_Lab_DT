@@ -253,7 +253,8 @@ Measured on the cluster, reference trees, images that differ from the flown ones
 
 What a scenario does to adopt it:
 
-1. Take the base `...-kit1.7.2` with its next tag (1.7.1: a user number of its own in every container; 1.7.2: the README).
+1. Take the base `...-kit1.8.0` with its next tag (1.7.1: a user number of its own in every container; 1.7.2: the README; 1.8.0: a CPU abort
+   ends the run and names the machine: say with `participants=` which machines are the participant's when there are several).
 2. Have the script set its quantum (`Resc.quantum`), then `run_for(seconds, marks=N)`. A script written by
    hand takes the lines from `labkit.resc.paced_run` with one `mark_token()` for the whole script, and
    writes `pace_mark(token)` itself after a run that is not the last.
