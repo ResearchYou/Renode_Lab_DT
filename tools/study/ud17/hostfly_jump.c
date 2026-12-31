@@ -126,12 +126,25 @@ static const double ud17_klist[3] = {0.17, 0.34, 0.68};
 static double ud17_cusum_pos[3], ud17_cusum_neg[3], ud17_cusum_max[3];
 static double ud17_max_r_pos; /* largest single residual observed (for margins) */
 
+/* distinct-values survey (ud18, mode 5) */
+#define UD17_DN 6
+static const int ud17_dnlist[UD17_DN] = {4, 6, 8, 12, 16, 25};
+static double ud17_dmax_single, ud17_dmax_mean[UD17_DN], ud17_dsum[UD17_DN];
+static double ud17_dring[25]; static int ud17_dring_pos, ud17_dring_fill;
+static const double ud17_dklist[2] = {0.34, 0.68};
+static double ud17_dcusum_pos[2], ud17_dcusum_neg[2], ud17_dcusum_max[2];
+static double ud17_dmax_pos;
+static double ud17_dmax_run[26], ud17_drun_min[26];
+static int ud17_drun_sign, ud17_drun_len;
+static uint32_t ud17_prev_baro_raw; static int ud17_have_prev_baro;
+
 /* configurable detectors (mode 3/4) */
 #define UD17_MAXCFG 512
 typedef struct {
     char type;
     double param;
     double thr;
+    int distinct;
     double ring[64];
     int rpos, rfill;
     double sum;
@@ -298,6 +311,12 @@ static void start(int32_t seed)
     ud17_m_sink_have0 = ud17_m_sink_have1 = 0; ud17_m_peak_z_27_32_at = -1.0; ud17_m_touch_speed_exact = 0.0;
     ud17_force_fired = 0;
     ud17_zest_at_fault_sample = 0; ud17_ztrue_at_fault_sample = 0;
+    ud17_dmax_single = 0; ud17_dmax_pos = 0; ud17_dring_pos = 0; ud17_dring_fill = 0;
+    for (int i = 0; i < UD17_DN; i++) { ud17_dmax_mean[i] = 0; ud17_dsum[i] = 0; }
+    for (int i = 0; i < 26; i++) { ud17_dmax_run[i] = -1; ud17_drun_min[i] = 1e9; }
+    ud17_drun_sign = 0; ud17_drun_len = 0;
+    for (int i = 0; i < 2; i++) { ud17_dcusum_pos[i] = 0; ud17_dcusum_neg[i] = 0; ud17_dcusum_max[i] = 0; }
+    ud17_prev_baro_raw = 0; ud17_have_prev_baro = 0;
     ud17_reset_cfg();
     mass = 1.40 * mass_scale;
     acc_z = (int32_t)rint((9.81 + bias) * 1000.0);
@@ -496,10 +515,11 @@ static void ud17_reset_cfg(void)
     }
 }
 
-static void ud17_cfg_update(double r, double t)
+static void ud17_cfg_update(double r, double t, int is_distinct)
 {
     for (int i = 0; i < ud17_ncfg; i++) {
         ud17_cfg_t *c = &ud17_cfg[i];
+        if (c->distinct && !is_distinct) continue;
         if (c->alarmed || c->early) continue;
         int hit = 0;
         switch (c->type) {
@@ -604,6 +624,53 @@ static void ud17_stats_update(double r)
     }
 }
 
+static void ud17_distinct_stats_update(double r)
+{
+    double a = fabs(r);
+    ud17_sample_count++;
+    if (a > ud17_dmax_single) ud17_dmax_single = a;
+    if (r > ud17_dmax_pos) ud17_dmax_pos = r;
+    int pos = ud17_dring_pos;
+    for (int i = 0; i < UD17_DN; i++) {
+        int N = ud17_dnlist[i];
+        if (ud17_dring_fill >= N) ud17_dsum[i] += r - ud17_dring[(pos - N + 25) % 25];
+        else ud17_dsum[i] += r;
+    }
+    ud17_dring[pos] = r;
+    ud17_dring_pos = (pos + 1) % 25;
+    if (ud17_dring_fill < 25) ud17_dring_fill++;
+    for (int i = 0; i < UD17_DN; i++) {
+        int N = ud17_dnlist[i];
+        if (ud17_dring_fill >= N) {
+            double m = fabs(ud17_dsum[i] / (double)N);
+            if (m > ud17_dmax_mean[i]) ud17_dmax_mean[i] = m;
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        double k = ud17_dklist[i];
+        ud17_dcusum_pos[i] += r - k; if (ud17_dcusum_pos[i] < 0) ud17_dcusum_pos[i] = 0;
+        ud17_dcusum_neg[i] += -r - k; if (ud17_dcusum_neg[i] < 0) ud17_dcusum_neg[i] = 0;
+        if (ud17_dcusum_pos[i] > ud17_dcusum_max[i]) ud17_dcusum_max[i] = ud17_dcusum_pos[i];
+        if (ud17_dcusum_neg[i] > ud17_dcusum_max[i]) ud17_dcusum_max[i] = ud17_dcusum_neg[i];
+    }
+    int sg = (r > 0) ? 1 : (r < 0 ? -1 : 0);
+    if (sg != ud17_drun_sign || sg == 0) {
+        ud17_drun_sign = sg; ud17_drun_len = 0;
+        for (int k = 0; k < 26; k++) ud17_drun_min[k] = 1e9;
+    }
+    ud17_drun_len++;
+    for (int k = 25; k >= 2; k--) {
+        double prev = ud17_drun_min[k - 1];
+        ud17_drun_min[k] = (prev < a) ? prev : a;
+    }
+    ud17_drun_min[1] = a;
+    int lim = ud17_drun_len < 25 ? ud17_drun_len : 25;
+    for (int i = 0; i < UD17_DN; i++) {
+        int N = ud17_dnlist[i];
+        if (N <= lim && ud17_drun_min[N] > ud17_dmax_run[N]) ud17_dmax_run[N] = ud17_drun_min[N];
+    }
+}
+
 void ud17_on_baro(float p0_pa, float baro_offset, uint32_t baro_raw, uint32_t baro_seq,
                   float z_est, float vz_est)
 {
@@ -614,6 +681,8 @@ void ud17_on_baro(float p0_pa, float baro_offset, uint32_t baro_raw, uint32_t ba
     ud17_last_zest = z_est;
     ud17_last_baro_alt = baro_alt;
     ud17_last_r = r;
+    int is_distinct = (!ud17_have_prev_baro) || (baro_raw != ud17_prev_baro_raw);
+    ud17_prev_baro_raw = baro_raw; ud17_have_prev_baro = 1;
     if (ud17_trace && tick >= 1000) fprintf(ud17_trace, "%d %.4f %.4f %.4f %.4f %.4f\n", tick, z_est, baro_alt, baro_offset, r, z);
     if (tick < 1000) return;
     if (ud17_jump_enabled && ud17_jump_j > 0 && (long long)tick >= ud17_jump_tick &&
@@ -633,11 +702,13 @@ void ud17_on_baro(float p0_pa, float baro_offset, uint32_t baro_raw, uint32_t ba
         if (t >= 32.0) ud17_phase_add(9, r);
     } else if (ud17_mode == 2) {
         if ((long long)tick < ud17_stop_tick) ud17_stats_update(r);
+    } else if (ud17_mode == 5) {
+        if (is_distinct && (long long)tick < ud17_stop_tick) ud17_distinct_stats_update(r);
     } else if (ud17_mode == 3 || ud17_mode == 4) {
         if (ud17_landing_cfg >= 0 && ud17_pending_fault == 0) {
             /* record the pre-update z_est at the moment the applied detector fires */
         }
-        ud17_cfg_update(r, t);
+        ud17_cfg_update(r, t, is_distinct);
         if (ud17_mode == 4 && ud17_pending_fault && ud17_ztrue_at_fault == 0.0 && ud17_failsafe_t_s < 0.0) {
             ud17_zest_at_fault_sample = z_est;
             ud17_ztrue_at_fault_sample = z;
@@ -776,11 +847,13 @@ static int ud17_load_cfg(const char *path)
     char line[256];
     while (fgets(line, sizeof line, f)) {
         if (line[0] == '#' || line[0] == '\n') continue;
-        char type; double p, t;
-        if (sscanf(line, " %c %lf %lf", &type, &p, &t) == 3 && ud17_ncfg < UD17_MAXCFG) {
+        char type; double p, t; char extra[32] = "";
+        int nf = sscanf(line, " %c %lf %lf %31s", &type, &p, &t, extra);
+        if (nf >= 3 && ud17_ncfg < UD17_MAXCFG) {
             ud17_cfg[ud17_ncfg].type = type;
             ud17_cfg[ud17_ncfg].param = p;
             ud17_cfg[ud17_ncfg].thr = t;
+            ud17_cfg[ud17_ncfg].distinct = (nf >= 4 && (!strcmp(extra, "distinct") || !strcmp(extra, "dist") || !strcmp(extra, "d")));
             ud17_ncfg++;
         }
     }
@@ -856,6 +929,15 @@ static void ud17_emit_mode4(FILE *out, int seed)
             ud17_min_zest_minus_z, ud17_max_zest_minus_z, sink_mean);
 }
 
+static void ud17_emit_mode5(FILE *out, int seed)
+{
+    fprintf(out, "%d %d %.9g", seed, ud17_sample_count, ud17_dmax_single);
+    for (int i = 0; i < UD17_DN; i++) fprintf(out, " %.9g", ud17_dmax_mean[i]);
+    for (int i = 0; i < UD17_DN; i++) fprintf(out, " %.9g", ud17_dmax_run[ud17_dnlist[i]]);
+    for (int i = 0; i < 2; i++) fprintf(out, " %.9g", ud17_dcusum_max[i]);
+    fprintf(out, " %.9g\n", ud17_dmax_pos);
+}
+
 int main(int argc, char **argv)
 {
     const char *jm = getenv("UD17_JUMP_J");
@@ -895,6 +977,26 @@ int main(int argc, char **argv)
         fclose(ud17_out);
         return 0;
     }
+    if (argc == 5 && !strcmp(argv[1], "statsd")) {
+        /* statsd FIRST COUNT OUT: distinct-value statistics */
+        int first = atoi(argv[2]), count = atoi(argv[3]);
+        ud17_mode = 5; ud17_kind = 2; ud17_jump_enabled = 0;
+        ud17_out = fopen(argv[4], "a");
+        if (!ud17_out) { perror(argv[4]); return 2; }
+        if (ftell(ud17_out) == 0) {
+            fprintf(ud17_out, "seed n single");
+            for (int i = 0; i < UD17_DN; i++) fprintf(ud17_out, " mean%d", ud17_dnlist[i]);
+            for (int i = 0; i < UD17_DN; i++) fprintf(ud17_out, " run%d", ud17_dnlist[i]);
+            for (int i = 0; i < 2; i++) fprintf(ud17_out, " cusum%g", ud17_dklist[i]);
+            fprintf(ud17_out, " maxpos\n");
+        }
+        for (int i = 0; i < count; i++) {
+            fly(first + i, NULL);
+            ud17_emit_mode5(ud17_out, first + i);
+        }
+        fclose(ud17_out);
+        return 0;
+    }
     if (argc == 5 && !strcmp(argv[1], "stats")) {
         /* stats FIRST COUNT OUT */
         int first = atoi(argv[2]), count = atoi(argv[3]);
@@ -925,8 +1027,12 @@ int main(int argc, char **argv)
         if (!ud17_out) { perror(argv[5]); return 2; }
         if (ftell(ud17_out) == 0) {
             fprintf(ud17_out, "seed jump_tick sign first_sample");
-            for (int i = 0; i < ud17_ncfg; i++)
-                fprintf(ud17_out, " %c_%g_%g", ud17_cfg[i].type, ud17_cfg[i].param, ud17_cfg[i].thr);
+            for (int i = 0; i < ud17_ncfg; i++) {
+                if (ud17_cfg[i].distinct)
+                    fprintf(ud17_out, " %c_%g_%g_dist", ud17_cfg[i].type, ud17_cfg[i].param, ud17_cfg[i].thr);
+                else
+                    fprintf(ud17_out, " %c_%g_%g", ud17_cfg[i].type, ud17_cfg[i].param, ud17_cfg[i].thr);
+            }
             fputc('\n', ud17_out);
         }
         for (int i = 0; i < count; i++) {

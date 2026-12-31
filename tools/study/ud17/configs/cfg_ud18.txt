@@ -1,0 +1,48 @@
+a 1 2.0695
+a 1 2.58688
+b 4 1.85722
+b 4 2.32153
+b 6 1.42163
+b 6 1.77704
+b 8 1.3312
+b 8 1.664
+b 12 1.18734
+b 12 1.48418
+b 16 1.07473
+b 16 1.34341
+b 25 0.825942
+b 25 1.03243
+d 0.34 18.582
+d 0.34 23.2275
+d 0.68 6.3156
+d 0.68 7.8945
+a 1 2.0695 distinct
+a 1 2.58688 distinct
+b 4 1.07712 distinct
+b 4 1.34641 distinct
+b 6 0.853359 distinct
+b 6 1.0667 distinct
+b 8 0.748075 distinct
+b 8 0.935094 distinct
+b 12 0.635681 distinct
+b 12 0.794602 distinct
+b 16 0.604059 distinct
+b 16 0.755074 distinct
+b 25 0.491144 distinct
+b 25 0.61393 distinct
+c 4 0.842704 distinct
+c 4 1.05338 distinct
+c 6 0.655416 distinct
+c 6 0.81927 distinct
+c 8 0.53309 distinct
+c 8 0.666362 distinct
+c 12 0.311068 distinct
+c 12 0.388835 distinct
+c 16 0.200284 distinct
+c 16 0.250355 distinct
+c 25 0.0664868 distinct
+c 25 0.0831085 distinct
+d 0.34 4.67916 distinct
+d 0.34 5.84895 distinct
+d 0.68 1.5885 distinct
+d 0.68 1.98562 distinct

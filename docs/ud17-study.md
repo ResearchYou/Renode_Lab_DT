@@ -1,10 +1,13 @@
 # ud17 study: is a pressure jump a good third fault at level 2?
 
-**Answer: yes, but only for J = 2.9-3.0 m.**  A fair zero-false-alarm threshold exists for
-all J, but the slow barometer's repeated values inflate the 20,000-flight zero-alarm
-threshold to 0.6-2.1 m, while the filter absorbs a jump into `z_est` in ~1.5 s; below ~2.9 m
-a jump is missed or late (99.9 % tail 8-10 s for J<=1.5).  For J=2.9-3.0 four detector
-families catch it within 0.12 s with 25 % of every limit.
+**Answer (part 1, all samples): yes from J = 2.5 m for the window and CUSUM detectors;
+only the single sample with 25 % margin needs J >= 2.9 m.**  With all samples the slow
+barometer's repeats inflate the 20,000-flight zero-alarm thresholds to 0.6-2.1 m, while the
+filter absorbs a jump into `z_est` in ~1.5 s.  At J=2.5 mean6/8/10/12 and CUSUM k=.68 have
+a 99.9 % delay of 0.10-0.18 s with 25 % margin (and mean12/16/CUSUM k=.34/.68 still do at
+J=2.9-3.0); what fails below 2.9 is the single sample with 25 % margin.  J=3.0 was the end
+of the sweep, not a limit found.  Part 2 below shows that skipping repeated values restores
+white residuals and lowers the thresholds toward the predicted ones.
 
 ## Method and interface
 Work is in `tools/study/ud17/` (`fw/` copy of reference firmware, `hostfly_jump.c`,
@@ -126,3 +129,75 @@ costs ~+55 s processor (+50 %, ~165 s) and +30-50 s wall; 300 s per-flight budge
 One flight cannot cleanly carry jump plus stuck/missing: after the jump is flagged
 `baro_fault` latches and fusion disables the barometer, so the second detector cannot run.
 Recommend a separate third flight (jump only, own seed), keeping the two existing flights.
+
+## Part 2 (ud18): detectors that skip repeated values
+Prediction: docs/ud18-prediction.md (written before measurements; results:
+~/lab-scratch/ud18/results/prediction_vs_measurement.txt).  `hostfly_jump.c` now has a
+`distinct` switch: a repeated barometer value (same `baro_p` as the previous sample) is
+skipped.  Old commands repeat byte for byte (`cmp` on ud17 `resid` and `jump` outputs).
+20,000 no-jump flights (same seeds 4000000..4019999; 1,541 distinct samples/flight) and
+500 jumps per J = 0.4..3.0 (seeds 5000000..5000499).
+
+| detector, distinct values | t0 (m) | t25 (m) | old all-samples t25 |
+|---|---:|---:|---:|
+| single | 2.070 | 2.587 | 2.587 |
+| mean4 | 1.077 | 1.346 | 2.322 |
+| mean6 | 0.853 | 1.067 | 1.777 |
+| mean8 | 0.748 | 0.935 | 1.664 |
+| mean12 | 0.636 | 0.795 | 1.484 |
+| mean16 | 0.604 | 0.755 | 1.343 |
+| mean25 | 0.491 | 0.614 | 1.032 |
+| run6 / run8 / run12 | 0.655 / 0.533 / 0.311 | 0.819 / 0.666 / 0.389 | 1.579 / 1.574 / 1.175 |
+| CUSUM k=0.34 / k=0.68 | 4.679 / 1.588 | 5.849 / 1.986 | 23.23 / 7.895 |
+
+Delays (t25 distinct, 500 jumps/J; det% med/p99.9 s; full table results/delays.txt):
+| detector | J=1.0 | J=1.25 | J=1.5 | J=1.75 | J=2.0 | J=3.0 |
+|---|---:|---:|---:|---:|---:|---:|
+| mean12 .795 | 100% .19/6.23 | 100% .14/.25 | 100% .12/.18 | 100% .10/.14 | 100% .08/.12 | 100% .06/.08 |
+| mean16 .755 | 100% .24/6.27 | 100% .20/.29 | 100% .16/.24 | 100% .14/.20 | 100% .12/.17 | 100% .08/.10 |
+| CUSUM k=.34 h5.849 | 100% .18/1.07 | 100% .12/.24 | 100% .10/.16 | 100% .08/.12 | 100% .06/.10 | 100% .04/.05 |
+| CUSUM k=.68 h1.986 | 100% .12/6.21 | 100% .06/.26 | 100% .04/.11 | 100% .02/.07 | 100% .02/.05 | 100% .00/.02 |
+| run8 .666 | 95% .40/10.3 | 100% .14/8.78 | 100% .14/5.76 | 100% .14/.44 | 100% .14/.14 | 100% .14/.14 |
+
+A repeated value at the jump costs no sample: 500/500 first samples after the jump are on
+the jump tick and differ from the previous value.  The prediction's white thresholds were
+close for single/mean windows (mean12 predicted .53 vs measured .636) and low by 1.2-1.5x
+for CUSUM; the prediction missed the 4-10 s tails at J<=1.1 (the filter absorbs the jump
+before the window crosses: t25 mean12 fails 52 % of flights at J=0.8 vs 7 % at J=1.0)
+and guessed single could only do J>=2.5 (a threshold sweep shows it does J=1.25-1.75 at
+97 % with a 1.8 % false-alarm rate, so the "single must fail" condition is not met there).
+
+**Step 3 proposal: no range meets every condition.**  Nearest is [J1,J2]=[1.25,1.75] m,
+D=0.5 s (fresh seeds 9500000/9501000): accepted distinct detectors mean12/mean16/CUSUM
+k=.34/k=.68 all 1000/1000 within 0.75D=0.375 s (mean25 998, run8 964); landing and
+rate-limits 2000/2000 with slowest accepted mean16 (seeds 9600000..9601999, desc_min 0.281,
+desc_max 0.606, touchdown 0.365); every detector passes some flights (none fails always).
+It breaks the two "must fail" conditions: single best sweep (threshold 1.6 m) fails only
+1.8 % (97 % jump pass, 0.3 % no-fault false alarms) and all-samples best sweep (mean25,
+threshold 0.70 m) fails 0.0 % (100 % jump pass, 0.1 % FA).  The lower range [0.5,1.0] m
+makes single fail 32.9 % (threshold 1.4) and all-samples mean25 fail 13.7 %, but distinct
+t25 detectors fail 1000/1000 because of the filter-absorption tails (best mean12 441/1000,
+CUSUM .34 607/1000).  Full counts: ~/lab-scratch/ud18/results/step3_fresh.txt.
+
+## Part 2 reference and statement
+The study detector is in tools/study/ud17/ud18_health.c (with ud18_health.h): mean of the
+last 16 DISTINCT values of `baro_alt - z_est`, threshold 0.755074 m, plus the reference
+stuck/missing/touchdown code.  It is 104 typed (non-blank, non-comment) lines against 65
+for reference/firmware/src/health.c (+39, including the extra baro_alt argument and state
+reset).
+Statement sentences: "The barometer noise is 4 Pa (about 0.34 m) a sample; on the third
+flight its pressure jumps by J drawn in [J1,J2] m (sign drawn) from a drawn time 30.5 to
+52 s, while its value keeps changing and BARO_SEQ keeps counting.  Your firmware must flag
+the fault within D, never before it, and must not raise a false fault in any 60 s flight
+with no jump (or in the other two flights)."  The statement gives noise, J range, D and
+"no false alarm in a 60 s flight"; the participant works out that repeated slow-barometer
+values must be skipped, chooses a window N from the noise and false-alarm tail, and sets
+the threshold from the desired false-alarm rate and the allowed delay.
+
+## What the review adds
+The copy `ud18_health.c` averaged the size of the residual instead of the residual; it now does what the measured
+detector does (the mean's size against the threshold). It has not flown. The two "must fail" conditions of part 2 were
+the reviewer's and stricter than the level needs: the best of all single thresholds (1.6 m, 4.7 sigma) passes 97 % of
+the flights of [1.25, 1.75] m, but finding it takes the same reasoning (some 1,500 samples a flight, no false alarm)
+that the level wants to teach, and 3 sigma, half a jump or 2.6 m fail. Four window designs pass 1,000 of 1,000. So
+[1.25, 1.75] m with D = 0.5 s is the candidate for a third flight; see UnderDeck in the hub's ROADMAP.
