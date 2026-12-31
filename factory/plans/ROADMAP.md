@@ -342,5 +342,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > UndaVerde 1, text of `uv18` (31 Dec 02:24): the start-up flash is outside R2 and R7; PED red shows between two walks; level 1 does not use `preempt_group`, `ped_clear_ms`, `PH_PREEMPT_G`, `PH_WAIT_ALIGN`; one worked `clearance_ms`; the
 > `pedestrian` failure names the presses without a walk. Levels 2 and 3 say more when their rounds are read.
 > Faults that wait for "an idle bus" (31 Dec 02:24): AquaLine's burst took the wait for an answer for idleness. Searched in every scenario tree: no other injects noise by silence (SkyPatch's raider waits 1 ms of radio silence, but it is an attacker and may collide).
-> UndaVerde 3, text of `uv18` (31 Dec 02:46): rules R1 to R10, R13, R14 in full; `MG`/`CG` spelled out in the reports; `preempt_group` at the call of `seq_aspects`; from when to when a cycle is not judged; an example of PREEMPT and RELEASE;
+> UndaVerde 3, text of `uv18` (31 Dec 02:44): rules R1 to R10, R13, R14 in full; `MG`/`CG` spelled out in the reports; `preempt_group` at the call of `seq_aspects`; from when to when a cycle is not judged; an example of PREEMPT and RELEASE;
 > the hints name `centre.log`, which no participant has.

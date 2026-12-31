@@ -5202,3 +5202,7 @@ fallback rule); I did the rest of the queue myself.
   in the matrix of `aql27` will show the repair of the burst.
 - 02:43: **UndaVerde 3 (`uv17-l3`)**: 6 of 6, three at the first judged run, minutes 28 to 70, one void run of 16. Right firmware took up to 236 s of the 250 s: the wider limits of `d5d0bce1` were needed. The statement of level 3 gives the rules of
   levels 1 and 2 only "in short"; `uv18` will carry them in full.
+- 02:46: `pb06` (FEP, 9 pods) reviewed and accepted: PartiSafe `518eb1ac`, 141 tests. References over 20 seeds take at most 8.9 and 18.1 s of processor time; the budgets are 40 and 140 s because a right supervisor that polls without
+  sleeping needs 20 s and about 74 s. Its last two level 2 packs were lost with the worker (its `lab` clients ended with its session and took the pods along); I fly them again on an image built from the commit (`~/lab-runs/pb06d`).
+  A worker's long batch has to come back before the worker ends, or be started by me.
+- 02:38: MeterLink 2: 8 of 8 old submissions repeat on `lk18-l2`.
