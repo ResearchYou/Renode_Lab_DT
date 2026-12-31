@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "259fafc4",
+ "commit": "9b16dc9f",
  "image": [
-  "stackwatch:sw06-l1",
-  "stackwatch:sw06-l2"
+  "stackwatch:sw19-l1",
+  "stackwatch:sw19-l2"
  ],
  "margins": [
   {
@@ -16,7 +16,7 @@
    "worst": 181,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l1-first, image stackwatch:sw19-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9909
   },
   {
@@ -29,7 +29,7 @@
    "worst": 151,
    "worst_draw": "seed 50003",
    "draws": 20,
-   "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l1-first, image stackwatch:sw19-l1, seeds 1..10 and 50001..50010",
    "margin": 0.849
   },
   {
@@ -42,7 +42,7 @@
    "worst": 182,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l1-first, image stackwatch:sw19-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9909
   },
   {
@@ -55,7 +55,7 @@
    "worst": 547,
    "worst_draw": "seed 4",
    "draws": 20,
-   "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l1-first, image stackwatch:sw19-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9727
   },
   {
@@ -68,7 +68,7 @@
    "worst": 4359,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l1-first, image stackwatch:sw19-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9637
   },
   {
@@ -78,11 +78,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 20.0,
-   "worst": 5.816,
-   "worst_draw": "seed 6",
+   "worst": 7.429,
+   "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
-   "margin": 0.7092
+   "drawn": "sw19mx/l1-first, image stackwatch:sw19-l1, seeds 1..10 and 50001..50010",
+   "margin": 0.6285
   },
   {
    "check": "silent-death",
@@ -94,7 +94,7 @@
    "worst": 4989,
    "worst_draw": "seed 6",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.7506
   },
   {
@@ -107,7 +107,7 @@
    "worst": 4989,
    "worst_draw": "seed 6",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.7506
   },
   {
@@ -120,7 +120,7 @@
    "worst": 888,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.8224
   },
   {
@@ -133,7 +133,7 @@
    "worst": 36000,
    "worst_draw": "seed 10",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.4
   },
   {
@@ -146,7 +146,7 @@
    "worst": 148,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.852
   },
   {
@@ -159,7 +159,7 @@
    "worst": 59934,
    "worst_draw": "seed 50003",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.4124
   },
   {
@@ -172,7 +172,7 @@
    "worst": 115,
    "worst_draw": "seed 9",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.9617
   },
   {
@@ -185,7 +185,7 @@
    "worst": 210,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.9895
   },
   {
@@ -198,7 +198,7 @@
    "worst": 981,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.9509
   },
   {
@@ -211,7 +211,7 @@
    "worst": 64284,
    "worst_draw": "seed 50002",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.4643
   },
   {
@@ -224,7 +224,7 @@
    "worst": 4406,
    "worst_draw": "seed 6",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "margin": 0.7797
   },
   {
@@ -234,11 +234,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 20.0,
-   "worst": 6.162,
-   "worst_draw": "seed 50007",
+   "worst": 7.533,
+   "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.6919
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.6233
   }
  ],
  "counted": [
@@ -252,13 +252,14 @@
    "worst": 1,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l1-first, image stackwatch:sw19-l1, seeds 1..10 and 50001..50010",
    "reason": "Every crash leaves one new valid record: a second one is the defect itself.",
    "solutions": [
     "newest_pointer_moved_after_the_record",
     "number_from_a_counter_word",
     "scan_before_pump_off",
     "self_reset_after_record",
+    "settle10",
     "slot_after_the_newest",
     "slot_and_number_found_at_boot",
     "words_written_last_to_first"
@@ -274,13 +275,14 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l1-first, image stackwatch:sw19-l1, seeds 1..10 and 50001..50010",
    "reason": "The last three records survive everything.",
    "solutions": [
     "newest_pointer_moved_after_the_record",
     "number_from_a_counter_word",
     "scan_before_pump_off",
     "self_reset_after_record",
+    "settle10",
     "slot_after_the_newest",
     "slot_and_number_found_at_boot",
     "words_written_last_to_first"
@@ -296,13 +298,14 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l1, image stackwatch:sw06-l1, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l1-first, image stackwatch:sw19-l1, seeds 1..10 and 50001..50010",
    "reason": "A healthy life changes no record.",
    "solutions": [
     "newest_pointer_moved_after_the_record",
     "number_from_a_counter_word",
     "scan_before_pump_off",
     "self_reset_after_record",
+    "settle10",
     "slot_after_the_newest",
     "slot_and_number_found_at_boot",
     "words_written_last_to_first"
@@ -318,7 +321,7 @@
    "worst": 1,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "reason": "Every crash leaves one new valid record: a second one is the defect itself.",
    "solutions": [
     "begun_and_done_words",
@@ -341,7 +344,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "reason": "The last three records survive everything.",
    "solutions": [
     "begun_and_done_words",
@@ -364,7 +367,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "reason": "A healthy life changes no record.",
    "solutions": [
     "begun_and_done_words",
@@ -387,7 +390,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "reason": "After a torn record the report names the newest complete one.",
    "solutions": [
     "begun_and_done_words",
@@ -410,7 +413,7 @@
    "worst": 0,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "sw06-margins-l2, image stackwatch:sw06-l2, seeds 1..10 and 50001..50010",
+   "drawn": "sw19mx/l2-first, image stackwatch:sw19-l2, seeds 1..10 and 50001..50010",
    "reason": "A death that left nothing owes exactly one record at the next boot.",
    "solutions": [
     "begun_and_done_words",

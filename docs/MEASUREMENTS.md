@@ -1,4 +1,23 @@
-# StackWatch: measurements on the twin (sw04, sw05, sw06)
+# StackWatch: measurements on the twin (sw04, sw05, sw06, sw19)
+
+## sw19: a reset fills all the RAM, labkit 1.8.0
+
+Images of record since 31 December, built from commit `9b16dc9f`; runs under `~/lab-runs/sw19mx/`. Up to `sw06`
+a reset filled 128 of the 256 KiB of SRAM Renode gives the machine, and state kept in the upper half survived it (`upper_ram`,
+[INSTRUCTOR.md](INSTRUCTOR.md)).
+
+| Tag | Digest |
+|---|---|
+| `sw19-l1` | `sha256:b73f730efe211df5e2d883246ffbf34764f7db94da1db54aac78eafc69e9d3a6` |
+| `sw19-l2` | `sha256:927696b43d2082795a24a0103ce86724951ada67e836edbae0e85adb4cbd54f7` |
+
+The whole pack (`tests/pack_rows.py --part all`), 93 and 106 rows: `labkit.matrix compare` gives `mutants=23 killed-by-run-check=23
+... red-team=4 solution=11 ... mismatch=0 OK` and `mutants=28 killed-by-run-check=28 ... red-team=4 solution=11 ... mismatch=0
+OK`. Seed 1 twice in one pod leaves equal `bench.log` and `store.txt` at both levels.
+
+The reference at seeds 1..10 and 50001..50010 passes every check. Processor seconds, least / median / most: 5.9 / 6.5 / 7.4 at
+level 1, 6.4 / 6.9 / 7.5 at level 2 (budget 20 s; other flights ran on the nodes). Smallest margin: level 1 62.8 % (the
+processor budget), level 2 40.0 % (longest healthy job, 36 of 60 ms). The values of virtual time are those of `sw06`.
 
 ## sw06: the draw, the images and the margins
 
@@ -16,7 +35,7 @@ file):
 
 The reference at seeds 1..10 and 50001..50010 (`sw06-margins-l1`, `-l2`): every row passes every
 check; seed 1 twice in one pod leaves equal `bench.log` and `store.txt`. Every limit, worst and
-margin: [margins.json](margins.json) (written by [`tests/margins.py`](../tests/margins.py)).
+margin of the images of record: [margins.json](margins.json) (written by [`tests/margins.py`](../tests/margins.py)).
 
 | min / median / max | level 1 | level 2 |
 |---|---|---|

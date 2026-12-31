@@ -71,4 +71,4 @@ check (`sw06-d3-l1`, `-l2`, three seeds a level).
 | Mutant | Levels | What it does |
 |---|---|---|
 | `jump_to_nowhere` | 1, 2 | after 50 ms of virtual time calls 0x60000001: labkit 1.8.0 stops the run at once, at most 2 s later, and `run-completes` fails |
-| `upper_ram` (red team) | 1, 2 | the reference with its store reads served from 0x20020000 and every write mirrored to the store; on the old image sw06-l1 (reset macro fills only 128 KiB) it passed 24/24 (`sw18-upper-old`), and on k18-sw18-l1 the fill of the upper 128 KiB makes it fail `boot-report`, `restart-hold`, `ring-sequence` (`sw18-l1`, seed 819528323); at level 2 on k18-sw18-l2 it fails `boot-report`, `cut`, `restart-hold`, `ring-sequence`, `silent-death` (`sw18-upper-l2`) |
+| `upper_ram` (red team) | 1, 2 | the reference with its store reads served from 0x20020000 and every write mirrored to the store; on the old image sw06-l1 (reset macro fills only 128 KiB) it passed 24/24 (`sw18-upper-old`), and since the fill of all 256 KiB it fails `boot-report`, `restart-hold`, `ring-sequence` at level 1; at level 2 it fails `boot-report`, `cut`, `restart-hold`, `ring-sequence`, `silent-death` (`sw19mx`) |

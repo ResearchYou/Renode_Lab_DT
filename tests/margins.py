@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Write docs/margins.json (lab.margins/1) from the reference rows flown through each image.
 
-    python3 -B tests/margins.py ~/lab-runs/sw06      # holds margins-l1, margins-l2 (lab batch --full-output)
+    python3 -B tests/margins.py ~/lab-runs/sw19mx sw19 9b16dc9f
+
+RUNS is a flight of the packs of tests/pack_rows.py --part all (l1-first and l2-first hold the reference
+at every seed), TAG its images TAG-l1 and TAG-l2, COMMIT what they were built from.
 
 Every value is read from the runs' results.json or counted again from bench.log, store.txt and plan.txt.
 """
@@ -18,8 +21,6 @@ import watch  # noqa: E402
 
 SEEDS = (*range(1, 11), *range(50001, 50011))
 CPU_BUDGET_S = 20.0
-COMMIT = "259fafc4"
-TAGS = {1: "sw06-l1", 2: "sw06-l2"}
 # which check holds each timed quantity of watch.margins_of
 CHECK = {"boot report after reset, us": "boot-report",
          "boot report after reset at a boot that owes a silent record, us": "silent-death",
@@ -85,10 +86,10 @@ def row(check, level, quantity, unit, limit, values, drawn, sense="max"):
             "margin": round(sign * (limit - values[worst]) / limit, 4) if limit else None}
 
 
-def main(runs: Path):
+def main(runs: Path, tag: str, commit: str):
     margins, counted, cpus = [], [], {}
     for level in (1, 2):
-        batch = runs / f"margins-l{level}/output/batch"
+        batch = runs / f"l{level}-first/output/batch"
         timed, limits, counts_of, cpu = {}, {}, {}, {}
         for seed in SEEDS:
             folder = batch / f"reference@s{seed}"
@@ -100,7 +101,7 @@ def main(runs: Path):
                 limits[name] = limit
             counts_of[seed] = counts(folder / "output")
         cpus[level] = (min(cpu.values()), statistics.median(cpu.values()), max(cpu.values()))
-        drawn = f"sw06-margins-l{level}, image stackwatch:{TAGS[level]}, seeds 1..10 and 50001..50010"
+        drawn = f"{runs.name}/l{level}-first, image stackwatch:{tag}-l{level}, seeds 1..10 and 50001..50010"
         for name, values in sorted(timed.items()):
             margins.append(row(CHECK[name], level, name.split(", us")[0], "us", limits[name], values, drawn))
         margins.append(row("run-completes", level, "processor seconds of a run", "s", CPU_BUDGET_S, cpu, drawn))
@@ -110,8 +111,8 @@ def main(runs: Path):
             entry = row(check, level, quantity, unit, limit, {s: c[key] for s, c in counts_of.items()}, drawn, sense)
             del entry["margin"]
             counted.append({**entry, "reason": reason, "solutions": SOLUTIONS[level]})
-    doc = {"schema": "lab.margins/1", "commit": COMMIT,
-           "image": [f"stackwatch:{TAGS[level]}" for level in (1, 2)], "margins": margins, "counted": counted,
+    doc = {"schema": "lab.margins/1", "commit": commit,
+           "image": [f"stackwatch:{tag}-l{level}" for level in (1, 2)], "margins": margins, "counted": counted,
            "not_numeric": ["build", "host-tests", "trusted-inputs", "record-content"]}
     (ROOT / "docs/margins.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print("processor seconds (least, median, most):", cpus)
@@ -124,4 +125,6 @@ def main(runs: Path):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).expanduser())
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    main(Path(sys.argv[1]).expanduser(), *sys.argv[2:])
