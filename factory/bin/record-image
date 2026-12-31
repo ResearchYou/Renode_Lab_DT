@@ -51,10 +51,12 @@ def packs(text: str, title: str, tag: str, commit: str, root: str, note: str | N
     own, level = lines[at:block(lines, at, 2)], ""
     size = len(own)
     out, dropped = [], False  # `supplementary:` names other packs of the old image
+    old_note = False  # the further lines of a note that is replaced
     for line in own:
         if line.strip() and len(line) - len(line.lstrip()) <= 4:
             dropped = line.startswith("    supplementary:")
-        if dropped:
+            old_note = False
+        if dropped or old_note:
             continue
         if m := re.match(r"      (\d+):$", line):
             level = m[1]
@@ -63,8 +65,8 @@ def packs(text: str, title: str, tag: str, commit: str, root: str, note: str | N
         line = re.sub(r"^(    commit: )\S+.*", rf"\g<1>{commit}", line)
         line = re.sub(r"^(        pack: ).*", rf"\g<1>{root}/l{level}", line)
         line = re.sub(r"^(        image: \S+:)\S+", rf"\g<1>{tag}-l{level}", line)
-        if note is not None:
-            line = re.sub(r"^(    note: ).*", lambda m: f"{m[1]}'{note}'", line)
+        if note is not None and line.startswith("    note: "):
+            line, old_note = "    note: '" + note.replace("'", "''") + "'", True
         out.append(line)
     return "\n".join([*lines[:at], *out, *lines[at + size:]])
 

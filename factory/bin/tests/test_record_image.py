@@ -19,7 +19,8 @@ COMMANDS = """scenarios:
     commit: 0000
     expected_commit: 1111   # rows of a later commit
     generator: 'python3 tests/pack.py {{level}} {{out}}'
-    note: 'old'
+    note: 'old, and
+      a second line: with a colon'
     levels:
       1:
         pack: ~/lab-runs/d01/l1
@@ -58,7 +59,7 @@ def test_only_the_scenario_changes(tmp_path):
     before = [(tmp_path / name).read_text() for name in ("registry-sources.yaml", "pack-commands.yaml")]
     assert run("demo", "d02", head[:8], "--commit", "feedfeed").returncode != 0  # no such commit: nothing is written
     assert [(tmp_path / name).read_text() for name in ("registry-sources.yaml", "pack-commands.yaml")] == before
-    done = run("demo", "d02", head[:8], "--commit", head[:8], "--note", "two packs")
+    done = run("demo", "d02", head[:8], "--commit", head[:8], "--note", "the image's two packs")
     assert done.returncode == 0, done.stderr
     new = [(tmp_path / name).read_text() for name in ("registry-sources.yaml", "pack-commands.yaml")]
     changed = [[(a, b) for a, b in zip(o.split("\n"), n.split("\n")) if a != b] for o, n in zip(before, new)]
@@ -66,7 +67,7 @@ def test_only_the_scenario_changes(tmp_path):
     assert f"ref: {head[:8]}, images: {{1: d02-l1, 2: d02-l2}}}}   # d01 (aaaa1111) until " in changed[0][0][1]
     demo, other = new[1].split("  Other:")
     assert other == before[1].split("  Other:")[1]
-    assert f"commit: {head}\n" in demo and "expected_commit" not in demo and "note: 'two packs'" in demo
+    assert f"commit: {head}\n" in demo and "expected_commit" not in demo and "    note: 'the image''s two packs'\n    levels:\n" in demo
     assert "pack: ~/lab-runs/d02/pack/l2\n" in demo and "image: renode-lab/demo:d02-l2" in demo and "d01" not in demo and "supplementary" not in demo
 
 

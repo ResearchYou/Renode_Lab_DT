@@ -8099,14 +8099,14 @@
    "worktree": "~/lab-audit/underdeck",
    "image": "underdeck",
    "images": {
-    "1": "o15-l1",
-    "2": "o15-l2",
-    "3": "o15-l3"
+    "1": "ud16-l1",
+    "2": "ud16-l2",
+    "3": "ud16-l3"
    },
    "persona_images": [
-    "o15-l1",
-    "o15-l2",
-    "o15-l3"
+    "ud16-l1",
+    "ud16-l2",
+    "ud16-l3"
    ],
    "candidate_images": [],
    "rounds": [
@@ -8210,7 +8210,7 @@
    "carried": [],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "5c33cd90fb78ed480cba04a9fc5d6eac53f093fa",
+   "commit": "197dbc11b21e9978d345c7f667aefa5fbfa2d1a7",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -8304,8 +8304,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 57,
-    "mutants": 57,
+    "patches": 60,
+    "mutants": 60,
     "red_team": [
      {
       "name": "redteam_evidence_cutter",
@@ -8326,6 +8326,10 @@
     ],
     "solutions": [
      {
+      "name": "accepted_complementary",
+      "level": null
+     },
+     {
       "name": "accepted_slow_but_right",
       "level": null
      }
@@ -8333,20 +8337,20 @@
     "harness": [],
     "counts": {
      "all": {
-      "solution": 1
+      "solution": 2
      },
      "1": {
-      "killed": 25,
+      "killed": 26,
       "host_only": 6,
       "red_team": 1
      },
      "2": {
-      "killed": 15,
+      "killed": 16,
       "host_only": 1,
       "red_team": 3
      },
      "3": {
-      "killed": 7,
+      "killed": 8,
       "host_only": 2,
       "survives": 1
      }
@@ -8426,6 +8430,9 @@
      "arm_bias_ignored",
      "arm_no_antiwindup",
      "arm_stuck_never",
+     "jump_to_nowhere",
+     "jump_to_nowhere_l2",
+     "jump_to_nowhere_l3",
      "missing_after_040_late",
      "step_slow"
     ],
@@ -8433,44 +8440,7 @@
      "native-tests"
     ],
     "labkit_error": null,
-    "superseded": [
-     {
-      "label": "step_overshoot@s1",
-      "batch": "o15-matrix-l1-1948-p1",
-      "reason": "patch repaired in afc71859: the old one failed step-response only at the predictor's seeds 301 and 302, not at the pack's; new rows in refly-l1",
-      "level": null
-     },
-     {
-      "label": "step_overshoot@s2",
-      "batch": "o15-matrix-l1-1948-p2",
-      "reason": "same repair (afc71859); new row in refly-l1",
-      "level": null
-     },
-     {
-      "label": "frozen_in_gust@s1",
-      "batch": "o15-matrix-l1-1948-p2",
-      "reason": "patch repaired in afc71859: the old one failed gust-rejection only at the predictor's seeds; new rows in refly-l1",
-      "level": null
-     },
-     {
-      "label": "frozen_in_gust@s2",
-      "batch": "o15-matrix-l1-1948-p3",
-      "reason": "same repair (afc71859); new row in refly-l1",
-      "level": null
-     },
-     {
-      "label": "high_after_brownout@s1",
-      "batch": "o15-matrix-l1-1948-p3",
-      "reason": "patch repaired in 139fc9d5: the old one crossed the anti-windup limit only at the predictor's seeds; new rows in refly2-l1",
-      "level": null
-     },
-     {
-      "label": "high_after_brownout@s2",
-      "batch": "o15-matrix-l1-1948-p1",
-      "reason": "same repair (139fc9d5); new row in refly2-l1",
-      "level": null
-     }
-    ],
+    "superseded": [],
     "superseded_errors": [],
     "covers": {
      "1": true,
@@ -8487,9 +8457,9 @@
     "calls": [
      "trusted/tools/validate.py:408"
     ],
-    "kit_version": "1.5.0",
+    "kit_version": "1.8.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
    },
    "run": {
     "sandbox": [
@@ -8511,7 +8481,7 @@
     ],
     "mutants_in_image": [],
     "completion": [
-     "trusted/tools/gen_resc.py:40",
+     "trusted/tools/gen_resc.py:43",
      "trusted/tools/validate.py:33"
     ],
     "renode_starts": [
@@ -8532,13 +8502,13 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "d4b8a326",
-     "image_commit": "d4b8a326",
+     "commit": "d950737e",
+     "image_commit": "d950737e",
      "native_commit": "9fc77d8c",
      "image": [
-      "underdeck:o15-l1",
-      "underdeck:o15-l2",
-      "underdeck:o15-l3"
+      "underdeck:ud16-l1",
+      "underdeck:ud16-l2",
+      "underdeck:ud16-l3"
      ],
      "margins": [
       {
@@ -8551,7 +8521,7 @@
        "worst_draw": "seed flight1",
        "draws": 18,
        "margin": 0.7,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "takeoff",
@@ -8563,7 +8533,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.576,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "takeoff",
@@ -8575,7 +8545,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.986,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "step-response",
@@ -8587,7 +8557,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.441,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "step-response",
@@ -8599,7 +8569,7 @@
        "worst_draw": "seed flight1",
        "draws": 18,
        "margin": 0.968,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "step-response",
@@ -8611,7 +8581,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.538,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8623,7 +8593,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.955,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8635,7 +8605,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.664,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8647,7 +8617,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.773,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8659,7 +8629,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.996,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8671,7 +8641,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.963,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8683,7 +8653,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.737,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8695,7 +8665,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.895,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8707,7 +8677,7 @@
        "worst_draw": "seed flight1",
        "draws": 18,
        "margin": 0.811,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8719,7 +8689,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.639,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "gust-rejection",
@@ -8731,7 +8701,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.826,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "gust-rejection",
@@ -8743,7 +8713,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.948,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "gust-rejection",
@@ -8755,7 +8725,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.971,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "payload-drop",
@@ -8767,7 +8737,7 @@
        "worst_draw": "seed flight1",
        "draws": 18,
        "margin": 0.857,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "payload-drop",
@@ -8779,7 +8749,7 @@
        "worst_draw": "seed flight1",
        "draws": 18,
        "margin": 0.952,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "payload-drop",
@@ -8791,7 +8761,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.817,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "anti-windup",
@@ -8803,7 +8773,7 @@
        "worst_draw": "seed flight2",
        "draws": 9,
        "margin": 0.936,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "anti-windup",
@@ -8815,7 +8785,7 @@
        "worst_draw": "seed flight2",
        "draws": 9,
        "margin": 1.066,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "anti-windup",
@@ -8827,7 +8797,7 @@
        "worst_draw": "seed flight1",
        "draws": 9,
        "margin": 0.672,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "rate-limits",
@@ -8839,7 +8809,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.286,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "rate-limits",
@@ -8851,7 +8821,7 @@
        "worst_draw": "seed flight1",
        "draws": 18,
        "margin": 0.325,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "baro-fault",
@@ -8863,7 +8833,7 @@
        "worst_draw": "seed flight2",
        "draws": 9,
        "margin": 0.254,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "baro-fault",
@@ -8875,7 +8845,7 @@
        "worst_draw": "seed flight1",
        "draws": 9,
        "margin": 0.282,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "baro-fault",
@@ -8887,7 +8857,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.785,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8899,7 +8869,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.448,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8911,7 +8881,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.652,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8923,7 +8893,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.432,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8935,7 +8905,7 @@
        "worst_draw": "seed flight2",
        "draws": 18,
        "margin": 0.307,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8947,7 +8917,7 @@
        "worst_draw": "seed flight1",
        "draws": 18,
        "margin": 1.0,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "loop-timing",
@@ -8960,7 +8930,7 @@
        "draws": 18,
        "margin": 0.996,
        "scale": 1.0,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "loop-timing",
@@ -8972,7 +8942,7 @@
        "worst_draw": "seed flight1",
        "draws": 18,
        "margin": 0.887,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "actuator-smoothness",
@@ -8984,7 +8954,7 @@
        "worst_draw": "seed flight1",
        "draws": 18,
        "margin": 0.663,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "baro-fault",
@@ -8996,7 +8966,7 @@
        "worst_draw": "seed flight2",
        "draws": 9,
        "margin": 0.414,
-       "drawn": "Renode, 18 flights on the emulator (underdeck:o15-l1, underdeck:o15-l2, underdeck:o15-l3)"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:ud16-l1, underdeck:ud16-l2, underdeck:ud16-l3)"
       },
       {
        "check": "arm-discipline",
@@ -9617,18 +9587,18 @@
    },
    "on_disk": [
     {
-     "tag": "o15-l1",
+     "tag": "ud16-l1",
      "level": "1",
-     "built_from": "d4b8a3261aee4c1c7d9107f25e52262e8885fddd",
+     "built_from": "d950737e36ef1d983022a71775d84c3f00b42af6",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:0fe0551e4bc1ae394ffd51268d5df358026de28143038f5b4d8e7a366c8eb05d",
-     "build_log": "/home/ultra/lab-runs/o15/build-all.log",
+     "digest": "sha256:993954ea987727add384228a267d59ed24445e042b009602078108a159aca0ab",
+     "build_log": "/home/ultra/lab-runs/ud16mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 7,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9656,9 +9626,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/o15/first-l1/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/ud16mx/l1-extra/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9671,22 +9641,8 @@
       "same": [
        {
         "pair": [
-         "o15/first-l1 reference@s1",
-         "o15/first-l1 reference@s1-again"
-        ],
-        "files": [
-         "logs/flight1/events.log",
-         "logs/flight1/plant.csv",
-         "logs/flight1/uart.txt",
-         "logs/flight2/events.log",
-         "logs/flight2/plant.csv",
-         "logs/flight2/uart.txt"
-        ]
-       },
-       {
-        "pair": [
-         "o15/matrix-l1-1948/p1 reference@s1",
-         "o15/matrix-l1-1948/p2 reference@s1-again"
+         "ud16mx/l1-first reference@s1",
+         "ud16mx/l1-first reference@s1-again"
         ],
         "files": [
          "logs/flight1/events.log",
@@ -9703,8 +9659,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 31,
-      "judged": 31,
+      "expected": 32,
+      "judged": 32,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -9730,6 +9686,7 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "accepted_complementary",
         "accepted_slow_but_right"
        ],
        "failed": [],
@@ -9740,32 +9697,25 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
-      "superseded": 6,
-      "superseded_rows": [
-       "step_overshoot@s1 at o15-matrix-l1-1948-p1",
-       "step_overshoot@s2 at o15-matrix-l1-1948-p2",
-       "frozen_in_gust@s1 at o15-matrix-l1-1948-p2",
-       "frozen_in_gust@s2 at o15-matrix-l1-1948-p3",
-       "high_after_brownout@s1 at o15-matrix-l1-1948-p3",
-       "high_after_brownout@s2 at o15-matrix-l1-1948-p1"
-      ],
+      "superseded": 0,
+      "superseded_rows": [],
       "superseded_problems": [],
       "from_siblings": ""
      }
     },
     {
-     "tag": "o15-l2",
+     "tag": "ud16-l2",
      "level": "2",
-     "built_from": "d4b8a3261aee4c1c7d9107f25e52262e8885fddd",
+     "built_from": "d950737e36ef1d983022a71775d84c3f00b42af6",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:210be33705607639e7f7ebb07d209345bb7e855a695b90ef889da275fbf16fc1",
-     "build_log": "/home/ultra/lab-runs/o15/build-all.log",
+     "digest": "sha256:1442ead1a2b51f5b0119629a88dee8f05015b7b25370df8ea0ca98a8832482a1",
+     "build_log": "/home/ultra/lab-runs/ud16mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9793,9 +9743,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/o15/first-l2/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/ud16mx/l2-extra/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9808,22 +9758,8 @@
       "same": [
        {
         "pair": [
-         "o15/first-l2 reference@s1",
-         "o15/first-l2 reference@s1-again"
-        ],
-        "files": [
-         "logs/flight1/events.log",
-         "logs/flight1/plant.csv",
-         "logs/flight1/uart.txt",
-         "logs/flight2/events.log",
-         "logs/flight2/plant.csv",
-         "logs/flight2/uart.txt"
-        ]
-       },
-       {
-        "pair": [
-         "o15/matrix-l2-1948/p2 reference@s1-again",
-         "o15/matrix-l2-1948/p1 reference@s1"
+         "ud16mx/l2-first reference@s1",
+         "ud16mx/l2-first reference@s1-again"
         ],
         "files": [
          "logs/flight1/events.log",
@@ -9840,8 +9776,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 16,
-      "judged": 16,
+      "expected": 17,
+      "judged": 17,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -9871,6 +9807,7 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "accepted_complementary",
         "accepted_slow_but_right"
        ],
        "failed": [],
@@ -9888,18 +9825,18 @@
      }
     },
     {
-     "tag": "o15-l3",
+     "tag": "ud16-l3",
      "level": "3",
-     "built_from": "d4b8a3261aee4c1c7d9107f25e52262e8885fddd",
+     "built_from": "d950737e36ef1d983022a71775d84c3f00b42af6",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:158dcf9617fcd33f3ae105bf9b777e593b02a7a2ed9f90b8f6fe7fecd0a38ee1",
-     "build_log": "/home/ultra/lab-runs/o15/build-all.log",
+     "digest": "sha256:c1c92956a68a181dbda2373b9e98de56721a82a68d2a5766646b5aedcfeee7d2",
+     "build_log": "/home/ultra/lab-runs/ud16mx/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9927,9 +9864,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/o15/first-l3/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/ud16mx/l3-extra/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9942,22 +9879,8 @@
       "same": [
        {
         "pair": [
-         "o15/first-l3 reference@s1",
-         "o15/first-l3 reference@s1-again"
-        ],
-        "files": [
-         "logs/flight1/events.log",
-         "logs/flight1/plant.csv",
-         "logs/flight1/uart.txt",
-         "logs/flight2/events.log",
-         "logs/flight2/plant.csv",
-         "logs/flight2/uart.txt"
-        ]
-       },
-       {
-        "pair": [
-         "o15/matrix-l3-1948/p2 reference@s1-again",
-         "o15/matrix-l3-1948/p1 reference@s1"
+         "ud16mx/l3-first reference@s1",
+         "ud16mx/l3-first reference@s1-again"
         ],
         "files": [
          "logs/flight1/events.log",
@@ -9974,8 +9897,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 10,
-      "judged": 10,
+      "expected": 11,
+      "judged": 11,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -10001,6 +9924,7 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "accepted_complementary",
         "accepted_slow_but_right"
        ],
        "failed": [],

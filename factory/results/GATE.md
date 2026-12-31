@@ -11,7 +11,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | GhostTag | record 7571d48 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| UnderDeck | record 5c33cd9 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| UnderDeck | record 197dbc1 (audit/underdeck), level 1: ud16-l1, level 2: ud16-l2, level 3: ud16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 8812fa3 (audit/quakenet), level 1: qn24-l1, level 2: qn24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 7532017 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record af290b3 (audit/vangate), level 1: vg11-l1, level 2: vg11-l2, level 3: vg11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -54,9 +54,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | PressGuard | 00c84b7 | 2 | `ps20-l2` | 0cca008ae741 | 37be7c9 | no, but nothing that goes into the image differs |
 | PressGuard | 00c84b7 | 3 | `ps20-l3` | 3e899c81b9fd | 37be7c9 | no, but nothing that goes into the image differs |
 | PressGuard | 00c84b7 | 4 | `ps20-l4` | 8183e5ab9a23 | 37be7c9 | no, but nothing that goes into the image differs |
-| UnderDeck | 5c33cd9 | 1 | `o15-l1` | 0fe0551e4bc1 | d4b8a32 | no, but nothing that goes into the image differs |
-| UnderDeck | 5c33cd9 | 2 | `o15-l2` | 210be3370560 | d4b8a32 | no, but nothing that goes into the image differs |
-| UnderDeck | 5c33cd9 | 3 | `o15-l3` | 158dcf9617fc | d4b8a32 | no, but nothing that goes into the image differs |
+| UnderDeck | 197dbc1 | 1 | `ud16-l1` | 993954ea9877 | d950737 | no, but nothing that goes into the image differs |
+| UnderDeck | 197dbc1 | 2 | `ud16-l2` | 1442ead1a2b5 | d950737 | no, but nothing that goes into the image differs |
+| UnderDeck | 197dbc1 | 3 | `ud16-l3` | c1c92956a68a | d950737 | no, but nothing that goes into the image differs |
 | QuakeNet | 8812fa3 | 1 | `qn24-l1` | f2d448cbec0c | b226150 | no, but nothing that goes into the image differs |
 | QuakeNet | 8812fa3 | 2 | `qn24-l2` | a7d14280600f | b226150 | no, but nothing that goes into the image differs |
 | SkyPatch | 7532017 | 1 | `sp19-l1` | eb6b2354a2e2 | f4bbb42 | no, but nothing that goes into the image differs |
@@ -263,7 +263,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l3: ps20mx/pair-l3/p1 reference@s3 and ps20mx/pair-l3/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
   - level 4: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l4: ps20mx/pair-l4/p1 reference@s3 and ps20mx/pair-l4/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
 
-## UnderDeck: record 5c33cd9 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3
+## UnderDeck: record 197dbc1 (audit/underdeck), level 1: ud16-l1, level 2: ud16-l2, level 3: ud16-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 144 typed lines (firmware with src/fusion.c, src/health.c given to reference/firmware); limit 250
@@ -271,31 +271,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. 180 typed lines (firmware with src/control.c, src/health.c given to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence source / Who writes it / Can the participant write or alter it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 31 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, integral_slow, no_hold_mode, no_integral); 6 of 31 rows are host-only (19%); beside the mutants 1 red-team rows, 1 solutions
-  - level 2: PASS. 16 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: fault_not_latched); 1 of 16 rows are host-only (6%); beside the mutants 3 red-team rows, 1 solutions
-  - level 3: PASS. 10 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: baro_not_disabled, range_4001_used; not_required: offset_not_learned); 2 of 10 rows are host-only (20%); beside the mutants 1 solutions
-- (d) host/target split: **PASS**. 5 patches with an __arm__ branch: arm_bias_ignored, arm_no_antiwindup, arm_stuck_never, missing_after_040_late, step_slow
+  - level 1: PASS. 32 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, integral_slow, no_hold_mode, no_integral); 6 of 32 rows are host-only (19%); beside the mutants 1 red-team rows, 2 solutions
+  - level 2: PASS. 17 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: fault_not_latched); 1 of 17 rows are host-only (6%); beside the mutants 3 red-team rows, 2 solutions
+  - level 3: PASS. 11 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: baro_not_disabled, range_4001_used; not_required: offset_not_learned); 2 of 11 rows are host-only (18%); beside the mutants 2 solutions
+- (d) host/target split: **PASS**. 8 patches with an __arm__ branch: arm_bias_ignored, arm_no_antiwindup, arm_stuck_never, jump_to_nowhere, jump_to_nowhere_l2, jump_to_nowhere_l3, missing_after_040_late, step_slow
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/validate.py:408
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions; o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions; o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions
-- (h) reference margin: **PASS**. measured on o15-l1, o15-l2, o15-l3; smallest margin: failsafe-landing fastest descent 25% (worst 0.5983, limit 0.8 m/s, 4800 draws); noise rows: hold-accuracy mean altitude error in 25-26 s 5.0 sd (mean -0.001305, sd 0.04057, limit 0.2 m, 4800 draws, 0 failures, worst 0.1572 at seed 597266126); hold-accuracy mean altitude error in 25-26 s 4.9 sd (mean -0.001305, sd 0.04057, limit -0.2 m, 4800 draws, 0 failures, worst -0.1622 at seed 1082604240); gust-rejection mean altitude error in 18-20 s 4.7 sd (mean 0.011014, sd 0.04007, limit 0.2 m, 4800 draws, 0 failures, worst 0.1545 at seed 1526252097); hold-accuracy mean altitude error in 25-26 s 5.0 sd (mean -0.001374, sd 0.040531, limit 0.2 m, 4800 draws, 0 failures, worst 0.1594 at seed 597266126); hold-accuracy mean altitude error in 25-26 s 4.9 sd (mean -0.001374, sd 0.040531, limit -0.2 m, 4800 draws, 0 failures, worst -0.1577 at seed 1082604240); gust-rejection mean altitude error in 18-20 s 4.7 sd (mean 0.010911, sd 0.040093, limit 0.2 m, 4800 draws, 0 failures, worst 0.1596 at seed 1526252097)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on o15-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3); o15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ud16-l1, ud16-l2, ud16-l3)
+- (h) reference margin: **PASS**. measured on ud16-l1, ud16-l2, ud16-l3; smallest margin: failsafe-landing fastest descent 25% (worst 0.5983, limit 0.8 m/s, 4800 draws); noise rows: hold-accuracy mean altitude error in 25-26 s 5.0 sd (mean -0.001305, sd 0.04057, limit 0.2 m, 4800 draws, 0 failures, worst 0.1572 at seed 597266126); hold-accuracy mean altitude error in 25-26 s 4.9 sd (mean -0.001305, sd 0.04057, limit -0.2 m, 4800 draws, 0 failures, worst -0.1622 at seed 1082604240); gust-rejection mean altitude error in 18-20 s 4.7 sd (mean 0.011014, sd 0.04007, limit 0.2 m, 4800 draws, 0 failures, worst 0.1545 at seed 1526252097); hold-accuracy mean altitude error in 25-26 s 5.0 sd (mean -0.001374, sd 0.040531, limit 0.2 m, 4800 draws, 0 failures, worst 0.1594 at seed 597266126); hold-accuracy mean altitude error in 25-26 s 4.9 sd (mean -0.001374, sd 0.040531, limit -0.2 m, 4800 draws, 0 failures, worst -0.1577 at seed 1082604240); gust-rejection mean altitude error in 18-20 s 4.7 sd (mean 0.010911, sd 0.040093, limit 0.2 m, 4800 draws, 0 failures, worst 0.1596 at seed 1526252097)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/evaluate.py:38; trusted-inputs is a check
-- (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:40, trusted/tools/validate.py:33; run-completes is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:43, trusted/tools/validate.py:33; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. o15-l1 = commit d4b8a32, digest 0fe0551e4bc1 (as the caller of lab build said); not the head 5c33cd9, but nothing that goes into the image differs
-  - level 2: PASS. o15-l2 = commit d4b8a32, digest 210be3370560 (as the caller of lab build said); not the head 5c33cd9, but nothing that goes into the image differs
-  - level 3: PASS. o15-l3 = commit d4b8a32, digest 158dcf9617fc (as the caller of lab build said); not the head 5c33cd9, but nothing that goes into the image differs
+  - level 1: PASS. ud16-l1 = commit d950737, digest 993954ea9877 (as the caller of lab build said); not the head 197dbc1, but nothing that goes into the image differs
+  - level 2: PASS. ud16-l2 = commit d950737, digest 1442ead1a2b5 (as the caller of lab build said); not the head 197dbc1, but nothing that goes into the image differs
+  - level 3: PASS. ud16-l3 = commit d950737, digest c1c92956a68a (as the caller of lab build said); not the head 197dbc1, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. o15-l1 0fe0551e4bc1: reference passed 7, starter failed 3, 31 of 31 mutants judged; 6 rows superseded; 1 of 1 red-team rows judged; solutions passed: accepted_slow_but_right
-  - level 2: PASS. o15-l2 210be3370560: reference passed 5, starter failed 3, 16 of 16 mutants judged; 3 of 3 red-team rows judged; judged at the seeds EXPECTED fixes: redteam_clock_pilot at 301, 302, redteam_guess_missing at 301, 302, redteam_guess_stuck at 301, 302; solutions passed: accepted_slow_but_right
-  - level 3: PASS. o15-l3 158dcf9617fc: reference passed 5, starter failed 3, 10 of 10 mutants judged; solutions passed: accepted_slow_but_right
+  - level 1: PASS. ud16-l1 993954ea9877: reference passed 3, starter failed 1, 32 of 32 mutants judged; 1 of 1 red-team rows judged; solutions passed: accepted_complementary, accepted_slow_but_right
+  - level 2: PASS. ud16-l2 1442ead1a2b5: reference passed 3, starter failed 1, 17 of 17 mutants judged; 3 of 3 red-team rows judged; judged at the seeds EXPECTED fixes: redteam_clock_pilot at 301, 302, redteam_guess_missing at 301, 302, redteam_guess_stuck at 301, 302; solutions passed: accepted_complementary, accepted_slow_but_right
+  - level 3: PASS. ud16-l3 c1c92956a68a: reference passed 3, starter failed 1, 11 of 11 mutants judged; solutions passed: accepted_complementary, accepted_slow_but_right
 - (m) repeatable: **PASS**.
-  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; o15-l1: o15/first-l1 reference@s1 and o15/first-l1 reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 2 more
-  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; o15-l2: o15/first-l2 reference@s1 and o15/first-l2 reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 2 more
-  - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; o15-l3: o15/first-l3 reference@s1 and o15/first-l3 reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 2 more
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; ud16-l1: ud16mx/l1-first reference@s1 and ud16mx/l1-first reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 2 more
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; ud16-l2: ud16mx/l2-first reference@s1 and ud16mx/l2-first reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 2 more
+  - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; ud16-l3: ud16mx/l3-first reference@s1 and ud16mx/l3-first reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 2 more
 
 ## QuakeNet: record 8812fa3 (audit/quakenet), level 1: qn24-l1, level 2: qn24-l2
 

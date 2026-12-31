@@ -5473,3 +5473,13 @@ fallback rule); I did the rest of the queue myself.
 
 - One earlier proof run (`kt19-proof1`) is void: two variables of the script had one name.
 
+## 31 Dec 12:00: UnderDeck's new images, SlideStage's grader has flown, its limits widened
+
+- **UnderDeck `ud16`** (`d950737e`, documents `197dbc11`) is the image of record: 152 rows on three levels, every one as `EXPECTED` says; 32, 17 and 11 mutants, four attacks, and two accepted solutions a level, the fixed-gain filter for the first time with its present gains (6 of 6). Least margin without noise 25.2 % (fastest descent), noise rows at least 4.7 standard deviations. Twelve gate items pass; the persona round waits for a token.
+  The matrix pack had no starter row: `pack-check` found it, the generator now writes it (and the reference at seed 2), flown as `ud16-l<n>-extra`. `SUPERSEDED` named rows of the old batches only and is gone; its six lines made the comparison of level 1 fail although no row differed.
+- `record-image` left the further lines of an old note in `pack-commands.yaml`, which then could not be read. Fixed with a test.
+- **SlideStage's grader** (`ss04b`, `b0f2aa7b`): six pods, 16 rows, every verdict as predicted before the first pod: smoke 23 of 23 and 35 of 35 in 15 and 25 processor seconds; starter, wrong rounding, build error, no ramp, ignored slip and a jump to nowhere fail the predicted checks; a wall limit is void. Found on the way: the participant's build had no cache it could write, so nothing built in the first two pods.
+  Open, for the image step: a firmware that never sleeps costs 21 processor seconds a virtual second and ends void; labkit 1.9.0's busy limit is the answer. The flown logs differ from those of `ss02y` by up to 4 us, probably because the smoke changed since (not proven).
+- **SlideStage's limits** (`cb298642`): deadline and stopping distance were 1.25 times the ideal, and the reference kept 16.8 and 23.8 % of them; the contract asks for 25. With 1.5 it keeps 28 and 36 % (first seeds), half the acceleration passes, a quarter fails. 2 x 1000 seeds a level are running. The integer line (Bresenham), which most students will write, is now flown as an accepted design: it passes at the drawn ratios (0.39 to 0.62); above 0.78 the rotor rule would reject its whole-step form.
+- Its failed checks now name the request, the time, the measured value and the limit (`6ef5a20f`); 14 sentences had no time before.
+

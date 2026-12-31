@@ -49,7 +49,7 @@ scenarios:
     personas: underdeck
     image: underdeck
     replay:    {past_red_suite: QUAD_FLY_ANYWAY=1, seed: QUAD_SEED}
-    record:    {worktree: ~/lab-audit/underdeck, ref: 5c33cd90, images: {1: o15-l1, 2: o15-l2, 3: o15-l3}}
+    record:    {worktree: ~/lab-audit/underdeck, ref: 197dbc11, images: {1: ud16-l1, 2: ud16-l2, 3: ud16-l3}}   # o15 (5c33cd90) until 31 Dec 11:58
   quakenet:
     title: QuakeNet
     personas: quakenet
