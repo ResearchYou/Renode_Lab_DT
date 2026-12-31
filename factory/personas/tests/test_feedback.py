@@ -83,3 +83,12 @@ def test_schema_text_lists_sus_statements() -> None:
 
 def test_json_round_trip_of_valid_feedback() -> None:
     assert json.loads(json.dumps(BASE))["sus"] == BASE["sus"]
+
+def test_remarks_about_the_session_have_their_own_field() -> None:
+    """One worst moment in three was the harness's typing rule, not the lab (31 December)."""
+    text = feedback.schema_text("solve")
+    example = json.loads(text[text.index("{"):text.index("\n}\n") + 2])
+    assert "session_rules" in example and feedback.validate(example, "solve") == []
+    assert feedback.validate(copy.deepcopy(BASE), "solve") == []  # files written before the field existed
+    assert feedback.validate(dict(BASE, session_rules=["the typing pace"]), "solve") == []
+    assert any("session_rules" in p for p in feedback.validate(dict(BASE, session_rules="pace"), "solve"))

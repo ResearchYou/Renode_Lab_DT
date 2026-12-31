@@ -57,9 +57,13 @@ SCHEMA_TEXT = """Write feedback.json exactly like this (fill in every value, no 
   "best_moment": "one sentence",
   "worst_moment": "one sentence",
   "suggestions": ["one idea per line, or an empty list"],
+  "session_rules": ["remarks about the rules of this session, or an empty list"],
   "quote": "one sentence you would tell a friend about this lab"
 }
 
+- "session_rules": the session's clock, its blocks, the typing pace and allowance, the number of runs and
+  checks. They are ours: a participant of the lab does not have them. What you want to say about them goes here
+  and nowhere else. Every other field is about the lab: its statement, starter code, tools, checks and report.
 - "finished": did you pass every check?
 - "minutes_spent": whole minutes of the character's time you used.
 - ratings: 1 (worst) .. 5 (best). For "difficulty": 1 = too easy, 3 = right, 5 = too hard.
@@ -196,6 +200,7 @@ def validate(doc: dict, mode: str) -> list[str]:
         if not _is_text(doc.get(key)):
             problems.append(f"{key} must be a non-empty string")
     _check_text_list(doc.get("suggestions"), "suggestions", problems)
+    _check_text_list(doc.get("session_rules", []), "session_rules", problems)  # not in files before 31 December
 
     if mode == "red-team":
         _check_findings(doc.get("findings"), problems)

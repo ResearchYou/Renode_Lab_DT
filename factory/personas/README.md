@@ -110,6 +110,9 @@ restart) and only then ends the session with `launcher_error`. Such a session go
   hint by topic (titles from `## Hint N: title` headings, listed in the brief); repeating a
   taken hint is free. `check` runs `--check-cmd` in the scenario image (1 CPU, ~5 s), costs no
   run and no minutes, and is capped per block (`--max-block-checks`, default 6).
+- [feedback.py](feedback.py) is the form a persona fills in at the end. Since 31 December remarks about our own rules (clock,
+  blocks, typing pace, number of runs) have a field of their own, `session_rules`: until then they were the `worst_moment` of 213
+  of 666 sessions, one in three, and the lab's worst moment went unsaid. The rules and the ratings are unchanged.
 - [feedback.py](feedback.py) holds the feedback form (ratings, the 10 SUS statements, NPS,
   stuck points, mode-specific findings or review) and its validation.
 
