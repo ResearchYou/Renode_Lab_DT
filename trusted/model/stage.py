@@ -1469,6 +1469,12 @@ def evaluate(lines, plan, numbers=None):
     `numbers`, a dict, collects the worst case of every judged quantity:
     {"check: quantity": (value, limit, "max" | "min")}, as compared here."""
     why = {c: None for c in CHECKS[plan.level]}
+    judged = {c: 0 for c in CHECKS[plan.level]}
+    zero_missing = False
+
+    def hit(*checks):
+        for c in checks:
+            judged[c] += 1
 
     def note(name, value, limit, sense="max"):
         if numbers is None:
@@ -1572,6 +1578,7 @@ def evaluate(lines, plan, numbers=None):
             ax = f["axis"]
             d = int(f["dir"])
             en = int(f["en"])
+            hit("no-loss", "enable")
             if en:
                 true[ax] += d
                 if plan.level == 2 and have_zero and zero.get(ax) is not None:
@@ -1581,6 +1588,10 @@ def evaluate(lines, plan, numbers=None):
                         if i < len(plan.ops) and plan.ops[i].kind == "move":
                             bad("soft-limit", f"{who(current_req)}: axis {ax} went to step {rel} at {at(t)}, "
                                 f"limit {SOFT_STEPS} either way")
+                    if current_req is not None:
+                        i = reqs[current_req]["i"]
+                        if i < len(plan.ops) and plan.ops[i].kind == "move":
+                            hit("soft-limit")
                 if current_req is not None:
                     req_steps.setdefault(current_req, {}).setdefault(ax, []).append((t, d))
                     if plan.level == 2 and current_req in reqs:
@@ -1655,6 +1666,7 @@ def evaluate(lines, plan, numbers=None):
         if n not in answers:
             continue
         a = answers[n]
+        hit("answers")
         i = r["i"]
         if i >= len(plan.ops):
             bad("answers", f"{who(n)} is not in the plan")
@@ -1703,6 +1715,7 @@ def evaluate(lines, plan, numbers=None):
             continue
         zero_r = r["zero"]
         if zero_r["x"] is None:
+            zero_missing = True
             bad("position", f"{who(n)}: the home before it was never answered")
             prev_axis_req = {}
             continue
@@ -1716,6 +1729,7 @@ def evaluate(lines, plan, numbers=None):
         a = answers.get(n)
         # deadline
         if not outside and a is not None:
+            hit("deadline")
             rev = False
             for ax, d in (("x", dx), ("y", dy)):
                 if d != 0:
@@ -1743,6 +1757,7 @@ def evaluate(lines, plan, numbers=None):
             if prev_axis_req.get(ax) is not None:
                 _, pl_t, pl_d = prev_axis_req[ax]
                 if first_d != pl_d:
+                    hit("pause")
                     note("pause: before a reversal us", first_t - pl_t, PAUSE_US - 500, "min")
                 if first_d != pl_d and first_t - pl_t < PAUSE_US - 500:   # one tick allowance
                     bad("pause", f"{who(n)}: axis {ax} turned round at {at(first_t)}, {first_t - pl_t} us after "
@@ -1751,6 +1766,7 @@ def evaluate(lines, plan, numbers=None):
         if a is None:
             continue
         # reported: every answer, refused too, carries the position the stage holds
+        hit("reported")
         exp_disp = {"x": a["true"]["x"] - a["zero"]["x"],
                     "y": (a["true"]["y"] - a["zero"]["y"]) if plan.level == 2 else 0}
         rep = {"x": um_to_steps(a["x"]),
@@ -1764,6 +1780,7 @@ def evaluate(lines, plan, numbers=None):
         # soft-limit on refused
         if outside:
             if a is not None:
+                hit("soft-limit")
                 if a["st"] != "refused":
                     bad("soft-limit", f"{who(n)}: the target is outside the soft limits; answered {a['st']}")
                 for ax in ("x", "y"):
@@ -1778,6 +1795,7 @@ def evaluate(lines, plan, numbers=None):
         if extra_step.get(n):
             bad("position", f"{who(n)}: STEP pulses after its answer at {at(a['t'])}")
         if op.stop:
+            hit("position")
             tx = target_steps["x"]
             if not (min(start_rel["x"], tx) - 0 <= a["true"]["x"] - a["zero"]["x"]
                     <= max(start_rel["x"], tx) + 0):
@@ -1786,6 +1804,7 @@ def evaluate(lines, plan, numbers=None):
         elif op.slip_us:
             pass
         else:
+            hit("position")
             for ax in ("x", "y"):
                 if ax == "y" and plan.level == 1:
                     continue
@@ -1795,6 +1814,7 @@ def evaluate(lines, plan, numbers=None):
                     bad("position", f"{who(n)}: axis {ax} stands at step {got}, the target is step {want}")
                     break
         if op.line and plan.level == 2:
+            hit("path")
             pts = path_pts.get(n, [])
             vx = target_steps["x"] - start_rel["x"]
             vy = target_steps["y"] - start_rel["y"]
@@ -1813,6 +1833,7 @@ def evaluate(lines, plan, numbers=None):
                 if worst > PATH_TOL_STEPS:
                     bad("path", f"{who(n)}, both axes: {worst:.2f} steps off the line, limit {PATH_TOL_STEPS}")
         if op.stop:
+            hit("stop")
             sl = stops.get(n, [])
             good_stop = [s for s in sl if s[1] == op.stop]
             if not good_stop:
@@ -1835,6 +1856,7 @@ def evaluate(lines, plan, numbers=None):
             if a["st"] != "done":
                 bad("stop", f"{who(n)}: a stopped move is answered done, not {a['st']}")
         if op.slip_us:
+            hit("slip")
             if not slips:
                 bad("slip", "the drawn slip did not happen")
             else:
@@ -1893,6 +1915,7 @@ def evaluate(lines, plan, numbers=None):
                 continue
             if a["st"] != "done":
                 bad("home", f"{who(n)}: answered {a['st']}, expected done")
+            hit("home", "reported")
             if um_to_steps(a["x"]) != 0 or (plan.level == 2 and um_to_steps(a["y"]) != 0):
                 bad("reported", f"{who(n)}: the answer says x = {a['x']} um, y = {a['y']} um; after a home both are 0")
             for ax in ("x", "y"):
@@ -1958,6 +1981,36 @@ def evaluate(lines, plan, numbers=None):
                 if abs(home_true[ax][-1] - home_true[ax][0]) > REPEAT_TOL:
                     bad("home", f"two homes of axis {ax} ended {home_true[ax][-1] - home_true[ax][0]} steps "
                         f"apart, limit {REPEAT_TOL}")
+    # A check that found none of its situations has not shown it: a missing situation fails it.
+    missing = {
+        "answers": ("no request could be judged: the stage offered none",
+                    "no request could be judged: the stage offered none"),
+        "position": ("no move could be judged: the home before it was never answered",
+                     "no move could be judged: the firmware never answered a move"),
+        "reported": ("no answer could be judged: the home before it was never answered",
+                     "no answer could be judged: the firmware never answered a request"),
+        "no-loss": ("no step could be judged: the firmware never moved an axis",
+                    "no step could be judged: the firmware never moved an axis"),
+        "enable": ("no step could be judged: the firmware never pulsed STEP",
+                   "no step could be judged: the firmware never pulsed STEP"),
+        "soft-limit": ("no soft-limit decision could be judged: the home before it was never answered",
+                       "no soft-limit decision could be judged: the firmware never answered a request"),
+        "pause": ("no reversal could be judged: the home before it was never answered",
+                  "no reversal could be judged: the firmware never turned an axis round"),
+        "deadline": ("no move could be judged: the home before it was never answered",
+                     "no move could be judged: the firmware never answered a move"),
+        "home": ("no home request could be judged: the stage offered none",
+                 "no home request could be judged: the stage offered none"),
+        "path": ("no line move could be judged: the home before it was never answered",
+                 "no line move could be judged: the firmware never made a line move"),
+        "stop": ("no stop request could be judged: the home before it was never answered",
+                 "no stop request could be judged: the firmware never reached a stop"),
+        "slip": ("no slip move could be judged: the home before it was never answered",
+                 "no slip move could be judged: the firmware never moved across the mark"),
+    }
+    for c, (with_home, plain) in missing.items():
+        if c in why and why[c] is None and not judged.get(c):
+            why[c] = with_home if zero_missing else plain
     return why
 
 
