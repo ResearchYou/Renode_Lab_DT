@@ -10,6 +10,10 @@ import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# The staged tree has trusted/renode under ROOT; an image puts the harness at /workspace/harness.
+MODEL = ROOT / "trusted/renode/StagePlant.cs"
+if not MODEL.is_file():
+    MODEL = ROOT / "harness/renode/StagePlant.cs"
 RUN_US = 41_000_000          # the model's 40 s cap and 1 s
 # Renode's stm32f4.repl runs every timer at 10 MHz. Zephyr sets the board to 168 MHz with APB1 / 4 and
 # APB2 / 2, so the timers of APB1 count at 84 MHz and those of APB2 at 168 MHz (RM0090, clock tree).
@@ -27,7 +31,7 @@ def span(us):
 
 def script(*, elf, plan, out):
     return "\n".join([
-        f"include @{ROOT / 'trusted/renode/StagePlant.cs'}",
+        f"include @{MODEL}",
         "logLevel 3",
         'mach create "stage"',
         "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",

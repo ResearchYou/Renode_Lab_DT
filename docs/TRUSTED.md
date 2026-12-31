@@ -20,9 +20,12 @@ byte-equal copy of the hub's; it is never edited.
 | [smoke/latency/](../trusted/smoke/latency/) | step 2 measuring firmware (`main.c`), `EdgeLog.cs` and `run_latency.sh` |
 | [native/driver.c](../trusted/native/driver.c), [native/suite.py](../trusted/native/suite.py) | host suite: the driver returns raw values only; the cases and expectations (stage.py for the integer functions, exact Decimal for the interval within 10 us, D3) live in suite.py; cases are drawn with `random.SystemRandom` |
 | [tools/checks.py](../trusted/tools/checks.py) | the check table of SPEC section 5 (weights 23 and 35) and a thin wrapper turning `judge.judge` into rows |
+| [tools/grade.py](../trusted/tools/grade.py) | one graded run: given/ plus the three participant files, build and host suite in a Sandbox, manifest, plan, Renode, `labkit.completion`, `checks`, `results.json` |
 | [firmware/tests/run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: 24 known answers from SPEC section 7 and the calibration example, no solution in it |
 | [tests/data/pure/](../tests/data/pure/) | five accepted `right_*.c` designs, the 14 single-change `wrong_*.c` designs and the stub they are tested against on 20 suite draws each |
 | [tests/](../tests/) | plan against `stage.draw`, calibration, flown logs, rotor replay, D4 banks |
+
+ss04: `grade.py` is the one grading program (see `docs/SPEC-DELTA-ss04.md`): only `src/ss_pure.c`, `src/ss_pure.h` and `src/slidestage.c` are taken; `stage.sh` stages `trusted/given`; the build passes no `-D`; `gen_resc.script()` is unchanged and the grader adds its own include path and `end_marker` before `quit`; `planned_s` falls back to 2.4 s (level 1) / 8.8 s (level 2) from the `ss02y` seed-1 references when `stage.log` has no END. Environment names are `SS_*`.
 
 ss03: D1 trimmed the student interface (`ss_deadline_us`, `ss_stop`, `ss_answer` are gone from
 `ss.h`, the stubs and the smoke; the smoke keeps a `static ss_stop` and calls `ss_bench_answer`)
