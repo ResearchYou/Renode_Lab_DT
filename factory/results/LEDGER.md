@@ -5347,3 +5347,9 @@ fallback rule); I did the rest of the queue myself.
 - Two sentences of the workers contradicted what had been measured, and were replaced in review: UnderDeck's about a step that never returns, SkyPatch's "about five times" for a budget of 1000 s over runs of 214 to 307 s (three to four times). A brief that asks for a number in a statement has
   to name the file the number comes from.
 - **AquaLine**: the six old level 1 submissions give the same verdict on `aql27` (6 of 6), the three rows at the common seed pass, the pack check is clean on both levels. Both rounds run.
+
+## 31 Dec 08:34: AquaLine complete, MedPanel on `mp16`, MeterLink on `lk19`
+
+- **AquaLine's two rounds on `aql27`**: 12 of 12 passed at the first run, one hint taken, 7 sessions after a failed local check (2 at level 1, 5 at level 2; the commit message of `22608d9f` says 5, which is level 2 alone). The gate passes on every item. What the sessions stumbled over is briefed
+  for the next image (`w298-qa28`): the glossary's "less than 250 ms" for a retry chain against the rule's 50 to 200 ms, "once a second" for the probe against the check's 1.2 s, `8E1` defined nowhere, an allowance the report names and the check list does not.
+- **MedPanel `mp16`** (`c5a4e9a7`, record `541cca14`): 166 rows, no mismatch, no void, smallest margin 26.8 %, 707 tests. **MeterLink `lk19`** (`b1831cfe`, record `f3df6823`): 156 rows, the same, smallest margin 33 %, 686 tests. Their rounds are the only open item of the gate.

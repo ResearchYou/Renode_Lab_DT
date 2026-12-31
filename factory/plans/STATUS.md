@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 08:02
+Last update: 2026-12-31 08:34
 
 ## Clock
 
@@ -24,16 +24,13 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-chain-f` | persona round `aql27-l2` since 07:45 | last launch 09:45 |
-| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231.tsv` (MedPanel 1, 2, MeterLink 2, 1, UndaVerde 1 to 3, UnderDeck 1 to 3, each once its `PROMOTED` file exists; AquaLine 1 runs). **`~/lab-sessions/logs/sessions.max` is 4 with two workers: raise it by one for every worker that ends** | last launch 10:20 |
-| `factory-lk19` | MeterLink `lk19` (`b1831cfe`, 156 rows, one pod a level, out `~/lab-runs/lk19mx`), to about 08:15 | |
+| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231.tsv`: `mp16-l1` and `mp16-l2` run since 08:34; then MeterLink 2, 1, UndaVerde 1 to 3, UnderDeck 1 to 3, each once its `PROMOTED` file exists. **`~/lab-sessions/logs/sessions.max` is 4 with two workers: raise it by one for every worker that ends** | last launch 10:20 |
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each when the quota has room; `.reserve` keeps 6 GB and 4 CPU for workers and personas, to be lowered after 11:24. Waiting: UnderDeck `ud16` (`d950737e`), QuakeNet `qn25` level 2 (`c9089549`), VanGate `vg12` (`cb817b8c`), SkyPatch `sp21` (`2b1ee8b3`), `qn25` level 1, PressGuard `ps23` (`31162ad4`, 100 pod hours). PartiSafe goes before `ps23` once committed | |
 | `factory-uv18` | UndaVerde `uv18` (`5fb8d66a`, 136 rows, two pods a level, out `~/lab-runs/uv18mx`), since 07:26, to about 08:50 | |
-| `factory-mp16` | MedPanel `mp16` (`c5a4e9a7`, 166 rows, one pod a level, out `~/lab-runs/mp16mx`), to about 08:20 | |
 | `pb08` (`w294`) | PartiSafe build step 5, the mutants, flown; `~/lab-wt/partisafe-scn`, 16 pods at most; task `...45c4f28a-b086-4334-924d-1e840eee5630` | 10:35 |
 | `ss02` (`w295`) | SlideStage build step 1, `~/lab-wt/slidestage-scn`, 9 pods at most; task `...dc09a38a-62fd-42a7-8b3e-072aed5b058f` | 10:40 |
 
-Two workers and up to four persona sessions: six FEP streams, the limit. Briefs `~/lab-reports/20261226/briefs/` (next number `w298`), reports `~/lab-reports/20261226/<id>.md`.
+Two workers and up to four persona sessions: six FEP streams, the limit. Briefs `~/lab-reports/20261226/briefs/` (next number `w299`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
@@ -41,11 +38,11 @@ persona runs and one worker pod fill it.
 ## Next, in this order
 
 1. **The labkit 1.8.0 wave.** Common brief `w283-kit180-common.txt`, one file a scenario, ready to dispatch as streams free up, in this order:
-   `w290-yk18k` (YubiKey), `w291-hk18` (HALO), `w292-gk18` (GhostTag), `w293-bk18` (VoltChain). Task
-   text as `qk18`'s: read the common file, then the scenario's. The rest (PressGuard, AquaLine, GaraVoce, TideMark, ColdGate, TimeCage, GridSync, PinVault, CarpatSat, QuietTick, StackWatch, TurnKeeper,
+   `w290-yk18k` (YubiKey), `w291-hk18` (HALO), `w292-gk18` (GhostTag), `w293-bk18` (VoltChain), then `w298-qa28` (AquaLine, six sentences its personas stumbled over). Task
+   text as `qk18`'s: read the common file, then the scenario's. The rest (PressGuard, GaraVoce, TideMark, ColdGate, TimeCage, GridSync, PinVault, CarpatSat, QuietTick, StackWatch, TurnKeeper,
    SteadyCut) has no other reason for an image yet; their files are written when they have one. What is not out by 09:00 goes to Sonnet after 11:24.
-2. AquaLine is on `aql27`; open: its two rounds, which run.
-3. Back from the wave: MedPanel (`mp16` flies; when clean: counts in INSTRUCTOR.md 19 and 35 -> 20 and 36, registry, pack entry, two rounds) and MeterLink (`lk19` flies, 156 rows; when clean: registry, pack entry, two rounds).
+2. AquaLine `aql27` passes every item of the gate. Nothing owed before its next image.
+3. MedPanel `mp16` and MeterLink `lk19` are the images of record; owed: their rounds, which run or are next.
 4. `uv18` clean -> registry, pack entry, rounds on three levels (owed again: every statement changed). `ps23` the same, on four levels, with its node-log pairs.
 5. `qn25`, `ud16`, `vg12`, `sp21` clean -> margins, registry (`factory/bin/record-image`), pack check, rounds. Read `pb08`, `ss02`; commit and push; PartiSafe's image and matrix from the commit.
    CargoLog build step 4 is briefed in two parts, for the first free worker: `w296-cl07` (images, budgets), then `w297-cl08` (both statements).
