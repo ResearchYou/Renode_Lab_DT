@@ -343,5 +343,8 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > `pedestrian` failure names the presses without a walk. Levels 2 and 3 say more when their rounds are read.
 > Faults that wait for "an idle bus" (31 Dec 02:24): AquaLine's burst took the wait for an answer for idleness. Searched in every scenario tree: no other injects noise by silence (SkyPatch's raider waits 1 ms of radio silence, but it is an attacker and may collide).
 > UndaVerde 3, text of `uv18` (31 Dec 02:44): rules R1 to R10, R13, R14 in full; `MG`/`CG` spelled out in the reports; `preempt_group` at the call of `seq_aspects`; from when to when a cycle is not judged; an example of PREEMPT and RELEASE;
-> the hints name `centre.log`: the participant has it (`output/run1/`), the persona harness did not hand it over; repaired there (31 Dec 03:01).
-> UndaVerde 2, text of `uv18` (31 Dec 03:01): no PLAN, PREEMPT or RELEASE at this level; the grid error and the green wave with their sign; what the period of a flash is; the wait for the grid in R3 and R5; an example of `slew_ppm` late and early.
+> the hints name `centre.log`: the participant has it (`output/run1/`), the persona harness did not hand it over; repaired there (31 Dec 03:00).
+> UndaVerde 2, text of `uv18` (31 Dec 03:00): no PLAN, PREEMPT or RELEASE at this level; the grid error and the green wave with their sign; what the period of a flash is; the wait for the grid in R3 and R5; an example of `slew_ppm` late and early.
+
+> UndaVerde (31 Dec 03:12): `uv18` = `f2b7ac3e`, all text items above are in it. Rounds owed on the three levels when its matrix is clean.
+> Pack commands (31 Dec 03:12): YubiKey has its entry. StackWatch, SteadyCut, TimeCage, TurnKeeper and QuietTick have a command and no entry (`w277-pk-five`); HALO has none (`w276-pk-halo`); GaraVoce and VoltChain have none (briefs to write).

@@ -5206,3 +5206,16 @@ fallback rule); I did the rest of the queue myself.
   sleeping needs 20 s and about 74 s. Its last two level 2 packs were lost with the worker (its `lab` clients ended with its session and took the pods along); I fly them again on an image built from the commit (`~/lab-runs/pb06d`).
   A worker's long batch has to come back before the worker ends, or be started by me.
 - 02:38: MeterLink 2: 8 of 8 old submissions repeat on `lk18-l2`.
+
+## 31 Dec 03:12: UndaVerde read at all three levels, `uv18` written; PartiSafe's level 2 numbers; YubiKey's pack proved
+
+- **UndaVerde 2 (`uv17-l2`)**: 6 of 6, two at the first judged run, minutes 26 to 107, hints for one, no void run, 0 replay suspects. All four who failed failed on the wait for the corridor's zero, missed by a few milliseconds: a whole
+  cycle more (18934 ms for 9469). That is the level's subject. With levels 1 and 3 all 18 sessions passed.
+- **`uv18`** (`f2b7ac3e`, 241 tests, kit 1.7.2): every level gives its rules in full, messages name lamps, press times and early or late, examples for `clearance_ms` and `slew_ppm`, the cycles a preemption takes out of the judgement.
+  No verdict changes. Armed behind QuakeNet's flight: 130 rows.
+- **Persona harness, a fault of ours**: a run's subdirectories (`output/run1/centre.log`) were not handed to the personas, though the lab gives them and UndaVerde's hints send people there. Repaired (221 tests). UndaVerde, TimeCage, VanGate
+  2 and 3, SkyPatch, QuakeNet and UnderDeck leave such logs, so their earlier rounds were played with less to read than a participant has: passes stand, minutes and complaints about the report are on the hard side.
+- **PartiSafe 2** on the image of `518eb1ac`: reference and pair pass with equal bench logs (17 to 18 s of processor time), 20 untouched starters score 2 of 39, two right supervisors that never sleep pass with 63 s of 140 s. The first
+  budget (60 s) would have voided both. Committed (`21fd84f4`).
+- **YubiKey**: the pack of `yk19` is what its commit gives, 26, 45 and 29 labels equal; entry in `pack-commands.yaml`.
+- AquaLine `aql27` flies since 03:05 instead of 03:30: no persona session was left to make room for.
