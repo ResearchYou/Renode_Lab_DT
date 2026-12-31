@@ -103,6 +103,11 @@ below holds and the evidence is in the branch.
   (sp09-a-trial-cut). The macro also runs on a reset the firmware requests (sp09-a-trial-bad) and on a
   watchdog reset (s1-probe-4). Renode 1.15.3 and the nRF52840 are not measured. `cpu Reset` keeps
   the RAM as well.
+- The twin has no memory the board lacks. Renode's `stm32f4.repl` maps 256 MiB at 0x60000000 (`fsmcBank1`) and two writable ROM
+  banks (`rom1`, `rom2`), all writable and executable: a wild jump slides through zeros until the pod is killed for its memory
+  (UndaVerde at 1.4 and at 3 GiB), a wild pointer writes there unseen, and state kept there outlives a power cut. The script takes them away after the
+  platform is loaded (`sysbus Unregister sysbus.fsmcBank1`); then the same firmware fails `run-completes` after 19 s with the address
+  in the message (`uvm-l1`). Every scenario flies a mutant `jump_to_nowhere`.
 - A model's `Reset()` lowers every interrupt line and empties every queue. (Renode's STMCAN did neither: a frame pending at a
   power cut left the line high, the restarted firmware got no edge and never received again, at 1 seed in about 200.)
 - `LoadELF` loads by **physical** address and zero-fills each segment's

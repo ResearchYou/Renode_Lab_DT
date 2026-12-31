@@ -660,7 +660,7 @@ def test_difficulty_with_a_round_lacking_the_new_keys() -> None:
     assert words == "d2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0"
 
 
-def round_of(tag: str, level: str, untroubled: int = 0) -> dict:
+def round_of(tag: str, level: str | None, untroubled: int = 0) -> dict:
     return {"tag": tag, "level": level, "sessions": 2, "first_run_passes_no_hint": untroubled,
             "first_run_passes": untroubled, "passed_in_budget": 2, "hints_taken": 0}
 
@@ -680,6 +680,9 @@ def carried(old: str, new: str, same: int = 9) -> dict:
     # e3-l2 is a pilot on an image that was not promoted (GhostTag's gt27-l2 hid gt26-l2, 31 December)
     ([round_of("e2-l1", "1"), round_of("e2-l2", "2"), round_of("e3-l2", "2", 2)], [], "PASS", "e2-l2: 2 of 2"),
     ([round_of("e2-l1", "1"), round_of("e1-l2", "2"), round_of("e3-l2", "2")], [carried("e1-l2", "e2-l2")], "PASS", "counts for e2-l2"),
+    # a round of the time when tags named no level (QuakeNet's qn21, repeated on qn24-l1)
+    ([round_of("e1", None), round_of("e2-l2", "2")], [carried("e1", "e2-l1")], "PASS", "counts for e2-l1"),
+    ([round_of("e1", None), round_of("e2-l2", "2")], [carried("e1", "e2-l1", 8)], "UNKNOWN", "1 of 9 judged runs do not"),
 ])
 def test_every_level_needs_a_round_that_counts(rounds: list, carry: list, status: str, words: str) -> None:
     entry = {"rounds": rounds, "carried": carry, "persona_images": ["e2-l1", "e2-l2"], "images": {"1": "e2-l1", "2": "e2-l2"}}

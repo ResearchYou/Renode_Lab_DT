@@ -12,7 +12,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | HALO | record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 5c33cd9 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| QuakeNet | record 8812fa3 (audit/quakenet), level 1: qn24-l1, level 2: qn24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| QuakeNet | record 8812fa3 (audit/quakenet), level 1: qn24-l1, level 2: qn24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 7532017 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record af290b3 (audit/vangate), level 1: vg11-l1, level 2: vg11-l2, level 3: vg11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record eb97492 (dev/yubikey-l3-statement), level 2: yk19-l2, level 3: yk19, level 4: yk19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -308,7 +308,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 1 of 13 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 2: PASS. scenario.yaml baseline: 1 of 13 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **UNKNOWN**. no round counts for level 1 (qn24-l1); qn24-l2: 3 of 4 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 4 sessions
+- (g) ceiling and floor: **PASS**. qn21: 6 of 6 passed in budget, 4 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (counts for qn24-l1: the participant sees the same bytes, and all 9 judged runs get the same verdict there); qn24-l2: 5 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 6 of 6 sessions
 - (h) reference margin: **PASS**. measured on qn24-l1, qn24-l2; smallest margin: pick-accuracy pick against the P arrival 26% (worst 73.641, limit 100.0 ms, 4 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:46; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:43; run-completes is a check

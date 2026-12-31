@@ -368,3 +368,8 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > level 2's own table of terms; kit 1.8.0 with `participants="n[1-6]"`.
 > labkit 1.8.0 (31 Dec 06:10): done (`101caa61`). Names for `participants=` in LEDGER 06:10. CargoLog takes the kit with its first image (step 4).
 > MeterLink 1 (31 Dec 06:10): FAIL-EASY a second time and left so; not quoted as a measure of difficulty. "Length" of a message is the body's; the accepted answer to a disconnect is empty; the body limit of 68 against 64 bytes of information.
+
+> Memory the board lacks (31 Dec 06:41): `fsmcBank1`, `rom1`, `rom2` of Renode's `stm32f4.repl` go with the next image of every scenario on that platform. Done: SkyPatch and CargoLog (since their first image), UndaVerde (`5fb8d66a`). In the briefs of the
+> labkit 1.8.0 wave: QuakeNet, MedPanel, MeterLink, VanGate, UnderDeck, YubiKey, HALO. Later: GaraVoce, TideMark, ColdGate, TimeCage, GridSync, QuietTick, StackWatch, TurnKeeper, SteadyCut, PartiSafe (before its matrix) and CarpatSat (`obc` only: the
+> bus and the radio machine keep their plan in the bank). GhostTag and PinVault are nRF52840: not concerned. VoltChain, PressGuard, AquaLine load platforms of their own: to be read.
+> StackWatch: `plain_loop` is a patch now (`089b3c09`), it and `settle10` fly with the next matrix.

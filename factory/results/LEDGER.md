@@ -5279,7 +5279,7 @@ fallback rule); I did the rest of the queue myself.
 - **QuakeNet 2 (`qn24-l2`)**, four of six read: all passed at the first judged run, 73 to 252 minutes, each after a failed local check. All four lost 15 to 25 minutes on the same thing, and it is ours: the statement tells them to copy level 2's test file, header and
   Makefile from `problem/level2/` into `firmware/`. The starter has to hold them.
 
-## 31 Dec 06:22: the wave "every scenario on labkit 1.8.0" begins
+## 31 Dec 06:19: the wave "every scenario on labkit 1.8.0" begins
 
 - **Base image `kit1.8.0`** (`sha256:e8a16c33…`, from `101caa61`): in a pod as root the sandbox self-test gives 13 of 13 rows and the kit 312 of 312 tests. BuildKit had stood still for half an hour because its garbage collection
   ran on the HDD; nothing was restarted, both waiting builds went through at 06:05.
@@ -5287,6 +5287,17 @@ fallback rule); I did the rest of the queue myself.
   the pack made from `f2b7ac3e` was never flown.
 - **One brief for the rest** (`w283-kit180-common.txt`) and one short file a scenario with its machines, its text items from the persona rounds and its list of files. Out: `qk18` (QuakeNet; also ships level 2's test files in the starter, the 15 to 25 minutes all six
   personas lost) and `mk18` (MedPanel). Written: MeterLink, SkyPatch, UnderDeck, VanGate, YubiKey, HALO, GhostTag, VoltChain.
-- **Pack commands** (`pk-five`, 10 minutes, no pods): StackWatch, SteadyCut, TimeCage, TurnKeeper and QuietTick can be packed again from one command; every flown tree equals the generated one. One finding: StackWatch's EXPECTED names `plain_loop`, which had flown
+- **Pack commands** (`pk-five`, 10 minutes, no pods): StackWatch, SteadyCut, TimeCage, TurnKeeper and QuietTick can be packed again from one command; every flown tree of their 385 labels equals the generated one (the message of `ee44294d` says 241: a slip). One finding: StackWatch's EXPECTED names `plain_loop`, which had flown
   from a scratch directory and was not in the repository. It is a patch now, byte for byte the flown tree. HALO and GaraVoce are the last two without an entry.
 - **QuakeNet 1**: the nine judged runs of `qn21`'s round repeat on `qn24-l1` (same bytes for the participant), so its round carries over. **QuakeNet 2**, fifth persona: passed at the first judged run, 96 minutes, the same remark about the copy.
+
+## 31 Dec 06:41: the first multi-machine jump did not abort, because the twin has memory the board lacks
+
+- **Found by a three-row proof before UndaVerde's matrix.** labkit 1.8.0 had been flown with one machine and CargoLog's platform only. On UndaVerde the mutant `jump_to_nowhere` was killed for its memory at 1.4 GiB and again at 3 GiB, without an abort line in Renode's log:
+  a row without a verdict, and for a participant a void run. Cause: Renode's `stm32f4.repl` maps 256 MiB of writable, executable memory at 0x60000000 (`fsmcBank1`), which the Discovery board does not have; the four processors slid through zeros, about 10 MB a second.
+- **Repair** (`5fb8d66a`, three new tests): the graded script unregisters `fsmcBank1`, `rom1` and `rom2` on every controller. The same firmware now fails `run-completes` alone, 19.5 s after Renode started, with the address and the usual causes; the reference passes (170 s, as before).
+- **It is wider than this mutant**: a wild pointer into that bank did no visible harm on the twin, and state kept there outlived a power cut (the finding of 30 December for CarpatSat and StackWatch). SkyPatch and CargoLog had taken the bank away for their own reasons; now it is a rule of the contract
+  (section 3) and in the brief of the wave. The three workers already out were told while they worked. The queue flies `5fb8d66a`; `7fd05f78` was never flown.
+- **QuakeNet is through the gate**: level 1 by the carried round, level 2 by `qn24-l2` (6 of 6 at the first judged run, 73 to 252 minutes, five inside the budget, no hint, each after a failed local check). The gate had not counted the carried round because the
+  tag `qn21` names no level; repaired, two tests (325). Open in the gate: AquaLine 2 (waits for `aql27`) and MeterLink's FAIL-EASY.
+- `qk18` stopped at its first step, rightly: `docs/margins.json` of QuakeNet rests on three draws at level 2 where its own test wants four. My commit `8812fa3c` had not been followed by a run of the whole suite. Three more seeds fly now (`qn24-l2-margins`).

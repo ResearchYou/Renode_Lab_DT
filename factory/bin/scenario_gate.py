@@ -292,13 +292,16 @@ def last_rounds(entry: dict[str, Any]) -> list[dict[str, Any]]:
     """The last round, or the last round of each level when that round's image tag names one.
 
     At a level the last round that counts (on a judged image, or repeated there) goes before a later one on another image:
-    a pilot of a change that was never promoted takes nothing from the round on the image of record."""
-    rounds = entry["rounds"]
+    a pilot of a change that was never promoted takes nothing from the round on the image of record.
+    A round whose tag names no level (QuakeNet's `qn21`) has the level of the image it was repeated on."""
+    level_of = {tag: level for level, tag in entry["images"].items()}
+    repeated = {c["from"]: level_of[c["to"]] for c in entry.get("carried", []) if c["to"] in level_of}
+    rounds = [r if r["level"] else r | {"level": repeated.get(r["tag"])} for r in entry["rounds"]]
     if not rounds:
         return []
     if rounds[-1]["level"] is None:
         return [rounds[-1]]
-    judged = set(entry["images"].values())
+    judged = set(level_of)
     counts = judged | {c["from"] for c in entry.get("carried", []) if c["to"] in judged and c["carried"]}
     last = {r["level"]: r for r in rounds if r["level"]}
     last |= {r["level"]: r for r in rounds if r["level"] and r["tag"] in counts}

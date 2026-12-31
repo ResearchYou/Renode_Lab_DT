@@ -254,7 +254,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
 | QuakeNet | `qn21` | 6 | 6 | 6 | 98.8 | 65.8 | 1 | 0 | 4 |
 | QuakeNet | `qn21-l2` | 6 | 6 | 6 | 94.8 | 64.2 | 0 | 0 | 4 |
-| QuakeNet | `qn24-l2` (current) | 4 | 4 | 3 | 136.7 | 65 | 0 | 0 | 4 |
+| QuakeNet | `qn24-l2` (current) | 6 | 6 | 5 | 111.3 | 67.9 | 0 | 0 | 6 |
 | SkyPatch | `sp19-l1` (current) | 6 | 6 | 6 | 71.7 | 68.8 | 0 | 0 | 3 |
 | VanGate | `vg09-l1` | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
 | VanGate | `vg09-l2` | 6 | 6 | 5 | 52.6 | 74.6 | 0 | 1 | 4 |
