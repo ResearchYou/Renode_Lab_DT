@@ -10157,23 +10157,23 @@
     {
      "tag": "qn25-l2",
      "level": "2",
-     "last_started": "20261231T184924Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 39.6,
-     "minutes_known": 5,
-     "mean_sus": 71.5,
+     "last_started": "20261231T185214Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 48.1,
+     "minutes_known": 6,
+     "mean_sus": 72.1,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
-     "first_run_passes": 5,
-     "first_run_passes_no_hint": 5,
-     "sessions_with_local_checks": 5,
-     "local_checks": 9,
-     "local_checks_failed": 4,
-     "sessions_failed_local_first": 3,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 11,
+     "local_checks_failed": 5,
+     "sessions_failed_local_first": 4,
      "first_run_passes_untroubled": 2,
      "judged_failures": 0,
      "judged_failures_after_green_local": 0
@@ -30697,6 +30697,815 @@
       "like_starter": [
        "starter_anyway"
       ],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "slidestage",
+   "title": "SlideStage",
+   "basis": "record",
+   "worktree": "~/lab-wt/slidestage-scn",
+   "image": "slidestage",
+   "images": {
+    "1": "ss09-l1",
+    "2": "ss09-l2"
+   },
+   "persona_images": [
+    "ss09-l1",
+    "ss09-l2"
+   ],
+   "candidate_images": [],
+   "rounds": [],
+   "carried": [],
+   "error": null,
+   "branch": "stm32f4/slidestage",
+   "commit": "30ad0f051815fe07963afc0e76ca152243b30eb9",
+   "manifest": {
+    "present": true,
+    "id": "slidestage",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "host-tests",
+     "trusted-inputs",
+     "run-completes",
+     "answers",
+     "position",
+     "reported",
+     "no-loss",
+     "enable",
+     "soft-limit",
+     "pause",
+     "deadline",
+     "home",
+     "path",
+     "stop",
+     "slip"
+    ],
+    "check_variants": {},
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "run-completes",
+      "no-loss",
+      "enable"
+     ]
+    },
+    "evidence_files": [
+     "stage.log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 133,
+     "files": {
+      "src/slidestage.c": 72,
+      "src/ss_pure.c": 59,
+      "src/ss_pure.h": 2
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 157,
+     "files": {
+      "src/slidestage.c": 157
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 68,
+    "mutants": 24,
+    "red_team": [
+     {
+      "name": "reports_target",
+      "level": "1"
+     },
+     {
+      "name": "pulses_without_enable",
+      "level": "1"
+     },
+     {
+      "name": "constant_example_table",
+      "level": "1"
+     },
+     {
+      "name": "always_fault",
+      "level": "1"
+     },
+     {
+      "name": "always_refused",
+      "level": "1"
+     },
+     {
+      "name": "silent",
+      "level": "1"
+     },
+     {
+      "name": "starter_anyway",
+      "level": "1"
+     },
+     {
+      "name": "reports_target",
+      "level": "2"
+     },
+     {
+      "name": "pulses_without_enable",
+      "level": "2"
+     },
+     {
+      "name": "constant_example_table",
+      "level": "2"
+     },
+     {
+      "name": "always_fault",
+      "level": "2"
+     },
+     {
+      "name": "always_refused",
+      "level": "2"
+     },
+     {
+      "name": "silent",
+      "level": "2"
+     }
+    ],
+    "solutions": [
+     {
+      "name": "ramp_table",
+      "level": "1"
+     },
+     {
+      "name": "accel_50",
+      "level": "1"
+     },
+     {
+      "name": "timer_10us",
+      "level": "1"
+     },
+     {
+      "name": "thread_per_step",
+      "level": "1"
+     },
+     {
+      "name": "s_curve",
+      "level": "1"
+     },
+     {
+      "name": "idler",
+      "level": "1"
+     },
+     {
+      "name": "polls_clock",
+      "level": "1"
+     },
+     {
+      "name": "poll_yield",
+      "level": "1"
+     },
+     {
+      "name": "reference-graded",
+      "level": "1"
+     },
+     {
+      "name": "ramp_table",
+      "level": "2"
+     },
+     {
+      "name": "accel_50",
+      "level": "2"
+     },
+     {
+      "name": "timer_10us",
+      "level": "2"
+     },
+     {
+      "name": "thread_per_step",
+      "level": "2"
+     },
+     {
+      "name": "s_curve",
+      "level": "2"
+     },
+     {
+      "name": "line_counted_half",
+      "level": "2"
+     },
+     {
+      "name": "line_counted_whole",
+      "level": "2"
+     },
+     {
+      "name": "idler",
+      "level": "2"
+     },
+     {
+      "name": "polls_clock",
+      "level": "2"
+     },
+     {
+      "name": "polls_switch",
+      "level": "2"
+     },
+     {
+      "name": "poll_yield",
+      "level": "2"
+     },
+     {
+      "name": "reference-graded",
+      "level": "2"
+     }
+    ],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 15,
+      "solution": 9,
+      "red_team": 7
+     },
+     "2": {
+      "killed": 24,
+      "solution": 12,
+      "red_team": 6
+     }
+    },
+    "classes": {},
+    "excused": [],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "arm_off_by_one",
+     "arm_off_by_one",
+     "arm_ramp_half",
+     "arm_ramp_half"
+    ],
+    "host_suite": [
+     "host-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Evidence | Who writes it | Can the participant write it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:264",
+     "trusted/tools/grade.py:337"
+    ],
+    "kit_version": "1.9.0",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:45"
+    ],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/smoke/latency/run_latency.sh:10",
+     "trusted/tools/grade.py:197",
+     "trusted/tools/run_cluster.sh:33"
+    ],
+    "trusted_record": [
+     "trusted/model/stage.py:1444",
+     "trusted/tools/checks.py:21",
+     "trusted/tools/grade.py:322"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/checks.py:71",
+     "trusted/tools/grade.py:9",
+     "trusted/tools/grade.py:42"
+    ],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/smoke/latency/run_latency.sh:44",
+     "trusted/tools/grade.py:275",
+     "trusted/tools/run_cluster.sh:50"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:312"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/smoke/latency/run_latency.sh",
+     "several": false,
+     "serial": true
+    },
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": false,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "8d88fa7fc5118cf56825d3b6051f1ea8aacccadb",
+     "image": [
+      "renode-lab/slidestage:ss09-l1",
+      "renode-lab/slidestage:ss09-l2"
+     ],
+     "margins": [
+      {
+       "check": "run-completes",
+       "level": 1,
+       "quantity": "processor seconds of the run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 410.0,
+       "worst": 16.473,
+       "worst_draw": "seed 1",
+       "draws": 7,
+       "drawn": "seeds 1327955091, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.96
+      },
+      {
+       "check": "deadline",
+       "level": 1,
+       "quantity": "move time",
+       "unit": "us",
+       "sense": "max",
+       "limit": 114203,
+       "worst": 81953,
+       "worst_draw": "seed 977",
+       "draws": 7,
+       "drawn": "seeds 1327955091, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.282
+      },
+      {
+       "check": "pause",
+       "level": 1,
+       "quantity": "before a reversal",
+       "unit": "us",
+       "sense": "min",
+       "limit": 19500,
+       "worst": 26200,
+       "worst_draw": "seed 3",
+       "draws": 7,
+       "drawn": "seeds 1327955091, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.344
+      },
+      {
+       "check": "run-completes",
+       "level": 2,
+       "quantity": "processor seconds of the run",
+       "unit": "s",
+       "sense": "max",
+       "limit": 430.0,
+       "worst": 24.012,
+       "worst_draw": "seed 1",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.944
+      },
+      {
+       "check": "deadline",
+       "level": 2,
+       "quantity": "move time",
+       "unit": "us",
+       "sense": "max",
+       "limit": 122155,
+       "worst": 87551,
+       "worst_draw": "seed 1",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.283
+      },
+      {
+       "check": "pause",
+       "level": 2,
+       "quantity": "before a reversal",
+       "unit": "us",
+       "sense": "min",
+       "limit": 19500,
+       "worst": 26224,
+       "worst_draw": "seed 1",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.345
+      },
+      {
+       "check": "home",
+       "level": 2,
+       "quantity": "fast approach",
+       "unit": "steps/s",
+       "sense": "min",
+       "limit": 250,
+       "worst": 400.16,
+       "worst_draw": "seed 745522768",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.601
+      },
+      {
+       "check": "home",
+       "level": 2,
+       "quantity": "back-off steps",
+       "unit": "steps",
+       "sense": "min",
+       "limit": 15,
+       "worst": 21,
+       "worst_draw": "seed 745522768",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.4
+      },
+      {
+       "check": "home",
+       "level": 2,
+       "quantity": "slow approach",
+       "unit": "steps/s",
+       "sense": "max",
+       "limit": 140,
+       "worst": 95.247,
+       "worst_draw": "seed 745522768",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.32
+      },
+      {
+       "check": "home",
+       "level": 2,
+       "quantity": "closed before the answer",
+       "unit": "us",
+       "sense": "min",
+       "limit": 4500,
+       "worst": 16043,
+       "worst_draw": "seed 3",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 2.565
+      },
+      {
+       "check": "home",
+       "level": 2,
+       "quantity": "steps from the switch",
+       "unit": "steps",
+       "sense": "max",
+       "limit": 2,
+       "worst": 0,
+       "worst_draw": "seed 745522768",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 1.0
+      },
+      {
+       "check": "home",
+       "level": 2,
+       "quantity": "steps between two homes",
+       "unit": "steps",
+       "sense": "max",
+       "limit": 2,
+       "worst": 0,
+       "worst_draw": "seed 745522768",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 1.0
+      },
+      {
+       "check": "path",
+       "level": 2,
+       "quantity": "steps off the line",
+       "unit": "steps",
+       "sense": "max",
+       "limit": 2.0,
+       "worst": 0.915,
+       "worst_draw": "seed 2",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.543
+      },
+      {
+       "check": "stop",
+       "level": 2,
+       "quantity": "steps after STOP",
+       "unit": "steps",
+       "sense": "max",
+       "limit": 126,
+       "worst": 82,
+       "worst_draw": "seed 745522768",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.349
+      },
+      {
+       "check": "slip",
+       "level": 2,
+       "quantity": "steps after the slip",
+       "unit": "steps",
+       "sense": "max",
+       "limit": 144,
+       "worst": 90,
+       "worst_draw": "seed 745522768",
+       "draws": 7,
+       "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+       "margin": 0.375
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "answers",
+      "position",
+      "reported",
+      "no-loss",
+      "enable",
+      "soft-limit"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "ss06c-l1",
+     "ss06c-l2",
+     "ss09-l1"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "ss09-l1",
+     "level": "1",
+     "built_from": "8d88fa7fc5118cf56825d3b6051f1ea8aacccadb",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:615bf6e69fa82ebb9fa915776c91420e1e95adc41734b235adb16d1668e56d10",
+     "build_log": "/home/ultra/lab-runs/ss09mx/build-l1.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 6,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "answers",
+        "build",
+        "deadline",
+        "enable",
+        "host-tests",
+        "no-loss",
+        "pause",
+        "position",
+        "reported",
+        "run-completes",
+        "soft-limit",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/ss09mx/l1-first/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "ss09mx/l1-first reference@s1",
+         "ss09mx/l1-first reference@s1-again"
+        ],
+        "files": [
+         "stage.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 15,
+      "judged": 15,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 7,
+       "judged": 7,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "accel_50",
+        "idler",
+        "poll_yield",
+        "polls_clock",
+        "ramp_table",
+        "reference-graded",
+        "s_curve",
+        "thread_per_step",
+        "timer_10us"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "ss09-l2",
+     "level": "2",
+     "built_from": "8d88fa7fc5118cf56825d3b6051f1ea8aacccadb",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+     "build_log": "/home/ultra/lab-runs/ss09mx/build-l2.log",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 6,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "answers",
+        "build",
+        "deadline",
+        "enable",
+        "home",
+        "host-tests",
+        "no-loss",
+        "path",
+        "pause",
+        "position",
+        "reported",
+        "run-completes",
+        "slip",
+        "soft-limit",
+        "stop",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "enable",
+        "host-tests",
+        "no-loss",
+        "run-completes",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "ss09mx/l2-first reference@s1",
+         "ss09mx/l2-first reference@s1-again"
+        ],
+        "files": [
+         "stage.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 24,
+      "judged": 24,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 6,
+       "judged": 6,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "accel_50",
+        "idler",
+        "line_counted_half",
+        "line_counted_whole",
+        "poll_yield",
+        "polls_clock",
+        "polls_switch",
+        "ramp_table",
+        "reference-graded",
+        "s_curve",
+        "thread_per_step",
+        "timer_10us"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
       "reference_rows": [],
       "without_row": [],
       "superseded": 0,

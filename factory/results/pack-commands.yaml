@@ -773,3 +773,21 @@ scenarios:
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/cargolog:cl10-l2
+  SlideStage:
+    worktree: ~/lab-wt/slidestage-scn
+    commit: 30ad0f051815fe07963afc0e76ca152243b30eb9
+    generator: 'python3 -B tests/pack.py {level} {out} --seeds 3,977,4242'
+    note: 'levels 1-2, one pack a level; the images are of 8d88fa7f; flown in two parts: ss09mx, ss09s (the stubs at both seeds)'
+    levels:
+      1:
+        pack: ~/lab-runs/ss09s/pack-full/l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/slidestage:ss09-l1
+      2:
+        pack: ~/lab-runs/ss09s/pack-full/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/slidestage:ss09-l2

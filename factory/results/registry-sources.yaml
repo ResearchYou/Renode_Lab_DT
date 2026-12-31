@@ -182,3 +182,10 @@ scenarios:
     replay:    {past_red_suite: CL_RUN_ANYWAY=1, seed: CL_SEED}
     # 31 Dec: cl10, the first images of record: both matrices clean (146 rows), least margin 52 %.
     record:    {worktree: ~/lab-wt/cargolog-scn, ref: 8baa4016, images: {1: cl10-l1, 2: cl10-l2}}
+  slidestage:
+    title: SlideStage
+    personas: slidestage
+    image: slidestage
+    replay:    {past_red_suite: SS_RUN_ANYWAY=1, seed: SS_SEED}
+    # 31 Dec: ss09, the first images of record: both matrices clean (160 rows), least margin 28 %.
+    record:    {worktree: ~/lab-wt/slidestage-scn, ref: 30ad0f05, images: {1: ss09-l1, 2: ss09-l2}}

@@ -32,6 +32,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | TurnKeeper | record 57b876c (turnkeeper/scenario), level 1: bn08-l1, level 2: bn08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | SteadyCut | record 2e8f677 (steadycut/scenario), level 1: mt07-l1, level 2: mt07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CargoLog | record 8baa401 (stm32f4/cargolog), level 1: cl10-l1, level 2: cl10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| SlideStage | record 30ad0f0 (stm32f4/slidestage), level 1: ss09-l1, level 2: ss09-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -101,6 +102,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | SteadyCut | 2e8f677 | 2 | `mt07-l2` | d11eeace7d50 | 9b1108e | no, but nothing that goes into the image differs |
 | CargoLog | 8baa401 | 1 | `cl10-l1` | e4b702b9d39e | bafa73a | no, but nothing that goes into the image differs |
 | CargoLog | 8baa401 | 2 | `cl10-l2` | 0f1174115dc1 | bafa73a | no, but nothing that goes into the image differs |
+| SlideStage | 30ad0f0 | 1 | `ss09-l1` | 615bf6e69fa8 | 8d88fa7 | no, but nothing that goes into the image differs |
+| SlideStage | 30ad0f0 | 2 | `ss09-l2` | 6c8bb3684da3 | 8d88fa7 | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 14e3b87 (dev/aqualine-sched), level 1: aql27-l1, level 2: aql27-l2
 
@@ -314,7 +317,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 1 of 13 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 2: PASS. scenario.yaml baseline: 1 of 13 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **UNKNOWN**. no round counts for level 1 (qn25-l1); qn25-l2: 5 of 5 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 5 sessions
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 1 (qn25-l1); qn25-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions
 - (h) reference margin: **PASS**. measured on qn25-l1, qn25-l2; smallest margin: pd-accuracy Pd against the true one, logarithm of the ratio 25% (worst 0.3021, limit 0.4055 ln, 6 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:46; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:43; run-completes is a check
@@ -871,3 +874,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (m) repeatable: **PASS**.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; cl10-l1: cl10mx/l1-first reference@s1 and cl10mx/l1-first reference@s1-again left the same evidence: cargo.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; cl10-l2: cl10mx/l2-first reference@s1 and cl10mx/l2-first reference@s1-again left the same evidence: cargo.log
+
+## SlideStage: record 30ad0f0 (stm32f4/slidestage), level 1: ss09-l1, level 2: ss09-l2
+
+- (a) size: **PASS**.
+  - level 1: PASS. 133 typed lines (firmware to reference/firmware-l1); limit 250
+  - level 2: PASS. 157 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+- (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Who writes it / Can the participant write it? /
+- (c) mutants: **PASS**.
+  - level 1: PASS. 15 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 7 red-team rows, 9 solutions
+  - level 2: PASS. 24 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 6 red-team rows, 12 solutions
+- (d) host/target split: **PASS**. 4 patches with an __arm__ branch: arm_off_by_one, arm_off_by_one, arm_ramp_half, arm_ramp_half
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:264, trusted/tools/grade.py:337
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 6 of 16 checks, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (h) reference margin: **PASS**. measured on ss09-l1, ss09-l2; smallest margin: deadline move time 28% (worst 81953, limit 114203 us, 7 draws)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:45; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/checks.py:71, trusted/tools/grade.py:9, trusted/tools/grade.py:42; run-completes is a check
+- (k) image = commit: **PASS**.
+  - level 1: PASS. ss09-l1 = commit 8d88fa7, digest 615bf6e69fa8 (as the caller of lab build said); not the head 30ad0f0, but nothing that goes into the image differs
+  - level 2: PASS. ss09-l2 = commit 8d88fa7, digest 6c8bb3684da3 (as the caller of lab build said); not the head 30ad0f0, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. ss09-l1 615bf6e69fa8: reference passed 6, starter failed 2, 15 of 15 mutants judged; 7 of 7 red-team rows judged; solutions passed: accel_50, idler, poll_yield, polls_clock, ramp_table, reference-graded, s_curve, thread_per_step, timer_10us
+  - level 2: PASS. ss09-l2 6c8bb3684da3: reference passed 6, starter failed 2, 24 of 24 mutants judged; 6 of 6 red-team rows judged; solutions passed: accel_50, idler, line_counted_half, line_counted_whole, poll_yield, polls_clock, polls_switch, ramp_table, reference-graded, s_curve, thread_per_step, timer_10us
+- (m) repeatable: **PASS**.
+  - level 1: PASS. one machine, created in trusted/smoke/latency/run_latency.sh, trusted/tools/gen_resc.py; ss09-l1: ss09mx/l1-first reference@s1 and ss09mx/l1-first reference@s1-again left the same evidence: stage.log
+  - level 2: PASS. one machine, created in trusted/smoke/latency/run_latency.sh, trusted/tools/gen_resc.py; ss09-l2: ss09mx/l2-first reference@s1 and ss09mx/l2-first reference@s1-again left the same evidence: stage.log

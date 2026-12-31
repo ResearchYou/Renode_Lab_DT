@@ -35,6 +35,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | TurnKeeper | record | `turnkeeper/scenario` | `57b876c` | 22 | L1: 2, L2: 2 | L1: 174, L2: 161 | n/a | 48 (L1: 28 killed, 4 red_team, 8 solution; L2: 18 killed, 4 red_team, 13 solution, 2 survives) |
 | SteadyCut | record | `steadycut/scenario` | `2e8f677` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 26 (L1: 2 host_only, 12 killed, 1 red_team, 3 solution, 1 survives; L2: 1 host_only, 24 killed, 1 red_team, 6 solution, 1 survives) |
 | CargoLog | record | `stm32f4/cargolog` | `8baa401` | 16 | L1: 2, L2: 14 | L1: 239, L2: 93 | n/a | 26 (L1: 15 killed, 6 red_team, 8 solution; L2: 19 killed, 7 red_team, 14 solution) |
+| SlideStage | record | `stm32f4/slidestage` | `30ad0f0` | 16 | L1: 2, L2: 6 | L1: 133, L2: 157 | n/a | 24 (L1: 15 killed, 7 red_team, 9 solution; L2: 24 killed, 6 red_team, 12 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -110,6 +111,8 @@ judged tree, from its own copy or from the name of the base image.
 | SteadyCut | 2 | `mt07-l2` | 9b1108e | d11eeace7d50 | 1.6.1 | 25 of 25 | 4 of 4 | 26 of 26 | 0 | 0 |
 | CargoLog | 1 | `cl10-l1` | bafa73a | e4b702b9d39e | 1.9.0 | 6 of 6 | 2 of 2 | 15 of 15 | 0 | 0 |
 | CargoLog | 2 | `cl10-l2` | bafa73a | 0f1174115dc1 | 1.9.0 | 6 of 6 | 2 of 2 | 19 of 19 | 0 | 0 |
+| SlideStage | 1 | `ss09-l1` | 8d88fa7 | 615bf6e69fa8 | 1.9.0 | 6 of 6 | 2 of 2 | 15 of 15 | 0 | 0 |
+| SlideStage | 2 | `ss09-l2` | 8d88fa7 | 6c8bb3684da3 | 1.9.0 | 6 of 6 | 2 of 2 | 24 of 24 | 0 | 0 |
 
 ## Task size per file
 
@@ -175,6 +178,8 @@ judged tree, from its own copy or from the name of the base image.
 | SteadyCut | 2 | firmware with levels/2/firmware | 65 | `src/steadycut.c` 51, `src/sc_pure.c` 14 |
 | CargoLog | 1 | firmware | 239 | `src/cl_pure.c` 103, `src/cl_ftl.c` 102, `src/cl_flash.c` 32, `src/cl_flash.h` 2 |
 | CargoLog | 2 | firmware with levels/2/firmware | 93 | `src/cl_ftl.c` 93 |
+| SlideStage | 1 | firmware | 133 | `src/slidestage.c` 72, `src/ss_pure.c` 59, `src/ss_pure.h` 2 |
+| SlideStage | 2 | firmware with levels/2/firmware | 157 | `src/slidestage.c` 157 |
 
 ## Checks and baseline
 
@@ -207,6 +212,7 @@ baseline is given per level).
 - TurnKeeper: **build**, host-tests, **trusted-inputs**, run-completes, idle, frame-check, retry, search, new-master, lost-token, sole, poll-rate, ignores, turn, token, poll-answer, reply, postponed, deferred, outbox, one-frame, frame-gap
 - SteadyCut: **build**, host-tests, **trusted-inputs**, run-completes, no-start, commutation, speed-band, stop, stall-trip, hall-trip, restart, peak-current, over-current-time, overshoot, idle
 - CargoLog: **build**, host-tests, **trusted-inputs**, run-completes, answers, stored, program-once, marks, durable, torn, correct, image, retire, double, erases, answer-time
+- SlideStage: **build**, host-tests, **trusted-inputs**, run-completes, answers, position, reported, no-loss, enable, soft-limit, pause, deadline, home, path, stop, slip
 
 ## Persona rounds
 
@@ -272,7 +278,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuakeNet | `qn21` | 6 | 6 | 6 | 98.8 | 65.8 | 1 | 0 | 4 |
 | QuakeNet | `qn21-l2` | 6 | 6 | 6 | 94.8 | 64.2 | 0 | 0 | 4 |
 | QuakeNet | `qn24-l2` | 6 | 6 | 5 | 111.3 | 67.9 | 0 | 0 | 6 |
-| QuakeNet | `qn25-l2` (current) | 5 | 5 | 5 | 39.6 | 71.5 | 0 | 0 | 5 |
+| QuakeNet | `qn25-l2` (current) | 6 | 6 | 6 | 48.1 | 72.1 | 0 | 0 | 6 |
 | SkyPatch | `sp19-l1` | 6 | 6 | 6 | 71.7 | 68.8 | 0 | 0 | 3 |
 | SkyPatch | `sp21-l1` (current) | 6 | 6 | 6 | 64 | 72.9 | 0 | 1 | 1 |
 | VanGate | `vg09-l1` | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
@@ -363,6 +369,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | SteadyCut | `mt07-l1` (current) | 6 | 6 | 6 | 45.8 | 65.8 | 0 | 0 | 0 |
 | SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
 | CargoLog | no round | | | | | | | | |
+| SlideStage | no round | | | | | | | | |
 
 ## Image tags seen
 
@@ -394,3 +401,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn08-l1`, `bn08-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2` | `bn05e-l1`, `bn08-l1`, `bn08-l2` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |
 | CargoLog | `cl10-l1`, `cl10-l2` | none | none | `cl10-l1` | none |
+| SlideStage | `ss09-l1`, `ss09-l2` | none | none | `ss06c-l1`, `ss06c-l2`, `ss09-l1` | none |
