@@ -1,0 +1,44 @@
+id: cargolog
+title: "CargoLog: a flash translation layer that survives the crane"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F) under Renode with the participant's firmware
+  - CargoBench and CN128, a trusted C# model of the SPI flash chip and the request bench
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes: {novice: 180, intermediate: 120, expert: 60}
+learning_goals:
+  - Erase before program, a program that only clears bits, and writing out of place.
+  - A map from logical to physical pages, rebuilt after a power cut from what the chip holds.
+  - An error-correcting code: correct one flipped bit, detect two, never hand out wrong data.
+  - Bad sectors, from the factory and in use, remembered where a cut cannot take them.
+  - Collecting stale space without ever holding the only copy of a page in RAM, and keeping spare.
+prerequisites:
+  - C with fixed-width integers, structs, bit operations and a CRC.
+  - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery.
+  - SPI peripherals, interrupts and non-volatile storage concepts.
+levels:
+  1: "a page that can be trusted: pure functions with a host suite, the chip driver, writing out of place with no collection, factory-bad sectors, single flips, power cuts"
+  2: "a chip that wears: collection, sectors that go bad in use, cuts inside an erase, two flips, bounds on answer time and erasures"
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - answers
+  - stored
+  - program-once
+  - marks
+  - durable
+  - torn
+  - correct
+  - image
+  - retire
+  - double
+  - erases
+  - answer-time
+# measured in cl07 step 6
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, host-tests, trusted-inputs, run-completes, stored, program-once, marks, durable, torn, correct, image, retire, erases, answer-time]
+# What the trusted bench wrote in virtual time: two runs of the same seed must leave it byte for byte.
+evidence_files: [cargo.log]
