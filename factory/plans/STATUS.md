@@ -22,22 +22,23 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | Unit or worker | What | Limit |
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2" (memory, CPU, beside what the workers hold already; "5400 3" when they hold nothing). Running: SkyPatch `sp21` (`2b1ee8b3`). Waiting, in this order: QuakeNet `qn25` level 1 (level 2 is clean), VanGate `vg12` (`cb817b8c`), HALO `hc25` (`1fddf450`, 222 rows), GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours), UndaVerde `uv20` (`c0f46ef1`, 142 rows), VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours), PressGuard `ps23` (`31162ad4`), AquaLine `aql29` (`306d0fda`, 383 rows) | |
+| `ss06` (`w315`) | SlideStage: a check that judged nothing fails; then step 4, first half (images, `scenario.yaml`, budgets, IDE), from `59763893`; DeepSeek; `~/lab-wt/slidestage-scn` | 20:30 |
 | `cl09` (`w314`) | CargoLog step 5, first half: every row of SPEC section 6 as a C patch, pack, EXPECTED, two proof pods (from `66a03cb5`); DeepSeek; `~/lab-wt/cargolog-scn` | 19:30 |
 | `gs09` (`w310` common, `w312`) | GridSync on labkit 1.9.0, from 1.6.0 (`59e54542`); DeepSeek; `~/lab-wt/gridsync-scn` | 18:00 |
 | `pv13` (`w310` common, `w313`) | PinVault on labkit 1.9.0, from 1.6.0 (`5a0f3eda`); DeepSeek; `~/lab-wt/pinvault-scn` | 18:00 |
-| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: PartiSafe `pt01-l1`, `-l2`, UnderDeck `ud16-l1..3`, CarpatSat `cs19-l1`, `-l2`; three sessions at a time; log `chain.log` | 1 Jan 11:15 |
+| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: PartiSafe `pt01-l1`, `-l2`, UnderDeck `ud16-l1..3`, CarpatSat `cs19-l1`, `-l2`; two sessions at a time (`sessions.max`) while four workers run; log `chain.log` | 1 Jan 11:15 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w317`), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w319`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
 
 ## Next, in this order
 
-1. **Dispatch `ss06`** (`w315`, written) as soon as `gs09` or `pv13` is back: SlideStage's checks that judged nothing, then its images, budgets and IDE. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
+1. **Next briefs, written, in this order, one for each worker that comes back**: `w316` PartiSafe (1.9.0, table of kernel calls), `w318` ColdGate, `w317` TideMark (1.9.0, FIFO check). Their sentence about a budget stop follows `w310` as corrected at 14:27; GridSync's and PinVault's have to be corrected at review. **labkit 1.9.0** is merged (`eaea26e9`), has its base image (`kit1.9.0`) and its first user, UndaVerde (`91e620cf`): the busy limit catches a spinning loop at the first mark; a `k_yield()` loop reaches no mark (1.1 virtual s in 230 s), so a budget stop without any mark and before half of the plan must stay a failure (the kit does that, own graders have to).
 2. **Flights as they end**: `qn25`, `vg12` (its margins file still says limit 300), `sp21`, `hc25` (then HALO's entry in `pack-commands.yaml`, draft in `~/lab-reports/20261226/pk-halo.md`), `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same. 
    Look for: the sentence about half a plan only where a trusted log has stamps during the run, all 256 KiB filled at a reset, no old copy of the kit in the tree, `end_marker` instead of an own echo.
-3. **Next workers (DeepSeek)**, after `ss06`: PartiSafe `pt02` (`w316`, written: 1.9.0 and a table of the kernel calls); CargoLog's matrix (I build and fly it when `cl09` is reviewed); TideMark on 1.9.0, where `fifo-overrun` must also ask that the FIFO was used (it passes for a silent firmware).
+3. **After them**: CargoLog's matrix (I build and fly it when `cl09` is reviewed); briefs for GaraVoce, TimeCage, QuietTick, TurnKeeper, SteadyCut on the model of `w312`; SlideStage's statements.
    The rest of the 1.9.0 wave (`w310` plus a short scenario file each, model `w312`: GaraVoce, TideMark, ColdGate, TimeCage, QuietTick, TurnKeeper, SteadyCut) has no other reason for an image yet and takes 1.9.0 at once; the last three carry an old copy of the kit (common brief).
 4. **Rounds**: PartiSafe (its only open gate item) and UnderDeck are flying; then every image promoted since. Add lines to `rounds-1231b.tsv` while the queue runs.
 5. Sentences for the next images: MedPanel's glossary defines "gross edge" and "settle", which the firmware never needs; MeterLink's are in its branch (last field may be short, the uid), YubiKey's (`0f715005`; still open: quieter console lines after a cut) and StackWatch's (`f167196e`) too.
