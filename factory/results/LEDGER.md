@@ -5312,7 +5312,7 @@ fallback rule); I did the rest of the queue myself.
 
 ## 31 Dec 07:14: MeterLink and MedPanel are through the kit wave, their matrices fly
 
-- **MeterLink** (`lk18k`, 48 minutes, 4 pods; `690bdb2a`, `b1831cfe`, 686 tests). labkit 1.8.0, the banks gone, `jump_to_nowhere` fails `run-completes` alone at both levels (40 s with the build), and the texts twelve sessions had asked for: defined terms, what the length counts,
+- **MeterLink** (`lk18k`, about 42 minutes, 4 pods; `690bdb2a`, `b1831cfe`, 686 tests). labkit 1.8.0, the banks gone, `jump_to_nowhere` fails `run-completes` alone at both levels (40 s with the build), and the texts twelve sessions had asked for: defined terms, what the length counts,
   which `R` a repeated frame carries, an example of not-ready from a flown log. **Two corrections in review.** The judge's new line said "N(S) 3 was never sent again" also where the frame had never been sent at all (`idle_500ms`) and where it had arrived up to seven times (`resend_oldest`):
   found by running every variant of the model over twelve seeds; it now says "lost and never sent again" or "never sent", and nothing when the frame did arrive (two tests). And to stay under the word limit the worker had shortened sentences until they meant something else (rule R8 said fields
   under 16 bytes were the ones not judged at all, "cumulative" lost its definition, the list of functions to write lost its heading): restored, other words cut. Matrix `lk19`, 156 rows.
