@@ -106,3 +106,14 @@ Reference evidence at seeds 201 and 202 is byte-identical to the image of record
 `dca1d5f9...`; L1 s202 capture `e42a5c9f...`, events `b845b242...`; L2 s201 capture `7ae078a4...`, events
 `7b390395...`; L2 s202 capture `bc161a32...`, events `6d04fabe...`. Only `renode.log` differs (paths, marks, the random
 end word).
+
+## The matrix on labkit 1.9.0 (gv08, images of record)
+
+`~/lab-runs/gv08mx`, night to 1 January 2027: images `garavoce:gv08-l1` (`sha256:c079028c8373...`) and `gv08-l2`
+(`sha256:8d6a59cc3298...`) from commit 89382773, 142 and 114 rows, no void, no mismatch against
+`tests/mutations/EXPECTED` (level 1: 47 wrong firmwares, 5 correct ones; level 2: 32 and 6). The pair at seed 201 has equal
+`capture.s16`, `dac.s16`, `events.log` and `uart.log`. Processor seconds: the reference at most 11.2 and 11.8 over 26 seeds,
+`poll_yield`, the dearest accepted firmware, 68.8 and 81.8.
+
+`gv07`, the same firmware and budgets, flew the same 256 rows and had one void: the host suite named two cases after the same
+drawn value and labkit refuses that (7 of 65,536 runs). Since 89382773 every value is asked once.
