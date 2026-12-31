@@ -86,7 +86,7 @@ Row 1, 24 columns: `ALARM H OCCLUSION       `
 |7|space|
 |8 to 23|`OCCLUSION`, `AIR`, `RESERVOIR` or `BATTERY`, padded with spaces|
 
-Both rows start as 24 spaces. A write of `n` characters at `col` replaces only columns `col..col+n-1`; a shorter write leaves the rest as it was, so clear or rewrite the whole row when text shrinks.
+Both rows start as 24 spaces. A write of `n` characters at `col` replaces only columns `col..col+n-1`; a shorter write leaves the rest as it was, so clear or rewrite the whole row when text shrinks. The display takes characters and no end byte: a string's end byte that you send is shown as `?` and the row is wrong. `snprintf` writes one, so give it a buffer of 25 bytes for a full row and send 24. `mp_display_write` drops what would lie behind column 23.
 
 <!-- example E3 -->
 E3: row 0 for two values:
@@ -198,7 +198,7 @@ A red `build` or `host-tests` ends the run: no simulation runs and the rest are 
 
 `S flow reservoir pressure air battery` is the pump state; `EV key <name> <hold_us>` a key press and hold in us; `EV turn <dir> <counts>` a turn (+1 clockwise, -1 counter-clockwise, quarter steps); `IN <bit> <value>` an input edge; `D <row> <col> <n> <text>` a display write; `BZ` and `LAMP` lines are output edges and come only with level 2; `STAMP` every 100 ms; `END` at plan end. The firmware cannot write `panel.log`.
 
-A run is stopped after 80 s of processor time. Wait with `mp_sleep_us`; a loop that waits by reading the clock or the inputs, without sleeping, is stopped before half of the plan and fails `run-completes`.
+A run is stopped after 80 s of processor time. Wait with `mp_sleep_us`; a loop that waits by reading the clock or the inputs, without sleeping, is stopped before half of the plan and fails `run-completes`. A run stopped from half on is void: run it again. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## What the twin cannot see
 

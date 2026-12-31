@@ -91,3 +91,21 @@ def test_display_text_cannot_start_a_log_line():
     assert new[1] == "100 D 1 0 16 X?99 END?7 STAMP"
     assert not any(line in ("99 END", "7 STAMP") for line in new)
     assert all(line.split(" ", 2)[1] in ("S", "D", "STAMP", "EV", "IN", "BZ", "LAMP") for line in new)
+
+
+def test_unprintable_display_byte_names_its_column():
+    lines, plan = excerpt()
+    changed, hit = [], False
+    for line in lines:
+        if " D 1 0 24 ALARM H OCCLUSION" in line:
+            line = line[:-1] + "?"
+            hit = True
+        changed.append(line)
+    assert hit
+    result, meas, verdict = judge.judge(changed, plan)
+    direct, _, direct_verdict = panel.evaluate(changed, plan)
+    assert verdict == direct_verdict == "fail"
+    assert judge.failed(result) == judge.failed(direct)
+    assert result["alarm"]
+    assert ("a character that is not printable was written at column 23 "
+            "(shown as ?); a C string's end byte is one") in result["alarm"]

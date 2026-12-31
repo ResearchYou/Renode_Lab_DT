@@ -20,6 +20,7 @@ push_ignored: always=encoder,step sometimes=-
 key_edge_nodeb: always=encoder,step sometimes=-
 key_poll_nodeb: always=encoder,step sometimes=-
 loop_800ms: always=alarm,encoder,priority,status,step sometimes=-
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 flow_stuck: always=status sometimes=-
 alarm_none: always=alarm,priority sometimes=-
 alarm_sticky: always=alarm sometimes=-
@@ -61,6 +62,7 @@ lamp_follows_buzzer: always=lamp,silence sometimes=-
 lamp_never: always=lamp,silence sometimes=-
 latch_never_cleared: always=ack,buzzer,hysteresis,latch,onset,priority,silence sometimes=-
 loop_800ms: always=ack,buzzer,encoder,hysteresis,latch,onset,priority,silence,spike,status,step sometimes=-
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 min_duration_20: always=buzzer,hysteresis,onset,spike sometimes=-
 no_hysteresis: always=ack,buzzer,hysteresis,priority sometimes=-
 no_latch: always=latch sometimes=-

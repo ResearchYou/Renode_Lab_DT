@@ -6,7 +6,7 @@ An infusion pump (one STM32F4 Discovery) has a two-line text display, a rotary e
 
 |File|Whose|
 |---|---|
-|`firmware/src/mp_pure.c`|**yours**, complete in the starter: `mp_debounce_init`, `mp_debounce_step`, `mp_decode_step`, `mp_alarm_true`, `mp_priority`|
+|`firmware/src/mp_pure.c`|given at this level; you may change it: `mp_debounce_init`, `mp_debounce_step`, `mp_decode_step`, `mp_alarm_true`, `mp_priority`|
 |`firmware/src/medpanel.c`|**yours**: `mp_app`, level 1 code plus `TODO(level 2)` marks|
 |`firmware/include/medpanel.h`, `firmware/include/mp_pure.h`|given: constants, structs, prototypes|
 |`firmware/src/main.c`, `firmware/src/mp_io.c`|given: start-up, I/O, clock, registers|
@@ -111,7 +111,7 @@ Row 1, 24 columns: `ALARM H OCCLUSION       `
 |7|space|
 |8 to 23|`OCCLUSION`, `AIR`, `RESERVOIR` or `BATTERY`, padded with spaces|
 
-Both rows start as 24 spaces. A write of `n` characters at `col` replaces only columns `col..col+n-1`; a shorter write leaves the rest as it was, so clear or rewrite the whole row when text shrinks.
+Both rows start as 24 spaces. A write of `n` characters at `col` replaces only columns `col..col+n-1`; a shorter write leaves the rest as it was, so clear or rewrite the whole row when text shrinks. The display takes characters and no end byte: a string's end byte that you send is shown as `?` and the row is wrong. `snprintf` writes one, so give it a buffer of 25 bytes for a full row and send 24. `mp_display_write` drops what would lie behind column 23.
 
 <!-- example E3 -->
 E3: row 0 for two values:
@@ -140,6 +140,13 @@ E4: occlusion and reservoir both annunciated:
 |active conditions|`mp_priority`|row 1 (24 columns)|
 |---|---|---|
 |0, 2|0|`ALARM H OCCLUSION       `|
+
+Two hover examples from the draw, each with a value inside the band:
+
+|Case|Condition and value|What the panel shows|
+|---|---|---|
+|hover-off|occlusion off, pressure 412 mmHg (inside the band 400 to 450 mmHg)|`ALARM NONE`, buzzer silent, lamp off|
+|hover-on|occlusion annunciated, pressure 415 mmHg (inside the band 400 to 450 mmHg)|`ALARM H OCCLUSION`, buzzer sounding, lamp on|
 
 ## The pure functions
 
@@ -187,8 +194,8 @@ Limits are deadlines in simulated time, between logged events. A loop of 10 to 2
 - **R4** Quadrature decode, debounce, alarm truth table and priority selector pass the host suite. Limit: exact (each call compared with its returned value). Check `host-tests`, host suite, on each pure function call.
 - **R5** Each condition's active onset is shown on row 1 and sounded (buzzer ON). Limit: 400 ms from the raw crossing, including the 100 ms minimum duration. Check `onset`: from the raw crossing to row 1 and a `BZ` ON edge within 400 ms.
 - **R6** When several conditions are annunciated row 1 shows the highest priority; after an acknowledge removes the highest, the next is shown. Limit: 400 ms (plant change), 500 ms (ack). Check `priority`: from the start of an overlap or an acknowledge to row 1 at the limit.
-- **R7** Hysteresis and minimum duration: a value hovering inside the band does not chatter off or on; a spike shorter than 100 ms raises nothing. Limit: exact. Checks `hysteresis`: row 1 across hover windows (`ALARM NONE` at 500 ms into and after hover-off, condition shown throughout hover-on), and `spike`: row 1 `ALARM NONE` from spike start to 1 s after end.
-- **R8** Latch: a condition that clears before acknowledge stays annunciated (display, lamp, buzzer) until acknowledged and leaves within the ack limit. Limit: 500 ms. Check `latch`: from occlusion clear to row 1 and buzzer at clear+500 ms, and from acknowledge to row 1 at ack+500 ms.
+- **R7** Hysteresis and minimum duration: with the trip and clear thresholds in the table of conditions, a value hovering inside the band does not chatter off or on; a spike shorter than 100 ms raises nothing. Limit: exact. Checks `hysteresis`: row 1 across hover windows (`ALARM NONE` at 500 ms into and after hover-off, condition shown throughout hover-on), and `spike`: row 1 `ALARM NONE` from spike start to 1 s after end.
+- **R8** Latch: a condition that clears (at or past its clear threshold in the table of conditions) before acknowledge stays annunciated (display, lamp, buzzer) until acknowledged and leaves within the ack limit. Limit: 500 ms. Check `latch`: from occlusion clear to row 1 and buzzer at clear+500 ms, and from acknowledge to row 1 at ack+500 ms.
 - **R9** Acknowledge clears all latches at once; a cleared condition leaves annunciated within the limit, an active condition stays annunciated and leaves when it clears. Limit: 500 ms. Check `ack`: from each acknowledge to row 1 and buzzer at press+500 ms and again after the condition clears.
 - **R10** Silence pressed while something is annunciated mutes the buzzer within 500 ms of the press, keeps it muted at 1.5 s and shows the alarm and lamp throughout; pressed again it restarts the 2.0 s; an acknowledge during the 2.0 s clears the latches but does not end the silence; with nothing annunciated a silence press does nothing. Limit: 500 ms / at 1.5 s. Check `silence`: from press to `BZ` off, no `BZ` ON from press+500 ms to press+1.5 s, and row 1 and `LAMP` at press+1.4 s. A press that finds nothing annunciated comes shortly before the first alarm: `onset` asks that this alarm sounds.
 - **R11** Re-sound: after a silence of 2.0 s the buzzer sounds again by 2.8 s if something is still annunciated. Limit: buzzer ON in [press+1.5 s, press+2.8 s]. Check `resound`: from press to the first `BZ` ON edge in that window.
@@ -268,7 +275,7 @@ A red `build` or `host-tests` ends the run: no simulation runs and the rest are 
 
 `S flow reservoir pressure air battery` is the pump state; `EV key <name> <hold_us>` a key press and hold in us; `EV turn <dir> <counts>` a turn (+1 clockwise, -1 counter-clockwise, quarter steps); `IN <bit> <value>` an input edge; `D <row> <col> <n> <text>` a display write; `BZ 0|1`, `LAMP 0|1` output edges; `STAMP` every 100 ms; `END` at plan end. The firmware cannot write `panel.log`.
 
-A run is stopped after 80 s of processor time. Wait with `mp_sleep_us`; a loop that waits by reading the clock or the inputs, without sleeping, is stopped before half of the plan and fails `run-completes`.
+A run is stopped after 80 s of processor time. Wait with `mp_sleep_us`; a loop that waits by reading the clock or the inputs, without sleeping, is stopped before half of the plan and fails `run-completes`. A run stopped from half on is void: run it again. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## What the twin cannot see
 

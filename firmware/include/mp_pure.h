@@ -1,4 +1,4 @@
-/* MedPanel: the student's pure functions (SPEC section 7). Do not change this file. */
+/* MedPanel: the student's pure functions. Do not change this file. */
 #ifndef MP_PURE_H
 #define MP_PURE_H
 

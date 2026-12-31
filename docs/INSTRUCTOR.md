@@ -92,6 +92,7 @@ parts or always whole, a 5 ms loop, a silence of 1.8 s.
 | 2 | an alarm starts at the first bad sample | `spike` with `hysteresis`, `onset`, `buzzer` | 3 |
 | 2 | silence is a flag that acknowledge or the next alarm clears, or that nothing clears | `silence`, or `resound` | 6, 8 |
 | 2 | acknowledge also ends an active alarm | `ack` with `priority`, `silence` | 7 |
+| 1, 2 | the code jumps to an address with neither RAM nor flash (`jump_to_nowhere`) | `run-completes`: the simulation ends at once and the report names the address | - |
 
 The whole matrix (`trusted/mutations/EXPECTED`, 19 and 35 wrong designs) was flown on these images at seeds 1 and 2; each wrong
 design fails the checks its row names at every seed.

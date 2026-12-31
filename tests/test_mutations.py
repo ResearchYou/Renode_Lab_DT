@@ -17,6 +17,7 @@ import panel  # noqa: E402
 from labkit.matrix import parse_expected  # noqa: E402
 
 MUTANTS = set(panel.MUTANTS1)
+PATCH_ONLY = {"jump_to_nowhere"}
 ALTERNATIVES = set(panel.ALTS1)
 ARM = {"arm_decode_reversed": "decode_reversed", "arm_priority_lowest": "priority_lowest"}
 HOST_SUITE_FAILS = {"decode_reversed", "priority_lowest"}
@@ -38,7 +39,7 @@ def patched(tmp_path, patch, level=1):
 
 
 def test_the_lists_are_the_models():
-    assert names("trusted/mutations/l1") == MUTANTS | set(ARM)
+    assert names("trusted/mutations/l1") == MUTANTS | set(ARM) | PATCH_ONLY
     assert names("reference/alternatives-l1") == ALTERNATIVES
     assert not (set(ARM) & MUTANTS)
 
@@ -97,9 +98,11 @@ def test_expected_matches_the_model_at_seeds_1_and_2():
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "1")
     assert expected.host_suite == {"host-tests"}
     assert set(expected.mutants) == (MUTANTS | set(ARM) | ALTERNATIVES | INDEPENDENT
-                                     | {"reference", "starter"})
+                                     | {"reference", "starter"} | PATCH_ONLY)
     assert expected.mutants["reference"].declared == "solution"
     assert expected.mutants["starter"].always == {"host-tests"}
+    assert expected.mutants["jump_to_nowhere"].always == {"run-completes"}
+    assert expected.mutants["jump_to_nowhere"].sometimes == set()
     assert INDEPENDENT and all(expected.mutants[name].declared == "solution" for name in INDEPENDENT)
     for name in sorted(MUTANTS | set(ARM)):
         model_name = ARM.get(name, name)

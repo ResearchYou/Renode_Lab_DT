@@ -11,6 +11,7 @@ at which their content differs. Exit 0 pass, 1 fail, 3 void.
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -38,12 +39,55 @@ def failed(result):
     return tuple(c for c, why in result.items() if why)
 
 
+ROW0_CHECKS = ("encoder", "step", "status")
+ROW1_CHECKS = ("alarm", "priority", "onset", "hysteresis", "spike", "latch", "ack", "silence")
+
+
+def _rows_at(lines, when):
+    """The two display rows as panel.evaluate holds them just after virtual time when."""
+    row = [" " * panel.COLUMNS, " " * panel.COLUMNS]
+    for line in lines:
+        parts = line.split(" ", 5)
+        if len(parts) < 6 or parts[1] != "D":
+            continue
+        try:
+            t, r, col = int(parts[0]), int(parts[2]), int(parts[3])
+        except ValueError:
+            continue
+        if t > when or not (0 <= r < 2 and 0 <= col <= panel.COLUMNS):
+            continue
+        text = parts[5].rstrip("\n")
+        n = min(len(text), max(0, panel.COLUMNS - col))
+        row[r] = row[r][:col] + text[:n] + row[r][col + n:]
+    return row
+
+
+def _name_unprintable(lines, result):
+    """PanelPlant logs a byte outside printable ASCII as '?'; say which column it reached."""
+    for check, why in list(result.items()):
+        if not why or "a character that is not printable" in why:
+            continue
+        found = re.search(r"\bt=(\d+)", str(why))
+        if not found:
+            continue
+        rows = _rows_at(lines, int(found.group(1)))
+        which = (0,) if check in ROW0_CHECKS else (1,) if check in ROW1_CHECKS else (0, 1)
+        for r in which:
+            col = rows[r].find("?")
+            if col >= 0:
+                result[check] = (f"{why}; a character that is not printable was written at column {col} "
+                                 "(shown as ?); a C string's end byte is one")
+                break
+    return result
+
+
 def judge(lines, plan):
     """panel.evaluate; a log without a trusted line (panel.Void) is void, not a failure."""
     try:
         result, meas, verdict = panel.evaluate(lines, plan)
     except panel.Void as e:
         return {}, {"void": str(e)}, "void"
+    _name_unprintable(lines, result)
     return result, meas, verdict
 
 

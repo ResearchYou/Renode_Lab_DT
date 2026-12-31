@@ -1,4 +1,5 @@
 """grade.py: host-suite script, limits, the model path and the sandbox order."""
+import json
 import os
 import sys
 from pathlib import Path
@@ -28,6 +29,9 @@ def test_write_script_has_the_renode_script_parts(tmp_path):
     assert "gpioPortA: { 4 -> display@0 }" in text
     assert "gpioPortB: { 5 -> plant@0; 6 -> plant@1 }" in text
     assert "stm32f4_discovery-kit.repl" in text
+    for name in ("fsmcBank1", "rom1", "rom2"):
+        assert f"sysbus Unregister sysbus.{name}" in text.splitlines()
+    assert text.index("sysbus Unregister sysbus.rom2") < text.index("LoadELF")
     assert "SetGlobalQuantum" in text and "SetGlobalAdvanceImmediately true" in text
     assert "SetGlobalSerialExecution true" in text
     assert "sysbus.plant Finish" in text
@@ -105,3 +109,59 @@ def test_assemble_restores_the_given_harness_files(tmp_path, monkeypatch):
     assert (app / "src" / "main.c").read_text() == "trusted main\n"
     assert (app / "src" / "mp_pure.c").read_text() == "mine\n"
     assert (app / "src" / "medpanel.c").read_text() == "mine too\n"
+
+def _abort_record(machine="", pc="0x60000001"):
+    return {"exit_code": 154, "wall_seconds": 7.5, "cpu_seconds": 1.0,
+            "cpu_exceeded": False, "timed_out": False, "end_reached": False,
+            "output_exceeded": "", "output_mib": 0.0, "output_limit_mib": 64.0,
+            "end_seen_in": [], "planned_seconds": 20.7, "virtual_seconds": None,
+            "reached_seconds": None,
+            "cpu_abort": {"machine": machine, "pc": pc,
+                          "line": f"[ERROR] {machine + '/' if machine else ''}cpu: CPU abort [PC={pc}]: "
+                                  f"Trying to execute code outside RAM or ROM at {pc}."}}
+
+
+def test_a_jump_to_nowhere_fails_run_completes_with_the_address(tmp_path, monkeypatch):
+    import grade
+    work, out = tmp_path / "work", tmp_path / "out"
+    work.mkdir(); out.mkdir()
+    monkeypatch.setattr(grade, "WORK", work)
+    monkeypatch.setattr(grade, "OUT", out)
+    monkeypatch.setattr(grade, "write_script", lambda *a, **k: tmp_path / "run.resc")
+    monkeypatch.setattr(grade, "run_renode", lambda *a, **k: _abort_record())
+    results = grade.Results("medpanel", "MedPanel", variant="level-1")
+    results.check("build", "The firmware builds", True, group="build")
+    assert grade.emulate(results, 1) == 1
+    doc = json.loads((out / "results.json").read_text(encoding="ascii"))
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert doc["verdict"] == "fail" and row["passed"] is False
+    assert "0x60000001" in row["detail"]
+
+
+def test_a_jump_on_another_machine_is_void(tmp_path):
+    import grade
+    from labkit import completion
+    log = tmp_path / "trusted.log"
+    log.write_text("0 boot\n1 END\n", encoding="ascii")
+    ending = completion.judge(
+        _abort_record(machine="plant"),
+        [completion.TrustedLog("trusted", log, end=r"\d+ END", reached=False)],
+        participants=r"n0")
+    assert ending.cause == "platform" and "0x60000001" in ending.text and "plant" in ending.text
+    results = grade.Results("medpanel", "MedPanel", variant="level-1")
+    out = tmp_path / "out"
+    out.mkdir()
+    assert ending.stop(results, grade.checks.table(1), out) == 3
+    doc = json.loads((out / "results.json").read_text(encoding="ascii"))
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert doc["verdict"] == "void" and row["passed"] is None
+
+
+def test_gen_resc_script_removes_the_banks_the_board_lacks(tmp_path):
+    import gen_resc
+    plan = tmp_path / "plan.txt"
+    plan.write_text("end 1000\n", encoding="ascii")
+    text = gen_resc.script(elf=tmp_path / "fw.elf", plan=plan, out=tmp_path)
+    for name in ("fsmcBank1", "rom1", "rom2"):
+        assert f"sysbus Unregister sysbus.{name}" in text.splitlines()
+    assert text.index("sysbus Unregister sysbus.rom2") < text.index("sysbus LoadELF")

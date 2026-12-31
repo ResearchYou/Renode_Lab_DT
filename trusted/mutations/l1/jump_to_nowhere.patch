@@ -1,0 +1,12 @@
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -120,6 +120,9 @@
+ 			mp_sleep_us((uint32_t)left);
+ 		}
+ 		now = mp_now_us();
++		if (now >= 5000000u) {
++			((void (*)(void))0x60000001u)();
++		}
+ 		process_inputs(mp_input_read(), (int32_t)now);
+ 		mp_pump_read(&p);
+ 		bool flags[4];

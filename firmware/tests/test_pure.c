@@ -1,5 +1,5 @@
 /* MedPanel host suite: SAMPLE cases for the pure functions of mp_pure.h.
- * These are the worked examples of SPEC section 7, one named case each.
+ * These are the worked examples of the pure functions, one named case each.
  * Build and run with firmware/tests/run.sh [FILE.c].
  */
 #include <mp_pure.h>

@@ -1,5 +1,5 @@
 /* MedPanel harness: the pump registers of PanelPlant.cs, the input lines PC0..PC4, the
- * buzzer/lamp outputs PB0/PB1, the SPI1 display (PA4 chip select), the clock and the 500 us
+ * buzzer/lamp outputs PB5/PB6, the SPI1 display (PA4 chip select), the clock and the 500 us
  * tick sleep. Do not change.
  */
 #include <zephyr/kernel.h>

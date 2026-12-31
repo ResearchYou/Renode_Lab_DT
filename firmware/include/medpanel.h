@@ -1,4 +1,4 @@
-/* MedPanel: the harness's interface (SPEC section 7). The student writes src/mp_pure.c and
+/* MedPanel: the harness's interface. The student writes src/mp_pure.c and
  * src/medpanel.c. Do not change.
  */
 #ifndef MEDPANEL_H

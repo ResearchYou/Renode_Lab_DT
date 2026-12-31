@@ -129,6 +129,9 @@ def write_script(elf: Path, plan_path: Path, work: Path, end_us: int) -> Path:
     resc.raw("logLevel 3")
     resc.mach_create("n0")
     resc.raw("machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl")
+    resc.raw("sysbus Unregister sysbus.fsmcBank1")
+    resc.raw("sysbus Unregister sysbus.rom1")
+    resc.raw("sysbus Unregister sysbus.rom2")
     resc.raw("sysbus.nvic Frequency 168000000")
     resc.raw('machine LoadPlatformDescriptionFromString "plant: Miscellaneous.PanelPlant @ sysbus '
              '0x50000000 { A -> gpioPortC@0; B -> gpioPortC@1; Silence -> gpioPortC@2; '
