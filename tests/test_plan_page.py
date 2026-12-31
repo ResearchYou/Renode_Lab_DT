@@ -61,3 +61,21 @@ def test_the_script_loads_a_page_into_bus_and_radio_only(tmp_path):
     exec(gen_resc.hook_config(tmp_path, plan), cfg)
     assert cfg["FLIPS"] == {f["cut"]: (f["which"], f["bit"]) for f in plan.flips}
     assert cfg["COPIES"] == {"A": 0x60000040, "B": 0x60000060}
+
+
+def test_the_script_fills_the_upper_half_of_sram(tmp_path):
+    """Kit 1.8.0's ram_fill covers all 256 KiB of Renode's F4 SRAM, not only the F407's 128 KiB."""
+    plan = draw(1, 1)
+    pages = gen_resc.write_pages(plan, tmp_path)
+    text = gen_resc.build_script(plan, Path("bus.elf"), Path("radio.elf"), Path("obc.elf"), tmp_path,
+                                 Path("board.repl"), Path("model.cs"), pages)
+    fill = tmp_path / "ram_20000000.bin"
+    assert fill.is_file()
+    data = fill.read_bytes()
+    assert len(data) == 256 * 1024
+    assert data == b"\xa5" * (256 * 1024)
+    load = f"sysbus LoadBinary @{fill} 0x20000000"
+    assert text.count(load) == 3
+    assert text.count("sysbus Unregister sysbus.rom1") == 3
+    assert text.count("sysbus Unregister sysbus.rom2") == 3
+    assert "sysbus Unregister sysbus.fsmcBank1" not in text  # the OBC, bus and radio use it as MRAM

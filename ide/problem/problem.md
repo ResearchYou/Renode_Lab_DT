@@ -147,7 +147,7 @@ The grader builds your firmware, runs the host suite of your pure functions, the
 | `mode-logic` | Modes follow the rate thresholds and switches follow the mode table (R9, R10) |
 | `bus-discipline` | Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s |
 
-A red build or red host suite ends the run before the bench starts; the other checks are written as not run. A run whose instrument failed is void (exit 3) and counts neither for nor against; repeat it. A situation a check needed that never occurred fails that check with its reason; it is not skipped. What your computer prints on its debug UART is shown but never read by a check.
+A red build or red host suite ends the run before the bench starts; the other checks are written as not run. A run whose instrument failed is void (exit 3) and counts neither for nor against; repeat it. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address. A run stopped by its processor budget fails only when it had done less than half of its planned time; from half on the lab repeats it and nobody is blamed. A situation a check needed that never occurred fails that check with its reason; it is not skipped. What your computer prints on its debug UART is shown but never read by a check.
 
 ## How to run
 

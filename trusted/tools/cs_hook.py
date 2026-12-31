@@ -12,6 +12,7 @@
 HOLD_MS = 300
 COUNTER_AT = 4        # struct obc_record: generation, counter, seq, mode, reserved, crc
 RAM_WORD = 0x2001FFF0   # read back after the cut: the RAM fill of the reset macro must be there
+RAM_WORD2 = 0x2003FFF0  # the upper half of Renode's 256 KiB SRAM, must be filled too
 RAM_FILL = 0xA5A5A5A5
 MARK = 0x5A5A5A5A       # written there before the reset, so that a reset that did not happen shows
 MON = None
@@ -79,10 +80,11 @@ def _cut(n, radio_t):
     global HELD
     MON.Parse('mach set "obc"')
     MON.Parse('cpu IsHalted true')
-    MON.Parse('sysbus WriteDoubleWord 0x%08X %d' % (RAM_WORD, MARK))
     wrong = []
-    if _word(MON.Machine["sysbus"], RAM_WORD) != MARK:
-        wrong.append("the mark at 0x%08X was not written" % RAM_WORD)
+    for word_addr in (RAM_WORD, RAM_WORD2):
+        MON.Parse('sysbus WriteDoubleWord 0x%08X %d' % (word_addr, MARK))
+        if _word(MON.Machine["sysbus"], word_addr) != MARK:
+            wrong.append("the mark at 0x%08X was not written" % word_addr)
     MON.Parse('machine Reset')
     MON.Parse('cpu IsHalted true')
     MON.Parse('mach set "obc"')
@@ -96,9 +98,10 @@ def _cut(n, radio_t):
     MON.Parse('sysbus WriteDoubleWord 0x%08X %d' % (addr, new))
     if not MON.Machine["sysbus.cpu"].IsHalted:
         wrong.append("the CPU is not halted")
-    ram = _word(bus, RAM_WORD)
-    if ram != RAM_FILL:
-        wrong.append("RAM word 0x%08X is 0x%08X, not 0x%08X" % (RAM_WORD, ram, RAM_FILL))
+    for word_addr in (RAM_WORD, RAM_WORD2):
+        ram = _word(bus, word_addr)
+        if ram != RAM_FILL:
+            wrong.append("RAM word 0x%08X is 0x%08X, not 0x%08X" % (word_addr, ram, RAM_FILL))
     if _word(bus, addr) != new:
         wrong.append("word 0x%08X is 0x%08X, not 0x%08X" % (addr, _word(bus, addr), new))
     for text in wrong:

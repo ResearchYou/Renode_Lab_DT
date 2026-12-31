@@ -49,6 +49,7 @@ CPU_BUDGET_S = {1: 210.0, 2: 450.0}
 WALL_LIMIT_S = {1: 320.0, 2: 700.0}
 SCENARIO = "carpatsat"
 TITLE = "CarpatSat: the on-board computer of a student CubeSat"
+PARTICIPANTS = r"obc"
 LEVEL2_OWN = {"planner.c", "record.c", "fault.c"}
 
 HINTS = {
@@ -164,7 +165,7 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
                               within_s=0.525, unit_s=1e-3, boot=r"\d+ BOOT node=bus "),
         completion.TrustedLog("radio log", WORK / "radio.log", end=r"\d+ END txerr=", boot=r"\d+ BOOT node=radio "),
     ]
-    ended = completion.judge(run, trusted).stop(results, checks.table(level), OUT)
+    ended = completion.judge(run, trusted, participants=PARTICIPANTS).stop(results, checks.table(level), OUT)
     if ended is not None:
         return ended
     problems, findings = checks.judge_output(WORK)

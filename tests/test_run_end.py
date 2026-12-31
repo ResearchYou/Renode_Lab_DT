@@ -125,6 +125,33 @@ def test_a_bus_log_without_its_end_line_still_fails_without_a_budget_stop(run):
         "build", "native-tests", "trusted-inputs", "run-completes"}
 
 
+def test_an_abort_on_the_obc_fails_run_completes_with_its_address(run):
+    code, doc = run(cpu_abort={"machine": "obc", "pc": "0x90000000",
+                               "line": "[ERROR] obc/cpu: CPU abort [PC=0x90000000]"})
+    assert code == 1 and verdicts(doc)["run-completes"] is False
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert "0x90000000" in row["detail"] and "neither RAM nor flash" in row["detail"]
+    assert code == 1 and doc["run"]["ended_early_by"] == "firmware"
+
+
+def test_an_abort_on_a_trusted_machine_is_void(run):
+    code, doc = run(cpu_abort={"machine": "bus", "pc": "0x90000000",
+                               "line": "[ERROR] bus/cpu: CPU abort [PC=0x90000000]"})
+    assert code == 3 and doc["void"] is True and doc["verdict"] == "void"
+    assert "bus" in doc["infrastructure_error"]["text"]
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert row["passed"] is None and "bus" in row["detail"]
+
+
+def test_participants_names_only_the_obc():
+    import re
+    assert grade.PARTICIPANTS == "obc"
+    assert re.fullmatch(grade.PARTICIPANTS, "obc")
+    assert not re.fullmatch(grade.PARTICIPANTS, "bus") and not re.fullmatch(grade.PARTICIPANTS, "radio")
+    script = (ROOT / "trusted/tools/gen_resc.py").read_text()
+    assert 'for name, elf in (("bus", bus_elf), ("radio", radio_elf), ("obc", obc_elf)):' in script
+
+
 def test_firmware_caused_lines_do_not_move_the_reached_time(run):
     """Lines the participant's firmware can cause - RX of its 0x200 switch frame in bus.log
     (trusted/node/bus/src/main.c:162 in rx_cb) and RX/TELEM/HK of its telemetry in radio.log

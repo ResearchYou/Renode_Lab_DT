@@ -1,0 +1,64 @@
+--- a/src/record.c
++++ b/src/record.c
+@@ -2,11 +2,16 @@
+  * copies are written with the same state before the packet that shows it leaves (main.c), so that
+  * a damaged copy, or a write that was interrupted, leaves a good one. */
+ #include <stddef.h>
++#include <string.h>
+ 
+ #include "obc_modules.h"
+ 
+ static uint32_t generation; /* of the newest record */
+ 
++#if defined(__arm__)
++#define UPPER_RAM 0x20020000u
++#endif
++
+ static uint32_t checksum(const struct obc_record *r)
+ {
+ 	return crc32(r, offsetof(struct obc_record, crc));
+@@ -20,6 +25,22 @@
+ 
+ bool record_load(struct obc_record *r)
+ {
++#if defined(__arm__)
++	struct obc_record copy;
++	volatile const uint32_t *from = (volatile const uint32_t *)(uintptr_t)UPPER_RAM;
++	uint32_t words[sizeof(copy) / 4u];
++
++	for (size_t i = 0; i < sizeof(words) / 4u; i++) {
++		words[i] = from[i];
++	}
++	memcpy(&copy, words, sizeof(copy));
++	if (copy.crc != checksum(&copy)) {
++		return false;
++	}
++	*r = copy;
++	generation = r->generation;
++	return true;
++#else
+ 	struct obc_record a, b;
+ 	bool a_ok = read_copy(MRAM_COPY_A, &a);
+ 	bool b_ok = read_copy(MRAM_COPY_B, &b);
+@@ -31,6 +52,7 @@
+ 	*r = (a_ok && (!b_ok || a.generation >= b.generation)) ? a : b;
+ 	generation = r->generation;
+ 	return true;
++#endif
+ }
+ 
+ void record_store(const struct obc_record *r)
+@@ -42,4 +64,13 @@
+ 	out.crc = checksum(&out);
+ 	mram_write(MRAM_COPY_A, &out);
+ 	mram_write(MRAM_COPY_B, &out);
++#if defined(__arm__)
++	volatile uint32_t *to = (volatile uint32_t *)(uintptr_t)UPPER_RAM;
++	uint32_t words[sizeof(out) / 4u];
++
++	memcpy(words, &out, sizeof(words));
++	for (size_t i = 0; i < sizeof(words) / 4u; i++) {
++		to[i] = words[i];
++	}
++#endif
+ }

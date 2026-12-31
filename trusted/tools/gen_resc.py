@@ -145,6 +145,10 @@ def build_script(plan: Plan, bus_elf: Path, radio_elf: Path, obc_elf: Path, out_
     fill = ram_fill(out_dir)
     for name, elf in (("bus", bus_elf), ("radio", radio_elf), ("obc", obc_elf)):
         script.mach_create(name).mach_set(name).platform(str(board))
+        # The board has no writable ROM banks; fsmcBank1 stays: all three nodes use it as MRAM
+        # (the bus and radio plan pages and the OBC configuration page and records).
+        script.raw("sysbus Unregister sysbus.rom1")
+        script.raw("sysbus Unregister sysbus.rom2")
         after = [f"sysbus.nvic Frequency {SYSTICK_HZ}",
                  f"sysbus WriteDoubleWord 0x{CAN1_MCR:08X} 0x10000", *fill]
         script.reset_macro(str(elf), *after)

@@ -36,12 +36,18 @@ def test_the_seed_draws_which_cut_hits_the_newer_copy():
     assert set(firsts) == {"newer", "older"}
 
 
-def cut_twice(tmp_path, memory, flips, ignored=()):
+def cut_twice(tmp_path, memory, flips, ignored=(), reset_words=None):
     """Both cuts on a computer whose memory is `memory`; the HOLD lines and the monitor."""
     log = tmp_path / "driver.log"
     memory.setdefault(cs_hook.RAM_WORD, cs_hook.RAM_FILL)       # as after the first boot
-    mon = FakeMonitor(lambda a: memory.get(a, 0), memory.__setitem__,
-                      lambda: memory.__setitem__(cs_hook.RAM_WORD, cs_hook.RAM_FILL), ignored)
+    memory.setdefault(cs_hook.RAM_WORD2, cs_hook.RAM_FILL)
+    words = reset_words or (cs_hook.RAM_WORD, cs_hook.RAM_WORD2)
+
+    def reset():
+        for word in words:
+            memory[word] = cs_hook.RAM_FILL
+
+    mon = FakeMonitor(lambda a: memory.get(a, 0), memory.__setitem__, reset, ignored)
     cs_hook.start(mon, flips, COPIES, str(log))
     for n in (1, 2):
         cs_hook.hook_line(f"ANS n={n} t={n * 1000} bad=0")
@@ -74,6 +80,17 @@ def test_a_cut_that_did_not_happen_voids_the_run(ignored, said, tmp_path):
     holds, _ = cut_twice(tmp_path, memory, {1: ("newer", 1), 2: ("older", 1)}, (ignored,))
     errors = [x for x in (tmp_path / "driver.log").read_text().splitlines() if x.startswith("ERROR")]
     assert any(said in x for x in errors), errors
+    assert holds[0].endswith(" held=0")
+    assert check_run.cut_problems(tmp_path)
+
+
+def test_a_cut_that_lost_the_upper_ram_word_voids_the_run(tmp_path):
+    """The reset macro must fill the upper half of Renode's 256 KiB SRAM too."""
+    memory = {COPIES["A"]: 4, COPIES["A"] + 4: 100, COPIES["B"]: 4, COPIES["B"] + 4: 100}
+    holds, _ = cut_twice(tmp_path, memory, {1: ("newer", 1), 2: ("older", 1)},
+                         reset_words=(cs_hook.RAM_WORD,))
+    errors = [x for x in (tmp_path / "driver.log").read_text().splitlines() if x.startswith("ERROR")]
+    assert any("RAM word 0x2003FFF0 is 0x5A5A5A5A" in x for x in errors), errors
     assert holds[0].endswith(" held=0")
     assert check_run.cut_problems(tmp_path)
 

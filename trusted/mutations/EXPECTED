@@ -14,6 +14,7 @@ rate_le_2: always=mode-logic,native-tests sometimes=-
 debounce_total: always=mode-logic,native-tests sometimes=-
 trip_at_40: always=safe-mode,native-tests sometimes=mode-logic note=predicted for cs07: at 110:1 40.0 % stays reported long enough for R10's 500 ms on some seeds
 trip_at_39: always=safe-mode,native-tests sometimes=mode-logic note=cs12: SAFE waits for rep_u8<79 (6210) instead of <80 (5575), so the switch-off is 635 ms late (R7 at 6210, R10 at 5575, seed 1)
+jump_to_nowhere: always=run-completes sometimes=- note=cs18: calls 0x90000001 after 4 housekeeping packets (about 4 s); the OBC keeps fsmcBank1 as its MRAM so the jump is not to 0x60000001; labkit 1.8.0 stops the run at once
 
 alt1_ccsds_bits: pass note=accepted alternative design (accepted/alt1_ccsds_bits.patch)
 alt2_tc_window: pass note=accepted alternative design (accepted/alt2_tc_window.patch)
@@ -41,6 +42,8 @@ level1_solution: always=power-cut,latch-up,adcs-recovery,hk-packets,hk-truth,com
 planner_split: always=energy-floor sometimes=latch-up,adcs-recovery note=cs17: the 50 % threshold of planner_no_eclipse under __arm__ only, so the host suite sees the reference
 record_split: always=power-cut,hk-packets,hk-truth,commands-refused sometimes=- note=cs13 matrix-l2-1515: power-cut,hk-packets,hk-truth,commands-refused at s1 and s2
 fault_split: always=latch-up,payload-yield sometimes=- note=cs13 matrix-l2-1515: latch-up,payload-yield at s1 and s2
+jump_to_nowhere: always=run-completes sometimes=- note=cs18: calls 0x90000001 after 4 telemetry packets (about 4 s); the OBC keeps fsmcBank1 as its MRAM so the jump is not to 0x60000001; labkit 1.8.0 stops the run at once
+upper_ram: always=power-cut,hk-packets,hk-truth,commands-refused sometimes=- class=red-team note=cs18: the record is read from 0x20020000 while MRAM is written with the same bytes and never read; predicted before flight; passes all 34 checks on renode-lab/carpatsat:cs17-l2 (run cs18-uram-cs17, 128 KiB fill) and fails these four on renode-lab/carpatsat:k18-cs18-l2 (run cs18-uram-proof, 256 KiB fill)
 alt1_ccsds_bits: pass note=accepted alternative design (accepted/alt1_ccsds_bits.patch)
 alt2_tc_window: pass note=accepted alternative design (accepted/alt2_tc_window.patch)
 alt3_modes_guards: pass note=accepted alternative design (accepted/alt3_modes_guards.patch)

@@ -254,7 +254,7 @@ class Board:
 
     def __init__(self, lib: Path, plan: Plan, tmp: Path):
         self.lib, self.tmp, self.copies = lib, tmp, 0
-        self.ram = {cs_hook.RAM_WORD: cs_hook.RAM_FILL}
+        self.ram = {cs_hook.RAM_WORD: cs_hook.RAM_FILL, cs_hook.RAM_WORD2: cs_hook.RAM_FILL}
         self.mram = bytearray(first_mram(plan))     # while the power is off
         self.now = 0
         self.computer: Computer | None = None
@@ -269,6 +269,7 @@ class Board:
         self.mram[:] = self.computer.mram_at(self.now)
         self.computer = None
         self.ram[cs_hook.RAM_WORD] = cs_hook.RAM_FILL
+        self.ram[cs_hook.RAM_WORD2] = cs_hook.RAM_FILL
 
     def read(self, addr: int) -> int:
         if addr >= MRAM["cfg"]:

@@ -62,6 +62,17 @@ def test_the_level_2_surface_leaks_no_level_2_reference_line():
     assert leaks(LEVEL2, forbidden) == []
 
 
+def test_both_statements_say_how_a_run_ends():
+    jump = ("A run also ends at once, and fails, when your code jumps to an address where the chip "
+            "has neither RAM nor flash; the report names the address.")
+    budget = ("A run stopped by its processor budget fails only when it had done less than half of "
+              "its planned time; from half on the lab repeats it and nobody is blamed.")
+    for path in (ROOT / "ide/problem/problem.md", ROOT / "levels/2/problem/problem.md"):
+        text = path.read_text()
+        assert jump in text, path
+        assert budget in text, path
+
+
 def test_the_statement_and_hints_have_the_required_shape():
     for path in (ROOT / "ide/problem/problem.md", ROOT / "levels/2/problem/problem.md"):
         text = path.read_text()

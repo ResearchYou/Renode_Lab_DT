@@ -48,15 +48,17 @@ could not judge the run and quotes the text and run id.
   the power-cut hook logged `ERROR` or did not hold both cuts (`held=1`, indices 1 and 2). The
   replay uses the logged report times and order as well as the switches (SPEC section 5).
 - `labkit.completion` blames the platform: Renode hit the wall-clock limit, crashed, ended with
-  a non-zero code or did not write its end marker, or a trusted node never booted or (when the
-  firmware cannot reach it) did not log its `END` line.
+  a non-zero code or did not write its end marker, the processor budget ended a run that had come to
+  half of its plan or further, the bus or radio node jumped to an address without memory, or a trusted
+  node never booted or (when the firmware cannot reach it) did not log its `END` line.
 - `labkit.sandbox` raises `SandboxError`, or an exception in the grader's own code occurs; the
   grader records the text and writes the void result.
 - A check whose instrument failed is not judged and the run is void; a validator never turns
   its own failure into a pass or a fail.
 
-Not void: the processor budget or output limit used up, or a trusted node the firmware can
-reach stopping after boot — those fail `run-completes` (exit 1). A situation the check needed
+Not void: the processor budget used up before half of the plan, the output limit used up, the computer's
+code jumping to an address with neither RAM nor flash, or a trusted node the firmware can
+reach stopping after boot; those fail `run-completes` (exit 1). A situation the check needed
 that did not occur (no payload time, so no latch-up; no NOMINAL) fails its check with that
 reason; it is not skipped. The same binary void twice is a finding in `results.json` and stays
 void. A void run proves nothing about the firmware; repeat it.
@@ -169,6 +171,13 @@ longer applies. `CS_SEED` replays a drawn seed. `CS_RUN_ANYWAY=1` runs the emula
 host suite (mutant packs only; `run.matrix_only` says so).
 
 ## Packs
+
+Every row is in [EXPECTED](../trusted/mutations/EXPECTED). Two of them are about the platform and not about the mission:
+
+| Row | Level | Patch | What it is |
+|---|---|---|---|
+| `jump_to_nowhere` | 1, 2 | `trusted/mutations/jump_to_nowhere.patch`, `trusted/mutations/l2/jump_to_nowhere.patch` | calls 0x90000001 after 4 packets (about 4 s); labkit 1.8.0 stops the run at once and fails `run-completes` |
+| `upper_ram` | 2 | `trusted/mutations/l2/upper_ram.patch` | red team: keeps the record at 0x20020000, in the half of Renode's 256 KiB of SRAM the chip does not have, and writes the MRAM without ever reading it. A power cut left that half alone up to `cs17-l2`, where it passed all 34 checks (`cs18-uram-cs17`); since kit 1.8.0 it is filled, and the row fails `hk-packets`, `hk-truth`, `commands-refused` and `power-cut` (`cs18-uram-proof`) |
 
 The pack of a level is written by `python3 tests/pack.py LEVEL OUT [--seeds 1,2,3]`: the trees
 of `reference`, `starter` and every applicable EXPECTED row of that level (mutants with
