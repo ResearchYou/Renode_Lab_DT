@@ -103,3 +103,17 @@ def test_no_session_starts_above_the_common_limit(tmp_path):
         assert not launched.exists()
     finally:
         chain.kill()
+
+
+def test_a_round_that_is_cut_short_waits_for_its_running_session(tmp_path):
+    logs, env = _home(tmp_path)
+    (logs / "launch-session.sh").write_text('#!/usr/bin/env bash\ntouch chain.stop\nsleep 3\necho "$2" >> ended.txt\n')
+    (logs / "launch-session.sh").chmod(0o755)
+    if datetime.now().hour in (2, 3, 4):
+        pytest.skip("no session starts in these hours anyway")
+    env.update(NOCHECK="1", NOREPLAY="1", WALL_MIN="1", CONC="1", STEP="0.2")
+    args = [f"cut{os.getpid()}", "a:1", "a-1", "h.md", "results", "1", "ana-georgescu darius-stan"]
+    subprocess.run(["bash", str(SCRIPT), *args], env=env, check=True, timeout=30)
+    assert (logs / "ended.txt").read_text() == "ana-georgescu\n"
+    log = (logs / "chain.log").read_text()
+    assert "stopped before" in log and "DONE, cut short" in log

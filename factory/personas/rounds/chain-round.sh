@@ -23,21 +23,24 @@ if [ "${1:-}" = --may-start ]; then wall=$2; ends_by "$(restart)" && echo yes ||
 running() { pgrep -fc "launch-session.sh ($tag) "; }
 # sessions.max: sessions of all rounds together (six FEP streams less the workers that run); read before every launch.
 all_running() { pgrep -fc "launch-session.sh [^ ]+ [a-z]+-[a-z]+ "; }
+# A stop or a guard ends the launches, not the round: the sessions that run are waited for, because the caller's unit takes them
+# along when it ends (31 Dec 10:20: uv18-l3 darius-stan was killed in its third run).
+cut=""
 for p in $who; do
   while :; do
-    [ -f chain.stop ] && { echo "stopped before $tag $p $(date +%H:%M)" >> chain.log; exit 0; }
-    [ "$(date +%s)" -ge "$END" ] && { echo "token guard before $tag $p" >> chain.log; exit 0; }
-    if [ -n "${TOKEN_END:-}" ] && ! ends_by "$(date -d "$TOKEN_END" +%s)"; then echo "token ends before $tag $p could" >> chain.log; exit 0; fi
+    [ -f chain.stop ] && { echo "stopped before $tag $p $(date +%H:%M)" >> chain.log; cut=1; break 2; }
+    [ "$(date +%s)" -ge "$END" ] && { echo "token guard before $tag $p" >> chain.log; cut=1; break 2; }
+    if [ -n "${TOKEN_END:-}" ] && ! ends_by "$(date -d "$TOKEN_END" +%s)"; then echo "token ends before $tag $p could" >> chain.log; cut=1; break 2; fi
     h=$(date +%H)
     if [ "$h" != 03 ] && [ "$h" != 04 ] && ends_by "$(restart)" && [ "$(running)" -lt "${CONC:-$(cat chain.conc 2>/dev/null || echo 1)}" ] \
       && [ "$(all_running)" -lt "$(cat sessions.max 2>/dev/null || echo 6)" ]; then break; fi
-    sleep 20
+    sleep "${STEP:-20}"
   done
   echo "start $tag $p $(date +%H:%M)" >> chain.log
   setsid nohup ./launch-session.sh "$tag" "$p" "$image" "$surface" "$hints" "$results" "$smin" "${BMIN:-20}" "${TMO:-600}" "${CHECK:-}" >/dev/null 2>&1 &
-  sleep 8
+  sleep "${STEP:-8}"
 done
-while [ "$(running)" -ge 1 ]; do sleep 20; done
-echo "ROUND $tag DONE $(date +%H:%M)" >> chain.log
+while [ "$(running)" -ge 1 ]; do sleep "${STEP:-20}"; done
+echo "ROUND $tag DONE${cut:+, cut short} $(date +%H:%M)" >> chain.log
 # 30 Dec: two scenarios' host suites had failed correct firmwares for whole rounds; look at every round for it.
 [ -n "${NOREPLAY:-}" ] || setsid nohup bash ./replay-round.sh "$tag" "$results" >/dev/null 2>&1 &
