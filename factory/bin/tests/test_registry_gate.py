@@ -675,6 +675,8 @@ def carried(old: str, new: str, same: int = 9) -> dict:
     ([round_of("e2-l1", "1"), round_of("e1-l2", "2")], [], "UNKNOWN", "no round counts for level 2 (e2-l2)"),
     ([round_of("e2-l1", "1"), round_of("e1-l2", "2")], [carried("e1-l2", "e2-l2")], "PASS", "all 9 judged runs get the same"),
     ([round_of("e2-l1", "1"), round_of("e1-l2", "2")], [carried("e1-l2", "e2-l2", 8)], "UNKNOWN", "1 of 9 judged runs do not"),
+    ([round_of("e2-l1", "1"), round_of("e1-l2", "2")], [carried("e1-l2", "e2-l2") | {"reworded": {"lines": 9, "reason": "how a run ends"}}],
+     "PASS", "9 lines of the statement differ, how a run ends, and all 9"),
     ([round_of("e2-l1", "1"), round_of("e1-l2", "2", 2)], [carried("e1-l2", "e2-l2")], "FAIL", "counts for e2-l2"),
     ([round_of("e1-l1", "1", 2), round_of("e1-l2", "2")], [carried("e0-l1", "e2-l1")], "UNKNOWN", "no persona round on"),
     # e3-l2 is a pilot on an image that was not promoted (GhostTag's gt27-l2 hid gt26-l2, 31 December)

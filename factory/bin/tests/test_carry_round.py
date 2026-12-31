@@ -134,6 +134,30 @@ def test_a_changed_surface_gives_a_regression_run_and_no_carried_round(world, ca
     assert not list((world / "results").rglob("carried-*.json"))
 
 
+def test_a_reworded_statement_is_carried_with_its_reason(world, capsys):
+    surface(world, "d3", "read this instead")
+    args = (world / "out", "demo", SOURCE, "d1", "d3", world / "sessions", world / "results", (world / "demo-d1", world / "demo-d3"))
+    assert len(cr.pack(*args, reason="how a run ends")) == 4
+    doc = fly(world, SAME)
+    assert (doc["schema"], doc["carried"]) == ("persona.carried/1", True)
+    assert doc["reworded"] == {"files": ["problem/problem.md"], "lines": 2, "reason": "how a run ends"}
+    assert cr.main(["--results", str(world / "results"), "report", str(world / "out")]) == 0
+    assert list((world / "results").rglob("carried-d3.json")) and not (world / "out/REGRESSION.json").exists()
+
+
+@pytest.mark.parametrize("statement, code, reason, why", [
+    ("read this", "int main2;", "words", "more than the statement's words differs: firmware/src/main.c"),
+    ("\n".join(map(str, range(41))), "int main;", "words", "42 lines of the statement differ"),
+    ("read that", "int main;", " ", "needs the reason"),
+])
+def test_what_is_not_only_words_is_refused(world, statement, code, reason, why):
+    surface(world, "d3", statement)
+    (world / "demo-d3/firmware/src/main.c").write_text(code)
+    with pytest.raises(cr.CarryError, match=why):
+        cr.pack(world / "out", "demo", SOURCE, "d1", "d3", world / "sessions", world / "results",
+                (world / "demo-d1", world / "demo-d3"), reason=reason)
+
+
 def test_changed_on_equal_surfaces_is_refused(world):
     with pytest.raises(cr.CarryError, match="without --changed"):
         cr.pack(world / "out", "demo", SOURCE, "d1", "d2", world / "sessions", world / "results",

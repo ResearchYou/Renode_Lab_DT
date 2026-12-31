@@ -11,6 +11,10 @@ of the round gets the same verdict and the same failed checks as then, at the se
 on (1) and writes one row per submission and seed; `report` writes (2) to
 `factory/results/personas/<scenario>/carried-<to>.json`, which gate item (g) reads.
 
+`pack --reworded REASON` is the one exception to (1): the statement alone differs (`problem/**.md`), in at most
+MAX_REWORDED lines, and only in what it says about how a run is ended, repeated or reported, never in a requirement, a
+number the firmware is judged by, or a hint. The reason and the number of lines go into the record and the gate prints them.
+
 Not repeated: the local checks a persona ran before a judged run (they are the host suite a judged run starts with),
 and the wording of the grader's report. No model is called and nothing is flown here.
 
@@ -21,6 +25,7 @@ grader or about a rule the new statement made stricter. Real sessions show what 
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import sys
@@ -39,6 +44,7 @@ import round_table  # noqa: E402
 RESULTS = BIN.parent / "results"
 SESSIONS = Path.home() / "lab-sessions"
 PARTS = ("firmware", "problem", "renode")  # session.SURFACE_PARTS
+MAX_REWORDED = 40  # lines taken away and added together
 
 
 class CarryError(Exception):
@@ -61,6 +67,24 @@ def compare_surfaces(old: Path, new: Path) -> tuple[str, int, list[str]]:
     before, after = surface(old), surface(new)
     differs = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
     return hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest(), len(before), differs
+
+
+def reworded(old: Path, new: Path, differs: list[str], reason: str) -> dict[str, Any]:
+    """The record of a statement that differs only in words; an error when more than that differs."""
+    other = [name for name in differs if not (name.startswith("problem/") and name.endswith(".md"))
+             or not ((old / name).is_file() and (new / name).is_file())]
+    if other:
+        raise CarryError(f"more than the statement's words differs: {', '.join(other[:8])}")
+    if not reason.strip():
+        raise CarryError("--reworded needs the reason in words")
+    lines = 0
+    for name in differs:
+        before, after = ((side / name).read_text(encoding="utf-8").splitlines() for side in (old, new))
+        lines += sum(line[:1] in "+-" and line[:3] not in ("+++", "---")
+                     for line in difflib.unified_diff(before, after, lineterm="", n=0))
+    if lines > MAX_REWORDED:
+        raise CarryError(f"{lines} lines of the statement differ, more than {MAX_REWORDED}: that needs a new round")
+    return {"files": differs, "lines": lines, "reason": reason.strip()}
 
 
 def seeds_of(run: dict[str, Any]) -> list[int]:
@@ -97,14 +121,15 @@ def submissions(round_sessions: list[str], sessions: Path) -> list[dict[str, Any
 
 
 def pack(out: Path, name: str, source: dict[str, Any], old: str, new: str, sessions: Path, results: Path,
-         surfaces: tuple[Path, Path], changed: bool = False) -> list[dict[str, Any]]:
+         surfaces: tuple[Path, Path], changed: bool = False, reason: str | None = None) -> list[dict[str, Any]]:
     if out.exists() and any(out.iterdir()):
         raise CarryError(f"{out} is not empty")
     digest, files, differs = compare_surfaces(*surfaces)
-    if differs and not changed:
+    words = reworded(*surfaces, differs, reason) if differs and reason is not None else None
+    if differs and not changed and not words:
         raise CarryError(f"the participant sees something else on the new image: {', '.join(differs[:8])}")
-    if changed and not differs:
-        raise CarryError("both surfaces are the same bytes: pack without --changed, the round can carry over")
+    if (changed or reason is not None) and not differs:
+        raise CarryError("both surfaces are the same bytes: pack without --changed or --reworded, the round can carry over")
     folder = results / "personas" / source["personas"]
     in_round = [path.parent.name for path, doc in round_table.load_summaries(folder)
                 if str(doc.get("image") or "").rpartition(":")[2] == old and not round_table.is_red_team(doc)]
@@ -129,7 +154,7 @@ def pack(out: Path, name: str, source: dict[str, Any], old: str, new: str, sessi
     (out / "ROWS.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     (out / "INDEX.json").write_text(json.dumps(
         {"scenario": name, "personas": source["personas"], "image": f"renode-lab/{source['image']}", "from": old, "to": new,
-         "surface_sha256": digest, "surface_files": files, "surface_differs": differs, "runs": found}, indent=1) + "\n", encoding="utf-8")
+         "surface_sha256": digest, "surface_files": files, "surface_differs": differs, "reworded": words, "runs": found}, indent=1) + "\n", encoding="utf-8")
     return found
 
 
@@ -149,10 +174,11 @@ def report(out: Path) -> dict[str, Any]:
         compared.append(line)
         if (now, failed) != (item["verdict"], item["failed"]):
             differs.append(line | {"failed_then": item["failed"], "failed_now": failed})
-    changed = index.get("surface_differs") or []
+    words = index.get("reworded")
+    changed = bool(index.get("surface_differs")) and not words
     return {"schema": "persona.regression/1" if changed else "persona.carried/1", **{k: index[k] for k in ("image", "from", "to", "surface_sha256", "surface_files")},
             "judged_runs": len(compared), "same": len(compared) - len(differs), "carried": not differs and not changed,
-            "differs": differs, "runs": compared, "flown_in": str(out).replace(str(Path.home()), "~"),
+            **({"reworded": words} if words else {}), "differs": differs, "runs": compared, "flown_in": str(out).replace(str(Path.home()), "~"),
             "written": datetime.now().isoformat(timespec="minutes")}
 
 
@@ -166,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     make.add_argument("--from", dest="old", required=True, metavar="TAG", help="the image the round ran on")
     make.add_argument("--to", dest="new", required=True, metavar="TAG", help="the image it is to count for")
     make.add_argument("--changed", action="store_true", help="the surface differs: a regression run, nothing is carried")
+    make.add_argument("--reworded", metavar="REASON", help="only the statement's words on how a run ends differ: what changed and why it does not matter")
     make.add_argument("--sessions", type=Path, default=SESSIONS)
     show = sub.add_parser("report")
     show.add_argument("out", type=Path)
@@ -174,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.what == "report":
             doc = report(args.out)
             index = json.loads((args.out / "INDEX.json").read_text(encoding="utf-8"))
-            regression = bool(index.get("surface_differs"))
+            regression = bool(index.get("surface_differs")) and not index.get("reworded")
             target = args.out / "REGRESSION.json" if regression else \
                 args.results / "personas" / index["personas"] / f"carried-{doc['to']}.json"
             target.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
@@ -189,12 +216,12 @@ def main(argv: list[str] | None = None) -> int:
         source = sources[args.scenario]
         surfaces = tuple(args.sessions / "surfaces" / f"{source['image']}-{tag}" for tag in (args.old, args.new))
         found = pack(args.out, args.scenario, source, args.old, args.new, args.sessions, args.results, surfaces,
-                     args.changed)
+                     args.changed, args.reworded)
     except CarryError as exc:
         print(f"carry_round: {exc}", file=sys.stderr)
         return 2
     print(f"{args.old} -> {args.new}: {len(found)} judged runs, "
-          f"{sum(len(item['seeds']) or 1 for item in found)} rows; {'surface changed' if args.changed else 'same surface'}")
+          f"{sum(len(item['seeds']) or 1 for item in found)} rows; {'surface changed' if args.changed else 'statement reworded' if args.reworded else 'same surface'}")
     return 0
 
 

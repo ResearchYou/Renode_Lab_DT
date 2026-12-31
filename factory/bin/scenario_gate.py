@@ -332,7 +332,9 @@ def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
             counted[r["tag"]] = labels[-1]
         elif carried and carried["carried"]:
             counted[carried["to"]] = labels[-1]
-            words[-1] += (f" (counts for {carried['to']}: the participant sees the same bytes, and all "
+            text = carried.get("reworded")
+            seen = f"{text['lines']} lines of the statement differ, {text['reason']}" if text else "the participant sees the same bytes"
+            words[-1] += (f" (counts for {carried['to']}: {seen}, and all "
                           f"{carried['judged_runs']} judged runs get the same verdict there)")
         elif carried:
             words[-1] += (f" (does not count for {carried['to']}: {carried['judged_runs'] - carried['same']} of "

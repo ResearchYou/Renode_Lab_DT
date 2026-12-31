@@ -953,7 +953,8 @@ def persona_rounds(results: Path) -> list[dict[str, Any]]:
 def carried_rounds(results: Path) -> list[dict[str, Any]]:
     """What carry_round.py wrote: which round's judged runs repeat on which later image."""
     docs = [json.loads(read(path)) for path in sorted(results.glob("carried-*.json"))]
-    return [{key: doc[key] for key in ("from", "to", "judged_runs", "same", "carried")} for doc in docs]
+    keys = ("from", "to", "judged_runs", "same", "carried", "reworded")
+    return [{key: doc[key] for key in keys if key in doc} for doc in docs]
 
 
 def image_tags(tree: Path, image: str, results: Path, rounds: list[dict[str, Any]]) -> dict[str, list[str]]:
