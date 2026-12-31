@@ -368,6 +368,13 @@ Two entries run at a time, each in its own `WORK`/`FC_DIR` under `$MUT_WORK` (de
 The present rows, for both levels, are in [EXPECTED](mutations/EXPECTED); why they are there is in
 [INSTRUCTOR.md](../docs/INSTRUCTOR.md), section 3.
 
+The pack of both levels for `lab batch` is written by `python3 trusted/tests/pack.py LEVEL OUT
+[--phases 1250,...]` (out of the image, under `trusted/tests/`): `OUT/base` is `reference/firmware`,
+`OUT/overlay/<label>` holds what `trusted/tools/mutant_tree.py` changes from it, and `OUT/ROWS.tsv`
+has the reference at the matrix phases (1250 and 8750 by default, plus `reference@p1250-again` for
+the control pair), the starter and every row of the level's EXPECTED section at those phases with
+`HALO_PHASE_US=<phase>`. Fly a pack only after `factory/bin/pack-check` exits 0 on it.
+
 ### hc-08: level 2 must make the participant repair B3 too
 
 Part A runs on `renode-lab/halo:hc07-l2` (`--firmware` each mutant copy, `--cmd
