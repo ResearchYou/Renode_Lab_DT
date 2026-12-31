@@ -15,7 +15,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | HALO | record | `dev/halo-sandbox` | `d8bfba9` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | record | `dev/pressguard-wire` | `00c84b7` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | record | `audit/underdeck` | `197dbc1` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 60 (L1: 6 host_only, 26 killed, 1 red_team; L2: 1 host_only, 16 killed, 3 red_team; L3: 2 host_only, 8 killed, 1 survives; 2 solution) |
-| QuakeNet | record | `audit/quakenet` | `8812fa3` | 13 | 1 | L1: 173, L2: 136 | 10 | 92 (L1: 1 harness, 8 host_only, 45 killed, 11 red_team; L2: 8 host_only, 31 killed, 8 red_team, 10 solution) |
+| QuakeNet | record | `audit/quakenet` | `7733dc9` | 13 | 1 | L1: 173, L2: 136 | 10 | 93 (L1: 1 harness, 8 host_only, 46 killed, 11 red_team; L2: 8 host_only, 32 killed, 8 red_team, 10 solution) |
 | SkyPatch | record | `audit/skypatch` | `875f508` | 14 | L1: 4 | L1: 190 | 9 | 26 (L1: 25 killed, 7 red_team, 5 solution, 1 survives) |
 | VanGate | record | `audit/vangate` | `af290b3` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 82 (L1: 54 killed, 28 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team, 1 solution; L3: 80 killed, 3 red_team, 1 solution) |
 | YubiKey | record | `dev/yubikey-l3-statement` | `1905217` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 45, L4: 15 | 8 | 88 (L2: 24 killed, 1 solution; L3: 38 killed, 5 red_team, 2 solution; L4: 23 killed, 3 solution, 3 survives) |
@@ -66,8 +66,8 @@ judged tree, from its own copy or from the name of the base image.
 | UnderDeck | 1 | `ud16-l1` | d950737 | 993954ea9877 | 1.8.0 | 3 of 3 | 1 of 1 | 32 of 32 | 0 | 0 |
 | UnderDeck | 2 | `ud16-l2` | d950737 | 1442ead1a2b5 | 1.8.0 | 3 of 3 | 1 of 1 | 17 of 17 | 0 | 0 |
 | UnderDeck | 3 | `ud16-l3` | d950737 | c1c92956a68a | 1.8.0 | 3 of 3 | 1 of 1 | 11 of 11 | 0 | 0 |
-| QuakeNet | 1 | `qn24-l1` | b226150 | f2d448cbec0c | 1.7.1 | 5 of 5 | 2 of 2 | 53 of 53 | 0 | 0 |
-| QuakeNet | 2 | `qn24-l2` | b226150 | a7d14280600f | 1.7.1 | 7 of 7 | 2 of 2 | 39 of 39 | 0 | 0 |
+| QuakeNet | 1 | `qn25-l1` | c908954 | e385b899f1b7 | 1.8.0 | 5 of 5 | 2 of 2 | 54 of 54 | 0 | 0 |
+| QuakeNet | 2 | `qn25-l2` | c908954 | 1a7f34698ab7 | 1.8.0 | 10 of 10 | 2 of 2 | 40 of 40 | 0 | 0 |
 | SkyPatch | 1 | `sp21-l1` | 2b1ee8b | 3a967c7debba | 1.8.0 | 32 of 32 | 2 of 2 | 26 of 26 | 0 | 0 |
 | VanGate | 1 | `vg11-l1` | 8147c3e | ff7cc6c45ba1 | 1.7.1 | 3 of 3 | 2 of 2 | 54 of 54 | 0 | 0 |
 | VanGate | 2 | `vg11-l2` | 8147c3e | 1be2cf91b429 | 1.7.1 | 3 of 3 | 2 of 2 | 64 of 64 | 0 | 0 |
@@ -265,7 +265,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
 | QuakeNet | `qn21` | 6 | 6 | 6 | 98.8 | 65.8 | 1 | 0 | 4 |
 | QuakeNet | `qn21-l2` | 6 | 6 | 6 | 94.8 | 64.2 | 0 | 0 | 4 |
-| QuakeNet | `qn24-l2` (current) | 6 | 6 | 5 | 111.3 | 67.9 | 0 | 0 | 6 |
+| QuakeNet | `qn24-l2` | 6 | 6 | 5 | 111.3 | 67.9 | 0 | 0 | 6 |
 | SkyPatch | `sp19-l1` | 6 | 6 | 6 | 71.7 | 68.8 | 0 | 0 | 3 |
 | SkyPatch | `sp21-l1` (current) | 6 | 6 | 6 | 64 | 72.9 | 0 | 1 | 1 |
 | VanGate | `vg09-l1` | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
@@ -366,7 +366,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | HALO | `hc24-l1`, `hc24-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
 | PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
 | UnderDeck | `ud16-l1`, `ud16-l2`, `ud16-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
-| QuakeNet | `qn24-l1`, `qn24-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2`, `qn24-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
+| QuakeNet | `qn25-l1`, `qn25-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2`, `qn24-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp21-l1` | none | `sp19-l1`, `sp21-l1` | `sp16-l1` | none |
 | VanGate | `vg11-l1`, `vg11-l2`, `vg11-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk20-l2`, `yk20-l3`, `yk20-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19`, `yk20-l3`, `yk20-l2`, `yk20-l4` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |

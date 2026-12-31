@@ -10025,12 +10025,12 @@
    "worktree": "~/lab-audit/quakenet",
    "image": "quakenet",
    "images": {
-    "1": "qn24-l1",
-    "2": "qn24-l2"
+    "1": "qn25-l1",
+    "2": "qn25-l2"
    },
    "persona_images": [
-    "qn24-l1",
-    "qn24-l2"
+    "qn25-l1",
+    "qn25-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -10166,7 +10166,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "8812fa3c1d186481f72c6e688f291843333c072d",
+   "commit": "7733dc9f70562d497e6c2039353bb4bab78469f8",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -10242,8 +10242,8 @@
      "tests/mutations/EXPECTED",
      "tests/mutations_l2/EXPECTED"
     ],
-    "patches": 93,
-    "mutants": 92,
+    "patches": 95,
+    "mutants": 93,
     "red_team": [
      {
       "name": "known-answer",
@@ -10373,13 +10373,13 @@
     ],
     "counts": {
      "1": {
-      "killed": 45,
+      "killed": 46,
       "harness": 1,
       "host_only": 8,
       "red_team": 11
      },
      "2": {
-      "killed": 31,
+      "killed": 32,
       "host_only": 8,
       "red_team": 8,
       "solution": 10
@@ -10532,14 +10532,14 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:252",
-     "trusted/tools/grade.py:437",
-     "trusted/tools/grade.py:455",
-     "trusted/tools/grade.py:571"
+     "trusted/tools/grade.py:254",
+     "trusted/tools/grade.py:440",
+     "trusted/tools/grade.py:459",
+     "trusted/tools/grade.py:575"
     ],
-    "kit_version": "1.7.1",
+    "kit_version": "1.8.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.1"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
    },
    "run": {
     "sandbox": [
@@ -10551,8 +10551,8 @@
      "trusted/tools/run_n7.sh:46"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:115",
-     "trusted/tools/grade.py:480"
+     "trusted/tools/grade.py:117",
+     "trusted/tools/grade.py:484"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -10562,9 +10562,9 @@
      "docker/scripts/entrypoint.sh:28",
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:356",
-     "trusted/tools/grade.py:402",
-     "trusted/tools/grade.py:441",
+     "trusted/tools/grade.py:358",
+     "trusted/tools/grade.py:404",
+     "trusted/tools/grade.py:444",
      "trusted/tools/run_n7.sh:66",
      "trusted/tools/smoke_sensor.sh:67"
     ],
@@ -10591,10 +10591,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "b2261507",
+     "commit": "c9089549",
      "image": [
-      "quakenet:qn24-l1",
-      "quakenet:qn24-l2"
+      "quakenet:qn25-l1",
+      "quakenet:qn25-l2"
      ],
      "margins": [
       {
@@ -10762,8 +10762,8 @@
        "limit": 100.0,
        "worst": 0.0,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
        "margin": 1.0
       },
       {
@@ -10775,8 +10775,8 @@
        "limit": 4.1,
        "worst": 1.9031,
        "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
        "margin": 0.536
       },
       {
@@ -10788,8 +10788,8 @@
        "limit": 100.0,
        "worst": 1.08,
        "worst_draw": "seed 10001",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
        "margin": 0.989
       },
       {
@@ -10801,8 +10801,8 @@
        "limit": 100.0,
        "worst": 66.2878,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
        "margin": 0.337
       },
       {
@@ -10812,11 +10812,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 5.0,
-       "worst": 3.3264,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
-       "margin": 0.335
+       "worst": 3.372,
+       "worst_draw": "seed 10003",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
+       "margin": 0.326
       },
       {
        "check": "pd-accuracy",
@@ -10825,11 +10825,11 @@
        "unit": "ln",
        "sense": "max",
        "limit": 0.4055,
-       "worst": 0.2647,
-       "worst_draw": "seed 10001",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
-       "margin": 0.347
+       "worst": 0.3021,
+       "worst_draw": "seed 10004",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
+       "margin": 0.255
       },
       {
        "check": "peak-accuracy",
@@ -10838,11 +10838,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0171,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
-       "margin": 0.914
+       "worst": 0.0202,
+       "worst_draw": "seed 10003",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
+       "margin": 0.899
       },
       {
        "check": "pick-accuracy",
@@ -10851,11 +10851,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 3.0,
-       "worst": 2.0287,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
-       "margin": 0.324
+       "worst": 2.0421,
+       "worst_draw": "seed 10003",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
+       "margin": 0.319
       },
       {
        "check": "pick-accuracy",
@@ -10864,11 +10864,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 66.2878,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
-       "margin": 0.337
+       "worst": 68.6611,
+       "worst_draw": "seed 10004",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
+       "margin": 0.313
       },
       {
        "check": "sensor-health",
@@ -10879,8 +10879,8 @@
        "limit": 0.2,
        "worst": 0.0023,
        "worst_draw": "seed 10001",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
        "margin": 0.989
       },
       {
@@ -10892,8 +10892,8 @@
        "limit": 50,
        "worst": 0,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
        "margin": 1.0
       },
       {
@@ -10905,8 +10905,8 @@
        "limit": 7.0,
        "worst": 5.1325,
        "worst_draw": "seed 10001",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
        "margin": 0.267
       },
       {
@@ -10918,8 +10918,8 @@
        "limit": 100.0,
        "worst": 0.0,
        "worst_draw": "seed 10001",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
        "margin": 1.0
       },
       {
@@ -10929,11 +10929,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 2.0,
-       "worst": 0.362,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
-       "margin": 0.819
+       "worst": 0.365,
+       "worst_draw": "seed 10004",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
+       "margin": 0.818
       },
       {
        "check": "tdma-discipline",
@@ -10944,8 +10944,8 @@
        "limit": 5.4,
        "worst": 3.44,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 2, 10001",
+       "draws": 6,
+       "drawn": "Renode, seeds 1, 2, 3, 10001, 10003, 10004",
        "margin": 0.363
       }
      ],
@@ -10979,13 +10979,13 @@
    },
    "on_disk": [
     {
-     "tag": "qn24-l1",
+     "tag": "qn25-l1",
      "level": "1",
-     "built_from": "b22615079136390e421e9c9d05cc19a7cae423a3",
+     "built_from": "c908954932ba85618474f3f13516760aef73e756",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:f2d448cbec0c476aa0e607229c2c239dcb85ef384ef257a6011258f0294f4362",
-     "build_log": "/home/ultra/lab-runs/qn24l1/build-l1.log",
+     "digest": "sha256:e385b899f1b7feca8127b092007ef155503614c8225c09fcba483112ff83390d",
+     "build_log": "/home/ultra/lab-runs/qn25l1/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -11031,7 +11031,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn24l1/l1-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn25l1/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -11043,8 +11043,8 @@
       "same": [
        {
         "pair": [
-         "qn24l1/l1-first reference@s1",
-         "qn24l1/l1-first reference@s1-again"
+         "qn25l1/l1-first reference@s1",
+         "qn25l1/l1-first reference@s1-again"
         ],
         "files": [
          "logs/bench.log",
@@ -11057,8 +11057,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 53,
-      "judged": 53,
+      "expected": 54,
+      "judged": 54,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -11118,18 +11118,18 @@
      }
     },
     {
-     "tag": "qn24-l2",
+     "tag": "qn25-l2",
      "level": "2",
-     "built_from": "b22615079136390e421e9c9d05cc19a7cae423a3",
+     "built_from": "c908954932ba85618474f3f13516760aef73e756",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29",
-     "build_log": "/home/ultra/lab-runs/qn24l2/build-l2.log",
+     "digest": "sha256:1a7f34698ab783f30628b541edef7895ceb4fbb6db73df7777846ad2903ba4f6",
+     "build_log": "/home/ultra/lab-runs/qn25l2/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 7,
+      "passed": 10,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -11176,7 +11176,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn24l2/l2-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn25l2/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -11188,8 +11188,8 @@
       "same": [
        {
         "pair": [
-         "qn24l2/l2-first reference@s1",
-         "qn24l2/l2-first reference@s1-again"
+         "qn25l2/l2-first reference@s1",
+         "qn25l2/l2-first reference@s1-again"
         ],
         "files": [
          "logs/bench.log",
@@ -11202,8 +11202,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 39,
-      "judged": 39,
+      "expected": 40,
+      "judged": 40,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -11649,7 +11649,7 @@
      "build_log": "/home/ultra/lab-runs/sp21mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
-     "stopped_runs": 4,
+     "stopped_runs": 5,
      "reference": {
       "passed": 32,
       "failed": 0,

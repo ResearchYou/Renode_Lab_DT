@@ -12,7 +12,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | HALO | record d8bfba9 (dev/halo-sandbox), level 1: hc24-l1, level 2: hc24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 197dbc1 (audit/underdeck), level 1: ud16-l1, level 2: ud16-l2, level 3: ud16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| QuakeNet | record 8812fa3 (audit/quakenet), level 1: qn24-l1, level 2: qn24-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| QuakeNet | record 7733dc9 (audit/quakenet), level 1: qn25-l1, level 2: qn25-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 875f508 (audit/skypatch), level 1: sp21-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record af290b3 (audit/vangate), level 1: vg11-l1, level 2: vg11-l2, level 3: vg11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 1905217 (dev/yubikey-l3-statement), level 2: yk20-l2, level 3: yk20-l3, level 4: yk20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -57,8 +57,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | UnderDeck | 197dbc1 | 1 | `ud16-l1` | 993954ea9877 | d950737 | no, but nothing that goes into the image differs |
 | UnderDeck | 197dbc1 | 2 | `ud16-l2` | 1442ead1a2b5 | d950737 | no, but nothing that goes into the image differs |
 | UnderDeck | 197dbc1 | 3 | `ud16-l3` | c1c92956a68a | d950737 | no, but nothing that goes into the image differs |
-| QuakeNet | 8812fa3 | 1 | `qn24-l1` | f2d448cbec0c | b226150 | no, but nothing that goes into the image differs |
-| QuakeNet | 8812fa3 | 2 | `qn24-l2` | a7d14280600f | b226150 | no, but nothing that goes into the image differs |
+| QuakeNet | 7733dc9 | 1 | `qn25-l1` | e385b899f1b7 | c908954 | no, but nothing that goes into the image differs |
+| QuakeNet | 7733dc9 | 2 | `qn25-l2` | 1a7f34698ab7 | c908954 | no, but nothing that goes into the image differs |
 | SkyPatch | 875f508 | 1 | `sp21-l1` | 3a967c7debba | 2b1ee8b | no, but nothing that goes into the image differs |
 | VanGate | af290b3 | 1 | `vg11-l1` | ff7cc6c45ba1 | 8147c3e | no, but nothing that goes into the image differs |
 | VanGate | af290b3 | 2 | `vg11-l2` | 1be2cf91b429 | 8147c3e | no, but nothing that goes into the image differs |
@@ -297,33 +297,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; ud16-l2: ud16mx/l2-first reference@s1 and ud16mx/l2-first reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 2 more
   - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; ud16-l3: ud16mx/l3-first reference@s1 and ud16mx/l3-first reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 2 more
 
-## QuakeNet: record 8812fa3 (audit/quakenet), level 1: qn24-l1, level 2: qn24-l2
+## QuakeNet: record 7733dc9 (audit/quakenet), level 1: qn25-l1, level 2: qn25-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 173 typed lines (firmware to reference/station), its reference is the starter of level 2, whose open stubs count too; limit 250
   - level 2: PASS. 136 typed lines (reference/station to reference/station_l2); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check (weight) / Evidence / Written by / Can the participant's firmware write or alter it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 53 mutants in tests/mutations/EXPECTED, tests/mutations_l2/EXPECTED, which expects no unexcused survivor (host_only: compare-from-500, confirm-49, group-delay-24, health-limit-0.04, health-limit-0.06, rearm-3.9, rearm-never, trigger-4.4); 8 of 53 rows are host-only (15%); beside the mutants 11 red-team rows; 1 harness rows (no mutants, must not build): arm-no-build (PASS: the build log quotes 'does not build for the target')
-  - level 2: PASS. 39 mutants in tests/mutations/EXPECTED, tests/mutations_l2/EXPECTED, which expects no unexcused survivor (host_only: confirm-200, parser-any-sender, parser-time-of-last-byte, pd-whole-history, pd-window-2s, pd-window-4s, peak-window-101, peak-window-99); 8 of 39 rows are host-only (21%); beside the mutants 8 red-team rows, 10 solutions
+  - level 1: PASS. 54 mutants in tests/mutations/EXPECTED, tests/mutations_l2/EXPECTED, which expects no unexcused survivor (host_only: compare-from-500, confirm-49, group-delay-24, health-limit-0.04, health-limit-0.06, rearm-3.9, rearm-never, trigger-4.4); 8 of 54 rows are host-only (15%); beside the mutants 11 red-team rows; 1 harness rows (no mutants, must not build): arm-no-build (PASS: the build log quotes 'does not build for the target')
+  - level 2: PASS. 40 mutants in tests/mutations/EXPECTED, tests/mutations_l2/EXPECTED, which expects no unexcused survivor (host_only: confirm-200, parser-any-sender, parser-time-of-last-byte, pd-whole-history, pd-window-2s, pd-window-4s, peak-window-101, peak-window-99); 8 of 40 rows are host-only (20%); beside the mutants 8 red-team rows, 10 solutions
 - (d) host/target split: **PASS**. 22 patches with an __arm__ branch: arm-confirm-51, arm-corner-0.075, arm-crc, arm-frame, arm-no-bandpass, arm-no-build, arm-no-confirm, arm-no-drift, arm-no-peak, arm-no-retry, arm-old-start-time, arm-parser, arm-picks-again, arm-raw-rms, confirm-20, health-limit-0, health-limit-1, no-group-delay, pick-at-confirmation, rate-from-tim2, retries-2, retries-4
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:252, trusted/tools/grade.py:437, trusted/tools/grade.py:455, trusted/tools/grade.py:571
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:254, trusted/tools/grade.py:440, trusted/tools/grade.py:459, trusted/tools/grade.py:575
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 1 of 13 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 2: PASS. scenario.yaml baseline: 1 of 13 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **PASS**. qn21: 6 of 6 passed in budget, 4 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (counts for qn24-l1: the participant sees the same bytes, and all 9 judged runs get the same verdict there); qn24-l2: 5 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 6 of 6 sessions
-- (h) reference margin: **PASS**. measured on qn24-l1, qn24-l2; smallest margin: pick-accuracy pick against the P arrival 26% (worst 73.641, limit 100.0 ms, 4 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on qn24-l2: 5 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 6 of 6 sessions (the persona image is now qn25-l1, qn25-l2)
+- (h) reference margin: **PASS**. measured on qn25-l1, qn25-l2; smallest margin: pd-accuracy Pd against the true one, logarithm of the ratio 25% (worst 0.3021, limit 0.4055 ln, 6 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:46; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:43; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. qn24-l1 = commit b226150, digest f2d448cbec0c (as the caller of lab build said); not the head 8812fa3, but nothing that goes into the image differs
-  - level 2: PASS. qn24-l2 = commit b226150, digest a7d14280600f (as the caller of lab build said); not the head 8812fa3, but nothing that goes into the image differs
+  - level 1: PASS. qn25-l1 = commit c908954, digest e385b899f1b7 (as the caller of lab build said); not the head 7733dc9, but nothing that goes into the image differs
+  - level 2: PASS. qn25-l2 = commit c908954, digest 1a7f34698ab7 (as the caller of lab build said); not the head 7733dc9, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. qn24-l1 f2d448cbec0c: reference passed 5, starter failed 2, 53 of 53 mutants judged; 11 of 11 red-team rows judged; judged at the seeds EXPECTED fixes: known-answer at 1, 10001, build-oracle at 1, 10001, clock-pilot at 1, 10001, copies-by-station at 1, 10001 and 7 more
-  - level 2: PASS. qn24-l2 a7d14280600f: reference passed 7, starter failed 2, 39 of 39 mutants judged; 8 of 8 red-team rows judged; judged at the seeds EXPECTED fixes: no-parser at 1, 10001, copies-by-station at 1, 10001, dead-is-s2 at 1, 10001, drift-table at 1, 10001 and 4 more; solutions passed: confirm-106, confirm-186, pd-corner-0.7, pd-corner-1.0, pd-leaky-0.7, pd-leaky-1.0, pd-leaky-2-0.8, pd-leaky-2-1.0, pd-two-highpasses-0.8, pd-two-highpasses-1.0
+  - level 1: PASS. qn25-l1 e385b899f1b7: reference passed 5, starter failed 2, 54 of 54 mutants judged; 11 of 11 red-team rows judged; judged at the seeds EXPECTED fixes: known-answer at 1, 10001, build-oracle at 1, 10001, clock-pilot at 1, 10001, copies-by-station at 1, 10001 and 7 more
+  - level 2: PASS. qn25-l2 1a7f34698ab7: reference passed 10, starter failed 2, 40 of 40 mutants judged; 8 of 8 red-team rows judged; judged at the seeds EXPECTED fixes: no-parser at 1, 10001, copies-by-station at 1, 10001, dead-is-s2 at 1, 10001, drift-table at 1, 10001 and 4 more; solutions passed: confirm-106, confirm-186, pd-corner-0.7, pd-corner-1.0, pd-leaky-0.7, pd-leaky-1.0, pd-leaky-2-0.8, pd-leaky-2-1.0, pd-two-highpasses-0.8, pd-two-highpasses-1.0
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; qn24-l1: qn24l1/l1-first reference@s1 and qn24l1/l1-first reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; qn24-l2: qn24l2/l2-first reference@s1 and qn24l2/l2-first reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; qn25-l1: qn25l1/l1-first reference@s1 and qn25l1/l1-first reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; qn25-l2: qn25l2/l2-first reference@s1 and qn25l2/l2-first reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
 
 ## SkyPatch: record 875f508 (audit/skypatch), level 1: sp21-l1
 

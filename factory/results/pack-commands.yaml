@@ -219,22 +219,22 @@ scenarios:
         image: renode-lab/gridsync:gs08-l2
   QuakeNet:
     worktree: ~/lab-audit/quakenet
-    commit: b2261507
+    commit: c908954932ba85618474f3f13516760aef73e756
     generator: 'python3 tests/mutations/pack.py {level} {out} --seeds 1,2'
     note: 'levels 1-2, one pack a level, both seeds in it; level 2 has its own EXPECTED file'
     levels:
       1:
-        pack: ~/lab-runs/qn24/pack/l1
+        pack: ~/lab-runs/qn25/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED']
-        image: renode-lab/quakenet:qn24-l1
+        image: renode-lab/quakenet:qn25-l1
       2:
-        pack: ~/lab-runs/qn24/pack/l2
+        pack: ~/lab-runs/qn25/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations_l2/EXPECTED']
-        image: renode-lab/quakenet:qn24-l2
+        image: renode-lab/quakenet:qn25-l2
   TideMark:
     worktree: ~/lab-wt/tidemark-marks
     commit: 4c1767e22f9fd34bc8157981e8a8ecd3f4d65a51
