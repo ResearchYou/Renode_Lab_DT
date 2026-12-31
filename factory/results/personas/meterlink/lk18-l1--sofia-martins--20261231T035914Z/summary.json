@@ -1,0 +1,194 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk18-l1--sofia-martins--20261231T035914Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/meterlink:lk18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 60.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 46,
+      "minutes": 30.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 166946,
+        "output": 2321,
+        "reasoning": 4533
+      },
+      "wall_seconds": 52.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 45,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 211358,
+        "output": 1978,
+        "reasoning": 7681
+      },
+      "wall_seconds": 281.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T04:01:18Z",
+      "minute": 60.67,
+      "image_digest": "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392",
+      "wall_seconds": 205.5,
+      "queue_seconds": 162.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 42.806,
+      "memory_peak_bytes": 919887872,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T03:59:55Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk18-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "53b6756bdce108212752c3508cde38c8b1eb9682",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 1 (lk18-l1); lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk18mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk18mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392"
+  ],
+  "tokens_total": {
+    "input": 378304,
+    "output": 4299,
+    "reasoning": 12214
+  },
+  "wall_seconds": 334.7,
+  "queue_seconds_total": 162.7,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 61,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Wordings around the message length and the accepted answer to disconnect: 'its length says where it ends' did not say at first whether length counts the body or the whole message, and the control table says accepted carries the connect's two bytes but only 'empty for disconnect'. Resolved by reading examples E4 and E5 closely and the control table.",
+        "minutes": 8,
+        "resolved_by": "rereading problem.md examples E4, E5 and the control table"
+      },
+      {
+        "what": "In R15 I was unsure whether the 2 s idle timer resets on any good frame for the meter (including RR) or only on information frames, because the terms table defines good frame broadly but the silence row says 'gap in reader frames'.",
+        "minutes": 4,
+        "resolved_by": "careful reading of the definition of good frame in the terms table"
+      }
+    ],
+    "confusing_terms": [
+      "HDLC is named but never expanded or explained",
+      "ReaderPeer appears without definition",
+      "FCS/CRC-16/X-25: polynomial notation 'reflected' was known to me from theory but could be explained for others",
+      "N(S), N(R), 'send number', 'receive number' are defined, but the control byte bit positions took me a reread",
+      "accepted: the phrase 'empty for disconnect' is easy to miss in the control table",
+      "silence / association / plan / noise / void are unusual uses of common English words, though the terms table defines them"
+    ],
+    "best_moment": "The host tests and then the whole twin run passed on the first try, including split requests, repeated requests and the idle ending.",
+    "worst_moment": "Realising my 2 s timer would have overflowed if left in 16 bits, and that my 46 typed lines in the first block had already cost more than the planned 20 minutes.",
+    "suggestions": [
+      "Define 'length' in the message section as the body length explicitly, with the total message size formula 2 + length.",
+      "Say explicitly in the control table or R2 whether the accepted answer to disconnect has empty information.",
+      "Add a worked example of a split request that is answered, showing the receive number in the answer frame (E5 stops at the ready frame).",
+      "Expand HDLC once in the terms table and say what ReaderPeer is on first use."
+    ],
+    "session_rules": [
+      "The 30 typed lines per 20-minute block pace is tight for a careful C writer; charging proportionally above it pushed me to compress declarations and braces rather than write readable code. The 60-line hard allowance was enough once I compressed.",
+      "16 runs was plenty; 6 native checks per block is generous.",
+      "Ending a block mid-task is a bit artificial, though my work happened to fit in two blocks.",
+      "The block-start message usefully stated the pace, allowance and minutes left; the linear cost above the pace was not obvious until the check output told me the block would cost 30.7 minutes."
+    ],
+    "quote": "The protocol maths is clear once you read the examples, but you have to read every sentence and example literally, and a couple of wordings about lengths and the disconnect answer are ambiguous."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

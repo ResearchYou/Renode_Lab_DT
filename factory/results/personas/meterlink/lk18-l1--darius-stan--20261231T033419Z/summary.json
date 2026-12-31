@@ -1,0 +1,187 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk18-l1--darius-stan--20261231T033419Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 74.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 535405,
+        "output": 6268,
+        "reasoning": 2444
+      },
+      "wall_seconds": 80.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 240940,
+        "output": 2574,
+        "reasoning": 4011
+      },
+      "wall_seconds": 105.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:36:35Z",
+      "minute": 74.0,
+      "image_digest": "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392",
+      "wall_seconds": 45.3,
+      "queue_seconds": 7.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 37.891,
+      "memory_peak_bytes": 922411008,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T03:35:28Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk18-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "53b6756bdce108212752c3508cde38c8b1eb9682",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2); lk12-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk18mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk18mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392"
+  ],
+  "tokens_total": {
+    "input": 776345,
+    "output": 8842,
+    "reasoning": 6455
+  },
+  "wall_seconds": 185.9,
+  "queue_seconds_total": 7.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The typing-line allowance kept rejecting my code because I wrote normal multi-line C; had to squash everything onto fewer lines.",
+        "minutes": 25,
+        "resolved_by": "typing-left and trial/error deleting lines"
+      },
+      {
+        "what": "Understanding the C frame structs, pointers and control byte bit fields from a Python background.",
+        "minutes": 10,
+        "resolved_by": "problem.md examples E1-E5"
+      }
+    ],
+    "confusing_terms": [
+      "FCS",
+      "reflected CRC",
+      "byte stuffing",
+      "control byte bits",
+      "modulo 8 sequence numbers",
+      "cut frame"
+    ],
+    "best_moment": "Seeing 27/27 and all 12 checks green on my very first twin submit.",
+    "worst_moment": "Fighting the typed-line allowance for ages and having to rewrite working code in a cramped style to fit the block.",
+    "suggestions": [
+      "Say the typing limit up front, or let a block's allowance be bigger when writing a whole file from scratch.",
+      "Show a tiny skeleton of ml_run with a state variable in the starter so people new to C have somewhere to start.",
+      "The statement is too long; the examples carried it, put the byte-level examples closer to the top."
+    ],
+    "quote": "Long statement, but the examples basically give away the byte format, and the sim is cool once it goes green."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

@@ -1,0 +1,30 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 4, 3, 3, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The typing-line allowance kept rejecting my code because I wrote normal multi-line C; had to squash everything onto fewer lines.", "minutes": 25, "resolved_by": "typing-left and trial/error deleting lines"},
+    {"what": "Understanding the C frame structs, pointers and control byte bit fields from a Python background.", "minutes": 10, "resolved_by": "problem.md examples E1-E5"}
+  ],
+  "confusing_terms": ["FCS", "reflected CRC", "byte stuffing", "control byte bits", "modulo 8 sequence numbers", "cut frame"],
+  "best_moment": "Seeing 27/27 and all 12 checks green on my very first twin submit.",
+  "worst_moment": "Fighting the typed-line allowance for ages and having to rewrite working code in a cramped style to fit the block.",
+  "suggestions": [
+    "Say the typing limit up front, or let a block's allowance be bigger when writing a whole file from scratch.",
+    "Show a tiny skeleton of ml_run with a state variable in the starter so people new to C have somewhere to start.",
+    "The statement is too long; the examples carried it, put the byte-level examples closer to the top."
+  ],
+  "quote": "Long statement, but the examples basically give away the byte format, and the sim is cool once it goes green."
+}

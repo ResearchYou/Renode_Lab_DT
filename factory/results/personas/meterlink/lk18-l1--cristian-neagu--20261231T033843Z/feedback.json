@@ -1,0 +1,26 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 64,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 4, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["cut frame", "CRC-16/X-25 reflected in and out", "send number vs receive number wording"],
+  "best_moment": "All 27 points went green on the very first twin run after the codec check passed first try.",
+  "worst_moment": "Writing meterlink.c burned 93 typed lines and the harness charged 37 minutes for what felt like 15 minutes of work.",
+  "suggestions": [
+    "Show the typed-line pace before I finish a whole file, or warn me earlier when a block is going over pace.",
+    "Give a quick way to inspect reader.log without leaving the run output."
+  ],
+  "quote": "The loop is fast and the example frames make the codec easy to pattern-match, but the typing budget punishes you hard for writing the state machine in one go."
+}

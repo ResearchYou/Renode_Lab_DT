@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk18-l1--ana-georgescu--20261231T033427Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/meterlink:lk18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 39.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 159,
+      "minutes": 39.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 531617,
+        "output": 7800,
+        "reasoning": 10863
+      },
+      "wall_seconds": 225.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:37:05Z",
+      "minute": 39.75,
+      "image_digest": "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392",
+      "wall_seconds": 45.3,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 38.389,
+      "memory_peak_bytes": 928276480,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T03:36:51Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk18-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "53b6756bdce108212752c3508cde38c8b1eb9682",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2); lk12-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk18mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk18mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392"
+  ],
+  "tokens_total": {
+    "input": 531617,
+    "output": 7800,
+    "reasoning": 10863
+  },
+  "wall_seconds": 225.8,
+  "queue_seconds_total": 6.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 44,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      1,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My first clean draft was 166 typed lines, 6 over the 160-line block allowance, so `check` refused to start until I compacted the code.",
+        "minutes": 5,
+        "resolved_by": "compacting my own code"
+      }
+    ],
+    "confusing_terms": [
+      "largest information field (connect byte) versus the frame body limit of 64 bytes was only implicit until I checked R1 and the header constants"
+    ],
+    "best_moment": "Seeing run-twin report 27/27 and all twelve checks green on the very first attempt.",
+    "worst_moment": "Being blocked by the typed-line allowance at 166 lines after writing a straightforward implementation.",
+    "suggestions": [
+      "Raise the typed-line allowance per block or count only modified statements rather than every line, so a clean commented Zephyr implementation fits.",
+      "Mention explicitly in the brief that the twin ignores baud rate and bit time, as mentors should know what realism is not tested.",
+      "Consider documenting that ml_now_us wraps every ~25 s and relies on the harness timer."
+    ],
+    "quote": "A complete, realistic little HDLC-style meter protocol lab that an experienced embedded engineer can finish in one pass, apart from the tight typing-line budget."
+  },
+  "feedback_problems": [],
+  "sus": 87.5
+}

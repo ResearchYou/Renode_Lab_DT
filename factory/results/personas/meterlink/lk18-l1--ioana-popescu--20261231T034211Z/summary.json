@@ -1,0 +1,180 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "lk18-l1--ioana-popescu--20261231T034211Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/meterlink:lk18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 75.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 44,
+      "minutes": 35.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 233495,
+        "output": 3301,
+        "reasoning": 1333
+      },
+      "wall_seconds": 70.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 275414,
+        "output": 2214,
+        "reasoning": 4134
+      },
+      "wall_seconds": 105.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:44:15Z",
+      "minute": 75.2,
+      "image_digest": "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392",
+      "wall_seconds": 49.4,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 42.981,
+      "memory_peak_bytes": 923361280,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T03:43:08Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/meterlink:lk18-l1",
+    "scenario": "meterlink",
+    "gate": {
+      "commit": "53b6756bdce108212752c3508cde38c8b1eb9682",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 1 (lk18-l1); lk12-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now lk18-l1, lk18-l2); lk18-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/lk18mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/lk18mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cd970a7fadd1d98fdcae804d5e83ee011a2417e430e4cd4f440bbb37a289f392"
+  ],
+  "tokens_total": {
+    "input": 508909,
+    "output": 5515,
+    "reasoning": 5467
+  },
+  "wall_seconds": 176.7,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 75,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The task statement was very dense, especially the CRC and the control-byte bit layout, and I had to read it in small sections.",
+        "minutes": 15,
+        "resolved_by": "reading problem.md examples E1-E5 and the frame table"
+      }
+    ],
+    "confusing_terms": [
+      "FCS / CRC-16/X-25 reflected polynomial",
+      "N(R)/N(S) bit positions in the control byte",
+      "cut frame vs damaged frame",
+      "cumulative acknowledgement"
+    ],
+    "best_moment": "Running the twin and seeing every check green on the first try after only writing the two files.",
+    "worst_moment": "Realising I had typed 44 lines in the first block and lost 15 extra minutes because of the typing pace.",
+    "suggestions": [
+      "Show a small diagram of the control byte bits next to the table of frame kinds.",
+      "Give the CRC polynomial both as 0x1021 and 0x8408 in the first mention.",
+      "Make the typing pace limit visible while editing, not only when typing-left is run."
+    ],
+    "quote": "It was quite hard at the start because the protocol spec is dense, but the worked examples made the frame format click and it felt great to pass on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

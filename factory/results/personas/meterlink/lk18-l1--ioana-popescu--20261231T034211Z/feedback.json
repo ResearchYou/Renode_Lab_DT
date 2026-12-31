@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 75,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The task statement was very dense, especially the CRC and the control-byte bit layout, and I had to read it in small sections.",
+      "minutes": 15,
+      "resolved_by": "reading problem.md examples E1-E5 and the frame table"
+    }
+  ],
+  "confusing_terms": [
+    "FCS / CRC-16/X-25 reflected polynomial",
+    "N(R)/N(S) bit positions in the control byte",
+    "cut frame vs damaged frame",
+    "cumulative acknowledgement"
+  ],
+  "best_moment": "Running the twin and seeing every check green on the first try after only writing the two files.",
+  "worst_moment": "Realising I had typed 44 lines in the first block and lost 15 extra minutes because of the typing pace.",
+  "suggestions": [
+    "Show a small diagram of the control byte bits next to the table of frame kinds.",
+    "Give the CRC polynomial both as 0x1021 and 0x8408 in the first mention.",
+    "Make the typing pace limit visible while editing, not only when typing-left is run."
+  ],
+  "quote": "It was quite hard at the start because the protocol spec is dense, but the worked examples made the frame format click and it felt great to pass on the first run."
+}
