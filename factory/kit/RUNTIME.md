@@ -267,6 +267,16 @@ What a scenario does to adopt it:
 6. Keep a test that a complete run in which the firmware stays silent is complete (ColdGate's
    `silent` rows: a stamp taken from a client's log was rejected because that line is missing there).
 
+**Busy shares (1.9.0, probe of 31 December, `factory/spikes/busy-probe/`).** Between two `RunFor` slices a
+python line in the monitor reads `ExecutedInstructions` and `PerformanceInMips` of a named machine's cpu
+(`[x for x in e.Machines if x.ToString()=='c0'][0]`, `list(m.SystemBus.GetCPUs())[0]`, `f.close()`
+required). On `renode-lab/undaverde:uv18-l1` (4 machines, mips 100) two reference runs gave equal integers
+at every one of 10 marks; busy was 0.013129 at 3 s and 0.012833 at 30 s (c0) and the trusted logs were
+byte-identical with and without the lines. The `spin` mutant read 300000000 instructions (busy 1.000000)
+at 3 s, 1.2e9 at 12 s. With the limit at 0.6 UndaVerde's grader stops `spin` at the first mark
+(6 s of 60, 65 s of wall time instead of 222 s at the budget) and passes the reference as before. `machine Reset` sets
+the count to 0; the kit adds what was executed before.
+
 ## 11. Where Renode's STM32F4 is not the board (measured to 31 December)
 
 Four things in `platforms/cpus/stm32f4.repl` of 1.16.1 that a new machine script has to put right or allow for:

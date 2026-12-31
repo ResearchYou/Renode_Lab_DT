@@ -36,7 +36,9 @@ TIMEOUT_EXIT_CODE = 124
 CPU_EXIT_CODE = 152  # what a shell reports for SIGXCPU
 OUTPUT_EXIT_CODE = 153  # and for SIGXFSZ
 ABORT_EXIT_CODE = 154  # Renode's CPU abort: the firmware jumped outside RAM and flash
+BUSY_EXIT_CODE = 155  # the firmware kept the processor busy past the busy limit at a pace mark
 OUTPUT_LIMIT_MIB = 64.0  # the references of ten scenarios write 0.2 to 8 MiB (RUNTIME.md)
+_MACHINE_RE = re.compile(r"[A-Za-z0-9_-]+")
 END_WORD = "LABKIT-END"
 MARK_WORD = "LABKIT-AT"
 _END_RE = re.compile(rf'^echo "({END_WORD} \S+ t=(\d+\.\d+))"$', re.M)
@@ -84,12 +86,31 @@ def ram_fill(directory: Path, regions: Iterable[tuple[int, int]] = STM32F4_RAM, 
     return commands
 
 
-def _note(words: str) -> str:
-    """The monitor command that appends ``words`` and the virtual time to the proof file."""
+def _note(words: str, busy: Sequence[str] = ()) -> str:
+    """The monitor command that appends ``words`` and the virtual time to the proof file.
+
+    With ``busy``, each named machine follows after ``at=`` as `` busy=<machine>:<instructions>/<mips>``.
+    """
+    if isinstance(busy, str):
+        raise ValueError(f"busy is a sequence of machine names, not one string: {busy!r}")
+    if not busy:
+        write = ("import os; from Antmicro.Renode.Core import EmulationManager; "
+                 f"path = os.environ.get('{END_FILE}'); f = open(path or os.devnull, 'a'); f.write('{words} at=' + "
+                 "str(EmulationManager.Instance.CurrentEmulation.MasterTimeSource.ElapsedVirtualTime.TotalSeconds) "
+                 "+ chr(10)); f.close()")
+        return f'python "{write}"'
+    reads = []
+    for name in busy:
+        if not _MACHINE_RE.fullmatch(name):
+            raise ValueError(f"a machine name is letters, digits, _ and -: {name!r}")
+        reads.append(f"m=[x for x in e.Machines if x.ToString()=='{name}'][0]; "
+                     f"c=list(m.SystemBus.GetCPUs())[0]; "
+                     f"b.append('{name}:' + str(int(c.ExecutedInstructions)) + '/' + str(c.PerformanceInMips))")
     write = ("import os; from Antmicro.Renode.Core import EmulationManager; "
-             f"path = os.environ.get('{END_FILE}'); f = open(path or os.devnull, 'a'); f.write('{words} at=' + "
-             "str(EmulationManager.Instance.CurrentEmulation.MasterTimeSource.ElapsedVirtualTime.TotalSeconds) "
-             "+ chr(10)); f.close()")
+             f"path = os.environ.get('{END_FILE}'); "
+             "e=EmulationManager.Instance.CurrentEmulation; t=e.MasterTimeSource.ElapsedVirtualTime.TotalSeconds; b=[]; "
+             + "; ".join(reads) + f"; f = open(path or os.devnull, 'a'); f.write('{words} at=' + str(t) + "
+             "' busy=' + ' '.join(b) + chr(10)); f.close()")
     return f'python "{write}"'
 
 
@@ -111,14 +132,14 @@ def mark_token() -> str:
     return secrets.token_hex(8)
 
 
-def pace_mark(token: str) -> str:
+def pace_mark(token: str, busy: Sequence[str] = ()) -> str:
     """The monitor command that notes, in the proof file, how far the run has come."""
     if not re.fullmatch(r"[0-9a-f]+", token):
         raise ValueError("a mark token is lower-case hexadecimal: take it from mark_token()")
-    return _note(f"{MARK_WORD} {token}")
+    return _note(f"{MARK_WORD} {token}", busy)
 
 
-def paced_run(seconds: float, *, marks: int, quantum_s: float, token: str) -> list[str]:
+def paced_run(seconds: float, *, marks: int, quantum_s: float, token: str, busy: Sequence[str] = ()) -> list[str]:
     """One run cut into ``marks`` slices with a pace mark between them, for a script written by hand.
 
     ``quantum_s`` is the quantum the script sets; every paced run of a script takes the same token.
@@ -141,7 +162,7 @@ def paced_run(seconds: float, *, marks: int, quantum_s: float, token: str) -> li
     for index, part in enumerate(slices):
         lines.append(f'emulation RunFor "{format_duration(part / 1_000_000)}"')
         if index < marks - 1:  # after the last slice the script goes on: its end marker, or its own mark
-            lines.append(pace_mark(token))
+            lines.append(pace_mark(token, busy))
     return lines
 
 
@@ -231,7 +252,7 @@ class Resc:
         self._hub("CAN", hub, connections)
         return self
 
-    def run_for(self, seconds: float, *, marks: int = 0) -> Resc:
+    def run_for(self, seconds: float, *, marks: int = 0, busy: Sequence[str] = ()) -> Resc:
         if self._released is not None and self._released != self._machines:
             raise ValueError("a machine was created after lift_realtime_hold: call it again, or Renode "
                              "holds that machine, and with it the run, to real time")
@@ -240,7 +261,8 @@ class Resc:
         else:
             if not self._quantum_us:
                 raise ValueError("marks need the quantum: call quantum() before run_for")
-            self._lines += paced_run(seconds, marks=marks, quantum_s=self._quantum_us / 1_000_000, token=self._token)
+            self._lines += paced_run(seconds, marks=marks, quantum_s=self._quantum_us / 1_000_000, token=self._token,
+                                     busy=busy)
         self._planned += seconds
         return self
 
@@ -432,22 +454,99 @@ class _AbortScan:
         self._handle.close()
 
 
+def _proof_marks(proof: Path, token: str | None) -> list[tuple[float, dict[str, tuple[int, float]]]]:
+    """Complete mark lines for ``token``, in file order: (at, {machine: (instructions, mips)}).
+
+    The instructions are those since the start: where a count falls, the machine was reset and what it had
+    executed before is added. Old lines without ``busy=`` give an empty dictionary; a line cut in the middle
+    is not read.
+    """
+    if token is None or not proof.is_file():
+        return []
+    try:
+        raw = proof.read_bytes()
+    except OSError:
+        return []
+    text = raw[: raw.rfind(b"\n") + 1].decode("utf-8", errors="replace")
+    pattern = re.compile(rf"{re.escape(MARK_WORD)} {re.escape(token)} at=(\d+(?:\.\d+)?)(?: busy=(.*))?")
+    marks: list[tuple[float, dict[str, tuple[int, float]]]] = []
+    seen: dict[str, int] = {}
+    before: dict[str, int] = {}
+    for line in text.split("\n")[:-1]:
+        found = pattern.fullmatch(line)
+        if not found:
+            continue
+        busy: dict[str, tuple[int, float]] = {}
+        for item in found[2].split() if found[2] else ():
+            name, _, rest = item.partition(":")
+            instr, _, mips = rest.partition("/")
+            try:
+                count, speed = int(instr), float(mips)
+            except ValueError:
+                continue
+            if count < seen.get(name, 0):
+                before[name] = before.get(name, 0) + seen[name]
+            seen[name] = count
+            busy[name] = (before.get(name, 0) + count, speed)
+        marks.append((float(found[1]), busy))
+    return marks
+
+
+def _share(tag: tuple[int, float], seconds: float) -> float | None:
+    instructions, mips = tag
+    if mips <= 0 or seconds <= 0:
+        return None
+    return instructions / (mips * 1e6 * seconds)
+
+
+def _busy_summary(marks: list[tuple[float, dict[str, tuple[int, float]]]]) -> tuple[dict[str, float], dict[str, float]]:
+    """(busy at the last mark, busy between the last two marks), each machine's share since the start."""
+    last_at, last_busy = None, {}
+    for at, busy in marks:
+        if busy:
+            last_at, last_busy = at, busy
+    busy_at: dict[str, float] = {}
+    if last_at is not None:
+        for machine, tag in last_busy.items():
+            share = _share(tag, last_at)
+            if share is not None:
+                busy_at[machine] = round(share, 6)
+    busy_last: dict[str, float] = {}
+    with_busy = [(at, busy) for at, busy in marks if busy]
+    if len(with_busy) >= 2:
+        (at1, first), (at2, second) = with_busy[-2], with_busy[-1]
+        if at2 > at1:
+            for machine, tag2 in second.items():
+                tag1 = first.get(machine)
+                if tag1 is None:
+                    continue
+                share = _share((tag2[0] - tag1[0], tag2[1]), at2 - at1)
+                if share is not None:
+                    busy_last[machine] = round(share, 6)
+    return busy_at, busy_last
+
+
+def _busy_exceeded(proof: Path, token: str | None, limit: float, after_s: float) -> dict[str, Any] | None:
+    """The first mark in file order at or after ``after_s`` with a machine above ``limit``."""
+    for at, busy in _proof_marks(proof, token):
+        if at < after_s:
+            continue
+        for machine, tag in busy.items():
+            share = _share(tag, at)
+            if share is not None and share > limit:
+                return {"machine": machine, "share": round(share, 6), "at": at}
+    return None
+
+
 def _mark_reached(proof: Path, token: str) -> float:
     """The largest ``at=`` of the proof's exact mark lines for ``token``; 0.0 when there is none."""
-    if not proof.is_file():
-        return 0.0
-    pattern = re.compile(rf"{re.escape(MARK_WORD)} {re.escape(token)} at=(\d+(\.\d+)?)")
-    best = 0.0
-    for line in proof.read_text(errors="replace").splitlines():
-        found = pattern.fullmatch(line)
-        if found:
-            best = max(best, float(found[1]))
-    return best
+    return max((at for at, _ in _proof_marks(proof, token)), default=0.0)
 
 
 def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_s: float | None = None,
                renode: str = "renode", args: Sequence[str] = RENODE_ARGS, hold_stdin: bool | None = None,
-               output_limit_mib: float = OUTPUT_LIMIT_MIB, outputs: Iterable[Path] = ()) -> dict[str, Any]:
+               output_limit_mib: float = OUTPUT_LIMIT_MIB, outputs: Iterable[Path] = (),
+               busy_limit: float | None = None, busy_after_s: float = 1.0) -> dict[str, Any]:
     """Run Renode on ``resc_path`` with output in ``log_path``; kill the group at a limit.
 
     ``cpu_budget_s`` limits the processor time of Renode. A loaded host adds to it (up to 1.8 times was
@@ -470,10 +569,13 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
         hold_stdin = "--plain" in args
     # Callers of 1.5.0 wrote (*RENODE_ARGS, "--plain"), which now names it twice.
     args = [arg for at, arg in enumerate(args) if arg != "--plain" or "--plain" not in args[:at]]
+    script_marks = _MARK_RE.findall(Path(resc_path).read_text(encoding="utf-8", errors="replace"))
+    token = script_marks[-1] if script_marks else None
     with tempfile.TemporaryDirectory(prefix="labkit-end-") as private:  # mode 0700: not for the sandbox user
         proof = Path(private) / "end"
         started = time.monotonic()
         cpu, stopped = 0.0, ""
+        busy_exceeded = None
         with Path(log_path).open("wb") as log:
             output = _Output(Path(log_path), outputs)
             proc = subprocess.Popen(
@@ -503,6 +605,9 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                         stopped = "output"
                     elif cpu_budget_s is not None and cpu > cpu_budget_s:
                         stopped = "cpu"
+                    elif busy_limit is not None and busy_exceeded is None and (
+                            busy_exceeded := _busy_exceeded(proof, token, busy_limit, busy_after_s)) is not None:
+                        stopped = "busy"
                     elif now - started > timeout_s:
                         stopped = "wall"
                     elif abort_deadline is not None and now >= abort_deadline:
@@ -522,10 +627,18 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                     proc.wait()
                 if proc.stdin:
                     proc.stdin.close()
+        if busy_limit is not None and busy_exceeded is None:
+            busy_exceeded = _busy_exceeded(proof, token, busy_limit, busy_after_s)
+        if busy_exceeded is not None and not stopped:
+            stopped = "busy"  # the run was over before the loop looked: the same marks, the same end
         end = _end_reached(Path(resc_path), Path(log_path), proof)
-    return {
+        marks = _proof_marks(proof, token)
+        has_busy = any(busy for _, busy in marks)
+        busy_at, busy_last = _busy_summary(marks)
+    info = {
         "exit_code": {"wall": TIMEOUT_EXIT_CODE, "cpu": CPU_EXIT_CODE,
-                      "output": OUTPUT_EXIT_CODE, "abort": ABORT_EXIT_CODE}.get(stopped, proc.returncode),
+                      "output": OUTPUT_EXIT_CODE, "abort": ABORT_EXIT_CODE,
+                      "busy": BUSY_EXIT_CODE}.get(stopped, proc.returncode),
         "cpu_abort": abort,
         "wall_seconds": round(time.monotonic() - started, 3),
         "cpu_seconds": round(max(cpu, usage.ru_utime + usage.ru_stime), 3),
@@ -537,13 +650,16 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
         "output_limit_mib": output_limit_mib,
         **end,
     }
+    if has_busy or busy_limit is not None:
+        info.update(busy_limit=busy_limit, busy=busy_at, busy_last=busy_last, busy_exceeded=busy_exceeded)
+    return info
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Renode under a wall clock limit and a processor budget.")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="exit code: Renode's, 124 at the wall clock limit, 152 at the budget, "
-                                             "153 at the output limit, 154 at a CPU abort")
+                                             "153 at the output limit, 154 at a CPU abort, 155 over the busy limit")
     run.add_argument("resc", type=Path)
     run.add_argument("log", type=Path)
     run.add_argument("--timeout", type=float, required=True, metavar="S")
@@ -552,6 +668,9 @@ def main(argv: list[str] | None = None) -> int:
                      help="what Renode may write to its log and the files it keeps open (default %(default)g)")
     run.add_argument("--output", type=Path, action="append", default=[], metavar="FILE",
                      help="count this file too: one that a python hook opens and closes for each line")
+    run.add_argument("--busy-limit", type=float, metavar="SHARE", help="stop at the first pace mark whose busy share is above this")
+    run.add_argument("--busy-after", type=float, default=1.0, metavar="S",
+                     help="ignore pace marks before this virtual time (default %(default)g)")
     run.add_argument("--out", type=Path, required=True, help="JSON file for labkit.completion")
     run.add_argument("--renode", default="renode")
     run.add_argument("--plain", action=argparse.BooleanOptionalAction, default=True,
@@ -559,7 +678,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     info = run_renode(args.resc, args.log, timeout_s=args.timeout, cpu_budget_s=args.cpu_budget, renode=args.renode,
                       args=RENODE_ARGS if args.plain else COLOUR_CONSOLE_ARGS,
-                      output_limit_mib=args.output_limit, outputs=args.output)
+                      output_limit_mib=args.output_limit, outputs=args.output,
+                      busy_limit=args.busy_limit, busy_after_s=args.busy_after)
     args.out.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     code = info["exit_code"]
     return code if code >= 0 else 128 - code

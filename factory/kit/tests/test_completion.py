@@ -328,6 +328,47 @@ def test_the_largest_of_a_stamp_log_and_the_run_record_decides(tmp_path) -> None
     assert second.cause == "platform" and second.reached_s == 7.0
 
 
+def test_a_busy_exceeded_run_fails_run_completes(trusted, tmp_path) -> None:
+    run = {**FINISHED, "exit_code": 155, "end_reached": False,
+           "busy_exceeded": {"machine": "c0", "share": 1.0, "at": 6.0}, "busy_limit": 0.6}
+    ending = judge(run, trusted, participants="c0")
+    assert ending.cause == "firmware"
+    assert ending.text == ("the simulation was stopped at 6.0 s of 30: until then this firmware kept the processor "
+                           "of c0 busy 100 % of the time, the limit is 60 %. It has to sleep or wait for an event when "
+                           "there is nothing to do; a loop that polls never lets the processor sleep.")
+    results = Results("demo", "Demo")
+    results.check("build", "Build", True, group="build")
+    assert ending.stop(results, TABLE, tmp_path) == 1
+
+
+@pytest.mark.parametrize("machine, counted, participants, cause", [
+    ("c0", ["c0", "c1"], "c0", "firmware"),
+    ("c0", ["c0"], None, "firmware"),
+    ("c0", ["c0", "c1"], None, "platform"),
+    ("c1", ["c0", "c1"], "c0", "platform"),
+])
+def test_whose_the_busy_machine_is(trusted, machine, counted, participants, cause) -> None:
+    run = {**FINISHED, "exit_code": 155, "end_reached": False, "busy": dict.fromkeys(counted, 1.0),
+           "busy_exceeded": {"machine": machine, "share": 1.0, "at": 6.0}, "busy_limit": 0.6}
+    ending = judge(run, trusted, participants=participants)
+    assert ending.cause == cause and machine in ending.text
+
+
+def test_a_processor_budget_stop_with_asleep_firmware_is_void_below_half(trusted) -> None:
+    stopped_at(trusted, 5.0)
+    run = {**OVER, "busy": {"c0": 0.02}, "busy_last": {"c0": 0.6}, "busy_limit": 0.6}
+    ending = judge(run, trusted)
+    assert ending.cause == "platform" and "the grading machine was busy: run it again" in ending.text
+    assert ending.reached_s == 5.0
+
+
+def test_a_busy_last_share_above_the_limit_leaves_the_half_plan_rule(trusted) -> None:
+    stopped_at(trusted, 5.0)
+    run = {**OVER, "busy": {"c0": 0.02}, "busy_last": {"c0": 0.61}, "busy_limit": 0.6}
+    ending = judge(run, trusted)
+    assert ending.cause == "firmware" and "never sleeps" in ending.text
+
+
 @pytest.mark.parametrize("voids", ["x", [1], [{"firmware": 3, "count": 1}], [{"firmware": "a", "count": "9"}],
                                    [{"firmware": "a", "count": True}], [{"firmware": "a", "count": -4}]])
 def test_a_spoiled_history_is_ignored(trusted, tmp_path, voids) -> None:
