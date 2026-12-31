@@ -1,0 +1,12 @@
+A GET asks for 64 bytes, not 512: eight times the messages for one image.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -68,7 +68,7 @@
+ 
+ static void send_get(uint32_t offset)
+ {
+-    struct sp_get g = {.image_id = sess.image_id, .offset = offset, .max_bytes = SP_MAX_DATA};
++    struct sp_get g = {.image_id = sess.image_id, .offset = offset, .max_bytes = 64u};
+     uint8_t payload[SP_GET_LEN];
+ 
+     sp_get_pack(&g, payload);

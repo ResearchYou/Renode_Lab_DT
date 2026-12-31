@@ -43,6 +43,7 @@ verify_the_wrong_slot: always=all-updated,downgrade-rejected,forged-rejected,rol
 
 # accepted/: other designs the statement allows
 erase_at_first_block: pass
+get_64: pass note=64 bytes a GET, 512 are the most: airtime 1.70 of 1.75 at the worst station, 3 of 4 journal erases (au04, sp19-l1, 12 seeds)
 progress_every_8k: pass
 retry_1s: pass
 size_checked_at_the_end: pass

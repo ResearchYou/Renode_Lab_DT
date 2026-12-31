@@ -45,9 +45,11 @@ def test_a_gateway_that_stopped_after_booting_fails_run_completes(tmp_path: Path
     assert code(DONE, logs(tmp_path, gateway=50))[0] == 1
 
 
-def test_a_used_up_processor_budget_fails_run_completes(tmp_path: Path) -> None:
+@pytest.mark.parametrize("reached,verdict", [(60, 1), (END_S, 3)])
+def test_a_used_up_processor_budget_is_the_firmwares_before_half_of_the_plan(tmp_path: Path, reached: int, verdict: int) -> None:
+    """The kit's rule since 27 December: from half of the 135 s on, the node may have been too busy, so the run is void."""
     run = {**DONE, "exit_code": 125, "cpu_exceeded": True, "end_reached": False}
-    assert code(run, logs(tmp_path, end=False))[0] == 1
+    assert code(run, logs(tmp_path, gateway=reached, raider=reached, end=False))[0] == verdict
 
 
 def test_the_wall_clock_limit_is_void(tmp_path: Path) -> None:
