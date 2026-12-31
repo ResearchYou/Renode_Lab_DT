@@ -106,7 +106,6 @@ static void apply_control(void)
     /* A changed dose setpoint goes out at once; the quiet window only spaces unchanged ones. */
     bool dose_changed = outputs.dose_ml_h != sched_dose_seen();
 
-    
     if (!pump_written || (now - pump_written_us >= PUMP_WRITE_QUIET_US &&
                           (outputs.pump_run != sched_pump_run_seen() || outputs.speed_pct != sched_speed_seen()))) {
         if (sched_online(UNIT_VFD)) {
@@ -126,7 +125,6 @@ static void apply_control(void)
         }
     }
     if (dose_changed || now - dose_written_us >= DOSE_QUIET_US) {
-        
         if (sched_online(UNIT_DOSE)) {
             dose_written_us = now;
             if (write_reg(UNIT_DOSE, FC_WRITE_HOLDING, DOSE_HOLDING_ML_H, outputs.dose_ml_h)) {
@@ -134,7 +132,7 @@ static void apply_control(void)
             }
         }
     }
-    }
+}
 
 /* Runs the three control functions on the latest view, updates the alarm word and state and
  * pushes the outputs to the bus. */

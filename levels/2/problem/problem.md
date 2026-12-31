@@ -50,7 +50,8 @@ bus.
 | Mirror | The four plant values (level, chlorine, turbidity, flow) the PLC writes to the HMI. |
 | Heartbeat, beat | A counter in the HMI block; each write that adds one is a beat. |
 | Probe | A request to a unit that is offline, sent to find out whether it is back. |
-| Retry chain | The first request of a failed transaction and its retries, less than 250 ms apart. |
+| Retry chain | The first request of a failed transaction and its retries, each 50 to 200 ms after the one before. |
+| 8E1 | Eight data bits, even parity, one stop bit; with the start bit a character is 11 bits. |
 | p95 | 95 % of the values are at or below it. |
 
 ## The bus and the devices
@@ -132,8 +133,9 @@ You may change any file, but the checks can be passed with changes in these two 
 - `sched_offline(unit)` and `sched_online_again(unit)` set the unit's `online`, then call
   `sched_alarm_bits()`, which brings the alarm word up to date. When the analyzer goes offline or comes
   back, what its `STATUS` said before is no longer known: call `sched_analyzer_valid_set(false)`.
-- An offline unit is asked at least once a second instead of at its own period (a probe); its first good answer
-  brings it back. The probe may be a whole transaction with its retries.
+- An offline unit is asked at least once a second instead of at its own period (a probe; the check allows
+  1.2 s from one request to the next); its first good answer brings it back. The probe may be a whole
+  transaction with its retries.
 - The table `items[]` has the periods; `due_us` is for you to use. `sched_sent()` is given: it keeps in
   `last_try_us` when a unit was last asked. The other functions of `sched.c` are complete.
 
@@ -227,8 +229,8 @@ when a unit that is silent is not reported as offline:
 - `dose-clamp`: every dose written is in 0..400 mL/h, and it reaches 0 during F7.
 - `dose-antiwindup`: within 0.7 s after F7 the dose is back at 22 mL/h or more. A held integrator
   gives at least 30; one that ran on gives at most 14.
-- `failsafe-dose`: the dose is 180 mL/h from 10.0 to 12.0 s; the first dose after the analyzer's
-  first answer is `190 + 8 * error` of that answer, within 2 mL/h (F2). After the second outage the first new dose answers the
+- `failsafe-dose`: the analyzer is silent from 9.0 to 12.0 s, and the dose is 180 mL/h from 10.0 s (1.0 s to
+  notice it) to 11.75 s; the first dose after the analyzer's first answer is `190 + 8 * error` of that answer, within 2 mL/h (F2). After the second outage the first new dose answers the
   first valid reading in the same way, and the next one the second reading, with what the integrator adds in
   between, both within 1 mL/h (F16).
 - `turbidity-interlock`: the valve is closed within 500 ms of the first reading above 4.00 NTU and

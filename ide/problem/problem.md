@@ -53,7 +53,8 @@ under "Your task", one section per function:
 | Mirror | The four plant values (level, chlorine, turbidity, flow) the PLC writes to the HMI. |
 | Heartbeat, beat | A counter in the HMI block; each write that adds one is a beat. |
 | Probe | A request to a unit that is offline, sent to find out whether it is back. |
-| Retry chain | The first request of a failed transaction and its retries, less than 250 ms apart. |
+| Retry chain | The first request of a failed transaction and its retries, each 50 to 200 ms after the one before. |
+| 8E1 | Eight data bits, even parity, one stop bit; with the start bit a character is 11 bits. |
 | p95 | 95 % of the values are at or below it. |
 
 ## The bus and the devices
@@ -94,8 +95,8 @@ run after them by `firmware/tests/run.sh`) fail on the four stubs and name each 
 timeouts and statistics, online/offline tracking) are done. `sched.c` runs the poll table:
 units 3 and 4 every 200 ms, unit 1 every 500 ms, unit 2 every 1 s, the HMI block write every
 1 s and again within 200 ms of an alarm change. A unit is offline when a request and its two
-retries went unanswered; it is then probed at least once a second and is online again at its first
-answer.
+retries went unanswered; it is then probed at least once a second (the check allows 1.2 s from one
+request to the next) and is online again at its first answer.
 `actions.c` turns replies into a control view, mirrors the values the PLC believes to the HMI,
 pushes changed actuator values to the bus and keeps the safe boot values: pump 60 % (running),
 dose 180 mL/h, valve open. The four functions in `firmware/src/control.c` are stubs that write
@@ -138,7 +139,8 @@ intake runs dry at 300 mm.
 
 ### `control_chlorine(out, in, now_us)` — chlorine dose PI
 
-`in->cl_x100` is the analyzer's reading in 0.01 mg/L, 0.2 s old. `in->cl_valid` is false while the
+`in->cl_x100` is the analyzer's last reading in 0.01 mg/L. A new one comes every 0.2 s; use it as it
+is, there is nothing to wait for. `in->cl_valid` is false while the
 analyzer is offline, while its `STATUS` valid bit is 0, and when it reads 0 or 5.00 mg/L and above.
 The true chlorine has to reach the target of 0.80 mg/L and hold it; the limits are under
 `chlorine-band` in "The checks". The chlorine demand of the river water steps up at 17 s, so no
@@ -271,8 +273,8 @@ Yours:
 - `dose-clamp`: every dose written is in 0..400 mL/h, and it reaches 0 during F7.
 - `dose-antiwindup`: within 0.7 s after F7 the dose is back at 22 mL/h or more. A held integrator
   gives at least 30; one that ran on gives at most 14.
-- `failsafe-dose`: the dose is 180 mL/h from 10.0 to 12.0 s; the first dose after the analyzer's
-  first answer is `190 + 8 * error` of that answer, within 2 mL/h (F2). After the second outage the first new dose answers the
+- `failsafe-dose`: the analyzer is silent from 9.0 to 12.0 s, and the dose is 180 mL/h from 10.0 s (1.0 s to
+  notice it) to 11.75 s; the first dose after the analyzer's first answer is `190 + 8 * error` of that answer, within 2 mL/h (F2). After the second outage the first new dose answers the
   first valid reading in the same way, and the next one the second reading, with what the integrator adds in
   between, both within 1 mL/h (F16).
 - `turbidity-interlock`: the valve is closed within 500 ms of the first reading above 4.00 NTU and
