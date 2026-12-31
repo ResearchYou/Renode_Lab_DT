@@ -1,14 +1,13 @@
 import gzip
+import os
 import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "trusted/tools"))
-sys.path.insert(0, str(ROOT / "trusted/model"))
-sys.path.insert(0, str(ROOT / "trusted/native"))
-sys.path.append(str(Path.home() / "Renode_Lab_DT-factory/factory/kit"))
+KIT = Path(os.environ.get("LABKIT_DIR", Path.home() / "Renode_Lab_DT-factory/factory/kit"))
+sys.path[:0] = [str(ROOT / part) for part in ("trusted/tools", "trusted/model", "trusted/native")] + [str(KIT)]
 
 import bus  # noqa: E402
 

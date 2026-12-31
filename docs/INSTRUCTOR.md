@@ -63,8 +63,8 @@ Flown through the image (docs/MEASUREMENTS.md) and passing every check at seeds 
 | 2 | `postpones_all` | every request answered Reply Postponed |
 | 2 | `sole_polls_300ms`, `sole_polls_40ms` | alone, one address each 300 ms or 40 ms |
 
-A loop that never sleeps fails `idle` (bn06): on `tk_bus_get(K_NO_WAIT)`, with a `k_yield`, or on a
-hardware register. The processor budget alone does not stop the first of these.
+A loop that never sleeps fails `run-completes` and `idle`: the run is stopped at the first pace mark after 1 s
+(1.6 s of 8, 2.6 s of 26), or, for a `k_yield` loop at level 1, at the processor budget after 1.0 s.
 
 ## Passes, but outside what the statement asks
 
@@ -85,5 +85,16 @@ fails `ignores` and `turn` in the run.
 ## Grading
 
 One evaluation flies one drawn seed. A red host suite ends it before the simulation. It is void (run
-it again) when the emulator or the grader fails, when a run stopped at its budget had come half of
-its plan or further (unless `idle` fails on it: then it fails), or when a trusted event of the stations is missing.
+it again) when the emulator or the grader fails, when a trusted event of the stations is missing, or
+when a run is stopped at its processor budget and the kit does not count that against the firmware:
+from half of the plan on, or with every busy share read at or under the limit.
+
+The run is cut into ten slices; after each the script reads how much of the time so far the processor
+was busy. Above **90 %** the run ends: `run-completes` fails with the kit's sentence, `idle` with the
+share, the other checks are not run. The reference and the accepted designs are at 1.6 to 3.3 %. `idle`
+itself (at most half, over the whole run) is unchanged; the busy limit only ends early what would fail
+it anyway.
+
+The processor budget is **50 s** and **150 s**: three times the dearest accepted design, up to the next
+10 s (`drop_25ms` 13.8 s, `cycle_compare` 48.4 s; the reference needs up to 12.6 and 26.0 s). All
+numbers: [MEASUREMENTS](MEASUREMENTS.md#labkit-190-proof-tk09-images-k19-tk09-l1--k19-tk09-l2).

@@ -1413,7 +1413,7 @@ def evaluate(lines, plan):
     checks = CHECKS1 + (CHECKS2 if level >= 2 else ())
     result = {c: j.why.get(c) for c in checks}
     if not ended:
-        result["run-completes"] = (f"the processor budget was spent at {spent} us of {end}"
+        result["run-completes"] = (f"the busy limit was exceeded at {spent} us of {end}"
                                    if spent is not None else "no END line")
     verdict = "void" if void else "fail" if any(result.values()) else "pass"
     return result, j.meas, verdict
@@ -1477,8 +1477,13 @@ NOTHING = {"silent": "receives, never transmits", "dead": "does nothing at all",
                            "reference's frames, at many times the cost"}
 SPIN_SECONDS = 34            # measured, bn03-q5: processor s for one virtual s of a loop on the
                              # receive register (33.8, 34.6); a k_yield loop on tk_bus_get takes
-                             # 75 (76.9, 74.2). The row uses 34, the smaller, which cuts its log later
-BUDGET = {1: 60, 2: 135}     # processor s, about three times the reference's most (bn01, bn02-p1)
+                             # 75 (76.9, 74.2). Kept as the measured cost; the busy limit now ends
+                             # the spin row before the budget (tk09).
+BUDGET = {1: 50, 2: 150}     # processor s of a run in grade.py; with a busy limit of 0.9 the spin row
+                             # stops at the first mark after BUSY_AFTER_S instead (tk09)
+BUSY_LIMIT = 0.9             # grade.BUSY_LIMIT
+BUSY_AFTER_S = 1.0           # labkit.resc run_renode's default
+MARKS = 10                   # gen_resc.MARKS; the run is 10.01 s / 2.601 s slices of 100 us quanta
 
 
 def variants(level):
@@ -1488,11 +1493,23 @@ def variants(level):
     return ["reference", *MUTANTS2, *MUTANTS1, *ALTS2, *TOLERATED2, *NOTHING]
 
 
+def busy_stop_us(plan):
+    """The first pace mark at or after BUSY_AFTER_S, where a 100 % busy processor exceeds BUSY_LIMIT."""
+    total = plan["end"] + 10_000          # gen_resc runs 10 ms beyond the plan
+    quantum = 100                         # the scenario's quantum
+    quanta = total // quantum
+    for i in range(1, MARKS):
+        at = (quanta * i // MARKS) * quantum
+        if at >= BUSY_AFTER_S * 1_000_000:
+            return at
+    return total
+
+
 def fly(level, plan, name):
     node = Node(level, () if name == "reference" else (name,))
     log = Sim(plan, node).run()
-    if name == "never_sleeps":           # the script stops the run when the budget is spent
-        stop = BUDGET[level] * 1_000_000 // SPIN_SECONDS
+    if name == "never_sleeps":           # the busy limit stops the run at the first mark over it
+        stop = busy_stop_us(plan)
         log = [x for x in log if int(x.split()[0]) <= stop] + [f"{stop} BUDGET"]
     return log
 

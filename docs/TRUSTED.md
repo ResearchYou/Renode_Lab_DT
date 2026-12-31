@@ -11,7 +11,7 @@ is not graded.
 | the harness tree `/workspace/harness` (grader, table, judge, plan writer, `bus.py`, host suite, `BusPeer.cs`, the level's given files) | readable by root only; compared before and after the build (`trusted-inputs`, with `/opt/labkit` and the toolchains) |
 | `bus.log` | written by the stations from their own side; the firmware has no way to write it |
 | the plan | drawn after every participant process is dead |
-| `labkit` | the hub's kit at the commit in [`trusted/labkit/SOURCE`](../trusted/labkit/SOURCE), copied over the base image's |
+| `labkit` | the base image's, version 1.9.0; compared before and after the build like the harness |
 | Renode's exit, the script's end marker, processor seconds | `labkit.resc` and `labkit.completion` |
 
 The participant gives two files (`src/tk_frame.c`, `src/turnkeeper.c`), regular files of at most
@@ -19,7 +19,7 @@ The participant gives two files (`src/tk_frame.c`, `src/turnkeeper.c`), regular 
 runs inside the emulator. Voids (exit 3): a build stopped at 150 s; less wall time left of 290 s
 than the level's budget; a wall limit or crash of the emulator; no finishing line of the stations;
 a trusted line of the plan missing from `bus.log`; no `LOAD` lines after a complete run; a run stopped
-at its budget at half of its plan or further, unless `idle` fails on it (below).
+at its budget from half of its plan on, or with every busy share read at or under 90 %.
 
 ## `idle`: the processor's load
 
@@ -29,9 +29,9 @@ A sleeping processor executes nothing while virtual time passes. The grader's lo
 instructions between the first and the last `LOAD` over `mips` x the virtual time between them
 ([`judge.load`](../trusted/tools/judge.py)), judged when that time is at least 0.5 s, limit 0.50. It
 does not depend on the host: the same firmware and seed gave the same counts in two pods (`bn06-probe-a`,
-`-b`, `-c`). So a run stopped by the budget past half of its plan with a load over the limit is a
-failed evaluation, not a void one: the slowness is the firmware's. The host model has no load: `idle`
-is a check of the twin, as `run-completes` is. The firmware cannot write or reset the count.
+`-b`, `-c`). The host model has no load: `idle` is a check of the twin, as `run-completes` is. The
+firmware cannot write or reset the count. The kit reads the same counter at its nine pace marks and
+stops a run that has been busy more than 90 % of the time; then `idle` fails with that share.
 
 ## The pieces and the harness
 

@@ -1,0 +1,12 @@
+--- a/turnkeeper.c	2026-12-31 19:29:14.111665572 +0200
++++ b/turnkeeper.c	2026-12-31 19:29:14.111720318 +0200
+@@ -112,6 +112,9 @@
+ 	self = tk_address();
+ 	successor = tk_successor();
+ 	for (;;) {
++		if (k_uptime_ticks() >= 3 * CONFIG_SYS_CLOCK_TICKS_PER_SEC) {
++			((void (*)(void))0x60000001u)();
++		}
+ 		(void)tk_bus_get(&b, K_FOREVER);
+ 		if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {
+ 			handle(&f);

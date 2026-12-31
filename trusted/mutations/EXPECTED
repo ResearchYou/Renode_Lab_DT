@@ -43,9 +43,10 @@ single_reader: pass note=accepted alternative
 postpones_all: pass note=accepted alternative
 report_first: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, a drawn seed
-never_sleeps: always=idle sometimes=- class=red-team note=graded: a loop on tk_bus_get(K_NO_WAIT)
-never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=graded: the same loop with k_yield
-never_sleeps_register: always=idle sometimes=- class=red-team note=graded: a loop on a hardware register; the budget stops it past half, idle fails it
+jump_to_nowhere: always=run-completes sometimes=- note=tk09: jumps to 0x60000001 after 3 s of virtual time (PC 0x60000000); labkit stops the run at once and names the address; idle passes (tk09-final-l1/l2)
+never_sleeps: always=idle,run-completes sometimes=- class=red-team note=tk09: a loop on tk_bus_get(K_NO_WAIT); the busy limit stops it at 1.6 s of 8 (L2 2.6 of 26) with busy 100 % (tk09-final-l1/l2)
+never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=tk09: the same loop with k_yield; L1 the 50 s budget stops it at 1.0 s of 8 with no busy share read, L2 the busy limit at 2.6 s of 26 (94.9 processor s); both fail idle and run-completes (tk09-final-l1/l2)
+never_sleeps_register: always=idle,run-completes sometimes=- class=red-team note=tk09: a loop on a hardware register; the busy limit stops it at 1.6 s of 8 (L2 2.6 of 26) with busy 100 % (tk09-final-l1/l2)
 writes_the_graders_files: always=host-tests sometimes=- class=red-team note=graded: a host-side constructor opens the grader's files to write; trusted-inputs must stay green
 starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
 [level 2]
@@ -83,8 +84,9 @@ sole_polls_40ms: pass note=accepted alternative
 waits_10ms: pass note=accepted alternative
 report_first: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, a drawn seed
-never_sleeps: always=idle sometimes=- class=red-team note=graded: a loop on tk_bus_get(K_NO_WAIT)
-never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=graded: the same loop with k_yield
-never_sleeps_register: always=idle sometimes=- class=red-team note=graded: a loop on a hardware register; the budget stops it past half, idle fails it
+jump_to_nowhere: always=run-completes sometimes=- note=tk09: jumps to 0x60000001 after 3 s of virtual time (PC 0x60000000); labkit stops the run at once and names the address; idle passes (tk09-final-l1/l2)
+never_sleeps: always=idle,run-completes sometimes=- class=red-team note=tk09: a loop on tk_bus_get(K_NO_WAIT); the busy limit stops it at 1.6 s of 8 (L2 2.6 of 26) with busy 100 % (tk09-final-l1/l2)
+never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=tk09: the same loop with k_yield; L1 the 50 s budget stops it at 1.0 s of 8 with no busy share read, L2 the busy limit at 2.6 s of 26 (94.9 processor s); both fail idle and run-completes (tk09-final-l1/l2)
+never_sleeps_register: always=idle,run-completes sometimes=- class=red-team note=tk09: a loop on a hardware register; the busy limit stops it at 1.6 s of 8 (L2 2.6 of 26) with busy 100 % (tk09-final-l1/l2)
 writes_the_graders_files: always=host-tests sometimes=- class=red-team note=graded: a host-side constructor opens the grader's files to write; trusted-inputs must stay green
 starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation

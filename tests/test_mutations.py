@@ -16,8 +16,9 @@ from pace import typed_lines_by_file  # noqa: E402
 
 LOOPS = {"never_sleeps", "never_sleeps_yield", "never_sleeps_register"}
 ATTACK = {"writes_the_graders_files"}
-MUTANTS = {1: set(bus.MUTANTS1) | LOOPS | ATTACK | {"header_unchecked_on_target"},
-           2: set(bus.MUTANTS2) | set(bus.TOLERATED2) | LOOPS | ATTACK | {"slot_late_on_target", "l1solution"}}
+JUMP = {"jump_to_nowhere"}
+MUTANTS = {1: set(bus.MUTANTS1) | LOOPS | ATTACK | JUMP | {"header_unchecked_on_target"},
+           2: set(bus.MUTANTS2) | set(bus.TOLERATED2) | LOOPS | ATTACK | JUMP | {"slot_late_on_target", "l1solution"}}
 # l1solution (bn08): level 1's reference as level 2's turnkeeper.c, the row that shows what level 2 adds
 # bn08: the new level 1 reference already reads the two slow requests at once with two reader
 # threads, so reader_per_request differs from it in no behaviour and has no C alternative row

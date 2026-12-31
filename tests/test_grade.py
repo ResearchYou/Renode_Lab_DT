@@ -1,4 +1,4 @@
-"""The grader's rules without Renode or a sandbox: the pace rule, voids, links, the check table."""
+"""The grader's rules without Renode or a sandbox: the busy limit, the half rule, voids, links, the table."""
 import json
 import types
 from pathlib import Path
@@ -54,12 +54,14 @@ def fly(tmp_path, monkeypatch):
         monkeypatch.setattr(grade, "OUT", out)
         flown = []
 
-        def fake(resc, renode_log, *, timeout_s, cpu_budget_s, outputs):
+        def fake(resc, renode_log, *, timeout_s, cpu_budget_s, outputs, busy_limit=None):
             lines = model_log(level) if log is None else log
             (Path(resc).parent / "bus.log").write_text("".join(line + "\n" for line in lines))
             Path(renode_log).write_text(marker)
-            flown.append(timeout_s)
-            return done(cpu_budget_seconds=cpu_budget_s, **(ended or {}))
+            flown.append((timeout_s, busy_limit))
+            more = dict(ended or {})
+            more.setdefault("busy_limit", busy_limit)
+            return done(cpu_budget_seconds=cpu_budget_s, **more)
         monkeypatch.setattr(grade, "run_renode", fake)
         results = Results("t", "t")
         code = grade.emulate(results, tmp_path / "work", {}, level, grade.time.monotonic() - elapsed)
@@ -71,9 +73,10 @@ def fly(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("level", [1, 2])
 def test_a_complete_run_of_the_reference_passes(fly, level):
-    code, checks, _, _ = fly(level)
+    code, checks, _, flown = fly(level)
     assert code == 0
     assert {c for c, v in checks.items() if v["passed"]} == set(table.run_checks(level))
+    assert flown[0][1] == grade.BUSY_LIMIT == 0.9
 
 
 def stopped(us, level=1, share=0.2):
@@ -84,7 +87,7 @@ def stopped(us, level=1, share=0.2):
 def test_stopped_by_the_budget_before_half_of_the_plan_fails(fly):
     code, checks, doc, _ = fly(1, **stopped(3_800_000))
     assert code == 1 and not doc["void"] and checks["run-completes"]["passed"] is False
-    assert "limit is 40 s" in checks["run-completes"]["detail"]
+    assert f"limit is {grade.CPU_BUDGET_S[1]:.0f} s" in checks["run-completes"]["detail"]
     assert "bus.log ends at the line '3800000 STAMP'" in checks["run-completes"]["detail"]
     assert checks["idle"]["passed"] is True
     assert all(checks[c]["passed"] is None for c in table.run_checks(1) if c not in ("run-completes", "idle"))
@@ -96,11 +99,64 @@ def test_stopped_by_the_budget_past_half_of_the_plan_is_void(fly, us):
     assert code == 3 and doc["void"]
 
 
-def test_stopped_past_half_of_the_plan_with_a_busy_processor_fails_on_idle(fly):
+def test_stopped_past_half_of_the_plan_with_a_high_load_now_voids(fly):
+    """The old rule failed idle alone when the budget cut a busy firmware past half. The busy limit
+    ends such firmware at the first mark; a budget stop past half is now the half rule's void."""
     code, checks, doc, _ = fly(1, **stopped(7_000_000, share=1.0))
-    assert code == 1 and not doc["void"] and checks["idle"]["passed"] is False
-    assert checks["run-completes"]["passed"] is None and "stopped at its processor budget" in checks["run-completes"]["detail"]
+    assert code == 3 and doc["void"]
+    assert checks["run-completes"]["passed"] is None
     assert all(checks[c]["passed"] is None for c in table.run_checks(1) if c != "idle")
+
+
+def stopped_at_budget_with_shares(us, level=1, shares=0.0, busy=None):
+    run = stopped(us, level=level, share=shares)
+    run["ended"].update(busy_limit=grade.BUSY_LIMIT,
+                        busy={} if busy is None else busy,
+                        busy_last={} if busy is None else busy)
+    return run
+
+
+def test_a_budget_stop_with_shares_at_or_under_the_limit_voids_at_any_time(fly):
+    code, checks, doc, _ = fly(1, **stopped_at_budget_with_shares(3_000_000, shares=0.02, busy={"n0": 0.02}))
+    assert code == 3 and doc["void"]
+    assert "Every share of the processor at the pace marks was at or under 90 %" in doc["infrastructure_error"]["text"]
+
+
+def test_a_budget_stop_with_no_mark_before_half_of_the_plan_fails(fly):
+    code, checks, doc, _ = fly(1, log=cut_at(model_log(1, share=1.0), 1_100_000),
+                              ended={"cpu_exceeded": True, "end_reached": False, "exit_code": 152,
+                                     "cpu_seconds": 40.0, "busy_limit": grade.BUSY_LIMIT, "busy": {}, "busy_last": {}})
+    assert code == 1 and not doc["void"]
+    assert checks["run-completes"]["passed"] is False
+    assert "Firmware that never sleeps makes a simulation this slow" in checks["run-completes"]["detail"]
+    assert checks["idle"]["passed"] is False
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_a_busy_limit_stop_fails_run_completes_and_idle_with_its_share(fly, level):
+    ended = {"exit_code": 155, "end_reached": False,
+             "busy": {"n0": 1.0}, "busy_last": {},
+             "busy_exceeded": {"machine": "n0", "share": 1.0, "at": 1.602}}
+    code, checks, doc, _ = fly(level, ended=ended)
+    assert code == 1 and not doc["void"]
+    assert checks["run-completes"]["passed"] is False
+    assert "the limit is 90 %." in checks["run-completes"]["detail"]
+    assert "kept the processor of n0 busy 100 % of the time" in checks["run-completes"]["detail"]
+    assert checks["idle"]["passed"] is False
+    assert "busy 100 % of the first 1.6 s" in checks["idle"]["detail"]
+    assert all(checks[c]["passed"] is None for c in table.run_checks(level)
+               if c not in ("run-completes", "idle"))
+
+
+def test_a_jump_to_nowhere_fails_run_completes_and_names_the_address(fly):
+    ended = {"exit_code": 154, "end_reached": False,
+             "cpu_abort": {"machine": "", "pc": "0x60000001", "line": "n0/cpu: CPU abort [PC=0x60000001]"}}
+    code, checks, doc, _ = fly(1, ended=ended)
+    assert code == 1 and not doc["void"]
+    assert checks["run-completes"]["passed"] is False
+    assert "0x60000001" in checks["run-completes"]["detail"]
+    assert "neither RAM nor flash" in checks["run-completes"]["detail"]
+    assert all(checks[c]["passed"] is None for c in table.run_checks(1) if c not in ("run-completes", "idle"))
 
 
 def test_a_complete_run_with_a_busy_processor_fails_on_idle_alone(fly):

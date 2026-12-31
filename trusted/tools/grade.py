@@ -10,10 +10,12 @@ labkit.hostjudge).  Every process of that user is dead and the trusted files are
 the seed is drawn.  Then one run of the seed's plan is emulated (8 virtual s at level 1, 26 at level 2)
 and judged by bus.evaluate() from bus.log and the plan alone.
 
-Only the processor budget of a run, a constant of the level, lets a time limit fail the firmware
-(and only when the run had come less than half of its plan: labkit.completion).  A wall limit, a
-crash of the emulator, a build stopped at its limit or a missing trusted event void the
-evaluation.
+A firmware that never sleeps is told by its instruction count: the run is cut into ten slices and
+stopped when its processor has been busy more than BUSY_LIMIT of the virtual time so far (labkit
+1.9.0).  A run stopped there fails run-completes and idle.  The processor budget of a run, a
+constant of the level, fails the firmware only when no mark was read before half of the plan and
+otherwise voids, as labkit.completion judges it.  A wall limit, a crash of the emulator, a build
+stopped at its limit or a missing trusted event void the evaluation.
 
 Environment, set outside the participant's files: TK_SEED=<n> flies that seed.
 TK_RUN_ANYWAY=1 flies the run after a red host suite (mutant rows only; results.run_info says so).
@@ -34,8 +36,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TRUSTED = HERE.parent
-sys.path[:0] = [str(HERE), str(TRUSTED / "native"), str(TRUSTED / "model"),
-                os.environ.get("LABKIT_DIR", "/opt/labkit")]
+KIT = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+if not (KIT / "labkit").is_dir():
+    KIT = Path.home() / "Renode_Lab_DT-factory/factory/kit"
+sys.path[:0] = [str(HERE), str(TRUSTED / "native"), str(TRUSTED / "model"), str(KIT)]
 
 import bus  # noqa: E402
 import gen_plan  # noqa: E402
@@ -45,7 +49,7 @@ import suite  # noqa: E402
 import table  # noqa: E402
 from labkit import Results, completion  # noqa: E402
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
-from labkit.resc import end_marker, run_renode  # noqa: E402
+from labkit.resc import run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  # noqa: E402
 
 WORKSPACE = Path("/workspace")
@@ -59,13 +63,18 @@ SCENARIO = "stm32f4-turnkeeper"
 TITLE = "TurnKeeper: a master on a token-passing bus"
 STUDENT_FILES = ("src/tk_frame.c", "src/turnkeeper.c")
 MAX_FILE_BYTES = 1 << 20
-# Processor seconds of the run: three times the reference's most on the image over 20 seeds, rounded
-# up to 10 s (docs/MEASUREMENTS.md). Level 1: 40 s, from the highest sample seen on bn06-l1
-# (10.471 s); to be measured again on the image with the slow point. Level 2: 100 s, three times
-# the costliest accepted alternative (cycle_compare, 32.1 s on bn06-l2: 96.3 s). A run stopped at
-# 100 processor seconds is an estimated 100 to 120 s of wall time, inside EVAL_LIMIT_S; not yet
-# measured. Never cut by what the evaluation has already used.
-CPU_BUDGET_S = {1: 40.0, 2: 100.0}
+# Processor seconds of the run: three times the dearest accepted design measured on the labkit 1.9.0
+# image (tk09-proof-l1/l2), rounded up to the next 10 s. Level 1: drop_25ms, 13.771 s -> 41.3 -> 50 s
+# (3.63x; reference at most 12.538 s in tk09-final-l1). Level 2: cycle_compare, 48.375 s ->
+# 145.1 -> 150 s (3.10x; reference at most 25.950 s in tk09-final-l2). EVAL_LIMIT_S 290 s leaves
+# over 140 s for the build and host suite after a run of the full budget, and the run's wall limit
+# stays above the budget while the evaluation is in time. Never cut by what the evaluation has
+# already used.
+CPU_BUDGET_S = {1: 50.0, 2: 150.0}
+# The share of the virtual time the processor may be busy before the run is stopped (labkit 1.9.0).
+# This scenario grades idleness itself (idle, limit half); the kit's limit only ends a firmware that
+# never sleeps early and tells a slow grading machine from a slow firmware.
+BUSY_LIMIT = 0.9
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 BUILD_LIMIT_S = 150.0
 STAMP = r"(\d+) STAMP"
@@ -230,22 +239,24 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
     script = gen_resc.script(elf=work / "fw.elf", plan=plan_path, out=folder)
     assert script.endswith("quit\n")
     resc = folder / "run.resc"
-    resc.write_text(script[:-len("quit\n")] + "\n".join(end_marker(gen_resc.end_us(plan_path) / 1e6))
-                    + "\nquit\n", encoding="ascii")
+    resc.write_text(script, encoding="ascii")
     budget, limit = run_limits(level, time.monotonic() - started)
     log = folder / "bus.log"
     if limit < budget:
         void(results, level, f"seed {seed}: the node was slow: {max(limit, 0):.0f} s of the evaluation's "
              f"{EVAL_LIMIT_S:.0f} s are left and a run is not started with less than {budget:.0f} s")
         return results.write(OUT)
-    done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=budget, outputs=[log])
+    done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=budget, outputs=[log],
+                      busy_limit=BUSY_LIMIT)
     print(f"renode seed {seed}: {done}")
     wall["renode"] = done["wall_seconds"]
     for file in ("bus.log", "plan.txt", "plan.json", "console.log", "renode.log"):
         if (folder / file).is_file():
             shutil.copyfile(folder / file, OUT / file)
     print(f"the bus log of this run: {OUT / 'bus.log'}")
-    results.run_info(renode_cpu_seconds=done["cpu_seconds"], renode_cpu_budget=budget)
+    results.run_info(renode_cpu_seconds=done["cpu_seconds"], renode_cpu_budget=budget,
+                     renode_busy_limit=BUSY_LIMIT, renode_busy=done.get("busy", {}),
+                     renode_busy_last=done.get("busy_last", {}))
     results.log("firmware console", folder / "console.log", tail_lines=40)
     ending = completion.judge(done, [completion.TrustedLog("bus log", log, stamp=STAMP, reached=False)],
                               planned_s=planned_s)
@@ -257,20 +268,20 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
     if ending.cause == "firmware":
         record(results, "run-completes", False, f"seed {seed}: {ending.text}{last}", evidence=ending.evidence,
                at=[ending.reached_s or 0.0])
-        if load:
+        busy_stop = done.get("busy_exceeded")
+        if isinstance(busy_stop, dict):
+            # A run stopped by the busy limit fails idle too, with the share the kit measured: it is
+            # the reason. The checks after it were not flown, as for any other early end.
+            share = round(float(busy_stop.get("share", 0.0)) * 100, 1)
+            at = float(busy_stop.get("at", 0.0))
+            detail = f"seed {seed}, busy {share:g} % of the first {at:.1f} s: {ending.text}"
+            record(results, "idle", False, detail, evidence=[detail], at=[at])
+        elif load:
             record_idle(results, seed, load, ending.reached_s or 0.0)
         return results.stop_after("emulated run", table.table(level), OUT)
-    # A run stopped by its budget past half of its plan is void by processor seconds, which a busy
-    # host adds to. A load over the limit is the firmware's own on any host: it fails.
-    if ending.cause == "platform" and done["cpu_exceeded"] and load and load[0] / load[1] > run_judge.LOAD_LIMIT:
-        record_idle(results, seed, load, ending.reached_s or 0.0)
-        code = results.stop_after("check idle", table.table(level), OUT)
-        # run-completes is "not run", not failed: it only says where the run stood. labkit has no
-        # call for a text of its own there (a check recorded as None would void the run).
-        next(c for c in results._checks if c["id"] == "run-completes")["detail"] = (
-            f"seed {seed}: the simulation was stopped at its processor budget at about "
-            f"{ending.reached_s:.1f} s of {planned_s:g} s.{last}")
-        return code
+    # A processor-budget stop is judged by completion.judge: void when every busy share read was at
+    # or under busy_limit (the grading machine was busy), otherwise the half-plan rule. A k_yield()
+    # loop reaches no mark, so a stop before half of the plan fails run-completes.
     renode_log = folder / "renode.log"
     # Renode exits 0 after a C# compile error: without the stations' finishing line nothing flew
     if ending.cause == "platform" or not lines or not renode_log.is_file() \
@@ -319,7 +330,7 @@ def main() -> int:
 
     try:
         cases = suite.cases(random.Random(secrets.randbits(64)), level)
-        trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, "/opt/labkit") if Path(p).exists()]
+        trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, KIT) if Path(p).exists()]
         manifest = Manifest.take(trusted_paths, quick=[p for p in QUICK if Path(p).exists()])
         app, refused = assemble(HARNESS_ROOT / "level" / "firmware", FIRMWARE, work)
         if refused:

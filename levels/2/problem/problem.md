@@ -85,9 +85,16 @@ successor, the ring stands still. Read them in this order and fix the first one 
 A red host suite ends the evaluation before the simulation. Every reason names the event and its
 time: look for that time in `bus.log`.
 
-**Processor budget.** A run that uses more than 100 processor seconds of the emulator is stopped; a
-node that waits properly uses well under half of that. A sleep before each frame adds up over a
-turn.
+**Stopping a run.** A run is stopped and fails when your processor has been busy more than 90 %
+of the virtual time so far (looked at every tenth of the run). Firmware that sleeps between
+events stays far below that: the reference is busy about 2 % of the time. A run also ends at
+once, and fails, when your code jumps to an address where the chip has neither RAM nor flash;
+the report names the address. A run may use 150 s of processor time of the emulator (the
+reference has needed up to 26.0 s). A run stopped at this limit before the first of those looks
+fails: some loops that never sleep slow the emulation that much. Stopped later, it fails when
+your processor was found busy and less than half of the run was done; otherwise it is not
+judged: the grading machine was probably busy, so run it again. R17 still grades the whole
+run, by the instructions your processor executed; these limits only end a run early.
 
 **Waiting (R17).** The bench counts the instructions the processor executes (the `LOAD` lines of
 `bus.log`); a sleeping processor executes none. `idle` compares their number between the first and

@@ -48,7 +48,8 @@ def test_the_budget_and_the_table_follow_d5():
     import grade
     import table
 
-    assert grade.CPU_BUDGET_S == {1: 40.0, 2: 100.0}
+    assert grade.CPU_BUDGET_S == {1: 50.0, 2: 150.0} == bus.BUDGET
+    assert grade.BUSY_LIMIT == bus.BUSY_LIMIT == 0.9
     assert sum(r.weight for r in table.rows(1)) == 38
     assert sum(r.weight for r in table.rows(2)) == 55
     assert table.BY_ID["postponed"].level == 1 and table.BY_ID["deferred"].level == 1

@@ -112,9 +112,26 @@ def test_the_statement_numbers_match_the_models_constants(level):
         assert "20 and 90 ms" in text and "60 ms" in text
         assert "2 to 12 ms" in text and bus.KEEP_GAP == (2_000, 12_000)
         assert "130 to 200 ms" in text and bus.DROP_GAP == (130_000, 200_000)
-        assert "40 processor seconds" in text
+        assert "50 s of processor time" in text and "up to 12.6 s" in text
     else:
-        assert "100 processor seconds" in text
+        assert "150 s of processor time" in text and "up to 26.0 s" in text
+    import grade
+    assert f"busy more than {grade.BUSY_LIMIT:.0%}".replace("%", " %") in text
+    assert "before the first of those looks fails" in text
+    assert "less than half of the run was done; otherwise it is not judged" in text
+    assert "jumps to an address where the chip has neither RAM nor flash; the report names the address" in text
+    assert "R17 still grades the whole run" in text
+
+
+R17 = ("| R17 | Your node waits without keeping the processor busy: it is idle for at least half of the run | "
+       "the instructions executed are at most half of those a processor that is never idle executes in the time "
+       "simulated | this lab's limit: a node that waits in blocking calls or sleeps uses a few percent, a loop that "
+       "never sleeps 100 % | `idle` |")
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_r17_rows_stay_word_for_word(level):
+    assert R17 in (ROOT / STATEMENT[level]).read_text().splitlines()
 
 
 @pytest.mark.parametrize("level", [1, 2])

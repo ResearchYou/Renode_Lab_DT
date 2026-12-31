@@ -32,6 +32,12 @@ def test_level_2_old_plan_verdicts_are_unchanged():
                 moved += 1
             else:
                 staying += 1
+            if label == "never_sleeps":
+                # tk09: the model now stops the spin row at the busy limit's first mark (2.601 s)
+                # instead of the old processor-budget cut (3.97 s); both fail run-completes (seed 2
+                # now also sees retry inside the shorter log).
+                assert verdict == row[seed][0] == "fail" and "run-completes" in got[1] and "run-completes" in row[seed][1]
+                continue
             differing += got != row[seed]
     assert compared == 82 and differing == 0
     assert staying == 74 and moved == 8

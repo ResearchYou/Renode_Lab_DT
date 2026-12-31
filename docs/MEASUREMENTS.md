@@ -276,3 +276,36 @@ Typed lines from the starter (same count as above, whole firmware directory): le
 The gate and `tests/test_statements.py` count 174 for level 1's reference: they compare with the
 reference directory, which holds no test files, so six lines that also stand in the starter's tests
 count as moved there.
+
+
+## labkit 1.9.0 proof (tk09): images `k19-tk09-l1` / `k19-tk09-l2`
+
+Images from the working tree at `498c157f` (dirty): `renode-lab/turnkeeper:k19-tk09-l1`
+(`sha256:19ada1c137e27c0232cc3f5f4a4ce55d37d5b045e053b29d9ea1b3728091f894`) and `-l2`
+(`sha256:f78e9502b862540e3d71bc7f15baed7a4bd1d76fe02681b75bd0dfbfb14a3962`); runs `tk09-final-l1`
+and `tk09-final-l2` (13 rows each, `--full-output`), with the dearest accepted designs measured in
+`tk09-proof-l1` and `tk09-proof-l2` (19 and 27 rows). Shares are the highest `renode_busy` or
+`renode_busy_last` of the row; Renode wall seconds are `run.wall_seconds.renode`.
+
+| Level | Row | Highest busy share | Limit | Processor s | Renode wall s | Verdict |
+|---|---|---:|---:|---:|---:|---|
+| 1 | reference, seeds 1 to 4 | 1.92 % | 90 % | 11.851 to 12.538 | 12.400 to 12.824 | pass, 16/16 |
+| 1 | starter | - | 90 % | - | - | fail `host-tests` (passed `build`, `trusted-inputs`) |
+| 1 | jump_to_nowhere, seed 1 | 1.56 % | 90 % | 7.548 | 9.786 | fail `run-completes`, exit 154, 0x60000000 at 3.0 s |
+| 1 | never_sleeps, seed 1 | 100 % | 90 % | 9.898 | 9.980 | fail `run-completes`, `idle`, exit 155 at 1.6 s of 8 |
+| 1 | never_sleeps_yield, seed 1 | 100 % | 90 % | 50.044 | 53.264 | fail `run-completes`, `idle`, exit 152 at 1.0 s of 8 (budget 50 s, no busy share read) |
+| 1 | never_sleeps_register, seed 1 | 100 % | 90 % | 21.216 | 21.695 | fail `run-completes`, `idle`, exit 155 at 1.6 s of 8 |
+| 1 | poller_1ms, seeds 1 to 4 | 1.59 % | 90 % | 11.526 to 12.892 | 12.810 to 14.280 | pass, 16/16 |
+| 1 | drop_25ms, seed 1 (`tk09-proof-l1`, dearest accepted) | 1.78 % | 90 % | 13.771 | 14.636 | pass, 16/16 |
+| 2 | reference, seeds 1 to 4 | 2.29 % | 90 % | 22.154 to 25.950 | 22.770 to 26.814 | pass, 22/22 |
+| 2 | starter | - | 90 % | - | - | fail `host-tests` (passed `build`, `trusted-inputs`) |
+| 2 | jump_to_nowhere, seed 1 | 1.94 % | 90 % | 7.643 | 9.990 | fail `run-completes`, exit 154, 0x60000000 at 3.0 s |
+| 2 | never_sleeps, seed 1 | 100 % | 90 % | 10.675 | 11.507 | fail `run-completes`, `idle`, exit 155 at 2.6 s of 26 |
+| 2 | never_sleeps_yield, seed 1 | 100 % | 90 % | 94.940 | 98.620 | fail `run-completes`, `idle`, exit 155 at 2.6 s of 26 |
+| 2 | never_sleeps_register, seed 1 | 100 % | 90 % | 16.926 | 17.243 | fail `run-completes`, `idle`, exit 155 at 2.6 s of 26 |
+| 2 | poller_1ms, seeds 1 to 4 | 1.81 % | 90 % | 20.375 to 23.021 | 20.745 to 23.975 | pass, 22/22 |
+| 2 | cycle_compare, seeds 1 to 4 (`tk09-proof-l2`, dearest accepted) | 3.27 % | 90 % | 36.640 to 48.375 | 38.350 to 52.419 | pass, 22/22 |
+
+The processor budget is 50 s (level 1) and 150 s (level 2): three times the dearest accepted design
+above (13.771 and 48.375 s), rounded up to the next 10 s. The reference's `bus.log` at seeds 1 and 2
+of both levels is byte for byte that of `~/lab-runs/bn08/ref-l1` and `ref-l2` (4 files equal).
