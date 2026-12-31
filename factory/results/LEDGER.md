@@ -5416,3 +5416,4 @@ fallback rule); I did the rest of the queue myself.
 - **`pk-gara`** (GaraVoce's pack command, no pods) is the last DeepSeek worker before the token ends, until 11:12.
 - **10:24: a session killed by our own script.** `chain-round.sh` ended at the token guard without waiting; its unit then took `uv18-l3 darius-stan` along in the third run (void, NOTE beside it). Repaired with a test that the old script fails (`2830e9d4`). The day's sessions took 3 to 15 real minutes, not the 60
   the guard allowed for, so the rest of `uv18-l3` and YubiKey's round on `yk20` were started inside the token's last hour.
+- **`pk-gara` done** (`afefc8f4`, 76 tests): GaraVoce's packs come from `tests/mutations/pack.py`; the flown packs are equal, 56 of 56 and 41 of 41 labels. Only HALO (`hc25`) and PartiSafe (`pt01`) are missing in `pack-commands.yaml`, both with their matrix.
