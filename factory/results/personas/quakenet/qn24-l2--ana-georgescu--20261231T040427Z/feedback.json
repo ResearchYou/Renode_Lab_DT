@@ -1,0 +1,45 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 100,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The level-2 test file is 251 lines and copying it hit the per-block typing allowance; had to split the copy across blocks before I could run check.",
+      "minutes": 8,
+      "resolved_by": "split the file over two blocks"
+    },
+    {
+      "what": "Initially worried that resetting the parser on every 0x7E would break beacons whose payload contains 0x7E; the sliding-window/CRC check resolves both resync and payload 0x7E.",
+      "minutes": 6,
+      "resolved_by": "self"
+    }
+  ],
+  "confusing_terms": [
+    "detector bench reference rule vs the station audit scope (picks only)",
+    "the exact allowed displacement filter architectures; wording 'two or three second-order high-passes' is clear only after reading the parenthetical carefully"
+  ],
+  "best_moment": "The single run-twin after wiring the parser, 140-sample confirmation, peak and Pd/AMP passed every check at 28/28 on the first network attempt.",
+  "worst_moment": "Repeatedly hitting the typing-line allowance just from copying the supplied 251-line test file, before writing any logic.",
+  "suggestions": [
+    "Make copying the supplied test/header files not count against the typing pace, or shrink test_level2.c by reusing more of test_quakenet.c.",
+    "Keep the report's per-station evidence lines (peak and Pd got/want) visible in the everyday run; they are the most useful calibration feedback.",
+    "Clarify in the statement that the AMP sequence number is ungraded and whether AMP should precede or follow HEARTBEAT when both are due."
+  ],
+  "session_rules": [
+    "The 160-line per-block hard allowance is awkward when the lab itself asks you to copy a 251-line test file and a 46-line header; copying lab-supplied files should be free.",
+    "The 20-minute block model and pace-based billing break the flow for a senior engineer who prefers one long sitting; splitting a file copy across blocks is not realistic."
+  ],
+  "quote": "A solid, realistic embedded-systems exercise: the junk-resync parser and the double-integration noise trade-off are exactly the things that bite people in the field, even if the simulator bolts on a few artificial typing limits."
+}

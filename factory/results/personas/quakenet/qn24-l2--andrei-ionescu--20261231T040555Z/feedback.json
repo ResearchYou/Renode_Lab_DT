@@ -1,0 +1,37 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 98,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Copying the level 2 test files counted against my typing pace, and my shortcut include of ../../problem/level2/test_level2.c failed inside check's sandbox, so I had to write a compact local test suite instead.", "minutes": 18, "resolved_by": "wrote a compact smoke test myself"}
+  ],
+  "confusing_terms": [
+    "trusted-inputs check and what files it guards",
+    "station-audit not run versus the audit run that decides the grade"
+  ],
+  "best_moment": "The first twin run came back 28/28 with the detector bench, parser-behind-junk and Pd/AMP checks all green.",
+  "worst_moment": "Spending most of a block just retyping/copying test files under the typing allowance and waiting 4.5 minutes for Renode to finish 45 virtual seconds.",
+  "suggestions": [
+    "Let participants copy the provided test files without charging them against the typing pace.",
+    "Make the check sandbox see the problem/ directory or ship test_level2.c already in firmware/tests.",
+    "Speed up the Renode run or cache the build so the first run is not a 4.5 minute wait."
+  ],
+  "session_rules": [
+    "The typing pace counted test-file copies and compiler errors in my own test, which made the 140-line hard allowance feel like a tax on scaffolding rather than on design work; I hit 405 typed lines in block 1 and had to trim work back.",
+    "The 20-minute block clock jumped by 40 minutes in block 1 and 38 in block 2 even though I was mostly waiting on tooling.",
+    "One run was enough with 12 available and 3 hints unused, so the run/hint budgets were generous for this level."
+  ],
+  "quote": "It is a solid embedded-systems lab and the level 2 problems are realistic, but the tooling around copying tests and waiting on Renode needs to get out of the way."
+}

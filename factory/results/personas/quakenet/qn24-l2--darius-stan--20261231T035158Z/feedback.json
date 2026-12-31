@@ -1,0 +1,35 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 147,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The check tool could not see the problem test file through my include shim, so native checks failed before compiling.", "minutes": 25, "resolved_by": "ran run-twin instead, which had its own host suite"},
+    {"what": "Trying to edit everything at once blew the per-block typing allowance and got rolled back.", "minutes": 20, "resolved_by": "split edits into small pieces across blocks"}
+  ],
+  "confusing_terms": ["STA/LTA", "band-passed Z", "Pd", "biquad high-pass corner", "superframe", "holdover"],
+  "best_moment": "The first run-twin came back green on every check, 28/28, even the Pd numbers were close.",
+  "worst_moment": "My check command kept failing on a file path before it even compiled my code, and I could not copy the test cleanly because of the typing limit.",
+  "suggestions": [
+    "Give a single copy command for the level2 files instead of making me type/copy them by hand.",
+    "The statement is too long; put the examples and check names first.",
+    "Make check use the same test files as run-twin so the path does not break."
+  ],
+  "session_rules": [
+    "The 40-line hard typing allowance per block is brutal; copying the given test file alone would eat several blocks.",
+    "I had 18 runs and 6 hints and only needed one run and zero hints.",
+    "Blocks costing their typed-line count in minutes makes a big copy/edit cost more time than running the twin."
+  ],
+  "quote": "Cool sim tho, the parser is just a 14-byte window and 140 samples did the detector, ez."
+}

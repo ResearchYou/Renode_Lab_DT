@@ -1,0 +1,297 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn24-l2--sofia-martins--20261231T034914Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/quakenet:qn24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 252.0,
+  "passed_in_budget": false,
+  "overrun_minutes": 72.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 771378,
+        "output": 6931,
+        "reasoning": 6837
+      },
+      "wall_seconds": 161.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 278878,
+        "output": 2195,
+        "reasoning": 1751
+      },
+      "wall_seconds": 50.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 238159,
+        "output": 1325,
+        "reasoning": 246
+      },
+      "wall_seconds": 14.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 44,
+      "minutes": 29.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 245202,
+        "output": 1181,
+        "reasoning": 785
+      },
+      "wall_seconds": 15.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 48,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 254866,
+        "output": 1167,
+        "reasoning": 1182
+      },
+      "wall_seconds": 23.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 58,
+      "minutes": 38.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 428624,
+        "output": 1858,
+        "reasoning": 5960
+      },
+      "wall_seconds": 91.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 7,
+      "lines_changed": 58,
+      "minutes": 38.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 619173,
+        "output": 3058,
+        "reasoning": 2651
+      },
+      "wall_seconds": 532.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:55:52Z",
+      "minute": 252.0,
+      "image_digest": "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29",
+      "wall_seconds": 484.2,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 7,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 479.166,
+      "memory_peak_bytes": 1111633920,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T03:50:49Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 5,
+      "started": "2026-12-31T03:53:23Z",
+      "exit_code": 1,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 6,
+      "started": "2026-12-31T03:55:01Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 7,
+      "started": "2026-12-31T03:55:18Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn24-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "8812fa3c1d186481f72c6e688f291843333c072d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qn21-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now qn24-l1, qn24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn24l2/l2-first/output/batch/reference@s10001-audit",
+    "starter_run": "/home/ultra/lab-runs/qn24l2/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29"
+  ],
+  "tokens_total": {
+    "input": 2836280,
+    "output": 17715,
+    "reasoning": 19412
+  },
+  "wall_seconds": 888.4,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 256,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The detector section says how long the STA/LTA ratio must hold is my decision, but the exact rule (140 samples) appears only in the scoring section; I lost time looking for a way to derive it from the 1.86 s promise.",
+        "minutes": 15,
+        "resolved_by": "reading problem.md 'The checks and scoring'"
+      },
+      {
+        "what": "Understanding why one second-order high-pass is not enough behind two integrations, and choosing a corner between 0.8 and 1.0 Hz for Pd.",
+        "minutes": 20,
+        "resolved_by": "re-reading problem.md and working through the filter magnitudes in my journal"
+      }
+    ],
+    "confusing_terms": [
+      "Pd",
+      "AMP",
+      "ACK bitmap abbreviation 'ACK'",
+      "STA/LTA repeated without definition in level 2",
+      "re-arm ratio",
+      "confirmation rule wording"
+    ],
+    "best_moment": "Seeing 135 checks, 0 failed in the host suite and then all 28/28 points PASS on the first twin run.",
+    "worst_moment": "The first check failed only with undefined-reference linker errors, and I had spent a long time retyping the supplied test file before I could run anything.",
+    "suggestions": [
+      "Define Pd, AMP and ACK in the level-2 glossary or point explicitly to the level-1 glossary terms used again.",
+      "State the 140-sample confirmation length directly in the detector task section, not only in the scoring description.",
+      "Ship firmware/tests/test_level2.c and the Makefile already copied in the starter workspace."
+    ],
+    "session_rules": [
+      "The clock and block accounting dominated my session: copying the 251-line supplied test file in chunks at 30 typed lines per 20-minute block used most of the first 175 minutes, because deleting helped but every new line counted.",
+      "The hard 60-line block allowance forced me to keep the workspace in a non-compiling state across several blocks; that was awkward but manageable.",
+      "The 180-minute planned session was not enough; I needed about 256 minutes, and the extension to 360 was essential.",
+      "Runs are limited to 16 and cost 2-4 minutes each, but one run was enough once the host tests passed; the 6 checks per block were sufficient."
+    ],
+    "quote": "The filter maths and the pass on the first run were very satisfying, but I spent far more time copying the test file and decoding unexplained abbreviations than doing the interesting signal processing."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

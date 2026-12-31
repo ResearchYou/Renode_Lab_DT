@@ -5278,3 +5278,15 @@ fallback rule); I did the rest of the queue myself.
   codec and a state machine with worked examples are what our persona model does best, the level is the entry to level 2 (5 of 6 at the first run), and only people can say how hard it is for them. The FAIL stays visible in the gate; no waiver.
 - **QuakeNet 2 (`qn24-l2`)**, four of six read: all passed at the first judged run, 73 to 252 minutes, each after a failed local check. All four lost 15 to 25 minutes on the same thing, and it is ours: the statement tells them to copy level 2's test file, header and
   Makefile from `problem/level2/` into `firmware/`. The starter has to hold them.
+
+## 31 Dec 06:22: the wave "every scenario on labkit 1.8.0" begins
+
+- **Base image `kit1.8.0`** (`sha256:e8a16c33…`, from `101caa61`): in a pod as root the sandbox self-test gives 13 of 13 rows and the kit 312 of 312 tests. BuildKit had stood still for half an hour because its garbage collection
+  ran on the HDD; nothing was restarted, both waiting builds went through at 06:05.
+- **UndaVerde went first** (`7fd05f78`, 250 tests): its `uv18` had not flown, so the kit, `participants=c[0-3]`, a mutant `jump_to_nowhere` a level and a sentence in each statement cost no extra matrix. The queue flies this commit when AquaLine is done;
+  the pack made from `f2b7ac3e` was never flown.
+- **One brief for the rest** (`w283-kit180-common.txt`) and one short file a scenario with its machines, its text items from the persona rounds and its list of files. Out: `qk18` (QuakeNet; also ships level 2's test files in the starter, the 15 to 25 minutes all six
+  personas lost) and `mk18` (MedPanel). Written: MeterLink, SkyPatch, UnderDeck, VanGate, YubiKey, HALO, GhostTag, VoltChain.
+- **Pack commands** (`pk-five`, 10 minutes, no pods): StackWatch, SteadyCut, TimeCage, TurnKeeper and QuietTick can be packed again from one command; every flown tree equals the generated one. One finding: StackWatch's EXPECTED names `plain_loop`, which had flown
+  from a scratch directory and was not in the repository. It is a patch now, byte for byte the flown tree. HALO and GaraVoce are the last two without an entry.
+- **QuakeNet 1**: the nine judged runs of `qn21`'s round repeat on `qn24-l1` (same bytes for the participant), so its round carries over. **QuakeNet 2**, fifth persona: passed at the first judged run, 96 minutes, the same remark about the copy.

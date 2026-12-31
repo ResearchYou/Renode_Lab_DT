@@ -1,0 +1,219 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn24-l2--ana-georgescu--20261231T040427Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/quakenet:qn24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 96.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 134,
+      "minutes": 33.5,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 1014927,
+        "output": 10437,
+        "reasoning": 13714
+      },
+      "wall_seconds": 198.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 130,
+      "minutes": 32.5,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 218858,
+        "output": 2267,
+        "reasoning": 704
+      },
+      "wall_seconds": 23.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 121,
+      "minutes": 30.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 551328,
+        "output": 4886,
+        "reasoning": 1848
+      },
+      "wall_seconds": 431.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T04:09:05Z",
+      "minute": 96.25,
+      "image_digest": "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29",
+      "wall_seconds": 368.7,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 362.149,
+      "memory_peak_bytes": 1116360704,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T04:05:30Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-31T04:07:09Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-31T04:08:21Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn24-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "8812fa3c1d186481f72c6e688f291843333c072d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qn21-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now qn24-l1, qn24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn24l2/l2-first/output/batch/reference@s10001-audit",
+    "starter_run": "/home/ultra/lab-runs/qn24l2/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29"
+  ],
+  "tokens_total": {
+    "input": 1785113,
+    "output": 17590,
+    "reasoning": 16266
+  },
+  "wall_seconds": 653.7,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 100,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The level-2 test file is 251 lines and copying it hit the per-block typing allowance; had to split the copy across blocks before I could run check.",
+        "minutes": 8,
+        "resolved_by": "split the file over two blocks"
+      },
+      {
+        "what": "Initially worried that resetting the parser on every 0x7E would break beacons whose payload contains 0x7E; the sliding-window/CRC check resolves both resync and payload 0x7E.",
+        "minutes": 6,
+        "resolved_by": "self"
+      }
+    ],
+    "confusing_terms": [
+      "detector bench reference rule vs the station audit scope (picks only)",
+      "the exact allowed displacement filter architectures; wording 'two or three second-order high-passes' is clear only after reading the parenthetical carefully"
+    ],
+    "best_moment": "The single run-twin after wiring the parser, 140-sample confirmation, peak and Pd/AMP passed every check at 28/28 on the first network attempt.",
+    "worst_moment": "Repeatedly hitting the typing-line allowance just from copying the supplied 251-line test file, before writing any logic.",
+    "suggestions": [
+      "Make copying the supplied test/header files not count against the typing pace, or shrink test_level2.c by reusing more of test_quakenet.c.",
+      "Keep the report's per-station evidence lines (peak and Pd got/want) visible in the everyday run; they are the most useful calibration feedback.",
+      "Clarify in the statement that the AMP sequence number is ungraded and whether AMP should precede or follow HEARTBEAT when both are due."
+    ],
+    "session_rules": [
+      "The 160-line per-block hard allowance is awkward when the lab itself asks you to copy a 251-line test file and a 46-line header; copying lab-supplied files should be free.",
+      "The 20-minute block model and pace-based billing break the flow for a senior engineer who prefers one long sitting; splitting a file copy across blocks is not realistic."
+    ],
+    "quote": "A solid, realistic embedded-systems exercise: the junk-resync parser and the double-integration noise trade-off are exactly the things that bite people in the field, even if the simulator bolts on a few artificial typing limits."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

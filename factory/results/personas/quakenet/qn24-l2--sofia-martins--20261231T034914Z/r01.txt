@@ -1,0 +1,61 @@
+[03:55:55] == build the station
+[03:56:24] == detector bench build
+[03:56:54] == host suite
+[03:56:56] == draw the run of seed 2123790441
+/tmp/qn-harness/run/quakenet.resc
+[03:57:05] == renode, 45 virtual s, S1..S6 and n7
+[04:03:41] == renode: {"exit_code": 0, "wall_seconds": 396.536, "cpu_seconds": 353.208, "cpu_budget_seconds": 820.0, "timed_out": false, "cpu_exceeded": false, "output_exceeded": "", "output_mib": 0.071, "output_limit_mib": 64.0, "end_reached": true, "end_seen_in": ["file", "console"], "planned_seconds": 45.0, "virtual_seconds": 45.0, "reached_seconds": null}
+[04:03:42] == detector bench, 8 traces
+[04:03:53] == bench renode: {"exit_code": 0, "wall_seconds": 11.363, "cpu_seconds": 9.097, "cpu_budget_seconds": 120.0, "timed_out": false, "cpu_exceeded": false, "output_exceeded": "", "output_mib": 0.002, "output_limit_mib": 64.0, "end_reached": true, "end_seen_in": ["file", "console"], "planned_seconds": 6.0, "virtual_seconds": 6.0, "reached_seconds": null}
+[04:03:53] == validate
+[PASS] The host suite passes on your quakenet.c: 95 of 95 cases right
+[PASS] The station firmware builds for stm32f4_disco: station ELF built
+[PASS] The grader's own files are unchanged after your code was built and tested: 104950 trusted files unchanged
+[PASS] The simulation runs to the end of its plan: Renode reached 45 s
+[PASS] The detector passes the bench traces: traces=8 picks=6
+[PASS] Every station sends a HEARTBEAT in every 10th superframe, to the end: S1=22 S2=22 S3=22 S4=22 S5=22 S6=22
+[PASS] Every HEARTBEAT time is within 2 ms of network time, also without beacons: n=126 p95=340 us max=374 us, in the beacon gap n=24 max=374 us
+[PASS] Every station frame is intact and starts early enough in its own slot: frames=150, first byte 2320..3388 us into the slot, air time ends by 17949 of 20000 us
+[PASS] Every working station reports its P arrival within 100 ms, within 3 s: S1=+42.0ms(sent +1.97s) S2=+36.8ms(sent +1.97s) S3=-35.7ms(sent +1.77s) S4=+38.7ms(sent +2.01s) S5=+43.9ms(sent +2.02s)
+[PASS] No PICK without a P arrival, none from the knock at S5, one per event: picks=13
+[PASS] The sensor that dies is reported within 7 s, none that works; the noise RMS is right: S6 flat, others ok
+[PASS] A PICK without an ACK is repeated, at most 3 times, with the same seq: S4 collided t=38883388, again t=39083290, sent 2 times; S2 not acknowledged, sent 4 times; S5 sent 3 times, acknowledged at the last
+[PASS] A beacon behind junk is understood at once: S1 sent 3 times, acknowledged at the last; every answer came behind junk
+[PASS] The PICK carries the peak of the second after the pick, within 20 %: S1=27(27) S2=41(41) S3=59(59) S4=15(15) S5=19(19)
+[PASS] One AMP per working station, within 5 s, its Pd within a factor 1.5: S1=127/108um(sent +3.17s) S2=167/139um(sent +3.17s) S3=213/187um(sent +2.97s) S4=65/50um(sent +3.21s) S5=151/148um(sent +3.22s)
+[NOT RUN] The station's picks on the bench traces: the audit run only (set QN_AUDIT=1 to run this stage)
+LAB_RESULT scenario=quakenet variant=level 2 passed=1 score=28/28 checks=15/16 task=14/14 verdict=pass
+=== Report ===
+28 of 28 points; task progress 14 of 14 checks beyond the starter
+[PASS] The host suite passes on your quakenet.c
+    hint: Run it yourself: cd firmware/tests && make.
+[PASS] The station firmware builds for stm32f4_disco
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] The detector passes the bench traces
+    hint: See the detector bench in the statement: every pick within 100 ms of the specified detector's, none where it has none.
+[PASS] Every station sends a HEARTBEAT in every 10th superframe, to the end
+    hint: See serve_slot in src/main.c: a PICK due in the same superframe does not move it.
+[PASS] Every HEARTBEAT time is within 2 ms of network time, also without beacons
+    hint: Offset and drift: see qn_sync_on_beacon and qn_sync_net_now in src/quakenet.c.
+[PASS] Every station frame is intact and starts early enough in its own slot
+    hint: See serve_slot in src/main.c and TDMA timing in the statement.
+[PASS] Every working station reports its P arrival within 100 ms, within 3 s
+    hint: The rule is in TODO 3 of the statement: see qn_detector_step in src/quakenet.c.
+[PASS] No PICK without a P arrival, none from the knock at S5, one per event
+    hint: See qn_detector_step in src/quakenet.c: confirmation, and what a flat line gives.
+[PASS] The sensor that dies is reported within 7 s, none that works; the noise RMS is right
+    hint: See qn_health_step in src/quakenet.c.
+[PASS] A PICK without an ACK is repeated, at most 3 times, with the same seq
+    hint: See qn_retx_on_sent and qn_retx_on_ack in src/quakenet.c.
+[PASS] A beacon behind junk is understood at once
+    hint: See qn_rx_feed in src/quakenet.c, and what a start byte with a wrong length does to it.
+[PASS] The PICK carries the peak of the second after the pick, within 20 %
+    hint: See qn_pick_peak in src/quakenet.c.
+[PASS] One AMP per working station, within 5 s, its Pd within a factor 1.5
+    hint: See qn_pd_step in src/quakenet.c: which part of the noise survives two integrations?
+[NOT JUDGED] The station's picks on the bench traces: the audit run only (set QN_AUDIT=1 to run this stage)
+    hint: The run that decides the grade has this stage: QN_AUDIT=1. Your station firmware plays the eight bench traces; every pick within 100 ms of the specified detector's, none where it has none.
+Full log: logs/run-01.log
+Full report: output/report.html

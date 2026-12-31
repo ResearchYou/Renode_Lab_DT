@@ -1,0 +1,248 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn24-l2--darius-stan--20261231T035158Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 147.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 911493,
+        "output": 14471,
+        "reasoning": 13426
+      },
+      "wall_seconds": 221.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 363350,
+        "output": 1946,
+        "reasoning": 1226
+      },
+      "wall_seconds": 20.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 252886,
+        "output": 1353,
+        "reasoning": 725
+      },
+      "wall_seconds": 12.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 600197,
+        "output": 2429,
+        "reasoning": 2151
+      },
+      "wall_seconds": 45.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 23,
+      "minutes": 23.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 435073,
+        "output": 3011,
+        "reasoning": 1302
+      },
+      "wall_seconds": 525.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T03:57:15Z",
+      "minute": 147.0,
+      "image_digest": "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29",
+      "wall_seconds": 496.6,
+      "queue_seconds": 132.1,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 364.452,
+      "memory_peak_bytes": 1098620928,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 4,
+      "started": "2026-12-31T03:56:20Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 4,
+      "started": "2026-12-31T03:56:33Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn24-l2",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "8812fa3c1d186481f72c6e688f291843333c072d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qn21-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now qn24-l1, qn24-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn24l2/l2-first/output/batch/reference@s10001-audit",
+    "starter_run": "/home/ultra/lab-runs/qn24l2/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a7d14280600fe18b70673b6dba17561b8fd8d8fbfff2b82ed5695461cbc30c29"
+  ],
+  "tokens_total": {
+    "input": 2562999,
+    "output": 23210,
+    "reasoning": 18830
+  },
+  "wall_seconds": 824.9,
+  "queue_seconds_total": 132.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 147,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The check tool could not see the problem test file through my include shim, so native checks failed before compiling.",
+        "minutes": 25,
+        "resolved_by": "ran run-twin instead, which had its own host suite"
+      },
+      {
+        "what": "Trying to edit everything at once blew the per-block typing allowance and got rolled back.",
+        "minutes": 20,
+        "resolved_by": "split edits into small pieces across blocks"
+      }
+    ],
+    "confusing_terms": [
+      "STA/LTA",
+      "band-passed Z",
+      "Pd",
+      "biquad high-pass corner",
+      "superframe",
+      "holdover"
+    ],
+    "best_moment": "The first run-twin came back green on every check, 28/28, even the Pd numbers were close.",
+    "worst_moment": "My check command kept failing on a file path before it even compiled my code, and I could not copy the test cleanly because of the typing limit.",
+    "suggestions": [
+      "Give a single copy command for the level2 files instead of making me type/copy them by hand.",
+      "The statement is too long; put the examples and check names first.",
+      "Make check use the same test files as run-twin so the path does not break."
+    ],
+    "session_rules": [
+      "The 40-line hard typing allowance per block is brutal; copying the given test file alone would eat several blocks.",
+      "I had 18 runs and 6 hints and only needed one run and zero hints.",
+      "Blocks costing their typed-line count in minutes makes a big copy/edit cost more time than running the twin."
+    ],
+    "quote": "Cool sim tho, the parser is just a 14-byte window and 140 samples did the detector, ez."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

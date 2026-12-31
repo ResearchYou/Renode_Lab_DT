@@ -1,0 +1,25 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Typing-line allowance in the first block: copying the test/header files and writing the whole solution immediately put me over the hard allowance before I could even run check.", "minutes": 15, "resolved_by": "trimmed files and carried main.c wiring to block 2"}
+  ],
+  "confusing_terms": ["second-order high-pass corner", "two leaky integrators", "STA/LTA confirmation in samples versus seconds"],
+  "best_moment": "Seing the whole level 2 run go green on the very first twin run, including Pd and AMP.",
+  "worst_moment": "Getting blocked by the typing budget before I could run check in block 1.",
+  "suggestions": ["Make copied starter files (quakenet2.h, test_level2.c, Makefile) not count toward the typing line budget.", "Show the typed-line count before editing, not only when running tools."],
+  "quote": "Once it builds, the loop is fast and the twin green-all-first-try felt great, but the typing budget was annoying at the start."
+}

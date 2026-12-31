@@ -1,0 +1,25 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 127,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Copying the long level-2 test file into firmware/tests used more than my block typing allowance, and my include path into problem/level2 did not work under check", "minutes": 15, "resolved_by": "wrote a tiny self-contained test instead"}
+  ],
+  "confusing_terms": ["STA/LTA confirmation window", "two integrations and high-pass corner", "the fields of struct qn_rx and qn_pd that were left as unused"],
+  "best_moment": "Seeing the first full run pass 28/28 points, with all the AMP displacements within the factor of 1.5 and the peaks matching exactly.",
+  "worst_moment": "Running out of typed-line allowance while copying files and having to delete work from the block.",
+  "suggestions": ["Make the provided test files count as copied files rather than typed lines, or make copying them a separate action.", "Give the option to see the level-2 Makefile test target without needing the full test file pasted into the editor."],
+  "quote": "It was a lot of work and the displacement filters were scary, but watching all the checks go green was very satisfying."
+}

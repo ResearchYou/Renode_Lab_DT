@@ -1,0 +1,27 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 256,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The detector section says how long the STA/LTA ratio must hold is my decision, but the exact rule (140 samples) appears only in the scoring section; I lost time looking for a way to derive it from the 1.86 s promise.", "minutes": 15, "resolved_by": "reading problem.md 'The checks and scoring'"},
+    {"what": "Understanding why one second-order high-pass is not enough behind two integrations, and choosing a corner between 0.8 and 1.0 Hz for Pd.", "minutes": 20, "resolved_by": "re-reading problem.md and working through the filter magnitudes in my journal"}
+  ],
+  "confusing_terms": ["Pd", "AMP", "ACK bitmap abbreviation 'ACK'", "STA/LTA repeated without definition in level 2", "re-arm ratio", "confirmation rule wording"],
+  "best_moment": "Seeing 135 checks, 0 failed in the host suite and then all 28/28 points PASS on the first twin run.",
+  "worst_moment": "The first check failed only with undefined-reference linker errors, and I had spent a long time retyping the supplied test file before I could run anything.",
+  "suggestions": ["Define Pd, AMP and ACK in the level-2 glossary or point explicitly to the level-1 glossary terms used again.", "State the 140-sample confirmation length directly in the detector task section, not only in the scoring description.", "Ship firmware/tests/test_level2.c and the Makefile already copied in the starter workspace."],
+  "session_rules": ["The clock and block accounting dominated my session: copying the 251-line supplied test file in chunks at 30 typed lines per 20-minute block used most of the first 175 minutes, because deleting helped but every new line counted.", "The hard 60-line block allowance forced me to keep the workspace in a non-compiling state across several blocks; that was awkward but manageable.", "The 180-minute planned session was not enough; I needed about 256 minutes, and the extension to 360 was essential.", "Runs are limited to 16 and cost 2-4 minutes each, but one run was enough once the host tests passed; the 6 checks per block were sufficient."],
+  "quote": "The filter maths and the pass on the first run were very satisfying, but I spent far more time copying the test file and decoding unexplained abbreviations than doing the interesting signal processing."
+}
