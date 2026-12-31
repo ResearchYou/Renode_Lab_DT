@@ -1,0 +1,30 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 148,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 5
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "After the forged image was refused, the genuine v2 had the same image id and progress 0, so my code resumed and wrote over a slot that had not been erased.", "minutes": 15, "resolved_by": "report evidence and driver.log"},
+    {"what": "Station B refused the genuine v2 with code 3 while the crashing v2 was on trial, because I used active_slot instead of the running slot from pending_slot.", "minutes": 15, "resolved_by": "driver.log and rule 1 in problem.md"}
+  ],
+  "confusing_terms": ["CRC commit word", "trial and pending_slot semantics", "journal progress versus bytes received", "off/secs wording in the report evidence"],
+  "best_moment": "Seeing all 14 checks turn green after fixing the two station B mistakes.",
+  "worst_moment": "When the twin did not start twice with a cluster timeout and then a whole block was rejected and my firmware reverted to the starter.",
+  "suggestions": [
+    "Show the report evidence in a more readable sentence next to the raw driver line.",
+    "Make the error message for a twin platform timeout say whether my code was actually run."
+  ],
+  "session_rules": ["The typing allowance was easy to exceed when rewriting whole functions; one rejected block restored all my firmware, which was frustrating.", "The twin wait times were long and one platform timeout was confusing, but the runs themselves were counted clearly."],
+  "quote": "It is a hard lab if you have never seen slots and CRC before, but the hints and the report really teach you why the journal order matters."
+}

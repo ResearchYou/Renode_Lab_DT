@@ -1,0 +1,244 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "sp21-l1--ioana-popescu--20261231T132403Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/skypatch:sp21-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 113.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 69,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 372079,
+        "output": 3805,
+        "reasoning": 9547
+      },
+      "wall_seconds": 1913.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": true
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 170309,
+        "output": 1218,
+        "reasoning": 1242
+      },
+      "wall_seconds": 38.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 30,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 181594,
+        "output": 1044,
+        "reasoning": 521
+      },
+      "wall_seconds": 19.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1295684,
+        "output": 3705,
+        "reasoning": 4694
+      },
+      "wall_seconds": 1751.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 1,
+  "runs": [
+    {
+      "started": "2026-12-31T13:25:14Z",
+      "minute": 31.2,
+      "retried": true,
+      "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+      "wall_seconds": 1803.8,
+      "queue_seconds": 1803.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the cluster reported timeout"
+    },
+    {
+      "started": "2026-12-31T13:57:20Z",
+      "minute": 109.6,
+      "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+      "wall_seconds": 662.3,
+      "queue_seconds": 281.3,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 380.999,
+      "memory_peak_bytes": 1261469696,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T14:09:04Z",
+      "minute": 113.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+      "wall_seconds": 1013.4,
+      "queue_seconds": 676.5,
+      "n": 3,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 336.917,
+      "memory_peak_bytes": 1207492608,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/skypatch:sp21-l1",
+    "scenario": "skypatch",
+    "gate": {
+      "commit": "da963153175aab0152c2bccf003db108028b3bb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on sp19-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now sp21-l1).",
+      "Gate item (h) reference margin is UNKNOWN: measured on sp19-l1, not the judged tag: no verdict on this image (smallest margin: resume-after-cut DATA for station A's interrupted image 31% (worst 34160, limit 49152 B, 25 draws))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/sp21ref/ref/p3/output/batch/reference@s139",
+    "starter_run": "/home/ultra/lab-runs/sp21mx/l1-first/output/batch/starter@s47"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3a967c7debba6496ab45a220f0ba1152ad677d5534bcf77b04dad4c7d4232be9"
+  ],
+  "tokens_total": {
+    "input": 2019666,
+    "output": 9772,
+    "reasoning": 16004
+  },
+  "wall_seconds": 3722.4,
+  "queue_seconds_total": 2761.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 148,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 5
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After the forged image was refused, the genuine v2 had the same image id and progress 0, so my code resumed and wrote over a slot that had not been erased.",
+        "minutes": 15,
+        "resolved_by": "report evidence and driver.log"
+      },
+      {
+        "what": "Station B refused the genuine v2 with code 3 while the crashing v2 was on trial, because I used active_slot instead of the running slot from pending_slot.",
+        "minutes": 15,
+        "resolved_by": "driver.log and rule 1 in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "CRC commit word",
+      "trial and pending_slot semantics",
+      "journal progress versus bytes received",
+      "off/secs wording in the report evidence"
+    ],
+    "best_moment": "Seeing all 14 checks turn green after fixing the two station B mistakes.",
+    "worst_moment": "When the twin did not start twice with a cluster timeout and then a whole block was rejected and my firmware reverted to the starter.",
+    "suggestions": [
+      "Show the report evidence in a more readable sentence next to the raw driver line.",
+      "Make the error message for a twin platform timeout say whether my code was actually run."
+    ],
+    "session_rules": [
+      "The typing allowance was easy to exceed when rewriting whole functions; one rejected block restored all my firmware, which was frustrating.",
+      "The twin wait times were long and one platform timeout was confusing, but the runs themselves were counted clearly."
+    ],
+    "quote": "It is a hard lab if you have never seen slots and CRC before, but the hints and the report really teach you why the journal order matters."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}
