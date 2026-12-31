@@ -29,7 +29,7 @@ erases_the_old_sector_at_once: always=- sometimes=- class=equivalent
 keeps_a_started_sector: always=- sometimes=- class=equivalent
 prepares_both_at_first_boot: always=- sometimes=- class=equivalent
 # The reference again with the same seed.
-l4_determinism: pass
+l4_determinism: pass note=at seed 1: with reference@l4s1 three runs that must leave the same logs
 # The clock (docs/INSTRUCTOR.md, "What the time limits reject"): too slow, and mute. Written before the runs on yk17,
 # which matched (~/lab-runs/yk17, both seeds).
 l4_waits_13ms: always=answers,cut_back_again,last_eight_refused sometimes=-

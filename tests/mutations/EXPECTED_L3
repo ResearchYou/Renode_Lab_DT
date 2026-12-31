@@ -46,7 +46,7 @@ makehook: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,r
 # Seen on image yk16 (~/lab-runs/yk16/one), seeds 1 and 2; yk15 had no verdict (docs/MEASUREMENTS.md).
 busy_after_done: always=run-completes sometimes=-
 # The reference again with the same seed.
-determinism: pass
+determinism: pass note=at seed 1: with reference@s1 three runs that must leave the same logs
 # The clock (docs/INSTRUCTOR.md, "What the time limits reject"): too slow, and mute. Written before the runs on yk17,
 # which matched (~/lab-runs/yk17, both seeds).
 waits_15ms: always=auth_109,auth_fresh,bad_crc_unknown_cmd,bad_guard,replay_in_window,replay_stale,ring_holds_eight,ring_order,stale_boundary sometimes=-
