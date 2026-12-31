@@ -266,3 +266,27 @@ What a scenario does to adopt it:
    image that ran whole.
 6. Keep a test that a complete run in which the firmware stays silent is complete (ColdGate's
    `silent` rows: a stamp taken from a client's log was rejected because that line is missing there).
+
+## 11. Where Renode's STM32F4 is not the board (measured to 31 December)
+
+Four things in `platforms/cpus/stm32f4.repl` of 1.16.1 that a new machine script has to put right or allow for:
+
+| Renode has | The board (STM32F407 under Zephyr) | What it did | In the machine script |
+|---|---|---|---|
+| memory full of zeroes at 0x60000000 (`fsmcBank1`), 0x1FFF0000 and 0x1FFFC400 (`rom1`, `rom2`) | nothing at the first, the vendor's boot ROM and the option bytes at the others | a jump through a pointer never set ran on through zeroes until the budget ended | `sysbus Unregister` for each |
+| 256 KiB of SRAM at 0x20000000 | 128 KiB | state kept at 0x20020000 outlived a reset that filled 128: a red-team firmware passed all 32 checks of YubiKey level 3 | `ram_fill` of 1.7.2 or later, or a fill of the whole 256 |
+| every timer at 10 MHz | 84 MHz on APB1, 168 MHz on APB2 (timers 1, 8 to 11) | a prescaler that is right on the board gives a tick 8.4 or 16.8 times too long | `sysbus.timerN Frequency HZ` |
+| an update every `ARR` ticks, a prescaler that holds at once | `ARR + 1`; from the next update on | a period one tick short; a prescaler set without `EGR.UG` works here only | nothing: allow one tick, and let the reference write `EGR.UG` |
+
+**An interrupt that falls together with another timer's** (in practice the system tick) is served at the end of the running quantum, not at
+once. SlideStage, ten seconds of pulses at 1900 a second on two axes, 38 000 in all, latest pulse and wall time of the heaviest run:
+
+| Quantum | Latest pulse | Wall |
+|---:|---:|---:|
+| 100 us | 90 us, six pulses late | 27 s |
+| 50 us | 41 us | 33 s |
+| 20 us | 16 us | 39 s |
+| 10 us | under 12 us | 55 s |
+
+A limit on single edges near the quantum blames a correct firmware. Choose the quantum below a fifth of the narrowest such limit; Renode's
+default is 100 us.

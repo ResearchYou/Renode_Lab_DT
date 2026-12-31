@@ -21664,14 +21664,14 @@
    "worktree": "~/lab-wt/undaverde-scn",
    "image": "undaverde",
    "images": {
-    "1": "uv17-l1",
-    "2": "uv17-l2",
-    "3": "uv17-l3"
+    "1": "uv18-l1",
+    "2": "uv18-l2",
+    "3": "uv18-l3"
    },
    "persona_images": [
-    "uv17-l1",
-    "uv17-l2",
-    "uv17-l3"
+    "uv18-l1",
+    "uv18-l2",
+    "uv18-l3"
    ],
    "candidate_images": [],
    "rounds": [
@@ -21823,7 +21823,7 @@
    "carried": [],
    "error": null,
    "branch": "undaverde/scenario",
-   "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+   "commit": "44deeb1437a65b94e7047ce6237d729801c224d7",
    "manifest": {
     "present": true,
     "id": "stm32f4-undaverde",
@@ -21980,8 +21980,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 50,
-    "mutants": 41,
+    "patches": 53,
+    "mutants": 42,
     "red_team": [
      {
       "name": "spin-graded",
@@ -22049,17 +22049,17 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 21,
+      "killed": 22,
       "solution": 3,
       "red_team": 2
      },
      "2": {
-      "killed": 16,
+      "killed": 17,
       "red_team": 2,
       "solution": 3
      },
      "3": {
-      "killed": 7,
+      "killed": 8,
       "red_team": 2,
       "solution": 3
      }
@@ -22093,18 +22093,18 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:231",
-     "trusted/tools/grade.py:243",
-     "trusted/tools/grade.py:285",
+     "trusted/tools/grade.py:235",
+     "trusted/tools/grade.py:251",
      "trusted/tools/grade.py:293",
-     "trusted/tools/grade.py:350",
-     "trusted/tools/grade.py:439",
-     "trusted/tools/grade.py:444",
-     "trusted/tools/grade.py:449"
+     "trusted/tools/grade.py:301",
+     "trusted/tools/grade.py:358",
+     "trusted/tools/grade.py:447",
+     "trusted/tools/grade.py:452",
+     "trusted/tools/grade.py:457"
     ],
-    "kit_version": "1.6.1",
+    "kit_version": "1.8.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
    },
    "run": {
     "sandbox": [
@@ -22113,15 +22113,15 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:147",
+     "trusted/tools/grade.py:151",
      "trusted/tools/run_cluster.sh:17",
      "trusted/tools/run_cluster.sh:74",
      "trusted/tools/run_cluster.sh:154",
      "trusted/tools/table.py:25"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:137",
-     "trusted/tools/grade.py:421",
+     "trusted/tools/grade.py:141",
+     "trusted/tools/grade.py:429",
      "trusted/tools/table.py:28",
      "trusted/tools/table.py:74",
      "trusted/tools/table.py:81"
@@ -22131,13 +22131,13 @@
      "trusted/tools/grade.py:50"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:256",
+     "trusted/tools/grade.py:264",
      "trusted/tools/run_cluster.sh:27",
      "trusted/tools/run_cluster.sh:36",
      "trusted/tools/run_cluster.sh:43"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:402"
+     "trusted/tools/grade.py:410"
     ]
    },
    "machines": [
@@ -22861,18 +22861,18 @@
    },
    "on_disk": [
     {
-     "tag": "uv17-l1",
+     "tag": "uv18-l1",
      "level": "1",
-     "built_from": "1f27b2926266ad2bc4fdb828996a19f2514159ab",
+     "built_from": "5fb8d66a6a0f3bee49ec2150c2ea2f8d1cc134d6",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:de72d7e4c88d2b74a62b2a5d702552ee0605306c163d59f623899177b709479e",
-     "build_log": "/home/ultra/lab-runs/uv17/build-l1.log",
+     "digest": "sha256:55e5c2e55fcc2bed092c79a42be8d0739fdd053fc952907a6f10be731f3412fd",
+     "build_log": "/home/ultra/lab-runs/uv18mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 21,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -22897,7 +22897,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv17/l1-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/uv18mx/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22910,8 +22910,8 @@
       "same": [
        {
         "pair": [
-         "uv17/l1-first reference@s1",
-         "uv17/l1-first reference@s1-again"
+         "uv18mx/l1-first reference@s1",
+         "uv18mx/l1-first reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -22944,8 +22944,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 21,
-      "judged": 21,
+      "expected": 22,
+      "judged": 22,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -22990,18 +22990,18 @@
      }
     },
     {
-     "tag": "uv17-l2",
+     "tag": "uv18-l2",
      "level": "2",
-     "built_from": "1f27b2926266ad2bc4fdb828996a19f2514159ab",
+     "built_from": "5fb8d66a6a0f3bee49ec2150c2ea2f8d1cc134d6",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
-     "build_log": "/home/ultra/lab-runs/uv17/build-l2.log",
+     "digest": "sha256:b4986d185996dd36338bf86b04f2a80df414a972cc4767d3a00fb415154e7733",
+     "build_log": "/home/ultra/lab-runs/uv18mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 21,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -23032,7 +23032,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv17/l2-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/uv18mx/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -23045,8 +23045,8 @@
       "same": [
        {
         "pair": [
-         "uv17/l2-first reference@s1",
-         "uv17/l2-first reference@s1-again"
+         "uv18mx/l2-first reference@s1",
+         "uv18mx/l2-first reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -23081,8 +23081,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 16,
-      "judged": 16,
+      "expected": 17,
+      "judged": 17,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -23127,18 +23127,18 @@
      }
     },
     {
-     "tag": "uv17-l3",
+     "tag": "uv18-l3",
      "level": "3",
-     "built_from": "1f27b2926266ad2bc4fdb828996a19f2514159ab",
+     "built_from": "5fb8d66a6a0f3bee49ec2150c2ea2f8d1cc134d6",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:43443275df29be08e231fbd4030ec0ab3348e5fb38dbf6193865c66026da2406",
-     "build_log": "/home/ultra/lab-runs/uv17/build-l3.log",
+     "digest": "sha256:855caf3ab0041fb67d82008c64c9d2ed3f47ca692cec12e2f12859d295f1eff0",
+     "build_log": "/home/ultra/lab-runs/uv18mx/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 21,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -23171,7 +23171,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv17/l3-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/uv18mx/l3-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -23184,8 +23184,8 @@
       "same": [
        {
         "pair": [
-         "uv17/l3-first reference@s1",
-         "uv17/l3-first reference@s1-again"
+         "uv18mx/l3-first reference@s1",
+         "uv18mx/l3-first reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -23220,8 +23220,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 7,
-      "judged": 7,
+      "expected": 8,
+      "judged": 8,
       "not_run": [],
       "partial": [],
       "one_setting": [],

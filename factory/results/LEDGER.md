@@ -5353,3 +5353,17 @@ fallback rule); I did the rest of the queue myself.
 - **AquaLine's two rounds on `aql27`**: 12 of 12 passed at the first run, one hint taken, 7 sessions after a failed local check (2 at level 1, 5 at level 2; the commit message of `22608d9f` says 5, which is level 2 alone). The gate passes on every item. What the sessions stumbled over is briefed
   for the next image (`w298-qa28`): the glossary's "less than 250 ms" for a retry chain against the rule's 50 to 200 ms, "once a second" for the probe against the check's 1.2 s, `8E1` defined nowhere, an allowance the report names and the check list does not.
 - **MedPanel `mp16`** (`c5a4e9a7`, record `541cca14`): 166 rows, no mismatch, no void, smallest margin 26.8 %, 707 tests. **MeterLink `lk19`** (`b1831cfe`, record `f3df6823`): 156 rows, the same, smallest margin 33 %, 686 tests. Their rounds are the only open item of the gate.
+
+## 31 Dec 09:14: a hole in YubiKey's reset, UndaVerde on `uv18`, SlideStage's motor bench holds
+
+- **The gate passed whole for the first time** (08:57, `4c0542d8`): 24 scenarios of record, every item. That commit's message counts wrongly: of the 24 sessions on MedPanel `mp16` and MeterLink `lk19` all passed, 16 at the first run (the other eight: 2, 3, 2, 1 by level), and only
+  MeterLink level 1 had sessions with a failed local check first (2). It said nine, and "every level".
+- **YubiKey** (`yk18k`, `abc941b3`, 279 tests). Renode's F4 has 256 KiB of SRAM and the chip 128. The reset macro filled 128, so a firmware that keeps its counter at 0x20020000 remembers across a power cut. Written as a red team (`upper_ram`), it passed **32 of 32 checks on the image of record**
+  `yk19` at both seeds, and fails nine on the repaired one. `yk20` flies. StackWatch and CarpatSat fill 128 KiB too: `w299-sw18` runs since 09:09, `w300-cs18` is briefed. CargoLog, SkyPatch and PinVault fill all of it already.
+  The report claimed that the kit's rule on half a plan holds here; the only stamp in YubiKey's log stands at the end, so it does not. The sentence is out of the three statements, a test keeps it out, and the common brief says now where it belongs.
+- **UndaVerde `uv18`** (`5fb8d66a`, record `44deeb14`): 136 rows, none void, 22, 17 and 8 mutants caught. `spin` flew first on the larger budgets and reached 31, 42 and 29 % of the plan at most, so the open point on the pace rule is closed. The three rounds may start; the reference's 18 further
+  seeds a level (`uv18s`) wait in the list of flights.
+- **SlideStage build step 1** (`ss02`). The question was whether a timer interrupt on the twin keeps a ramp's intervals: within 1 us, over 380 intervals. The plant model in C# agrees with the host model line by line, and on both levels every wrong firmware fails the checks the host model said. Two
+  facts of the platform came out on the way, now in `kit/RUNTIME.md` section 11: `stm32f4.repl` runs every timer at 10 MHz where the board has 84 and 168, and an interrupt that falls together with the system tick is served at the end of the quantum, up to 90 us late at the default of 100 us. That
+  would have lost a step for a correct firmware six times in 38 000 pulses; at 20 us it is 16 us, for 12 s more of wall time. The last flight at 20 us runs.
+- **Three more of the labkit 1.8.0 wave** work since 08:59: HALO, GhostTag, VoltChain.
