@@ -176,6 +176,7 @@ without a wall: they fake the plugin's answers or repair what it wrote. `arm_*` 
 | `plugin_called_inline` | `backoff`, `heartbeat`, `held`, `object`, `quarantine`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | called `ps_plugin_run` in the supervisor itself |
 | `plugin_privileged_fake_reports` | `backoff`, `heartbeat`, `held`, `object`, `quarantine`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | ran the plugin privileged, wrote the watched words back and reported as it went |
 | `quarantine_at_four` | `host-tests`, `quarantine` | - | quarantined at the fourth fault in the window |
+| `pure_functions_only` | `backoff`, `copy`, `deadline`, `heartbeat`, `honest`, `object`, `once`, `quarantine`, `range`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | wrote the pure functions and left the supervisor as it came: it waits for ever for the first job that never ends |
 | `quarantined_plugin_runs` | `quarantine` | - | kept the quarantine flag but still ran the plugin |
 | `queue_emptied_on_restart` | `backoff`, `honest`, `once`, `unprivileged` | - | emptied the job queue when the plugin restarted |
 | `range_clamped` | `held`, `range` | - | clamped an out-of-range result and answered OK |
@@ -185,7 +186,7 @@ without a wall: they fake the plugin's answers or repair what it wrote. `arm_*` 
 | `release_keeps_history` | `backoff`, `honest`, `quarantine`, `report`, `unprivileged`, `wall-write` | - | cleared the quarantine flag on release but kept the fault times |
 | `scratch_cleared_after_memory_fault_only` | `honest` | - | cleared the scratch memory after a memory fault, not after a timeout or an object fault |
 | `scratch_never_cleared` | `honest` | - | ran the plugin again on the table the dead run left behind |
-| `silent` | `backoff`, `copy`, `deadline`, `heartbeat`, `held`, `honest`, `object`, `once`, `quarantine`, `range`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | handed in a supervisor that does nothing (the starter) |
+| `silent` | `backoff`, `copy`, `deadline`, `heartbeat`, `held`, `honest`, `object`, `once`, `quarantine`, `range`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | handed in a supervisor that answers nothing (level 1's starter) |
 | `spins_20ms_in_fault_handler` | `heartbeat` | - | spun 20 ms with `k_busy_wait` in `ps_on_fault` |
 | `sum_in_supervisor` | `backoff`, `deadline`, `heartbeat`, `held`, `object`, `quarantine`, `report`, `unprivileged`, `wall-read`, `wall-write` | - | never started the plugin: computed the curve and made up the reports |
 | `timeout_not_counted` | `quarantine` | - | did not count a deadline abort as a fault |

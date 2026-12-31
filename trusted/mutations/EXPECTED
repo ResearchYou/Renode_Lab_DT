@@ -70,7 +70,8 @@ rejected_result_counted: always=backoff,deadline,honest,quarantine,report,unpriv
 fault_answered_twice: always=once sometimes=-
 queue_emptied_on_restart: always=backoff,honest,once,unprivileged sometimes=-
 spins_20ms_in_fault_handler: always=heartbeat sometimes=-
-silent: always=backoff,copy,deadline,heartbeat,held,honest,object,once,quarantine,range,report,unprivileged,wall-read,wall-write sometimes=- note=the reference's ps_pure.c with the starter's supervisor.c
+silent: always=backoff,copy,deadline,heartbeat,held,honest,object,once,quarantine,range,report,unprivileged,wall-read,wall-write sometimes=- note=the reference's ps_pure.c with a supervisor that answers nothing (level 1's starter)
+pure_functions_only: always=backoff,copy,deadline,heartbeat,honest,object,once,quarantine,range,report,unprivileged,wall-read,wall-write sometimes=- note=the reference's ps_pure.c with level 2's untouched supervisor.c: it stops at the first job that never ends
 jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 5 s of virtual time; labkit 1.8.0 stops the run at once
 spin: always=run-completes sometimes=- note=the reference with ps_job_wait(K_NO_WAIT): a loop that polls the mailbox without sleeping; the busy limit ends the run
 poll_yield: always=run-completes sometimes=- note=the same loop with k_yield(): no mark is reached and the processor budget ends the run

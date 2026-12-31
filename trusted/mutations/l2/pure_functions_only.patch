@@ -1,0 +1,96 @@
+--- a/src/supervisor.c
++++ b/src/supervisor.c
+@@ -4,14 +4,10 @@
+ #include <zephyr/kernel.h>
+ #include <zephyr/app_memory/mem_domain.h>
+ #include <zephyr/sys/libc-hooks.h>
+-#include <string.h>
+ #include "ps.h"
+ 
+ /* below the supervisor and the control loop, so that both can always take the processor back */
+ #define PLUGIN_PRIO 5
+-/* the slowest honest job takes 30 ms; a job that has not finished by now never will */
+-#define DEADLINE_MS 70
+-#define CMD_MAX 1000
+ 
+ /* What only the supervisor and the control loop may touch. */
+ static struct {
+@@ -19,7 +15,7 @@
+ 	struct ps_fault fault;
+ 	bool faulted;
+ 	struct ps_health health;
+-	bool quarantined;
++	/* TODO(level 2): whether the plugin is quarantined */
+ } own = {.command = ATOMIC_INIT(500)};
+ 
+ /* given by the plugin when it has a result, or by the fault handler when it has died */
+@@ -66,20 +62,6 @@
+ 	ps_plugin_run(box);
+ }
+ 
+-/* A fault or a missed deadline: rest, or give up on the plugin until a release. */
+-static void count_fault(void)
+-{
+-	/* the plugin's table in scratch may have been left half refreshed: clear it */
+-	memset(ps_scratch + 128, 0, PS_SCRATCH_LEN - 128);
+-	uint32_t wait_ms = ps_after_fault(&own.health, k_uptime_get_32());
+-
+-	if (wait_ms == PS_QUARANTINE) {
+-		own.quarantined = true;
+-	} else {
+-		k_msleep(wait_ms);
+-	}
+-}
+-
+ /* A new thread for every job: nothing of the job before is left in it. */
+ static void plugin_start(struct ps_box *box)
+ {
+@@ -103,41 +85,28 @@
+ 		if (ps_job_wait(&job, K_FOREVER) != 0) {
+ 			continue;
+ 		}
+-		if (job.release) {
+-			own.quarantined = false;
+-			ps_release(&own.health);
+-			ps_job_answer(job.id, PS_OK, 0, PS_OTHER, 0, NULL);
+-			continue;
+-		}
+-		if (own.quarantined) {
+-			ps_job_answer(job.id, PS_QUAR, 0, PS_OTHER, 0, NULL);
+-			continue;
+-		}
++		/* TODO(level 2): the release job, and what a quarantined plugin's jobs get */
+ 		box->orders = job.orders;
+ 		box->cmd = -1;
+ 		box->done = &done;
+ 		own.faulted = false;
+ 		k_sem_reset(&done);
+ 		plugin_start(box);
+-		bool late = k_sem_take(&done, K_MSEC(DEADLINE_MS)) != 0;
+-
++		/* TODO(level 2): a plugin that does not finish must be stopped and answered */
++		k_sem_take(&done, K_FOREVER);
+ 		/* stop it first: after this nothing can change the box or signal again */
+ 		k_thread_abort(&plugin);
+ 		/* read once: what is checked is what the control loop gets */
+ 		int32_t cmd = box->cmd;
+ 
+-		/* each branch answers once, and before it rests */
+ 		if (own.faulted) {
++			uint32_t wait_ms = ps_after_fault(&own.health, k_uptime_get_32());
++
+ 			ps_job_answer(job.id, PS_FAULT, 0, ps_classify(own.fault.reason),
+ 				      own.fault.address, own.fault.thread);
+-			count_fault();
+-		} else if (late) {
+-			ps_job_answer(job.id, PS_TIMEOUT, 0, PS_OTHER, 0, &plugin);
+-			count_fault();
+-		} else if (cmd < 0 || cmd > CMD_MAX) {
+-			/* a bad result is refused, but it is not a fault */
+-			ps_job_answer(job.id, PS_REJECT, 0, PS_OTHER, 0, NULL);
++			k_msleep(wait_ms);
+ 		} else {
++			/* TODO(level 2): a result out of range */
+ 			atomic_set(&own.command, cmd);
+ 			ps_job_answer(job.id, PS_OK, cmd, PS_OTHER, 0, NULL);
+ 		}

@@ -41,7 +41,8 @@ TWIN_EXTRA = {1: {}, 2: {"deadline_20ms": {"backoff", "quarantine", "report", "u
                                            "wall-write"}}}
 INDEPENDENT = {level: {p.name for p in (ROOT / f"reference/independent-l{level}").iterdir()}
                for level in (1, 2)}
-DESIGNS = {level: (MUTANTS[level] | set(ARM[level]) | PATCH_ONLY | {SILENT} | RED_TEAM)
+HALF_DONE = {1: set(), 2: {"pure_functions_only"}}  # the level's untouched supervisor.c; at level 1 that is `silent`
+DESIGNS = {level: (MUTANTS[level] | set(ARM[level]) | PATCH_ONLY | {SILENT} | HALF_DONE[level] | RED_TEAM)
            for level in (1, 2)}
 
 
@@ -147,11 +148,11 @@ def test_expected_names_and_sets(tmp_path, level):
     for folder in (f"reference/alternatives-l{level}", f"reference/independent-l{level}"):
         for design in (set(names(folder)) if "alternatives" in folder else INDEPENDENT[level]):
             assert expected.mutants[design].declared == "solution", design
-    for level_designs in (MUTANTS[level] | set(ARM[level]) | PATCH_ONLY | {SILENT} | RED_TEAM,):
+    for level_designs in (MUTANTS[level] | set(ARM[level]) | PATCH_ONLY | {SILENT} | HALF_DONE[level] | RED_TEAM,):
         for name in sorted(level_designs):
             row = expected.mutants[name]
             assert ("host-tests" in row.always) == (name in HOST_SUITE_FAILS[level]), name
-            if name == "jump_to_nowhere" or name in BUSY_ROWS or name == "poll_sleep":
+            if name == "jump_to_nowhere" or name in BUSY_ROWS or name == "poll_sleep" or name in HALF_DONE[level]:
                 continue
             if name in ARM[level]:
                 model_name = ARM[level][name]
