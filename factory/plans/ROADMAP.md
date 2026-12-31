@@ -354,3 +354,13 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 
 > Next new scenario (31 Dec 03:38): **SlideStage** (working name), candidate C12: the sample stage of a slide scanner on stepper motors. Taken before StreamGate and RailLock because it needs one machine and nothing unproven: board pins into a
 > C# model with 1 us and model edges into board interrupts are measured (`timecage-probe`, `spindle-probe`). RailLock is near PressGuard and UndaVerde; StreamGate needs three F746 boards and about 120 s a run. Brief `w279-ss01`.
+
+> Bad jumps (31 Dec 05:42): Renode hangs on a `CPU abort`, the graders wait for the wall limit and say void. labkit 1.8.0 (`w280-kt02`) stops at once and fails the firmware. With its next image every scenario takes that kit, and one with
+> several machines passes `participants=` (kt02 lists the names). One mutant a scenario: a function pointer that was never set.
+> MedPanel, text (31 Dec 05:42): a display row is 24 characters and needs no NUL (`snprintf` writes one: a buffer of 25, or it lands in the next row), and the `display` message names the byte that is not printable; say that `mp_pure.c` is given at level 2;
+> the clear thresholds in the table of conditions; one numeric example each for hover-on and hover-off; the comment PB0/PB1 in `mp_io.c` is wrong (PB5/PB6); no `SPEC section 7` in the headers.
+> MeterLink 2, text (31 Dec 05:42): a repeated frame carries the current R with its old S; the long answer that stops says which send was never repeated and that the later reads fail with it; HDLC, CRC-16/X-25 and "validator" in the table of terms;
+> an example of not ready and ready again, as E6 is for the lost frame; whether `check` compiles `meterlink.c`.
+> Persona harness (31 Dec 05:42): the typing allowance is a means against a persona that writes 200 lines in one breath. The opening brief states it and `typing-left` counts, yet half the personas meet it as a wall after the work is done, and then
+> squash lines to get under it. `pace.changed_lines` should count a statement that is only wrapped or joined once, and a block over the allowance could be split and charged as two instead of refused. Then compare SUS and "worst moment" of one scenario
+> before and after: the numbers of both kinds of round are not one series.

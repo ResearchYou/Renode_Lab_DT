@@ -5243,3 +5243,21 @@ fallback rule); I did the rest of the queue myself.
   Without a pack command are HALO and GaraVoce, without an entry StackWatch, SteadyCut, TimeCage, TurnKeeper and QuietTick; briefs for all seven are written.
 - 03:45: the three flights had the whole quota, so four persona sessions and a worker would have waited for pods from 05:00 on, inside the last hours of the token. A flight can be parked now: its finished rows are copied out of the pods, its clients
   ended, the rest flown later. Tried on PressGuard's level 4: 4 rows kept, 148 left. Two scripts in `~/lab-scratch`; they belong in `fly-matrix` once they have carried a flight to its end.
+
+## 31 Dec 05:42: QuakeNet `qn24` of record, CargoLog has a grader, MedPanel and MeterLink 2 read; a memory kill of my own making
+
+- **QuakeNet**: both matrices clean on the image built from `b2261507`: 53 mutants and 11 red-team rows at level 1; 39, 8 and ten other right solutions at level 2; mismatch 0. Smallest margins 26 % (`pick-accuracy`) and
+  27 % (`sensor-health`). Docs `8812fa3c`, record and pack command in the hub. Level 1 gives participants byte for byte what `qn21` gave, so its old round is flown again and may carry over; level 2 is played anew since 05:35.
+- **CargoLog, build step 2 complete** (`44018836`, 138 tests rerun, diff read): `grade.py` builds the participant's four files as another user, judges the pure functions by value, flies and decides pass, fail or void. The smoke
+  firmware gets 24 of 24 and 33 of 33 with the model's log line for line; 15 runs of 13 kinds gave the predicted verdict but one.
+  - **The one**: a call of an address with neither RAM nor flash. Renode logs `CPU abort` and hangs, so the run was void after 15 minutes, "a platform problem". It is the most ordinary beginner's bug there is and concerns every
+    scenario. The repair belongs in the kit (labkit 1.8.0, brief `w280-kt02`): see the line, stop at once, call it the firmware's.
+- **MedPanel's first rounds (`mp15`)**: 6 of 6 at each level, three and five of them on the first judged run, no hint taken, minutes 29 to 67 and 26 to 58. Four of six stumbled on the same thing at level 1: `snprintf` puts a NUL behind the 24
+  characters of a display row. For the next image: ROADMAP.
+- **MeterLink 2 (`lk18-l2`)**: 6 of 6, five on the first run, minutes 31 to 112, no hint. The one who needed three runs saw a lost frame as four separate failures ("168 bytes short"): the message should name the send that was never repeated.
+- **Persona harness**: in all three rounds the typing allowance is the worst moment of about half the personas ("26 typed lines over after I had already written it"). It measures the harness, not the lab: ROADMAP.
+- **05:15, my fault**: a search with a bounded repeat over my own 100 MB transcript took all the memory the agents share; the kernel killed my session, and with it two persona chains, the queue, a flight's client and three
+  live persona sessions. No evidence lost: AquaLine's finished rows were copied out of the pods, the three sessions were played again. Now: `factory/bin/keep` starts long scripts as units of their own, outside the session.
+  `setsid nohup`, the way until today, never did that.
+- Two smaller ones: preflight refused AquaLine 2 because a starter check passes at one phase and fails at another; it compares what passes at every phase now, as the gate does (`04f1f513`). And I released QuakeNet's round while the
+  registry was still being rebuilt: three personas refused at 05:35, started again at 05:41. A round is released after the registry's last line, not before.
