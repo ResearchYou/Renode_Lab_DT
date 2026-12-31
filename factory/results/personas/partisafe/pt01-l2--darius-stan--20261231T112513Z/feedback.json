@@ -1,0 +1,24 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 3, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [{"what": "The C starter code in supervisor.c, especially structs and the box/thread stuff, since I only know Python", "minutes": 10, "resolved_by": "reading the starter comments and the Where to start list"}],
+  "confusing_terms": ["MMFAR", "memory domain", "TOCTOU", "atomic_t", "quarantine window"],
+  "best_moment": "Submitting once and seeing 39/39 and all checks green.",
+  "worst_moment": "Skimming the huge problem statement and wondering if the hardware part was going to be too hard.",
+  "suggestions": ["The statement is way too long, put the functions and examples first", "Show a small C example of how the supervisor loop is supposed to look for people who never wrote C"],
+  "session_rules": ["39 typed lines cost 39 minutes of the block, so one coding push used most of the session even though the actual work felt like 15 minutes", "The block clock and typing pace are not in the lab itself and felt artificial"],
+  "quote": "Honestly I just followed the where-to-start list and got 39/39 first try, cool sim tho."
+}
