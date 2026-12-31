@@ -59,7 +59,8 @@ def main(argv=None) -> int:
     if a.part in ("margins", "all"):
         flown = {label for label, _, _ in rows}
         rows += [(f"reference@s{s}", "reference", f"SW_SEED={s}") for s in SEEDS if f"reference@s{s}" not in flown]
-        rows.append(("reference@s1-again", "reference", "SW_SEED=1"))
+        # the pair of gate (m): the same row twice, environment included
+        rows.append(("reference@s1-again", "reference", next(env for label, _, env in rows if label == "reference@s1")))
     if a.part in ("graded", "all"):
         tree(pack / "starter", ROOT / GIVEN[level])
         rows.append(("reference-graded", "reference", ""))
