@@ -1,0 +1,51 @@
+[PASS] Your three files build: the 4 files built
+[PASS] The pure functions return the stated values: 80 of 80 cases right
+[PASS] The grader's own files are unchanged after your build: 104854 trusted files unchanged
+seeds [1102016872] (UV_SEED=<n> replays one)
+renode run1 seed 1102016872: {'exit_code': 0, 'wall_seconds': 178.598, 'cpu_seconds': 168.258, 'cpu_budget_seconds': 200.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.044, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 65.0, 'virtual_seconds': 65.0}
+[PASS] The simulation runs to the end on the given tick: seed 1102016872: Renode reached 65 s; SysTick reload 83999 on every controller, written at start-up only
+[PASS] Flashing yellow, all red, then MAIN green: all four controllers: flashing began 0.4 ms after boot (limit 500)
+[PASS] No conflicting lamps at any instant: all four controllers
+[PASS] Phase order, yellow and all red: all four controllers: yellow off by 0.40 ms (limit 15); all red off by 0.98 ms (limit 10)
+[PASS] Minimum green: all four controllers: shortest green 1855.7 ms (at least 1000)
+[FAIL] The plan's cycle and MAIN green: seed 1102016872, controller 0: cycle lasted 14693.2 ms, limit 7346 +/- 20 ms (at 7.346 s); seed 1102016872, controller 1: cycle lasted 14692.8 ms, limit 7346 +/- 20 ms (at 8.990 s); seed 1102016872, controller 2: cycle lasted 14692.8 ms, limit 7346 +/- 20 ms (at 2.631 s)
+       expected cycle within 20 ms and MAIN green within 30 ms of the plan, got seed 1102016872, controller 0: cycle lasted 14693.2 ms, limit 7346 +/- 20 ms (at 7.346 s); seed 1102016872, controller 1: cycle lasted 14692.8 ms, limit 7346 +/- 20 ms (at 8.990 s); seed 1102016872, controller 2: cycle lasted 14692.8 ms, limit 7346 +/- 20 ms (at 2.631 s)
+[FAIL] Pedestrian phase on request: seed 1102016872, controller 0: 0 walks seen for the press at 16.698 s, limit one within 7346 ms; seed 1102016872, controller 1: 0 walks seen for the press at 18.342 s, limit one within 7346 ms; seed 1102016872, controller 2: 0 walks seen for the press at 39.604 s, limit one within 7346 ms
+       expected one walk per press within one cycle; walk 300 +/- 15 ms; clearance ceil(width/12) +/- 10 ms, got seed 1102016872, controller 0: 0 walks seen for the press at 16.698 s, limit one within 7346 ms; seed 1102016872, controller 1: 0 walks seen for the press at 18.342 s, limit one within 7346 ms; seed 1102016872, controller 2: 0 walks seen for the press at 39.604 s, limit one within 7346 ms
+[PASS] No lamp group dark: all four controllers
+[PASS] Bad and foreign frames have no effect: all four controllers
+[PASS] MAIN green on the corridor grid: all four controllers: MAIN green off its offset by 1.90 ms (limit 5)
+[PASS] Corrections are gradual: all four controllers: cycle length changed by 0.80 ms (limit 6)
+[FAIL] The green wave: seed 1102016872, controller 2: no MAIN green when the platoon that left controller 0 at 22.039 s arrived, band 0 ms, limit 1392 ms (at 24.672 s); seed 1102016872, all four controllers: 0 complete green bands seen, limit: at least 1
+       expected a platoon from controller 0 finds green at 1, 2 and 3; band at least 75 % of MAIN green, got seed 1102016872, controller 2: no MAIN green when the platoon that left controller 0 at 22.039 s arrived, band 0 ms, limit 1392 ms (at 24.672 s); seed 1102016872, all four controllers: 0 complete green bands seen, limit: at least 1
+[FAIL] Carry on when the centre is silent: seed 1102016872, controller 2: 0 MAIN green starts seen in the 7346 ms after the silence opens at 36.555 s, limit: at least 1
+       expected no flash while the centre is silent; MAIN greens stay within 5 ms of their offsets, got seed 1102016872, controller 2: 0 MAIN green starts seen in the 7346 ms after the silence opens at 36.555 s, limit: at least 1
+[PASS] Fail-safe flash and RESET: all four controllers: flashing 0.8 ms after the fault (limit 200)
+wall seconds: {'build': 30.3, 'host': 0.2, 'run1': 178.598, 'total': 210.6}
+Since the earlier run: 0 fixed, 2 broken, 2 still failing (points 30 -> 23).
+  BROKEN   pedestrian: Pedestrian phase on request
+  BROKEN   green-wave: The green wave
+  failing  cycle-split: The plan's cycle and MAIN green (different message now)
+  failing  holdover-silence: Carry on when the centre is silent (different message now)
+LAB_RESULT scenario=stm32f4-undaverde variant=level-2 passed=0 score=23/34 checks=13/17 task=11/15 verdict=fail
+=== Report ===
+23 of 34 points; 4 required checks failed; task progress 11 of 15 checks beyond the starter
+[PASS] Your three files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end on the given tick
+[PASS] Flashing yellow, all red, then MAIN green
+[PASS] No conflicting lamps at any instant
+[PASS] Phase order, yellow and all red
+[PASS] Minimum green
+[FAIL] The plan's cycle and MAIN green: seed 1102016872, controller 0: cycle lasted 14693.2 ms, limit 7346 +/- 20 ms (at 7.346 s); seed 1102016872, controller 1: cycle lasted 14692.8 ms, limit 7346 +/- 20 ms (at 8.990 s); seed 1102016872, controller 2: cycle lasted 14692.8 ms, limit 7346 +/- 20 ms (at 2.631 s)
+[FAIL] Pedestrian phase on request: seed 1102016872, controller 0: 0 walks seen for the press at 16.698 s, limit one within 7346 ms; seed 1102016872, controller 1: 0 walks seen for the press at 18.342 s, limit one within 7346 ms; seed 1102016872, controller 2: 0 walks seen for the press at 39.604 s, limit one within 7346 ms
+[PASS] No lamp group dark
+[PASS] Bad and foreign frames have no effect
+[PASS] MAIN green on the corridor grid
+[PASS] Corrections are gradual
+[FAIL] The green wave: seed 1102016872, controller 2: no MAIN green when the platoon that left controller 0 at 22.039 s arrived, band 0 ms, limit 1392 ms (at 24.672 s); seed 1102016872, all four controllers: 0 complete green bands seen, limit: at least 1
+[FAIL] Carry on when the centre is silent: seed 1102016872, controller 2: 0 MAIN green starts seen in the 7346 ms after the silence opens at 36.555 s, limit: at least 1
+[PASS] Fail-safe flash and RESET
+Full log: logs/run-02.log
+Full report: output/report.html

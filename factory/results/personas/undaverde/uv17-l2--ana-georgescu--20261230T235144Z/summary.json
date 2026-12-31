@@ -1,0 +1,275 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv17-l2--ana-georgescu--20261230T235144Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 44.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 160,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 658819,
+        "output": 9483,
+        "reasoning": 15071
+      },
+      "wall_seconds": 458.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 3,
+      "tokens": {
+        "input": 1332527,
+        "output": 6053,
+        "reasoning": 15056
+      },
+      "wall_seconds": 1437.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-30T23:54:50Z",
+      "minute": 40.0,
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 231.2,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 226.086,
+      "memory_peak_bytes": 1001480192,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T00:00:49Z",
+      "minute": 41.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 222.0,
+      "queue_seconds": 11.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 210.718,
+      "memory_peak_bytes": 1057292288,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T00:05:19Z",
+      "minute": 43.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 202.2,
+      "queue_seconds": 6.9,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 195.348,
+      "memory_peak_bytes": 1087676416,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T00:10:27Z",
+      "minute": 44.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 348.6,
+      "queue_seconds": 142.8,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 205.8,
+      "memory_peak_bytes": 1013288960,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T00:16:38Z",
+      "minute": 44.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+      "wall_seconds": 391.6,
+      "queue_seconds": 192.0,
+      "n": 5,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 199.556,
+      "memory_peak_bytes": 1095163904,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-30T23:54:39Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T00:00:35Z",
+      "exit_code": 0,
+      "wall_seconds": 13.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-31T00:05:10Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-31T00:09:17Z",
+      "exit_code": 0,
+      "wall_seconds": 68.7,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv17-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "ec1aa5cf698047ccb39368ed41a4bb9d9731334c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (uv17-l2), level 3 (uv17-l3); uv17-l1: 4 of 4 passed in budget, 0 on the first run, hints taken: 6, failed a local check before the first judged run: 2 of 4 sessions; uv15-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3); uv15-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv17-l1, uv17-l2, uv17-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv17/l2-first/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv17/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bbf6e945b7f11e9e5704cc7a038f8714a922c7a2d61a595087172be1c5f05f00"
+  ],
+  "tokens_total": {
+    "input": 1991346,
+    "output": 15536,
+    "reasoning": 30127
+  },
+  "wall_seconds": 1895.3,
+  "queue_seconds_total": 358.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "PH_WAIT_ALIGN skipped a full grid cycle whenever the alignment check landed just past phase 0; sequencing phases on local elapsed time let the overshoot accumulate across cycles.",
+        "minutes": 35,
+        "resolved_by": "results.json cycle measurements and corridor-time phase anchoring"
+      }
+    ],
+    "confusing_terms": [
+      "PLAN frame payload in corridor.h has cycle/main/offsets but no cross_ms field",
+      "bench milliseconds vs street time wording took a second read"
+    ],
+    "best_moment": "Run 5 went 34/34 with the green wave band at 99.8 percent of MAIN green.",
+    "worst_moment": "Watching cycle-split fail with twice the expected cycle while pedestrian, green-wave and holdover all broke as a side effect.",
+    "suggestions": [
+      "Give a worked example of how a missed grid crossing looks in the report, since one threshold bug cascades into four checks.",
+      "Document whether PLAN/PREEMPT/RELEASE frames are ever sent in level 2 and how cross_ms is derived from a PLAN frame.",
+      "The 1 ms tick plus deterministic SYNC latency makes the 5 ms grid tolerance generous compared with real Zephyr timer-compare scheduling.",
+      "The 160-line hard block allowance forced me to strip comments just to run the twin; consider counting only net lines changed."
+    ],
+    "quote": "Good corridor/fail-safe exercise, but the real lesson is that a phase-alignment edge case, not the CRC, is what will cost students their session."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

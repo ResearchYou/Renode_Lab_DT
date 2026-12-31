@@ -5182,3 +5182,19 @@ fallback rule); I did the rest of the queue myself.
   list: at 300 s this row is a coin toss, and so would be a participant's firmware like it.
 - 01:52: **labkit 1.7.2** (`676715bd`) and its base image: a red host suite ends its line with "and 12 more, in all: modes 17 of 17"; `ram_fill` covers Renode's 256 KiB. In a pod, as root: the sandbox's self-test 13 of 13, 291 of the kit's 292
   tests; the one that fails wants `factory/remote/lab-batch-runner.py`, which was not uploaded, and passes on the relay.
+
+## 31 Dec 02:24: VanGate `vg11` and MeterLink `lk18` of record; AquaLine 2 solved from its text, two faults of ours found
+
+- **VanGate `vg11`** (`af290b34`): 430 rows on three levels, mismatch 0 with the row that was flown again. Smallest margin 33.3 %, the reference takes 125 s of 300 s.
+- **MeterLink `lk18`** (`53b6756b`): 152 rows on two levels, mismatch 0, none void. The meters `so02` wrote from the statement alone and the reference that paces its repetitions pass. Smallest margin 33 %.
+  Level 2's statement changed (25 ms for a repetition), so its round is owed on `lk18`. Its pack command is recorded: 35 and 41 labels, all equal.
+- `pack-check` read EXPECTED in the live worktree and called `vg11` red for a row written for the next image. A scenario can name `expected_commit` now.
+- **`au04`, ends of what the statements promise**: SkyPatch, UnderDeck and YubiKey 4 accept all their designs (12 of 12 each). VanGate's `no-flood` refused a cycle of 46 ms, which rule 2 allows (45 to 55): it counted from 48.5 ms.
+  Repaired for the next image with the budget of 240 s (`298f1a7d`, 115 tests).
+- **`so03`, AquaLine 2 from its statement alone** (FEP, 8 pods): design A passes at the first attempt and 10 of 10 fresh seeds; design B 10 of 10 after one shift of its start. So the level can be solved from its text. Two faults are ours:
+  1. B's first version was void at seeds 1 and 2, twice each. The noise burst of F5 waits for 5 ms of silence, but every device takes 6 to 15 ms to answer: a request in flight at 25.0 s always got the burst on its answer. If that request
+     was a write, its unit applied it and the other three plants did not, and the run was void. The statement says "first idle moment"; the burst waits for 25 ms of silence now.
+  2. A retry exactly 50 ms after a busy answer fails `busy-retry` on 12 of 12 seeds, though the statement says "50 ms or more".
+  Both are repaired in `dev/aqualine-sched`, not flown yet. AquaLine 2's persona round waits for that image (`aql27`).
+- **UndaVerde 1 (`uv17-l1`)**: 6 of 6, none at the first run, minutes 43 to 85, hints for one. All six failed on the same consequence of R6 (two presses before one CROSS green need two walks) and found it in a failed run. Write-up in
+  `factory/results/personas/undaverde/README.md`.

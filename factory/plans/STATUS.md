@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2026-12-31 01:52
+Last update: 2026-12-31 02:26
 
 ## Clock
 
@@ -23,21 +23,19 @@ Last update: 2026-12-31 01:52
 | Id | What | Where | Limit |
 |---|---|---|---|
 | `pb06` | PartiSafe: images, budgets, pack command (brief `w273`, FEP, 14 pods) | `~/lab-wt/partisafe-scn` (`stm32f4/partisafe`) | 31 Dec 02:50, report 02:35; if partial, on from 05:00 |
-| `so03` | AquaLine 2 solved from its statement alone (brief `w271`, FEP, 10 pods) | `~/lab-runs/so03` (marked `NOT_EVIDENCE`) | 31 Dec 02:50, report 02:30 |
-| `DAY31A` | persona rounds; `aql26-l1`, `cs17-l1`, `cs17-l2` done, now `uv17-l3`, two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
-| `DAY31B` | persona rounds; `gs08-l2` done, now `uv17-l1`, then `uv17-l2`, two sessions at a time | `chain-day31b.sh` | the same |
+| `DAY31A` | persona rounds; `aql26-l1`, `cs17-l1`, `cs17-l2` done, now `uv17-l3` (last of this chain), two sessions at a time | `~/lab-sessions/logs/chain-day31a.sh`, `chain.log` | no launch after 02:50 or before 05:00 |
+| `DAY31B` | persona rounds; `gs08-l2`, `uv17-l1` done, now `uv17-l2`, two sessions at a time | `chain-day31b.sh` | the same |
 | `DAY31C` | after B: `mp15-l1`, `mp15-l2` (MedPanel's first rounds), then `qn24-l2` once `~/lab-runs/qn24l2/PROMOTED` exists | `chain-day31c.sh` | the same |
-| `au04` | five right designs nobody has flown: SkyPatch, UnderDeck 3, YubiKey 4, VanGate, PressGuard (brief `w268`, 10 pods) | `~/lab-runs/au04` (to be marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
+| `au04` | five right designs nobody has flown: SkyPatch, UnderDeck 3, YubiKey 4, VanGate, PressGuard (brief `w268`, 10 pods) | `~/lab-runs/au04` (marked `NOT_EVIDENCE`) | 31 Dec 03:45, report 03:25 |
 
 Flights (each has an `orch.log` and, at the end, `compare-l<level>.txt`; `touch STOP` in its directory stops it):
 
 | Flight | What | Commit |
 |---|---|---|
-| `~/lab-runs/qn24l1/` | QuakeNet `qn24` level 1, since 01:08; level 2 is complete but for one row, flying again with 3600 s in `qn24l2/l2-refly` (then compare, registry, `touch ~/lab-runs/qn24l2/PROMOTED`) | `b2261507` |
-| `~/lab-runs/vg11mx/` | VanGate `vg11`, 429 rows at 1 pod a level, about 7 h: host-suite repair, `LabSTMCAN.cs`, kit 1.7.1 | `8147c3e8` |
-| `~/lab-runs/lk18/go.sh` (then `~/lab-runs/lk18mx/`) | MeterLink `lk18`, 152 rows: the repetition rule the judge and the statement now share (25 ms), four designs of `so02`, kit 1.7.1; since 00:58 | `8bc04553` |
-| `~/lab-runs/carry/go6.log` | one pod: real sessions' submissions on changed images (90 rows; prediction `PREDICTION-go6.md`) | `carry_round.py` |
-| `~/lab-runs/ps22/go2.sh` (then `~/lab-runs/ps22mx/`) | PressGuard `ps22`, 542 rows on four levels, about 12 h; waits for `vg11` and `qn24l2` | `f95c0cdd` |
+| `~/lab-runs/qn24l1/` | QuakeNet `qn24` level 1, last 132 rows at 5 pods since 02:08, to about 06:00; level 2 is clean (mismatch 0 over its three directories, margins in `~/lab-scratch/qn24-l2-margins.json`). Then docs, registry, pack command, `touch ~/lab-runs/qn24l2/PROMOTED` | `b2261507` |
+| `~/lab-runs/ps22mx/` | PressGuard `ps22`, 542 rows on four levels since 02:16, about 12 h | `f95c0cdd` |
+| `~/lab-runs/so03v/` | two designs of `so03` with full logs on `aql26-l2`: how long is the pause that `busy-retry` refuses | - |
+| `~/lab-scratch/lk18-carry.log` | surfaces of `lk18`, then eight old submissions of MeterLink 2 on `lk18-l2` (regression) | - |
 
 Briefs `~/lab-reports/20261226/briefs/`, reports `~/lab-reports/20261226/<id>.md`. Memory of the relay: a persona session costs
 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. The cluster's limit is the
@@ -52,17 +50,19 @@ namespace's memory (22 GiB). A new flight is one command: `factory/bin/fly-matri
 3. Carried rounds: 176 of 176 judged runs of eight scenarios repeat, all committed, VanGate's 33 on `vg11` with them. "NOT carried" is a
    finding: read the difference. `qn24-l2` is read: 8 of 9 repeat, the ninth fails for the same cause at an earlier check. The pack of `go6` is a regression run (`REGRESSION.json` in it): a pass that fails now is
    explained before the image is of record. Do the same for `ps22` once its images exist.
-4. Review `pb06`, `so03`, `au04`. Brief `w274-cl05` (CargoLog's `grade.py`, 6 pods) is written: dispatch at 05:00, limit 07:30. Next briefs, in this order:
-   PartiSafe's statements, then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain, GhostTag, UnderDeck, GaraVoce, MeterLink,
-   each before its next image.
-5. Rounds after the three chains: AquaLine 2 (`aql26-l2`, after `so03`), MeterLink 1 (150 min) and 2 (`lk18`), GhostTag 2;
+4. AquaLine `aql27`: `dev/aqualine-sched` has the repairs of `so03`'s two findings and the wording; add `so03`'s designs A, B (first version) and
+   `ends` as `accepted/` rows, build, matrix of both levels when `qn24l1` frees its pods.
+5. Review `pb06`, `au04`. Its accepted designs become `pass` rows of their scenarios with the next images (VanGate's is in). Brief `w274-cl05` (CargoLog's `grade.py`, 6 pods)
+   is written: dispatch at 05:00, limit 07:30. Next briefs, in this order: PartiSafe's statements, then the missing pack commands (contract rule 11): HALO, YubiKey, VoltChain,
+   GhostTag, UnderDeck, GaraVoce, each before its next image.
+6. Rounds after the three chains: AquaLine 2 (`aql27-l2`), MeterLink 1 (150 min) and 2 (`lk18`), GhostTag 2;
    at most six streams with the workers; pass `TOKEN_GUARD`, `TOKEN_END` and `WALL_MIN`.
-6. `vg11` and `ps22` clean -> registry entry, `pack-commands.yaml` entry; `ps22` also needs pairs with node logs and new rounds on four levels
-   (the statement changed). Waiting for an image: TurnKeeper's reworded R4 (`498c157f`), HALO `83b7693d`.
-7. After every round: `replay_rejected.py` before its numbers are used (five right firmwares had been refused, LEDGER 30 Dec 18:43).
-8. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO
+7. `ps22` clean -> registry entry, `pack-commands.yaml` entry, pairs with node logs, new rounds on four levels
+   (the statement changed). Waiting for an image: VanGate `298f1a7d`, UndaVerde `d5d0bce1` (with the text items of its rounds), TurnKeeper's reworded R4 (`498c157f`), HALO `83b7693d`.
+8. After every round: `replay_rejected.py` before its numbers are used (five right firmwares had been refused, LEDGER 30 Dec 18:43).
+9. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO
    120, YubiKey level 3 120, MeterLink level 1 150).
-9. Older items: `ROADMAP.md`, "Backlog" lines.
+10. Older items: `ROADMAP.md`, "Backlog" lines.
 
 ## Waiting for the owner (work goes on without these)
 

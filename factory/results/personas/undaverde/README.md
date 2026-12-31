@@ -1,0 +1,38 @@
+# UndaVerde persona rounds
+
+Table and progress curves of a round: `factory/personas/round_table.py factory/results/personas/undaverde --tag <image>`; the
+session folders `<image>--<persona>--<time>` are beside this file. Rounds before `uv17` have their numbers in the LEDGER.
+
+## `uv17-l1`, 31 Dec 2026, 01:05 to 01:51
+
+Six of six passed in their budget, none on the first judged run. The replay of the refused firmwares has no suspect.
+
+| Persona | Minute of the pass | Judged runs | Hints | Typed lines | SUS |
+|---|---:|---:|---:|---:|---:|
+| Ana | 43 | 3 | 0 | 173 | 77.5 |
+| Andrei | 46 | 2 | 0 | 160 | 72.5 |
+| Cristian | 70 | 3 | 0 | 176 | 75 |
+| Darius | 76 | 4 | 6 | 76 | 35 |
+| Ioana | 85 | 5 | 0 | 105 | 70 |
+| Sofia | 70 | 2 | 0 | 105 | 65 |
+
+### What the round says
+
+1. **One rule is the level.** All six met R6 the same way: two presses before the same CROSS green need two walks in that green, and
+   their first loop served one a cycle. Three of them then put the two walks end to end, and the bench counted one. The statement has the
+   rule ("exactly one for each press", "within one cycle of the press"); nobody drew the consequence from reading, all six drew it
+   from a failed run. That is the kind of difficulty the level is for, so the statement keeps silent on the count.
+2. **The log that solves it is hard to find.** Four of six found the button times in `results.json`; they ask for them in the failure's
+   message or in a file of their own.
+3. **The host suite in front costs a run.** Darius lost a run to one wrong case (`PH_FAIL_FLASH`) and saw no lamp check for it.
+
+### For the text of `uv18` (with what levels 2 and 3 say)
+
+- R1 lights both yellows together, R2 forbids that and R7 asks for one lamp a group: say that the start-up flash is outside R2 and R7 (Ana).
+- R6: PED red shows between two walks (Ioana, Sofia, Cristian).
+- `preempt_group`, `ped_clear_ms`, `PH_PREEMPT_G` and `PH_WAIT_ALIGN`: say that level 1 does not use them (Ana, Cristian, Sofia).
+- `clearance_ms`: one worked example, since the factor 10 between street and bench time was inverted once (Andrei).
+- The failure of `pedestrian`: which presses had a walk, and when.
+
+The typed-line allowance of the harness was complained about by four of six (it refuses `check` after the fact); that is the persona
+harness and not the scenario.

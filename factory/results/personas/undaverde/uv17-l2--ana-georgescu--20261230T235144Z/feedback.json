@@ -1,0 +1,33 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "PH_WAIT_ALIGN skipped a full grid cycle whenever the alignment check landed just past phase 0; sequencing phases on local elapsed time let the overshoot accumulate across cycles.", "minutes": 35, "resolved_by": "results.json cycle measurements and corridor-time phase anchoring"}
+  ],
+  "confusing_terms": [
+    "PLAN frame payload in corridor.h has cycle/main/offsets but no cross_ms field",
+    "bench milliseconds vs street time wording took a second read"
+  ],
+  "best_moment": "Run 5 went 34/34 with the green wave band at 99.8 percent of MAIN green.",
+  "worst_moment": "Watching cycle-split fail with twice the expected cycle while pedestrian, green-wave and holdover all broke as a side effect.",
+  "suggestions": [
+    "Give a worked example of how a missed grid crossing looks in the report, since one threshold bug cascades into four checks.",
+    "Document whether PLAN/PREEMPT/RELEASE frames are ever sent in level 2 and how cross_ms is derived from a PLAN frame.",
+    "The 1 ms tick plus deterministic SYNC latency makes the 5 ms grid tolerance generous compared with real Zephyr timer-compare scheduling.",
+    "The 160-line hard block allowance forced me to strip comments just to run the twin; consider counting only net lines changed."
+  ],
+  "quote": "Good corridor/fail-safe exercise, but the real lesson is that a phase-alignment edge case, not the CRC, is what will cost students their session."
+}
