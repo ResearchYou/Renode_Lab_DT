@@ -217,9 +217,11 @@ flew at seeds 1 and 2; what differed is in [tm10-mismatches.md](tm10-mismatches.
 
 The last two rows are runs `tm11-new-l1` and `tm11-new-l2`, on the same images.
 
-The images of record are `tm13-l1` (`sha256:ddb2f327cc8b...`) and `tm13-l2` (`sha256:9733183cd80e...`),
-built from `2f1a2766`, which no longer judges the sample the end of the run cuts off. The whole matrix
-flew on them on 30 December (78 and 90 rows, no mismatch), `accepted_pipelined` with it.
+The images of record are `tm15-l1` (`sha256:c37e9cb0d389...`) and `tm15-l2` (`sha256:6f9769590fe2...`),
+built from `89c1dce3` on labkit 1.9.0. The whole matrix flew on them in the night to 1 January 2027 (82
+and 94 rows, no void, no mismatch). The reference's four trusted logs at seed 1 are byte for byte those of
+`tm13` (`2f1a2766`), the images of record before. `uart_flood` comes to 5 of 10 s and to 15 or 18 of 30 s
+before its budget is used up and fails both times: it was awake for more than half of the time.
 
 The seed 1 pair leaves `tm24-a.log`, `uart-a.log`, `tm24-b.log` and `uart-b.log` byte for byte equal at
 both levels, and the four files equal those of `tm09`'s images.
@@ -283,7 +285,7 @@ limit was moved.
 | `reset-timing` | 2 | quiet time after the reset frame | >= 2800 us | 4403 | seed 1 | 57.2% |
 | `busy-read` | 1 | trigger to raw read | >= 4100 us | 5995 | seed 1 | 46.2% |
 | `busy-read` | 1 | trigger period deviation | <= 5000 us | 6 | seed 1 | 99.9% |
-| `line-period` | 1 | line period deviation | <= 5000 us | 35 | seed 977 | 99.3% |
+| `line-period` | 1 | line period deviation | <= 5000 us | 35 | seed 4242 | 99.3% |
 | `line-period` | 1 | data lines in 10 s | >= 75 lines | 100 | seed 1 | 33.3% |
 | `line-values` | 1 | T against the latch time | <= 1500 us | 96 | seed 1 | 93.6% |
 | `protocol` | 1 | longest frame | <= 97 bytes | 25 | seed 1 | 74.2% |
