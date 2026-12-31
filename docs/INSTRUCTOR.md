@@ -94,9 +94,9 @@ with or without `k_yield()`, runs 9.9 million and is halted at 0.1 s. The busy l
 3 s, could add nothing, so none is set; the shares are in `results.json` (reference 0.31 % at level 1 and
 0.009 % at level 2).
 
-The processor budget is 50 s at both levels, 3.5 and 4 times the dearest accepted run (14.1 and 12.5 s). A run
+The processor budget is 50 s at both levels, 3.1 and 3.8 times the dearest accepted run (16.2 and 13.3 s). A run
 stopped there before half of its 30 virtual seconds fails; from half on it is void and may be run again.
-The rows behind these numbers are in [MEASUREMENTS.md](MEASUREMENTS.md), step 8.
+The rows behind these numbers are in [MEASUREMENTS.md](MEASUREMENTS.md), steps 8 and 9.
 
 ## Timing
 

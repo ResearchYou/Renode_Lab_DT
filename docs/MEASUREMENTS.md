@@ -439,3 +439,20 @@ Images from the working tree (`dirty: true`, revision `f3d0a893`): `k19-qt08-l1`
 The dearest accepted designs on the image were `workqueue_and_msgq` at 14.128 s at level 1 and
 the reference at 12.488 s at level 2; the budgets 50 s at both levels are 3.54 and 4.00 times
 those.
+
+## Step 9 (qt09): the images of record, 31 December
+
+`qt09-l1` `sha256:278a02b774d060ca6017aee6fcbc9d66db69984dcf3a2d654366a3f7811ec58f` and `qt09-l2`
+`sha256:476a984a3dcb56c4ba62bee6e0587626d39349c861a74609874d0940dbe98187`, built from commit `43730f9b`
+(`git archive`). Runs in `~/lab-runs/qt09mx`, packs of `tests/pack_rows.py --part all`.
+
+| Level | Rows | Mutants caught by a run check | Red-team rows caught | Accepted designs | Mismatches |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 79 | 20 of 20 | 3 of 3 | 8 of 8 pass | 0 |
+| 2 | 127 | 42 of 42 | 3 of 3 | 10 of 10 pass | 0 |
+
+The reference's `peer.log` is byte for byte that of `qt07d` in 21 of 21 rows a level: the new kit, its nine pace
+marks and the missing memory banks move nothing. Every margin is the old number to the last digit but the
+processor's: the reference needs up to 14.4 s and 13.3 s (the images' statements say 14.2 and 12.5, from fewer
+runs), the dearest accepted run 16.2 s (`one_thread_k_event_abs_sleep`) and 13.3 s (`reference`), so the budget of 50 s is 3.1 and 3.8
+times that.
