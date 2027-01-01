@@ -1,0 +1,233 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l3--ioana-popescu--20270101T081039Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 59.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 233031,
+        "output": 2382,
+        "reasoning": 2924
+      },
+      "wall_seconds": 330.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 39.2,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 617247,
+        "output": 4355,
+        "reasoning": 6485
+      },
+      "wall_seconds": 360.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T08:11:35Z",
+      "minute": 12.0,
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 268.6,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 263.466,
+      "memory_peak_bytes": 1012187136,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T08:17:23Z",
+      "minute": 58.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 18.6,
+      "queue_seconds": 7.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 11.619,
+      "memory_peak_bytes": 605450240,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T08:17:58Z",
+      "minute": 59.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 242.1,
+      "queue_seconds": 6.7,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 235.381,
+      "memory_peak_bytes": 1090609152,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T08:11:00Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T08:17:48Z",
+      "exit_code": 0,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv20-l3); uv20-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; uv20-l2: 5 of 5 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l3/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc"
+  ],
+  "tokens_total": {
+    "input": 850278,
+    "output": 6737,
+    "reasoning": 9409
+  },
+  "wall_seconds": 691.2,
+  "queue_seconds_total": 18.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After fixing plan_decode, many old level-2 checks turned red; I did not understand at first that the grader was already judging against the new PLAN, so not applying PLAN broke cycle, grid, wave and silence checks too.",
+        "minutes": 15,
+        "resolved_by": "reading control.c and the report timestamps"
+      },
+      {
+        "what": "I forgot a closing brace when compacting my edit and the build failed; the compiler only said expected declaration at end of input at line 283, not which brace was missing.",
+        "minutes": 5,
+        "resolved_by": "reading the edited section of control.c"
+      }
+    ],
+    "confusing_terms": [
+      "cycle boundary",
+      "preemption and RELEASE",
+      "take a new plan at a cycle boundary",
+      "slew limit"
+    ],
+    "best_moment": "Seeing all 39 points and 19 of 19 checks pass after adding plan change and preemption, especially the green wave and commanded green timing checks.",
+    "worst_moment": "The build failing after my big control.c edit because of one missing closing brace, and the report not pointing to the right line.",
+    "suggestions": [
+      "Make the compiler or report show the opening brace of the unclosed block, not only expected declaration at end of input.",
+      "Let the quick check also compile control.c even if it only runs the pure-function tests, so brace errors show up before a full twin run.",
+      "Add a starter note that many level-2 checks will fail after the PLAN frame until PLAN handling is implemented, because the grader judges against the new plan immediately."
+    ],
+    "session_rules": [
+      "The typing pace is tight: one control.c edit of 49 lines made the whole block cost about 39 minutes instead of 20, which felt punishing since the edit was mostly small formatting and logic changes.",
+      "It was useful to have check cost no twin runs, but check did not catch a syntax error in control.c because it only compiles the pure-function tests."
+    ],
+    "quote": "It is a hard lab but the signal sequence and the emergency preemption make sense once the report turns green."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

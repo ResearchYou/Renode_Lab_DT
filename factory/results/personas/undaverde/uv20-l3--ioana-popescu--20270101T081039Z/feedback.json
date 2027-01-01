@@ -1,0 +1,34 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "After fixing plan_decode, many old level-2 checks turned red; I did not understand at first that the grader was already judging against the new PLAN, so not applying PLAN broke cycle, grid, wave and silence checks too.", "minutes": 15, "resolved_by": "reading control.c and the report timestamps"},
+    {"what": "I forgot a closing brace when compacting my edit and the build failed; the compiler only said expected declaration at end of input at line 283, not which brace was missing.", "minutes": 5, "resolved_by": "reading the edited section of control.c"}
+  ],
+  "confusing_terms": ["cycle boundary", "preemption and RELEASE", "take a new plan at a cycle boundary", "slew limit"],
+  "best_moment": "Seeing all 39 points and 19 of 19 checks pass after adding plan change and preemption, especially the green wave and commanded green timing checks.",
+  "worst_moment": "The build failing after my big control.c edit because of one missing closing brace, and the report not pointing to the right line.",
+  "suggestions": [
+    "Make the compiler or report show the opening brace of the unclosed block, not only expected declaration at end of input.",
+    "Let the quick check also compile control.c even if it only runs the pure-function tests, so brace errors show up before a full twin run.",
+    "Add a starter note that many level-2 checks will fail after the PLAN frame until PLAN handling is implemented, because the grader judges against the new plan immediately."
+  ],
+  "session_rules": [
+    "The typing pace is tight: one control.c edit of 49 lines made the whole block cost about 39 minutes instead of 20, which felt punishing since the edit was mostly small formatting and logic changes.",
+    "It was useful to have check cost no twin runs, but check did not catch a syntax error in control.c because it only compiles the pure-function tests."
+  ],
+  "quote": "It is a hard lab but the signal sequence and the emergency preemption make sense once the report turns green."
+}

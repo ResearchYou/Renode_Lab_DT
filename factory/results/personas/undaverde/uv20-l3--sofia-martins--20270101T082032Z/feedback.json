@@ -1,0 +1,54 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 75,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Finding the meaning of several abbreviations and terms that were used before being defined (u32/u16/u8, CRC-16/CCITT-FALSE, slew, grid, platoon, holdover-silence).",
+      "minutes": 10,
+      "resolved_by": "reading the glossary, the starter code comments and the frame examples"
+    },
+    {
+      "what": "Deciding exactly when preemption may take the green when a pedestrian phase is running, and where a new plan may be adopted without breaking the cycle and minimum green rules.",
+      "minutes": 25,
+      "resolved_by": "re-reading R11/R12 and drawing the phase state machine before coding"
+    }
+  ],
+  "confusing_terms": [
+    "u32, u16, u8 (used in the frame table but never formally defined)",
+    "CRC-16/CCITT-FALSE (named but only defined by the given code)",
+    "slew / slew_ppm (not defined in the statement or glossary)",
+    "offset_ms (meaning only inferred from R9/R10 and corridor_phase)",
+    "grid (used throughout R9/R11/R12 but never defined)",
+    "platoon (used in R10 without definition)",
+    "holdover-silence (appears only in the check list, never defined)",
+    "payload (used without a formal definition)",
+    "AR (only defined in the glossary, after being used in the rules)",
+    "cross_ms when cycle - main < 800: the statement lists only main >= cycle as invalid"
+  ],
+  "best_moment": "Seeing the twin report pass all 19 checks and 39/39 points on the first full run, including both new plan-change and preemption checks.",
+  "worst_moment": "Trying to be sure the preemption and plan-change transitions respected minimum green, pedestrian clearance and the cycle boundary all at the same time while rewriting many branches of control.c at once.",
+  "suggestions": [
+    "Define u8/u16/u32, payload, CRC, slew, grid, platoon and holdover-silence in the glossary or at first use.",
+    "State explicitly how to treat a PLAN frame where cycle - main < 800 ms (whether decode fails or cross_ms underflows).",
+    "Add one worked timing timeline for preemption with a running pedestrian phase and one for adopting a new plan at a cycle boundary."
+  ],
+  "session_rules": [
+    "The 20-minute blocks with a 30 typed-line pace and a 60-line hard allowance were understandable, but 47 typed lines charged 31.3 minutes, which was not obvious until typing-left showed it.",
+    "The limit of 4 twin runs and 6 checks per block and 16 runs total was generous for this task; I only needed one twin run and did not take any hints.",
+    "Not being able to use ordinary shell commands like ls or cat was a little unusual, but the file tools and the listed commands were enough."
+  ],
+  "quote": "It is a demanding but very satisfying lab: once you write the timing rules as a state machine, getting all 39 points is a great feeling."
+}

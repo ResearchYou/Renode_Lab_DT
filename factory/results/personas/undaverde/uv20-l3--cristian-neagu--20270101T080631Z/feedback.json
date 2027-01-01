@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "min-green failed at 999.3 ms after I cut a green to exactly 1000 ms during a disturbance; fixed by using 1100 ms margin", "minutes": 8, "resolved_by": "run report"}],
+  "confusing_terms": ["corridor phase / grid wording in R9", "the disturbed-cycle exemptions in R5/R9"],
+  "best_moment": "Seeing 38/39 on the first real run with plan-change and preemption both green.",
+  "worst_moment": "Losing the whole first run to a 0.7 ms min-green miss because I cut to exactly 1000 ms.",
+  "suggestions": ["Show the offending phase and whether it was during a plan change or preemption in the min-green failure line.", "Mention the 1 ms loop/tick granularity near the minimum-green rule so people leave a margin."],
+  "session_rules": ["The typing allowance of 100 lines is fine, but charging 40 minutes for 99 lines made the first block feel punitively long even though the code was done.", "The block boundary meant I had working code and a passing check but had to stop before running the twin."],
+  "quote": "Solid embedded traffic lab: the loop is fast and the report points straight at the red check, just leave a margin on your minimum green."
+}

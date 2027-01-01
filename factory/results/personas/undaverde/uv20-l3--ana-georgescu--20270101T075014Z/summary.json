@@ -1,0 +1,211 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l3--ana-georgescu--20270101T075014Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 50.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 698468,
+        "output": 10216,
+        "reasoning": 30648
+      },
+      "wall_seconds": 323.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 121,
+      "minutes": 30.2,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 562911,
+        "output": 5768,
+        "reasoning": 4362
+      },
+      "wall_seconds": 620.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T07:56:27Z",
+      "minute": 50.25,
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 267.8,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 262.125,
+      "memory_peak_bytes": 1045581824,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T08:01:11Z",
+      "minute": 50.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 277.0,
+      "queue_seconds": 6.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 270.71,
+      "memory_peak_bytes": 1014259712,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T07:55:25Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T07:56:16Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv20-l3); uv20-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; uv20-l2: 5 of 5 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l3/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc"
+  ],
+  "tokens_total": {
+    "input": 1261379,
+    "output": 15984,
+    "reasoning": 35010
+  },
+  "wall_seconds": 944.0,
+  "queue_seconds_total": 12.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 50,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "run 1 failed min-green by 0.4 ms because my cut green was set to exactly 1000 ms",
+        "minutes": 5,
+        "resolved_by": "report output and my own fix to 1100 ms"
+      }
+    ],
+    "confusing_terms": [
+      "bench milliseconds (fine once read, but easy to mistake for real street time at first)",
+      "the twin (only explained in the session brief, not in the lab statement)"
+    ],
+    "best_moment": "Plan change and preemption both passed on the first twin run, and the 39/39 result came after a one-line margin fix.",
+    "worst_moment": "Watching my first complete control.c draft get rejected for exceeding the block typing allowance, forcing me to revert it and rewrite the same logic in a later block.",
+    "suggestions": [
+      "Fix cross_to_grid() in the starter: it returns CUT_GREEN_MS when the next grid point is too close, which leaves the following MAIN green permanently off-grid; skipping one grid point fixes it.",
+      "Document that PH_PREEMPT_G must still show a running pedestrian phase, or change seq_aspects to honor ped_mode there; the current starter hides the clearance during a CROSS preemption.",
+      "Either remove the unused ped_clear_ms argument of seq_aspects or actually use it for the pedestrian clearance.",
+      "Mention in the statement that a green cut at exactly 1000 ms can measure a fraction below the minimum and should keep margin."
+    ],
+    "session_rules": [
+      "The typing counter measures changed/rewritten lines against a per-block snapshot and charges session minutes at roughly 1.5 minutes per line over the 80-line pace; 121 lines cost 30.2 minutes.",
+      "A first draft that exceeded the 160-line hard allowance could not even run check until I reverted part of it, and the block still cost its planned 20 minutes.",
+      "Runs 2-4 minutes each are not charged separately in the block minutes even though they are real waiting time.",
+      "Only four firmware files are graded and the harness has a single run-twin with a fresh seed; 10 runs and 2 hints were plenty."
+    ],
+    "quote": "It is a well-built embedded controls lab: the level-3 seam is clean, the twin catches real timing mistakes, but fix the off-grid starter bug and the ped aspect hole before giving it to students."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,199 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l3--cristian-neagu--20270101T080631Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 39.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 560502,
+        "output": 4622,
+        "reasoning": 21831
+      },
+      "wall_seconds": 276.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 251872,
+        "output": 987,
+        "reasoning": 354
+      },
+      "wall_seconds": 534.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T08:11:13Z",
+      "minute": 39.6,
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 274.3,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 268.034,
+      "memory_peak_bytes": 986185728,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T08:15:55Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 243.2,
+      "queue_seconds": 5.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 238.122,
+      "memory_peak_bytes": 1055608832,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T08:10:57Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv20-l3); uv20-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; uv20-l2: 5 of 5 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l3/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc"
+  ],
+  "tokens_total": {
+    "input": 812374,
+    "output": 5609,
+    "reasoning": 22185
+  },
+  "wall_seconds": 810.9,
+  "queue_seconds_total": 11.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "min-green failed at 999.3 ms after I cut a green to exactly 1000 ms during a disturbance; fixed by using 1100 ms margin",
+        "minutes": 8,
+        "resolved_by": "run report"
+      }
+    ],
+    "confusing_terms": [
+      "corridor phase / grid wording in R9",
+      "the disturbed-cycle exemptions in R5/R9"
+    ],
+    "best_moment": "Seeing 38/39 on the first real run with plan-change and preemption both green.",
+    "worst_moment": "Losing the whole first run to a 0.7 ms min-green miss because I cut to exactly 1000 ms.",
+    "suggestions": [
+      "Show the offending phase and whether it was during a plan change or preemption in the min-green failure line.",
+      "Mention the 1 ms loop/tick granularity near the minimum-green rule so people leave a margin."
+    ],
+    "session_rules": [
+      "The typing allowance of 100 lines is fine, but charging 40 minutes for 99 lines made the first block feel punitively long even though the code was done.",
+      "The block boundary meant I had working code and a passing check but had to stop before running the twin."
+    ],
+    "quote": "Solid embedded traffic lab: the loop is fast and the report points straight at the red check, just leave a margin on your minimum green."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

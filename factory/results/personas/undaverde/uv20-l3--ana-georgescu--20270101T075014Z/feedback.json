@@ -1,0 +1,36 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 50,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "run 1 failed min-green by 0.4 ms because my cut green was set to exactly 1000 ms", "minutes": 5, "resolved_by": "report output and my own fix to 1100 ms"}
+  ],
+  "confusing_terms": ["bench milliseconds (fine once read, but easy to mistake for real street time at first)", "the twin (only explained in the session brief, not in the lab statement)"],
+  "best_moment": "Plan change and preemption both passed on the first twin run, and the 39/39 result came after a one-line margin fix.",
+  "worst_moment": "Watching my first complete control.c draft get rejected for exceeding the block typing allowance, forcing me to revert it and rewrite the same logic in a later block.",
+  "suggestions": [
+    "Fix cross_to_grid() in the starter: it returns CUT_GREEN_MS when the next grid point is too close, which leaves the following MAIN green permanently off-grid; skipping one grid point fixes it.",
+    "Document that PH_PREEMPT_G must still show a running pedestrian phase, or change seq_aspects to honor ped_mode there; the current starter hides the clearance during a CROSS preemption.",
+    "Either remove the unused ped_clear_ms argument of seq_aspects or actually use it for the pedestrian clearance.",
+    "Mention in the statement that a green cut at exactly 1000 ms can measure a fraction below the minimum and should keep margin."
+  ],
+  "session_rules": [
+    "The typing counter measures changed/rewritten lines against a per-block snapshot and charges session minutes at roughly 1.5 minutes per line over the 80-line pace; 121 lines cost 30.2 minutes.",
+    "A first draft that exceeded the 160-line hard allowance could not even run check until I reverted part of it, and the block still cost its planned 20 minutes.",
+    "Runs 2-4 minutes each are not charged separately in the block minutes even though they are real waiting time.",
+    "Only four firmware files are graded and the harness has a single run-twin with a fresh seed; 10 runs and 2 hints were plenty."
+  ],
+  "quote": "It is a well-built embedded controls lab: the level-3 seam is clean, the twin catches real timing mistakes, but fix the off-grid starter bug and the ped aspect hole before giving it to students."
+}

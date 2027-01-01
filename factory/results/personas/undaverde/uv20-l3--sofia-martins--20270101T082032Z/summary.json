@@ -1,0 +1,228 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l3--sofia-martins--20270101T082032Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 71.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 157694,
+        "output": 2898,
+        "reasoning": 6603
+      },
+      "wall_seconds": 77.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 16,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 173157,
+        "output": 1485,
+        "reasoning": 17768
+      },
+      "wall_seconds": 118.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 406808,
+        "output": 3301,
+        "reasoning": 9019
+      },
+      "wall_seconds": 342.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T08:24:54Z",
+      "minute": 71.33,
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 270.7,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 263.778,
+      "memory_peak_bytes": 1001185280,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T08:20:54Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T08:23:36Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2027-01-01T08:24:27Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv20-l3); uv20-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; uv20-l2: 5 of 5 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l3/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc"
+  ],
+  "tokens_total": {
+    "input": 737659,
+    "output": 7684,
+    "reasoning": 33390
+  },
+  "wall_seconds": 538.0,
+  "queue_seconds_total": 6.9,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 75,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Finding the meaning of several abbreviations and terms that were used before being defined (u32/u16/u8, CRC-16/CCITT-FALSE, slew, grid, platoon, holdover-silence).",
+        "minutes": 10,
+        "resolved_by": "reading the glossary, the starter code comments and the frame examples"
+      },
+      {
+        "what": "Deciding exactly when preemption may take the green when a pedestrian phase is running, and where a new plan may be adopted without breaking the cycle and minimum green rules.",
+        "minutes": 25,
+        "resolved_by": "re-reading R11/R12 and drawing the phase state machine before coding"
+      }
+    ],
+    "confusing_terms": [
+      "u32, u16, u8 (used in the frame table but never formally defined)",
+      "CRC-16/CCITT-FALSE (named but only defined by the given code)",
+      "slew / slew_ppm (not defined in the statement or glossary)",
+      "offset_ms (meaning only inferred from R9/R10 and corridor_phase)",
+      "grid (used throughout R9/R11/R12 but never defined)",
+      "platoon (used in R10 without definition)",
+      "holdover-silence (appears only in the check list, never defined)",
+      "payload (used without a formal definition)",
+      "AR (only defined in the glossary, after being used in the rules)",
+      "cross_ms when cycle - main < 800: the statement lists only main >= cycle as invalid"
+    ],
+    "best_moment": "Seeing the twin report pass all 19 checks and 39/39 points on the first full run, including both new plan-change and preemption checks.",
+    "worst_moment": "Trying to be sure the preemption and plan-change transitions respected minimum green, pedestrian clearance and the cycle boundary all at the same time while rewriting many branches of control.c at once.",
+    "suggestions": [
+      "Define u8/u16/u32, payload, CRC, slew, grid, platoon and holdover-silence in the glossary or at first use.",
+      "State explicitly how to treat a PLAN frame where cycle - main < 800 ms (whether decode fails or cross_ms underflows).",
+      "Add one worked timing timeline for preemption with a running pedestrian phase and one for adopting a new plan at a cycle boundary."
+    ],
+    "session_rules": [
+      "The 20-minute blocks with a 30 typed-line pace and a 60-line hard allowance were understandable, but 47 typed lines charged 31.3 minutes, which was not obvious until typing-left showed it.",
+      "The limit of 4 twin runs and 6 checks per block and 16 runs total was generous for this task; I only needed one twin run and did not take any hints.",
+      "Not being able to use ordinary shell commands like ls or cat was a little unusual, but the file tools and the listed commands were enough."
+    ],
+    "quote": "It is a demanding but very satisfying lab: once you write the timing rules as a state machine, getting all 39 points is a great feeling."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

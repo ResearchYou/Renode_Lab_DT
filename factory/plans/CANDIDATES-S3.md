@@ -191,6 +191,8 @@ line), not measured; TideMark's 170/175 were estimates until build step 3 measur
 
 ### C7. MPPT — solar charge controller with a boost converter plant
 
+**Probed on 1 Jan** ([mppt-probe](../spikes/mppt-probe/README.md)): no for energy lost over a whole run with one panel; a second probe with two panels and windows after each change decides.
+
 - **Story.** A weather-station charger extracts power from a 12 V solar panel into a battery through a boost converter, finds the maximum power point as clouds pass, never overcharges, and survives a panel short.
 - **New skill.** Perturb-and-observe MPPT on a switching converter plant, input-voltage/inductor-current control, duty clamp, battery charge-state protection and restart. Nearest: **VoltChain** (battery SoC/OCV/OV/UV/OT and balancing; no converter or MPPT) and **UnderDeck** (PID plant; no energy conversion or MPPT trade-off).
 - **Levels.** L1: pure duty-step/MPPT update, power estimate, battery clamp with host suite; loop running P&O on a slow plant (~130 lines, assumed). L2: drawn PV curve and cloud steps, current limit, CV/CC transition, panel-short and battery-full trips, restart hysteresis (~120 added, assumed; both ≤250).
