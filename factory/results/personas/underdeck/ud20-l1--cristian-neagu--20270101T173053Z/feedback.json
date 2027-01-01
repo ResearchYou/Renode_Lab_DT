@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 47,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "The host suite said largest sink speed 1.231 m/s when I commanded 1.0 m/s; I did not realize how much the real speed overshoots the command until the report gave the number.", "minutes": 10, "resolved_by": "the run report showing 1.231 m/s, so I lowered the sink command to 0.85"}],
+  "confusing_terms": ["cascade", "anti-windup", "windup", "feed-forward", "RMS"],
+  "best_moment": "Writing the whole controller in one go and seeing 16/16 sample tests pass, then landing 30/30 on the second twin run.",
+  "worst_moment": "The native check charged me 38.8 minutes for typing 97 lines in the first block even though every test passed.",
+  "suggestions": ["Show the largest sink speed check result in the native check output, not just in the twin report.", "Make the sink speed overshoot margin clearer in the statement so I do not have to burn a twin run on it."],
+  "session_rules": ["The 50-line pace and 100-line hard allowance per block is way too tight for writing a 160-line module from scratch; typing it all at once charged 38.8 minutes for a 20-minute block.", "The typing-left warning should appear before I start writing, not when I press check."],
+  "quote": "Honestly a pretty fun 2 a.m. hack: I wrote the cascade once, fixed one sink limit, and got 30/30 in two runs."
+}

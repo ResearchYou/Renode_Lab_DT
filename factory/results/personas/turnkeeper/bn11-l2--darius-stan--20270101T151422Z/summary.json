@@ -1,0 +1,257 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn11-l2--darius-stan--20270101T151422Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 115.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 580393,
+        "output": 2734,
+        "reasoning": 10609
+      },
+      "wall_seconds": 209.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 31.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 233056,
+        "output": 798,
+        "reasoning": 1232
+      },
+      "wall_seconds": 25.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 169140,
+        "output": 749,
+        "reasoning": 2057
+      },
+      "wall_seconds": 48.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 22,
+      "minutes": 22.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 968013,
+        "output": 2289,
+        "reasoning": 3821
+      },
+      "wall_seconds": 584.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T15:14:39Z",
+      "minute": 6.0,
+      "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+      "wall_seconds": 55.1,
+      "queue_seconds": 7.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 47.883,
+      "memory_peak_bytes": 929562624,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T15:19:34Z",
+      "minute": 113.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+      "wall_seconds": 61.7,
+      "queue_seconds": 7.3,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 21,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 54.36,
+      "memory_peak_bytes": 1071800320,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T15:22:13Z",
+      "minute": 115.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+      "wall_seconds": 383.4,
+      "queue_seconds": 323.4,
+      "n": 3,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 59.99,
+      "memory_peak_bytes": 928862208,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2027-01-01T15:17:14Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn11-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "ee2ac56292df308c32168b204c0b645ec9b05cbd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on bn10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now bn11-l1, bn11-l2); bn08-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now bn11-l1, bn11-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn11mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn11mx/l2-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81"
+  ],
+  "tokens_total": {
+    "input": 1950602,
+    "output": 6570,
+    "reasoning": 17719
+  },
+  "wall_seconds": 866.9,
+  "queue_seconds_total": 337.9,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 115,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "After the 15 search polls my node went totally silent and never sent reports or polls; the negative timeout got passed as a huge sleep.",
+        "minutes": 25,
+        "resolved_by": "reading bus.log and the check message"
+      },
+      {
+        "what": "bus.log RX lines confused me at first, I thought they were other stations.",
+        "minutes": 10,
+        "resolved_by": "reading bus.log closely"
+      }
+    ],
+    "confusing_terms": [
+      "MS/TP",
+      "successor search",
+      "reflected CRC",
+      "regeneration",
+      "slot time",
+      "postponed answer",
+      "successor vs new master"
+    ],
+    "best_moment": "Seeing 21 of 22 green after the timer state machine finally ran.",
+    "worst_moment": "The check said the report while alone was never sent and my code looked silent in the log for no obvious reason.",
+    "suggestions": [
+      "Put a short state diagram or timing list near the top of the statement.",
+      "Explain what RX and TX mean in bus.log.",
+      "Give one small example of a lost-token slot timeline."
+    ],
+    "session_rules": [
+      "The typing pace and hard 40-line block allowance were annoying and made me stop mid-function twice.",
+      "The 20-minute blocks and the session clock were fine, though 115 minutes felt long."
+    ],
+    "quote": "It's a cool sim once the timer clicks, but bring a lot of coffee and skim the diagrams first."
+  },
+  "feedback_problems": [],
+  "sus": 32.5
+}

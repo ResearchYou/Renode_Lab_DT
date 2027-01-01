@@ -1,0 +1,27 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 115,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "After the 15 search polls my node went totally silent and never sent reports or polls; the negative timeout got passed as a huge sleep.", "minutes": 25, "resolved_by": "reading bus.log and the check message"},
+    {"what": "bus.log RX lines confused me at first, I thought they were other stations.", "minutes": 10, "resolved_by": "reading bus.log closely"}
+  ],
+  "confusing_terms": ["MS/TP", "successor search", "reflected CRC", "regeneration", "slot time", "postponed answer", "successor vs new master"],
+  "best_moment": "Seeing 21 of 22 green after the timer state machine finally ran.",
+  "worst_moment": "The check said the report while alone was never sent and my code looked silent in the log for no obvious reason.",
+  "suggestions": ["Put a short state diagram or timing list near the top of the statement.", "Explain what RX and TX mean in bus.log.", "Give one small example of a lost-token slot timeline."],
+  "session_rules": ["The typing pace and hard 40-line block allowance were annoying and made me stop mid-function twice.", "The 20-minute blocks and the session clock were fine, though 115 minutes felt long."],
+  "quote": "It's a cool sim once the timer clicks, but bring a lot of coffee and skim the diagrams first."
+}

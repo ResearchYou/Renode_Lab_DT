@@ -1,0 +1,199 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn11-l2--ana-georgescu--20270101T152846Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/turnkeeper:bn11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 39.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 153,
+      "minutes": 38.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 781609,
+        "output": 5082,
+        "reasoning": 26118
+      },
+      "wall_seconds": 1629.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 289044,
+        "output": 883,
+        "reasoning": 474
+      },
+      "wall_seconds": 556.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T15:39:03Z",
+      "minute": 38.25,
+      "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+      "wall_seconds": 871.3,
+      "queue_seconds": 811.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 20,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 59.525,
+      "memory_peak_bytes": 943976448,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T15:56:13Z",
+      "minute": 39.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+      "wall_seconds": 520.3,
+      "queue_seconds": 461.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 58.913,
+      "memory_peak_bytes": 936607744,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T15:38:40Z",
+      "exit_code": 0,
+      "wall_seconds": 8.5,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn11-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "ee2ac56292df308c32168b204c0b645ec9b05cbd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on bn10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now bn11-l1, bn11-l2); bn08-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now bn11-l1, bn11-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn11mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn11mx/l2-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81"
+  ],
+  "tokens_total": {
+    "input": 1070653,
+    "output": 5965,
+    "reasoning": 26592
+  },
+  "wall_seconds": 2185.3,
+  "queue_seconds_total": 1273.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Retried the token after my successor sent a malformed (badhdr) frame, because tk_rx_byte dropped the frame and my wait-for-successor timer did not see that the successor had started; ignores and turn failed on that extra frame.",
+        "minutes": 15,
+        "resolved_by": "bus.log and my own diagnosis"
+      }
+    ],
+    "confusing_terms": [
+      "whether a malformed frame from the successor counts as the successor starting for the retry timer",
+      "the exact wording of a poll at least every 300 ms while alone versus the 500 ms + 10 ms x address no-token timeout"
+    ],
+    "best_moment": "The second twin run came back 55/55 with every protocol state \u2014 retry, search, new master, lost token and sole master \u2014 working on a fresh seed.",
+    "worst_moment": "Seeing a single extra token retry after a badhdr frame fail both ignores and turn even though all the level 2 state machines passed.",
+    "suggestions": [
+      "State explicitly whether any byte or malformed frame from the successor cancels the retry wait.",
+      "In the R13 paragraph, mention how many such tokens exist between a station and its successor, or make the poll interval consistent with the 300-token new-master window for the largest possible gap."
+    ],
+    "session_rules": [
+      "The typing pace counted changes to firmware conservatively: my first block was charged 38 minutes for 153 typed lines even though the reasoning and run fit in one sitting.",
+      "The twin's 14-minute busy wait in block 1 was not charged, which was fair, but it made a single run feel like a long block."
+    ],
+    "quote": "This is a realistic MS/TP successor-and-token exercise; read bus.log at the frame named in the failure and you will learn more than from the hint ladder."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

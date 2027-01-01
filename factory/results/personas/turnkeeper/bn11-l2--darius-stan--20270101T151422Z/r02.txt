@@ -1,0 +1,62 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 24 of 24 cases right
+[PASS] The grader's own files are unchanged after your build: 104852 trusted files unchanged
+seed 399954786 (TK_SEED=<n> replays one)
+renode seed 399954786: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 20.037, 'cpu_seconds': 19.512, 'cpu_budget_seconds': 150.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.38, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 26.0, 'virtual_seconds': 26.01, 'reached_seconds': 26.01, 'busy_limit': 0.9, 'busy': {'n0': 0.014123}, 'busy_last': {'n0': 0.003064}, 'busy_exceeded': None, 'slice_cpu': [7.26, 2.12, 2.12, 2.08, 1.56, 1.37, 0.71, 0.69, 0.7], 'last_mark_s': 23.409, 'open_cpu': 0.902}
+the bus log of this run: /workspace/output/bus.log
+[PASS] The simulation runs to its end: Renode reached 26 s
+[PASS] The processor is idle for at least half of the run: seed 399954786: your node executed 33807591 of the 2590000000 instructions a never-idle processor executes in the 25.9 s simulated (1%), the limit is half
+[PASS] Your frames are well formed: passed with seed 399954786
+[PASS] The token is sent again, once, to a silent successor: passed with seed 399954786
+[PASS] A new successor is searched address by address: passed with seed 399954786
+[PASS] A new master is found and given the token: passed with seed 399954786
+[PASS] A lost token is made in your slot: passed with seed 399954786
+[FAIL] Alone on the bus you go on: seed 399954786: the report queued at 16129601 while you were alone was never sent, the limit is 600000 us. Look at bus.log 16129601.
+       expected reports within 600 ms, a new master given the token within 7 s, got seed 399954786: the report queued at 16129601 while you were alone was never sent, the limit is 600000 us. Look at bus.log 16129601.
+[PASS] New masters are polled for, not too often: passed with seed 399954786
+[PASS] What asks nothing of you draws nothing: passed with seed 399954786
+[PASS] You send only when it is your turn: passed with seed 399954786
+[PASS] The token is used in time and passed on: passed with seed 399954786
+[PASS] A poll is answered: passed with seed 399954786
+[PASS] A request is answered with a fresh value: passed with seed 399954786
+[PASS] A slow point is postponed: passed with seed 399954786
+[PASS] The postponed data follows with a token: passed with seed 399954786
+[PASS] Every queued report is sent once, with a token: passed with seed 399954786
+[PASS] One data frame a token: passed with seed 399954786
+[PASS] A silence inside a frame is judged right: passed with seed 399954786
+wall seconds: {'build': 32.2, 'host': 0.2, 'renode': 20.037, 'total': 54.2}
+Since the earlier run: 5 fixed, 0 broken, 1 still failing (points 38 -> 52).
+  fixed    retry: The token is sent again, once, to a silent successor
+  fixed    search: A new successor is searched address by address
+  fixed    new-master: A new master is found and given the token
+  fixed    lost-token: A lost token is made in your slot
+  fixed    poll-rate: New masters are polled for, not too often
+  failing  sole: Alone on the bus you go on (different message now)
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=stm32f4-turnkeeper variant=level-2 passed=0 score=52/55 checks=21/22 task=19/20 verdict=fail
+=== Report ===
+52 of 55 points; 1 required check failed; task progress 19 of 20 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] The processor is idle for at least half of the run
+[PASS] Your frames are well formed
+[PASS] The token is sent again, once, to a silent successor
+[PASS] A new successor is searched address by address
+[PASS] A new master is found and given the token
+[PASS] A lost token is made in your slot
+[FAIL] Alone on the bus you go on: seed 399954786: the report queued at 16129601 while you were alone was never sent, the limit is 600000 us. Look at bus.log 16129601.
+[PASS] New masters are polled for, not too often
+[PASS] What asks nothing of you draws nothing
+[PASS] You send only when it is your turn
+[PASS] The token is used in time and passed on
+[PASS] A poll is answered
+[PASS] A request is answered with a fresh value
+[PASS] A slow point is postponed
+[PASS] The postponed data follows with a token
+[PASS] Every queued report is sent once, with a token
+[PASS] One data frame a token
+[PASS] A silence inside a frame is judged right
+Full log: logs/run-02.log
+Full report: output/report.html

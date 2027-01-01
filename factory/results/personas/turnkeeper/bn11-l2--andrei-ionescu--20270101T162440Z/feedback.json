@@ -1,0 +1,43 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 3, 3, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "A token frame was interleaved inside the 6 ms gap of another station's request; my single-buffer parser mixed the bytes, failed the header CRC and lost the request.", "minutes": 15, "resolved_by": "reading bus.log and adding a saved-frame stack to tk_rx_byte"},
+    {"what": "When my successor answered my token with a corrupted frame (badpoll, baddata, badhdr), I retried the token after the timeout; the ignores/turn checks expected me to treat the successor as started and not send anything.", "minutes": 20, "resolved_by": "bus.log + the twin report"},
+    {"what": "Host check did not compile turnkeeper.c, so a duplicate symbol between a function and a variable only showed up in the twin build and cost a run.", "minutes": 5, "resolved_by": "twin build error"}
+  ],
+  "confusing_terms": [
+    "RX lines in bus.log are actually my node's own transmissions, while TX lines are the other stations; I expected RX to mean received",
+    "regen event: 'another station had to make the token: you did not' is hard to map onto what I see in the log",
+    "what counts as the successor 'starting': a corrupted frame from it counts for the turn check, but is still ignored for replies",
+    "slot time wording around the lost-token instant"
+  ],
+  "best_moment": "Seeing all 22 checks green after the last fix, and watching the search poll the 15 addresses in the exact order from the statement.",
+  "worst_moment": "Getting flagged for sending a retry token 28 ms after a corrupted frame because the checker decided I was answering a frame that asked nothing.",
+  "suggestions": [
+    "Make check compile turnkeeper.c as well, not only tk_frame.c and the host tests.",
+    "State explicitly that a corrupted frame from the successor still counts as it starting for the retry/turn rules.",
+    "In the bus log, label student-node transmissions differently from received bytes; RX/TX is backwards from what I expected.",
+    "In the report, show a few bus.log lines around the flagged timestamp for ignores/turn, not just the number."
+  ],
+  "session_rules": [
+    "The 70 typed lines per 20-minute block pace is tight when writing a state machine in one go; I typed 115 lines in block 1 and it was charged 33 minutes. The hard 140-line allowance is fine but you have to watch typing-left.",
+    "The 1 ms timed loop was allowed and still passed idle at 2%; good, but the rules make you wonder whether ticking every 1 ms will count as busy.",
+    "Host check is free of runs, which is good, except it does not build the main firmware file so it missed a compile error.",
+    "Twin runs take 2-4 minutes each in the character's time and max 4 per block; with 12 runs total it was enough this time, but two runs were lost to parser/diagnostic guessing."
+  ],
+  "quote": "It is a proper MS/TP-style token recovery and CRC exercise that will teach you Zephyr and make you respect a real protocol analyzer, but the twin's corrupted-frame and interleaved-frame quirks will annoy anyone who has used CANoe and a real debugger."
+}

@@ -1,0 +1,43 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 3, 4, 3, 3, 3, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "My token retry timer kept firing while a long 300-byte frame was still on the bus; I only counted valid parsed frames as bus activity, so it took staring at bus.log around the long frame to see why I was transmitting mid-frame and failing poll-rate, ignores, turn and reply.",
+      "minutes": 35,
+      "resolved_by": "bus.log around the long frame"
+    }
+  ],
+  "confusing_terms": [
+    "successor search vs. poll for new master wording in R12/R13",
+    "what exactly counts as the successor starting its turn",
+    "the difference between a poll during search and a poll for a new master"
+  ],
+  "best_moment": "The single 'any received byte cancels the retry timer' fix flipped all four remaining checks green at once.",
+  "worst_moment": "Spending a whole block typing the state machine and hitting the typing cap with code half-saved.",
+  "suggestions": [
+    "Put the address arithmetic and timing constants from the statement in a small table next to the state names in the starter.",
+    "Make bus.log show the parsed frame type/dst/src next to each byte burst, or at least mark long-frame payloads clearly.",
+    "When a byte activity cancels a retry, mention in the problem that any bytes (even a partially received or bad frame) count as the successor starting.",
+    "Let the report point directly to the relevant bus.log line with a short frame decode instead of only a byte offset."
+  ],
+  "session_rules": [
+    "The typing allowance counts new or rewritten lines in a block; rewriting the whole file was easy to blow past before I had a runnable version.",
+    "The block pacing made me revert a mostly-written state machine to stay under the hard allowance, which cost a whole block.",
+    "Runs are slow enough (2-4 min) that I rationed them and mostly fixed from bus.log instead."
+  ],
+  "quote": "It's a fun timing puzzle once the bus log clicks, but budget your typing and don't retransmit while a long frame is still on the wire."
+}

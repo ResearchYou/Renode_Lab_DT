@@ -1,0 +1,24 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Retried the token after my successor sent a malformed (badhdr) frame, because tk_rx_byte dropped the frame and my wait-for-successor timer did not see that the successor had started; ignores and turn failed on that extra frame.", "minutes": 15, "resolved_by": "bus.log and my own diagnosis"}],
+  "confusing_terms": ["whether a malformed frame from the successor counts as the successor starting for the retry timer", "the exact wording of a poll at least every 300 ms while alone versus the 500 ms + 10 ms x address no-token timeout"],
+  "best_moment": "The second twin run came back 55/55 with every protocol state — retry, search, new master, lost token and sole master — working on a fresh seed.",
+  "worst_moment": "Seeing a single extra token retry after a badhdr frame fail both ignores and turn even though all the level 2 state machines passed.",
+  "suggestions": ["State explicitly whether any byte or malformed frame from the successor cancels the retry wait.", "In the R13 paragraph, mention how many such tokens exist between a station and its successor, or make the poll interval consistent with the 300-token new-master window for the largest possible gap."],
+  "session_rules": ["The typing pace counted changes to firmware conservatively: my first block was charged 38 minutes for 153 typed lines even though the reasoning and run fit in one sitting.", "The twin's 14-minute busy wait in block 1 was not charged, which was fair, but it made a single run feel like a long block."],
+  "quote": "This is a realistic MS/TP successor-and-token exercise; read bus.log at the frame named in the failure and you will learn more than from the hint ladder."
+}

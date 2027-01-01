@@ -1,0 +1,42 @@
+[FAIL] Your files build: /run/labkit-zxhzvdtn/work/app/src/turnkeeper.c:92:16: error: 'next_poll' redeclared as different kind of symbol
+       expected west build of your files with the given ones ends with an ELF, got /run/labkit-zxhzvdtn/work/app/src/turnkeeper.c:92:16: error: 'next_poll' redeclared as different kind of symbol
+[PASS] The grader's own files are unchanged after your build: 104852 trusted files unchanged
+[NOT RUN] 20 checks not run because the build failed
+LAB_RESULT scenario=stm32f4-turnkeeper variant=level-2 passed=0 score=1/55 checks=1/22 task=0/20 verdict=fail
+wall seconds: {'build': 13.3, 'total': 15.0}
+LAB_RESULT scenario=stm32f4-turnkeeper variant=level-2 passed=0 score=1/55 checks=1/22 task=0/20 verdict=fail
+=== Report ===
+1 of 55 points; build failed; 1 required check failed; 20 checks not run because the build failed; task progress 0 of 20 checks beyond the starter; 1 check the starter passed now fails
+The first error:
+/run/labkit-zxhzvdtn/work/app/src/turnkeeper.c:92:16: error: 'next_poll' redeclared as different kind of symbol
+   92 | static uint8_t next_poll(void)
+      |                ^~~~~~~~~
+/run/labkit-zxhzvdtn/work/app/src/turnkeeper.c:15:17: note: previous declaration of 'next_poll' with type 'uint32_t' {aka 'unsigned int'}
+   15 | static uint32_t next_poll, next_report;
+      |                 ^~~~~~~~~
+/run/labkit-zxhzvdtn/work/app/src/turnkeeper.c: In function 'tk_run':
+[FAIL] Your files build: /run/labkit-zxhzvdtn/work/app/src/turnkeeper.c:92:16: error: 'next_poll' redeclared as different kind of symbol
+[PASS] The grader's own files are unchanged after your build
+[NOT JUDGED] The pure functions return the stated values: not run because the build failed
+[NOT JUDGED] The simulation runs to its end: not run because the build failed
+[NOT JUDGED] The processor is idle for at least half of the run: not run because the build failed
+[NOT JUDGED] Your frames are well formed: not run because the build failed
+[NOT JUDGED] The token is sent again, once, to a silent successor: not run because the build failed
+[NOT JUDGED] A new successor is searched address by address: not run because the build failed
+[NOT JUDGED] A new master is found and given the token: not run because the build failed
+[NOT JUDGED] A lost token is made in your slot: not run because the build failed
+[NOT JUDGED] Alone on the bus you go on: not run because the build failed
+[NOT JUDGED] New masters are polled for, not too often: not run because the build failed
+[NOT JUDGED] What asks nothing of you draws nothing: not run because the build failed
+[NOT JUDGED] You send only when it is your turn: not run because the build failed
+[NOT JUDGED] The token is used in time and passed on: not run because the build failed
+[NOT JUDGED] A poll is answered: not run because the build failed
+[NOT JUDGED] A request is answered with a fresh value: not run because the build failed
+[NOT JUDGED] A slow point is postponed: not run because the build failed
+[NOT JUDGED] The postponed data follows with a token: not run because the build failed
+[NOT JUDGED] Every queued report is sent once, with a token: not run because the build failed
+[NOT JUDGED] One data frame a token: not run because the build failed
+[NOT JUDGED] A silence inside a frame is judged right: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html
+The twin was busy for 10 minutes; that wait is not counted.

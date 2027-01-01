@@ -1,0 +1,219 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn11-l2--cristian-neagu--20270101T171504Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 60.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 6,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 491235,
+        "output": 4779,
+        "reasoning": 13371
+      },
+      "wall_seconds": 498.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 100,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 1224515,
+        "output": 4642,
+        "reasoning": 10267
+      },
+      "wall_seconds": 314.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 2,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 343618,
+        "output": 837,
+        "reasoning": 403
+      },
+      "wall_seconds": 93.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T17:24:43Z",
+      "minute": 60.0,
+      "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+      "wall_seconds": 60.8,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 22,
+      "node": "k8s-worker1",
+      "cmd_seconds": 55.337,
+      "memory_peak_bytes": 935350272,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:28:52Z",
+      "minute": 60.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+      "wall_seconds": 69.2,
+      "queue_seconds": 6.7,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 62.541,
+      "memory_peak_bytes": 927023104,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T17:23:08Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn11-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "ee2ac56292df308c32168b204c0b645ec9b05cbd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 1 (bn11-l1); bn10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now bn11-l1, bn11-l2); bn11-l2: 2 of 2 passed in budget, 0 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 2 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn11mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn11mx/l2-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81"
+  ],
+  "tokens_total": {
+    "input": 2059368,
+    "output": 10258,
+    "reasoning": 24041
+  },
+  "wall_seconds": 905.8,
+  "queue_seconds_total": 12.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      3,
+      4,
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "My token retry timer kept firing while a long 300-byte frame was still on the bus; I only counted valid parsed frames as bus activity, so it took staring at bus.log around the long frame to see why I was transmitting mid-frame and failing poll-rate, ignores, turn and reply.",
+        "minutes": 35,
+        "resolved_by": "bus.log around the long frame"
+      }
+    ],
+    "confusing_terms": [
+      "successor search vs. poll for new master wording in R12/R13",
+      "what exactly counts as the successor starting its turn",
+      "the difference between a poll during search and a poll for a new master"
+    ],
+    "best_moment": "The single 'any received byte cancels the retry timer' fix flipped all four remaining checks green at once.",
+    "worst_moment": "Spending a whole block typing the state machine and hitting the typing cap with code half-saved.",
+    "suggestions": [
+      "Put the address arithmetic and timing constants from the statement in a small table next to the state names in the starter.",
+      "Make bus.log show the parsed frame type/dst/src next to each byte burst, or at least mark long-frame payloads clearly.",
+      "When a byte activity cancels a retry, mention in the problem that any bytes (even a partially received or bad frame) count as the successor starting.",
+      "Let the report point directly to the relevant bus.log line with a short frame decode instead of only a byte offset."
+    ],
+    "session_rules": [
+      "The typing allowance counts new or rewritten lines in a block; rewriting the whole file was easy to blow past before I had a runnable version.",
+      "The block pacing made me revert a mostly-written state machine to stay under the hard allowance, which cost a whole block.",
+      "Runs are slow enough (2-4 min) that I rationed them and mostly fixed from bus.log instead."
+    ],
+    "quote": "It's a fun timing puzzle once the bus log clicks, but budget your typing and don't retransmit while a long frame is still on the wire."
+  },
+  "feedback_problems": [],
+  "sus": 47.5
+}

@@ -1,0 +1,35 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 116,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "After a corrupted baddata frame from the successor I retried the token at 27 ms, which failed ignores and turn; I had to realize any received byte means the successor started.", "minutes": 25, "resolved_by": "the run report naming bus.log 832502"},
+    {"what": "In the alone state I polled the rotating address but forgot to save it in poll_target, so station 7's poll reply was ignored and it never got the token.", "minutes": 20, "resolved_by": "reading bus.log around 19200981"}
+  ],
+  "confusing_terms": ["baddata", "reflected CRC", "slot time", "successor search", "postponed vs deferred"],
+  "best_moment": "Seeing lost-token, retry, search and new-master all turn green on my first twin run after writing the state machine.",
+  "worst_moment": "Typing 50 lines in the first block and losing 40 minutes for it, then still having two subtle bugs pass-only-after-two-more-runs.",
+  "suggestions": [
+    "Show clearly in the report which bus.log line to read and what frame was expected, not only the byte offset.",
+    "Give a short diagram of the allowed successor-search poll order in the statement, because the 15-address edge case with self skipped is easy to misread.",
+    "Explain whether a corrupted frame from the successor counts as the successor starting."
+  ],
+  "session_rules": [
+    "The 25-line per 20-minute pace is quite tight for a rewrite; typing 50 lines made the block cost 40 minutes, which felt like a big penalty.",
+    "Not being able to run ls or cat was confusing at first, but reading files with the editor tools worked.",
+    "The 4-run per block limit was fine, but two twin runs already took most of the block."
+  ],
+  "quote": "It is a hard but fair lab: once the bus log makes sense, the state machine is actually satisfying to get right."
+}
