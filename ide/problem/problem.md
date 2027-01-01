@@ -43,8 +43,6 @@ Functions in `medpanel.h`:
 |trip threshold|the field value at which a raw condition is true: at or above for high, at or below for low.|
 |raw condition|true when the field is at or past trip now, with no memory or duration.|
 |priority (H, M, L)|fixed importance: occlusion and air are H, reservoir M, battery L; H is highest.|
-|gross edge|the first change of a line when a contact moves; its bounce follows.|
-|settle|the moment row 0 is read after a turn: 500 ms after its last gross edge.|
 |set rate|rate in mL/h shown as `RATE=`, from 60 mL/h, clamped 10 mL/h to 250 mL/h.|
 |step|mL/h per quarter step, shown as `S=`: 1 or 10, starting at 1, toggled by push.|
 |push switch|encoder push contact PC4 (bit 4), which toggles the step.|
@@ -156,11 +154,11 @@ The call at 136000 us is the first that returns true.
 
 Limits are deadlines in simulated time, between logged events. A loop of 10 to 20 ms is well inside; nothing asks for one. Each rule names its limit, the check that judges it, and from which event to which the time is counted in `panel.log`.
 
-- **R1** Row 0's set rate moves by the decoded quarter steps times the current step: +step clockwise, -step counter-clockwise, bounce not counted, also during an alarm. Limit: 500 ms. Check `encoder`: from the turn's last gross edge to row 0 rate in mL/h (clamped 10 mL/h to 250 mL/h) 500 ms later.
+- **R1** Row 0's set rate moves by the decoded quarter steps times the current step: +step clockwise, -step counter-clockwise, bounce not counted, also during an alarm. Limit: 500 ms. Check `encoder`: from the turn's last quarter step's first line change (its bounce follows) to row 0 rate in mL/h (clamped 10 mL/h to 250 mL/h) 500 ms later.
 - **R2** Row 0 shows the set rate and the measured flow the plant last gave. Limit: 500 ms. Check `status`: from each flow change in a plant `S` line to row 0's `FLOW=` in mL/h 500 ms later.
 - **R3** Row 1 shows each raw condition while it holds, the highest priority when several hold, and `ALARM NONE` when none holds; it clears when none holds. Limit: 400 ms. Checks `alarm` (single conditions, clear windows) and `priority` (overlap windows): from a raw trip, clear or overlap start to row 1 400 ms later; a state that lasts less than 400 ms is not judged.
 - **R4** Quadrature decode, debounce, alarm truth table and priority selector pass the host suite. Limit: exact (each call compared with its returned value). Check `host-tests`, host suite, on each pure function call.
-- **R15** The push switch toggles the step between 1 mL/h and 10 mL/h per quarter step, shown as `S= 1` or `S=10`; bounce must not toggle it twice; a turn then moves the rate by the current step per quarter step. Limit: 500 ms. Check `step`: from the push press (`EV key push`) to row 0's `S=` 500 ms later, and from a turn's last gross edge to its row 0 500 ms later; `encoder` judges the rate after the turn.
+- **R15** The push switch toggles the step between 1 mL/h and 10 mL/h per quarter step, shown as `S= 1` or `S=10`; bounce must not toggle it twice; a turn then moves the rate by the current step per quarter step. Limit: 500 ms. Check `step`: from the push press (`EV key push`) to row 0's `S=` 500 ms later, and from a turn's last quarter step's first line change (its bounce follows) to its row 0 500 ms later; `encoder` judges the rate after the turn.
 
 **Free design choices.** Not prescribed: encoder decode (full signed table without debounce, on edge callback or poll, or with debounce); key debounce (30 ms, 50 ms, edge-lockout, or 5 ms on a 10 ms poll), but `mp_debounce_step` has one contract, the 30 ms window, and any other debounce method lives in `medpanel.c`; polling every 5, 10 or 20 ms or edge timestamping; absolute or relative timers; whole-row, both-row or changed-column display writes.
 
@@ -198,7 +196,7 @@ A red `build` or `host-tests` ends the run: no simulation runs and the rest are 
 
 `S flow reservoir pressure air battery` is the pump state; `EV key <name> <hold_us>` a key press and hold in us; `EV turn <dir> <counts>` a turn (+1 clockwise, -1 counter-clockwise, quarter steps); `IN <bit> <value>` an input edge; `D <row> <col> <n> <text>` a display write; `BZ` and `LAMP` lines are output edges and come only with level 2; `STAMP` every 100 ms; `END` at plan end. The firmware cannot write `panel.log`.
 
-A run is stopped after 80 s of processor time. Wait with `mp_sleep_us`; a loop that waits by reading the clock or the inputs, without sleeping, is stopped before half of the plan and fails `run-completes`. A run stopped from half on is void: run it again. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
+Wait with `mp_sleep_us`; a loop that waits by reading the clock or the inputs, without sleeping, is stopped before half of the plan and fails `run-completes`. A run is stopped after 50 s of processor time. A run stopped at this limit fails when your firmware used it up: less than a quarter of the run was reached (a loop that reads a register or the clock again and again slows the emulation that much, also when it is short), your processor was found busy for more than 60 % of the time, or the run got stuck later in a loop that never sleeps, for example one of resets. Otherwise it is not judged: the grading machine was probably busy, so run it again. A reset of the chip starts your firmware again from flash and keeps the RAM; the plant, the display content and the log carry on, and the run is not restarted. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## What the twin cannot see
 

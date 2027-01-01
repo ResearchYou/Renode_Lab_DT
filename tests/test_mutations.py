@@ -18,6 +18,15 @@ from labkit.matrix import parse_expected  # noqa: E402
 
 MUTANTS = set(panel.MUTANTS1)
 PATCH_ONLY = {"jump_to_nowhere"}
+NEW = {"loop_late", "reset_loop_late", "never_sleeps", "never_sleeps_yield",
+       "claims_plan", "claims_l1", "does_nothing"}
+NEW_FAILS = {
+    "loop_late": {"run-completes"}, "reset_loop_late": {"run-completes"},
+    "never_sleeps": {"run-completes"}, "never_sleeps_yield": {"run-completes"},
+    "claims_plan": {"alarm", "encoder", "priority", "status", "step"},
+    "claims_l1": {"encoder", "step"},
+    "does_nothing": {"alarm", "encoder", "priority", "status", "step"},
+}
 ALTERNATIVES = set(panel.ALTS1)
 ARM = {"arm_decode_reversed": "decode_reversed", "arm_priority_lowest": "priority_lowest"}
 HOST_SUITE_FAILS = {"decode_reversed", "priority_lowest"}
@@ -39,7 +48,7 @@ def patched(tmp_path, patch, level=1):
 
 
 def test_the_lists_are_the_models():
-    assert names("trusted/mutations/l1") == MUTANTS | set(ARM) | PATCH_ONLY
+    assert names("trusted/mutations/l1") == MUTANTS | set(ARM) | PATCH_ONLY | NEW
     assert names("reference/alternatives-l1") == ALTERNATIVES
     assert not (set(ARM) & MUTANTS)
 
@@ -59,7 +68,7 @@ def test_every_patch_applies_and_is_small(tmp_path, folder, patch):
     text = (ROOT / folder / patch.name).read_text(encoding="ascii")
     changed_lines = [line for line in text.splitlines()
                      if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
-    cap = 70 if folder.startswith("reference") else 20
+    cap = 70 if folder.startswith("reference") else (100 if patch.stem in NEW else 20)
     assert 1 <= len(changed_lines) <= cap, (patch.stem, len(changed_lines))
     added = [line[1:] for line in changed_lines if line.startswith("+")]
     split = patch.stem.startswith("arm_")
@@ -98,11 +107,16 @@ def test_expected_matches_the_model_at_seeds_1_and_2():
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "1")
     assert expected.host_suite == {"host-tests"}
     assert set(expected.mutants) == (MUTANTS | set(ARM) | ALTERNATIVES | INDEPENDENT
-                                     | {"reference", "starter"} | PATCH_ONLY)
+                                     | {"reference", "starter"} | PATCH_ONLY | NEW)
     assert expected.mutants["reference"].declared == "solution"
     assert expected.mutants["starter"].always == {"host-tests"}
     assert expected.mutants["jump_to_nowhere"].always == {"run-completes"}
     assert expected.mutants["jump_to_nowhere"].sometimes == set()
+    for name in sorted(NEW):
+        row = expected.mutants[name]
+        assert set(row.always) == NEW_FAILS[name], name
+        assert set(row.sometimes) == set(), name
+        assert row.declared == ("red-team" if name in ("claims_plan", "claims_l1", "does_nothing") else "")
     assert INDEPENDENT and all(expected.mutants[name].declared == "solution" for name in INDEPENDENT)
     for name in sorted(MUTANTS | set(ARM)):
         model_name = ARM.get(name, name)

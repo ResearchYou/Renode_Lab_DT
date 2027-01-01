@@ -1,0 +1,28 @@
+Level: 2
+Base: reference
+Why: waits in a k_yield() loop from the start and never sleeps; reaches no pace mark and less than a quarter of the plan, the 50 s processor budget ends the run
+
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -4,6 +4,7 @@
+ 
+ #include <medpanel.h>
+ #include <mp_pure.h>
++#include <zephyr/kernel.h>
+ 
+ #define RATE_INIT 60
+ #define RATE_MIN 10
+@@ -212,10 +213,9 @@
+ 	mp_debounce_init(&push_db);
+ 	for (;;) {
+ 		uint32_t now = mp_now_us();
+-		int32_t left = (int32_t)(next - now);
+-
+-		if (left > 0) {
+-			mp_sleep_us((uint32_t)left);
++
++		while ((int32_t)(next - mp_now_us()) > 0) {
++			k_yield();
+ 		}
+ 		now = mp_now_us();
+ 		process_inputs(mp_input_read(), (int32_t)now);

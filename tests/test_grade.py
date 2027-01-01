@@ -34,6 +34,11 @@ def test_write_script_has_the_renode_script_parts(tmp_path):
     assert text.index("sysbus Unregister sysbus.rom2") < text.index("LoadELF")
     assert "SetGlobalQuantum" in text and "SetGlobalAdvanceImmediately true" in text
     assert "SetGlobalSerialExecution true" in text
+    assert text.count("emulation RunFor") == 10
+    assert "LABKIT-AT" in text and "busy=" in text and "n0:" in text
+    reset = 'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"'
+    assert reset in text.splitlines()
+    assert text.index("sysbus LoadELF") < text.index(reset)
     assert "sysbus.plant Finish" in text
     assert "LABKIT-END" in text
     assert text.rstrip().splitlines()[-1] == "quit"
@@ -42,7 +47,8 @@ def test_write_script_has_the_renode_script_parts(tmp_path):
 def test_measured_limits():
     import grade
     assert grade.WALL_LIMIT_S == 240.0
-    assert grade.CPU_BUDGET_S == {1: 80, 2: 80}
+    assert grade.CPU_BUDGET_S == {1: 50, 2: 50}
+    assert grade.BUSY_LIMIT == 0.6
 
 
 def test_grade_points_the_model_at_the_harness():
@@ -79,7 +85,8 @@ def test_grade_passes_wall_limit_and_the_level_budget(tmp_path, monkeypatch):
         monkeypatch.setattr(grade, "run_renode", fake_run)
         with pytest.raises(Stop):
             grade.emulate(None, 1)
-        assert seen["cpu_budget_s"] == grade.CPU_BUDGET_S[level] == 80
+        assert seen["cpu_budget_s"] == grade.CPU_BUDGET_S[level] == 50
+        assert seen["busy_limit"] == grade.BUSY_LIMIT == 0.6
         assert seen["timeout_s"] == 240.0
         assert seen["hold_stdin"] is True
         assert seen["args"] == ("--disable-xwt", "--console", "--plain")
@@ -165,3 +172,6 @@ def test_gen_resc_script_removes_the_banks_the_board_lacks(tmp_path):
     for name in ("fsmcBank1", "rom1", "rom2"):
         assert f"sysbus Unregister sysbus.{name}" in text.splitlines()
     assert text.index("sysbus Unregister sysbus.rom2") < text.index("sysbus LoadELF")
+    assert 'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"' in text
+    assert text.count("emulation RunFor") == 10
+    assert "LABKIT-AT" in text and "busy=" in text

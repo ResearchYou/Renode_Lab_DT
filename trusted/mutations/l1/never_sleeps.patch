@@ -1,0 +1,18 @@
+Level: 1
+Base: reference
+Why: waits by reading the clock in a tight loop and never sleeps; 100 % busy at the first pace mark, above the 60 % busy limit
+
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -114,10 +114,8 @@
+ 	mp_debounce_init(&push_db);
+ 	for (;;) {
+ 		uint32_t now = mp_now_us();
+-		int32_t left = (int32_t)(next - now);
+ 
+-		if (left > 0) {
+-			mp_sleep_us((uint32_t)left);
++		while ((int32_t)(next - mp_now_us()) > 0) {
+ 		}
+ 		now = mp_now_us();
+ 		process_inputs(mp_input_read(), (int32_t)now);

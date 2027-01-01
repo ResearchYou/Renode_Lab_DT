@@ -1,0 +1,42 @@
+Level: 2
+Base: reference
+Why: keeps the level 1 input path and status row but shows the raw pump condition with a 100 ms buzzer and the lamp, with no qualification, latch or silence; 11 of 16 run checks pass, the five that need level 2 behaviour refuse it
+
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -160,30 +160,14 @@
+ 
+ 	update_conditions(now, p);
+ 	for (int c = 0; c < 4; c++) {
+-		flags[c] = ((active_mask | latch_mask) >> c) & 1u;
++		flags[c] = mp_alarm_true((uint8_t)c, p);
+ 	}
+ 	idx = mp_priority(flags);
+-	if (idx < 0 || now < mute_until) {
+-		buzzer_on = 0;
+-		buzzer_next = 0;
+-		buzzer_top = -1;
+-	} else {
+-		int32_t half = (idx <= 1) ? 100000 : (idx == 2 ? 250000 : 500000);
+-
+-		if (buzzer_top != idx || buzzer_next == 0) {
+-			buzzer_top = idx;
+-			buzzer_on = 1;
+-			buzzer_next = now + half;
+-		} else if (now >= buzzer_next) {
+-			buzzer_on = 1 - buzzer_on;
+-			buzzer_next += half;
+-			if (buzzer_next <= now) {
+-				buzzer_next = now + half;
+-			}
+-		}
+-	}
++	buzzer_top = idx;
++	buzzer_next = now;
++	buzzer_on = idx < 0 ? 0 : (((now / 100000) & 1) == 0);
+ 	*bz = buzzer_on;
+-	*lamp = (active_mask | latch_mask) != 0 ? 1 : 0;
++	*lamp = idx >= 0 ? 1 : 0;
+ 	fill_rows(idx, p, r0, r1);
+ }
+ 

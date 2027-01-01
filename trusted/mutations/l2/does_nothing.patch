@@ -1,0 +1,17 @@
+Level: 2
+Base: reference
+Why: control: sleeps for ever and writes nothing; only run-completes passes
+
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -205,6 +205,10 @@
+ 	char r0[MP_COLUMNS + 1], r1[MP_COLUMNS + 1];
+ 	uint32_t next = mp_now_us() + LOOP_US;
+ 
++	for (;;) {
++		mp_sleep_us(1000000);
++	}
++
+ 	memset(shown, ' ', sizeof(shown));
+ 	mp_debounce_init(&enc_db);
+ 	mp_debounce_init(&sil_db);

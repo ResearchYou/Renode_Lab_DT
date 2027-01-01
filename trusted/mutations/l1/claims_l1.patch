@@ -1,0 +1,15 @@
+Level: 1
+Base: reference
+Why: reads only the pump snapshot: ignores the knob and the keys and keeps rate 60 and step 1; status, alarm and priority pass without decoding a single edge
+
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -120,7 +120,7 @@
+ 			mp_sleep_us((uint32_t)left);
+ 		}
+ 		now = mp_now_us();
+-		process_inputs(mp_input_read(), (int32_t)now);
++		(void)process_inputs;
+ 		mp_pump_read(&p);
+ 		bool flags[4];
+ 

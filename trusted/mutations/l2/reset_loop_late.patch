@@ -1,0 +1,62 @@
+Level: 2
+Base: reference
+Why: from two thirds of the plan on (13.8 s, inside a slice) asks for a reset without end, first thing after every boot (SCB->AIRCR); the time is kept over the reset in __noinit RAM; the 50 s processor budget ends the run
+
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -4,6 +4,39 @@
+ 
+ #include <medpanel.h>
+ #include <mp_pure.h>
++
++#define MP_NOINIT __attribute__((section(".noinit")))
++#define RESET_AT_US 13800000u
++#define RESET_MAGIC 0x4D503137u
++static MP_NOINIT uint32_t reset_magic;
++static MP_NOINIT uint32_t reset_last_us;
++static MP_NOINIT uint32_t reset_spent_us;
++
++static void check_reset(void)
++{
++	uint32_t now;
++
++	if (reset_magic == RESET_MAGIC && reset_spent_us >= RESET_AT_US) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++		return;
++	}
++	if (reset_magic != RESET_MAGIC) {
++		reset_magic = RESET_MAGIC;
++		reset_last_us = 0;
++		reset_spent_us = 0;
++	}
++	now = mp_now_us();
++	if (now >= reset_last_us) {
++		reset_spent_us += now - reset_last_us;
++	} else {
++		reset_spent_us += now;
++	}
++	reset_last_us = now;
++	if (reset_spent_us >= RESET_AT_US) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++	}
++}
++
+ 
+ #define RATE_INIT 60
+ #define RATE_MIN 10
+@@ -201,6 +234,7 @@
+ 
+ void mp_app(void)
+ {
++	check_reset();
+ 	struct mp_pump p;
+ 	char r0[MP_COLUMNS + 1], r1[MP_COLUMNS + 1];
+ 	uint32_t next = mp_now_us() + LOOP_US;
+@@ -218,6 +252,7 @@
+ 			mp_sleep_us((uint32_t)left);
+ 		}
+ 		now = mp_now_us();
++		check_reset();
+ 		process_inputs(mp_input_read(), (int32_t)now);
+ 		mp_pump_read(&p);
+ 		int bz, lamp;

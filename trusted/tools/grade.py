@@ -45,13 +45,15 @@ LEVEL_FILE = HARNESS / "level" / "LEVEL"
 LEVEL = int(os.environ.get("MP_LEVEL") or (LEVEL_FILE.read_text().strip() if LEVEL_FILE.is_file() else "1"))
 GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
-# Step 4's measured limits. The reference used at most 13.7 s of processor time (seeds 1..20, both
-# levels), so 3x is 41.1 s; correct firmware that never sleeps needs 48.7 s (level 1) and about 53 s
-# (level 2) and must not be stopped, so the budget is 80 s, 1.5x that. A read loop that never sleeps
-# costs several times more and stops before half of the plan. The wall limit is 3x the budget, so
-# that a busy node never ends a run by the clock first. docs/MEASUREMENTS.md has the rows.
+# The budget is three times the dearest accepted row of the image of record (mp16mx), rounded up to
+# the next 10 s: 14.301 s at level 1 (raw_irq@s2) and 13.763 s at level 2 (poll_5ms@s2), so 50 s at
+# both levels (old 80 s was 5.6x and above five times). Every accepted design waits with
+# mp_sleep_us; the statement says an awake wait is stopped before half of the plan, so the run
+# script also sets labkit's busy limit. The wall limit stays 240 s, well above the budget, so a
+# loaded node never ends a run by the clock first. docs/mp17-prediction.md has the arithmetic.
 WALL_LIMIT_S = float(os.environ.get("MP_WALL_LIMIT_S", "240"))
-CPU_BUDGET_S = {1: 80, 2: 80}
+CPU_BUDGET_S = {1: 50, 2: 50}
+BUSY_LIMIT = 0.6
 
 
 class Results(LabkitResults):
@@ -140,6 +142,7 @@ def write_script(elf: Path, plan_path: Path, work: Path, end_us: int) -> Path:
     resc.raw('machine LoadPlatformDescriptionFromString "gpioPortA: { 4 -> display@0 }"')
     resc.raw('machine LoadPlatformDescriptionFromString "gpioPortB: { 5 -> plant@0; 6 -> plant@1 }"')
     resc.load_elf(str(elf))
+    resc.raw('macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"')
     resc.uart_file("uart4", str(work / "console.log"))
     resc.raw(f'sysbus.plant LogPath "{work / "panel.log"}"')
     resc.raw(f'sysbus.plant Plan "{plan_path}"')
@@ -147,7 +150,7 @@ def write_script(elf: Path, plan_path: Path, work: Path, end_us: int) -> Path:
     resc.lift_realtime_hold()
     resc.serial_execution()
     planned_s = (end_us + 10_000) / 1_000_000
-    resc.run_for(planned_s)
+    resc.run_for(planned_s, marks=10, busy=("n0",))
     resc.raw("sysbus.plant Finish")
     resc.finish(planned_s=planned_s)
     return resc.write(work / "run.resc")
@@ -161,13 +164,18 @@ def emulate(results: Results, seed: int) -> int | None:
     shutil.copyfile(plan_path, OUT / "plan.txt")
     script = write_script(WORK / "fw.elf", plan_path, WORK, int(plan["end"]))
     ran = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S[LEVEL],
-                     args=("--disable-xwt", "--console", "--plain"), hold_stdin=True)
+                     busy_limit=BUSY_LIMIT, args=("--disable-xwt", "--console", "--plain"),
+                     hold_stdin=True)
     for name in ("panel.log", "console.log", "renode.log", "plan.txt", "run.resc"):
         if (WORK / name).is_file():
             shutil.copyfile(WORK / name, OUT / name)
+    slices = {"renode_busy": ran.get("busy"), "renode_busy_last": ran.get("busy_last"),
+              "renode_slice_cpu": ran.get("slice_cpu"), "renode_open_cpu": ran.get("open_cpu"),
+              "renode_slice_busy": ran.get("slice_busy")}
     results.run_info(seed=seed, virtual_seconds=int(plan["end"]) / 1_000_000,
                      renode_exit=ran["exit_code"], renode_wall_seconds=ran["wall_seconds"],
-                     renode_cpu_seconds=ran["cpu_seconds"])
+                     renode_cpu_seconds=ran["cpu_seconds"], renode_busy_limit=BUSY_LIMIT,
+                     **{k: v for k, v in slices.items() if v is not None})
     print(f"renode: {ran}")
     ended = completion.judge(
         ran,

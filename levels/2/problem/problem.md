@@ -56,8 +56,6 @@ Functions in `medpanel.h`:
 |re-sound|the buzzer turning on again when a silence expires while something is annunciated.|
 |half-period|the time the buzzer stays on or off between edges: 100 ms for H, 250 ms for M, 500 ms for L.|
 |priority (H, M, L)|fixed importance: occlusion and air are H, reservoir M, battery L; H is highest.|
-|gross edge|the first change of a line when a contact moves; its bounce follows.|
-|settle|the moment row 0 is read after a turn: 500 ms after its last gross edge.|
 |set rate|rate in mL/h shown as `RATE=`, from 60 mL/h, clamped 10 mL/h to 250 mL/h.|
 |step|mL/h per quarter step, shown as `S=`: 1 or 10, starting at 1, toggled by push.|
 |push switch|encoder push contact PC4 (bit 4), which toggles the step.|
@@ -188,7 +186,7 @@ The call at 136000 us is the first that returns true.
 
 Limits are deadlines in simulated time, between logged events. A loop of 10 to 20 ms is well inside; nothing asks for one. Each rule names its limit, the check that judges it, and from which event to which the time is counted in `panel.log`.
 
-- **R1** Row 0's set rate moves by the decoded quarter steps times the current step: +step clockwise, -step counter-clockwise, bounce not counted, also during an alarm; a turn during an alarm neither acknowledges nor silences. Limit: 500 ms. Check `encoder`: from the turn's last gross edge to row 0 rate in mL/h (clamped 10 mL/h to 250 mL/h) 500 ms later.
+- **R1** Row 0's set rate moves by the decoded quarter steps times the current step: +step clockwise, -step counter-clockwise, bounce not counted, also during an alarm; a turn during an alarm neither acknowledges nor silences. Limit: 500 ms. Check `encoder`: from the turn's last quarter step's first line change (its bounce follows) to row 0 rate in mL/h (clamped 10 mL/h to 250 mL/h) 500 ms later.
 - **R2** Row 0 shows the set rate and the measured flow the plant last gave. Limit: 500 ms. Check `status`: from each flow change in a plant `S` line to row 0's `FLOW=` in mL/h 500 ms later.
 - **R3** Row 1 shows the highest-priority annunciated condition and `ALARM NONE` when none is annunciated. Limit: 400 ms from a plant change, 500 ms after an acknowledge. Check `priority`: from the start of a window with two priorities annunciated or an acknowledge to row 1 at the limit.
 - **R4** Quadrature decode, debounce, alarm truth table and priority selector pass the host suite. Limit: exact (each call compared with its returned value). Check `host-tests`, host suite, on each pure function call.
@@ -202,7 +200,7 @@ Limits are deadlines in simulated time, between logged events. A loop of 10 to 2
 - **R12** Buzzer pattern: toggles at the half-period of the priority row 1 shows (H 100 ms, M 250 ms, L 500 ms), each edge within 25 %, starting ON at annunciated onset and off while nothing is annunciated or silenced; it actually toggles. Limit: edge spacing 75 % to 125 % of half-period. Check `buzzer`: between `BZ` edges in a stretch of one priority without silence; the first and last 400 ms of a stretch are not judged.
 - **R13** Lamp on whenever anything is annunciated (active, latched or silenced) and off within the limit when none is. Limit: 500 ms. Check `lamp`: from each annunciation onset and clear to `LAMP` at +500 ms.
 - **R14** Run completes: the model writes `STAMP` every 100 ms from its own clock and `END` at plan end; Renode exits 0 with its finishing marker. Limit: exact ending. Check `run-completes`: from plan start to `END` and the marker.
-- **R15** The push switch toggles the step between 1 mL/h and 10 mL/h per quarter step, shown as `S= 1` or `S=10`; bounce must not toggle it twice; a turn then moves the rate by the current step per quarter step. Limit: 500 ms. Check `step`: from the push press (`EV key push`) to row 0's `S=` 500 ms later, and from a turn's last gross edge to its row 0 500 ms later; `encoder` judges the rate after the turn.
+- **R15** The push switch toggles the step between 1 mL/h and 10 mL/h per quarter step, shown as `S= 1` or `S=10`; bounce must not toggle it twice; a turn then moves the rate by the current step per quarter step. Limit: 500 ms. Check `step`: from the push press (`EV key push`) to row 0's `S=` 500 ms later, and from a turn's last quarter step's first line change (its bounce follows) to its row 0 500 ms later; `encoder` judges the rate after the turn.
 
 <!-- example E5 -->
 E5: one latch episode: occlusion trips, becomes active and annunciated, clears before acknowledge, and the acknowledge clears the latch:
@@ -275,7 +273,7 @@ A red `build` or `host-tests` ends the run: no simulation runs and the rest are 
 
 `S flow reservoir pressure air battery` is the pump state; `EV key <name> <hold_us>` a key press and hold in us; `EV turn <dir> <counts>` a turn (+1 clockwise, -1 counter-clockwise, quarter steps); `IN <bit> <value>` an input edge; `D <row> <col> <n> <text>` a display write; `BZ 0|1`, `LAMP 0|1` output edges; `STAMP` every 100 ms; `END` at plan end. The firmware cannot write `panel.log`.
 
-A run is stopped after 80 s of processor time. Wait with `mp_sleep_us`; a loop that waits by reading the clock or the inputs, without sleeping, is stopped before half of the plan and fails `run-completes`. A run stopped from half on is void: run it again. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
+Wait with `mp_sleep_us`; a loop that waits by reading the clock or the inputs, without sleeping, is stopped before half of the plan and fails `run-completes`. A run is stopped after 50 s of processor time. A run stopped at this limit fails when your firmware used it up: less than a quarter of the run was reached (a loop that reads a register or the clock again and again slows the emulation that much, also when it is short), your processor was found busy for more than 60 % of the time, or the run got stuck later in a loop that never sleeps, for example one of resets. Otherwise it is not judged: the grading machine was probably busy, so run it again. A reset of the chip starts your firmware again from flash and keeps the RAM; the plant, the display content and the log carry on, and the run is not restarted. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## What the twin cannot see
 

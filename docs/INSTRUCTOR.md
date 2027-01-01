@@ -10,9 +10,9 @@ How the scenario is built is in [SCENARIO.md](SCENARIO.md), hints in [hints.md](
 | `build` | the compiler exit code and the ELF fetched from the sandbox (`trusted/tools/grade.py`) | the build compiler, in the sandbox | No. No ELF, no pass | A build error ends the run before the host suite and the simulation |
 | `host-tests` | raw values of the compiled pure functions from the host suite (`labkit.hostjudge`, `firmware/tests/test_pure.c`) | the host suite runner | Yes, its own answers; weight 1, in-process forgeable | The functions are also exercised by the run checks through `panel.log` |
 | `trusted-inputs` | SHA-256 manifest of the grader's files `src/main.c`, `src/mp_io.c`, `include/medpanel.h`, `include/mp_pure.h`, `prj.conf`, the overlay and `CMakeLists.txt`, before and after the build (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | the grader's manifest | No. Grader files are restored before the build and hashed outside it | Changes to the given files have no effect and fail the check |
-| `run-completes` | `panel.log` lines `100000 STAMP`, `STAMP` every 100 ms and `END`, plus `PANEL_PLANT_FINISHED` in `renode.log`, Renode's exit code and processor time (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | PanelPlant and Renode, through `labkit.completion` | No. They can end a run early, and then fail | The plan must reach its end, with the marker, inside the 80 s processor budget |
-| `encoder` | row 0 at each turn's settle instant in `panel.log` (R1) | PanelPlant writes `panel.log` from the firmware's display writes; `panel.evaluate` reads it | Yes, in part: its display writes | Row 0's set rate must follow the decoded quarter steps times the current step, including turns during an alarm |
-| `step` | row 0 `S=` after each push press plus 500 ms and at each turn's settle in `panel.log` (R15) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display writes | The push switch must toggle the step once per press with bounce ignored |
+| `run-completes` | `panel.log` lines `100000 STAMP`, `STAMP` every 100 ms and `END`, plus `PANEL_PLANT_FINISHED` in `renode.log`, Renode's exit code and processor time (`trusted/tools/grade.py`; `docs/TRUSTED.md`) | PanelPlant and Renode, through `labkit.completion` | No. They can end a run early, and then fail | The plan must reach its end, with the marker, inside the 50 s processor budget and under the 60 % busy limit at the pace marks |
+| `encoder` | row 0 500 ms after each turn's last quarter step's first line change in `panel.log` (R1) | PanelPlant writes `panel.log` from the firmware's display writes; `panel.evaluate` reads it | Yes, in part: its display writes | Row 0's set rate must follow the decoded quarter steps times the current step, including turns during an alarm |
+| `step` | row 0 `S=` after each push press plus 500 ms and at each turn's deadline in `panel.log` (R15) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display writes | The push switch must toggle the step once per press with bounce ignored |
 | `status` | row 0 after every flow change in `panel.log` (R2) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display writes | Row 0 must show the measured flow the plant last gave |
 | `alarm` | row 1 in each solo window and each clear window in `panel.log` (R3) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display writes | Row 1 must show each raw condition and clear when none holds |
 | `priority` | row 1 in overlap windows in `panel.log` (R3, R6) | PanelPlant writes `panel.log`; `panel.evaluate` reads it | Yes, in part: its display writes | The highest-priority annunciated condition must be shown, including after an acknowledge |
@@ -34,8 +34,10 @@ A run is void when the grader's own side failed: `panel.log` lacks a line the pl
 event, an input edge, a pump state, `END`), Renode crashed or hit the wall clock, the sandbox could not be set up, or the
 grader raised an error. The report then says so and no check counts. A void run says nothing about the firmware: start it again.
 
-Not void: a processor budget used up before half of the plan (`run-completes` fails and says how far the run came), and
-anything the firmware owes and does not write, such as a row, a buzzer edge or a lamp edge.
+Not void: a processor budget used up by firmware that was awake (less than a quarter of the plan reached, the processor
+busy over 60 % at a pace mark, or a sleep lost later in a loop that never sleeps, for example resets) fails `run-completes`
+and says why; a stop from half of the plan on with low shares is void. A firmware duty it does not write, such as a row,
+a buzzer edge or a lamp edge, also fails.
 
 ## Margins
 

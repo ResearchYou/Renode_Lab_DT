@@ -228,7 +228,7 @@ def test_t4_examples_e5_e6_log_lines():
 # T5: required terms, ASCII only, no TODO outside the starter sentence, no placeholder,
 # level 1 names no level 2 check id and none of R5..R14.
 TERMS_1 = ["quarter step", "detent", "quadrature (A and B)", "contact bounce", "debounce",
-           "trip threshold", "raw condition", "priority (H, M, L)", "settle"]
+           "trip threshold", "raw condition", "priority (H, M, L)"]
 TERMS_2 = TERMS_1 + ["clear threshold", "hysteresis", "minimum duration", "active", "latch",
                      "annunciated", "acknowledge", "silence", "re-sound", "half-period"]
 
@@ -365,3 +365,16 @@ def test_no_run_starts_an_alarm_while_a_silence_is_running():
         assert len(silences) == 1, seed
         onsets = [a for c in panel.CONDS for a, _ in panel._intervals(samples, plan["end"], c, "active")]
         assert not [a for a in onsets for t in silences if t <= a <= t + panel.SILENCE_MAX], seed
+
+
+@pytest.mark.parametrize("level", (1, 2))
+def test_t9_budget_reset_and_glossary(level):
+    body = text(level)
+    terms = terms_of(body)
+    assert "gross edge" not in terms and "settle" not in terms
+    assert "gross edge" not in body
+    assert "last quarter step's first line change" in body
+    assert "A reset of the chip starts your firmware again from flash and keeps the RAM" in body
+    assert "less than a quarter of the run was reached" in body
+    assert "busy for more than 60 % of the time" in body
+    assert f"{grade.CPU_BUDGET_S[level]} s of processor time" in body

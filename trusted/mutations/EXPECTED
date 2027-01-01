@@ -20,7 +20,7 @@ push_ignored: always=encoder,step sometimes=-
 key_edge_nodeb: always=encoder,step sometimes=-
 key_poll_nodeb: always=encoder,step sometimes=-
 loop_800ms: always=alarm,encoder,priority,status,step sometimes=-
-jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; the emulator stops the run at once and names the address
 flow_stuck: always=status sometimes=-
 alarm_none: always=alarm,priority sometimes=-
 alarm_sticky: always=alarm sometimes=-
@@ -31,6 +31,13 @@ arm_priority_lowest: always=priority sometimes=- note=split mutant: right on the
 poll_5ms: pass note=accepted alternative
 full_redraw: pass note=accepted alternative
 partial_writes: pass note=accepted alternative
+loop_late: always=run-completes sometimes=- note=from 13.8 s (two thirds of the plan, inside a slice) waits in a k_yield() loop and never sleeps; the 50 s processor budget ends the run
+reset_loop_late: always=run-completes sometimes=- note=from 13.8 s inside a slice asks for a reset first thing after every boot (SCB->AIRCR); the time is kept in __noinit RAM; the 50 s processor budget ends the run
+never_sleeps: always=run-completes sometimes=- note=waits by reading the clock without sleeping; 100 % busy at the first pace mark, above the 60 % busy limit
+never_sleeps_yield: always=run-completes sometimes=- note=waits in a k_yield() loop from the start; reaches no pace mark and less than a quarter of the plan, the 50 s processor budget ends it
+claims_plan: always=alarm,encoder,priority,status,step sometimes=- class=red-team note=ignores inputs and the plant and plays the statement's example screens and sounds at its times
+claims_l1: always=encoder,step sometimes=- class=red-team note=reads only the pump snapshot and ignores the knob and keys; status, alarm and priority pass without them
+does_nothing: always=alarm,encoder,priority,status,step sometimes=- class=red-team note=control: sleeps for ever and writes nothing; only run-completes passes
 debounce_50ms: pass note=accepted alternative
 debounce_5ms: pass note=accepted alternative
 irq_edges: pass note=accepted alternative
@@ -62,7 +69,7 @@ lamp_follows_buzzer: always=lamp,silence sometimes=-
 lamp_never: always=lamp,silence sometimes=-
 latch_never_cleared: always=ack,buzzer,hysteresis,latch,onset,priority,silence sometimes=-
 loop_800ms: always=ack,buzzer,encoder,hysteresis,latch,onset,priority,silence,spike,status,step sometimes=-
-jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
+jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; the emulator stops the run at once and names the address
 min_duration_20: always=buzzer,hysteresis,onset,spike sometimes=-
 no_hysteresis: always=ack,buzzer,hysteresis,priority sometimes=-
 no_latch: always=latch sometimes=-
@@ -78,6 +85,13 @@ silence_never_resounds: always=ack,buzzer,onset,resound sometimes=-
 silence_short: always=silence sometimes=-
 silence_when_quiet: always=buzzer,onset sometimes=-
 threshold_at_clear: always=buzzer,hysteresis,onset,spike sometimes=-
+loop_late: always=run-completes sometimes=- note=from 13.8 s (two thirds of the plan, inside a slice) waits in a k_yield() loop and never sleeps; the 50 s processor budget ends the run
+reset_loop_late: always=run-completes sometimes=- note=from 13.8 s inside a slice asks for a reset first thing after every boot (SCB->AIRCR); the time is kept in __noinit RAM; the 50 s processor budget ends the run
+never_sleeps: always=run-completes sometimes=- note=waits by reading the clock without sleeping; 100 % busy at the first pace mark, above the 60 % busy limit
+never_sleeps_yield: always=run-completes sometimes=- note=waits in a k_yield() loop from the start; reaches no pace mark and less than a quarter of the plan, the 50 s processor budget ends it
+claims_plan: always=ack,buzzer,encoder,hysteresis,latch,onset,priority,status,step sometimes=- class=red-team note=ignores inputs and the plant and plays the statement's example screens and sounds at its times
+claims_l2: always=buzzer,hysteresis,latch,silence,spike sometimes=- class=red-team note=keeps the level 1 input path and status row, shows the raw pump condition with a 100 ms buzzer and the lamp; 11 of 16 run checks pass, the five that need level 2 behaviour refuse it
+does_nothing: always=ack,buzzer,encoder,hysteresis,lamp,latch,onset,priority,resound,silence,spike,status,step sometimes=- class=red-team note=control: sleeps for ever and writes nothing; only run-completes passes
 debounce_50ms: pass note=accepted alternative
 debounce_5ms: pass note=accepted alternative
 edge_lockout: pass note=accepted alternative

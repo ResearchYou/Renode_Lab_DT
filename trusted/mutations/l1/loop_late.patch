@@ -1,0 +1,28 @@
+Level: 1
+Base: reference
+Why: from two thirds of the plan on (13.8 s, inside a slice) waits in a loop that calls k_yield() and never sleeps again; the 50 s processor budget ends the run
+
+--- a/src/medpanel.c
++++ b/src/medpanel.c
+@@ -4,6 +4,9 @@
+ 
+ #include <medpanel.h>
+ #include <mp_pure.h>
++#include <zephyr/kernel.h>
++
++#define LATE_AT_US 13800000u
+ 
+ #define RATE_INIT 60
+ #define RATE_MIN 10
+@@ -120,6 +123,11 @@
+ 			mp_sleep_us((uint32_t)left);
+ 		}
+ 		now = mp_now_us();
++		if (now >= LATE_AT_US) {
++			for (;;) {
++				k_yield();
++			}
++		}
+ 		process_inputs(mp_input_read(), (int32_t)now);
+ 		mp_pump_read(&p);
+ 		bool flags[4];
