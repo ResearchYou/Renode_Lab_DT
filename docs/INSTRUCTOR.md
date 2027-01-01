@@ -42,7 +42,7 @@ a buzzer edge or a lamp edge, also fails.
 ## Margins
 
 How far the reference stays from every numeric limit of `panel.evaluate`, from 200 plans per level that were not used to set a
-limit and from the reference rows on Renode (images `mp16-l1` and `mp16-l2`). `tests/margins.py` writes this table and
+limit and from the reference rows on Renode (images `mp18-l1` and `mp18-l2`). `tests/margins.py` writes this table and
 `docs/margins.json`. `priority`, `latch` and `lamp` read a state 400 or 500 ms after an event; row 1, buzzer and lamp are
 written in one pass, so the delay in the rows of `alarm`, `onset` and `ack` is theirs too. `hysteresis` and `spike` are exact.
 

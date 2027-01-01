@@ -176,7 +176,7 @@ Every design was flown at seeds 1 and 2 (`~/lab-runs/mp15mx/`): no row differs f
 reference's `panel.log` of seed 1 is the same byte for byte in two runs at each level. A row took 59 s at the most, on one
 CPU with the cluster loaded, and 960 MiB. The level 2 starter, whose host suite is green, fails the nine checks that hint 1 names.
 
-## Images of record `mp16-l1` and `mp16-l2`, built from commit `c5a4e9a7`
+## Images `mp16-l1` and `mp16-l2`, built from commit `c5a4e9a7`
 
 | Level | Tag | Digest | Rows flown |
 |---:|---|---|---|
@@ -187,3 +187,17 @@ They replace `mp15-l1` and `mp15-l2`: labkit 1.8.0, the memory the board does no
 neither RAM nor flash fails `run-completes` at once (`jump_to_nowhere`), and both statements say what twelve sessions had asked.
 Every design flew at seeds 1 and 2 (`~/lab-runs/mp16mx/`): no row differs from `EXPECTED`, none was void. A row took 52 s at
 the most, on one CPU with the cluster loaded, and 927 MiB.
+
+## Images of record `mp18-l1` and `mp18-l2`, built from commit `8041ff6a`
+
+| Level | Tag | Digest | Rows flown |
+|---:|---|---|---|
+| 1 | `renode-lab/medpanel:mp18-l1` | `sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d` | 80: 24 wrong firmwares fail a check of the run, 12 accepted designs and the reference pass |
+| 2 | `renode-lab/medpanel:mp18-l2` | `sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5` | 114: 40 wrong firmwares fail a check of the run, 13 accepted designs and the reference pass |
+
+They replace `mp16-l1` and `mp16-l2`: labkit 1.14.0 with a busy limit of 60 %, a processor budget of 50 s instead of 80 s (the dearest
+accepted design, `irq_edges`, takes 16.3 s), a loop that begins late (`loop_late`, `reset_loop_late`) fails instead of being void, and
+four programs that claim a working panel without reading it (`claims_*`). Every design flew at seeds 1 and 2 (`~/lab-runs/mp18mx/`): no
+row differs from `EXPECTED`, none was void. The reference's `panel.log` of seed 1 is byte for byte that of `mp16`, and the same in two
+runs. The late rows start at 13.8 s and are stopped at 14.5 s, 70 % of the plan. A row took 92 s at the most, on one CPU with the
+cluster loaded, and 975 MiB.
