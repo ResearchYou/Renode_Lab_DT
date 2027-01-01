@@ -87,7 +87,8 @@ for example one of resets); it is void otherwise.
 | 2 | `poll_yield` (`k_yield`) | 100 % | 90 % | 56.323 to 62.482 | 57.361 to 66.086 |
 | 2 | `commutation_polled_1ms` (wrong, sleeps) | 1.77 % | 90 % | 21.885 to 23.381 | 22.238 to 24.554 |
 
-Values are over both mt09 proof batches (`mt09-k19-l1/-l2` with budgets 60/150 and the final
+The images of record are `mt10-l1` and `mt10-l2` (`a27a6d86`, labkit 1.10.0); their whole matrix agrees with this table
+([MEASUREMENTS](MEASUREMENTS.md), last section). Values are over both mt09 proof batches (`mt09-k19-l1/-l2` with budgets 60/150 and the final
 `mt09-k19b-l1/-l2` with 80/180); the final batch is the proof of record. `never_sleeps` stopped
 with exit 155 (busy limit) at 1.6 s of 8.102 s at level 1 on the final image and at 1.1 s of
 10.992 s at level 2; `poll_yield` stopped at exit 152 (the 80 s processor budget) after 1.6 s

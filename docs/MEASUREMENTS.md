@@ -627,3 +627,23 @@ not turn named checks into "busy".
 | 2 | `limit_off_until_look@s2` | pass | `-` | 5.55 % | 90 % | 56.123 | 58.458 |
 | 2 | `limit_every_200us@s1` | pass | `-` | 5.67 % | 90 % | 53.607 | 54.854 |
 | 2 | `limit_every_200us@s2` | pass | `-` | 5.71 % | 90 % | 55.637 | 57.346 |
+
+# mt10: the images of record on labkit 1.10.0 (1 January 2027)
+
+`renode-lab/steadycut:mt10-l1` `sha256:a602e933b22d0f66ff36adcc01a86fceb8a4c42b804a36b2d68c35199cd32244` and `mt10-l2`
+`sha256:dbcced4dee4e60e0db6babffe9c22f87eb27c7f944d518e749c05530387a833c`, built from `a27a6d86`. The whole pack
+(`tests/pack_rows.py --part record`) flew on them, `~/lab-runs/mt10mx`: 67 and 95 rows, no void, no mismatch against
+`EXPECTED`. The reference passes at seeds 1 to 20 of both levels; its `motor.log` at seed 1 is byte for byte that of the images
+before (`mt08/margins-l1`, `-l2`) and that of its second run. No margin of a motor check moved (margins.json); the smallest is
+33.8 % (`peak-current`, level 2).
+
+| Level | Row | Processor s | How it ends |
+|---|---|---:|---|
+| 1 | reference, 20 seeds | 18.5 to 23.3 | passes |
+| 1 | dearest accepted design, `speed_law_in_handler@s1` | 24.1 | passes, a third of 80 s |
+| 1 | `never_sleeps` | 65.6 and 75.0 | 1.6 of 8 s, busy 100 %, limit 90 % |
+| 1 | `poll_yield` | 80.1 | 1.4 and 1.5 of 8 s, budget used up while awake |
+| 2 | reference, 20 seeds | 25.9 to 33.1 | passes |
+| 2 | dearest accepted design, `limit_every_200us@s1` | 56.5 | passes, a third of 180 s |
+| 2 | `never_sleeps`, `poll_yield` | 40.9 to 61.5 | 1.1 of 11 s, busy 100 % |
+| 1, 2 | `jump_to_nowhere` | 10.4 to 12.3 | 3.0 s, the address is named |

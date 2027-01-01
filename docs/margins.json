@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "7ce5faac",
+ "commit": "a27a6d86",
  "image": [
-  "steadycut:mt07-l1",
-  "steadycut:mt07-l2"
+  "steadycut:mt10-l1",
+  "steadycut:mt10-l2"
  ],
  "margins": [
   {
@@ -16,7 +16,7 @@
    "worst": 25,
    "worst_draw": "seed 3",
    "draws": 20,
-   "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
    "margin": 0.875
   },
   {
@@ -29,7 +29,7 @@
    "worst": 2.14,
    "worst_draw": "seed 16",
    "draws": 20,
-   "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
    "margin": 0.786
   },
   {
@@ -42,7 +42,7 @@
    "worst": 3.84,
    "worst_draw": "seed 5",
    "draws": 20,
-   "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
    "margin": 0.52
   },
   {
@@ -55,7 +55,7 @@
    "worst": 983,
    "worst_draw": "seed 12",
    "draws": 20,
-   "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
    "margin": 0.9508
   },
   {
@@ -68,7 +68,7 @@
    "worst": 0.0203,
    "worst_draw": "seed 17",
    "draws": 20,
-   "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
    "margin": 0.9594
   },
   {
@@ -77,12 +77,12 @@
    "quantity": "processor seconds of a run",
    "unit": "s",
    "sense": "max",
-   "limit": 95.0,
-   "worst": 18.397,
-   "worst_draw": "seed 20",
+   "limit": 80.0,
+   "worst": 23.336,
+   "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
-   "margin": 0.8063
+   "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
+   "margin": 0.7083
   },
   {
    "check": "commutation",
@@ -94,7 +94,7 @@
    "worst": 25,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.875
   },
   {
@@ -107,7 +107,7 @@
    "worst": 1.24,
    "worst_draw": "seed 9",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.876
   },
   {
@@ -120,7 +120,7 @@
    "worst": 0.49,
    "worst_draw": "seed 3",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.9387
   },
   {
@@ -133,7 +133,7 @@
    "worst": 719,
    "worst_draw": "seed 15",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.964
   },
   {
@@ -146,7 +146,7 @@
    "worst": 5.955,
    "worst_draw": "seed 14",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.3383
   },
   {
@@ -159,7 +159,7 @@
    "worst": 7760,
    "worst_draw": "seed 3",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.612
   },
   {
@@ -172,7 +172,7 @@
    "worst": 60273,
    "worst_draw": "seed 15",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.5982
   },
   {
@@ -185,7 +185,7 @@
    "worst": 2,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.9996
   },
   {
@@ -198,7 +198,7 @@
    "worst": 458,
    "worst_draw": "seed 15",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.9908
   },
   {
@@ -211,7 +211,7 @@
    "worst": 0.0199,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
    "margin": 0.9602
   },
   {
@@ -220,12 +220,12 @@
    "quantity": "processor seconds of a run",
    "unit": "s",
    "sense": "max",
-   "limit": 155.0,
-   "worst": 20.9,
-   "worst_draw": "seed 15",
+   "limit": 180.0,
+   "worst": 33.131,
+   "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
-   "margin": 0.8652
+   "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
+   "margin": 0.8159
   }
  ],
  "not_numeric": [
