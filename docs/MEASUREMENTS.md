@@ -328,3 +328,18 @@ words. The whole matrix flew: 142 rows, none void. All 23, 18 and 9 mutants fail
 
 20 seeds of the reference a level (`~/lab-runs/uv20s` beside the matrix): all pass, and the 52 worst values and their draws are those of
 `uv18`. At seeds 1 and 2 every evidence file is that of `uv18` to the byte. Processor time of a run: 122 to 167, 138 to 213 and 190 to 288 s.
+
+## The green wave accepts what the grid rule accepts (uv21)
+
+Images `uv21-l1..l3` from `1becacc3`: the green band may begin up to 8 ms after the platoon (until now not after it at all), and a green
+cut at exactly the stated minimum of 1000 ms is accepted at levels 2 and 3; labkit and statements are those of `uv20`. The whole matrix
+flew: 146 rows, none void. All 23, 18 and 9 mutants fail a check of the run, the pass rows pass, mismatch 0.
+
+Every line of the [prediction](uv21-prediction.md) came true. `grid_edge` (controller 0 is 3 ms early, the others 3 ms late) passes at
+both seeds of levels 2 and 3; its band begins 3.7 to 4.4 ms after the platoon and MAIN is at most 4.2 ms off the grid (limit 5).
+`ranges_low` cuts greens at 1000 ms and passes. `slew_too_fast` still passes `green-wave` at seed 2 and fails two other grid checks.
+
+20 seeds of the reference a level (`~/lab-runs/uv21s` beside the matrix): all pass, and the 52 worst values and their draws are those of
+`uv20`. New are the two rows of the band's start: 1.1 and 1.3 ms before the platoon at the worst. At seeds 1 and 2 every evidence file is
+that of `uv20` to the byte. Processor time of a run: 121 to 150, 129 to 164 and 191 to 233 s; the most ever taken is still `uv20`'s, on a
+full cluster.
