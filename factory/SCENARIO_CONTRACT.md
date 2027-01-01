@@ -132,7 +132,12 @@ below holds and the evidence is in the branch.
   grader and not the firmware. The instruction count of the processor starts at zero at each reset: a check that reads it adds
   up in the bench and takes an interval with a reset in it as busy (`BusPeer.Load` of TurnKeeper).
 - **A loop that begins late has a row** (`reset_loop_late`), begun inside a slice and not at a mark, and the row fails: void is
-  the answer "run it again", for ever. labkit 1.11.0 is the first that finds it (`completion.turned_dear`).
+  the answer "run it again", for ever. labkit 1.11.0 is the first that finds it (`completion.turned_dear`), 1.12.0 also finds
+  a loop that is awake but cheap (`fell_awake`). Both want half of the budget spent after the loop began, so the prediction
+  carries the sum: processor seconds a virtual second of such a loop (a flown row), times what is left of the plan, against
+  the budget. An awake STM32F4 costs 3 s a virtual second, one around `k_yield()` 60 s, one that resets first thing after
+  every boot about 100 s; only the last two use up three times the reference in a third of a short run (TideMark). The grader
+  asks `completion.judge` before any rule of its own voids a budget stop (UndaVerde voided both rows until `uv22`).
 - The twin has no memory the board lacks. Renode's `stm32f4.repl` maps 256 MiB at 0x60000000 (`fsmcBank1`) and two writable ROM
   banks (`rom1`, `rom2`), all writable and executable: a wild jump slides through zeros until the pod is killed for its memory
   (UndaVerde at 1.4 and at 3 GiB), a wild pointer writes there unseen, and state kept there outlives a power cut. The script takes them away after the

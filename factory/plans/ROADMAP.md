@@ -407,5 +407,9 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > New scenarios, 1 Jan 09:00: **RailLock** (C11) is being specified (`w334`). **StreamGate** (C10): the probe says the twin can judge it
 > (`factory/spikes/stream-probe/README.md`: 20 ms against 10 s between the right designs and a blocking send), with one limit: from eight
 > datagrams back to back on the Ethernet model loses or swaps some, so at most four go out together; its specification is out (`w340`).
-> **HelioCharge** (C7): a feasibility probe is out (`w339`): ADC, PWM and a panel model, the first scenario judged by energy.
-> Order of building: RailLock, then StreamGate; HelioCharge only if the probe separates the designs.
+> **HelioCharge** (C7), 1 Jan 11:59: **GO with limits** after the second probe (`64163bb4`): the smallest harvest of the windows after each change
+> of the sky, two panels, limit 0.95, 3 s and 2 s to react. Specification and host model next (`w352-helio3`). Open for it: why single
+> draws kill three sweep settings and 5 % of `pnov_steady`; the higher maximum must lie in the lower half at least once a run.
+> **StreamGate** (C10), 1 Jan 11:53: judge repaired and in the hub; build step 1 is `w351-sg04` (bench board, capture, first risk: 50 ms beside a 12 s stall).
+> **RailLock** (C11), 1 Jan 12:01: second host model in review's last round (`rl03`); build step 1 is `w350-rl04` (the yard in C#).
+> Order of building: RailLock and StreamGate side by side (different boards, different trees), then HelioCharge.
