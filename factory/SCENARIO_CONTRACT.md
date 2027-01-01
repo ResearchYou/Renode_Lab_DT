@@ -253,6 +253,8 @@ differs; a regression run, which carries nothing). A real submission that passed
 - **Rule 10a, the slowest allowed design, already in the host model.** Where the statement gives a reaction time, the accepted
   designs hold one that sleeps that long and then looks at everything, once in each order of handling, and one that answers 5 ms after its
   other outputs. A duty counts from its trusted cause, never from the firmware's answer (RailLock: refused on 20 of 20 seeds).
+  Its looks start at a phase drawn for each run: on one grid with the plan the model never shows two looks between two
+  events (StreamGate's `look40_udp_first` passed 2,000 of 2,000 model runs and failed its first three flights, 1 Jan).
   Two events nearer than the reaction time have no single right answer: the judge takes both, or the plan keeps them apart.
   (StreamGate's first five accepted designs all answered within 0.6 ms; a server that looked once a millisecond
   failed 31 of 40 flights under a limit of 50 ms, 1 Jan.)
