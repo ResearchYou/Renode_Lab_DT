@@ -31,3 +31,13 @@ hint). The one that could fail a right firmware, `green-wave` stricter than R9, 
 2. Define "slew" and "no reflection" in the glossary, and say whether the time in SYNC is that of
    the first byte sent or of the last one received.
 3. The failure text of `green-wave` should name the controller that is late or early, and by how much.
+
+## Harness
+
+1. labkit 1.10.0 (this image is on 1.9.0) tells a loop that began late in the run. Its text says "the budget is
+   three times the dearest accepted design"; here it is 1.5 times (230, 315 and 425 s against 167, 213 and
+   288 s), on purpose: a `k_yield()` loop is told after four to seven minutes, not after fourteen. Move when
+   the kit takes the factor from the scenario.
+2. A loop that begins at 40 of 60 s is void each time on either kit: no finished slice is over the limit in total,
+   and each awake slice costs less than half of the budget. The kit knows the last slice's own share (`busy_last`)
+   and should judge by it.
