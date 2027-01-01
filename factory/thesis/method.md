@@ -6,7 +6,7 @@ with the code it judges [@mares2021security], and so are simulated students who 
 [@nguyen2025synthesizing]. This lab claims three things that we did not find in the cited work:
 
 1. We use mutants, seed and phase sweeps of a correct solution, and simulated readers, one of them hostile,
-   on the *same* graders of emulated firmware (ten scenarios, eight of them with readers), and keep a dated
+   on the *same* graders of emulated firmware (27 scenarios, all of them with readers), and keep a dated
    record of what each found and missed; the studies we found examine one instrument at a time [@prasad2022making],
    [@zhong2025cognitive].
 2. We mutate the *starter* as well as the reference, to find a pass that is shorter than the lesson, where
@@ -25,11 +25,10 @@ with the code it judges [@mares2021security], and so are simulated students who 
 - One small pilot with students (GhostTag) left opinions and no measurements, so nothing here measures difficulty, time or learning.
 - No verdict was compared with physical hardware. In the strict sense the lab is a digital model and
   not a digital twin [@pfeiffer2025towards].
-- Most tasks have one reference. A correct solution of another design may be rejected, and only AquaLine
-  and YubiKey have had independent correct designs in their run packs so far.
+- A correct solution of another design may still be rejected. 316 right programs beside the references pass on the images of record, but
+  the same kind of model wrote them, and four levels have none.
 - The rules changed while the scenarios were being tested, so early and late results are not comparable.
-- Many repairs of 25 December were tested only on a host simulation written by the author of the repair.
-  [unmeasured-claims.md](unmeasured-claims.md) lists what still needs a run.
+- [unmeasured-claims.md](unmeasured-claims.md) lists the claims that no run supports yet.
 
 The daily work follows from this. A correct solution (the *reference*) must pass under every condition
 the lab can draw. Wrong solutions (*mutants*) must fail, each for the reason it was built for. Readers who
@@ -44,7 +43,7 @@ previous rules let a defect through. Section 1 lists the incidents; sections 2 t
 `~/lab-reports/20261224/` on the lab host, outside this repository. `S:n` is a line of
 [STATUS](../plans/archive/STATUS-202612.md), `Q/<name>` a report in `~/lab-reports/20261225/`, and `runs/<path>` a run
 directory under `~/lab-runs/`, both also on the lab host. A bare hash is a commit of this repository or of
-the scenario's branch. Line numbers are those of commit 27d41db. Dates are in 2026.
+the scenario's branch. Line numbers are those of commit 27d41db; the ledger only grows, so later lines keep theirs. Dates without a year are in 2026.
 
 ## 1. From incident to rule
 
@@ -102,6 +101,32 @@ emulator, rows 29 to 34 about graders, rows 35 to 37 about our own tools.
 Rows 30, 31, 33 and 34 were found by reading evidence and logs and asking what they prove, and row 32 by an
 attack written on purpose. The matrices, sweeps and persona rounds before had not shown them. The platform
 incidents share another pattern: a run that did not happen looked like a result, or like nothing at all.
+
+### Incidents from 26 December to 1 January
+
+Most graders passed every item of the contract in these days, so the incidents are of another kind: a right program refused, a verdict that
+was no verdict, a model that agreed with itself. Evidence is given as lines of the ledger.
+
+| # | What happened, with the number | How it was noticed | Rule or code it produced | Evidence |
+|---|---|---|---|---|
+| 38 | **Memory the chip does not have** (YubiKey). Renode's STM32F4 has 256 KiB of SRAM, the chip 128. The script that stands for a power cut filled 128, so firmware that keeps its counter above them remembers it. Written as an attack it passed 32 of 32 checks on the image of record | An audit of the platform file against the data sheet | A power cut fills all memory the emulator maps; `upper_ram` is a row wherever power is cut | L:5361 |
+| 39 | **A jump to nowhere took the grader's memory** (UndaVerde). The platform file maps 256 MiB of executable memory the board lacks; four processors slid through zeros until the pod was killed, without a line in any log: a void run for a fault of the firmware | A proof of three rows before the matrix | Graded scripts unregister that bank; `jump_to_nowhere` is a row of every scenario | L:5296-5299 |
+| 40 | **"Not judged" in the suite, judged in the run** (CargoLog). The host suite left one kind of torn page open. Five page checks written independently as right ones disagreed with the run on some of them and would have failed it in up to 12 of 60 draws | Reading both lists side by side | What a suite leaves open is looked up in the run checks; right programs are written from the statement before the model is opened | L:5492 |
+| 41 | **Checks that pass with nothing to judge** (SlideStage). The untouched starter never answers the first command, the moves after it are skipped, and seven checks passed: 26 of 35 points. Now it gets 9 | The number looked too good for a starter | A check that found none of its situations fails and says what was missing | L:5501 |
+| 42 | **"Run it again", for ever.** A firmware that never sleeps reached 6 of 10 virtual seconds before its budget ended, and a stop in the second half counted as a busy machine: 4 of 4 runs void (TideMark). The same for a loop that begins late and for a loop of resets (TurnKeeper, UndaVerde) | A row of the matrix came back void each time | Four versions of the common kit: the share of awake time, the cost of each slice, the resets. Rows `loop_late` and `reset_loop_late` with their arithmetic written first | L:5569, L:5644, L:5648 |
+| 43 | **A repair that did not work and a report that said it did** (UndaVerde). The worker put the new kit under the grader; a function of the scenario returned before the kit was asked, so both new rows would have been void | The review read the function around the changed lines, not the difference alone | The kit is asked first; three tests hold the order | L:5659 |
+| 44 | **Two runs of one seed differed** (SkyPatch): 6 of 22 pairs. Cut into 500 pieces a run slips in 8 of 150 cases, in one piece in 0 of 150 | Margins of two images compared file by file | Ten pieces in place of a thousand; each tag's first pack has two equal reference rows compared byte for byte | L:5559, L:5574 |
+| 45 | **Regression runs at other seeds** (HALO). Old firmwares flown on a new image gave 12 of 14 verdicts; the tool had not known the name of HALO's seed and let the image draw new ones, for the 17 of 17 that agreed as well | The two that differed | The registry names the key; a record with an unknown seed stops the tool | L:5566 |
+| 46 | **One run in 9,400 void by chance** (GaraVoce): a drawn test value could equal a fixed one and two cases had one name | One void row among 256 | `host_case_survey.py` draws every host suite some thousand times; no other scenario repeats a name | L:5567 |
+| 47 | **A participant's tool showed the wrong level**, in 14 of 25 scenarios. Persona sessions take their files from the image that grades, so no round could see it | A look at the environment a student opens | `ide-check` compares what the tool serves with what the grader holds | L:5494 |
+| 48 | **The instrument misled its readers.** About 40 sessions were told "Permission denied" for an `ls`; one took the terminal for dead | Coding the notes of the sessions | The brief quotes the message and says that the terminal is not broken | L:5592 |
+| 49 | **Four right first runs refused** (UndaVerde), by 0.2 to 0.7 ms. The statement promises the green wave to whoever keeps the grid within 5 ms; the check had 2 ms to spare. Its table of margins showed another comparison of the same check | Reading refused runs in which nothing else was wrong | A row uses up each tolerance the statement gives; the margins table holds every comparison of a check | L:5672, L:5676 |
+| 50 | **A "no" that was the brief's** (HelioCharge). A study found no limit that separates right from wrong. Its right design needed ten seconds to cross the curve, as the brief had asked. With that and two other faults repaired, right designs reach 0.973 or more and wrong ones 0.946 or less | The draw that killed the best design was looked at by hand | Before a "not feasible" is believed, the nearest right design is flown by hand | L:5661 |
+| 51 | **The judge counted from the firmware's answer** (RailLock). In the model all outputs of one look carry one time. A design that answers last, right by every rule, failed on 20 of 20 seeds | A difference of 7 us between model and emulator | Every duty counts from its trusted cause; an accepted design that answers 5 ms late is in every model | L:5680 |
+| 52 | **A model that agreed with itself** (StreamGate). A server that looks every 40 ms passed 2,000 of 2,000 modelled runs and failed its first three emulated ones: plan and looks lay on one 20 ms grid, which hid that it needs two looks. The worker also read a silent server as a slow `send`; the capture and the stack's source showed a full receive pool | The first emulated flights of every accepted design | Looks start at a drawn phase; a cause is shown from a capture or from source before a design is dropped for it | L:5683 |
+
+Six of the fifteen (40, 41, 49 to 52) are graders that would refuse or confuse somebody who had done nothing wrong. A matrix of wrong programs cannot
+show that, however complete: it took right programs by another hand, readers who failed, and the emulator against the model.
 
 ## 2. The scenario contract
 

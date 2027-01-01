@@ -28,7 +28,7 @@ Difficulty, time and learning are not in the list, because the notes do not clai
 | 10 | RAM survives a reset in the emulator as it does on the chip (rows 23, 24) | STM32F4 measured: RAM is kept over `machine Reset` and the scenarios clear it where a power cut is meant. nRF52840 not measured | A `__noinit` counter in a GhostTag tag |
 | 11 | The rule "busy for more than half of the time" (labkit 1.12) blames no right design (new) | 4,000 drawn runs of a model machine, and every accepted design of the scenarios that carry it | The rule on every scenario, each with its slowest accepted design |
 | 12 | A round carried to a later image would have gone the same way if flown (new) | 399 of 403 judged runs repeat, the four others had been refused by a check that was wrong. What a participant does after another message is not known | One round flown twice, on the old image and on the new |
-| 13 | A processor budget stops no honest solution (row 28) | `results/BUDGET-AUDIT.md`: the budget is at least 1.4 times the dearest reference flight of each level audited; the contract asks for three. UndaVerde keeps 1.4 to 1.5 by decision | The dearest accepted persona solution of each scenario against its budget, on a busy node |
+| 13 | A processor budget stops no honest solution (row 28) | `results/BUDGET-AUDIT.md`: the budget is at least 2.4 times the dearest reference flight of each level audited, UndaVerde apart (1.4 to 1.5, by decision); the contract asks for three | The dearest accepted persona solution of each scenario against its budget, on a busy node |
 
 ## 3. Settled since 25 December
 
