@@ -1,14 +1,14 @@
 # UndaVerde: instructor notes
 
-Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv18-l1`, `uv18-l2`,
-`uv18-l3`). A level's starter is the solution of the level below, so hand a level out after the
+Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv20-l1`, `uv20-l2`,
+`uv20-l3`). A level's starter is the solution of the level below, so hand a level out after the
 one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
 |---|---|---|---:|---:|---:|---:|---|
-| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 230 s | 18 | 109 to 136 s | 157 | [hints-l1](hints-l1.md) |
-| 2 | and `frame.c` | 1 x 65 | 315 s | 34 | 132 to 146 s | 172 | [hints-l2](hints-l2.md) |
-| 3 | the same, and `plan_decode` | 1 x 90 | 425 s | 39 | 158 to 190 s | 86 | [hints-l3](hints-l3.md) |
+| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 230 s | 18 | 152 to 212 s | 157 | [hints-l1](hints-l1.md) |
+| 2 | and `frame.c` | 1 x 65 | 315 s | 34 | 170 to 277 s | 172 | [hints-l2](hints-l2.md) |
+| 3 | the same, and `plan_decode` | 1 x 90 | 425 s | 39 | 222 to 362 s | 86 | [hints-l3](hints-l3.md) |
 
 ## When an evaluation fails for time, and when it is void
 
@@ -57,7 +57,7 @@ path and the end marker's random word.
   pass at every level. The bench allows 5 ms beyond each end, for a clock up to 300 ppm off and a
   loop of 1 ms. The flash after RESET is counted from RESET.
 
-## Level 2: the mutants a grader catches (image `uv18-l2`, seeds 1 and 2; the seconds are uv15's)
+## Level 2: the mutants a grader catches (image `uv20-l2`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -78,12 +78,13 @@ fails a run check at both seeds.
 | `ped_not_dark_flash` | `conflict-free`, `no-dark`, `fail-safe-flash` | the same | 141 / 138 |
 | `fault_yellow_steady` | `fail-safe-flash` | the same | 131 / 128 |
 | `tick_changed` | `run-completes`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `fail-safe-flash` | `run-completes`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `green-wave`, `holdover-silence`, `fail-safe-flash` | 85 / 85 |
-| `spin` | `run-completes` | the same | 114 (seed 1, `uv19`) |
+| `spin` | `run-completes` | the same | 108 / 110 (`uv20`) |
+| `poll_yield` | `run-completes` | the same | 354 / 354 (`uv20`) |
 
 `tick_changed` no longer fails `startup-sequence` here: its start-up flash of 2501 ms is inside the 5 ms the bench allows
 beyond a range since `uv17`. At level 1 the same flash lasts 2999 ms.
 
-## Level 3: the mutants a grader catches (image `uv18-l3`, seeds 1 and 2; the seconds are uv15's)
+## Level 3: the mutants a grader catches (image `uv20-l3`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -95,7 +96,8 @@ fails a run check at both seeds.
 | `preempt_never_released` | `pedestrian`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change`, `preemption` | the same | 186 / 167 |
 | `preempt_wrong_direction` | `preemption` | the same | 182 / 171 |
 | `plan_offsets_rotated` | `host-tests`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | the same | 185 / 169 |
-| `spin` | `run-completes` | the same | 118 (seed 1, `uv19`) |
+| `spin` | `run-completes` | the same | 147 / 149 (`uv20`) |
+| `poll_yield` | `run-completes` | the same | 469 / 469 (`uv20`) |
 
 The untouched starter, graded, scores 2 of 34 and 2 of 39: its host suite is red, on the CRC and
 the parser at level 2 and on `plan_decode` at level 3. That is the declared baseline. Run anyway
@@ -109,7 +111,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 2: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv18-l2` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv20-l2` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -134,7 +136,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 3: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv18-l3` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv20-l3` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -185,8 +187,8 @@ and the run checks fail as for the unguarded sibling, at both seeds ([MEASUREMEN
 which is the declared baseline. With `UV_RUN_ANYWAY=1` it also passes `run-completes`, and every
 other run check fails.
 
-## Proven mutants (image `uv18-l1`, seeds 1 and 2)
-22 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
+## Proven mutants (image `uv20-l1`, seeds 1 and 2)
+23 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
 both seeds (the 21st is the on-target one below). The flown table is in [MEASUREMENTS.md](MEASUREMENTS.md). Five change only the control
 loop (`overlap_one_tick`, `bounce_counted`, `request_in_clearance_lost`, `startup_skipped`,
 `startup_no_allred`), as do the tick, spin and configuration block ones: their host suite is green.
@@ -202,7 +204,7 @@ the first run, at levels 2 and 3 three of six did.
 
 ## Margins of the reference
 [margins.json](margins.json), written by `tests/margins.py` from the image's reference runs.
-20 seeds, 1..10 and 50001..50010, through `uv18-l1`. Every worst value and its draw are those of `uv17` and `uv15`.
+20 seeds, 1..10 and 50001..50010, through `uv20-l1`. Every worst value and its draw are those of `uv18`, `uv17` and `uv15`.
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -222,10 +224,11 @@ the first run, at levels 2 and 3 three of six did.
 
 ## Open before release
 - No attack firmware was flown except the never-sleeping loop graded as a participant is (`spin-graded`).
-- No persona round yet on `uv18`, whose statements add what happens after a jump to an address without memory; no round with students.
+- No persona round yet on `uv20`, whose R5 and R6 are worded anew (18 of 18 sessions passed on `uv18`, 31 December); no round with students.
 - The IDE image was not built, so its Run button and quick check are untried.
 - The busy limit reads the share since the start: a loop that begins to poll late in a run may stay under 60 % until the
   processor budget ends the run, which then voids; so does a `k_yield()` loop that begins after the first mark.
-- The budgets of 230, 315 and 425 s are 1.5 times the most the reference took with six pods of `uv18` starting at once
-  (152.3, 207.5 and 281.7 s). Level 3's run has a wall limit of 600 s minus the time already used (637 s would be 1.5 times
+- The budgets of 230, 315 and 425 s are 1.4 to 1.5 times the most the reference took on `uv20` (166.8, 212.9 and 288.0 s, 20 seeds a
+  level on a full cluster); the factory's rule is three times. Who never sleeps is stopped by the busy limit, so a larger budget would
+  only cost time on a `k_yield()` loop: raise it if one reference run is ever void. Level 3's run has a wall limit of 600 s minus the time already used (637 s would be 1.5 times
   its budget).

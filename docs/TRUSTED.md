@@ -362,18 +362,18 @@ band), what was measured and the limit; a level 2 or 3 failure without a text no
 
 ### A run that does not complete ends the evaluation (uv15)
 
-| level | runs | processor budget of a run | wall limit of a run | the most the reference took (uv18) |
+| level | runs | processor budget of a run | wall limit of a run | the most the reference took (uv20) |
 |---|---:|---:|---:|---|
-| 1 | 1 | 230 s | 345 s | 152.3 s |
-| 2 | 1 | 315 s | 472 s | 207.5 s |
-| 3 | 1 | 425 s | what is left of 600 s | 281.7 s |
+| 1 | 1 | 230 s | 345 s | 166.8 s |
+| 2 | 1 | 315 s | 472 s | 212.9 s |
+| 3 | 1 | 425 s | what is left of 600 s | 288.0 s |
 
 A firmware that never sleeps is told by what its processor did, not by the time the emulator took:
 
 - **The busy limit** (`BUSY_LIMIT` in [grade.py](../trusted/tools/grade.py), labkit 1.9.0). The script cuts the run into ten
   slices and notes after each how many instructions every controller has executed. A controller busy more than 60 % of the
   virtual time so far ends the run and fails `run-completes`. The reference is busy 1.3 to 1.5 % of the time.
-- **The processor budget** is 1.5 times the most the reference took. Processor seconds move with the node's load (one firmware
+- **The processor budget** is 1.4 to 1.5 times the most the reference took. Processor seconds move with the node's load (one firmware
   and seed: 148 s in one pod, 179 s in another), so reaching it **voids** the evaluation (`stopped_at_budget`), with one
   exception: a run that reached no mark at all and less than half of its plan fails. A loop around `k_yield()` never sleeps and is
   emulated so slowly that it had come 1.1 virtual seconds after 230 s; no mark ever counts its instructions.

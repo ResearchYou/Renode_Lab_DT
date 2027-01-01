@@ -317,3 +317,14 @@ of 60, 27.0 of 65 and 26.5 of 90 virtual seconds: less than half, so they fail a
 draw moved against `uv17`. Processor time did: 121 to 152, 141 to 207 and 192 to 282 s. The slowest runs of every level are the first of
 the flight, when all pods were busy; the last ones of the same pods took a fifth to a third less. The seed is not the cause: the
 same 20 took at most 147, 179 and 213 s on `uv17`.
+
+## Busy limit, a loop that yields, clearer R5 and R6 (uv20)
+
+Images `uv20-l1..l3` from `c0f46ef1`: labkit 1.9.0, the busy limit of 60 % (INSTRUCTOR.md), the row `poll_yield`, and R5 and R6 in clearer
+words. The whole matrix flew: 142 rows, none void. All 23, 18 and 9 mutants fail a check of the run, the pass rows pass, mismatch 0.
+
+`spin` ends at the first mark after 74 to 112 s of processor time (the whole budget before). `poll_yield` uses the budget, 230, 315 and
+425 s, has come 1.0, 1.5 and 1.5 virtual seconds, and fails.
+
+20 seeds of the reference a level (`~/lab-runs/uv20s` beside the matrix): all pass, and the 52 worst values and their draws are those of
+`uv18`. At seeds 1 and 2 every evidence file is that of `uv18` to the byte. Processor time of a run: 122 to 167, 138 to 213 and 190 to 288 s.
