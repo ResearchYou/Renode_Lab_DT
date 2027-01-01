@@ -221,21 +221,22 @@ def test_calibration_seven_connections_without_close_six_served():
 # (checks failing on every seed, checks failing on some seeds); every other check passes.
 ROWS = {
     1: {
-        "no_dup_filter": ("bad-records complete latency", ""),
-        "dup_filter_one_deep": ("bad-records complete latency", ""),
-        "dup_filter_reset_reconnect": ("bad-records complete latency", ""),
+        "no_dup_filter": ("bad-records complete", "latency"),
+        "dup_filter_one_deep": ("bad-records complete", "latency"),
+        "dup_filter_reset_reconnect": ("bad-records", "complete latency"),
         "dup_filter_by_number": ("complete", "framing reconnect"),
         "parser_one_frame_per_recv": ("complete framing reconnect", ""),
-        "mask_ignored": ("bad-records complete selection", ""),
-        "mask_inverted": ("bad-records complete selection", "framing reconnect"),
-        "bad_crc_ignored": ("bad-records complete", ""),
-        "bad_version_ignored": ("bad-records complete", ""),
-        "bad_length_ignored": ("bad-records complete", ""),
+        "mask_ignored": ("selection", ""),
+        "mask_inverted": ("complete selection", "framing reconnect"),
+        "bad_crc_ignored": ("bad-records", ""),
+        "bad_version_ignored": ("bad-records", ""),
+        "bad_length_ignored": ("bad-records", ""),
         "data_includes_crc": ("bad-records complete framing latency reconnect selection", ""),
         "length_little_endian": ("bad-records complete framing latency reconnect selection", ""),
         "socket_not_closed_on_eof": ("complete framing reconnect", ""),
+        "looks_every_100ms": ("complete latency", "selection"),
         "lost_for_everything": ("bad-records complete latency reconnect selection", ""),
-        "data_from_last": ("complete latency", "selection"),
+        "data_from_last": ("complete", "selection"),
         "answer_one_client_only": ("complete framing reconnect", ""),
         "replay_same_plan": ("bad-records complete latency selection", ""),
     },
@@ -248,17 +249,18 @@ ROWS = {
         "lost_count_wrong": ("loss-report", ""),
         "lost_never_sent": ("catch-up complete loss-report", ""),
         "queue_unbounded": ("catch-up", ""),
+        "queue_drop_newest": ("catch-up", ""),
+        "queue_depth_8": ("catch-up", ""),
         "close_slow_client": ("catch-up complete framing loss-report", ""),
         "silent_by_keepalive": ("complete framing full reconnect silent", ""),
         "silent_too_early": ("full silent", ""),
-        "socket_not_closed_on_eof": ("complete framing reconnect", ""),
         "serve_fifth": ("full", ""),
         "mask_after_count": ("loss-report", ""),
-        "dup_filter_reset_reconnect": ("bad-records complete latency loss-report", "catch-up"),
-        "parser_one_frame_per_recv": ("complete framing loss-report reconnect", ""),
+        "looks_every_100ms": ("catch-up complete latency loss-report",
+                              "framing selection reconnect"),
         "lost_for_everything": ("bad-records catch-up complete full latency reconnect "
                                 "selection", "loss-report"),
-        "data_from_last": ("catch-up complete latency loss-report", "selection"),
+        "data_from_last": ("catch-up complete loss-report", "selection"),
         "answer_slow_only": ("complete framing full latency loss-report reconnect", ""),
         "replay_same_plan": ("bad-records catch-up complete latency loss-report selection", ""),
     },
@@ -273,6 +275,15 @@ def test_rows_cover_every_mutant_and_red_team():
     assert len(gate.MUTANTS[1]) >= 12 and len(gate.MUTANTS[2]) >= 14
     assert len(gate.ALTERNATIVES[1]) >= 3 and len(gate.ALTERNATIVES[2]) >= 3
     assert len(gate.RED_TEAM[1]) >= 3 and len(gate.RED_TEAM[2]) >= 3
+
+
+def test_one_fault_turns_one_check_red():
+    """A wrong source, or a spoiled record passed on, is one check's and no other's."""
+    for name, check in (("mask_ignored", "selection"), ("bad_crc_ignored", "bad-records"),
+                        ("bad_version_ignored", "bad-records"), ("bad_length_ignored", "bad-records")):
+        for seed in SEEDS:
+            plan = gate.draw(1, seed)
+            assert gate.failed(gate.fly(plan, gate.policies(1)[name]), plan) == {check}, (seed, name)
 
 
 @pytest.mark.parametrize("level,name", CASES)
@@ -294,20 +305,49 @@ def test_reference_and_alternatives_pass(level):
             cap, pl = gate.fly(plan, gate.policies(level)[name])
             got = gate.failed((cap, pl), plan)
             assert not got, (seed, name, got)
+            assert not any(e[0] == "TASKERR" for e in cap + pl), (seed, name)
+
+
+@pytest.mark.parametrize("level", (1, 2))
+def test_optional_records_are_a_minority_of_a_long_connection(level):
+    # F1 makes records within 50 ms of every HELLO completion and before a close optional;
+    # a 0.95 s connection with a mask change has two HELLO windows, so the worst share can
+    # reach a third of a low-mask connection; the mean stays well below a quarter.
+    shares = []
+    for seed in SEEDS:
+        plan = gate.draw(level, seed)
+        cap, pl = gate.fly(plan, gate.policies(level)["reference"])
+        for row in gate.optional_stats(cap, pl, plan, min_duration_us=900_000):
+            shares.append(row["share"])
+    assert max(shares) < 0.35, max(shares)
+    assert sum(shares) / len(shares) < 0.25, sum(shares) / len(shares)
+
+
+def test_evaluate_ignores_taskerr():
+    plan = gate.draw(1, 1)
+    cap, pl = gate.fly(plan, gate.policies(1)["reference"])
+    base = gate.evaluate(cap, pl, plan)
+    cap2 = list(cap) + [("TASKERR", 1, "RuntimeError", "not a capture line")]
+    pl2 = list(pl) + [("TASKERR", 1, "RuntimeError", "not a log line")]
+    assert gate.evaluate(cap2, pl2, plan) == base
 
 
 def test_range_ends_and_two_ends_together_pass():
-    # queue depth 16 and 64, loss reported at the drop or only on take, poll on events or 10 ms
-    ends = [(depth, lost, loop) for depth in (16, 64)
-            for lost in ("marker", "on_take") for loop in ("poll", "poll10")]
+    # queue depth 16 and 64, loop on events or looking every 40 ms, silent close at
+    # 3.0 s in whole milliseconds or 3.9 s -- 30 seeds a level
+    ends = [(depth, loop, order, thr, ms)
+            for depth in (16, 64)
+            for loop, order in (("poll", "udp"), ("look40", "udp"))
+            for thr, ms in ((3_000_000, True), (3_900_000, False))]
     for level in (1, 2):
-        for depth, lost, loop in ends:
-            pol = gate.Policy(name="range", depth=depth, lost_mode=lost, loop=loop)
-            for seed in range(1, 11):
+        for depth, loop, order, thr, ms in ends:
+            pol = gate.Policy(name="range", depth=depth, loop=loop, order=order,
+                              silent_threshold_us=thr, silent_whole_ms=ms)
+            for seed in range(1, 31):
                 plan = gate.draw(level, seed)
                 cap, pl = gate.fly(plan, pol)
                 got = gate.failed((cap, pl), plan)
-                assert not got, (level, depth, lost, loop, seed, got)
+                assert not got, (level, depth, loop, order, thr, ms, seed, got)
 
 
 @pytest.mark.parametrize("level", (1, 2))

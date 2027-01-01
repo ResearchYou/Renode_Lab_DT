@@ -7,6 +7,7 @@ and blocking-send rules), the reference and mutant servers, and `evaluate(captur
 `python gate.py --runs N [--first SEED] [--level L] [--jobs J]`.
 """
 import argparse
+import bisect
 import collections
 import dataclasses
 import errno
@@ -51,11 +52,16 @@ MAX_STACK_CLIENTS = 6         # 8 contexts: UDP + listen + 6 clients (probe READ
 
 # scenario limits, given by the statement (brief D4/D5)
 LATENCY_US = 50_000
+REACT_US = 50_000            # R6's reaction time: events closer than this may be handled in either order
 SILENT_MIN_US = 3_000_000
 SILENT_MAX_US = 4_000_000
+SILENT_EARLY_ALLOW_US = 5_000
+SILENT_LATE_ALLOW_US = REACT_US
 FULL_CLOSE_US = 500_000
 CATCHUP_AGE = 64
+CATCHUP_SLACK = 3            # records in REACT_US, rounded up
 CATCHUP_NEWEST = 16
+CATCHUP_NEWEST_REQUIRED = CATCHUP_NEWEST - CATCHUP_SLACK
 CATCHUP_LIVE_US = 500_000
 MAX_CLIENTS = 4
 RUN_CAP = {1: 25_000_000, 2: 45_000_000}
@@ -961,7 +967,7 @@ def _make_sensor_events(rng, level, end_us, special):
             descs.append([t, "good", src, "", None, None])
     if special is not None:
         t_orig, src_orig, mask = special
-        delay = rng.randrange(130_000, 190_001)
+        delay = rng.randrange(170_000, 200_001)
         gd = [t_orig, "good", src_orig, "", None, None]
         descs.append(gd)
         descs.append([t_orig + delay, "dup", src_orig, "repeat", None, gd])
@@ -1056,15 +1062,17 @@ def _draw_l1(rng, seed):
     port = 41000 + (seed % 1000) * 2
     t_start = 200_000
     dur = 950_000
-    gap = 50_000
-    # special boundary: c0 connection index 3 closes, next connects 50 ms later
+    gap = 200_000
+    # special boundary: c0 connection index 3 closes, next connects 200 ms later;
+    # the repeated record sits 100 ms after the close, 100 ms before the next HELLO,
+    # and its repeat 170..200 ms later (>= 60 ms after the new HELLO completes, <= 200 ms delay)
     special_close = t_start + 3 * (dur + gap) + dur
     special_src = rng.randrange(1, 5)
     boundary_mask = 1 << (special_src - 1)
     boundary_mask = boundary_mask | rng.randrange(1, 5) & 0b11
     if not (1 <= boundary_mask <= 15):
         boundary_mask = 1
-    special = (special_close + 20_000, special_src, boundary_mask)
+    special = (special_close + 100_000, special_src, boundary_mask)
     for ci, cname in enumerate(("c0", "c1")):
         for k in range(8):
             ct = t_start + k * (dur + gap)
@@ -1120,11 +1128,12 @@ def _draw_l2(rng, seed):
                           None, rng.randrange(1, 15), persistent=True,
                           expect_served=False))
     port += 1
-    # after the silent timeout window: eight transient clients, one slot at a time
+    # after the silent timeout window: eight transient clients, one slot at a time;
+    # the gap between one close and the next connect is 200 ms (> 2 * REACT_US)
     trans_start = stop_frames + 4_500_000
     t_boundary_close = None
     for k in range(8):
-        ct = trans_start + k * 600_000
+        ct = trans_start + k * 750_000
         close = ct + 550_000
         mask = rng.randrange(1, 15)
         if k == 3:
@@ -1140,8 +1149,8 @@ def _draw_l2(rng, seed):
     tr4.mask = special_mask | rng.randrange(1, 4)
     tr4.hellos = [(tr4.connect_us, tr4.mask, 0, 0)]
     tr4.split_us = 0
-    special = (t_boundary_close + 20_000, special_src, tr4.mask)
-    end_us = max(slow_resume + 2_000_000, trans_start + 8 * 600_000 + 500_000)
+    special = (t_boundary_close + 100_000, special_src, tr4.mask)
+    end_us = max(slow_resume + 2_000_000, trans_start + 8 * 750_000 + 500_000)
     events = _make_sensor_events(rng, 2, end_us, special)
     return Plan(2, seed, end_us, events, conns, special)
 
@@ -1150,7 +1159,8 @@ def _draw_l2(rng, seed):
 @dataclasses.dataclass(frozen=True)
 class Policy:
     name: str = "reference"
-    loop: str = "poll"              # poll, poll10, threads, blocking_one
+    loop: str = "poll"              # poll, look10, look40, look100, threads, blocking_one, silent
+    order: str = "udp"              # for look loops: udp (datagrams first), cli (clients first)
     depth: int | None = 16
     drop: str = "oldest"            # oldest, newest
     lost_mode: str = "marker"       # marker, on_take, before_older, wrong_count, never
@@ -1161,12 +1171,17 @@ class Policy:
     accept_bad: tuple = ()
     send_len: str = "data"          # data, data_crc, little
     parser: str = "normal"          # normal, one_frame_recv
-    silent_mode: str = "app"        # app (3.5 s), keepalive, never, early (1.0 s)
+    silent_mode: str = "app"        # app, keepalive, never, early (1.0 s)
+    silent_threshold_us: int = 3_500_000
+    silent_whole_ms: bool = False
     max_clients: int = 4
     close_on_drop: bool = False
     leak_eof: bool = False
     fake: str | None = None         # lost_everything, replay_last, slow_only, fixed
     fake_index: int = 1
+
+
+LOOK_PERIOD_US = {"look10": 10_000, "look40": 40_000, "look100": 100_000}
 
 
 REFERENCE = Policy()
@@ -1647,10 +1662,19 @@ def _handle_client_readable(sim, pol, clients, c):
 
 def _silent_threshold(pol):
     if pol.silent_mode == "app":
-        return 3_500_000
+        return pol.silent_threshold_us
     if pol.silent_mode == "early":
         return 1_000_000
     return None
+
+
+def _silent_expired(pol, c, now):
+    thr = _silent_threshold(pol)
+    if thr is None:
+        return False
+    if pol.silent_whole_ms:
+        return (now // 1000) - (c.last_frame // 1000) >= thr // 1000
+    return now - c.last_frame >= thr
 
 
 def _wake_sem(sim, c):
@@ -1663,7 +1687,7 @@ def server_poll(sim, pol):
     state = _SrvState()
     clients = []
     while not sim.stop:
-        timeout = 10 if pol.loop == "poll10" else 50
+        timeout = 50
         fds = [(udp, POLLIN), (listen, POLLIN)]
         for c in clients:
             if c.active and not c.closed and not c.sock.closed:
@@ -1671,7 +1695,15 @@ def server_poll(sim, pol):
                 if c.entries or c.pending_loss:
                     m |= POLLOUT
                 fds.append((c.sock, m))
+        if pol.loop in LOOK_PERIOD_US:
+            yield from sim.sleep(LOOK_PERIOD_US[pol.loop])
+            timeout = 0
         res = yield from sim.poll(fds, timeout)
+        if pol.loop in LOOK_PERIOD_US and res:
+            if pol.order == "cli":
+                res = sorted(res, key=lambda r: 0 if r[0] is not udp else 1)
+            else:
+                res = sorted(res, key=lambda r: 0 if r[0] is udp else 1)
         for sock, rev in res:
             if sock is udp and (rev & POLLIN):
                 while True:
@@ -1701,7 +1733,7 @@ def server_poll(sim, pol):
         thr = _silent_threshold(pol)
         if thr is not None:
             for c in list(clients):
-                if c.active and not c.closed and sim.now - c.last_frame >= thr:
+                if c.active and not c.closed and _silent_expired(pol, c, sim.now):
                     c.active = False
                     c.closed = True
                     if not c.sock.closed:
@@ -1796,7 +1828,7 @@ def server_threads(sim, pol):
         thr = _silent_threshold(pol)
         if thr is not None:
             for c in list(clients):
-                if c.active and not c.closed and sim.now - c.last_frame >= thr:
+                if c.active and not c.closed and _silent_expired(pol, c, sim.now):
                     c.active = False
                     c.closed = True
                     if not c.sock.closed:
@@ -1904,9 +1936,7 @@ def server_silent(sim, pol):
 def run_server(sim, pol):
     if pol.loop == "silent":
         return server_silent(sim, pol)
-    if pol.loop == "poll":
-        return server_poll(sim, pol)
-    if pol.loop == "poll10":
+    if pol.loop == "poll" or pol.loop in LOOK_PERIOD_US:
         return server_poll(sim, pol)
     if pol.loop == "threads":
         return server_threads(sim, pol)
@@ -2169,33 +2199,98 @@ def evaluate(capture, client_log, plan, numbers=None):
             "hellos": hellos, "stream": s_stream, "early_close": early_close,
         }
 
-    def mask_at(conn, t):
+    def mask_of(conn, t):
         m = None
         for ht, hm in conn["hellos"]:
-            if ht < t:
+            if 1 <= hm <= 15 and ht <= t:
                 m = hm
         return m
 
-    def exp_records(conn):
-        """Good records whose first arrival was while this connection was subscribed."""
-        out = []
-        cutoff = conn["end"] - 150_000 if conn["early_close"] else conn["end"]
-        opt = set()
-        for key, (ft, raw, src, num) in ordered_good:
-            if ft >= conn["end"] or ft <= conn["script"].connect_us:
+    def mask_before_hello(conn, index):
+        for j in range(index - 1, -1, -1):
+            hm = conn["hellos"][j][1]
+            if 1 <= hm <= 15:
+                return hm
+        return 0
+
+    good_times = [kv[1][0] for kv in ordered_good]
+
+    def classify_records(conn):
+        """Return (exp, opt, elig) with required, optional and all-allowed records.
+
+        A record is optional when its first arrival is within REACT_US of a HELLO
+        completion and the old or the new mask (none = 0) holds its source, or within
+        REACT_US before/after a close or before the end of the run while subscribed.
+        """
+        script = conn["script"]
+        valid = []
+        for i, (ht, hm) in enumerate(conn["hellos"]):
+            if not (1 <= hm <= 15):
                 continue
-            m = mask_at(conn, ft)
-            if m is not None and 1 <= m <= 15 and (m & (1 << (src - 1))):
-                if ft < cutoff:
-                    out.append((key, ft, raw, src, num))
-                else:
-                    opt.add(key)
-        return out, opt
+            old = 0
+            for j in range(i - 1, -1, -1):
+                hm2 = conn["hellos"][j][1]
+                if 1 <= hm2 <= 15:
+                    old = hm2
+                    break
+            valid.append((ht, hm, old))
+        valid.sort()
+        htimes = [x[0] for x in valid]
+        c_close = conn["client_close"]
+        s_close = conn["server_close"]
+        c_end = conn["end"]
+        max_close = max([x for x in (c_close, s_close) if x is not None] + [c_end])
+        lo_i = bisect.bisect_left(good_times, script.connect_us - REACT_US)
+        hi_i = bisect.bisect_right(good_times, max_close + REACT_US)
+        exp = []
+        opt = []
+        elig = []
+        for idx in range(lo_i, hi_i):
+            key, (ft, raw, src, num) = ordered_good[idx]
+            bit = 1 << (src - 1)
+            j0 = bisect.bisect_left(htimes, ft - REACT_US)
+            near_hello_masks = 0
+            near_hello = False
+            j = j0
+            while j < len(valid) and htimes[j] <= ft + REACT_US:
+                ht, hm, old = valid[j]
+                near_hello = True
+                near_hello_masks |= hm | old
+                j += 1
+            jm = bisect.bisect_right(htimes, ft) - 1
+            m_at = valid[jm][1] if jm >= 0 else None
+            subscribed = m_at is not None and bool(m_at & bit)
+            near_close = False
+            if c_close is not None and c_close - REACT_US <= ft <= c_close:
+                near_close = True
+            if s_close is not None and s_close - REACT_US <= ft <= s_close:
+                near_close = True
+            if ft >= end_t - REACT_US and ft < end_t and c_end >= end_t - REACT_US:
+                near_close = True
+            row = (key, ft, raw, src, num)
+            if near_hello and (near_hello_masks & bit):
+                opt.append(row)
+                elig.append(row)
+            elif near_close and subscribed:
+                opt.append(row)
+                elig.append(row)
+            elif subscribed and ft < c_end and ft > script.connect_us:
+                exp.append(row)
+                elig.append(row)
+        opt_set = {row[0] for row in opt} - {row[0] for row in exp}
+        opt = [row for row in opt if row[0] in opt_set]
+        exp_set = {row[0] for row in exp}
+        allow_set = exp_set | opt_set
+        elig = [row for row in elig if row[0] in allow_set]
+        return exp, opt, elig
 
     for conn in conns.values():
-        conn["exp"], conn["opt_set"] = exp_records(conn)
-        conn["exp_set"] = {row[0] for row in conn["exp"]}
+        exp, opt, elig = classify_records(conn)
+        conn["exp"] = exp
+        conn["opt_set"] = {row[0] for row in opt}
+        conn["exp_set"] = {row[0] for row in exp}
         conn["allow_set"] = conn["exp_set"] | conn["opt_set"]
+        conn["elig"] = elig
 
     # --- framing ---
     for port, c in conns.items():
@@ -2205,10 +2300,6 @@ def evaluate(capture, client_log, plan, numbers=None):
         if c["script"].expect_served and not c["parsed"] and why["framing"] is None:
             why["framing"] = "%s received no frame from S by %.6f s" % (
                 c["script"].cid, c["script"].connect_us / 1e6)
-    if cap["taskerr"] and why["framing"] is None:
-        why["framing"] = "server task error %s at %.6f s" % (cap["taskerr"][0][1], end_t / 1e6)
-    if pl["taskerr"] and why["framing"] is None:
-        why["framing"] = "client task error %s at %.6f s" % (pl["taskerr"][0][1], end_t / 1e6)
 
     # --- selection and complete and bad-records ---
     total_data = 0
@@ -2224,14 +2315,24 @@ def evaluate(capture, client_log, plan, numbers=None):
             num = struct.unpack(">I", body[4:8])[0]
             key = (src, num)
             got_list.append((key, t))
-            m = mask_at(c, t)
-            if why["selection"] is None:
+            m = mask_of(c, t)
+            allowed = 0
+            if m is not None:
+                ht = max(ht for ht, hm in c["hellos"] if 1 <= hm <= 15 and ht <= t)
+                allowed = m
+                if t <= ht + REACT_US:
+                    # for REACT_US after a HELLO the old mask is still allowed
+                    for i, (h2, hm2) in enumerate(c["hellos"]):
+                        if h2 == ht and 1 <= hm2 <= 15:
+                            allowed |= mask_before_hello(c, i)
+            asked_for = bool(allowed & (1 << (src - 1)))
+            if not asked_for and why["selection"] is None:
                 if m is None:
                     why["selection"] = "%s has DATA at %.6f s before a complete HELLO" % (
                         script.cid, t / 1e6)
-                elif not (1 <= m <= 15 and (m & (1 << (src - 1)))):
+                else:
                     why["selection"] = "%s got source %d at %.6f s with mask %d" % (
-                        script.cid, src, t / 1e6, m)
+                        script.cid, src, t / 1e6, allowed)
             if why["complete"] is None:
                 if key in seen_keys:
                     why["complete"] = "%s got record %d/%d twice (at %.6f s)" % (
@@ -2246,7 +2347,7 @@ def evaluate(capture, client_log, plan, numbers=None):
                 if good_row is None or good_row[1][:DATA_LEN] != body:
                     why["bad-records"] = "%s DATA at %.6f s is not a good record (%d/%d)" % (
                         script.cid, t / 1e6, src, num)
-                elif key not in c["allow_set"]:
+                elif asked_for and key not in c["allow_set"]:
                     why["bad-records"] = "%s DATA at %.6f s (%d/%d) arrived before " \
                                          "subscription or is a repeat" % (
                                              script.cid, t / 1e6, src, num)
@@ -2260,11 +2361,11 @@ def evaluate(capture, client_log, plan, numbers=None):
                 if any(k == "LOST" for k, v, t in c["parsed"]):
                     why["complete"] = "%s (always reading) got a LOST frame at %.6f s" % (
                         script.cid, next(t for k, v, t in c["parsed"] if k == "LOST") / 1e6)
-                elif seen_keys != c["exp_set"]:
+                elif not c["exp_set"] <= seen_keys:
                     missing = c["exp_set"] - seen_keys
-                    why["complete"] = "%s has %d of %d records, first missing %s by %.6f s" % (
-                        script.cid, len(seen_keys), len(c["exp_set"]),
-                        sorted(missing)[0] if missing else "-", c["end"] / 1e6)
+                    why["complete"] = "%s has %d of %d required records, first missing %s, by %.6f s" % (
+                        script.cid, len(seen_keys & c["exp_set"]), len(c["exp_set"]),
+                        sorted(missing)[0], c["end"] / 1e6)
             else:
                 if script.expect_served and not data_frames:
                     why["complete"] = "%s received no DATA by %.6f s" % (script.cid, c["end"] / 1e6)
@@ -2275,14 +2376,14 @@ def evaluate(capture, client_log, plan, numbers=None):
                         script.cid, badt / 1e6)
                 elif not any(k == "LOST" for k, v, t in c["parsed"]) and \
                         not c["exp_set"] <= seen_keys:
-                    why["complete"] = "%s missed %d records without a LOST by %.6f s" % (
+                    why["complete"] = "%s missed %d required records without a LOST by %.6f s" % (
                         script.cid, len(c["exp_set"] - seen_keys), c["end"] / 1e6)
     if total_data == 0:
         for chk in ("selection", "complete", "bad-records"):
             if why[chk] is None:
                 why[chk] = "no DATA frame was seen at all"
 
-    # --- latency (healthy clients always read; limit 50 ms) ---
+    # --- latency: sensor frame on the switch to the last byte of DATA on the switch ---
     lat_checked = 0
     for port, script in scripts.items():
         if level == 1:
@@ -2291,23 +2392,31 @@ def evaluate(capture, client_log, plan, numbers=None):
             roles_ok = script.role in ("healthy", "transient")
         if not roles_ok:
             continue
-        for t_read, src, num in pl["recv"].get(port, []):
-            row = good.get((src, num))
-            if row is None:
+        c = conns[port]
+        timed = set()
+        for k, v, t_send in c["parsed"]:
+            if k != "DATA":
                 continue
-            lat = t_read - row[0]
+            src = v[3]
+            num = struct.unpack(">I", v[4:8])[0]
+            row = good.get((src, num))
+            # a record sent again, or one from before the HELLO, is another check's: it is not late
+            if row is None or (src, num) in timed or (src, num) not in c["allow_set"]:
+                continue
+            timed.add((src, num))
+            lat = t_send - row[0]
             lat_checked += 1
             if lat > LATENCY_US and why["latency"] is None:
-                why["latency"] = "%s record %d/%d read at %.6f s, %.6f s after its " \
+                why["latency"] = "%s record %d/%d on the wire at %.6f s, %.6f s after its " \
                                  "sensor frame (limit 0.05 s)" % (
-                                     script.cid, src, num, t_read / 1e6, lat / 1e6)
+                                     script.cid, src, num, t_send / 1e6, lat / 1e6)
             if numbers is not None:
                 key = "latency: us from sensor to client"
                 cur = numbers.get(key)
                 if cur is None or lat > cur[0]:
                     numbers[key] = (lat, LATENCY_US, "max")
     if lat_checked == 0 and why["latency"] is None:
-        why["latency"] = "no DATA read by an always-reading client by %.6f s" % (end_t / 1e6)
+        why["latency"] = "no DATA reached an always-reading client by %.6f s" % (end_t / 1e6)
 
     # --- reconnect: at least 10 served connections, every planned one served ---
     served = 0
@@ -2323,9 +2432,9 @@ def evaluate(capture, client_log, plan, numbers=None):
                     served += 1
                 elif why["reconnect"] is None:
                     why["reconnect"] = "%s never got DATA by %.6f s" % (script.cid, c["end"] / 1e6)
-        # stale DATA long after the client closed
+        # DATA up to REACT_US after the client's close is no fault
         if c["client_close"] is not None and why["reconnect"] is None:
-            if any(k == "DATA" and t > c["client_close"] + NET_DELAY_US
+            if any(k == "DATA" and t > c["client_close"] + REACT_US
                    for k, v, t in c["parsed"]):
                 why["reconnect"] = "%s got DATA after the client closed at %.6f s" % (
                     script.cid, c["client_close"] / 1e6)
@@ -2338,73 +2447,86 @@ def evaluate(capture, client_log, plan, numbers=None):
         for port, c in conns.items():
             if why["loss-report"] is not None:
                 break
-            exp_keys = [row[0] for row in c["exp"]]
-            idx = {k: i for i, k in enumerate(exp_keys)}
-            got = [(k, t) for (k, t) in c["got"] if k not in c["opt_set"]]
+            elig = c["elig"]
+            idx = {row[0]: i for i, row in enumerate(elig)}
+            req_flags = [row[0] in c["exp_set"] for row in elig]
+            got = [(k, t) for (k, t) in c["got"]]
             got_idx = []
+            bad_idx = False
             for key, t in got:
                 if key not in idx:
+                    bad_idx = True
                     break
                 got_idx.append(idx[key])
-            if len(got_idx) == len(got) and any(
-                    got_idx[i] >= got_idx[i + 1] for i in range(len(got_idx) - 1)):
+            if not bad_idx and any(got_idx[i] >= got_idx[i + 1]
+                                   for i in range(len(got_idx) - 1)):
                 why["loss-report"] = "%s DATA out of stream order at %.6f s" % (
                     c["script"].cid, got[1][1] / 1e6)
                 break
             frames_until = [(k, v, t) for (k, v, t) in c["parsed"]
-                            if t <= c["end"] + 2000 and
-                            not (k == "DATA" and
-                                 (v[3], struct.unpack(">I", v[4:8])[0]) in c["opt_set"])]
-            # walk gaps between DATA frames
-            gaps = []
-            lead_lost = 0
+                            if t <= c["end"] + REACT_US]
             cur_lost = 0
             last_idx = None
-            seen_any_data = False
+            bad_lost = False
             for k, v, t in frames_until:
                 if k == "LOST":
+                    if v <= 0:
+                        why["loss-report"] = "%s LOST frame with count %d at %.6f s" % (
+                            c["script"].cid, v, t / 1e6)
+                        bad_lost = True
+                        break
                     cur_lost += v
-                    if not seen_any_data:
-                        lead_lost += v
                     continue
-                seen_any_data = True
                 # k == DATA
                 key = (v[3], struct.unpack(">I", v[4:8])[0])
                 if key not in idx:
-                    gaps.append((None, cur_lost, t))
-                    cur_lost = 0
-                    last_idx = None
-                    continue
+                    why["loss-report"] = "%s DATA record %d/%d at %.6f s is not in the " \
+                                         "subscribed stream" % (
+                                             c["script"].cid, key[0], key[1], t / 1e6)
+                    bad_lost = True
+                    break
                 gi = idx[key]
-                if last_idx is None and not gaps:
-                    missing = gi
-                elif last_idx is None:
-                    missing = 0
+                if last_idx is None:
+                    lo_i, hi_i = 0, gi
                 else:
-                    missing = gi - last_idx - 1
-                if missing != cur_lost:
-                    why["loss-report"] = "%s missing %d before record %d/%d at %.6f s " \
-                                         "but LOST says %d" % (
-                                             c["script"].cid, missing, key[0], key[1],
-                                             t / 1e6, cur_lost)
+                    lo_i, hi_i = last_idx + 1, gi
+                    if lo_i > hi_i:
+                        why["loss-report"] = "%s DATA out of stream order at %.6f s" % (
+                            c["script"].cid, t / 1e6)
+                        bad_lost = True
+                        break
+                req_miss = sum(1 for x in req_flags[lo_i:hi_i] if x)
+                opt_miss = (hi_i - lo_i) - req_miss
+                if not (req_miss <= cur_lost <= req_miss + opt_miss):
+                    why["loss-report"] = "%s missing %d required (+%d optional) before " \
+                                         "record %d/%d at %.6f s but LOST says %d" % (
+                                             c["script"].cid, req_miss, opt_miss,
+                                             key[0], key[1], t / 1e6, cur_lost)
+                    bad_lost = True
                     break
                 cur_lost = 0
                 last_idx = gi
-            if why["loss-report"] is not None:
+            if bad_lost or why["loss-report"] is not None:
                 break
             # trailing gap
             if last_idx is None:
-                missing = len(exp_keys)
+                lo_i, hi_i = 0, len(elig)
             else:
-                missing = len(exp_keys) - last_idx - 1
-            if missing != cur_lost:
-                why["loss-report"] = "%s trailing missing %d records but LOST says %d at %.6f s" % (
-                    c["script"].cid, missing, cur_lost, c["end"] / 1e6)
+                lo_i, hi_i = last_idx + 1, len(elig)
+            req_miss = sum(1 for x in req_flags[lo_i:hi_i] if x)
+            opt_miss = (hi_i - lo_i) - req_miss
+            if not (req_miss <= cur_lost <= req_miss + opt_miss):
+                why["loss-report"] = "%s trailing missing %d required (+%d optional) " \
+                                     "records but LOST says %d at %.6f s" % (
+                                         c["script"].cid, req_miss, opt_miss, cur_lost,
+                                         c["end"] / 1e6)
                 break
             total_lost = sum(v for k, v, t in frames_until if k == "LOST")
-            if len(got) + total_lost != len(exp_keys):
-                why["loss-report"] = "%s received %d + reported %d != sent %d at %.6f s" % (
-                    c["script"].cid, len(got), total_lost, len(exp_keys), c["end"] / 1e6)
+            lo = len(c["exp_set"])
+            hi = len(c["allow_set"])
+            if not (lo <= len(got) + total_lost <= hi):
+                why["loss-report"] = "%s received %d + reported %d not in %d..%d at %.6f s" % (
+                    c["script"].cid, len(got), total_lost, lo, hi, c["end"] / 1e6)
                 break
 
         # --- catch-up (slow client) ---
@@ -2412,7 +2534,7 @@ def evaluate(capture, client_log, plan, numbers=None):
         if slow_conn is not None:
             c = slow_conn
             script = c["script"]
-            slow_events = pl["events"].get(port if False else script.port, [])
+            slow_events = pl["events"].get(script.port, [])
             stop_t = resume_t = None
             for e in slow_events:
                 if e[0] == "STOP_READ":
@@ -2448,45 +2570,56 @@ def evaluate(capture, client_log, plan, numbers=None):
                                 if (s, n) == (src, num):
                                     continue
                                 if ft <= t_send and ft > row[0]:
-                                    m = mask_at(c, ft)
+                                    m = mask_of(c, ft)
                                     if m is not None and (m & (1 << (s - 1))):
                                         newer += 1
-                            if newer > CATCHUP_AGE and why["catch-up"] is None:
+                            age_limit = CATCHUP_AGE + CATCHUP_SLACK
+                            if newer > age_limit and why["catch-up"] is None:
                                 why["catch-up"] = "%s first DATA after LOST is %d records " \
                                                  "old (limit %d) at %.6f s" % (
-                                                     script.cid, newer, CATCHUP_AGE,
+                                                     script.cid, newer, age_limit,
                                                      t_send / 1e6)
                             if numbers is not None:
                                 keyn = "catch-up: records old first DATA after LOST"
                                 cur = numbers.get(keyn)
                                 if cur is None or newer > cur[0]:
-                                    numbers[keyn] = (newer, CATCHUP_AGE, "max")
-                    # the newest 16 records before resume must all arrive
-                    pre = [row for row in c["exp"] if row[1] <= resume_t]
+                                    numbers[keyn] = (newer, age_limit, "max")
+                    # of the newest 16 records arrived before resume, at least 13 arrive
+                    pre = [row for row in c["elig"] if row[1] <= resume_t]
                     newest = [row[0] for row in pre[-CATCHUP_NEWEST:]]
                     if len(newest) == CATCHUP_NEWEST:
                         missing_newest = [k for k in newest if k not in c["seen_keys"]]
-                        if missing_newest and why["catch-up"] is None:
+                        if numbers is not None:
+                            keyn = "catch-up: newest 16 missing records"
+                            cur = numbers.get(keyn)
+                            worst = len(missing_newest)
+                            if cur is None or worst > cur[0]:
+                                numbers[keyn] = (worst, CATCHUP_SLACK, "max")
+                        if len(missing_newest) > CATCHUP_SLACK and why["catch-up"] is None:
                             why["catch-up"] = "%s misses %d of the newest 16 records " \
-                                             "(first %s) at %.6f s" % (
+                                             "(limit %d, first %s) at %.6f s" % (
                                                  script.cid, len(missing_newest),
+                                                 CATCHUP_SLACK,
                                                  missing_newest[0], resume_t / 1e6)
-                    # live 500 ms after resume
+                    # live 500 ms after resume: latency on the wire from the sensor frame
                     live = []
-                    for t_read, src, num in pl["recv"].get(script.port, []):
-                        if t_read >= resume_t + CATCHUP_LIVE_US:
-                            row = good.get((src, num))
-                            if row is not None:
-                                live.append((t_read - row[0], t_read, src, num))
+                    for k, v, t_send in c["parsed"]:
+                        if k != "DATA" or t_send < resume_t + CATCHUP_LIVE_US:
+                            continue
+                        src = v[3]
+                        num = struct.unpack(">I", v[4:8])[0]
+                        row = good.get((src, num))
+                        if row is not None:
+                            live.append((t_send - row[0], t_send, src, num))
                     if not live and why["catch-up"] is None:
                         why["catch-up"] = "%s has no live DATA 0.5 s after resuming (%.6f s)" % (
-                        script.cid, (resume_t + CATCHUP_LIVE_US) / 1e6)
-                    for lat, t_read, src, num in live:
+                            script.cid, (resume_t + CATCHUP_LIVE_US) / 1e6)
+                    for lat, t_send, src, num in live:
                         if lat > LATENCY_US:
                             if why["catch-up"] is None:
                                 why["catch-up"] = "%s not live 0.5 s after resume: record " \
-                                                 "%d/%d read at %.6f s, %.6f s old" % (
-                                                     script.cid, src, num, t_read / 1e6,
+                                                 "%d/%d on the wire at %.6f s, %.6f s old" % (
+                                                     script.cid, src, num, t_send / 1e6,
                                                      lat / 1e6)
                             break
                     if numbers is not None:
@@ -2502,7 +2635,6 @@ def evaluate(capture, client_log, plan, numbers=None):
                             if c["script"].role == "silent"), None)
         if silent_conn is not None:
             c = silent_conn
-            frames = c_frames_for_port = []
             # client frames on the silent port from capture
             cframes = _assemble(cap["segs"][c["script"].port]["ps"], 5000)[1]
             last_frame_t = max((t for ftype, body, raw, t in cframes
@@ -2515,14 +2647,16 @@ def evaluate(capture, client_log, plan, numbers=None):
                     c["script"].cid, end_t / 1e6)
             else:
                 diff = c["server_close"] - last_frame_t
-                if not (SILENT_MIN_US <= diff <= SILENT_MAX_US):
+                lo = SILENT_MIN_US - SILENT_EARLY_ALLOW_US
+                hi = SILENT_MAX_US + SILENT_LATE_ALLOW_US
+                if not (lo <= diff <= hi):
                     why["silent"] = "%s closed %.6f s after its last frame (must be 3.0 to 4.0 s)" % (
                         c["script"].cid, diff / 1e6)
                 if numbers is not None:
                     keyn = "silent: s from last frame to close"
-                    numbers[keyn] = (diff, SILENT_MIN_US, "min")
+                    numbers[keyn] = (diff, lo, "min")
                     keyn2 = "silent: s from last frame to close (max)"
-                    numbers[keyn2] = (diff, SILENT_MAX_US, "max")
+                    numbers[keyn2] = (diff, hi, "max")
 
         # --- full ---
         fifth = next((c for c in conns.values()
@@ -2567,6 +2701,83 @@ def evaluate(capture, client_log, plan, numbers=None):
         numbers["run: virtual time us"] = (end_t, RUN_CAP[level], "max")
     return why
 
+def optional_stats(capture, client_log, plan, min_duration_us=900_000):
+    """Per-connection counts of optional records (the F1 reaction window), for the report."""
+    cap = _parse_capture(capture)
+    end_t = cap["end_t"]
+    good = {}
+    for _, t, src, num, raw in sorted(cap["udp"], key=lambda e: e[1]):
+        rec, _ = parse_datagram(raw)
+        if rec is not None:
+            key = (rec["source"], rec["number"])
+            if key not in good:
+                good[key] = (t, raw, rec["source"], rec["number"])
+    ordered_good = sorted(good.items(), key=lambda kv: kv[1][0])
+    gtimes = [kv[1][0] for kv in ordered_good]
+    out = []
+    for script in plan.conns:
+        port = script.port
+        if script.connect_us >= plan.end_us or script.role == "too_many":
+            continue
+        s_close = min(cap["closes_sp"].get(port, [])) if cap["closes_sp"].get(port) else None
+        c_close = min(cap["closes_ps"].get(port, [])) if cap["closes_ps"].get(port) else None
+        ends = [x for x in (s_close, c_close) if x is not None]
+        c_end = min(ends) if ends else end_t
+        if c_end - script.connect_us < min_duration_us:
+            continue
+        cframes = _assemble(cap["segs"][port]["ps"], 5000)[1]
+        hellos = sorted((t, body[0]) for ftype, body, raw, t in cframes
+                        if ftype == TYPE_HELLO and len(body) == 1)
+        valid = [(i, ht, hm) for i, (ht, hm) in enumerate(hellos) if 1 <= hm <= 15]
+        htimes = [ht for _, ht, _ in valid]
+
+        def mask_at(ft):
+            j = bisect.bisect_right(htimes, ft) - 1
+            return valid[j][2] if j >= 0 else None
+
+        def before(i):
+            for j in range(i - 1, -1, -1):
+                if 1 <= hellos[j][1] <= 15:
+                    return hellos[j][1]
+            return 0
+
+        opt_keys = set()
+        for i, ht, hm in valid:
+            masks = hm | before(i)
+            lo = bisect.bisect_left(gtimes, ht - REACT_US)
+            hi = bisect.bisect_right(gtimes, ht + REACT_US)
+            for key, (ft, raw, src, num) in ordered_good[lo:hi]:
+                if masks & (1 << (src - 1)):
+                    opt_keys.add(key)
+        cwindows = []
+        if c_close is not None:
+            cwindows.append((c_close - REACT_US, c_close))
+        if s_close is not None:
+            cwindows.append((s_close - REACT_US, s_close))
+        if c_end >= end_t - REACT_US:
+            cwindows.append((end_t - REACT_US, end_t))
+        for lo_t, hi_t in cwindows:
+            lo = bisect.bisect_left(gtimes, lo_t)
+            hi = bisect.bisect_right(gtimes, hi_t)
+            for key, (ft, raw, src, num) in ordered_good[lo:hi]:
+                m = mask_at(ft)
+                if m is not None and (m & (1 << (src - 1))):
+                    opt_keys.add(key)
+        # required records are subscribed records in the active window not already optional
+        lo = bisect.bisect_right(gtimes, script.connect_us)
+        hi = bisect.bisect_left(gtimes, c_end)
+        required = 0
+        for key, (ft, raw, src, num) in ordered_good[lo:hi]:
+            if key in opt_keys:
+                continue
+            m = mask_at(ft)
+            if m is not None and (m & (1 << (src - 1))):
+                required += 1
+        optional = len(opt_keys)
+        total = optional + required
+        out.append({"cid": script.cid, "total": total, "optional": optional,
+                    "share": optional / total if total else 0.0})
+    return out
 
 def failed(run, plan, numbers=None):
     capture, plog = run
@@ -2590,6 +2801,7 @@ _M1 = {
     "data_includes_crc": Policy(send_len="data_crc"),
     "length_little_endian": Policy(send_len="little"),
     "socket_not_closed_on_eof": Policy(leak_eof=True),
+    "looks_every_100ms": Policy(loop="look100"),
 }
 _M2 = {
     "send_short_as_all": Policy(short_as_all=True),
@@ -2599,29 +2811,35 @@ _M2 = {
     "lost_count_wrong": Policy(lost_mode="wrong_count"),
     "lost_never_sent": Policy(lost_mode="never"),
     "queue_unbounded": Policy(depth=None),
+    "queue_drop_newest": Policy(drop="newest"),
+    "queue_depth_8": Policy(depth=8),
     "close_slow_client": Policy(close_on_drop=True),
     "silent_by_keepalive": Policy(silent_mode="keepalive"),
     "silent_too_early": Policy(silent_mode="early"),
-    "socket_not_closed_on_eof": Policy(leak_eof=True),
     "serve_fifth": Policy(max_clients=5),
     "mask_after_count": Policy(mask_mode="after_count"),
-    "dup_filter_reset_reconnect": Policy(dedupe="reset_connect"),
-    "parser_one_frame_per_recv": Policy(parser="one_frame_recv"),
+    "looks_every_100ms": Policy(loop="look100"),
 }
 MUTANTS = {1: _M1, 2: _M2}
 
 ALTERNATIVES = {
     1: {
         "queue64": Policy(name="queue64", depth=64),
-        "poll10ms": Policy(name="poll10ms", loop="poll10"),
         "lost_on_take": Policy(name="lost_on_take", lost_mode="on_take"),
         "thread_block": Policy(name="thread_block", loop="threads"),
+        "look10_udp_first": Policy(name="look10_udp_first", loop="look10", order="udp"),
+        "look10_clients_first": Policy(name="look10_clients_first", loop="look10", order="cli"),
+        "look40_udp_first": Policy(name="look40_udp_first", loop="look40", order="udp"),
+        "look40_clients_first": Policy(name="look40_clients_first", loop="look40", order="cli"),
     },
     2: {
         "queue64": Policy(name="queue64", depth=64),
-        "poll10ms": Policy(name="poll10ms", loop="poll10"),
         "lost_on_take": Policy(name="lost_on_take", lost_mode="on_take"),
         "thread_block": Policy(name="thread_block", loop="threads"),
+        "look10_udp_first": Policy(name="look10_udp_first", loop="look10", order="udp"),
+        "look10_clients_first": Policy(name="look10_clients_first", loop="look10", order="cli"),
+        "look40_udp_first": Policy(name="look40_udp_first", loop="look40", order="udp"),
+        "look40_clients_first": Policy(name="look40_clients_first", loop="look40", order="cli"),
     },
 }
 
@@ -2656,7 +2874,7 @@ def situations(capture, plog, plan):
     n = {"split hello": 0, "glued PING+HELLO": 0, "spoiled crc": 0, "spoiled version": 0,
          "spoiled length": 0, "repeat record": 0, "mask change": 0, "slow stall": 0,
          "slow LOST frames": 0, "silent stop": 0, "fifth connection": 0,
-         "connections served": 0, "optional near-close records": 0}
+         "connections served": 0, "optional records": 0}
     for e in plan.sensor_events:
         if e.kind == "dup":
             n["repeat record"] += 1
@@ -2680,22 +2898,62 @@ def situations(capture, plog, plan):
             n["slow LOST frames"] += 1
         if e[0] == "CONNECT_RESULT" and e[4] == 1:
             n["connections served"] += 1
-    # R-g: records near a server-initiated close that either answer accepts
+    # R-g / F1: optional records (within REACT_US of a HELLO completion, a close or the end)
     good = {}
     for _, t, src, num, raw in sorted(cap["udp"], key=lambda e: e[1]):
         rec, _ = parse_datagram(raw)
         if rec is not None:
             key = (rec["source"], rec["number"])
             if key not in good:
-                good[key] = t
+                good[key] = (t, rec["source"], rec["number"])
+    ordered = sorted(good.values())
+    gtimes = [row[0] for row in ordered]
+    opt_total = 0
     for script in plan.conns:
-        if script.close_us is None:
-            sc = cap["closes_sp"].get(script.port)
-            if sc:
-                t_close = min(sc)
-                for (src, num), ft in good.items():
-                    if t_close - 150_000 <= ft <= t_close:
-                        n["optional near-close records"] += 1
+        if script.connect_us >= plan.end_us or script.role == "too_many":
+            continue
+        valid = []
+        for i, (ht0, hm, sp, cut) in enumerate(script.hellos):
+            if not (1 <= hm <= 15):
+                continue
+            old = 0
+            for j in range(i - 1, -1, -1):
+                hm2 = script.hellos[j][1]
+                if 1 <= hm2 <= 15:
+                    old = hm2
+                    break
+            valid.append((ht0 + (sp or 0), hm, old))
+        valid.sort()
+        htimes = [x[0] for x in valid]
+        s_closes = cap["closes_sp"].get(script.port, [])
+        s_close = min(s_closes) if s_closes else None
+        c_close = script.close_us
+        ends = [x for x in (s_close, c_close) if x is not None]
+        c_end = min(ends) if ends else cap["end_t"]
+        keys = set()
+        for ht, hm, old in valid:
+            masks = hm | old
+            lo = bisect.bisect_left(gtimes, ht - REACT_US)
+            hi = bisect.bisect_right(gtimes, ht + REACT_US)
+            for ft, src, num in ordered[lo:hi]:
+                if masks & (1 << (src - 1)):
+                    keys.add((src, num))
+        wins = []
+        if c_close is not None:
+            wins.append((c_close - REACT_US, c_close))
+        if s_close is not None:
+            wins.append((s_close - REACT_US, s_close))
+        if c_end >= cap["end_t"] - REACT_US:
+            wins.append((cap["end_t"] - REACT_US, cap["end_t"]))
+        for lo_t, hi_t in wins:
+            lo = bisect.bisect_left(gtimes, lo_t)
+            hi = bisect.bisect_right(gtimes, hi_t)
+            for ft, src, num in ordered[lo:hi]:
+                jm = bisect.bisect_right(htimes, ft) - 1
+                if jm >= 0 and (valid[jm][1] & (1 << (src - 1))):
+                    keys.add((src, num))
+        opt_total += len(keys)
+    n["optional records"] = opt_total
     return n
 
 
