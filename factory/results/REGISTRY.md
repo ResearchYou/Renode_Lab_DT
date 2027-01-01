@@ -251,7 +251,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GhostTag | `gt26-l2` | 6 | 6 | 6 | 57.9 | 65 | 0 | 0 | 6 |
 | GhostTag | `gt26` | 6 | 6 | 6 | 74.6 | 62.1 | 0 | 0 | 6 |
 | GhostTag | `gt27-l2` | 6 | 6 | 6 | 71.6 | 65 | 0 | 0 | 6 |
-| GhostTag | `gt28-l1` (current) | 1 | 1 | 1 | 72 | 65 | 0 | 0 | 1 |
+| GhostTag | `gt28-l1` (current) | 6 | 6 | 6 | 41.8 | 73.8 | 1 | 0 | 6 |
+| GhostTag | `gt28-l3` (current) | 6 | 6 | 6 | 73.9 | 62.9 | 0 | 0 | 6 |
+| GhostTag | `gt28-l2` (current) | 6 | 6 | 6 | 70.4 | 71.2 | 0 | 0 | 6 |
 | HALO | `hc06-l1` | 6 | 6 | 6 | n/a | 67.5 | 0 | n/a | 2 |
 | HALO | `hc07-l2` | 6 | 6 | 6 | n/a | 69.2 | 0 | n/a | 1 |
 | HALO | `hc12-l1` | 6 | 6 | 6 | n/a | 64.2 | 1 | n/a | 0 |
@@ -355,6 +357,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | `uv18-l1` | 6 | 6 | 6 | 63.8 | 73.3 | 0 | 0 | 2 |
 | UndaVerde | `uv18-l2` | 6 | 6 | 6 | 63.9 | 60.4 | 0 | 0 | 1 |
 | UndaVerde | `uv18-l3` | 6 | 6 | 6 | 44.9 | 66.2 | 1 | 0 | 2 |
+| UndaVerde | `uv20-l1` (current) | 1 | 1 | 1 | 80 | 77.5 | 0 | 0 | 0 |
+| UndaVerde | `uv20-l2` (current) | 5 | 5 | 5 | 40 | 67.5 | 0 | 0 | 2 |
 | TimeCage | `tc11-l1` | 6 | 6 | 6 | 47.9 | 72.9 | 0 | 0 | 5 |
 | TimeCage | `tc11-l2` | 6 | 6 | 6 | 47.8 | 56.7 | 8 | 0 | 2 |
 | TimeCage | `tc11-l3` | 6 | 6 | 6 | 33.1 | 65.8 | 1 | 0 | 3 |
@@ -370,7 +374,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn06-l2` | 6 | 6 | 4 | 76.7 | 56.7 | 7 | 0 | 0 |
 | TurnKeeper | `bn08-l1` | 6 | 6 | 6 | 72.5 | 70.8 | 0 | 0 | 5 |
 | TurnKeeper | `bn08-l2` | 6 | 6 | 6 | 63 | 67.9 | 3 | 0 | 0 |
-| TurnKeeper | `bn10-l1` (current) | 3 | 3 | 3 | 75.4 | 61.7 | 0 | 0 | 2 |
+| TurnKeeper | `bn10-l1` (current) | 6 | 6 | 6 | 73.3 | 67.5 | 0 | 0 | 5 |
 | SteadyCut | `mt07-l1` (current) | 6 | 6 | 6 | 45.8 | 65.8 | 0 | 0 | 0 |
 | SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
 | CargoLog | `cl10-l1` (current) | 6 | 6 | 6 | 100.3 | 68.8 | 2 | 0 | 3 |
@@ -384,7 +388,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 |---|---|---|---|---|---|
 | AquaLine | `aql27-l1`, `aql27-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24`, `aql26-l1`, `aql27-l2`, `aql27-l1` | `aql10`, `aql11`, `aql13`, `aql14` | `r1`, `r2` |
 | VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
-| GhostTag | `gt28-l1`, `gt28-l2`, `gt28-l3` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2`, `gt28-l1` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
+| GhostTag | `gt28-l1`, `gt28-l2`, `gt28-l3` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2`, `gt28-l1`, `gt28-l3`, `gt28-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc25-l1`, `hc25-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
 | PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
 | UnderDeck | `ud16-l1`, `ud16-l2`, `ud16-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
@@ -401,7 +405,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | CarpatSat | `cs19-l1`, `cs19-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1`, `cs17-l2`, `cs19-l1`, `cs19-l2` | `cs12-l1`, `cs17-l2`, `k18-cs18-l2` | none |
 | TideMark | `tm15-l1`, `tm15-l2` | none | `tm10-l1`, `tm10-l2`, `tm15-l2` | `k19-tm14-l1`, `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
-| UndaVerde | `uv20-l1`, `uv20-l2`, `uv20-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3` | none | none |
+| UndaVerde | `uv20-l1`, `uv20-l2`, `uv20-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3`, `uv20-l1`, `uv20-l2` | none | none |
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt09-l1`, `qt09-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2`, `sw19-l1`, `sw19-l2` | `sw05d-lN` | none |

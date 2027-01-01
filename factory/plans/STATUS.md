@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 09:10
+Last update: 2027-01-01 09:18
 
 ## Clock
 
@@ -21,12 +21,11 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "2800 2" (memory, CPU) beside what the workers hold already. Running: VoltChain `bms17` (`fd08f3f5`, 432 rows, until about 10:30) and SkyPatch `sp22` (`b05434df`). Then SkyPatch's 23 winters `sp22ref`, SlideStage `ss10` (`3b146a35`), UnderDeck `ud20` (`d65894be`, rest of the record in `c7b9c1b8`), PressGuard `ps23` (two EXPECTED files, own compare script), GridSync `gs09` (`ded89214`), AquaLine `aql29` (`0fa687ce`), PinVault `pv13` (`495c78b6`), ColdGate `cg18` (`b9848a6b`), TimeCage `tc14`, SteadyCut `mt10` (`a27a6d86`). | |
-| `carry-uv20` | level 3's old firmwares on the new image, one pod, regression only | |
-| `rl02`, `helio1`, `sg02` | DeepSeek workers on briefs `w341` (RailLock: the host model again, judged only by what the yard can see), `w339` (feasibility probe HelioCharge: a solar charge controller, ADC, judged by energy), `w340` (StreamGate, specification and host model) | 12:00, 11:50, 12:00 |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "2800 2" (memory, CPU) beside what the workers hold already. Running: VoltChain `bms17` (`fd08f3f5`, 432 rows, until about 11:15) and SkyPatch `sp22` (`b05434df`) with its 23 winters `sp22ref` (about 10:20). Then SlideStage `ss10` (`3b146a35`), UnderDeck `ud20` (`d65894be`, rest of the record in `c7b9c1b8`), PressGuard `ps23` (two EXPECTED files, own compare script), GridSync `gs09` (`ded89214`), AquaLine `aql29` (`0fa687ce`), PinVault `pv13` (`495c78b6`), ColdGate `cg18` (`b9848a6b`), TimeCage `tc14`, SteadyCut `mt10` (`a27a6d86`). | |
+| `rl02`, `helio1`, `sg02`, `fb01` | DeepSeek workers on briefs `w341` (RailLock: the host model again, judged only by what the yard can see), `w339` (feasibility probe HelioCharge: a solar charge controller, ADC, judged by energy), `w340` (StreamGate, specification and host model), `w342` (the persona sessions' stuck points read and coded, no cluster; `dev/feedback-coding`) | 12:00, 11:50, 12:00, 11:55 |
 | `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`. Done since midnight, every session passed: CargoLog `cl10`, SlideStage `ss09`, PartiSafe `pt05`, TideMark `tm15` level 2, TurnKeeper `bn10` level 1, GhostTag `gt28` (3). Running: UndaVerde `uv20` level 2, then 1 and 3. To add when recorded: SlideStage `ss10` (2), UnderDeck `ud20` (3, level 2 with 120 minutes), SkyPatch `sp22` (1, 300 minutes). Two sessions at most (`sessions.max`), none with less than 1,700 MiB available (`mem.min`); log `chain.log`. | 1 Jan 11:15 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w342`), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w343`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
