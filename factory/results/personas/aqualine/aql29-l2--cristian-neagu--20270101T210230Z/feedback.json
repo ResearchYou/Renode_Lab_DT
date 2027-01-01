@@ -1,0 +1,30 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 42,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["plant truth", "T3.5", "mirror registers", "PDU address"],
+  "best_moment": "The twin run went green on all 47 points on the first attempt, so I didn't have to debug anything at 2 a.m.",
+  "worst_moment": "Typing 98 lines in one block ate the whole 100-line allowance and turned a 20-minute block into 39 minutes.",
+  "suggestions": [
+    "Shorten the problem statement or put the schedule table and transaction rules at the very top.",
+    "Show the typing pace cost before I start editing, not only when I check it."
+  ],
+  "session_rules": [
+    "The 50-line pace and 100-line hard block allowance are harsh: 98 lines cost 39.2 minutes, almost twice the planned block.",
+    "Having only check and run-twin, with no shell, was fine for me but made me plan edits carefully because every rewritten line counts."
+  ],
+  "quote": "Copy the starter pattern, implement the two stubs carefully, and the whole plant passes on the first run."
+}

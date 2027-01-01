@@ -1,0 +1,218 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l1--darius-stan--20270101T210516Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 89.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 206502,
+        "output": 1510,
+        "reasoning": 1124
+      },
+      "wall_seconds": 44.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 264903,
+        "output": 1264,
+        "reasoning": 2873
+      },
+      "wall_seconds": 104.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 23,
+      "minutes": 23.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 178246,
+        "output": 1246,
+        "reasoning": 626
+      },
+      "wall_seconds": 72.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:06:21Z",
+      "minute": 66.0,
+      "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+      "wall_seconds": 53.5,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 46.963,
+      "memory_peak_bytes": 930406400,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T21:07:59Z",
+      "minute": 89.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+      "wall_seconds": 53.7,
+      "queue_seconds": 7.4,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 46.271,
+      "memory_peak_bytes": 932646912,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T21:05:50Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2); mp16-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d"
+  ],
+  "tokens_total": {
+    "input": 649651,
+    "output": 4020,
+    "reasoning": 4623
+  },
+  "wall_seconds": 221.0,
+  "queue_seconds_total": 13.9,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 89,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "understanding that encoder bounce toggles cancel out and I could decode every edge with the table",
+        "minutes": 8,
+        "resolved_by": "problem statement and the pure function contract"
+      }
+    ],
+    "confusing_terms": [
+      "quadrature",
+      "detent vs quarter step",
+      "trip threshold",
+      "raw condition",
+      "bounce retriggers"
+    ],
+    "best_moment": "Going from 11/17 to 17/17 in one run after adding the encoder callback and push debounce.",
+    "worst_moment": "Staring at the hardware section thinking pointers and registers would be the whole task, then finding out it was mostly one loop and five small functions.",
+    "suggestions": [
+      "More input/output examples for the panel loop, not just the pure functions.",
+      "Say clearly that mp_input_read bit 4 is 1 when pressed, I had to recheck that line."
+    ],
+    "session_rules": [
+      "The 40-line hard cap almost made me revert a blank line; counting blank lines in the diff was confusing.",
+      "The block clock charging 40 minutes for hitting the hard allowance felt harsh for a first block."
+    ],
+    "quote": "It starts scary with C firmware and registers, but the pure functions are basically Python and the twin gives you a verdict like an online judge, so it was actually pretty chill."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql29-l2--cristian-neagu--20270101T210230Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql29-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 39.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 98,
+      "minutes": 39.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 614083,
+        "output": 4740,
+        "reasoning": 10100
+      },
+      "wall_seconds": 354.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:04:48Z",
+      "minute": 39.2,
+      "image_digest": "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07",
+      "wall_seconds": 210.7,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 204.526,
+      "memory_peak_bytes": 924876800,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T21:04:38Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql29-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (aql29-l2); aql29-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql29mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql29mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07"
+  ],
+  "tokens_total": {
+    "input": 614083,
+    "output": 4740,
+    "reasoning": 10100
+  },
+  "wall_seconds": 354.0,
+  "queue_seconds_total": 6.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 42,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "plant truth",
+      "T3.5",
+      "mirror registers",
+      "PDU address"
+    ],
+    "best_moment": "The twin run went green on all 47 points on the first attempt, so I didn't have to debug anything at 2 a.m.",
+    "worst_moment": "Typing 98 lines in one block ate the whole 100-line allowance and turned a 20-minute block into 39 minutes.",
+    "suggestions": [
+      "Shorten the problem statement or put the schedule table and transaction rules at the very top.",
+      "Show the typing pace cost before I start editing, not only when I check it."
+    ],
+    "session_rules": [
+      "The 50-line pace and 100-line hard block allowance are harsh: 98 lines cost 39.2 minutes, almost twice the planned block.",
+      "Having only check and run-twin, with no shell, was fine for me but made me plan edits carefully because every rewritten line counts."
+    ],
+    "quote": "Copy the starter pattern, implement the two stubs carefully, and the whole plant passes on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

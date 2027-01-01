@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql29-l1--cristian-neagu--20270101T204435Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql29-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 31.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 79,
+      "minutes": 31.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 252820,
+        "output": 4725,
+        "reasoning": 847
+      },
+      "wall_seconds": 285.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:45:37Z",
+      "minute": 31.6,
+      "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+      "wall_seconds": 216.9,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 211.324,
+      "memory_peak_bytes": 949256192,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:45:23Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql29-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (aql29-l2); aql29-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1"
+  ],
+  "tokens_total": {
+    "input": 252820,
+    "output": 4725,
+    "reasoning": 847
+  },
+  "wall_seconds": 285.7,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "x100/x10 register units took a second to parse",
+      "the alarm bit list and sched_alarms mask wording"
+    ],
+    "best_moment": "Seeing 47 of 47 on the very first twin run after the host tests went green.",
+    "worst_moment": "The typing allowance refused my check because my first version was 109 lines; had to compact the formatting just to run tests.",
+    "suggestions": [
+      "Let the task be a bit harder or hide more of the spec in the starter comments; I pattern-matched the four functions and passed first try.",
+      "Make the report summary shorter and put the failing detail at the top."
+    ],
+    "session_rules": [
+      "The typing-line counter counted formatted lines, so compacting braces changed whether I could run check; that is annoying when my logic was already right.",
+      "50 lines per 20-minute block felt tight for writing four functions from scratch, even for a fast coder.",
+      "Being charged 31.6 minutes for one check and one run makes the session clock feel arbitrary compared to actual time spent."
+    ],
+    "quote": "Straightforward embedded task if you can read a spec fast; I passed first run and got the points."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

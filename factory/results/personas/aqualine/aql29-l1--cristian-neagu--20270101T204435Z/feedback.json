@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 32,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["x100/x10 register units took a second to parse", "the alarm bit list and sched_alarms mask wording"],
+  "best_moment": "Seeing 47 of 47 on the very first twin run after the host tests went green.",
+  "worst_moment": "The typing allowance refused my check because my first version was 109 lines; had to compact the formatting just to run tests.",
+  "suggestions": ["Let the task be a bit harder or hide more of the spec in the starter comments; I pattern-matched the four functions and passed first try.", "Make the report summary shorter and put the failing detail at the top."],
+  "session_rules": ["The typing-line counter counted formatted lines, so compacting braces changed whether I could run check; that is annoying when my logic was already right.", "50 lines per 20-minute block felt tight for writing four functions from scratch, even for a fast coder.", "Being charged 31.6 minutes for one check and one run makes the session clock feel arbitrary compared to actual time spent."],
+  "quote": "Straightforward embedded task if you can read a spec fast; I passed first run and got the points."
+}

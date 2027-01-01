@@ -1,0 +1,183 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql29-l2--ana-georgescu--20270101T205156Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql29-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 29.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 119,
+      "minutes": 29.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 590038,
+        "output": 5141,
+        "reasoning": 14350
+      },
+      "wall_seconds": 200.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 177815,
+        "output": 994,
+        "reasoning": 471
+      },
+      "wall_seconds": 222.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:55:24Z",
+      "minute": 29.75,
+      "image_digest": "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07",
+      "wall_seconds": 204.7,
+      "queue_seconds": 7.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 197.504,
+      "memory_peak_bytes": 948584448,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:54:58Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql29-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (aql29-l2); aql29-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql29mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql29mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07"
+  ],
+  "tokens_total": {
+    "input": 767853,
+    "output": 6135,
+    "reasoning": 14821
+  },
+  "wall_seconds": 423.1,
+  "queue_seconds_total": 7.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 33,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Worked out that the offline probe must be re-armed from the last request, not from the probe start, and that the HMI heartbeat beats more than once per second when alarm bits change",
+        "minutes": 5,
+        "resolved_by": "report detail and problem.md 'The schedule'"
+      }
+    ],
+    "confusing_terms": [
+      "none; the glossary covers the Modbus and plant terms well"
+    ],
+    "best_moment": "The first twin run came back 30 of 30 checks green, with poll p95 at 201 ms and the F1/F2/F3/F5 fault checks all passing.",
+    "worst_moment": "Seeing 40 HMI heartbeat beats in a 30 s run and having to reason why an alarm-triggered write resets the 1 s phase.",
+    "suggestions": [
+      "Keep the HMI on its 1 s phase and send an immediate duplicate write on alarm change, so the beat count matches one beat per second.",
+      "State in the problem text that an offline probe interval is measured from the last request of the previous probe, not from when the probe started.",
+      "Add a short note that exception replies, including busy, are still answers for the online state."
+    ],
+    "session_rules": [
+      "The typing pace (about 80 lines per 20-minute block) charged 119 lines as 29.8 minutes, so block 1 ran to 30 minutes before any twin run; this felt artificial for an expert who writes the solution in one pass.",
+      "The terminal only accepting run-twin, hint, check and typing-left is fine for a lab, but having no way to run firmware/tests/run.sh directly or inspect logs with a file reader takes some adjustment.",
+      "One twin run took about 2.7 minutes of wall time, which is a long feedback loop for quick iteration.",
+      "The block limit of 4 runs and 10 runs total was more than enough; two hints were not needed."
+    ],
+    "quote": "A solid, realistic Modbus master exercise: the fault table and checks are coherent, and an experienced Zephyr engineer can finish it in one careful pass."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

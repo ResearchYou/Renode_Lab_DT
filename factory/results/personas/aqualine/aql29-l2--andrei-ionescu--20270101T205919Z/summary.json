@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql29-l2--andrei-ionescu--20270101T205919Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql29-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 30.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 105,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 491649,
+        "output": 4436,
+        "reasoning": 10416
+      },
+      "wall_seconds": 332.8,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:01:27Z",
+      "minute": 30.0,
+      "image_digest": "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07",
+      "wall_seconds": 197.2,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 190.668,
+      "memory_peak_bytes": 929079296,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T21:01:12Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql29-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (aql29-l2); aql29-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql29mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql29mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07"
+  ],
+  "tokens_total": {
+    "input": 491649,
+    "output": 4436,
+    "reasoning": 10416
+  },
+  "wall_seconds": 332.8,
+  "queue_seconds_total": 6.5,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "SPLIT frame wording and the T3.5/T1.5 threshold names",
+      "mirror/view terminology for the HMI register block"
+    ],
+    "best_moment": "The host tests passed on the first try and the twin scored 47/47 in one run.",
+    "worst_moment": "The block was charged 30 minutes instead of 20 simply because I typed 105 lines in one sitting.",
+    "suggestions": [
+      "Do not charge extra block time for typing a whole implementation in one go; 70 lines per 20 minutes is tight for a confident C developer.",
+      "Give the feedback.json schema before the session ends instead of only at the end.",
+      "Include more Zephyr devicetree or Kconfig work if the goal is to teach Zephyr, not just a Modbus state machine."
+    ],
+    "session_rules": [
+      "The typing pace of 70 lines per block with a 140-line hard allowance penalised writing the solution in one pass: 105 lines cost 30 minutes for a block that took far less than 20 minutes of real work.",
+      "Having only 12 twin runs and needing BLOCK DONE bookkeeping makes the session feel like an exam harness rather than an IDE; in industry I would run the tests whenever I want.",
+      "The clock and block boundaries are artificial; I solved the task in the first block and one twin run, so the 150-minute budget and 3-hint allowance were mostly irrelevant."
+    ],
+    "quote": "It is a solid Modbus master and fixed-grid scheduler puzzle \u2014 I nailed it in one block and one twin run, just do not count my typed lines like a school exercise."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

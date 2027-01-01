@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 72,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Keeping the alarms_update and control_chlorine code within the block typing allowance after writing too much in the first block", "minutes": 8, "resolved_by": "reverted alarms_update and finished it in the next block"},
+    {"what": "Getting the anti-windup condition and the 0.50/1.00 and 800/2200 boundary comparisons right", "minutes": 10, "resolved_by": "re-read problem.md and the sample tests"}
+  ],
+  "confusing_terms": [
+    "anti-windup",
+    "integrator saturation",
+    "latched interlock",
+    "0-based PDU addresses"
+  ],
+  "best_moment": "The twin run passed all 47 checks on the first try after the host tests went green.",
+  "worst_moment": "The terminal refused my edit in block 1 because I had typed 67 lines and only 50 were allowed, so I had to undo part of my own work.",
+  "suggestions": [
+    "Give a slightly bigger typing allowance in the first block, or say clearly how many lines the four functions will take.",
+    "Add one more sample test for the alarm bit boundaries at exactly 800 and 2200 mm."
+  ],
+  "session_rules": [
+    "The 50-line hard allowance per block caught me off guard; I wrote level, interlock and alarms together and had to revert alarms_update.",
+    "The 25-line pace per 20 minutes feels a bit strict for a first read of a long problem statement, but it made me split the work sensibly."
+  ],
+  "quote": "It is a long problem statement, but once you split it into the four functions and run the sample tests, the lab is very doable and you really understand hysteresis and PI control afterwards."
+}

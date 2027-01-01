@@ -1,0 +1,197 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql29-l1--sofia-martins--20270101T205535Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/aqualine:aql29-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 53.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 33.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 408698,
+        "output": 3807,
+        "reasoning": 3132
+      },
+      "wall_seconds": 81.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 30,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 239117,
+        "output": 1620,
+        "reasoning": 613
+      },
+      "wall_seconds": 304.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:57:23Z",
+      "minute": 53.33,
+      "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+      "wall_seconds": 273.9,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 268.398,
+      "memory_peak_bytes": 1097211904,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:56:44Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T20:57:09Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql29-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (aql29-l2); aql29-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1"
+  ],
+  "tokens_total": {
+    "input": 647815,
+    "output": 5427,
+    "reasoning": 3745
+  },
+  "wall_seconds": 386.5,
+  "queue_seconds_total": 5.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The first check refused to run because my edit was 71 typed lines and the block allowance was 60; I had to compact the code before I could compile.",
+        "minutes": 8,
+        "resolved_by": "read the error message and compacted the alarm and interlock functions"
+      },
+      {
+        "what": "The wording 'it needs a new level below 1200 mm' after an overtemp fault was ambiguous to me: does the same low reading restart the pump once the fault clears, or must the level rise first and fall below 1200 again?",
+        "minutes": 5,
+        "resolved_by": "the sample test test_control_level showed the same low reading restarts the pump"
+      }
+    ],
+    "confusing_terms": [
+      "clt and ds in the checks (not defined; I guessed true chlorine and dose setpoint)",
+      "SPLIT, T3.5 and retry chain were dense in the glossary and needed several rereads",
+      "the F-table ids (F4, F10, F16) are only defined by the table, not in the glossary"
+    ],
+    "best_moment": "Seeing the twin report give 47 of 47 points on my first run, with the chlorine band settling at 0.79-0.80 mg/L exactly as the PI equations predicted.",
+    "worst_moment": "The first check refusing to start over the typed-line allowance after I had already written working code, because it made me rewrite the alarms and interlock more compactly than I like.",
+    "suggestions": [
+      "Define the abbreviations clt and ds used in the check list.",
+      "Add the glossary terms (SPLIT, T3.5, latch, anti-windup) to the relevant section text or cross-reference them so a non-native reader does not have to jump back to the glossary every paragraph.",
+      "Clarify in the overtemp paragraph that the same reading below 1200 mm restarts the pump as soon as the fault clears."
+    ],
+    "session_rules": [
+      "The typed-line counter makes me optimise C line count instead of clarity; compact one-line if statements are less readable than the style I would normally write in a lab.",
+      "Paying 33 minutes for 50 typed lines felt disproportionate; the 30-line pace is very tight for writing four functions carefully.",
+      "The block clock and BLOCK DONE instruction were clear and easy to follow."
+    ],
+    "quote": "AquaLine is a well-built PLC exercise: the PI and hysteresis maths are satisfying, but read the glossary twice because the statement is full of abbreviations."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

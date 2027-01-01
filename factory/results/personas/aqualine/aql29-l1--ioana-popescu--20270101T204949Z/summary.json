@@ -1,0 +1,196 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql29-l1--ioana-popescu--20270101T204949Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql29-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 66.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 42,
+      "minutes": 33.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 299712,
+        "output": 2840,
+        "reasoning": 2418
+      },
+      "wall_seconds": 87.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 41,
+      "minutes": 32.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 266948,
+        "output": 1925,
+        "reasoning": 1484
+      },
+      "wall_seconds": 227.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:51:52Z",
+      "minute": 66.4,
+      "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+      "wall_seconds": 185.3,
+      "queue_seconds": 4.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 180.943,
+      "memory_peak_bytes": 947339264,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:50:48Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T20:51:38Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql29-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (aql29-l2); aql29-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1"
+  ],
+  "tokens_total": {
+    "input": 566660,
+    "output": 4765,
+    "reasoning": 3902
+  },
+  "wall_seconds": 315.2,
+  "queue_seconds_total": 4.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 72,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Keeping the alarms_update and control_chlorine code within the block typing allowance after writing too much in the first block",
+        "minutes": 8,
+        "resolved_by": "reverted alarms_update and finished it in the next block"
+      },
+      {
+        "what": "Getting the anti-windup condition and the 0.50/1.00 and 800/2200 boundary comparisons right",
+        "minutes": 10,
+        "resolved_by": "re-read problem.md and the sample tests"
+      }
+    ],
+    "confusing_terms": [
+      "anti-windup",
+      "integrator saturation",
+      "latched interlock",
+      "0-based PDU addresses"
+    ],
+    "best_moment": "The twin run passed all 47 checks on the first try after the host tests went green.",
+    "worst_moment": "The terminal refused my edit in block 1 because I had typed 67 lines and only 50 were allowed, so I had to undo part of my own work.",
+    "suggestions": [
+      "Give a slightly bigger typing allowance in the first block, or say clearly how many lines the four functions will take.",
+      "Add one more sample test for the alarm bit boundaries at exactly 800 and 2200 mm."
+    ],
+    "session_rules": [
+      "The 50-line hard allowance per block caught me off guard; I wrote level, interlock and alarms together and had to revert alarms_update.",
+      "The 25-line pace per 20 minutes feels a bit strict for a first read of a long problem statement, but it made me split the work sensibly."
+    ],
+    "quote": "It is a long problem statement, but once you split it into the four functions and run the sample tests, the lab is very doable and you really understand hysteresis and PI control afterwards."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

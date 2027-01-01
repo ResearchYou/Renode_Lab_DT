@@ -288,7 +288,10 @@ differs; a regression run, which carries nothing). A real submission that passed
   time line), a program can answer from the print. Every level's pack holds one that knows all the statement says, looks at no input
   it could do without, and keeps nothing; it fails at every drawn seed. If it passes, the run asks more at drawn places; the table
   stays, for it helps to learn. The gate does not check it. (YubiKey level 2 asks 31 requests in one order and prints the answers: a
-  token that only counted them, with no memory of any pair, passed 32 of 32 at three seeds, 1 Jan.)
+  token that only counted them, with no memory of any pair, passed 32 of 32 at three seeds, 1 Jan. Drawn requests between the printed ones are not
+  enough by themselves: no field may tell them apart. They take the same running numbers as the printed ones, and some carry the value the
+  next printed one brings; a program that went by the printed distances passed 162 of 200 draws. And "the nonces count up" let one pass level
+  4, which compared no challenge: where an order between values replaces the memory, the run breaks the order at drawn places.)
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **Rule 11, packs.** A scenario commits one command that writes a level's pack (`factory/results/pack-commands.yaml`), and a pack flies only

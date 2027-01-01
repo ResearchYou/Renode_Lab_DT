@@ -1,0 +1,47 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The first check refused to run because my edit was 71 typed lines and the block allowance was 60; I had to compact the code before I could compile.",
+      "minutes": 8,
+      "resolved_by": "read the error message and compacted the alarm and interlock functions"
+    },
+    {
+      "what": "The wording 'it needs a new level below 1200 mm' after an overtemp fault was ambiguous to me: does the same low reading restart the pump once the fault clears, or must the level rise first and fall below 1200 again?",
+      "minutes": 5,
+      "resolved_by": "the sample test test_control_level showed the same low reading restarts the pump"
+    }
+  ],
+  "confusing_terms": [
+    "clt and ds in the checks (not defined; I guessed true chlorine and dose setpoint)",
+    "SPLIT, T3.5 and retry chain were dense in the glossary and needed several rereads",
+    "the F-table ids (F4, F10, F16) are only defined by the table, not in the glossary"
+  ],
+  "best_moment": "Seeing the twin report give 47 of 47 points on my first run, with the chlorine band settling at 0.79-0.80 mg/L exactly as the PI equations predicted.",
+  "worst_moment": "The first check refusing to start over the typed-line allowance after I had already written working code, because it made me rewrite the alarms and interlock more compactly than I like.",
+  "suggestions": [
+    "Define the abbreviations clt and ds used in the check list.",
+    "Add the glossary terms (SPLIT, T3.5, latch, anti-windup) to the relevant section text or cross-reference them so a non-native reader does not have to jump back to the glossary every paragraph.",
+    "Clarify in the overtemp paragraph that the same reading below 1200 mm restarts the pump as soon as the fault clears."
+  ],
+  "session_rules": [
+    "The typed-line counter makes me optimise C line count instead of clarity; compact one-line if statements are less readable than the style I would normally write in a lab.",
+    "Paying 33 minutes for 50 typed lines felt disproportionate; the 30-line pace is very tight for writing four functions carefully.",
+    "The block clock and BLOCK DONE instruction were clear and easy to follow."
+  ],
+  "quote": "AquaLine is a well-built PLC exercise: the PI and hysteresis maths are satisfying, but read the glossary twice because the statement is full of abbreviations."
+}

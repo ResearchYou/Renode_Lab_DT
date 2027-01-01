@@ -1,0 +1,32 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 89,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "understanding that encoder bounce toggles cancel out and I could decode every edge with the table", "minutes": 8, "resolved_by": "problem statement and the pure function contract"}
+  ],
+  "confusing_terms": ["quadrature", "detent vs quarter step", "trip threshold", "raw condition", "bounce retriggers"],
+  "best_moment": "Going from 11/17 to 17/17 in one run after adding the encoder callback and push debounce.",
+  "worst_moment": "Staring at the hardware section thinking pointers and registers would be the whole task, then finding out it was mostly one loop and five small functions.",
+  "suggestions": [
+    "More input/output examples for the panel loop, not just the pure functions.",
+    "Say clearly that mp_input_read bit 4 is 1 when pressed, I had to recheck that line."
+  ],
+  "session_rules": [
+    "The 40-line hard cap almost made me revert a blank line; counting blank lines in the diff was confusing.",
+    "The block clock charging 40 minutes for hitting the hard allowance felt harsh for a first block."
+  ],
+  "quote": "It starts scary with C firmware and registers, but the pure functions are basically Python and the twin gives you a verdict like an online judge, so it was actually pretty chill."
+}

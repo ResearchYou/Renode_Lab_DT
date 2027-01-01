@@ -1,0 +1,27 @@
+[PASS] The firmware builds: the firmware built
+[PASS] The pure functions return the right values on the host: 230 of 230 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104849 trusted files unchanged
+MP_SEED=1274871455 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 13.789, 'cpu_seconds': 13.46, 'cpu_budget_seconds': 50, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.167, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 20.71, 'virtual_seconds': 20.71, 'reached_seconds': 20.71, 'busy_limit': 0.6, 'busy': {'n0': 0.012739}, 'busy_last': {'n0': 0.012847}, 'slice_busy': {'n0': [0.012478, 0.012295, 0.012616, 0.012627, 0.013025, 0.012776, 0.01304, 0.012948, 0.012847]}, 'busy_exceeded': None, 'slice_cpu': [6.12, 0.78, 0.79, 0.81, 0.79, 0.79, 0.79, 0.8, 0.78], 'last_mark_s': 18.639, 'open_cpu': 1.01}
+[PASS] The simulation runs to the end of its plan: Renode reached 20.7 s
+[FAIL] R1: the set rate follows the decoded quarter steps: t=2000000 rate 60, expected 100
+[FAIL] R15: the push switch toggles the rate step: t=1100000 step 1, expected 10 after push press
+[PASS] R2: row 0 shows the set rate and the measured flow: passed
+[PASS] R3: row 1 shows the condition past its trip threshold: passed
+[PASS] R3, R6: the highest-priority condition is shown: passed
+LAB_RESULT scenario=medpanel variant=level-1 passed=0 score=11/17 checks=7/9 verdict=fail
+=== Report ===
+11 of 17 points; 2 required checks failed
+[PASS] The firmware builds
+[PASS] The pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] R1: the set rate follows the decoded quarter steps: t=2000000 rate 60, expected 100
+[FAIL] R15: the push switch toggles the rate step: t=1100000 step 1, expected 10 after push press
+[PASS] R2: row 0 shows the set rate and the measured flow
+[PASS] R3: row 1 shows the condition past its trip threshold
+[PASS] R3, R6: the highest-priority condition is shown
+Full log: logs/run-01.log
+Full report: output/report.html
