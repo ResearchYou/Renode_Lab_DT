@@ -173,7 +173,7 @@ scenarios:
     personas: turnkeeper
     image: turnkeeper
     replay:    {past_red_suite: TK_RUN_ANYWAY=1, seed: TK_SEED}
-    record:    {worktree: turnkeeper-scn, ref: fe0dad84, images: {1: bn10-l1, 2: bn10-l2}}   # bn08 (57b876ca) until 1 Jan 01:16
+    record:    {worktree: turnkeeper-scn, ref: ee2ac562, images: {1: bn11-l1, 2: bn11-l2}}   # bn10 (fe0dad84) until 1 Jan 13:01
   steadycut:
     title: SteadyCut
     personas: steadycut

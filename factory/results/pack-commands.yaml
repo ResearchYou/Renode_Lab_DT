@@ -546,22 +546,22 @@ scenarios:
         image: renode-lab/timecage:tc12-l3
   TurnKeeper:
     worktree: ~/lab-wt/turnkeeper-scn
-    commit: 2fb187ddbb961ebbd464c22e602aed9863663890
+    commit: a6767fe3655d4ef93df477cd792ef8975e53470a
     generator: 'python3 -B tests/pack_rows.py --level {level} --out {out}'
-    note: 'levels 1-2, one pack a level; labkit 1.9.0'
+    note: 'levels 1-2, one pack a level; labkit 1.11.0'
     levels:
       1:
-        pack: ~/lab-runs/bn10mxp/pack/l1
+        pack: ~/lab-runs/bn11mxp/pack/l1
         rows: ['ROWS.tsv']
         given: ['src/tk_frame.c', 'src/turnkeeper.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/turnkeeper:bn10-l1
+        image: renode-lab/turnkeeper:bn11-l1
       2:
-        pack: ~/lab-runs/bn10mxp/pack/l2
+        pack: ~/lab-runs/bn11mxp/pack/l2
         rows: ['ROWS.tsv']
         given: ['src/tk_frame.c', 'src/turnkeeper.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/turnkeeper:bn10-l2
+        image: renode-lab/turnkeeper:bn11-l2
   QuietTick:
     worktree: ~/lab-wt/quiettick-scn
     commit: 43730f9b279672a5a8d765629f4c6a3026044a49

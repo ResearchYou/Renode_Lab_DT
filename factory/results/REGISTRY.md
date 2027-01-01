@@ -32,7 +32,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | TimeCage | record | `dev/timecage-pace-marks` | `5e9e70f` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
 | QuietTick | record | `quiettick/scenario` | `20d082c` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 43 (L1: 20 killed, 2 red_team, 7 solution; L2: 42 killed, 2 red_team, 9 solution) |
 | StackWatch | record | `stackwatch/scenario` | `9eb29d9` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 49 (L1: 23 killed, 3 red_team, 10 solution; L2: 28 killed, 3 red_team, 10 solution) |
-| TurnKeeper | record | `turnkeeper/scenario` | `fe0dad8` | 22 | L1: 2, L2: 2 | L1: 174, L2: 161 | n/a | 49 (L1: 29 killed, 4 red_team, 8 solution; L2: 19 killed, 4 red_team, 13 solution, 2 survives) |
+| TurnKeeper | record | `turnkeeper/scenario` | `ee2ac56` | 22 | L1: 2, L2: 2 | L1: 174, L2: 161 | n/a | 50 (L1: 30 killed, 4 red_team, 8 solution; L2: 20 killed, 4 red_team, 13 solution, 2 survives) |
 | SteadyCut | record | `steadycut/scenario` | `2e8f677` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 26 (L1: 2 host_only, 12 killed, 1 red_team, 3 solution, 1 survives; L2: 1 host_only, 24 killed, 1 red_team, 6 solution, 1 survives) |
 | CargoLog | record | `stm32f4/cargolog` | `8baa401` | 16 | L1: 2, L2: 14 | L1: 239, L2: 93 | n/a | 26 (L1: 15 killed, 6 red_team, 8 solution; L2: 19 killed, 7 red_team, 14 solution) |
 | SlideStage | record | `stm32f4/slidestage` | `9f91d5b` | 17 | L1: 2, L2: 7 | L1: 133, L2: 157 | n/a | 27 (L1: 18 killed, 7 red_team, 6 solution; L2: 27 killed, 6 red_team, 9 solution) |
@@ -105,8 +105,8 @@ judged tree, from its own copy or from the name of the base image.
 | QuietTick | 2 | `qt09-l2` | 43730f9 | 476a984a3dcb | 1.9.0 | 21 of 21 | 1 of 1 | 42 of 42 | 0 | 0 |
 | StackWatch | 1 | `sw19-l1` | 9b16dc9 | b73f730efe21 | 1.8.0 | 23 of 23 | 1 of 1 | 23 of 23 | 0 | 0 |
 | StackWatch | 2 | `sw19-l2` | 9b16dc9 | 927696b43d20 | 1.8.0 | 23 of 23 | 4 of 4 | 28 of 28 | 0 | 0 |
-| TurnKeeper | 1 | `bn10-l1` | 2fb187d | 28e2268cd13b | 1.9.0 | 21 of 21 | 4 of 4 | 29 of 29 | 0 | 0 |
-| TurnKeeper | 2 | `bn10-l2` | 2fb187d | 13574bb77f8e | 1.9.0 | 21 of 21 | 4 of 4 | 21 of 21 | 0 | 0 |
+| TurnKeeper | 1 | `bn11-l1` | a6767fe | 97567b5603a4 | 1.11.0 | 21 of 21 | 4 of 4 | 30 of 30 | 0 | 0 |
+| TurnKeeper | 2 | `bn11-l2` | a6767fe | b5ef43227ea6 | 1.11.0 | 21 of 21 | 4 of 4 | 22 of 22 | 0 | 0 |
 | SteadyCut | 1 | `mt07-l1` | 9b1108e | fbf9cc214682 | 1.6.1 | 25 of 25 | 4 of 4 | 15 of 15 | 0 | 0 |
 | SteadyCut | 2 | `mt07-l2` | 9b1108e | d11eeace7d50 | 1.6.1 | 25 of 25 | 4 of 4 | 26 of 26 | 0 | 0 |
 | CargoLog | 1 | `cl10-l1` | bafa73a | e4b702b9d39e | 1.9.0 | 6 of 6 | 2 of 2 | 15 of 15 | 0 | 0 |
@@ -375,7 +375,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn06-l2` | 6 | 6 | 4 | 76.7 | 56.7 | 7 | 0 | 0 |
 | TurnKeeper | `bn08-l1` | 6 | 6 | 6 | 72.5 | 70.8 | 0 | 0 | 5 |
 | TurnKeeper | `bn08-l2` | 6 | 6 | 6 | 63 | 67.9 | 3 | 0 | 0 |
-| TurnKeeper | `bn10-l1` (current) | 6 | 6 | 6 | 73.3 | 67.5 | 0 | 0 | 5 |
+| TurnKeeper | `bn10-l1` | 6 | 6 | 6 | 73.3 | 67.5 | 0 | 0 | 5 |
 | SteadyCut | `mt07-l1` (current) | 6 | 6 | 6 | 45.8 | 65.8 | 0 | 0 | 0 |
 | SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
 | CargoLog | `cl10-l1` (current) | 6 | 6 | 6 | 100.3 | 68.8 | 2 | 0 | 3 |
@@ -410,7 +410,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt09-l1`, `qt09-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2`, `sw19-l1`, `sw19-l2` | `sw05d-lN` | none |
-| TurnKeeper | `bn10-l1`, `bn10-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2`, `bn10-l1` | `bn05e-l1`, `bn08-l1`, `bn08-l2`, `k19-tk09-l1` | none |
+| TurnKeeper | `bn11-l1`, `bn11-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2`, `bn10-l1` | `bn05e-l1`, `bn08-l1`, `bn08-l2`, `k19-tk09-l1` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |
 | CargoLog | `cl10-l1`, `cl10-l2` | none | `cl10-l1`, `cl10-l2` | `cl10-l1` | none |
 | SlideStage | `ss10-l1`, `ss10-l2` | none | `ss09-l1`, `ss09-l2` | `ss06c-l1`, `ss06c-l2`, `ss09-l1`, `ss10w-l1` | none |
