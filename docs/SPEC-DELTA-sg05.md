@@ -37,7 +37,7 @@ statement's. The sg05 prediction that `thread_block` gets errno 105 once in the 
 ## 5. Smoke server
 
 - `SG_SEND_TIMEO_MS` needs `CONFIG_NET_CONTEXT_SNDTIMEO=y`, which `firmware/prj.conf` does not set; the pod appends
-  [`smoke.conf`](../trusted/smoke/smoke/smoke.conf). The reference design of step 3, and the starter, need a decision.
+  a file of its own. (Since sg06 the firmware's `prj.conf` sets it.)
 - A descriptor that has a sending thread is closed by that thread alone; the slot is free only then.
 
 ## Measured

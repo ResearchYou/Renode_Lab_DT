@@ -1,8 +1,6 @@
 /* Build smoke (not the course reference): the pure functions. */
 #include <string.h>
 
-#include <zephyr/sys/byteorder.h>
-
 #include "sg.h"
 
 uint32_t sg_crc32_ieee(const uint8_t *data, size_t len)
@@ -18,29 +16,15 @@ uint32_t sg_crc32_ieee(const uint8_t *data, size_t len)
 	return ~crc;
 }
 
-bool sg_check_datagram(const uint8_t *raw, size_t len, struct sg_record *out, int *why)
+bool sg_check_datagram(const uint8_t *raw, size_t len, struct sg_record *out)
 {
-	int bad = 0;
-
-	if (len != SG_RECORD_LEN) {
-		bad = 1;
-	} else if (sys_get_be16(raw) != SG_MAGIC) {
-		bad = 2;
-	} else if (raw[2] != SG_VERSION) {
-		bad = 3;
-	} else if (raw[3] < 1 || raw[3] > 4) {
-		bad = 4;
-	} else if (sys_get_be32(raw + SG_DATA_LEN) != sg_crc32_ieee(raw, SG_DATA_LEN)) {
-		bad = 5;
-	}
-	if (why != NULL) {
-		*why = bad;
-	}
-	if (bad != 0) {
+	if (len != SG_RECORD_LEN || sg_get_be16(raw) != SG_MAGIC || raw[2] != SG_VERSION ||
+	    raw[3] < 1 || raw[3] > 4 ||
+	    sg_get_be32(raw + SG_DATA_LEN) != sg_crc32_ieee(raw, SG_DATA_LEN)) {
 		return false;
 	}
 	out->source = raw[3];
-	out->number = sys_get_be32(raw + 4);
+	out->number = sg_get_be32(raw + 4);
 	memcpy(out->raw, raw, SG_RECORD_LEN);
 	return true;
 }
@@ -57,7 +41,7 @@ int sg_parser_feed(struct sg_parser *p, const uint8_t *data, size_t len, struct 
 		if (p->n < 2) {
 			continue;
 		}
-		size_t body = sys_get_be16(p->buf);
+		size_t body = sg_get_be16(p->buf);
 
 		if (body < 1 || body + 2 > sizeof(p->buf)) {
 			p->n = 0;
@@ -66,10 +50,11 @@ int sg_parser_feed(struct sg_parser *p, const uint8_t *data, size_t len, struct 
 		if (p->n < body + 2) {
 			continue;
 		}
-		if (n_out < max_out && body - 1 <= sizeof(out->body)) {
-			out[n_out].type = p->buf[2];
-			out[n_out].body_len = (uint16_t)(body - 1);
-			memcpy(out[n_out].body, p->buf + 3, body - 1);
+		if (n_out < max_out) {
+			uint8_t type = p->buf[2];
+
+			out[n_out].type = type;
+			out[n_out].mask = (type == SG_HELLO && body == 2) ? p->buf[3] : 0;
 			n_out++;
 		}
 		p->n = 0;
@@ -77,27 +62,28 @@ int sg_parser_feed(struct sg_parser *p, const uint8_t *data, size_t len, struct 
 	return (int)n_out;
 }
 
-/* true the first time a (source, number) is offered */
+/* true when a (source, number) was seen before */
 bool sg_filter_seen(struct sg_filter *f, uint8_t source, uint32_t number)
 {
 	uint32_t *word = &f->seen[(source - 1) & 3][(number / 32) % 128];
 	uint32_t bit = 1u << (number % 32);
-	bool first = (*word & bit) == 0;
+	bool before = (*word & bit) != 0;
 
 	*word |= bit;
-	return first;
+	return before;
 }
 
-bool sg_queue_push(struct sg_queue *q, const struct sg_record *r, bool *dropped)
+bool sg_queue_push(struct sg_queue *q, const struct sg_record *r)
 {
-	*dropped = q->count == SG_QUEUE_DEPTH;
-	if (*dropped) {
-		q->head = (q->head + 1) % SG_QUEUE_DEPTH;
+	bool dropped = q->count == 16;
+
+	if (dropped) {
+		q->head = (q->head + 1) % 16;
 		q->count--;
 	}
-	q->r[(q->head + q->count) % SG_QUEUE_DEPTH] = *r;
+	q->r[(q->head + q->count) % 16] = *r;
 	q->count++;
-	return true;
+	return dropped;
 }
 
 bool sg_queue_pop(struct sg_queue *q, struct sg_record *r)
@@ -106,7 +92,7 @@ bool sg_queue_pop(struct sg_queue *q, struct sg_record *r)
 		return false;
 	}
 	*r = q->r[q->head];
-	q->head = (q->head + 1) % SG_QUEUE_DEPTH;
+	q->head = (q->head + 1) % 16;
 	q->count--;
 	return true;
 }

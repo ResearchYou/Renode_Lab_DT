@@ -20,7 +20,7 @@ int main(void)
 	net_if_ipv4_set_netmask_by_addr(iface, &addr, &mask);
 	printk("SG boot\n");
 	if (sg_start() == 0) {
-		sg_loop_or_threads();
+		sg_serve();
 	}
 	k_sleep(K_FOREVER);
 	return 0;

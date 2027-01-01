@@ -7,7 +7,7 @@
  *   SG_SUBSCRIBED_BEFORE_HELLO  SG_DEPTH_64  SG_LATE_SEND_US=n (with SG_LOOK_US)
  *   SG_THREADS: one sending thread a client, the loop goes on reading. It sends with
  *   MSG_DONTWAIT and sleeps 10 ms on EAGAIN, or blocks (SG_SEND_BLOCK), or blocks for at most
- *   SG_SEND_TIMEO_MS=n (needs smoke.conf). On EAGAIN or ENOBUFS it goes on with the same bytes.
+ *   SG_SEND_TIMEO_MS=n. On EAGAIN or ENOBUFS it goes on with the same bytes.
  *   A descriptor with a thread is closed by that thread alone, and its slot is free only then:
  *   no thread is left sending on a number a new client was given.
  * Diagnosis only: SG_READ_AT_ACCEPT reads a new client in the look that accepts it.
@@ -17,7 +17,6 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/net/socket.h>
-#include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/printk.h>
 
 #include "sg.h"
@@ -100,7 +99,7 @@ static void queue_push(QUEUE *q, const struct sg_record *r, bool *dropped)
 	}
 	q->r[(q->head + q->count++) % DEPTH] = *r;
 #else
-	(void)sg_queue_push(q, r, dropped);
+	*dropped = sg_queue_push(q, r);
 #endif
 }
 
@@ -196,12 +195,12 @@ static void accept_client(void)
 #endif
 }
 
-static void take_frame(struct client *c, uint8_t type, const uint8_t *body, size_t n)
+static void take_frame(struct client *c, uint8_t type, uint8_t mask)
 {
-	if (type == SG_HELLO && n == 1) {
-		c->mask = body[0];
+	if (type == SG_HELLO) {
+		c->mask = mask;
 		c->last_frame_ms = k_uptime_get();
-	} else if (type == SG_PING && n == 0) {
+	} else if (type == SG_PING) {
 		c->last_frame_ms = k_uptime_get();
 	}
 }
@@ -213,8 +212,8 @@ static void read_client(struct client *c)
 
 	while (live(c) && (n = zsock_recv(c->fd, data, sizeof(data), ZSOCK_MSG_DONTWAIT)) > 0) {
 #ifdef SG_PARSER_ONE_FRAME
-		if (n >= 3 && n >= 2 + sys_get_be16(data)) {
-			take_frame(c, data[2], data + 3, sys_get_be16(data) - 1);
+		if (n >= 3 && n >= 2 + sg_get_be16(data)) {
+			take_frame(c, data[2], data[3]);
 		}
 #else
 		struct sg_frame f[4];
@@ -224,7 +223,7 @@ static void read_client(struct client *c)
 		for (int at = 0; at < n; at += 8) {
 			got = sg_parser_feed(&c->parser, data + at, MIN(8, n - at), f, ARRAY_SIZE(f));
 			for (int i = 0; i < got; i++) {
-				take_frame(c, f[i].type, f[i].body, f[i].body_len);
+				take_frame(c, f[i].type, f[i].mask);
 			}
 		}
 #endif
@@ -247,7 +246,7 @@ static bool wants(const struct client *c, uint8_t source)
 
 static int data_frame(uint8_t *out, const struct sg_record *r)
 {
-	sys_put_be16(1 + SG_DATA_LEN, out);
+	sg_put_be16(out, 1 + SG_DATA_LEN);
 	out[2] = SG_DATA;
 	memcpy(out + 3, r->raw, SG_DATA_LEN);
 	return 3 + SG_DATA_LEN;
@@ -302,8 +301,8 @@ static bool read_sensors(void)
 
 	while ((n = zsock_recvfrom(udp_fd, raw, sizeof(raw), ZSOCK_MSG_DONTWAIT, NULL, NULL)) >= 0) {
 		any = true;
-		if (sg_check_datagram(raw, (size_t)n, &r, NULL) &&
-		    sg_filter_seen(&filter, r.source, r.number)) {
+		if (sg_check_datagram(raw, (size_t)n, &r) &&
+		    !sg_filter_seen(&filter, r.source, r.number)) {
 			take_datagram(&r);
 		}
 	}
@@ -316,9 +315,9 @@ static bool next_frame(struct client *c)
 	struct sg_record r;
 
 	if (c->lost != 0) {
-		sys_put_be16(5, c->out);
+		sg_put_be16(c->out, 5);
 		c->out[2] = SG_LOST;
-		sys_put_be32(c->lost, c->out + 3);
+		sg_put_be32(c->out + 3, c->lost);
 		c->len = 7;
 		c->lost = 0;
 	} else if (queue_pop(&c->queue, &r)) {
@@ -411,7 +410,7 @@ static void send_client(struct client *c)
 }
 #endif /* !SG_THREADS */
 
-void sg_loop_or_threads(void)
+void sg_serve(void)
 {
 	int spent_us = 0; /* of the look's period, by a late send */
 	bool read_any;

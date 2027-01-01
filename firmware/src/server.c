@@ -6,6 +6,6 @@ int sg_start(void)
 	return 0;
 }
 
-void sg_loop_or_threads(void)
+void sg_serve(void)
 {
 }

@@ -10,7 +10,7 @@ shift
 mkdir -p "$OUT/trusted" "$OUT/plans"
 cp -r "$ROOT/firmware" "$OUT/"
 cp -r "$ROOT/trusted/bench" "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/model" \
-      "$ROOT/trusted/smoke" "$OUT/trusted/"
+      "$ROOT/trusted/native" "$ROOT/trusted/smoke" "$OUT/trusted/"
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
 for spec in "$@"; do
   IFS=: read -r level seed stall <<< "$spec"

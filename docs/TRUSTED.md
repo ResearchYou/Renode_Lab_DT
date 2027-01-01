@@ -1,4 +1,4 @@
-# StreamGate: the trusted side (build step 1)
+# StreamGate: the trusted side (build steps 1 and 2)
 
 Two `stm32f746g_disco` boards on one Renode switch, fixed link, quantum 100 us, tick 2000 Hz. Board S (10.0.0.2) runs
 the participant's firmware, board P (10.0.0.1) is ours. Only the capture and P's log are judged.
@@ -14,10 +14,17 @@ the participant's firmware, board P (10.0.0.1) is ours. Only the capture and P's
 | [`judge.py`](../trusted/tools/judge.py) | both logs to `gate.evaluate`'s entries; the host model's verdict beside it; section 9's numbers |
 | [`stage.sh`](../trusted/tools/stage.sh), [`run_cluster.sh`](../trusted/tools/run_cluster.sh) | a pod's tree; build and fly inside the pod |
 | [`model/gate.py`](../trusted/model/gate.py) | byte copy of the hub's host model |
-| [`smoke/`](../trusted/smoke/smoke) | a server for smoke runs, the accepted designs and wrong rows by `-D` switch (list at the top of `server.c`). Not the course reference |
+| [`smoke/`](../trusted/smoke/smoke) | a server for smoke runs, the accepted designs and wrong rows by `-D` switch (list at the top of `server.c`). Not the course reference. Its send time-out needs `CONFIG_NET_CONTEXT_SNDTIMEO=y`, which `firmware/prj.conf` sets |
+| [`native/driver.c`](../trusted/native/driver.c), [`native/suite.py`](../trusted/native/suite.py) | the host suite's producer and its cases: the driver includes `design.c` (the participant's `sg_pure.c`, or a file of `tests/data/pure/` with its structs on top) and returns only raw values with guard bytes around every state struct; expected values come from `gate.py` and stay in `suite.py`; about 905 cases a draw, 11 rows at most |
+| [`tools/checks.py`](../trusted/tools/checks.py) | the check table in SPEC section 5's reading order and the thin `rows`/`record` wrapper around `judge.judge` |
+| [`firmware/tests/`](../firmware/tests) | the participant's sample host suite: `run.sh [FILE.c]`, 24 known answers, the starter fails 12 of 24 |
 
 The participant's files are `firmware/src/{sg_pure.c,sg_pure.h,server.c}` (stubs); `include/sg.h` and `src/main.c` are
-given. No seed or plan address is in `firmware/`.
+given. No seed or plan address is in `firmware/`. Step 2 settled the interface: `sg_pure.c` and `sg_pure.h` are plain
+C11 (no Zephyr header; `sg.h` gives the `sg_get/put_be*` inline helpers), all three states are zero bytes empty, the
+parser returns HELLO/PING frames (`struct sg_frame { uint8_t type, mask; }`), the filter answers true when the record
+was seen before, the queue depth is 16 to 64 and `sg_serve` replaced `sg_loop_or_threads`. The host suite expects the
+participant's `firmware/src/sg_pure.c` as the translation unit `design.c`; the smoke is `trusted/smoke/smoke/*.c`.
 
 ## Rules the judge applies
 
@@ -35,9 +42,11 @@ given. No seed or plan address is in `firmware/`.
 trusted/tools/stage.sh ~/lab-scratch/STAGE 1:1 2:1 2:1:12000000          # level:seed[:stall_us]
 lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.13.0 --firmware ~/lab-scratch/STAGE \
   --firmware-path /work --cpu 1 --mem 2Gi --collect /workspace/output --id ID --out OUT \
-  --cmd "cd /work && cat trusted/smoke/smoke/smoke.conf >> firmware/prj.conf && bash trusted/tools/run_cluster.sh \
-         'ref:l2s1:smoke:400' 'threads:l2s1:smoke+SG_THREADS+SG_SEND_TIMEO_MS=20:400'"
-trusted/tools/judge.py OUT/output/output/ref OUT/output/output/threads=thread_block
+  --cmd "cd /work && bash trusted/tools/run_cluster.sh \
+         'ref:l1s1:smoke:400' 'threads:l1s1:smoke+SG_THREADS+SG_SEND_TIMEO_MS=20:400' \
+         'ref2:l2s1:smoke:400' 'threads2:l2s1:smoke+SG_THREADS+SG_SEND_TIMEO_MS=20:400'"
+trusted/tools/judge.py OUT/output/output/ref OUT/output/output/threads=thread_block \
+  OUT/output/output/ref2 OUT/output/output/threads2=thread_block
 python3 -B -m pytest -q -p no:cacheprovider tests
 ```
 
