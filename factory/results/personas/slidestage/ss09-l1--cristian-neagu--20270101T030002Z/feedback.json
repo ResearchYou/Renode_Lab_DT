@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["start-stop speed", "first interval counts from the rising edge of ENABLE", "ideal move"],
+  "best_moment": "Host tests passed first try and the very first twin run came back 23/23.",
+  "worst_moment": "Realizing the busy-wait loop burned 50 seconds of CPU and made the twin wait three minutes.",
+  "suggestions": ["Put the timer setup and a tiny step-scheduler example in the starter; busy-waiting works but is slow.", "Make the report jump straight to the first failing line in stage.log."],
+  "session_rules": ["Typing more than 50 lines in a block charged me 36 minutes instead of 20; that felt harsh for a first block where all the code had to be written from scratch.", "The 100-line hard allowance is tight if you write the pure functions and the motion code in one block."],
+  "quote": "If you can follow a formula table and don't mind one long copy-paste, you get green checks fast; just watch the typing budget."
+}

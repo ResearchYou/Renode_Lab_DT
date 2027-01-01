@@ -1,0 +1,40 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 64,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Worrying whether a busy-wait loop per step would lose steps or miss the deadlines, and re-reading the rules to see that a thread per step is accepted", "minutes": 12, "resolved_by": "problem.md R15 and the timer section"}
+  ],
+  "confusing_terms": [
+    "ideal move",
+    "peak speed",
+    "trapezoid",
+    "start-stop speed",
+    "soft limit",
+    "reversal",
+    "timestamp/tick quantum"
+  ],
+  "best_moment": "Seeing all 12 checks and 23/23 points turn green on my very first twin run.",
+  "worst_moment": "Realising the motion code was 52 typed lines and the block's limit was 50, so I had to shorten two lines before I was allowed to run.",
+  "suggestions": [
+    "Give a small example of how to wait between steps without configuring a timer, or say more clearly in the starter comments that a busy-wait loop is fine.",
+    "Show the host test total in the task statement so students know what to expect from the check."
+  ],
+  "session_rules": [
+    "The typing pace and 50-line allowance are a bit stressful; I wrote the code first and only then discovered I had to delete lines to run the twin.",
+    "It was not clear how many typed lines a block had left until a command refused to start."
+  ],
+  "quote": "The pure functions were just formulas from the table, but the motion part looked scary until the first run passed everything."
+}
