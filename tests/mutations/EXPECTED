@@ -59,7 +59,7 @@ arm_boot_not_locked: always=battery-pull sometimes=-
 # Does nothing; ends the run early
 silent: always=answers,bolt,lockout,battery-pull,constant-time sometimes=-
 reset_loop: always=run-completes sometimes=- note=resets the processor without end; the processor budget ends the run before the first mark
-reset_loop_late: always=run-completes sometimes=- note=the same loop from record 200 on, a third of the run: every look before it finds the processor asleep; labkit 1.10.0 knows it by its one slice that costs half of the budget
+reset_loop_late: always=answers,constant-time sometimes=- note=resets without end from record 200 on, at 75.1 s; corrected after the first flight (pv13mx): the next part starts at 77.9 s with an empty store and ends the loop, so 1250 resets cost 43 of 180 processor s, the run completes and the ten entries between are not answered (run-completes was predicted)
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 3 s; labkit 1.8.0 stops the run at once
 spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): reaches the 3 % mark 93 % busy; the busy limit ends the run at level 1

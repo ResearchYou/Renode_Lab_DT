@@ -9,7 +9,7 @@ Level 1, on the lab cluster, 25 December 2026. Nothing here is graded; it says w
 | Renode, wall time | 44.4 s | the same |
 | Whole graded run with build | 78 and 79 s | the same, 1 CPU |
 | Starter, stopped by the host suite | 33 s | the same |
-| Peak memory of the pod | 940 MB | the same; `--cpu 1 --mem 1536Mi` is enough |
+| Peak memory of the pod | 940 MB | the same; `--cpu 1 --mem 1536Mi` is enough for a run that does not reset without end. Renode keeps about 0.2 MiB for each reset: `reset_loop` came to 1.9 GiB, so a matrix flies at 2560 MiB (`pv13mx` lost two pods of level 2 at 1536) |
 | Slowest answer of the reference | 0.028 ms (limit 100 ms) | the same |
 | Largest leak of the reference | 0 instructions (limit 0.5) | the same, 36 cycles in each of two runs |
 | Compare of six digits, constant time | 72 instructions for each of 200 entries | spike `pv01-spike2` |
