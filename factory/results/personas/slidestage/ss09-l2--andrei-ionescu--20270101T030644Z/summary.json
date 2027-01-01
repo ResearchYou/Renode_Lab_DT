@@ -1,0 +1,267 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss09-l2--andrei-ionescu--20270101T030644Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/slidestage:ss09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 78.57,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 138,
+      "minutes": 39.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 1608900,
+        "output": 12061,
+        "reasoning": 40974
+      },
+      "wall_seconds": 670.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 137,
+      "minutes": 39.1,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 2591995,
+        "output": 6974,
+        "reasoning": 12325
+      },
+      "wall_seconds": 1475.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T03:16:16Z",
+      "minute": 39.43,
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 79.0,
+      "queue_seconds": 21.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 57.594,
+      "memory_peak_bytes": 920190976,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T03:19:06Z",
+      "minute": 78.86,
+      "retried": true,
+      "void_attempts": [
+        {
+          "firmware": "cf9c629523c7c5a2a3709ad66a9b00ec5efe6e6a41c3e389bec6325894f64e16",
+          "tree": "a6790ca9908809f4b39e1ee8713700d1dea25aa5e3275f2b7401b4b27bf4d0c5",
+          "text": "the simulation was stopped at about 8.8 s of 8.8 s: with this firmware it used 430 s of processor time, the limit is 430 s. It had come 50% of its plan or further, so the grading machine was probably busy: run it again. If this happens every time, your firmware keeps the processor busy somewhere."
+        },
+        {
+          "firmware": "a4305a7c1b732c817ade1559403adf0a7fe21072bac7b09472d58d63da76ec12",
+          "tree": "a6790ca9908809f4b39e1ee8713700d1dea25aa5e3275f2b7401b4b27bf4d0c5",
+          "text": "the simulation was stopped at about 8.9 s of 8.8 s: with this firmware it used 430 s of processor time, the limit is 430 s. It had come 50% of its plan or further, so the grading machine was probably busy: run it again. If this happens every time, your firmware keeps the processor busy somewhere."
+        }
+      ],
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 953.9,
+      "queue_seconds": 484.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the simulation was stopped at about 8.9 s of 8.8 s: with this firmware it used 430 s of processor time, the limit is 430 s. It had come 50% of its plan or further, so the grading machine was probably busy: run it again. If this happens every time, your firmware keeps the processor busy somewhere.",
+      "void": true
+    },
+    {
+      "started": "2027-01-01T03:36:42Z",
+      "minute": 78.57,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 97.3,
+      "queue_seconds": 5.8,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 91.464,
+      "memory_peak_bytes": 921391104,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T03:39:59Z",
+      "minute": 78.57,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 63.0,
+      "queue_seconds": 5.2,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 57.79,
+      "memory_peak_bytes": 936890368,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T03:41:17Z",
+      "minute": 78.57,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 68.1,
+      "queue_seconds": 5.9,
+      "n": 5,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 62.226,
+      "memory_peak_bytes": 934158336,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 5,
+  "void_runs": 1,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss09-l2",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "30ad0f051815fe07963afc0e76ca152243b30eb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (ss09-l2); ss09-l1: 3 of 3 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 3 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe"
+  ],
+  "tokens_total": {
+    "input": 4200895,
+    "output": 19035,
+    "reasoning": 53299
+  },
+  "wall_seconds": 2145.4,
+  "queue_seconds_total": 523.1,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 79,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      3,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Homing back-off kept going the wrong way because I forgot to drive the DIR pin in my pulse helper; the home switch never opened.",
+        "minutes": 8,
+        "resolved_by": "stage.log"
+      },
+      {
+        "what": "My homing used busy waits and blew the emulator processor budget, so the first twin run was not judged.",
+        "minutes": 10,
+        "resolved_by": "reports about CPU budget and switching to k_sleep for whole ticks"
+      },
+      {
+        "what": "The 20 ms reversal pause did nothing because a local timestamp was never assigned after an edit.",
+        "minutes": 4,
+        "resolved_by": "stage.log timing around request 5"
+      }
+    ],
+    "confusing_terms": [
+      "tickless kernel wording and how Zephyr k_sleep rounds to the 0.5 ms tick",
+      "the block/typing allowance messages and why rewriting code costs lines"
+    ],
+    "best_moment": "Seeing 35 of 35 after fixing the DIR and pause bugs, with the trapezoid and line engine passing path, stop and slip on the same seed.",
+    "worst_moment": "Getting a twin run thrown out for using 430 s of emulated CPU just because my homing loop sat in k_busy_wait.",
+    "suggestions": [
+      "Say explicitly in the starter or README that k_busy_wait burns the emulator CPU budget and that long waits should sleep.",
+      "Make the slip mark update/expected check timing clear so nobody has to guess whether the GPIO read is synchronous.",
+      "In the report, show the failing request's target steps and the true step position together instead of only micrometres.",
+      "Give a short Zephyr-specific example of a tick-accurate delay for homing steps."
+    ],
+    "session_rules": [
+      "The 140-line hard allowance per block is painful for a full rewrite; I had to split one file across blocks and revert working code to fit.",
+      "Block messages charging 39 minutes for 138 lines made it feel like the tooling was grading typing speed rather than engineering.",
+      "The report and tail of stage.log are the only useful debugging tools; the shell blocking ls/cat is unusual for an IDE-like lab."
+    ],
+    "quote": "It is a solid bare-metal stepper challenge once you accept Zephyr and Renode, but the typing budget made me write the solution in pieces."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

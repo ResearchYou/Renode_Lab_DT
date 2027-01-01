@@ -1,0 +1,57 @@
+sandbox: participant code runs as uid 34296, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 114 of 114 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+SS_SEED=1909299288 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 57.097, 'cpu_seconds': 56.575, 'cpu_budget_seconds': 430.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.454, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 8.8, 'virtual_seconds': 41.0, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 36.3 s
+[FAIL] R1: every request is answered once with the right status: request 1 (home, asked at 0.200000 s) was never answered; the stage gave up at 36.300000 s
+[FAIL] R2: true position at ANS is the rounded target: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R3: ANS position converts back to the true displacement: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R4: no lost step during the run: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R5: every STEP pulse has ENABLE high: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R6: soft limits refused with no motion: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R7: 20 ms pause after a change of direction: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R8: every move answered within its deadline: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R10: homes on a bouncing switch, back-off and slow approach: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R11: straight-line move within 2.0 steps of the line: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R12: STOP ramps down within the limits: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R13: drawn slip faults and the next home recovers: not reached: the stage gave up at 36.300000 s, a request was never answered
+Since the earlier run: 0 fixed, 3 broken, 9 still failing (points 11 -> 4).
+  BROKEN   no-loss: R4: no lost step during the run
+  BROKEN   enable: R5: every STEP pulse has ENABLE high
+  BROKEN   soft-limit: R6: soft limits refused with no motion
+  failing  answers: R1: every request is answered once with the right status (different message now)
+  failing  position: R2: true position at ANS is the rounded target (different message now)
+  failing  reported: R3: ANS position converts back to the true displacement (different message now)
+  failing  pause: R7: 20 ms pause after a change of direction (different message now)
+  failing  deadline: R8: every move answered within its deadline (different message now)
+  failing  home: R10: homes on a bouncing switch, back-off and slow approach (different message now)
+  failing  path: R11: straight-line move within 2.0 steps of the line (different message now)
+  failing  stop: R12: STOP ramps down within the limits (different message now)
+  failing  slip: R13: drawn slip faults and the next home recovers (different message now)
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=slidestage variant=level-2 passed=0 score=4/35 checks=4/16 verdict=fail
+=== Report ===
+4 of 35 points; 12 required checks failed
+[PASS] The firmware builds
+    hint: Only src/ss_pure.c, src/ss_pure.h and src/slidestage.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] R1: every request is answered once with the right status: request 1 (home, asked at 0.200000 s) was never answered; the stage gave up at 36.300000 s
+[FAIL] R2: true position at ANS is the rounded target: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R3: ANS position converts back to the true displacement: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R4: no lost step during the run: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R5: every STEP pulse has ENABLE high: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R6: soft limits refused with no motion: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R7: 20 ms pause after a change of direction: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R8: every move answered within its deadline: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R10: homes on a bouncing switch, back-off and slow approach: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R11: straight-line move within 2.0 steps of the line: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R12: STOP ramps down within the limits: not reached: the stage gave up at 36.300000 s, a request was never answered
+[FAIL] R13: drawn slip faults and the next home recovers: not reached: the stage gave up at 36.300000 s, a request was never answered
+Full log: logs/run-03.log
+Full report: output/report.html

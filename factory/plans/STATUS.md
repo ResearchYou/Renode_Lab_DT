@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 05:31
+Last update: 2027-01-01 05:55
 
 ## Clock
 
@@ -22,7 +22,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | Unit or worker | What | Limit |
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2", "4200 4" while a persona round runs (memory, CPU, beside what the workers hold already). Clean and waiting for their margins: GhostTag `gt28` (`6bff4cc4`; extra sectors `gt28s`; its comparison is `LEVEL=n sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt28mx`) and UndaVerde `uv20`. Running: VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours, from 03:35). Then `gt28s`, `uv20s` (UndaVerde, 18 seeds a level), PressGuard `ps23` (`31162ad4`), GridSync `gs09` (`afcb7793`, 182 rows), AquaLine `aql29` (`306d0fda`, 383 rows), PinVault `pv13` (`80a21a57`, 210 rows; margins with `tests/margins.py --runs`, five draws), ColdGate `cg18` (`79f42684`, 133 rows of 2 to 5 minutes; margins with `tests/margins.py`), TimeCage `tc14` (`d67e2b1d`, 252 rows; when recorded, its entry in `pack-commands.yaml` becomes `trusted/tools/pack_rows.py --level {level} --out {out}`; `docs/margins.json` is still `tc12`), SteadyCut `mt10` (`12d14077`, 162 rows, one pack for everything: `tests/pack_rows.py --level {level} --part record --out {out}`, margins `tests/margins.py OUT COMMIT mt10`; when recorded, its supplementary packs leave `pack-commands.yaml`) | |
-| `ud19`, `rl01`, `sk23`, `ss10` | DeepSeek workers on briefs `w329` (UnderDeck on labkit 1.9.0), `w334` (RailLock, specification and host model), `w336` (SkyPatch on labkit 1.9.0), all since 04:44, and `w337` (SlideStage's check `idle`, on labkit 1.10.0) since 05:30. When `ud19` is accepted, `w330` goes out in the same tree | 09:30, 10:30, 10:00, 11:30 |
+| `rl01`, `sk23`, `ss10`, `ud20` | DeepSeek workers on briefs `w334` (RailLock, specification and host model), `w336` (SkyPatch on labkit 1.9.0), `w337` (SlideStage's check `idle`, labkit 1.10.0), `w330` (UnderDeck level 2, third flight, labkit 1.10.0) | 10:30, 10:00, 11:30, 11:45 |
 | `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: CargoLog `cl10` is done (12 of 12 passed), SlideStage `ss09` runs (level 1: six of six passed at the first run, hence `ss10`; level 2: three of six done), then PartiSafe `pt05` (level 2 with hints `partisafe-pt04-l2.md`, then level 1), TideMark `tm15` level 2 (R8 was reworded), TurnKeeper `bn10` level 1 (R4 was reworded). Two sessions at most (`sessions.max`), and none with less than 1,700 MiB available (`mem.min`); unit `hold-sessions` keeps `sessions.max` at 0 until 04:50 (restart of the engine); log `chain.log`. | 1 Jan 11:15 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w338`; `w331`, UnderDeck's statement and rows for the third flight, is written after `w330` is done), reports `~/lab-reports/20261226/<id>.md`.
@@ -32,7 +32,7 @@ persona runs and one worker pod fill it.
 
 ## Next, in this order
 
-1. **Next briefs**: `w330`, the third flight of UnderDeck's level 2, when `ud19` is accepted (same tree, `~/lab-wt/underdeck-third`); then `w331` (its statement and rows, not written). RailLock's build step 1 after `rl01`.
+1. **Next briefs**: `w331` (statement, hints and rows of UnderDeck's third flight) when `ud20` is accepted, not written yet; RailLock's build step 1 after `rl01`. `ud19` (UnderDeck on labkit 1.9.0) is accepted (`7df9c7e9`).
    **labkit 1.10.0** is merged (`97b61cd5`) and has its base image (`kit1.10.0`, `sha256:5a27455c75b2`): a firmware that was awake for more than half of the time or looped late has failed when the budget stops it, and a red build shows its first error whole. New images take it, none is built for it alone.
 2. **Flights as they end**: `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same.
    Look for: the sentence about half a plan only where a trusted log has stamps during the run, all 256 KiB filled at a reset, no old copy of the kit in the tree, `end_marker` instead of an own echo.
