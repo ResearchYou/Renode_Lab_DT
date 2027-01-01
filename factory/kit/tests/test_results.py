@@ -408,7 +408,7 @@ def test_the_run_id_of_the_lab_goes_before_the_validators_own(monkeypatch: pytes
     assert Results("demo", "Demo", run_id="given-2").to_dict()["run_id"] == "given-2"
 
 
-FIXTURES = Path(__file__).resolve().parent / "fixtures" / "build"
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "compiler"
 
 
 def test_first_error_keeps_the_code_caret_and_note_lines(tmp_path: Path) -> None:

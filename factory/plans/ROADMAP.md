@@ -401,3 +401,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > QuietTick, next image (31 Dec 22:16): the reference's processor time in the statements is 14.4 and 13.3 s, not 14.2 and 12.5.
 
 > CargoLog (1 Jan 03:18): first round done, twelve of twelve passed. Ten wishes for the next image in `stm32f4/cargolog`, `docs/NEXT-TAG.md` (starter include, `frame()`, four definitions, three examples, chip events behind "never answered"); they change hints, so they wait for an image that needs a new round anyway.
+
+> Kit 1.10.0 (1 Jan 05:31): done and merged (`705c07ea`, `97b61cd5`), base image `kit1.10.0`. Images take it when they are built anew for another reason; none is built for it alone. First user: SlideStage `ss10` (`w337`). Statements then say: "Stopped at the limit, it fails when your processor was awake for more than half of the time; otherwise it is not judged." For the version after it: the helper for timed actions (`MasterTimeSource.ExecuteInSyncedState`, rule 14), rows `reset_loop_late` in PinVault and TurnKeeper.
