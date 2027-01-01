@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import random
 from pathlib import Path
 
 import pytest
 
 from labkit import Results
-from labkit.completion import AWAKE, CHECK_ID, LATE_FACTOR, TrustedLog, judge
+from labkit.completion import AWAKE, CHECK_ID, LATE_FACTOR, TrustedLog, judge, turned_dear
 
 TABLE = [{"id": "build", "title": "Build", "group": "build"}, {"id": "no-flood", "title": "No flood", "weight": 3},
          {"id": CHECK_ID, "title": "x"}]
@@ -399,6 +400,58 @@ def test_a_late_loop_fails_with_the_numbers_of_the_record(tmp_path) -> None:
         "then 171 s without getting 2 s further. From there on the firmware did something over and over that "
         "hardly lets virtual time pass: it resets itself again and again, it lives in an interrupt or a fault "
         "that comes back at once, or it polls in a loop with k_yield() and never sleeps.")
+
+
+def test_a_loop_that_begins_inside_a_slice_fails_though_its_cost_is_split(tmp_path) -> None:
+    """TurnKeeper's resets from 5.3 s on (bn11rev-l1): neither the slice nor the open stretch alone is the
+    budget's half and five times the dearest slice, and labkit 1.10.0 voided the run every time."""
+    slices = [5.1, 0.6, 0.6, 0.6, 0.6, 0.6, 16.0]
+    ending = judge(overdue(planned_seconds=8.0, cpu_seconds=50.1, cpu_budget_seconds=50.0, slice_cpu=slices,
+                           last_mark_s=5.6, open_cpu=26.0, reached_seconds=6.1,
+                           busy={"n0": 0.014}, busy_last={"n0": 0.0}, busy_limit=0.9), [flat_log(tmp_path)])
+    assert ending.cause == "firmware"
+    assert ending.text.startswith("the simulation was stopped at about 6.1 s of 8 s: until 4.8 s it had used 8 s of "
+                                  "processor time, then 42 s for the next 1.3 s. From there on the firmware did")
+
+
+@pytest.mark.parametrize("slices, open_cpu, expected", [
+    ([5.0, 1.0, 1.0, 9.0, 9.0, 9.0], 5.0, 3),       # an awake second half, each slice under half the budget
+    ([5.0, 1.0, 1.0, 9.0, 1.0, 1.0], 46.0, 6),      # one dear slice is no turn; the open stretch is
+    ([5.0, 1.0, 1.0, 9.0, 9.0, 1.0], 20.0, None),   # it came back to its old pace
+    ([5.0, 1.0, 9.0, 9.0, 9.0], 9.0, None),         # two slices before the turn: the first one counts
+    ([1.0, 1.0, 9.0, 9.0, 9.0], 9.0, 2),
+    ([5.0, 1.0, 1.0, 6.0, 6.0], 5.0, None),         # dear, but the late part is under half the budget
+    ([5.0, 0.0, 0.0, 9.0, 9.0], 20.0, None),        # nothing to compare with
+])
+def test_where_a_run_turned_dear(slices, open_cpu, expected) -> None:
+    assert turned_dear(slices, open_cpu, 50.0) == expected
+
+
+def test_a_right_firmware_on_a_loaded_machine_is_never_told_it_loops() -> None:
+    """Every slice of a right run, each up to two and a half times as dear as the next, on a machine that takes up
+    to twice the seconds from any moment on: stopped anywhere, the run never turned dear."""
+    draw = random.Random(11)
+    for _ in range(4000):
+        load = [1.0 if at < (since := draw.randrange(10)) else draw.uniform(1.0, 2.0) for at in range(10)]
+        slices = [draw.uniform(1.0, 2.49) * factor for factor in load]
+        slices[0] += draw.uniform(0.0, 6.0)
+        stop = draw.randrange(1, 10)
+        assert turned_dear(slices[:stop], slices[stop], sum(slices[: stop + 1])) is None, (since, slices, stop)
+
+
+def test_every_run_keeps_what_its_slices_cost(tmp_path) -> None:
+    for run, complete in ((overdue(slice_cpu=[4.5, 4.5], last_mark_s=4.0, open_cpu=171.0), False),
+                          ({**overdue(slice_cpu=[4.5, 4.5], last_mark_s=4.0, open_cpu=2.0), "cpu_exceeded": False,
+                            "exit_code": 0, "end_reached": True}, True)):
+        node = flat_log(tmp_path)
+        if complete:
+            Path(node.path).write_text("NODE BOOT\nNODE END\n", encoding="utf-8")
+        ending = judge(run, [node])
+        assert ending.complete is complete
+        results = Results("demo", "Demo")
+        ending.stop(results, [], tmp_path / "out")
+        kept = results._run
+        assert kept["renode_slice_cpu"] == [4.5, 4.5] and kept["renode_open_cpu"] == run["open_cpu"]
 
 
 def test_a_late_loop_is_told_in_whole_seconds(tmp_path) -> None:

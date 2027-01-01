@@ -79,7 +79,7 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 |---|---|
 | the processor budget (three times what the reference needs), before half of the planned time, or with no time known | failed check `run-completes` |
 | the processor budget, at half of the planned time or later (`pace`) | void |
-| the processor budget, with a finished slice and the stretch after the last mark costing more than `LATE_FACTOR` (5.0) times the dearest finished slice and at least half the budget (1.10.0) | failed check `run-completes`: the firmware loops without letting virtual time pass |
+| the processor budget, when from some slice on every slice cost more than `LATE_FACTOR` (5.0) times the dearest one before it, together at least half the budget (`turned_dear`, 1.11.0; 1.10.0 looked at the open stretch alone) | failed check `run-completes`: the firmware loops without letting virtual time pass |
 | the processor budget, with a participant machine busy above `AWAKE` (0.5) at the last mark (1.10.0) | failed check `run-completes`: the firmware was awake and used the budget itself |
 | the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
 | a busy share above `busy_limit` at a pace mark (1.9.0) | failed check `run-completes` |
@@ -167,6 +167,25 @@ script without marks. What a scenario does, and what was measured: [RUNTIME.md](
 processes, and a correct run could not start its next command (void, twice in our flights). `Sandbox(uid=...)`
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
+
+**New in 1.11.0.** The rule of 1.10.0 for a loop that begins late compared only the stretch after the
+last mark, so a loop whose cost was split over two slices or more stayed void each time it was run.
+TurnKeeper's resets from 5.3 s of 8 on cost 16 s in the slice they began in and 26 s in the open one, of a
+budget of 50 (`bn11rev-l1`, both seeds void). `completion.turned_dear` looks for the slice from which on
+every slice cost more than `LATE_FACTOR` times the dearest before it, all of them together at least half the
+budget. The first slice carries Renode's start and is left out of the comparison when two others stand before
+that point. Also new: every run keeps `renode_slice_cpu` and `renode_open_cpu` in the run information of its
+results, so that a scenario can see whether an accepted design has such a step of its own (none may come near
+it: [`slice_steps.py`](../bin/slice_steps.py)). The text about the share no longer names the budget's factor,
+which is the scenario's.
+
+**A reset in the twin.** Renode keeps flash and RAM over `machine Reset` and over a reset the firmware asks for,
+but forgets where the vector table is: without a reset macro the processor stands still at address 0, and the
+run goes on with a dead node. Three macros, for three things: `sysbus.cpu VectorTableOffset 0x08000000;
+sysbus.nvic Frequency 168000000` restarts from flash with the RAM as it was, as the board does (20 ms of
+processor time a reset); `sysbus LoadELF` also clears what the ELF covers, `__noinit` words too;
+`Resc.power_cut` destroys the RAM. `ExecutedInstructions` starts again at zero at every reset: a check on that
+count needs a bench that adds up (TurnKeeper's `BusPeer.Load`), or a loop hides behind a reset.
 
 **New in 1.10.0.** A firmware that runs normally for a while and then resets itself without end
 (a reset costs Renode much and executes few instructions, so the processor budget ends the run

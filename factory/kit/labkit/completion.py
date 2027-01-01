@@ -22,8 +22,9 @@ Who ended an incomplete run (the first row that fits):
 
     a CPU abort on a participant machine, or the only machine  the firmware
     a CPU abort on any other machine                            the platform
-    processor budget used up, open stretch over LATE_FACTOR    the firmware
-      times the dearest finished slice and at least half the budget
+    processor budget used up, and from some slice on every     the firmware
+      slice cost over LATE_FACTOR times the dearest before it,
+      together at least half the budget (``turned_dear``)
     processor budget used up, a participant machine above      the firmware
       AWAKE at the last mark
     processor budget used up before ``pace`` of the plan        the firmware
@@ -98,6 +99,8 @@ class Completion:
     reached_s: float | None = None
     planned_s: float | None = None
     evidence: list[str] = field(default_factory=list)
+    slice_cpu: list[float] = field(default_factory=list)
+    open_cpu: float | None = None
 
     @property
     def complete(self) -> bool:
@@ -111,6 +114,8 @@ class Completion:
         ``remaining`` is the scenario's check table, as for ``Results.stop_after``.
         """
         facts = {"ended_early_by": self.cause, "last_trusted_event_s": self.reached_s, "planned_s": self.planned_s}
+        if self.slice_cpu:
+            facts.update(renode_slice_cpu=self.slice_cpu, renode_open_cpu=self.open_cpu)
         results.run_info(**{key: value for key, value in facts.items() if value not in ("", None)})
         if self.complete:
             results.check(CHECK_ID, TITLE, True, group="robustness", detail=self.text)
@@ -158,6 +163,29 @@ def _problem(log: TrustedLog, planned_s: float | None) -> tuple[bool, str, float
     return booted, f"the {log.name} went silent at {last:.3f} s of {planned_s:g} s" if early else "", last, tail
 
 
+def _number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def turned_dear(slices: list[float], open_cpu: float, budget: float) -> int | None:
+    """After how many finished slices the run turned dear for good; ``None`` when it did not.
+
+    From there on every finished slice cost more than ``LATE_FACTOR`` times the dearest one before, and all of
+    it with the open stretch at least half the budget. With nothing finished after that point the open stretch
+    itself must be that dear. A loop rarely begins at a mark and rarely fits one slice: TurnKeeper's resets from
+    5.3 s on cost 16 s in the slice they began in and 26 s in the open one, of a budget of 50 (bn11rev-l1).
+    The first slice carries Renode's start and is the dearest of most runs; it is left out of the comparison
+    when two others stand before the point.
+    """
+    for count in range(1, len(slices) + 1):
+        dearest = max(slices[1:count] if count >= 3 else slices[:count])
+        after = slices[count:] or [open_cpu]
+        late = sum(slices[count:]) + open_cpu
+        if dearest > 0 and min(after) > LATE_FACTOR * dearest and late >= 0.5 * budget:
+            return count
+    return None
+
+
 def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: float | None = None,
           pace: float = 0.5, participants: str | None = None) -> Completion:
     """Judge the ending of one Renode process.
@@ -183,8 +211,13 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
     reached = round(max(times), 6) if times else None
     where = "" if reached is None else f" at about {reached:.1f} s" + (f" of {planned:g} s" if planned else "")
 
+    slices = run.get("slice_cpu")
+    open_cpu = run.get("open_cpu")
+    if not (isinstance(slices, list) and slices and all(_number(value) for value in slices) and _number(open_cpu)):
+        slices, open_cpu = [], None
+
     def ending(cause: str, text: str, evidence: Iterable[str] = ()) -> Completion:
-        return Completion(cause, text, reached, planned, list(evidence))
+        return Completion(cause, text, reached, planned, list(evidence), list(slices), open_cpu)
 
     abort = run.get("cpu_abort")
     if isinstance(abort, dict):
@@ -226,23 +259,25 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
     if over and (wrong or not run.get("end_reached")):
         used = (f"the simulation was stopped{where}: with this firmware it used {run['cpu_seconds']:.0f} s of "
                 f"processor time, the limit is {run['cpu_budget_seconds']:.0f} s.")
-        slices = run.get("slice_cpu")
-        open_cpu = run.get("open_cpu")
         last_mark = run.get("last_mark_s")
         budget = run.get("cpu_budget_seconds")
-        numbers = (isinstance(open_cpu, (int, float)) and not isinstance(open_cpu, bool)
-                   and isinstance(budget, (int, float)) and not isinstance(budget, bool)
-                   and isinstance(last_mark, (int, float)) and not isinstance(last_mark, bool)
-                   and isinstance(slices, list) and slices
-                   and all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in slices))
-        if numbers and max(slices) > 0 and open_cpu > LATE_FACTOR * max(slices) and open_cpu >= 0.5 * budget:
+        count = None
+        if slices and _number(budget) and _number(last_mark):
+            count = turned_dear(slices, open_cpu, budget)
+        if count is not None:
             step = last_mark / len(slices)
+            since = step * count
+            late = sum(slices[count:]) + open_cpu
+            if count == len(slices):
+                then = f"then {late:.0f} s without getting {step:.3g} s further"
+            else:
+                then = f"then {late:.0f} s for the next {max(reached or 0.0, last_mark) - since:.1f} s"
             return ending("firmware",
-                          f"the simulation was stopped{where}: until {float(last_mark):.1f} s it had used "
-                          f"{sum(slices):.0f} s of processor time, then {open_cpu:.0f} s without getting {step:.3g} s "
-                          "further. From there on the firmware did something over and over that hardly lets virtual time "
-                          "pass: it resets itself again and again, it lives in an interrupt or a fault that comes back at "
-                          "once, or it polls in a loop with k_yield() and never sleeps.")
+                          f"the simulation was stopped{where}: until {since:.1f} s it had used "
+                          f"{sum(slices[:count]):.0f} s of processor time, {then}. From there on the firmware did "
+                          "something over and over that hardly lets virtual time pass: it resets itself again and "
+                          "again, it lives in an interrupt or a fault that comes back at once, or it polls in a loop "
+                          "with k_yield() and never sleeps.")
         busy = run.get("busy")
         busy_last = run.get("busy_last")
         limit = run.get("busy_limit")
@@ -261,9 +296,8 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
                 share_pct = f"{round(share * 100, 1):g}"
                 return ending("firmware",
                               f"{used} The firmware was awake and used the budget itself: its processor was busy "
-                              f"{share_pct} % of the time. The budget is three times the dearest accepted design, and a "
-                              "loaded node makes a run at most twice as dear, so a run that was awake and used it up is "
-                              "not the machine's fault.")
+                              f"{share_pct} % of the time. The budget has room for every accepted design on a loaded "
+                              "machine, so a run that was awake and used it up is not the machine's fault.")
         if isinstance(busy, dict) and isinstance(limit, (int, float)) and not isinstance(limit, bool):
             values = [value for value in busy.values() if isinstance(value, (int, float)) and not isinstance(value, bool)]
             if isinstance(busy_last, dict):
