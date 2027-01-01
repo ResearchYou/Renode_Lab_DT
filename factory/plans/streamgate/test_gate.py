@@ -225,16 +225,17 @@ ROWS = {
         "dup_filter_one_deep": ("bad-records complete", "latency"),
         "dup_filter_reset_reconnect": ("bad-records", "complete latency"),
         "dup_filter_by_number": ("complete", "framing reconnect"),
-        "parser_one_frame_per_recv": ("complete framing reconnect", ""),
+        "parser_one_frame_per_recv": ("complete framing reconnect selection", ""),
         "mask_ignored": ("selection", ""),
-        "mask_inverted": ("complete selection", "framing reconnect"),
+        "mask_inverted": ("complete selection", ""),
         "bad_crc_ignored": ("bad-records", ""),
         "bad_version_ignored": ("bad-records", ""),
         "bad_length_ignored": ("bad-records", ""),
         "data_includes_crc": ("bad-records complete framing latency reconnect selection", ""),
         "length_little_endian": ("bad-records complete framing latency reconnect selection", ""),
         "socket_not_closed_on_eof": ("complete framing reconnect", ""),
-        "looks_every_100ms": ("complete latency", "selection"),
+        "looks_every_100ms": ("latency", "complete selection"),
+        "subscribed_before_hello": ("selection", ""),
         "lost_for_everything": ("bad-records complete latency reconnect selection", ""),
         "data_from_last": ("complete", "selection"),
         "answer_one_client_only": ("complete framing reconnect", ""),
@@ -242,8 +243,8 @@ ROWS = {
     },
     2: {
         "send_short_as_all": ("bad-records catch-up complete framing loss-report", ""),
-        "blocking_send_one_loop": ("catch-up complete framing full latency loss-report "
-                                   "reconnect silent", ""),
+        "blocking_send_one_loop": ("catch-up complete framing full loss-report "
+                                   "reconnect silent", "latency"),
         "partial_record_dropped": ("bad-records catch-up complete framing loss-report", ""),
         "lost_before_older": ("catch-up loss-report", ""),
         "lost_count_wrong": ("loss-report", ""),
@@ -256,13 +257,13 @@ ROWS = {
         "silent_too_early": ("full silent", ""),
         "serve_fifth": ("full", ""),
         "mask_after_count": ("loss-report", ""),
-        "looks_every_100ms": ("catch-up complete latency loss-report",
-                              "framing selection reconnect"),
+        "looks_every_100ms": ("catch-up latency loss-report",
+                              "complete selection"),
         "lost_for_everything": ("bad-records catch-up complete full latency reconnect "
                                 "selection", "loss-report"),
         "data_from_last": ("catch-up complete loss-report", "selection"),
         "answer_slow_only": ("complete framing full latency loss-report reconnect", ""),
-        "replay_same_plan": ("bad-records catch-up complete latency loss-report selection", ""),
+        "replay_same_plan": ("bad-records catch-up complete latency loss-report", "selection"),
     },
 }
 CASES = [(level, name) for level in ROWS for name in ROWS[level]]
@@ -310,16 +311,17 @@ def test_reference_and_alternatives_pass(level):
 
 @pytest.mark.parametrize("level", (1, 2))
 def test_optional_records_are_a_minority_of_a_long_connection(level):
-    # F1 makes records within 50 ms of every HELLO completion and before a close optional;
+    # F1 makes records within REACT_US of every HELLO completion and before a close optional;
     # a 0.95 s connection with a mask change has two HELLO windows, so the worst share can
-    # reach a third of a low-mask connection; the mean stays well below a quarter.
+    # reach 3 of 7 on a low-mask connection (subscribed 60 to 170 ms after its connect); the mean
+    # stays well below a quarter.
     shares = []
     for seed in SEEDS:
         plan = gate.draw(level, seed)
         cap, pl = gate.fly(plan, gate.policies(level)["reference"])
         for row in gate.optional_stats(cap, pl, plan, min_duration_us=900_000):
             shares.append(row["share"])
-    assert max(shares) < 0.35, max(shares)
+    assert max(shares) < 0.45, max(shares)
     assert sum(shares) / len(shares) < 0.25, sum(shares) / len(shares)
 
 
@@ -357,6 +359,87 @@ def test_do_nothing_fails_every_check_but_completion(level):
         cap, pl = gate.fly(plan, gate.policies(level)["silent"])
         got = gate.failed((cap, pl), plan)
         assert got == frozenset(gate.CHECKS[level]) - {"run-completes"}, seed
+
+
+# --- the plan's distances, the receive pool and the looks ------------------------------------
+@pytest.mark.parametrize("level", (1, 2))
+def test_the_plan_keeps_its_distances(level):
+    for seed in range(1, 1001):
+        plan = gate.draw(level, seed)
+        by = {c.cid: c for c in plan.conns}
+        old, new = (by["c0_3"], by["c0_4"]) if level == 1 else (by["tr3"], by["tr4"])
+        t_orig, src, _ = plan.special_boundary
+        at = [e for e in plan.sensor_events if e.t == t_orig and e.src == src and e.kind == "good"]
+        repeat = next(e for e in plan.sensor_events if e.kind == "dup"
+                      and e.t - t_orig >= 185_000 and e.raw in [o.raw for o in at])
+        orig = next(o for o in at if o.raw == repeat.raw)
+        hello = new.hellos[0]
+        assert hello[2] == 0 and not new.glued, seed
+        assert orig.t - old.close_us >= gate.REACT_US, seed
+        assert new.connect_us - orig.t >= gate.REACT_US, seed
+        assert repeat.t - (hello[0] + gate.NET_DELAY_US) >= gate.REACT_US, seed
+        assert repeat.t - orig.t <= gate.DUP_MAX_DELAY_US, seed
+        for c in plan.conns:
+            assert 60_000 <= c.hellos[0][0] - c.connect_us <= 150_000, (seed, c.cid)
+            assert not set(h[0] for h in c.hellos) & set(c.glued), (seed, c.cid)
+        slots = [sorted((c for c in plan.conns if c.cid.startswith(p)), key=lambda c: c.connect_us)
+                 for p in (("c0_", "c1_") if level == 1 else ("tr",))]
+        for slot in slots:
+            for a, b in zip(slot, slot[1:]):
+                assert b.connect_us - a.close_us >= 200_000, (seed, b.cid)
+
+
+def test_every_transient_is_owed_a_record():
+    """Open for 0.53 s only: a record must fall clear of both its HELLO and its close."""
+    for seed in range(1, 1001):
+        plan = gate.draw(2, seed)
+        for c in (c for c in plan.conns if c.role == "transient"):
+            t, _, split, _ = c.hellos[0]
+            assert t + split - c.connect_us <= 250_000, (seed, c.cid)
+            lo = t + split + gate.NET_DELAY_US + gate.REACT_US
+            assert any(e.kind == "good" and lo < e.t < c.close_us - gate.REACT_US
+                       and c.mask >> (e.src - 1) & 1 for e in plan.sensor_events), (seed, c.cid)
+
+
+def test_a_full_pool_loses_datagrams_and_delays_a_segment_200ms():
+    sim = gate.Sim(None, level=0, seed=0, end_us=1_000_000)
+    udp = sim.make_udp_server()
+    listen = sim.make_listen()
+    cli = sim.make_client_sock(41000)
+    got = {}
+    for i in range(20):
+        sim.schedule(10_000 + i * 1000, lambda i=i: sim.sensor_send(sim.now, bytes([i]), 1, i, "good"))
+
+    def server():
+        srv = yield from listen.accept(nonblock=False)
+        yield from sim.sleep(100_000)
+        got["udp"] = 0
+        while (yield from udp.recvfrom(64, True)) is not None:
+            got["udp"] += 1
+        yield from sim.poll([(srv, gate.POLLIN)], 1000)
+        got["at"] = sim.now
+
+    def client():
+        yield from cli.connect(502)
+        yield from sim.sleep(50_000)
+        yield from cli.send(b"x", 0x40)
+
+    sim.spawn(server())
+    sim.spawn(client())
+    sim.run()
+    assert got["udp"] == gate.RX_POOL == 14
+    assert got["at"] == 100_000 + gate.RETRY_US
+    assert sim.stats["pool_peak"] == 14
+
+
+@pytest.mark.parametrize("level", (1, 2))
+def test_accepted_designs_keep_the_pool_half_empty(level):
+    for seed in SEEDS:
+        plan = gate.draw(level, seed)
+        for name in ["reference"] + list(gate.ALTERNATIVES[level]):
+            stats = {}
+            gate.fly(plan, gate.policies(level)[name], stats)
+            assert stats["pool_peak"] <= 7, (seed, name, stats["pool_peak"])
 
 
 # --- the validator: trusted lines absent is void, a missing answer is a failure ---------------
