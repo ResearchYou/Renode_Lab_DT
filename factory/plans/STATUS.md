@@ -28,13 +28,13 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `sg07` | DeepSeek on `w370`: StreamGate's grader (sender in the capture, forged frames end as FAIL, kit 1.15.0), tree `~/lab-wt/streamgate-scn` (`3f269d8c`) | 02:15 |
 | `yk21` | DeepSeek on `w371`: YubiKey level 2 with drawn replays and programs that play the printed plan; tree `~/lab-wt/yubikey-l3` (`07dbcec4`) | 02:45 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w373`; `w366`, `w368`, `w367`, `w372` wait for a free stream), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w374`; `w366`, `w368`, `w367`, `w372`, `w373` wait for a free stream), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
 ## Next, in this order
 
-1. **Workers**: all six streams are taken (two sessions, `hc04`, `fk01`, `sg07`, `yk21`). Next, in this order: `vg13` on `w366` (VanGate), `hc26` on `w368` (HALO), `qn26` on `w367` (QuakeNet), `pp01` on `w372` (can other levels be passed by playing the printed plan). A worker that cannot end before 03:00 starts after the engine's restart (04:40). Briefs to write: RailLock's hints, YubiKey on labkit 1.15.0 (after `yk21`), GhostTag, StackWatch, QuietTick, UnderDeck's host check (its `NEXT-TAG.md`, item 10: a right filter is refused).
+1. **Workers**: all six streams are taken (two sessions, `hc04`, `fk01`, `sg07`, `yk21`). Next, in this order: `vg13` on `w366` (VanGate), `hc26` on `w368` (HALO), `qn26` on `w367` (QuakeNet), `pp01` on `w372` (can other levels be passed by playing the printed plan). A worker that cannot end before 03:00 starts after the engine's restart (04:40). Briefs to write: RailLock's hints, YubiKey on labkit 1.15.0 (after `yk21`), GhostTag, StackWatch, QuietTick. `ud21` on `w373` (UnderDeck: the host check that refuses a right filter, the sample suite; no pod, fits before 03:00).
 2. **RailLock**: statements and rows are in (`c5813f78`, 296 tests); after `rl13`: margins, registry, hints, a round, a solution from the statement alone. **StreamGate**: interface, host suites and check table are in (`3f269d8c`); the grader is with `sg07`.
 3. **Flights as they end**: `mt10`, `rl13`, `ps23`, then the rest. A matrix with a loop of resets asks for 2560 MiB a pod only where the reset macro loads the ELF or fills the RAM (PinVault, CargoLog, StackWatch). Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm16`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`, PinVault `pv13`, AquaLine `aql29`, MedPanel `mp18`. YubiKey `yk20` level 2 stays of record with a known hole until `yk21`.
