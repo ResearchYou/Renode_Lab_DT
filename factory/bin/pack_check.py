@@ -294,7 +294,9 @@ def legacy_expected(text: str, level: str) -> matrix.Expected | None:
         if current == level:
             if name in mutants:
                 return None
-            mutants[name] = matrix.Expectation(frozenset(), frozenset(), "", "")
+            own = re.findall(r"(?:^|\s)([A-Z][A-Z0-9_]*=\S+)", rest)
+            refused = "build" if kind == "build" else ""  # never runs, so it has no start to vary: a class of its own
+            mutants[name] = matrix.Expectation(frozenset(), frozenset(), refused, " ".join(["with", *own]) if own else "")
     if level not in sections or not mutants:
         return None
     return matrix.Expected(frozenset(), mutants)
@@ -339,12 +341,15 @@ def expected_facts(paths: list[Path], level: int, flown: set[str],
     unknown = sorted(label for label in flown
                      if label not in expected.mutants and label not in CONTROLS)
     classes: dict[str, list[str]] = collections.defaultdict(list)
+    own_settings: dict[str, frozenset[tuple[str, str]]] = {}  # the KEY=value the older format gives a row itself
     setting_problems = []
     for label in sorted(flown):
         if label in CONTROLS or label not in expected.mutants:
             continue
         want = expected.mutants[label]
         fixed = scenario_registry.FIXED_SEEDS.match(want.note)
+        if re.match(r"with [A-Z][A-Z0-9_]*=", want.note):
+            own_settings[label] = env_settings(want.note[len("with "):])
         if fixed is None:
             flown_at = {pair for one in settings_by_label.get(label, set()) for pair in one}
             if not flown_at and "graded as a participant is" in want.note:
@@ -367,10 +372,13 @@ def expected_facts(paths: list[Path], level: int, flown: set[str],
         common = sorted(counts.items(), key=lambda item: (-item[1], -len(item[0]), sorted(item[0])))[0][0]
         for label in labels:
             # More settings than its class is a stricter row (AquaLine flies a repaired one at the seed it failed too).
-            if common - by_label[label]:
+            # A setting the row's own EXPECTED line names takes the place of its class's.
+            own = own_settings.get(label, frozenset())
+            wanted = own | {pair for pair in common if pair[0] not in dict(own)}
+            if wanted - by_label[label]:
                 setting_problems.append({"label": label,
                                          "flown": fmt_settings(by_label[label]),
-                                         "common": fmt_settings(common),
+                                         "common": fmt_settings(wanted),
                                          "class": declared})
     return {"missing": missing, "not_applicable": not_applicable, "unknown": unknown,
             "settings": setting_problems}

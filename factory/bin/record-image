@@ -37,7 +37,7 @@ def record(text: str, key: str, tag: str, ref: str, when: str) -> tuple[str, str
     if not m:
         raise ValueError(f"cannot read: {lines[row]}")
     old = re.search(r": *([\w.]+?)-l\d", m[6])
-    images = re.sub(r"[\w.]+-l(\d+)", rf"{tag}-l\1", m[6])
+    images = re.sub(r"(\d+): *[\w.-]+", rf"\1: {tag}-l\1", m[6])  # an old tag may lack its "-lN" (GhostTag's gt26)
     lines[row] = f"{m[1]}{m[2]}{m[3]}{ref}{m[5]}{images}{m[7]}   # {old[1] if old else m[6]} ({m[4]}) until {when}"
     tree = m[2] if m[2][0] in "~/" else f"{re.search(r'^worktrees: *(.+)$', text, re.M)[1]}/{m[2]}"
     return "\n".join(lines), title, tree

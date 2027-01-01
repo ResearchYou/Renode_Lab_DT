@@ -271,6 +271,22 @@ def test_a_row_may_fly_at_more_settings_than_its_class(tmp_path: Path) -> None:
     assert problems({"a": "12", "b": "12", "c": "1"}, " note=the reference graded as a participant is") == ["c"]
 
 
+def test_a_setting_named_in_the_older_format_is_the_rows_own(tmp_path: Path) -> None:
+    """GhostTag's arch_rollover_page_one flies at sector 1, where its defect lies, and not at its class's sector 0; refembed
+    flies once, because the build refuses it."""
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("[level 1]\na: run:x\nb: run:x\nc: run:y SECTOR_INDEX=1\n"
+                        "d: build: Permission denied\n")
+
+    def problems(c: str) -> list[str]:
+        settings = {name: {frozenset({("SECTOR_INDEX", at)}) for at in given}
+                    for name, given in {"a": "02", "b": "02", "c": c, "d": "0"}.items()}
+        return [one["label"] for one in pack_check.expected_facts([expected], 1, set("abcd"), settings)["settings"]]
+
+    assert problems("13") == []
+    assert problems("02") == ["c"]
+
+
 @pytest.mark.parametrize("note, problems", [("at seeds 1 and 2 only, where it fails", 0), ("at seeds 1 and 7", 1)])
 def test_a_row_with_fixed_seeds_is_held_to_its_note(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
                                                     note: str, problems: int) -> None:

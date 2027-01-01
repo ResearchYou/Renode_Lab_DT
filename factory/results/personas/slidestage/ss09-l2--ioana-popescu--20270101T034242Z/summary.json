@@ -1,0 +1,356 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss09-l2--ioana-popescu--20270101T034242Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/slidestage:ss09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 266.4,
+  "passed_in_budget": false,
+  "overrun_minutes": 36.8,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 129436,
+        "output": 1156,
+        "reasoning": 15673
+      },
+      "wall_seconds": 278.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 29,
+      "minutes": 23.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 163517,
+        "output": 1006,
+        "reasoning": 642
+      },
+      "wall_seconds": 18.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 87,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 225206,
+        "output": 2028,
+        "reasoning": 4441
+      },
+      "wall_seconds": 156.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": true
+    },
+    {
+      "n": 4,
+      "lines_changed": 38,
+      "minutes": 30.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 202807,
+        "output": 874,
+        "reasoning": 1446
+      },
+      "wall_seconds": 29.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 46,
+      "minutes": 36.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 160274,
+        "output": 1015,
+        "reasoning": 1175
+      },
+      "wall_seconds": 31.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 227326,
+        "output": 1613,
+        "reasoning": 3080
+      },
+      "wall_seconds": 48.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 7,
+      "lines_changed": 34,
+      "minutes": 27.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 181865,
+        "output": 757,
+        "reasoning": 899
+      },
+      "wall_seconds": 14.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 8,
+      "lines_changed": 45,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 189974,
+        "output": 905,
+        "reasoning": 2201
+      },
+      "wall_seconds": 22.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 9,
+      "lines_changed": 36,
+      "minutes": 28.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 772730,
+        "output": 1953,
+        "reasoning": 6374
+      },
+      "wall_seconds": 266.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 10,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1232944,
+        "output": 2991,
+        "reasoning": 12116
+      },
+      "wall_seconds": 635.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 1,
+  "runs": [
+    {
+      "started": "2027-01-01T03:53:06Z",
+      "minute": 256.8,
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 163.7,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 9,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 157.816,
+      "memory_peak_bytes": 910368768,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T03:57:26Z",
+      "minute": 261.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 157.4,
+      "queue_seconds": 5.9,
+      "n": 2,
+      "block": 10,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 151.478,
+      "memory_peak_bytes": 921088000,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:04:37Z",
+      "minute": 266.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 150.3,
+      "queue_seconds": 4.6,
+      "n": 3,
+      "block": 10,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 145.689,
+      "memory_peak_bytes": 942301184,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 9,
+      "started": "2027-01-01T03:52:56Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss09-l2",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "30ad0f051815fe07963afc0e76ca152243b30eb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (ss09-l2); ss09-l1: 3 of 3 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 3 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe"
+  ],
+  "tokens_total": {
+    "input": 3486079,
+    "output": 14298,
+    "reasoning": 48047
+  },
+  "wall_seconds": 1501.3,
+  "queue_seconds_total": 16.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 277,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The mark pin read in the timer interrupt seemed to be one step behind, so request 27 got a false fault and the slip fault position was one step off.",
+        "minutes": 35,
+        "resolved_by": "stage.log in the report (looking at the step intervals around the mark edge)"
+      },
+      {
+        "what": "Understanding how to compute the braking shape and the true position after a slip.",
+        "minutes": 25,
+        "resolved_by": "problem.md and reasoning from current_speed"
+      }
+    ],
+    "confusing_terms": [
+      "commit a stop without a pulse",
+      "ideal stop distance",
+      "collapse bounce before debouncing",
+      "minor axis on a line move",
+      "mark mismatch tolerance plus |slip|"
+    ],
+    "best_moment": "Seeing all 35/35 points green on run 3 after fixing the one-step mark read timing.",
+    "worst_moment": "Getting the same two failures on request 27 and request 2 for two runs in a row while I did not understand why my mark check was one step late.",
+    "suggestions": [
+      "Say in renode/README.md when a pin input change becomes visible to firmware after a STEP write.",
+      "Give a short worked example of the fault position after braking and the slip tolerance.",
+      "Break the statement into smaller numbered milestones so it is easier to read section by section.",
+      "Make the report mention the request number and a short hint about which rule failed in the stage log."
+    ],
+    "session_rules": [
+      "The typing pace is tight; one block was rejected at 87 lines when the hard allowance was 50, which cost me a whole block and my code was restored.",
+      "Twenty minutes per block and the 25-line pace made me split simple edits into many blocks, and I ended up at 277 minutes even though the planned session was 240.",
+      "The 18 runs and 6 hints were enough because check was free and the report was clear."
+    ],
+    "quote": "It is a hard lab but the stage really behaves like a motor, and once the timing clicked it felt very satisfying to get 35/35."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

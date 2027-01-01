@@ -39,101 +39,28 @@ scenarios:
         image: renode-lab/vangate:vg12-l3
   GhostTag:
     worktree: ~/lab-audit/ghosttag
-    commit: f7b77a001918590bbaf55453c7500963cc05bf4e
+    commit: 6bff4cc439d0c0ed3df8ddcd85d2cd7abdddcd01
     generator: 'LEVEL={level} sh tests/mutations/run_mutations.sh pack {out}'
-    note: 'levels 1-3; level read from every row environment GHOSTTAG_LEVEL=N; both EXPECTED
-      files (mutations and equivalent mutations); gt26 rows1/rows2/rows3: 9 + 47 + 43 labels,
-      0 differ; rows-packs/l1 differs (reference ghost_protocol.c, starter tests/test_protocol.c missing)'
+    note: 'levels 1-3, one pack a level; the comparison is LEVEL=n sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt28mx (two EXPECTED files)'
     levels:
       1:
-        pack: ~/lab-runs/gt26/packs/rows1
+        pack: ~/lab-runs/gt28/packb/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED', 'tests/equivalent/mutations/EXPECTED']
-        image: renode-lab/ghosttag:gt26-l1
+        image: renode-lab/ghosttag:gt28-l1
       2:
-        pack: ~/lab-runs/gt26/packs/rows2
+        pack: ~/lab-runs/gt28/packb/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED', 'tests/equivalent/mutations/EXPECTED']
-        image: renode-lab/ghosttag:gt26-l2
+        image: renode-lab/ghosttag:gt28-l2
       3:
-        pack: ~/lab-runs/gt26/packs/rows3
+        pack: ~/lab-runs/gt28/packb/l3
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED', 'tests/equivalent/mutations/EXPECTED']
-        image: renode-lab/ghosttag:gt26
-    supplementary:
-      - level: 1
-        name: rows-b
-        pack: ~/lab-runs/gt26/rows-packs-b/l1
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26-l1
-      - level: 1
-        name: polls1
-        pack: ~/lab-runs/gt26/packs/polls1
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26-l1
-      - level: 2
-        name: rows-l2
-        pack: ~/lab-runs/gt26/rows-packs/l2
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26-l2
-      - level: 2
-        name: polls2
-        pack: ~/lab-runs/gt26/packs/polls2
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26-l2
-      - level: 3
-        name: rows-l3
-        pack: ~/lab-runs/gt26/rows-packs/l3
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26
-      - level: 3
-        name: p
-        pack: ~/lab-runs/gt26/packs/p
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26
-      - level: 3
-        name: polls3
-        pack: ~/lab-runs/gt26/packs/polls3
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26
-      - level: 3
-        name: q1
-        pack: ~/lab-runs/gt26/packs/q1
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26
-      - level: 3
-        name: q2
-        pack: ~/lab-runs/gt26/packs/q2
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26
-      - level: 3
-        name: q3
-        pack: ~/lab-runs/gt26/packs/q3
-        rows: ['ROWS.tsv']
-        given: []
-        expected: []
-        image: renode-lab/ghosttag:gt26
+        image: renode-lab/ghosttag:gt28-l3
   PressGuard:
     worktree: ~/lab-audit/pressguard
     commit: 5459681a937004305491ca6493163876045b56bf

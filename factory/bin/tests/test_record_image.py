@@ -8,7 +8,7 @@ SOURCES = """scenarios:
   demo:
     title: Demo
     # kept
-    record:    {{worktree: {tree}, ref: aaaa1111, images: {{1: d01-l1, 2: d01-l2}}}}   # d00 until then
+    record:    {{worktree: {tree}, ref: aaaa1111, images: {{1: d01-l1, 2: d01}}}}   # d00 until then
   other:
     title: Other
     record:    {{worktree: /x, ref: bbbb2222, images: {{1: o01-l1}}}}

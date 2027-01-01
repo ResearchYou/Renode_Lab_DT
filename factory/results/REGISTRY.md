@@ -11,7 +11,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 |---|---|---|---|---|---|---|---|---|
 | AquaLine | record | `dev/aqualine-sched` | `14e3b87` | 30 | L1: 18, L2: 19 | L1: 131, L2: 250 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 8 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
 | VoltChain | record | `audit/bms` | `2fb978f` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 58 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 58 killed, 2 red_team, 6 solution) |
-| GhostTag | record | `audit/ghosttag` | `7571d48` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
+| GhostTag | record | `audit/ghosttag` | `4a617e9` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 46 (L1: 9 killed; L2: 1 harness, 10 host_only, 35 killed, 1 survives; L3: 1 harness, 10 host_only, 35 killed, 1 survives) |
 | HALO | record | `dev/halo-sandbox` | `28bcb87` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 49 (L1: 38 killed, 2 red_team, 2 solution, 11 survives; L2: 48 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | record | `dev/pressguard-wire` | `00c84b7` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | record | `audit/underdeck` | `197dbc1` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 60 (L1: 6 host_only, 26 killed, 1 red_team; L2: 1 host_only, 16 killed, 3 red_team; L3: 2 host_only, 8 killed, 1 survives; 2 solution) |
@@ -56,9 +56,9 @@ judged tree, from its own copy or from the name of the base image.
 | VoltChain | 1 | `bms16-l1` | 28ebaed | 2bcf066303c2 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
 | VoltChain | 2 | `bms16-l2` | 28ebaed | 08cf6396a295 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
 | VoltChain | 3 | `bms16-l3` | 28ebaed | a013a6a80602 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
-| GhostTag | 1 | `gt26-l1` | f7b77a0 | ef267c108a19 | 1.5.0 | 4 of 4 | 2 of 2 | 8 of 8 | 0 | 0 |
-| GhostTag | 2 | `gt26-l2` | f7b77a0 | 56352c9c61c0 | 1.5.0 | 4 of 4 | 2 of 2 | 45 of 45 | 0 | 0 |
-| GhostTag | 3 | `gt26` | f7b77a0 | eb56b6bba9a9 | 1.5.0 | 6 of 6 | 2 of 2 | 45 of 45 | 0 | 0 |
+| GhostTag | 1 | `gt28-l1` | 6bff4cc | 2c7de033dc33 | 1.8.0 | 7 of 7 | 1 of 1 | 9 of 9 | 0 | 0 |
+| GhostTag | 2 | `gt28-l2` | 6bff4cc | 2f08ba91ff18 | 1.8.0 | 7 of 7 | 1 of 1 | 46 of 46 | 0 | 0 |
+| GhostTag | 3 | `gt28-l3` | 6bff4cc | acf3d16106e9 | 1.8.0 | 7 of 7 | 1 of 1 | 46 of 46 | 0 | 0 |
 | HALO | 1 | `hc25-l1` | 1fddf45 | 6fb9183c1720 | 1.8.0 | 3 of 3 | 2 of 2 | 49 of 49 | 0 | 0 |
 | HALO | 2 | `hc25-l2` | 1fddf45 | 283264a60039 | 1.8.0 | 3 of 3 | 2 of 2 | 49 of 49 | 0 | 0 |
 | PressGuard | 1 | `ps20-l1` | 37be7c9 | 4ff5fef5020f | 1.6.0 | 4 of 4 | 2 of 2 | 22 of 22 | 0 | 0 |
@@ -247,9 +247,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GhostTag | `gt24-l1` | 6 | 6 | 6 | 47.5 | 61.2 | 1 | 0 | 3 |
 | GhostTag | `gt24-l2` | 6 | 6 | 6 | 49.7 | 71.2 | 0 | 0 | 5 |
 | GhostTag | `gt24` | 6 | 6 | 6 | 61.4 | 54.6 | 0 | 1 | 2 |
-| GhostTag | `gt26-l1` (current) | 6 | 6 | 6 | 42.4 | 72.9 | 1 | 0 | 6 |
-| GhostTag | `gt26-l2` (current) | 6 | 6 | 6 | 57.9 | 65 | 0 | 0 | 6 |
-| GhostTag | `gt26` (current) | 6 | 6 | 6 | 74.6 | 62.1 | 0 | 0 | 6 |
+| GhostTag | `gt26-l1` | 6 | 6 | 6 | 42.4 | 72.9 | 1 | 0 | 6 |
+| GhostTag | `gt26-l2` | 6 | 6 | 6 | 57.9 | 65 | 0 | 0 | 6 |
+| GhostTag | `gt26` | 6 | 6 | 6 | 74.6 | 62.1 | 0 | 0 | 6 |
 | GhostTag | `gt27-l2` | 6 | 6 | 6 | 71.6 | 65 | 0 | 0 | 6 |
 | HALO | `hc06-l1` | 6 | 6 | 6 | n/a | 67.5 | 0 | n/a | 2 |
 | HALO | `hc07-l2` | 6 | 6 | 6 | n/a | 69.2 | 0 | n/a | 1 |
@@ -370,7 +370,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
 | CargoLog | `cl10-l1` (current) | 6 | 6 | 6 | 100.3 | 68.8 | 2 | 0 | 3 |
 | CargoLog | `cl10-l2` (current) | 6 | 6 | 6 | 33.6 | 63.8 | 1 | 0 | 1 |
-| SlideStage | `ss09-l1` (current) | 3 | 3 | 3 | 38 | 76.7 | 0 | 0 | 3 |
+| SlideStage | `ss09-l1` (current) | 6 | 6 | 6 | 49.7 | 73.3 | 0 | 0 | 6 |
+| SlideStage | `ss09-l2` (current) | 4 | 4 | 3 | 151.5 | 56.9 | 2 | 1 | 0 |
 
 ## Image tags seen
 
@@ -378,7 +379,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 |---|---|---|---|---|---|
 | AquaLine | `aql27-l1`, `aql27-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24`, `aql26-l1`, `aql27-l2`, `aql27-l1` | `aql10`, `aql11`, `aql13`, `aql14` | `r1`, `r2` |
 | VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
-| GhostTag | `gt26-l1`, `gt26-l2`, `gt26` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
+| GhostTag | `gt28-l1`, `gt28-l2`, `gt28-l3` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc25-l1`, `hc25-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
 | PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
 | UnderDeck | `ud16-l1`, `ud16-l2`, `ud16-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
@@ -402,4 +403,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn10-l1`, `bn10-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2` | `bn05e-l1`, `bn08-l1`, `bn08-l2`, `k19-tk09-l1` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |
 | CargoLog | `cl10-l1`, `cl10-l2` | none | `cl10-l1`, `cl10-l2` | `cl10-l1` | none |
-| SlideStage | `ss09-l1`, `ss09-l2` | none | `ss09-l1` | `ss06c-l1`, `ss06c-l2`, `ss09-l1` | none |
+| SlideStage | `ss09-l1`, `ss09-l2` | none | `ss09-l1`, `ss09-l2` | `ss06c-l1`, `ss06c-l2`, `ss09-l1` | none |
