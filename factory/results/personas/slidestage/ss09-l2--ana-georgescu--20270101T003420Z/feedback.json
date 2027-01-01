@@ -1,0 +1,40 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 159,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Homing stalled without a pulse because home_begin only wrote TIM2 ARR and never enabled the counter, and chained 20 us polling chunks lost about 1 us per chunk", "minutes": 35, "resolved_by": "own debugging with stage.log and console output"},
+    {"what": "A lost step during slip braking caused R4 no-loss and R3 reported position to fail; the timer fired an early pulse when a two-axis brake left a tiny re-arm remainder", "minutes": 30, "resolved_by": "log analysis plus clamping the brake re-arm and firing the due step before braking"}
+  ],
+  "confusing_terms": [
+    "plan line=0 on the slip move that still moved both axes",
+    "the brief says check compiles the firmware, but check only builds the host pure suite",
+    "LOST reason=speed is reported tens of microseconds after the offending STEP, which makes it look like an extra pulse"
+  ],
+  "best_moment": "Seeing 35/35 green after fixing the timer re-arm race and getting every single check including slip, stop, path and homing to pass.",
+  "worst_moment": "Watching homing step eleven times and then go silent for twelve seconds while I tried to work out whether the timer had stopped or the state machine had hung.",
+  "suggestions": [
+    "Say explicitly that check only compiles ss_pure.c and the host tests, not the Zephyr firmware.",
+    "Mention that TIM2 counts to ARR and that chained polling chunks lose the ISR latency, or avoid recommending poll-chunking in the timer comments.",
+    "Make the LOST log line point at or print alongside the STEP it rejects, and use 'above 1900 steps/s' consistently with the keep limit.",
+    "Explain the plan's line=0/line=1 field in the brief so a participant knows which requests are judged as line moves."
+  ],
+  "session_rules": [
+    "The 20-minute blocks and the 80-line pace are fine, but the hard 160-line allowance is awkward when rewriting a single C file: I spent several blocks parking and restoring helpers just to stay under the limit.",
+    "The 4-runs-per-block cap interacts badly with build errors and log analysis; several times I had the fix ready but could not run the twin until the next block.",
+    "The block clock charged 40 minutes for a 160-line block even when the work was mostly mechanical typing rather than debugging, which made the session minutes feel less like real engineering time."
+  ],
+  "quote": "It is a solid stepper motion-control exercise, but bring your timer arithmetic and expect the twin to punish a one-microsecond re-arm mistake."
+}

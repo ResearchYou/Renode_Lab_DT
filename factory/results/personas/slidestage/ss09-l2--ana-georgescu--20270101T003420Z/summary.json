@@ -1,0 +1,364 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss09-l2--ana-georgescu--20270101T003420Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/slidestage:ss09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 144.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 160,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 608158,
+        "output": 4117,
+        "reasoning": 43618
+      },
+      "wall_seconds": 456.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 157,
+      "minutes": 39.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 304577,
+        "output": 2136,
+        "reasoning": 2935
+      },
+      "wall_seconds": 35.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 160,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 947411,
+        "output": 5099,
+        "reasoning": 5763
+      },
+      "wall_seconds": 78.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 78,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 1,
+      "tokens": {
+        "input": 3620242,
+        "output": 5393,
+        "reasoning": 52915
+      },
+      "wall_seconds": 1377.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 3141642,
+        "output": 3125,
+        "reasoning": 35594
+      },
+      "wall_seconds": 809.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T00:44:31Z",
+      "minute": 136.25,
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 20.5,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.945,
+      "memory_peak_bytes": 853368832,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T00:44:56Z",
+      "minute": 136.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 68.0,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 62.028,
+      "memory_peak_bytes": 948699136,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T00:46:52Z",
+      "minute": 137.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 75.3,
+      "queue_seconds": 4.8,
+      "n": 3,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 70.509,
+      "memory_peak_bytes": 922636288,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T00:58:54Z",
+      "minute": 138.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 70.6,
+      "queue_seconds": 5.1,
+      "n": 4,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 65.506,
+      "memory_peak_bytes": 1000558592,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T01:06:53Z",
+      "minute": 139.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 73.3,
+      "queue_seconds": 5.5,
+      "n": 5,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.821,
+      "memory_peak_bytes": 911941632,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T01:12:28Z",
+      "minute": 143.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 69.1,
+      "queue_seconds": 4.1,
+      "n": 6,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 64.95,
+      "memory_peak_bytes": 1016778752,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T01:15:18Z",
+      "minute": 144.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 70.3,
+      "queue_seconds": 6.0,
+      "n": 7,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 64.26,
+      "memory_peak_bytes": 934576128,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T01:18:49Z",
+      "minute": 144.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 74.2,
+      "queue_seconds": 6.4,
+      "n": 8,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.807,
+      "memory_peak_bytes": 1035919360,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 4,
+      "started": "2027-01-01T00:44:04Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 8,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss09-l2",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "30ad0f051815fe07963afc0e76ca152243b30eb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe"
+  ],
+  "tokens_total": {
+    "input": 8622030,
+    "output": 19870,
+    "reasoning": 140825
+  },
+  "wall_seconds": 2757.5,
+  "queue_seconds_total": 43.5,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 159,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Homing stalled without a pulse because home_begin only wrote TIM2 ARR and never enabled the counter, and chained 20 us polling chunks lost about 1 us per chunk",
+        "minutes": 35,
+        "resolved_by": "own debugging with stage.log and console output"
+      },
+      {
+        "what": "A lost step during slip braking caused R4 no-loss and R3 reported position to fail; the timer fired an early pulse when a two-axis brake left a tiny re-arm remainder",
+        "minutes": 30,
+        "resolved_by": "log analysis plus clamping the brake re-arm and firing the due step before braking"
+      }
+    ],
+    "confusing_terms": [
+      "plan line=0 on the slip move that still moved both axes",
+      "the brief says check compiles the firmware, but check only builds the host pure suite",
+      "LOST reason=speed is reported tens of microseconds after the offending STEP, which makes it look like an extra pulse"
+    ],
+    "best_moment": "Seeing 35/35 green after fixing the timer re-arm race and getting every single check including slip, stop, path and homing to pass.",
+    "worst_moment": "Watching homing step eleven times and then go silent for twelve seconds while I tried to work out whether the timer had stopped or the state machine had hung.",
+    "suggestions": [
+      "Say explicitly that check only compiles ss_pure.c and the host tests, not the Zephyr firmware.",
+      "Mention that TIM2 counts to ARR and that chained polling chunks lose the ISR latency, or avoid recommending poll-chunking in the timer comments.",
+      "Make the LOST log line point at or print alongside the STEP it rejects, and use 'above 1900 steps/s' consistently with the keep limit.",
+      "Explain the plan's line=0/line=1 field in the brief so a participant knows which requests are judged as line moves."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and the 80-line pace are fine, but the hard 160-line allowance is awkward when rewriting a single C file: I spent several blocks parking and restoring helpers just to stay under the limit.",
+      "The 4-runs-per-block cap interacts badly with build errors and log analysis; several times I had the fix ready but could not run the twin until the next block.",
+      "The block clock charged 40 minutes for a 160-line block even when the work was mostly mechanical typing rather than debugging, which made the session minutes feel less like real engineering time."
+    ],
+    "quote": "It is a solid stepper motion-control exercise, but bring your timer arithmetic and expect the twin to punish a one-microsecond re-arm mistake."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
