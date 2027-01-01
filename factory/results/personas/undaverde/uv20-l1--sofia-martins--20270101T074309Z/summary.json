@@ -1,0 +1,219 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l1--sofia-martins--20270101T074309Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 111.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 57,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 265873,
+        "output": 4433,
+        "reasoning": 3890
+      },
+      "wall_seconds": 69.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 580170,
+        "output": 4062,
+        "reasoning": 18790
+      },
+      "wall_seconds": 177.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 50,
+      "minutes": 33.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 297137,
+        "output": 1651,
+        "reasoning": 354
+      },
+      "wall_seconds": 138.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T07:47:26Z",
+      "minute": 111.33,
+      "image_digest": "sha256:c911c03ada0d8af76c7036ada94410c9fffb21c9fd4ea358443fa34a88e13d3f",
+      "wall_seconds": 122.2,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 115.826,
+      "memory_peak_bytes": 1020600320,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T07:44:05Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T07:46:39Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c911c03ada0d8af76c7036ada94410c9fffb21c9fd4ea358443fa34a88e13d3f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv20-l3); uv20-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; uv20-l2: 5 of 5 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l1/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c911c03ada0d8af76c7036ada94410c9fffb21c9fd4ea358443fa34a88e13d3f"
+  ],
+  "tokens_total": {
+    "input": 1143180,
+    "output": 10146,
+    "reasoning": 23034
+  },
+  "wall_seconds": 385.7,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 114,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Wording of R6/R7: in the dark half of the pedestrian clearance I was not sure whether both pedestrian lamps are off or only the green is off and red stays lit; I also hesitated over the free ranges in R1 (1000..2500 ms flash, 300..800 ms all red) because no exact value is given.",
+        "minutes": 10,
+        "resolved_by": "re-read problem.md and later confirmed by the run report (no-dark and pedestrian passed)"
+      },
+      {
+        "what": "The phrase in R6 'at the next CROSS green the second press is more than one cycle old' took me several readings to understand: it means two presses before the same CROSS green must both be served inside that same green with PED red between them, which then raises the question of how long the PED red gap has to be.",
+        "minutes": 10,
+        "resolved_by": "re-read problem.md and reasoned from the cycle duration; chose 50 ms gap"
+      }
+    ],
+    "confusing_terms": [
+      "offset_for_travel: '2 ms before the travel time, modulo the cycle' does not say what happens when travel_ms is 0 or 1 ms (0 is special-cased, modulo is not explained for small values)",
+      "R1 gives ranges (1000..2500 ms flash, 300..800 ms all red) without saying which value to pick",
+      "R6 'PED green flashing (dark first, 50 ms dark and 50 ms lit, red off)' - unclear whether ped red is also off in the dark half",
+      "R6 'with PED red between them' does not state a minimum duration for that red gap",
+      "slew_ppm: '+/-600 ppm' - unclear whether the limit is inclusive",
+      "AR is defined in the glossary, but PED/MAIN/CROSS and 'host-tests' are only explained by context"
+    ],
+    "best_moment": "Seeing run 1 pass 18/18 on the first complete implementation, especially the cycle off by only 2.20 ms and pedestrian walk/clearance off by 0.40 ms after deriving the timing equations in my journal first.",
+    "worst_moment": "The terminal refusing to run check because my block had 8 lines more than the allowance, forcing me to revert plan.c and leave my files half-written across block boundaries.",
+    "suggestions": [
+      "Give one exact startup choice for R1 (or state clearly that the grader only checks the range) so a literal reader does not have to guess.",
+      "State explicitly in R6/R7 whether both pedestrian lamps are dark in the dark half of the clearance and give a minimum duration for the PED red between two pedestrian phases.",
+      "State in section 3 how offset_for_travel behaves for travel_ms < 2 and whether the +/-600 ppm clamp is inclusive.",
+      "The host sample test failures only say 'FAIL line N: expression'; a short expected/actual value would help debugging.",
+      "The report is excellent and very detailed; the starter comments are also helpful, but explaining 'host-tests' earlier would save a beginner some confusion."
+    ],
+    "session_rules": [
+      "The typing allowance was the most frustrating part: I did not expect re-typing or editing lines I had already changed to count against the block allowance, and a block with 107 typed lines (from one edit after another) had to be reverted. The 60-line hard allowance meant I had to leave control.c syntactically incomplete between blocks, which is not how I would work in a real IDE.",
+      "The block clock (20 minutes per block, charge of 40 minutes when typing up to the allowance) was surprising: writing 50-60 lines of C in one block was charged 33-40 minutes, so almost my whole session was typing code rather than running and reading the report.",
+      "I had 16 runs and 6 hints but passed on run 1 without using a hint; the hint ladder looks well organised but I cannot judge it from use.",
+      "The run-twin command worked cleanly and the full log/report were easy to read."
+    ],
+    "quote": "Write the equations in your journal before typing any C, and the timing rules become much clearer - but be ready for the block typing allowance to cut your file in half while you are writing it."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

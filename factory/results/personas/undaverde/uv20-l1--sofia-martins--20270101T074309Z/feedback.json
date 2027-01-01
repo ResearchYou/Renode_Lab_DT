@@ -1,0 +1,53 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 114,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Wording of R6/R7: in the dark half of the pedestrian clearance I was not sure whether both pedestrian lamps are off or only the green is off and red stays lit; I also hesitated over the free ranges in R1 (1000..2500 ms flash, 300..800 ms all red) because no exact value is given.",
+      "minutes": 10,
+      "resolved_by": "re-read problem.md and later confirmed by the run report (no-dark and pedestrian passed)"
+    },
+    {
+      "what": "The phrase in R6 'at the next CROSS green the second press is more than one cycle old' took me several readings to understand: it means two presses before the same CROSS green must both be served inside that same green with PED red between them, which then raises the question of how long the PED red gap has to be.",
+      "minutes": 10,
+      "resolved_by": "re-read problem.md and reasoned from the cycle duration; chose 50 ms gap"
+    }
+  ],
+  "confusing_terms": [
+    "offset_for_travel: '2 ms before the travel time, modulo the cycle' does not say what happens when travel_ms is 0 or 1 ms (0 is special-cased, modulo is not explained for small values)",
+    "R1 gives ranges (1000..2500 ms flash, 300..800 ms all red) without saying which value to pick",
+    "R6 'PED green flashing (dark first, 50 ms dark and 50 ms lit, red off)' - unclear whether ped red is also off in the dark half",
+    "R6 'with PED red between them' does not state a minimum duration for that red gap",
+    "slew_ppm: '+/-600 ppm' - unclear whether the limit is inclusive",
+    "AR is defined in the glossary, but PED/MAIN/CROSS and 'host-tests' are only explained by context"
+  ],
+  "best_moment": "Seeing run 1 pass 18/18 on the first complete implementation, especially the cycle off by only 2.20 ms and pedestrian walk/clearance off by 0.40 ms after deriving the timing equations in my journal first.",
+  "worst_moment": "The terminal refusing to run check because my block had 8 lines more than the allowance, forcing me to revert plan.c and leave my files half-written across block boundaries.",
+  "suggestions": [
+    "Give one exact startup choice for R1 (or state clearly that the grader only checks the range) so a literal reader does not have to guess.",
+    "State explicitly in R6/R7 whether both pedestrian lamps are dark in the dark half of the clearance and give a minimum duration for the PED red between two pedestrian phases.",
+    "State in section 3 how offset_for_travel behaves for travel_ms < 2 and whether the +/-600 ppm clamp is inclusive.",
+    "The host sample test failures only say 'FAIL line N: expression'; a short expected/actual value would help debugging.",
+    "The report is excellent and very detailed; the starter comments are also helpful, but explaining 'host-tests' earlier would save a beginner some confusion."
+  ],
+  "session_rules": [
+    "The typing allowance was the most frustrating part: I did not expect re-typing or editing lines I had already changed to count against the block allowance, and a block with 107 typed lines (from one edit after another) had to be reverted. The 60-line hard allowance meant I had to leave control.c syntactically incomplete between blocks, which is not how I would work in a real IDE.",
+    "The block clock (20 minutes per block, charge of 40 minutes when typing up to the allowance) was surprising: writing 50-60 lines of C in one block was charged 33-40 minutes, so almost my whole session was typing code rather than running and reading the report.",
+    "I had 16 runs and 6 hints but passed on run 1 without using a hint; the hint ladder looks well organised but I cannot judge it from use.",
+    "The run-twin command worked cleanly and the full log/report were easy to read."
+  ],
+  "quote": "Write the equations in your journal before typing any C, and the timing rules become much clearer - but be ready for the block typing allowance to cut your file in half while you are writing it."
+}

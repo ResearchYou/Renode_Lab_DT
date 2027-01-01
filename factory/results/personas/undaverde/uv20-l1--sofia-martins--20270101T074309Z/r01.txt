@@ -1,0 +1,30 @@
+[PASS] Your three files build: the 3 files built
+[PASS] The pure functions return the stated values: 67 of 67 cases right
+[PASS] The grader's own files are unchanged after your build: 104853 trusted files unchanged
+seeds [1190489133] (UV_SEED=<n> replays one)
+renode run1 seed 1190489133: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 82.822, 'cpu_seconds': 81.448, 'cpu_budget_seconds': 230.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.023, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 60.0, 'virtual_seconds': 60.0, 'reached_seconds': 60.0, 'busy_limit': 0.6, 'busy': {'c0': 0.00364, 'c1': 0.003645, 'c2': 0.003653, 'c3': 0.00364}, 'busy_last': {'c0': 0.0036, 'c1': 0.003602, 'c2': 0.003602, 'c3': 0.003603}, 'busy_exceeded': None}
+[PASS] The simulation runs to the end on the given tick: seed 1190489133: Renode reached 60 s; SysTick reload 83999 on every controller, written at start-up only
+[PASS] Flashing yellow, all red, then MAIN green: all four controllers: flashing began 0.4 ms after boot (limit 500)
+[PASS] No conflicting lamps at any instant: all four controllers
+[PASS] Phase order, yellow and all red: all four controllers: yellow off by 0.40 ms (limit 15); all red off by 0.40 ms (limit 10)
+[PASS] Minimum green: all four controllers: shortest green 2678.3 ms (at least 1000)
+[PASS] The plan's cycle and MAIN green: all four controllers: MAIN green off by 1.00 ms (limit 30); cycle off by 2.20 ms (limit 20)
+[PASS] Pedestrian phase on request: all four controllers: walk after at most 0.515 cycles (limit 1); walk off by 0.40 ms (limit 15); clearance off by 0.40 ms (limit 10)
+[PASS] No lamp group dark: all four controllers
+wall seconds: {'build': 31.1, 'host': 0.1, 'run1': 82.822, 'total': 115.7}
+LAB_RESULT scenario=stm32f4-undaverde variant=level-1 passed=1 score=18/18 checks=11/11 task=9/9 verdict=pass
+=== Report ===
+18 of 18 points; task progress 9 of 9 checks beyond the starter
+[PASS] Your three files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end on the given tick
+[PASS] Flashing yellow, all red, then MAIN green
+[PASS] No conflicting lamps at any instant
+[PASS] Phase order, yellow and all red
+[PASS] Minimum green
+[PASS] The plan's cycle and MAIN green
+[PASS] Pedestrian phase on request
+[PASS] No lamp group dark
+Full log: logs/run-01.log
+Full report: output/report.html

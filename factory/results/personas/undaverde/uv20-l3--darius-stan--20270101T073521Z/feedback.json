@@ -1,0 +1,40 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "preemption was still 118 ms late, then 758 ms late across runs because a ped phase was running/being started", "minutes": 25, "resolved_by": "reading R12 again and guessing the ped guard"}
+  ],
+  "confusing_terms": [
+    "cycle boundary",
+    "preemption",
+    "all red / AR",
+    "corridor grid",
+    "holdover"
+  ],
+  "best_moment": "Seeing 39/39 pass after the last one-line change.",
+  "worst_moment": "The preemption check stayed red for two whole runs with different controllers and a wall of report text each time.",
+  "suggestions": [
+    "Show the preemption timing failure with a short timeline of what the controller was doing (green/ped/yellow) instead of one giant line.",
+    "The report repeats the same sentence in every failed check; put the key number first.",
+    "Give a tiny example of the PLAN switch timing in the problem statement, not just the rule."
+  ],
+  "session_rules": [
+    "The typed-lines count was annoying: my 40-line block cost 40 minutes even though I only did a handful of logical edits because diff lines count.",
+    "The block size made me stop mid-fix and wait for the next block.",
+    "4 runs per block and 18 runs total were plenty for me."
+  ],
+  "quote": "It's like Codeforces with a simulator: submit, read the verdict, fix one thing, and the report is way too wordy."
+}

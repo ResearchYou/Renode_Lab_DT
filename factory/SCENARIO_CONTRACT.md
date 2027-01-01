@@ -231,6 +231,11 @@ differs; a regression run, which carries nothing). A real submission that passed
   requirement, not from the reference. `name: pass` rows: the slowest plausible design for each timing limit, a design at each
   end of a promised range, and one at the ends of two ranges together (AquaLine's reply wait and pause, 30 Dec). A check that
   needs a situation (a transient, a retry) must arise with every correct design (CarpatSat's R14 did not, 30 Dec).
+- **Rule 10b, a rule that follows from another.** Where a statement says that keeping rule A is enough for rule B, a model test
+  and a `name: pass` row use up A's tolerance in the directions that hurt B most, and B passes. The margins table holds
+  every comparison of a check, not its best known one. (UndaVerde's R10 promised the green wave to whoever keeps the grid
+  within 5 ms; its check had 2 ms to spare and failed seven runs of persona sessions in which nothing else was wrong, and the
+  table showed the band's width only, 1 Jan.)
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **Rule 11, packs.** A scenario commits one command that writes a level's pack (`factory/results/pack-commands.yaml`), and a pack flies only

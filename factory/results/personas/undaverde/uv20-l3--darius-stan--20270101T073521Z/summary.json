@@ -1,0 +1,264 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l3--darius-stan--20270101T073521Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 64.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 14,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 203237,
+        "output": 2571,
+        "reasoning": 943
+      },
+      "wall_seconds": 327.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 343641,
+        "output": 2693,
+        "reasoning": 9679
+      },
+      "wall_seconds": 420.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 4,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 233795,
+        "output": 1411,
+        "reasoning": 2058
+      },
+      "wall_seconds": 557.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T07:36:03Z",
+      "minute": 14.0,
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 279.5,
+      "queue_seconds": 6.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 12,
+      "checks_total": 19,
+      "node": "k8s-worker2",
+      "cmd_seconds": 272.847,
+      "memory_peak_bytes": 1013354496,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T07:43:01Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 269.8,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker2",
+      "cmd_seconds": 263.959,
+      "memory_peak_bytes": 1028145152,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T07:47:56Z",
+      "minute": 63.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 256.1,
+      "queue_seconds": 6.6,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 18,
+      "checks_total": 19,
+      "node": "k8s-worker2",
+      "cmd_seconds": 249.483,
+      "memory_peak_bytes": 1039900672,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T07:52:36Z",
+      "minute": 64.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+      "wall_seconds": 266.6,
+      "queue_seconds": 7.0,
+      "n": 4,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 19,
+      "checks_total": 19,
+      "node": "k8s-worker1",
+      "cmd_seconds": 259.588,
+      "memory_peak_bytes": 1044590592,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T07:35:50Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T07:42:12Z",
+      "exit_code": 0,
+      "wall_seconds": 48.3,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l3",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv20-l3); uv20-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; uv20-l2: 5 of 5 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l3/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l3-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fdc760a573408544a965fd68c7faf41662a5002c65b97461ef7ff4905ff84ddc"
+  ],
+  "tokens_total": {
+    "input": 780673,
+    "output": 6675,
+    "reasoning": 12680
+  },
+  "wall_seconds": 1305.6,
+  "queue_seconds_total": 26.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "preemption was still 118 ms late, then 758 ms late across runs because a ped phase was running/being started",
+        "minutes": 25,
+        "resolved_by": "reading R12 again and guessing the ped guard"
+      }
+    ],
+    "confusing_terms": [
+      "cycle boundary",
+      "preemption",
+      "all red / AR",
+      "corridor grid",
+      "holdover"
+    ],
+    "best_moment": "Seeing 39/39 pass after the last one-line change.",
+    "worst_moment": "The preemption check stayed red for two whole runs with different controllers and a wall of report text each time.",
+    "suggestions": [
+      "Show the preemption timing failure with a short timeline of what the controller was doing (green/ped/yellow) instead of one giant line.",
+      "The report repeats the same sentence in every failed check; put the key number first.",
+      "Give a tiny example of the PLAN switch timing in the problem statement, not just the rule."
+    ],
+    "session_rules": [
+      "The typed-lines count was annoying: my 40-line block cost 40 minutes even though I only did a handful of logical edits because diff lines count.",
+      "The block size made me stop mid-fix and wait for the next block.",
+      "4 runs per block and 18 runs total were plenty for me."
+    ],
+    "quote": "It's like Codeforces with a simulator: submit, read the verdict, fix one thing, and the report is way too wordy."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}
