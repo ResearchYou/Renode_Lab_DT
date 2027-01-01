@@ -1,6 +1,7 @@
 # registry and gate
 
 ```bash
+factory/bin/reggate                           # all of it after a new image, flight or round, and the thesis tables made from it
 factory/bin/registry                          # results/registry.json and REGISTRY.md
 factory/bin/gate halo                         # one scenario; exit 1 when an item fails
 factory/bin/gate --all --markdown factory/results/GATE.md

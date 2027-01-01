@@ -1,0 +1,63 @@
+scenario,subject,chips,machines,difficulty,level,image,commit,checks,starter_passes,typed_lines,wrong,wrong_judged,by_run,by_host,excused,red_team,right,reference_runs,margin,margin_check,equal_pairs,pairs,round,sessions,passed,first_run,minutes,sus
+AquaLine,Modbus RTU water treatment plant,STM32F4,6,2,1,aql27-l1,e9c63996,30,18,131,78,78,73,2,3,6,1,4,25,response-timeout,1,1,aql27-l1,6,6,6,31.5,71.2
+AquaLine,Modbus RTU water treatment plant,STM32F4,6,2,2,aql27-l2,e9c63996,30,19,250,74,74,69,2,3,3,8,4,25,response-timeout,1,1,aql27-l2,6,6,6,49.6,65.8
+VoltChain,battery management over a daisy chain,STM32F4,6,4,1,bms17-l1,fd08f3f5,18,10,136,59,59,59,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l1,6,6,4,34.9,72.5
+VoltChain,battery management over a daisy chain,STM32F4,6,4,2,bms17-l2,fd08f3f5,18,3,171,59,59,59,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l2,6,6,0,59.6,61.7
+VoltChain,battery management over a daisy chain,STM32F4,6,4,3,bms17-l3,fd08f3f5,18,5,232,59,59,59,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l3,6,6,2,83.2,59.6
+GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,1,gt28-l1,6bff4cc4,11,3,84,9,9,9,0,0,0,0,7,74,run-completes,1,1,gt28-l1,6,6,6,41.8,73.8
+GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,2,gt28-l2,6bff4cc4,11,2,217,46,46,35,10,1,0,0,7,63,run-completes,1,1,gt28-l2,6,6,6,70.4,71.2
+GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,3,gt28-l3,6bff4cc4,11,2,239,46,46,35,10,1,0,0,7,62,run-completes,1,1,gt28-l3,6,6,6,73.9,62.9
+HALO,real-time clinic,STM32F4,2,4,1,hc25-l1,1fddf450,12,10,114,49,49,38,0,11,2,2,3,25,science,1,1,hc24-l1,6,6,0,13.3,65.4
+HALO,real-time clinic,STM32F4,2,4,2,hc25-l2,1fddf450,12,6,114,49,49,48,0,1,2,2,3,25,science,1,1,hc24-l2,6,6,0,29.1,65.0
+PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,1,ps20-l1,37be7c9e,17,4,154,22,22,19,3,0,8,1,4,,,1,1,ps20-l1,6,3,5,63.3,63.3
+PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,2,ps20-l2,37be7c9e,17,2,142,65,65,60,5,0,8,1,4,26,valve-monitor,1,1,ps20-l2,6,5,3,52.3,61.2
+PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,3,ps20-l3,37be7c9e,17,2,199,65,65,60,5,0,8,1,4,,,1,1,ps20-l3,6,5,3,56.8,56.2
+PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,4,ps20-l4,37be7c9e,17,2,166,65,65,60,5,0,8,1,4,,,1,1,ps20-l4,6,6,1,37.5,64.6
+UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,1,ud20-l1,d65894be,16,2,144,33,33,27,6,0,1,2,3,25,failsafe-landing,1,1,,,,,,
+UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,2,ud20-l2,d65894be,16,2,86,23,23,21,2,0,3,4,3,25,failsafe-landing,1,1,,,,,,
+UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,3,ud20-l3,d65894be,16,2,180,12,12,9,2,1,0,2,3,25,failsafe-landing,1,1,,,,,,
+QuakeNet,earthquake early warning for Bucharest,STM32F4,7,4,1,qn25-l1,c9089549,13,1,173,54,54,46,8,0,11,0,5,26,pick-accuracy,1,1,qn21,6,6,4,98.8,65.8
+QuakeNet,earthquake early warning for Bucharest,STM32F4,7,4,2,qn25-l2,c9089549,13,1,136,40,40,32,8,0,8,10,10,26,pd-accuracy,1,1,qn25-l2,6,6,6,48.1,72.1
+SkyPatch,power-cut-safe signed firmware updates for three mountain stations,STM32F4,5,4,1,sp22-l1,b05434df,14,4,190,28,28,27,0,1,7,5,26,30,resume-after-cut,1,1,sp21-l1,6,6,1,64.0,72.9
+VanGate,CAN body gateway for an electric delivery van,STM32F4,5,3,1,vg12-l1,cb817b8c,15,2,138,55,55,55,0,0,2,1,3,33,door-routing,1,1,vg10-l1,6,6,1,62.3,70.8
+VanGate,CAN body gateway for an electric delivery van,STM32F4,5,3,2,vg12-l2,cb817b8c,15,2,114,65,65,65,0,0,2,2,3,33,door-routing,1,1,vg10-l2,6,6,4,45.1,72.1
+VanGate,CAN body gateway for an electric delivery van,STM32F4,5,3,3,vg12-l3,cb817b8c,15,2,114,81,81,81,0,0,3,2,3,33,door-routing,1,1,vg10-l3,6,6,4,37.5,75.4
+YubiKey,challenge-response token that survives a power cut,STM32F4,1,3,2,yk20-l2,abc941b3,32,26,32,24,24,24,0,0,0,1,3,92,run-completes,1,1,yk20-l2,6,6,4,15.9,80.0
+YubiKey,challenge-response token that survives a power cut,STM32F4,1,3,3,yk20-l3,abc941b3,32,23,45,38,38,38,0,0,5,2,3,50,flash_wear,1,1,yk20-l3,6,6,3,24.4,75.0
+YubiKey,challenge-response token that survives a power cut,STM32F4,1,3,4,yk20-l4,abc941b3,16,13,15,26,26,23,0,3,0,3,3,93,last_eight_refused,1,1,yk20-l4,6,6,2,9.8,68.8
+GridSync,microsecond time for a power grid,STM32F4,3,3,1,gs08-l1,6f5286bc,11,2,140,38,38,38,0,0,0,4,14,25,request-rate,1,1,gs07-l1,6,6,3,51.8,65.8
+GridSync,microsecond time for a power grid,STM32F4,3,3,2,gs08-l2,6f5286bc,15,2,106,34,34,33,0,1,0,3,14,25,request-rate,1,1,gs08-l2,6,6,5,53.7,69.2
+PinVault,the lock on a drugs cabinet,nRF52840,1,3,1,pv12-l1,5912e9a8,14,2,60,40,40,40,0,0,4,2,4,100,answers,1,1,pv10-l1,6,6,5,36.2,74.2
+PinVault,the lock on a drugs cabinet,nRF52840,1,3,2,pv12-l2,5912e9a8,14,2,79,33,33,33,0,0,6,5,4,100,pin-change,1,1,pv11-l2,6,6,2,68.1,57.1
+MeterLink,a smart meter's service port,STM32F4,1,3,1,lk19-l1,b1831cfe,18,2,206,25,25,25,0,0,0,9,3,100,connect,1,1,lk19-l1,6,6,4,72.8,69.2
+MeterLink,a smart meter's service port,STM32F4,1,3,2,lk19-l2,b1831cfe,18,2,137,24,24,24,0,0,1,15,3,33,retransmit,1,1,lk19-l2,6,6,5,59.9,64.2
+MedPanel,an infusion pump's alarm panel,STM32F4,1,3,1,mp16-l1,c5a4e9a7,18,2,157,20,20,20,0,0,0,11,3,90,encoder,1,1,mp16-l1,6,6,4,44.6,73.8
+MedPanel,an infusion pump's alarm panel,STM32F4,1,3,2,mp16-l2,c5a4e9a7,18,8,96,36,36,36,0,0,0,12,3,27,resound,1,1,mp16-l2,6,6,3,33.2,71.2
+PartiSafe,a wall around a third party's plugin,STM32F4,1,3,1,pt05-l1,34595e02,19,2,134,23,23,23,0,0,6,8,8,32,heartbeat,2,2,pt05-l1,6,6,5,44.0,67.9
+PartiSafe,a wall around a third party's plugin,STM32F4,1,3,2,pt05-l2,34595e02,19,2,49,31,31,31,0,0,6,13,6,32,heartbeat,2,2,pt05-l2,6,6,0,26.2,66.7
+GaraVoce,the announcement filter of a railway station,STM32F4,1,3,1,gv08-l1,89382773,11,2,54,47,47,43,4,0,4,5,27,62,block-deadline,1,1,gv04-l1,6,6,2,37.0,73.8
+GaraVoce,the announcement filter of a railway station,STM32F4,1,3,2,gv08-l2,89382773,13,2,40,32,32,30,2,0,4,6,27,39,hum-rejection,1,1,gv04-l2,6,6,3,36.2,69.2
+CarpatSat,the on-board computer of a student CubeSat,STM32F4,3,4,1,cs19-l1,2ac7fe43,11,2,188,9,9,9,0,0,0,6,3,29,bus-discipline,1,1,cs19-l1,6,6,4,65.0,65.4
+CarpatSat,the on-board computer of a student CubeSat,STM32F4,3,4,2,cs19-l2,2ac7fe43,16,2,99,19,19,19,0,0,1,10,4,29,bus-discipline,1,1,cs19-l2,6,6,4,48.6,62.5
+TideMark,write a driver from a datasheet,STM32F4,1,3,1,tm15-l1,89c1dce3,12,2,109,31,31,31,0,0,3,3,6,33,line-period,1,1,tm10-l1,6,6,5,41.8,74.2
+TideMark,write a driver from a datasheet,STM32F4,1,3,2,tm15-l2,89c1dce3,18,2,77,38,38,37,1,0,3,2,6,46,fifo-samples,1,1,tm15-l2,6,6,2,47.4,72.9
+ColdGate,Modbus TCP to RTU gateway,"STM32F746, STM32F4",5,4,1,cg17-l1,5dc4e18d,12,2,189,31,31,31,0,0,1,2,3,94,replies,1,1,cg15-l1,6,6,5,77.0,68.8
+ColdGate,Modbus TCP to RTU gateway,"STM32F746, STM32F4",5,4,2,cg17-l2,5dc4e18d,18,15,182,20,20,20,0,0,1,5,3,62,broadcast,1,1,cg15-l2,6,6,4,49.5,73.8
+UndaVerde,a green wave on a boulevard,STM32F4,4,3,1,uv21-l1,1becacc3,11,2,157,23,23,23,0,0,2,3,21,37,startup-sequence,1,1,uv20-l1,6,6,5,71.8,79.2
+UndaVerde,a green wave on a boulevard,STM32F4,4,3,2,uv21-l2,1becacc3,17,2,172,18,18,18,0,0,2,4,21,33,green-wave,1,1,uv20-l2,6,6,5,53.3,66.7
+UndaVerde,a green wave on a boulevard,STM32F4,4,3,3,uv21-l3,1becacc3,19,2,86,9,9,9,0,0,2,4,21,30,min-green,1,1,uv20-l3,6,6,3,54.7,72.1
+TimeCage,a scheduler that contains overruns,STM32F4,1,3,1,tc12-l1,bf78e500,9,2,61,23,23,23,0,0,2,3,24,33,deadline,1,1,tc11-l1,6,6,5,47.9,72.9
+TimeCage,a scheduler that contains overruns,STM32F4,1,3,2,tc12-l2,bf78e500,15,2,80,26,26,26,0,0,2,5,24,34,deadline,1,1,tc11-l2,6,6,2,47.8,56.7
+TimeCage,a scheduler that contains overruns,STM32F4,1,3,3,tc12-l3,bf78e500,16,5,73,17,17,16,0,1,2,4,24,39,deadline,1,1,tc11-l3,6,6,3,33.1,65.8
+QuietTick,a meter logger that sleeps,STM32F4,1,3,1,qt09-l1,43730f9b,10,2,91,20,20,20,0,0,2,7,21,49,idle-cost,1,1,qt07d-l1,6,6,2,46.2,72.5
+QuietTick,a meter logger that sleeps,STM32F4,1,3,2,qt09-l2,43730f9b,13,2,70,42,42,42,0,0,2,9,21,51,deferred-deadline,1,1,qt07d-l2,6,6,5,44.6,64.6
+StackWatch,a crash recorder that survives the reset,STM32F4,1,3,1,sw19-l1,9b16dc9f,11,2,105,23,23,23,0,0,3,10,23,63,run-completes,1,1,sw19-l1,6,6,2,52.5,72.5
+StackWatch,a crash recorder that survives the reset,STM32F4,1,3,2,sw19-l2,9b16dc9f,15,10,57,28,28,28,0,0,3,10,23,40,supervision,1,1,sw19-l2,6,6,1,46.8,65.4
+TurnKeeper,a master on a token-passing bus,STM32F4,1,4,1,bn11-l1,a6767fe3,16,2,174,30,30,30,0,0,4,8,21,33,outbox,1,1,,,,,,
+TurnKeeper,a master on a token-passing bus,STM32F4,1,4,2,bn11-l2,a6767fe3,22,2,161,22,22,20,0,2,4,13,21,29,poll-rate,1,1,,,,,,
+SteadyCut,the drive of a spindle motor,STM32F4,1,4,1,mt07-l1,9b1108e3,10,2,141,15,15,12,2,1,1,3,25,52,overshoot,1,1,mt07-l1,6,6,0,45.8,65.8
+SteadyCut,the drive of a spindle motor,STM32F4,1,4,2,mt07-l2,9b1108e3,15,2,65,26,26,24,1,1,1,6,25,34,peak-current,1,1,mt07-l2,6,6,0,33.1,67.5
+CargoLog,a flash translation layer that survives the crane,STM32F4,1,3,1,cl10-l1,bafa73a2,16,2,239,15,15,15,0,0,6,8,6,52,answers,1,1,cl10-l1,6,6,3,100.3,68.8
+CargoLog,a flash translation layer that survives the crane,STM32F4,1,3,2,cl10-l2,bafa73a2,16,14,93,19,19,19,0,0,7,14,6,74,erases,1,1,cl10-l2,6,6,1,33.6,63.8
+SlideStage,a stepper sample stage that loses no step,STM32F4,1,3,1,ss10-l1,3b146a35,17,2,133,18,18,18,0,0,7,6,6,28,deadline,1,1,,,,,,
+SlideStage,a stepper sample stage that loses no step,STM32F4,1,3,2,ss10-l2,3b146a35,17,7,157,27,27,27,0,0,6,9,6,28,deadline,1,1,,,,,,

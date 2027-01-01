@@ -1,0 +1,13 @@
+#!/bin/bash
+# reggate: what follows from a changed image of record, round or flight: results/registry.json and REGISTRY.md, results/GATE.md, and the
+# thesis tables made from them. One to two minutes; run it with `factory/bin/keep reggate LOG factory/bin/reggate`. Commits nothing.
+# Exit 1 when an item of the gate fails or is unknown, as `gate` has it.
+set -eu
+cd "$(dirname "$0")/../.."
+export PATH=$HOME/lab-sessions/venv/bin:$PWD/factory/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$PWD/factory/kit
+factory/bin/registry | tail -n 1
+rc=0
+factory/bin/gate --all --markdown factory/results/GATE.md > /dev/null || rc=$?
+python3 factory/thesis/tools/scenario_table.py
+echo "gate rc=$rc"
+exit "$rc"
