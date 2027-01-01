@@ -1,13 +1,13 @@
 # UndaVerde: instructor notes
 
-Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv20-l1`, `uv20-l2`,
-`uv20-l3`). A level's starter is the solution of the level below, so hand a level out after the
+Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv21-l1`, `uv21-l2`,
+`uv21-l3`). A level's starter is the solution of the level below, so hand a level out after the
 one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
 |---|---|---|---:|---:|---:|---:|---|
-| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 230 s | 18 | 152 to 212 s | 157 | [hints-l1](hints-l1.md) |
-| 2 | and `frame.c` | 1 x 65 | 315 s | 34 | 170 to 277 s | 172 | [hints-l2](hints-l2.md) |
+| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 230 s | 18 | 150 to 212 s | 157 | [hints-l1](hints-l1.md) |
+| 2 | and `frame.c` | 1 x 65 | 315 s | 34 | 162 to 277 s | 172 | [hints-l2](hints-l2.md) |
 | 3 | the same, and `plan_decode` | 1 x 90 | 425 s | 39 | 222 to 362 s | 86 | [hints-l3](hints-l3.md) |
 
 ## When an evaluation fails for time, and when it is void
@@ -64,10 +64,10 @@ path and the end marker's random word.
 - Controllers that are off the grid within R9's 5 ms, in opposite directions: row `grid_edge`
   (controller 0 starts 3 ms early, the others 3 ms late) must pass at levels 2 and 3. R10 promises
   the green wave to whoever keeps R9, so the band may begin up to 8 ms after the platoon: twice
-  the 5 ms of R9 less the 2 ms lead in the offsets. Until uv20 the limit was 0 ms, and a firmware
+  the 5 ms of R9 less the 2 ms lead in the offsets. The row's band begins 3.7 to 4.4 ms after it. Until uv20 the limit was 0 ms, and a firmware
   that kept every rule could fail `green-wave` by tenths of a millisecond.
 
-## Level 2: the mutants a grader catches (image `uv20-l2`, seeds 1 and 2; the seconds are uv15's)
+## Level 2: the mutants a grader catches (image `uv21-l2`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -94,7 +94,7 @@ fails a run check at both seeds.
 `tick_changed` no longer fails `startup-sequence` here: its start-up flash of 2501 ms is inside the 5 ms the bench allows
 beyond a range since `uv17`. At level 1 the same flash lasts 2999 ms.
 
-## Level 3: the mutants a grader catches (image `uv20-l3`, seeds 1 and 2; the seconds are uv15's)
+## Level 3: the mutants a grader catches (image `uv21-l3`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -121,7 +121,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 2: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv20-l2` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv21-l2` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -140,13 +140,14 @@ sets its clock to each SYNC is accepted (above).
 | `corridor-offset` | MAIN green off its offset in corridor time | <= 5 ms | 1.6 | seed 3 | 68.0% |
 | `slew-limit` | cycle length change from one cycle to the next | <= 6 ms | 2.0 | seed 4 | 66.7% |
 | `green-wave` | narrowest band over MAIN green | >= 0.75 ratio | 0.999 | seed 7 | 33.2% |
+| `green-wave` | green band begins after the platoon | <= 8 ms | -1.081 | seed 10 | 113.5% |
 | `holdover-silence` | MAIN green off its offset in the silence | <= 5 ms | 1.4 | seed 8 | 72.0% |
 | `fail-safe-flash` | flashing after the lamp fault | <= 200 ms | 1.002 | seed 50008 | 99.5% |
 | `fail-safe-flash` | flash period outside its window | <= 200 ms | 0.0 | seed 1 | 100.0% |
 
 ## Level 3: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv20-l3` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv21-l3` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -165,6 +166,7 @@ sets its clock to each SYNC is accepted (above).
 | `corridor-offset` | MAIN green off its offset in corridor time | <= 5 ms | 1.6 | seed 50005 | 68.0% |
 | `slew-limit` | cycle length change from one cycle to the next | <= 6 ms | 2.4 | seed 50004 | 60.0% |
 | `green-wave` | narrowest band over MAIN green | >= 0.75 ratio | 0.999 | seed 50005 | 33.2% |
+| `green-wave` | green band begins after the platoon | <= 8 ms | -1.266 | seed 50006 | 115.8% |
 | `holdover-silence` | MAIN green off its offset in the silence | <= 5 ms | 1.2 | seed 5 | 76.0% |
 | `fail-safe-flash` | flashing after the lamp fault | <= 200 ms | 1.0 | seed 6 | 99.5% |
 | `fail-safe-flash` | flash period outside its window | <= 200 ms | 0.0 | seed 1 | 100.0% |
@@ -197,7 +199,7 @@ and the run checks fail as for the unguarded sibling, at both seeds ([MEASUREMEN
 which is the declared baseline. With `UV_RUN_ANYWAY=1` it also passes `run-completes`, and every
 other run check fails.
 
-## Proven mutants (image `uv20-l1`, seeds 1 and 2)
+## Proven mutants (image `uv21-l1`, seeds 1 and 2)
 23 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
 both seeds (the 21st is the on-target one below). The flown table is in [MEASUREMENTS.md](MEASUREMENTS.md). Five change only the control
 loop (`overlap_one_tick`, `bounce_counted`, `request_in_clearance_lost`, `startup_skipped`,
@@ -214,7 +216,7 @@ the first run, at levels 2 and 3 three of six did.
 
 ## Margins of the reference
 [margins.json](margins.json), written by `tests/margins.py` from the image's reference runs.
-20 seeds, 1..10 and 50001..50010, through `uv20-l1`. Every worst value and its draw are those of `uv18`, `uv17` and `uv15`.
+20 seeds, 1..10 and 50001..50010, through `uv21-l1`. Every worst value and its draw are those of `uv20`, `uv18`, `uv17` and `uv15`.
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -234,7 +236,7 @@ the first run, at levels 2 and 3 three of six did.
 
 ## Open before release
 - No attack firmware was flown except the never-sleeping loop graded as a participant is (`spin-graded`).
-- No persona round yet on `uv20`, whose R5 and R6 are worded anew (18 of 18 sessions passed on `uv18`, 31 December); no round with students.
+- No round with students. The persona rounds were flown on `uv20` (1 January), whose statements are these.
 - The IDE image was not built, so its Run button and quick check are untried.
 - The busy limit reads the share since the start. A loop that begins later is told by the costs and shares of the slices
   (`renode_slice_cpu_<run>`, `renode_open_cpu_<run>`, `renode_slice_busy_<run>` in `results.run`) when it used at least half of

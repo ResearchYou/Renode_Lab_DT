@@ -1,10 +1,10 @@
 {
  "schema": "lab.margins/1",
- "commit": "c0f46ef12c8bb041c942e4049d817b6ef4180203",
+ "commit": "1becacc3",
  "image": [
-  "undaverde:uv20-l1",
-  "undaverde:uv20-l2",
-  "undaverde:uv20-l3"
+  "undaverde:uv21-l1",
+  "undaverde:uv21-l2",
+  "undaverde:uv21-l3"
  ],
  "margins": [
   {
@@ -372,6 +372,19 @@
    "margin": 0.3322
   },
   {
+   "check": "green-wave",
+   "level": 2,
+   "quantity": "green band begins after the platoon",
+   "unit": "ms",
+   "sense": "max",
+   "limit": 8.0,
+   "worst": -1.081,
+   "worst_draw": "seed 10",
+   "draws": 20,
+   "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+   "margin": 1.1351
+  },
+  {
    "check": "holdover-silence",
    "level": 2,
    "quantity": "MAIN green off its offset in the silence",
@@ -604,6 +617,19 @@
    "draws": 20,
    "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
    "margin": 0.3325
+  },
+  {
+   "check": "green-wave",
+   "level": 3,
+   "quantity": "green band begins after the platoon",
+   "unit": "ms",
+   "sense": "max",
+   "limit": 8.0,
+   "worst": -1.266,
+   "worst_draw": "seed 50006",
+   "draws": 20,
+   "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+   "margin": 1.1582
   },
   {
    "check": "holdover-silence",
