@@ -49,8 +49,10 @@ that verifies, ignores the result and still answers right would have to know whi
 ## Limits, margins and what a run costs
 
 `docs/margins.json` is written by `trusted/tools/margins.py` from winters of the reference; the Reference
-column is the worst of the 25 winters flown on `sp21-l1`, the image of record (seeds in the file). Its processor
-seconds went up to 381 on a full cluster (269 on `sp19-l1`).
+column is the worst of the 25 winters flown on `sp22-l1`, the image of record (seeds in the file). Its processor
+seconds went up to 330 (381 on `sp21-l1` on a full cluster). All 85 rows of the matrix gave what `EXPECTED` says
+(`sp22mx`); `ends_early`, a station that locks its interrupts and loops, now ends at the first mark with its
+busy share instead of failing eleven checks at the end of an empty winter.
 
 **A seed repeats a winter to the byte.** 31 winters of three seeds (11, 47 and 61013) gave one set of files a seed, whatever
 the load of the node (234 to 304 processor seconds). Up to `sp21` six of 22 winters flown twice differed from the middle of a
@@ -69,7 +71,7 @@ source: `at()` in `trusted/tools/sp_witness.py`. Add a new event there and never
 | `erase-discipline` | 4 erases of the journal | 511 records a page; 73 blocks an image, 3 images | 0 |
 | `rollback` | 3 starts | counted by the given bootloader | 3 |
 | `run-completes` | 60 % busy at a pace mark | 23 times the highest reference share (2.58 %) | at most 2.58 % at the first mark; 1.82 % in the slice with the most checks |
-| `run-completes` | 1030 s of processor time | 3.02 times the dearest accepted design on sp21 (`size_checked_at_the_end`@s47, 340.5 s), to the next 10 s; 2.7 times the dearest reference (381 s) | 271 to 329 s in the proof runs; 381 s on sp21-l1 |
+| `run-completes` | 1030 s of processor time | 2.96 times the dearest accepted design on sp22 (`size_checked_at_the_end`@s47, 347.7 s), 3.1 times the dearest reference | at most 330 s in 25 winters |
 
 The airtime limit is 1.75 (57344 B for one image, 116480 B for two), moved from 1.6 by the
 reviewer's decision on measurements only. On the 33 reference rows flown on `sp16-l1` (the 25

@@ -18,8 +18,8 @@ from typing import Any
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1] / "harness"))
 import check_skypatch as ck  # noqa: E402
+from grade import CPU_BUDGET_S  # noqa: E402
 
-CPU_BUDGET_S = 1000.0
 # check, quantity, unit, limit, key in run info (check_skypatch.numbers)
 MEASURED = (
     ("resume-after-cut", "bytes a station asks for beyond the progress in its journal", "B", ck.MAX_LAG, "journal_lag_bytes"),

@@ -78,5 +78,5 @@ def test_committed_margins_are_measured_on_the_judged_image() -> None:
     assert air["worst_draw"] == "seed 72969"
     assert (cut["limit"], cut["worst"], cut["margin"], cut["draws"]) == (49152, 34160, 0.305, 25)
     assert "61019" in air["drawn"] and "72969" in air["drawn"]
-    assert data["image"] == "renode-lab/skypatch:sp21-l1"
+    assert data["image"] == "renode-lab/skypatch:sp22-l1"
     assert all(r["margin"] >= 0.25 for r in data["margins"])

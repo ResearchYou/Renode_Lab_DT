@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
- "commit": "2b1ee8b32fe45567bc9bc6b8dcd641c00f9ceef5",
- "image": "renode-lab/skypatch:sp21-l1",
+ "commit": "b05434df482341788c02fbe84c77df80792d9dca",
+ "image": "renode-lab/skypatch:sp22-l1",
  "margins": [
   {
    "check": "resume-after-cut",
@@ -49,11 +49,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 25.0,
-   "worst": 5.485,
+   "worst": 5.491,
    "worst_draw": "seed 61013",
    "draws": 25,
    "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
-   "margin": 0.781
+   "margin": 0.78
   },
   {
    "check": "erase-discipline",
@@ -74,12 +74,12 @@
    "quantity": "processor time of the simulation",
    "unit": "s",
    "sense": "max",
-   "limit": 1000.0,
-   "worst": 380.67,
-   "worst_draw": "seed 61011",
+   "limit": 1030.0,
+   "worst": 330.149,
+   "worst_draw": "seed 61016",
    "draws": 25,
    "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
-   "margin": 0.619
+   "margin": 0.679
   }
  ],
  "not_numeric": [

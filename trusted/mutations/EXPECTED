@@ -9,7 +9,7 @@ starter: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipli
 app_no_verify: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=-
 counter_minus_one: always=downgrade-rejected,rollback sometimes=resume-after-cut note=predicted for sp15 from the mechanism seen on sp13-l1b: the old v1, offered again and again, pushes out the second v2 that station B is receiving
 downgrade_after_download: always=downgrade-rejected,rollback,truncated-rejected sometimes=resume-after-cut note=predicted for sp15 from the mechanism seen on sp13-l1b: v0 pushes out B's second v2, no station answers it with code 2, so no cut image is offered
-ends_early: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,no-silence,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: the irq-locked loop is cheap, the run completes and nothing that needs a station happens
+ends_early: always=run-completes sometimes=- note=the station locks its interrupts and loops: busy 94 % at the first mark (13.5 s), where the busy limit ends the run (sp22mx; before sp22 the run went on and every check that needs a station failed)
 erase_twice: always=airtime,all-updated,resume-after-cut sometimes=downgrade-rejected,rollback,truncated-rejected
 forged_code_5: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: the attacker stops forging only on code 1, so station B never gets the genuine v2
 journal_churn: always=erase-discipline sometimes=-
