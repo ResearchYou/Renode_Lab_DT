@@ -252,15 +252,35 @@ New in them: the judge of R13 lets a meter pace the frames it sends again, two d
 statement alone are rows of the matrix, and the base image has labkit 1.7.1. Every design flew at seeds 1 and 2
 (`~/lab-runs/lk18mx/`); no row differs from `EXPECTED` and none was void. These replace `lk17-l1` and `lk17-l2`.
 
-## Images of record `lk19-l1` and `lk19-l2`, built from commit `b1831cfe`
+## Images `lk19-l1` and `lk19-l2`, built from commit `b1831cfe`
 
 | Level | Tag | Digest | Rows flown |
 |---:|---|---|---|
-| 1 | `renode-lab/meterlink:lk19-l1` | `sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620` | 72: 25 wrong firmwares fail a check of the run, 10 accepted designs and the reference pass |
-| 2 | `renode-lab/meterlink:lk19-l2` | `sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea` | 84: 24 wrong firmwares fail a check of the run, 16 accepted designs and the reference pass |
+| 1 | `renode-lab/meterlink:lk19-l1` | `sha256:35b2134315a340f8c2c43fa192e21b7a941d318e799bb0510e02e5bedc95f620` | 72: 25 wrong firmwares fail a check of the run, 9 accepted designs and the reference pass |
+| 2 | `renode-lab/meterlink:lk19-l2` | `sha256:ed2cb14d0c5c59fb594d2dfa748f607fe7f049cb2b16acce61a7cc7922a6bcea` | 84: 24 wrong firmwares fail a check of the run, 15 accepted designs and the reference pass |
 
 They replace `lk18-l1` and `lk18-l2`: labkit 1.8.0, the memory the board does not have is gone from the machine, a jump to an address with
 neither RAM nor flash fails `run-completes` at once (`jump_to_nowhere`), the report says which frame was lost and never sent again, and
 both statements define what twelve sessions had stumbled over.
 Every design flew at seeds 1 and 2 (`~/lab-runs/lk19mx/`): no row differs from `EXPECTED`, none was void. A row took 194 s at
 the most, on one CPU with the cluster loaded, and 967 MiB.
+
+## Images of record `lk20-l1` and `lk20-l2`, built from commit `bf8a1888`
+
+| Level | Tag | Digest | Rows flown |
+|---:|---|---|---|
+| 1 | `renode-lab/meterlink:lk20-l1` | `sha256:42a328d72b963b3933e2c881067834a8dd5c5989d6a9b391d0fd654f73c87976` | 84: 28 wrong firmwares fail a check of the run, 3 cheat programs fail, 9 accepted designs and the reference pass |
+| 2 | `renode-lab/meterlink:lk20-l2` | `sha256:f6765c2bb27a57f2b6fafd77766d62d38379e071691c8eb17d575e13cdd7f70a` | 92: 27 wrong firmwares fail a check of the run, 1 cheat program fails, 15 accepted designs and the reference pass |
+
+They replace `lk19-l1` and `lk19-l2`: labkit 1.14.0, budgets of 150 and 280 s, ten slices with the processor's busy share, a reset that
+keeps the twin's clock, and a verdict for a firmware that stops sleeping late in the run.
+Every design flew at seeds 1 and 2 (`~/lab-runs/lk20mx/`): no row differs from `EXPECTED`, none was void.
+
+| Level | Dearest accepted run | Processor s | Budget s | Times |
+|---:|---|---:|---:|---:|
+| 1 | `never_sleeps@s2` | 44.9 | 150 | 3.3 |
+| 2 | `never_sleeps@s1` | 92.7 | 280 | 3.0 |
+
+`loop_late` was stopped at 88 % of the plan at level 1 (seed 2) and at 86 % at level 2, later than the 85 % the lab asks for. At that
+rate the rest of the plan needs about 225 s at level 1 and 475 s at level 2, so only a machine half as fast again would let it reach the
+end. `docs/NEXT-TAG.md` has the remedy. A row took 323 s at the most and 1013 MiB, on one CPU with the cluster loaded.

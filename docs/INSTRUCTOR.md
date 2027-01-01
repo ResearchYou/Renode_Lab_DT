@@ -64,7 +64,7 @@ new rows, their arithmetic and the red-team gap are in `docs/lk20-prediction.md`
 ## Margins
 
 How far the reference stays from every numeric limit of `link.evaluate`, written by `tests/margins.py` from model draws
-seeds 2001 to 2200 at both levels and the reference rows on Renode (images `lk19-l1` and `lk19-l2`); the JSON is
+seeds 2001 to 2200 at both levels and the reference rows on Renode (images `lk20-l1` and `lk20-l2`); the JSON is
 `docs/margins.json`. `idle-end` has no number at level 1: the reference repeats nothing there, so it sends nothing into a
 silence.
 
