@@ -1,0 +1,49 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The grader's host suite failed with one false fault in the slow barometer pattern while my own slow test passed. With four repeated values my 6-sample jump average had only about 1.5 independent noise samples, so the 0.75 m threshold was much noisier than I had calculated.",
+      "minutes": 15,
+      "resolved_by": "hint 8"
+    },
+    {
+      "what": "Wording of the stuck detector: the header comment said 'consecutive equal new values', the statement said four repeats and five equal values, and a 0.46 s pause versus a 0.50 s timeout left only 0.04 s of margin.",
+      "minutes": 8,
+      "resolved_by": "hint 3 and hint 2"
+    }
+  ],
+  "confusing_terms": [
+    "four repeats / four equal values (ambiguous whether the first value counts in 'four repeats')",
+    "TA (not defined in the statement)",
+    "IRQ (interrupt request, not defined; used in code comments)",
+    "latched (explained only indirectly)",
+    "latch / disarm wording in the header"
+  ],
+  "best_moment": "Seeing all three flights land cleanly and the score jump to 30/30 after realising that repeated barometer values carry no new noise.",
+  "worst_moment": "The host suite failure said only '1 none' on the slow barometer pattern and blocked all 13 flight checks while my own slow test was green, so I had to guess which detector had fired.",
+  "suggestions": [
+    "Replace 'four repeats' with an explicit example such as A,A,A,A is harmless and A,A,A,A,A is a fault everywhere, including check names.",
+    "Define IRQ and TA in the Words table, and replace 'TA' with 'teaching assistant' in the hint description.",
+    "When the grader host suite fails, print which detector fired and at what sample/time so a false alarm is easier to locate.",
+    "Include a slow-barometer test with a held baro_alt (not fresh noise every call) and 0.46 s pauses directly in the sample suite."
+  ],
+  "session_rules": [
+    "The 20-minute blocks, 30-line typing pace, 60-line hard allowance, 16-run limit and 6 checks per block are harness rules, not part of the lab; the typing counter did not match my intuition for how much code is reasonable in 20 minutes.",
+    "Typing 37 lines in a block charged 25 minutes instead of 20, which was surprising when it happened."
+  ],
+  "quote": "The maths of the jump detector is elegant once you see that repeated barometer values are not independent samples, but read the wording about repeats and timeouts very carefully."
+}

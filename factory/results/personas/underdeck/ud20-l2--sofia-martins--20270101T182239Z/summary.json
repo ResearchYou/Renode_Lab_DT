@@ -1,0 +1,286 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l2--sofia-martins--20270101T182239Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/underdeck:ud20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 78.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 359749,
+        "output": 2906,
+        "reasoning": 16692
+      },
+      "wall_seconds": 190.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 448308,
+        "output": 1745,
+        "reasoning": 1141
+      },
+      "wall_seconds": 55.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 37,
+      "minutes": 24.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 952200,
+        "output": 3752,
+        "reasoning": 11356
+      },
+      "wall_seconds": 177.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 999020,
+        "output": 2764,
+        "reasoning": 7511
+      },
+      "wall_seconds": 267.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T18:27:30Z",
+      "minute": 64.67,
+      "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+      "wall_seconds": 39.1,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 33.3,
+      "memory_peak_bytes": 731709440,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T18:31:46Z",
+      "minute": 78.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+      "wall_seconds": 132.7,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 126.461,
+      "memory_peak_bytes": 963780608,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 3,
+      "block": 3,
+      "at": "2027-01-01T18:29:08Z"
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "at": "2027-01-01T18:29:10Z"
+    },
+    {
+      "n": 7,
+      "block": 4,
+      "at": "2027-01-01T18:30:46Z"
+    },
+    {
+      "n": 8,
+      "block": 4,
+      "at": "2027-01-01T18:30:59Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2027-01-01T18:26:19Z",
+      "exit_code": 1,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T18:26:29Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2027-01-01T18:27:15Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 4,
+      "started": "2027-01-01T18:31:36Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: ud20-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; ud16-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l2-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add"
+  ],
+  "tokens_total": {
+    "input": 2759277,
+    "output": 11167,
+    "reasoning": 36700
+  },
+  "wall_seconds": 691.4,
+  "queue_seconds_total": 12.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The grader's host suite failed with one false fault in the slow barometer pattern while my own slow test passed. With four repeated values my 6-sample jump average had only about 1.5 independent noise samples, so the 0.75 m threshold was much noisier than I had calculated.",
+        "minutes": 15,
+        "resolved_by": "hint 8"
+      },
+      {
+        "what": "Wording of the stuck detector: the header comment said 'consecutive equal new values', the statement said four repeats and five equal values, and a 0.46 s pause versus a 0.50 s timeout left only 0.04 s of margin.",
+        "minutes": 8,
+        "resolved_by": "hint 3 and hint 2"
+      }
+    ],
+    "confusing_terms": [
+      "four repeats / four equal values (ambiguous whether the first value counts in 'four repeats')",
+      "TA (not defined in the statement)",
+      "IRQ (interrupt request, not defined; used in code comments)",
+      "latched (explained only indirectly)",
+      "latch / disarm wording in the header"
+    ],
+    "best_moment": "Seeing all three flights land cleanly and the score jump to 30/30 after realising that repeated barometer values carry no new noise.",
+    "worst_moment": "The host suite failure said only '1 none' on the slow barometer pattern and blocked all 13 flight checks while my own slow test was green, so I had to guess which detector had fired.",
+    "suggestions": [
+      "Replace 'four repeats' with an explicit example such as A,A,A,A is harmless and A,A,A,A,A is a fault everywhere, including check names.",
+      "Define IRQ and TA in the Words table, and replace 'TA' with 'teaching assistant' in the hint description.",
+      "When the grader host suite fails, print which detector fired and at what sample/time so a false alarm is easier to locate.",
+      "Include a slow-barometer test with a held baro_alt (not fresh noise every call) and 0.46 s pauses directly in the sample suite."
+    ],
+    "session_rules": [
+      "The 20-minute blocks, 30-line typing pace, 60-line hard allowance, 16-run limit and 6 checks per block are harness rules, not part of the lab; the typing counter did not match my intuition for how much code is reasonable in 20 minutes.",
+      "Typing 37 lines in a block charged 25 minutes instead of 20, which was surprising when it happened."
+    ],
+    "quote": "The maths of the jump detector is elegant once you see that repeated barometer values are not independent samples, but read the wording about repeats and timeouts very carefully."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}
