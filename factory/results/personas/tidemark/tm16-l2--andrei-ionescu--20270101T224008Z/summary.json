@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm16-l2--andrei-ionescu--20270101T224008Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/tidemark:tm16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 22.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 80,
+      "minutes": 22.9,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 429097,
+        "output": 4905,
+        "reasoning": 7146
+      },
+      "wall_seconds": 705.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T22:50:41Z",
+      "minute": 22.86,
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 60.0,
+      "queue_seconds": 6.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 53.297,
+      "memory_peak_bytes": 985239552,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T22:49:21Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm16-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "c42e6f99904a721ae387ee8ae726d26b4d98e397",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2); tm15-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/starter_l2@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3"
+  ],
+  "tokens_total": {
+    "input": 429097,
+    "output": 4905,
+    "reasoning": 7146
+  },
+  "wall_seconds": 705.4,
+  "queue_seconds_total": 6.7,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 23,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "why the starter sleeps 3.8 ms for a 2.8 ms quiet time (500 us tick rounding was buried in a comment)",
+      "general rule for FIFO sample times when n > 4 at watermark drain"
+    ],
+    "best_moment": "All 23 of 23 points green on the very first run, with the FIFO drain and brown-out recovery working exactly as designed from the datasheet.",
+    "worst_moment": "Nothing really broke, but the 3.8 ms sleep for a 2.8 ms quiet time looked like a magic number in the starter until I read the tick comment.",
+    "suggestions": [
+      "Show the 500 us tick rounding explicitly in the problem statement next to the quiet-time rule instead of only in a starter comment",
+      "In the report, keep naming the failing frame and expected vs actual values; the timing margins in the pass messages are genuinely useful",
+      "State clearly whether a STATUS write to clear POR_SEEN counts as a configuration write for the damaged-PROM check"
+    ],
+    "session_rules": [
+      "The typing pace counted rewritten lines too and charged 22.9 minutes for 80 lines in the first block; I would rather just have a wall-clock timer and no line accounting",
+      "One run and zero hints were plenty, so the 12-run and 3-hint budgets felt generous for this lab",
+      "Having check available without spending a run was useful, though I only needed it once"
+    ],
+    "quote": "It is a clean register-level driver lab: the datasheet is solid, the interrupt and FIFO rules are realistic, and I finished 23/23 first try."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

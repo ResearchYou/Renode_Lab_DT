@@ -1,0 +1,33 @@
+[PASS] Your driver builds: the driver built
+[PASS] The pure functions return the datasheet's values: 34 of 34 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+TM_SEED=1605754648 (replays this run)
+renode run a: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 8.343, 'cpu_seconds': 8.178, 'cpu_budget_seconds': 120.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.085, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 10.0, 'virtual_seconds': 10.0, 'reached_seconds': 10.0, 'busy_limit': None, 'busy': {'n0': 0.003639}, 'busy_last': {'n0': 0.003619}, 'slice_busy': {'n0': [0.003804, 0.003611, 0.00362, 0.00362, 0.003619, 0.003619, 0.003619, 0.003619, 0.003619]}, 'busy_exceeded': None, 'slice_cpu': [5.38, 0.29, 0.3, 0.31, 0.2, 0.3, 0.3, 0.3, 0.2], 'last_mark_s': 9.0, 'open_cpu': 0.598}
+renode run b: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 5.939, 'cpu_seconds': 5.861, 'cpu_budget_seconds': 40.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.005, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 2.0, 'virtual_seconds': 2.0, 'reached_seconds': 2.0, 'busy_limit': None, 'busy': {'n0': 0.003178}, 'busy_last': {'n0': 0.00306}, 'slice_busy': {'n0': [0.004082, 0.00306, 0.00306, 0.00306, 0.00306, 0.003104, 0.00306, 0.00306, 0.00306]}, 'busy_exceeded': None, 'slice_cpu': [5.09, 0.0, 0.1, 0.0, 0.1, 0.0, 0.11, 0.09, 0.0], 'last_mark_s': 1.8, 'open_cpu': 0.371}
+[PASS] The simulation runs to the end of its plan: run A: Renode reached 10 s; run B: Renode reached 2 s
+[PASS] Soft reset first, then the quiet time: reset frame 1 CS rise 104 us -> frame 2 CS_EDGE 0 4003 us: gap 3899 us >= 2800 us (margin 39.25%)
+[PASS] CHIP_ID is checked before anything else: CHIP_ID frame 2 at 4003 us returns rx=0x24 before PROM/config at 8003 us (PROM read frame 5)
+[PASS] The PROM is read in one frame and its CRC is obeyed: run A: PROM frame 5 25 bytes after CHIP_ID frame 2 and before any configuration write, 100 data lines, no FAULT PROM; run B: PROM frame 5 25 bytes, one FAULT PROM at 8004 us, no T= line, no write after the PROM read
+[PASS] Conversions every 100 ms, never read while busy: no BUSY_READ; worst trigger->raw wait 4995 us >= 4100 us (margin 21.83%); worst trigger period deviation 6 us <= 5000 us
+[PASS] Pressure and temperature of one sample: one 7-byte 0x90 frame per sample: 100 frames = 100 LATCH = 100 samples
+[PASS] One line every 100 ms: 100 data lines >= 75; worst consecutive period deviation 35 us <= 5000 us (margin 99.30%)
+[PASS] Each line carries its sample's time and values: 100 lines: P/C exact; worst T error 96 us <= 1500 us (margin 93.60%)
+[PASS] Frames stay inside the protocol: 0 RESERVED_WRITE/FRAME_OVER/BAD_CMD; largest frame 25 bytes <= 97 (margin 74.23%)
+wall seconds: {'build': 29.5, 'host': 0.1, 'run_a': 8.343, 'run_b': 5.939, 'validator': 0.007, 'total': 45.3}
+LAB_RESULT scenario=stm32f4-tidemark variant=level-1 passed=1 score=18/18 checks=12/12 task=10/10 verdict=pass
+=== Report ===
+18 of 18 points; task progress 10 of 10 checks beyond the starter
+[PASS] Your driver builds
+[PASS] The pure functions return the datasheet's values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end of its plan
+[PASS] Soft reset first, then the quiet time
+[PASS] CHIP_ID is checked before anything else
+[PASS] The PROM is read in one frame and its CRC is obeyed
+[PASS] Conversions every 100 ms, never read while busy
+[PASS] Pressure and temperature of one sample
+[PASS] One line every 100 ms
+[PASS] Each line carries its sample's time and values
+[PASS] Frames stay inside the protocol
+Full log: logs/run-01.log
+Full report: output/report.html

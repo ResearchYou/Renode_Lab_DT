@@ -133,7 +133,10 @@ show that, however complete: it took right programs by another hand, readers who
 
 Rows 53 and 54 are the other side. A mutant is the right program with one fault, so a matrix looks at the neighbourhood of the reference; a persona tries to
 solve the task, so a round looks at honest solutions. A program that is far from both, written by somebody who knows the statement and wants the pass without the lesson, is
-in neither. It has to be written on purpose, one for every level, and made as good as its author can make it.
+in neither. It has to be written on purpose, one for every level, and made as good as its author can make it. Whether the wrong programs that
+were already there owe their failure to a badly chosen constant was measured afterwards: twelve of them from four scenarios (QuakeNet, AquaLine, UnderDeck,
+GaraVoce), each scanned over its constant on 20 draws and flown with the best value on 200 others, pass 0 to 1.5 % of the draws, and the references all of
+the control draws. What the four refuse is the missing idea and not the number (L:5768; host flights).
 
 ## 2. The scenario contract
 

@@ -1,0 +1,214 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm16-l1--sofia-martins--20270101T224008Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/tidemark:tm16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 59.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 179091,
+        "output": 2934,
+        "reasoning": 1089
+      },
+      "wall_seconds": 277.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 59,
+      "minutes": 39.3,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 272502,
+        "output": 2837,
+        "reasoning": 5604
+      },
+      "wall_seconds": 413.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T22:49:27Z",
+      "minute": 58.67,
+      "image_digest": "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3",
+      "wall_seconds": 18.4,
+      "queue_seconds": 7.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 10.788,
+      "memory_peak_bytes": 626978816,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T22:50:41Z",
+      "minute": 59.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3",
+      "wall_seconds": 49.6,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 44.315,
+      "memory_peak_bytes": 928055296,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T22:42:40Z",
+      "exit_code": 0,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm16-l1",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "c42e6f99904a721ae387ee8ae726d26b4d98e397",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2); tm15-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm16mx/l1-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm16mx/l1-first/output/batch/starter_l1@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3"
+  ],
+  "tokens_total": {
+    "input": 451593,
+    "output": 5771,
+    "reasoning": 6693
+  },
+  "wall_seconds": 691.0,
+  "queue_seconds_total": 12.9,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Many abbreviations in the statement and register table (POR, W1C, CPOL/CPHA, OSR, MSB) were not expanded where used, so I had to keep moving between the problem statement and the datasheet glossary.",
+        "minutes": 8,
+        "resolved_by": "datasheet glossary and careful rereading"
+      },
+      {
+        "what": "The first build failed because tm24.c did not include tm24_regs.h; the starter only included tm24.h, so TM24_REG_RESET was undeclared.",
+        "minutes": 3,
+        "resolved_by": "compiler error message"
+      }
+    ],
+    "confusing_terms": [
+      "SPI (expanded only in the statement, not in the datasheet title area)",
+      "PROM, CRC, FIFO",
+      "POR_SEEN",
+      "W1C (write 1 to clear)",
+      "CPOL/CPHA",
+      "MSB",
+      "OSR (oversampling ratio) and OS codes",
+      "ELF (in the check table)",
+      "quiet time"
+    ],
+    "best_moment": "Seeing all 18 points pass on the first complete run after the include fix.",
+    "worst_moment": "The first twin run failed to build over a missing include that the starter file made easy to miss.",
+    "suggestions": [
+      "Expand each abbreviation at its first use in the statement and datasheet (POR, W1C, CPOL/CPHA, OSR, MSB, R/W).",
+      "Have the starter tm24.c already include tm24_regs.h, or remind the student in a comment that the register names are in that header.",
+      "State more explicitly whether T is sampled before, during or after the raw read frame and what tolerance the grader uses.",
+      "Say directly in the task table that tm24_fifo_times can be left unchanged at level 1."
+    ],
+    "session_rules": [
+      "The typing pace of 30 lines per 20-minute block is too tight for writing a whole driver; my tm24_run took 58 lines, so the block cost about 39 minutes, and I was left with only one line of allowance to fix the missing include.",
+      "The hard 60-line allowance per block nearly rejected a correct small fix; since deleting code is free but rewriting a line counts as typing, a one-line include fix after a failed build is stressful.",
+      "The session clock and fixed 20-minute blocks did not match how the work flowed: reading and maths fit in block 1, while the complete driver implementation and debugging really wanted one longer block."
+    ],
+    "quote": "It is a fair datasheet-style driver lab, but read the glossary first and make sure your starter file includes the register header before you run anything."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

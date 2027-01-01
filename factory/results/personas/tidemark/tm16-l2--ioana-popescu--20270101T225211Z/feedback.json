@@ -1,0 +1,32 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 57,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The starter stopped with FAULT ID because CHIP_ID returned 0xFF while the chip was still booting; the first run report showed all the later checks as not judged.", "minutes": 12, "resolved_by": "problem statement R13 and datasheet section 10, then a retry loop"}
+  ],
+  "confusing_terms": ["watermark", "W1C (write 1 to clear)", "work queue interrupt handler versus pin interrupt", "FIFO overrun"],
+  "best_moment": "Seeing all 23 points pass on the first full try after writing the interrupt handler, with every sample line matching the FIFO and the brown-out recovered in 4 ms.",
+  "worst_moment": "The first report gave 6/23 and said almost every other check was not judged because one early CHIP_ID read returned 0xFF.",
+  "suggestions": [
+    "Make the starter's initial CHIP_ID retry hint more visible in the code comments, or mention in the first report that the remaining checks are blocked rather than failed.",
+    "Add a short example in the datasheet for the brown-out STATUS clearing sequence."
+  ],
+  "session_rules": [
+    "The typing pace of 25 lines per block was hard to judge while writing the interrupt handler; I typed 46 lines and did not expect the block to cost 36.8 minutes instead of 20.",
+    "The run and hint limits were fine, but not knowing how many typed lines I had left except via typing-left made me anxious."
+  ],
+  "quote": "It looks scary with the registers, FIFO and brown-outs, but the report tells you exactly what is wrong and it is very satisfying when the interrupt drain finally works."
+}

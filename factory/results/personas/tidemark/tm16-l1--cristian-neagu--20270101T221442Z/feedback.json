@@ -1,0 +1,36 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Forgot the tm24_regs.h include so the OS8/mode macros were undeclared; compile error told me exactly what was missing", "minutes": 2, "resolved_by": "check compiler error"}
+  ],
+  "confusing_terms": [
+    "PROM CRC-ERR vs STATUS bit naming was a lot to absorb at 2 a.m.",
+    "the latch wording in section 5 took a second read"
+  ],
+  "best_moment": "Seeing all 18/18 green on the very first twin run after writing the driver in one shot.",
+  "worst_moment": "The initial check compile error for a missing header line, which cost a round trip.",
+  "suggestions": [
+    "Auto-include tm24_regs.h in the starter or mention the include in the starter comment.",
+    "Show the host check compile errors inline faster; otherwise the loop is fine."
+  ],
+  "session_rules": [
+    "The typing pace counted 57 lines as 22.8 minutes of a 20-minute block, which felt a bit harsh for writing one file in one pass.",
+    "Having check free but run-twin gated on typing left was a little surprising, though I never hit the hard allowance.",
+    "Only one twin run was needed so the run limit was not a problem."
+  ],
+  "quote": "Datasheet is solid, I wrote the whole driver in one pass and it passed 18/18 first try; decent hackathon filler."
+}

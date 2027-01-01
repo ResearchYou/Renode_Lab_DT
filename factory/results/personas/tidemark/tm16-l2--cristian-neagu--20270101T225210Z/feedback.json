@@ -1,0 +1,34 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 67,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Starter only read CHIP_ID once, so it hit 0xFF during the chip's slow boot; had to add a retry loop.", "minutes": 3, "resolved_by": "run 1 report and problem.md R13"},
+    {"what": "Forgot to poll STATUS for POR_SEEN during continuous mode, so the brown-out went unreported.", "minutes": 4, "resolved_by": "run 2 report and problem.md R11"}
+  ],
+  "confusing_terms": ["watermark interrupt", "W1C", "STA TUS_CLEAR", "POR_SEEN vs PROM_CRC_ERR"],
+  "best_moment": "Seeing 13 of 14 checks flip green in one run after rewriting the driver around the FIFO interrupt.",
+  "worst_moment": "Waiting through each 2-4 minute run while staring at a 2.8 MiB chip log, wondering if my STATUS polling was flooding it.",
+  "suggestions": [
+    "Offer a quicker emulation-only check or a filtered protocol log so I don't have to scroll through every BYTE/FRAME line.",
+    "Put the full run report diff at the top so I don't have to read the whole report to see what changed."
+  ],
+  "session_rules": [
+    "The 50 typed lines per 20-minute block pace and 100-line hard allowance were fine, though the block charge jumped a little when I went slightly over pace.",
+    "22 runs total was plenty; I used only 3.",
+    "The 2-4 minute wait per run is realistic but tough at 2 a.m."
+  ],
+  "quote": "Honestly it was a fun hackathon sprint: the report tells you exactly which check is red, and once you get the FIFO interrupt working the green checks come fast."
+}

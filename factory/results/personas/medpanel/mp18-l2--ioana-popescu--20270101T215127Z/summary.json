@@ -1,0 +1,156 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l2--ioana-popescu--20270101T215127Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 31.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 31.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 299782,
+        "output": 3595,
+        "reasoning": 3469
+      },
+      "wall_seconds": 242.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:54:05Z",
+      "minute": 31.2,
+      "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+      "wall_seconds": 48.4,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 42.814,
+      "memory_peak_bytes": 926679040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5"
+  ],
+  "tokens_total": {
+    "input": 299782,
+    "output": 3595,
+    "reasoning": 3469
+  },
+  "wall_seconds": 242.1,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding how hysteresis and the 100 ms minimum duration work together from the wording in the statement",
+        "minutes": 10,
+        "resolved_by": "rereading problem.md section 'The conditions'"
+      }
+    ],
+    "confusing_terms": [
+      "annunciated",
+      "latch",
+      "raw condition",
+      "hover-off and hover-on"
+    ],
+    "best_moment": "Seeing all 17 checks turn green on my very first run after rewriting the alarm state machine in one go.",
+    "worst_moment": "Before pressing Run, worrying that my 10 ms loop and buzzer toggling would be off by a few milliseconds and fail the timing checks.",
+    "suggestions": [
+      "Add one short worked example of a silence followed by acknowledge, like E5 and E6, so the interaction between the mute and cleared latches is easier to picture.",
+      "Explain 'annunciated' once with a simple phrase such as 'active or latched' right next to the term."
+    ],
+    "session_rules": [
+      "The typing counter charged my 39-line edit as 31 minutes of session time even though the block was planned for 20 minutes, which was a bit surprising when it happened so fast.",
+      "One block was enough for this lab, so the four-run per-block limit was not a problem; I used only one run."
+    ],
+    "quote": "The lab looks scary with all the alarm timing rules, but if you carefully separate active, latched and silenced states in one loop it actually comes together nicely."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

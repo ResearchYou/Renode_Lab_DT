@@ -314,6 +314,11 @@ differs; a regression run, which carries nothing). A real submission that passed
   depends on what happened comes from a hook or a clock entry inside the emulation, never from a script that steps through time.
   The gate does not check it. Numbers: `factory/spikes/repeat/README.md` on `dev/renode-repeat`. (SkyPatch steps a thousand times
   a run: seven of eleven repeated runs differ, the only one of 24 images.)
+- **Rule 15, a counter nobody reads is slowed down.** Renode raises an event at every overflow of a running timer. Where the
+  trusted side takes a PWM from the register writes, the platform text gives that timer `frequency: 10000`; the evidence stays
+  byte for byte equal (shown once a scenario), and the statement says that the timer is the bench's: no interrupt, no counter.
+  Not where a participant's firmware uses the timer itself. The gate does not check it. (HelioCharge, 30 virtual s: 99 s of
+  processor time with TIM4 at its own speed, 34 s without; `~/lab-runs/hccost1`, `hccost2`.)
 
 ### Repeatable runs
 

@@ -1,0 +1,32 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "I was not sure whether to send the soft reset immediately or wait for the power-on PROM loading first, because writes are ignored for up to 200 ms.", "minutes": 5, "resolved_by": "reading DATASHEET.md section 10"}
+  ],
+  "confusing_terms": ["CRC-16/CCITT-FALSE parameters", "latch", "oversampling ratio"],
+  "best_moment": "Seeing all 18 of 18 points green on the first full run of the twin.",
+  "worst_moment": "Realizing at the block check that I had gone over the typing allowance and having to squeeze three lines together to fit.",
+  "suggestions": [
+    "Add a small note in the problem statement saying whether waiting before the first soft reset is allowed.",
+    "Show the first failing check immediately in the run output, not only in the full report."
+  ],
+  "session_rules": [
+    "The 20-minute blocks and 25-line pace were fine, but going over the pace doubled the block cost to 40 minutes, which felt harsh for only 3 lines over.",
+    "The typing allowance counts rewritten lines, so editing compactly is hard; I would have liked a way to see the line count before running."
+  ],
+  "quote": "The datasheet is dense but once I wrote the CRC and compensation functions carefully, the rest of the driver fell into place."
+}

@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["annunciated", "hover-off / hover-on", "stretch and edge in the buzzer rule", "quarter step vs detent"],
+  "best_moment": "One run, 36/36 green, no hints needed at 2 a.m.",
+  "worst_moment": "The report had no per-check detail until I read the whole statement, so I just wrote everything at once and got lucky.",
+  "suggestions": ["Put the buzz/annunciated state machine skeleton in the starter comments so people don't have to reverse-engineer every rule at once.", "Show the failing check's milestone and actual timestamp right next to the red line in the report."],
+  "session_rules": ["The 50-line pace and the 100-line per-block cap were fine for this task since I finished in one block, but the clock is stricter than anything in the lab itself.", "The tip that you can only type run-twin/hint/check is unusual for a Linux user but understandable for this setup."],
+  "quote": "If you pattern-match the starter and fill every TODO in one pass, you can clear this thing before the pizza gets cold."
+}

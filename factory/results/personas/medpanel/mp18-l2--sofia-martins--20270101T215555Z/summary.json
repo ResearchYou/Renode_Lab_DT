@@ -1,0 +1,201 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l2--sofia-martins--20270101T215555Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/medpanel:mp18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 66.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 52,
+      "minutes": 34.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 245739,
+        "output": 4510,
+        "reasoning": 6501
+      },
+      "wall_seconds": 408.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 181421,
+        "output": 2247,
+        "reasoning": 1224
+      },
+      "wall_seconds": 169.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T22:01:35Z",
+      "minute": 34.67,
+      "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+      "wall_seconds": 49.5,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.56,
+      "memory_peak_bytes": 906813440,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T22:04:13Z",
+      "minute": 66.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+      "wall_seconds": 47.5,
+      "queue_seconds": 5.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 42.549,
+      "memory_peak_bytes": 983318528,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5"
+  ],
+  "tokens_total": {
+    "input": 427160,
+    "output": 6757,
+    "reasoning": 7725
+  },
+  "wall_seconds": 577.8,
+  "queue_seconds_total": 10.9,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Undefined terms and abbreviations in the statement (uL, IRQ context, tick, annunciated, chatter, log tags BZ/LAMP/EV/STAMP); I had to reread the Terms table and the log section several times before I dared to write code.",
+        "minutes": 12,
+        "resolved_by": "rereading the Terms table and the How to run section"
+      },
+      {
+        "what": "Distinguishing the silence key press from the silenced state, and understanding that acknowledge during a silence clears latches but does not end the silence.",
+        "minutes": 8,
+        "resolved_by": "rereading rules R10 and R11"
+      }
+    ],
+    "confusing_terms": [
+      "uL \u2014 used for air but never defined",
+      "IRQ context \u2014 not defined; I did not know how to use mp_on_input",
+      "tick \u2014 500 us tick assumed from context, not defined",
+      "annunciated vs active vs latched \u2014 needed the Terms table and several rereads",
+      "chatter \u2014 only used in R7, never defined",
+      "stretch \u2014 only defined in the Terms table, easy to misread as a time interval",
+      "BZ, LAMP, IN, EV, D, STAMP, END \u2014 log tags explained only in the How to run section"
+    ],
+    "best_moment": "Seeing the hysteresis and spike checks turn green on the first run because my timer equation matched the simulator exactly.",
+    "worst_moment": "The first run had seven red checks all saying the buzzer or lamp was missing, which made me doubt my whole alarm state machine before I saw they were only the outputs I had not written yet.",
+    "suggestions": [
+      "Define uL and IRQ context in the Terms table or replace IRQ context with a note that polling is fine.",
+      "Add a table of the log tags (BZ, LAMP, EV, D, IN, STAMP, END) next to the Terms table, not only in the How to run section.",
+      "Give one worked timeline example of the 100 ms qualification timer with a hysteresis hover, similar to examples E1 and E2.",
+      "In the report, separate 'not implemented yet' failures from 'implemented but wrong' failures."
+    ],
+    "session_rules": [
+      "The 30-lines-per-20-minute pace is tight for C plumbing: my first block typed 52 lines and cost 35 minutes, which felt like a penalty for writing the state machine in readable form.",
+      "Not being able to run ls or cat was fine once I got used to using the file tools, but it was confusing at first.",
+      "Having check available without costing a run was useful, though I did not need it because the host tests already passed in the starter."
+    ],
+    "quote": "It is a well-built lab if you read every word of the statement twice, but bring a dictionary for the abbreviations."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

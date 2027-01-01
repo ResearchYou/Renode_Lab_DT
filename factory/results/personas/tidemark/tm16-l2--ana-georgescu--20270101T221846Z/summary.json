@@ -1,0 +1,158 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm16-l2--ana-georgescu--20270101T221846Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/tidemark:tm16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 16.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 64,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 311800,
+        "output": 4971,
+        "reasoning": 11896
+      },
+      "wall_seconds": 1211.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T22:35:48Z",
+      "minute": 16.0,
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 59.7,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 53.838,
+      "memory_peak_bytes": 1006919680,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T22:34:49Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm16-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "c42e6f99904a721ae387ee8ae726d26b4d98e397",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2); tm15-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/starter_l2@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3"
+  ],
+  "tokens_total": {
+    "input": 311800,
+    "output": 4971,
+    "reasoning": 11896
+  },
+  "wall_seconds": 1211.7,
+  "queue_seconds_total": 5.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [],
+    "best_moment": "Seeing the first full report come back green across all 14 checks, with the FIFO timing reconstruction matching every popped sample.",
+    "worst_moment": "Noticing that the emulated workqueue delivers the watermark handler in about 8 us every time, which hides the jitter a real Zephyr build would have against the 5 ms drain deadline.",
+    "suggestions": [
+      "Add a run variant with realistic interrupt/workqueue jitter so students see why the 5 ms deadline matters and cannot assume a fixed 4-sample drain.",
+      "Give the twin a way to make the brown-out visible on an edge or status source rather than needing a 2 ms STATUS poll, or say explicitly that polling is expected.",
+      "Show the first-run failure for the untouched starter (host suite red plus FAULT ID) in the docs so students know the intended starting point without burning a run."
+    ],
+    "session_rules": [
+      "The 80-typed-lines-per-20-minute pace and 160-line hard allowance are artificial for an expert: I wrote 64 lines and finished before the block was half used.",
+      "Charging a block 20 minutes even when solved in 13 minutes of character time is fine, but the mapping between typed lines and session minutes should be stated more plainly in the brief.",
+      "I did not need the hint ladder, so I cannot judge the hint quality from use; the small budget of 2 hints and 10 runs was not limiting."
+    ],
+    "quote": "A coherent, datasheet-driven sensor lab that an embedded expert can solve in one sitting, as long as you treat the emulator's unrealistically prompt interrupts as a teaching simplification."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

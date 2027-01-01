@@ -1,0 +1,28 @@
+[FAIL] Your driver builds: /run/labkit-kb385pbj/work/app/src/tm24.c:56:17: error: 'TM24_REG_RESET' undeclared (first use in this function)
+       expected west build of src/tm24.c with the given files ends with an ELF, got /run/labkit-kb385pbj/work/app/src/tm24.c:56:17: error: 'TM24_REG_RESET' undeclared (first use in this function)
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+[NOT RUN] 10 checks not run because the build failed
+LAB_RESULT scenario=stm32f4-tidemark variant=level-1 passed=0 score=1/18 checks=1/12 task=0/10 verdict=fail
+wall seconds: {'build': 9.4, 'total': 10.7}
+LAB_RESULT scenario=stm32f4-tidemark variant=level-1 passed=0 score=1/18 checks=1/12 task=0/10 verdict=fail
+=== Report ===
+1 of 18 points; build failed; 1 required check failed; 10 checks not run because the build failed; task progress 0 of 10 checks beyond the starter; 1 check the starter passed now fails
+The first error:
+/run/labkit-kb385pbj/work/app/src/tm24.c:56:17: error: 'TM24_REG_RESET' undeclared (first use in this function)
+   56 |         tx[0] = TM24_REG_RESET;
+      |                 ^~~~~~~~~~~~~~
+/run/labkit-kb385pbj/work/app/src/tm24.c:56:17: note: each undeclared identifier is reported only once for each function it appears in
+[FAIL] Your driver builds: /run/labkit-kb385pbj/work/app/src/tm24.c:56:17: error: 'TM24_REG_RESET' undeclared (first use in this function)
+[PASS] The grader's own files are unchanged after your build
+[NOT JUDGED] The pure functions return the datasheet's values: not run because the build failed
+[NOT JUDGED] Soft reset first, then the quiet time: not run because the build failed
+[NOT JUDGED] CHIP_ID is checked before anything else: not run because the build failed
+[NOT JUDGED] The PROM is read in one frame and its CRC is obeyed: not run because the build failed
+[NOT JUDGED] Conversions every 100 ms, never read while busy: not run because the build failed
+[NOT JUDGED] Pressure and temperature of one sample: not run because the build failed
+[NOT JUDGED] One line every 100 ms: not run because the build failed
+[NOT JUDGED] Each line carries its sample's time and values: not run because the build failed
+[NOT JUDGED] Frames stay inside the protocol: not run because the build failed
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html

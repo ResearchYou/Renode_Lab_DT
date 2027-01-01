@@ -1,0 +1,177 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm16-l2--darius-stan--20270101T220759Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 33.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 449322,
+        "output": 2954,
+        "reasoning": 6492
+      },
+      "wall_seconds": 548.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T22:08:57Z",
+      "minute": 1.0,
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 55.7,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 50.462,
+      "memory_peak_bytes": 986017792,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T22:15:05Z",
+      "minute": 33.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 60.0,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 55.056,
+      "memory_peak_bytes": 1023225856,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm16-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "c42e6f99904a721ae387ee8ae726d26b4d98e397",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2); tm15-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/starter_l2@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3"
+  ],
+  "tokens_total": {
+    "input": 449322,
+    "output": 2954,
+    "reasoning": 6492
+  },
+  "wall_seconds": 548.4,
+  "queue_seconds_total": 10.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 33,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The first run died on CHIP_ID returning 0xFF; I did not know the chip boots slowly and needed a retry loop.",
+        "minutes": 5,
+        "resolved_by": "report message pointing at datasheet section 10"
+      }
+    ],
+    "confusing_terms": [
+      "watermark",
+      "FIFO / FIFO_LEVEL vs FIFO_DATA",
+      "oversampling",
+      "POR_SEEN",
+      "W1C"
+    ],
+    "best_moment": "Seeing 23/23 and all the FIFO sample lines come out in order on the second run.",
+    "worst_moment": "The first run gave almost no useful result because FAULT ID stopped everything else before the interesting checks even ran.",
+    "suggestions": [
+      "Give one small starter example of an interrupt handler so people who have never seen embedded C can copy the shape.",
+      "In the first failure, say in plain words that the ID read needs retrying after power-on instead of only pointing at section 10."
+    ],
+    "session_rules": [
+      "The typing pace is weird for a hazy Saturday hackathon session; I rewrote a chunk in one go and it charged 33 minutes for one block.",
+      "Limiting runs per block made me second-guess before pressing Run, though the report was detailed enough that two runs were enough."
+    ],
+    "quote": "Honestly the chip stuff looked scary but the report told me exactly what was wrong, and I finished all 23 points in two runs."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

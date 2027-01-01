@@ -36,6 +36,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | SteadyCut | record | `steadycut/scenario` | `027a8e3` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 27 (L1: 2 host_only, 13 killed, 3 red_team, 3 solution, 1 survives; L2: 1 host_only, 25 killed, 3 red_team, 6 solution, 1 survives) |
 | CargoLog | record | `stm32f4/cargolog` | `8baa401` | 16 | L1: 2, L2: 14 | L1: 239, L2: 93 | n/a | 26 (L1: 15 killed, 6 red_team, 8 solution; L2: 19 killed, 7 red_team, 14 solution) |
 | SlideStage | record | `stm32f4/slidestage` | `9f91d5b` | 17 | L1: 2, L2: 7 | L1: 133, L2: 157 | n/a | 27 (L1: 18 killed, 7 red_team, 6 solution; L2: 27 killed, 6 red_team, 9 solution) |
+| RailLock | record | `stm32f4/raillock` | `f93b1b9` | 13 | L1: 2, L2: 6 | L1: 206, L2: 68 | 9 | 43 (L1: 4 host_only, 25 killed, 8 red_team, 12 solution; L2: 3 host_only, 39 killed, 7 red_team, 13 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -113,6 +114,8 @@ judged tree, from its own copy or from the name of the base image.
 | CargoLog | 2 | `cl10-l2` | bafa73a | 0f1174115dc1 | 1.9.0 | 6 of 6 | 2 of 2 | 19 of 19 | 0 | 0 |
 | SlideStage | 1 | `ss10-l1` | 3b146a3 | aefd70fb64ae | 1.10.0 | 6 of 6 | 2 of 2 | 18 of 18 | 0 | 0 |
 | SlideStage | 2 | `ss10-l2` | 3b146a3 | 6d639e045cff | 1.10.0 | 6 of 6 | 2 of 2 | 27 of 27 | 0 | 0 |
+| RailLock | 1 | `rl13-l1` | c5813f7 | 39522b16aa01 | 1.15.0 | 5 of 5 | 2 of 2 | 29 of 29 | 0 | 0 |
+| RailLock | 2 | `rl13-l2` | c5813f7 | a1821ad60064 | 1.15.0 | 5 of 5 | 2 of 2 | 42 of 42 | 0 | 0 |
 
 ## Task size per file
 
@@ -180,6 +183,8 @@ judged tree, from its own copy or from the name of the base image.
 | CargoLog | 2 | firmware with levels/2/firmware | 93 | `src/cl_ftl.c` 93 |
 | SlideStage | 1 | firmware | 133 | `src/slidestage.c` 72, `src/ss_pure.c` 59, `src/ss_pure.h` 2 |
 | SlideStage | 2 | firmware with levels/2/firmware | 157 | `src/slidestage.c` 157 |
+| RailLock | 1 | firmware | 206 | `src/raillock.c` 175, `src/rl_pure.c` 31 |
+| RailLock | 2 | firmware with levels/2/firmware | 68 | `src/raillock.c` 68 |
 
 ## Checks and baseline
 
@@ -213,6 +218,7 @@ baseline is given per level).
 - SteadyCut: **build**, host-tests, **trusted-inputs**, run-completes, no-start, commutation, speed-band, stop, stall-trip, hall-trip, restart, peak-current, over-current-time, overshoot, idle
 - CargoLog: **build**, host-tests, **trusted-inputs**, run-completes, answers, stored, program-once, marks, durable, torn, correct, image, retire, double, erases, answer-time
 - SlideStage: **build**, host-tests, **trusted-inputs**, run-completes, answers, position, reported, no-loss, enable, soft-limit, pause, deadline, home, path, stop, slip, idle
+- RailLock: **build**, host-tests, **trusted-inputs**, run-completes, answers, points, aspect, lock, release, grant, safety, debounce, cancel
 
 ## Persona rounds
 
@@ -331,7 +337,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | MedPanel | `mp16-l1` | 6 | 6 | 6 | 44.6 | 73.8 | 0 | 0 | 4 |
 | MedPanel | `mp16-l2` | 6 | 6 | 6 | 33.2 | 71.2 | 0 | 0 | 3 |
 | MedPanel | `mp18-l1` (current) | 6 | 6 | 6 | 37.4 | 70.8 | 0 | 0 | 3 |
-| MedPanel | `mp18-l2` (current) | 2 | 2 | 2 | 49.6 | 73.8 | 0 | 0 | 1 |
+| MedPanel | `mp18-l2` (current) | 6 | 6 | 6 | 32.1 | 74.6 | 0 | 0 | 4 |
 | PartiSafe | `pt01-l2` | 6 | 6 | 6 | 20.6 | 62.1 | 0 | 0 | 4 |
 | PartiSafe | `pt01-l1` | 6 | 6 | 6 | 48.1 | 64.6 | 3 | 0 | 1 |
 | PartiSafe | `pt02-l1` | 6 | 6 | 6 | 45.9 | 70.4 | 0 | 0 | 1 |
@@ -351,6 +357,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TideMark | `tm10-l1` | 6 | 6 | 6 | 41.8 | 74.2 | 3 | 0 | 5 |
 | TideMark | `tm10-l2` | 6 | 6 | 6 | 38.4 | 65.4 | 0 | 0 | 4 |
 | TideMark | `tm15-l2` | 6 | 6 | 6 | 47.4 | 72.9 | 0 | 0 | 2 |
+| TideMark | `tm16-l1` (current) | 6 | 6 | 6 | 44.7 | 77.9 | 1 | 0 | 5 |
+| TideMark | `tm16-l2` (current) | 5 | 5 | 5 | 24 | 70.5 | 1 | 0 | 2 |
 | ColdGate | `cg12-l1` | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
 | ColdGate | `cg12-l2` | 6 | 6 | 6 | 50 | 67.9 | 0 | 0 | 5 |
 | ColdGate | `cg15-l1` | 6 | 6 | 6 | 77 | 68.8 | 0 | 0 | 5 |
@@ -393,6 +401,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | SlideStage | `ss09-l2` | 6 | 6 | 5 | 151.5 | 60.4 | 2 | 1 | 1 |
 | SlideStage | `ss10-l1` (current) | 6 | 6 | 6 | 58.6 | 63.3 | 0 | 0 | 5 |
 | SlideStage | `ss10-l2` (current) | 6 | 6 | 5 | 152.2 | 60.4 | 2 | 1 | 1 |
+| RailLock | no round | | | | | | | | |
 
 ## Image tags seen
 
@@ -415,7 +424,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PartiSafe | `pt05-l1`, `pt05-l2` | none | `pt01-l2`, `pt01-l1`, `pt02-l1`, `pt02-l2`, `pt05-l2`, `pt05-l1` | `k19-pt02-l1`, `k19-pt02-l2`, `k19-pt03-l1`, `pb06a-l1`, `pb06a-l2`, `pb06b-l1`, `pb06b-l2`, `pb06c-l1`, `pb06c-l2`, `pt02-l1`, `pt05-l1` | none |
 | GaraVoce | `gv08-l1`, `gv08-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1`, `gv08-l1`, `k19-gv07-l1` | none |
 | CarpatSat | `cs19-l1`, `cs19-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1`, `cs17-l2`, `cs19-l1`, `cs19-l2` | `cs12-l1`, `cs17-l2`, `k18-cs18-l2` | none |
-| TideMark | `tm16-l1`, `tm16-l2` | none | `tm10-l1`, `tm10-l2`, `tm15-l2` | `k19-tm14-l1`, `tm08-l1`, `tm10-l1` | none |
+| TideMark | `tm16-l1`, `tm16-l2` | none | `tm10-l1`, `tm10-l2`, `tm15-l2`, `tm16-l1`, `tm16-l2` | `k19-tm14-l1`, `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv21-l1`, `uv21-l2`, `uv21-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3`, `uv20-l2`, `uv20-l1`, `uv20-l3` | none | none |
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
@@ -425,3 +434,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | SteadyCut | `mt10-l1`, `mt10-l2` | none | `mt07-l1`, `mt07-l2` | `k19-mt09-l1`, `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2`, `mt10-l1` | none |
 | CargoLog | `cl10-l1`, `cl10-l2` | none | `cl10-l1`, `cl10-l2` | `cl10-l1` | none |
 | SlideStage | `ss10-l1`, `ss10-l2` | none | `ss09-l1`, `ss09-l2`, `ss10-l1`, `ss10-l2` | `ss06c-l1`, `ss06c-l2`, `ss09-l1`, `ss10w-l1` | none |
+| RailLock | `rl13-l1`, `rl13-l2` | none | none | `rl08-l2`, `rl13-l1` | none |

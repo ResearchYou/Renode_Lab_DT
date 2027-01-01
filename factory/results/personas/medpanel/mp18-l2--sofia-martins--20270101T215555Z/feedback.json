@@ -1,0 +1,52 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 66,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Undefined terms and abbreviations in the statement (uL, IRQ context, tick, annunciated, chatter, log tags BZ/LAMP/EV/STAMP); I had to reread the Terms table and the log section several times before I dared to write code.",
+      "minutes": 12,
+      "resolved_by": "rereading the Terms table and the How to run section"
+    },
+    {
+      "what": "Distinguishing the silence key press from the silenced state, and understanding that acknowledge during a silence clears latches but does not end the silence.",
+      "minutes": 8,
+      "resolved_by": "rereading rules R10 and R11"
+    }
+  ],
+  "confusing_terms": [
+    "uL — used for air but never defined",
+    "IRQ context — not defined; I did not know how to use mp_on_input",
+    "tick — 500 us tick assumed from context, not defined",
+    "annunciated vs active vs latched — needed the Terms table and several rereads",
+    "chatter — only used in R7, never defined",
+    "stretch — only defined in the Terms table, easy to misread as a time interval",
+    "BZ, LAMP, IN, EV, D, STAMP, END — log tags explained only in the How to run section"
+  ],
+  "best_moment": "Seeing the hysteresis and spike checks turn green on the first run because my timer equation matched the simulator exactly.",
+  "worst_moment": "The first run had seven red checks all saying the buzzer or lamp was missing, which made me doubt my whole alarm state machine before I saw they were only the outputs I had not written yet.",
+  "suggestions": [
+    "Define uL and IRQ context in the Terms table or replace IRQ context with a note that polling is fine.",
+    "Add a table of the log tags (BZ, LAMP, EV, D, IN, STAMP, END) next to the Terms table, not only in the How to run section.",
+    "Give one worked timeline example of the 100 ms qualification timer with a hysteresis hover, similar to examples E1 and E2.",
+    "In the report, separate 'not implemented yet' failures from 'implemented but wrong' failures."
+  ],
+  "session_rules": [
+    "The 30-lines-per-20-minute pace is tight for C plumbing: my first block typed 52 lines and cost 35 minutes, which felt like a penalty for writing the state machine in readable form.",
+    "Not being able to run ls or cat was fine once I got used to using the file tools, but it was confusing at first.",
+    "Having check available without costing a run was useful, though I did not need it because the host tests already passed in the starter."
+  ],
+  "quote": "It is a well-built lab if you read every word of the statement twice, but bring a dictionary for the abbreviations."
+}

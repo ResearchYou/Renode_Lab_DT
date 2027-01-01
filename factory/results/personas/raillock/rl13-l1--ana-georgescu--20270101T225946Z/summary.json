@@ -1,0 +1,169 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l1--ana-georgescu--20270101T225946Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/raillock:rl13-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 26.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 106,
+      "minutes": 26.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 455565,
+        "output": 7090,
+        "reasoning": 12160
+      },
+      "wall_seconds": 536.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:06:57Z",
+      "minute": 26.5,
+      "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+      "wall_seconds": 72.3,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 65.37,
+      "memory_peak_bytes": 962904064,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T23:06:42Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l1",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "18bf40722789ee9bf123221344741e1f95ab4502",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is host-tests.",
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d"
+  ],
+  "tokens_total": {
+    "input": 455565,
+    "output": 7090,
+    "reasoning": 12160
+  },
+  "wall_seconds": 536.7,
+  "queue_seconds_total": 6.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 27,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Whether to re-drive a point after a later detection loss, and whether the 6 s timeout still applies then; R1's note says it runs only until first detection, so I stopped re-driving after first proof.",
+        "minutes": 5,
+        "resolved_by": "re-read R1 and R3"
+      }
+    ],
+    "confusing_terms": [
+      "R12's 'never drive a locked or occupied point' \u2014 'locked' is not defined for a point itself, only for sections/panel bits",
+      "The into/from/allowed/due wording around release timing takes a careful read",
+      "grant / grantable / cleared vs accepted / proved are easy to conflate on first read"
+    ],
+    "best_moment": "The first twin run came back 24/24 with the timeout at 6.058 s and releases landing 10 ms after the destination leave, exactly as designed.",
+    "worst_moment": "The typing allowance forced me to rewrite the whole interlocking into dense compact C mid-block instead of writing it naturally.",
+    "suggestions": [
+      "Clarify in R12 what 'locked point' means and whether a held route may re-drive after a later detection loss.",
+      "Add a short timing diagram for acceptance, point proof, signal green, first-section occupancy and destination release.",
+      "Mention in the report or statement that 10 ms polling is comfortably inside every 100 ms bound."
+    ],
+    "session_rules": [
+      "The 80-typed-line pace per 20-minute block is unrealistic for an expert writing a full interlocking: pure functions plus the state machine came to 106 lines after compaction and cost 26.5 minutes in block 1.",
+      "The hard 160-line allowance counts rewritten/compacted lines and blocks `check`/`run-twin` until reduced, which forced me to delete and re-dense code rather than move work to the next block.",
+      "Blocks, runs, hints and check budgets felt reasonable otherwise; 10 runs and 2 hints were generous for this task."
+    ],
+    "quote": "A clean, well-specified interlocking exercise that an embedded expert can solve in one pass, though the twin's abstraction misses real point-machine and detection behaviour."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

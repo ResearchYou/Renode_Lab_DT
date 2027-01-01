@@ -1,0 +1,152 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l2--andrei-ionescu--20270101T214505Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/medpanel:mp18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 32.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 112,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 240280,
+        "output": 3894,
+        "reasoning": 2586
+      },
+      "wall_seconds": 356.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:48:30Z",
+      "minute": 32.0,
+      "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+      "wall_seconds": 53.6,
+      "queue_seconds": 6.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 46.763,
+      "memory_peak_bytes": 914735104,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2); mp16-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5"
+  ],
+  "tokens_total": {
+    "input": 240280,
+    "output": 3894,
+    "reasoning": 2586
+  },
+  "wall_seconds": 356.7,
+  "queue_seconds_total": 6.8,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "annunciated",
+      "hover-off / hover-on"
+    ],
+    "best_moment": "Writing the whole state machine in one go and seeing all 17 checks green on the very first run.",
+    "worst_moment": "Realising the clear thresholds were not in mp_pure.h and having to duplicate the threshold tables in medpanel.c because the header is fixed.",
+    "suggestions": [
+      "Put the clear thresholds and direction in mp_pure.h or expose a pure clear-threshold helper instead of making me duplicate the tables in medpanel.c.",
+      "The statement says mp_pure.c may be changed while mp_pure.h is given, which reads contradictory at first; say plainly that only mp_pure.c is editable.",
+      "Keep the report's check ordering, that part is fine, but include the measured event times on failures like a CANoe trace would."
+    ],
+    "session_rules": [
+      "The typing pace is annoying: I wrote 112 lines in one shot before running, which was under the 140-line allowance, but it was billed as 32 minutes of session time instead of 20. In industry I write the whole diff then compile once; charging per rewritten line punishes that.",
+      "The terminal refusing ls, cat and mkdir is odd for something presented as an IDE; I had to use the file tools for everything.",
+      "Only run-twin, hint, check and typing-left being accepted as commands is artificial; a real lab terminal would at least let me run the host test script myself."
+    ],
+    "quote": "It is a clean bare-metal-style state machine hidden behind a Zephyr harness \u2014 if you already know embedded C you will finish it in one shot, and the Renode report is actually readable."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

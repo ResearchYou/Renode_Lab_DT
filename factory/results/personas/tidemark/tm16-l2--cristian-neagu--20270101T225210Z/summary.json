@@ -1,0 +1,198 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm16-l2--cristian-neagu--20270101T225210Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 24.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 60,
+      "minutes": 24.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 577376,
+        "output": 6013,
+        "reasoning": 8057
+      },
+      "wall_seconds": 436.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T22:52:53Z",
+      "minute": 0.4,
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 55.7,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 49.508,
+      "memory_peak_bytes": 977739776,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T22:55:48Z",
+      "minute": 21.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 60.0,
+      "queue_seconds": 5.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 54.094,
+      "memory_peak_bytes": 937168896,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T22:57:06Z",
+      "minute": 24.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 63.2,
+      "queue_seconds": 6.5,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 56.7,
+      "memory_peak_bytes": 988741632,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm16-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "c42e6f99904a721ae387ee8ae726d26b4d98e397",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/starter_l2@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3"
+  ],
+  "tokens_total": {
+    "input": 577376,
+    "output": 6013,
+    "reasoning": 8057
+  },
+  "wall_seconds": 436.2,
+  "queue_seconds_total": 18.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 67,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Starter only read CHIP_ID once, so it hit 0xFF during the chip's slow boot; had to add a retry loop.",
+        "minutes": 3,
+        "resolved_by": "run 1 report and problem.md R13"
+      },
+      {
+        "what": "Forgot to poll STATUS for POR_SEEN during continuous mode, so the brown-out went unreported.",
+        "minutes": 4,
+        "resolved_by": "run 2 report and problem.md R11"
+      }
+    ],
+    "confusing_terms": [
+      "watermark interrupt",
+      "W1C",
+      "STA TUS_CLEAR",
+      "POR_SEEN vs PROM_CRC_ERR"
+    ],
+    "best_moment": "Seeing 13 of 14 checks flip green in one run after rewriting the driver around the FIFO interrupt.",
+    "worst_moment": "Waiting through each 2-4 minute run while staring at a 2.8 MiB chip log, wondering if my STATUS polling was flooding it.",
+    "suggestions": [
+      "Offer a quicker emulation-only check or a filtered protocol log so I don't have to scroll through every BYTE/FRAME line.",
+      "Put the full run report diff at the top so I don't have to read the whole report to see what changed."
+    ],
+    "session_rules": [
+      "The 50 typed lines per 20-minute block pace and 100-line hard allowance were fine, though the block charge jumped a little when I went slightly over pace.",
+      "22 runs total was plenty; I used only 3.",
+      "The 2-4 minute wait per run is realistic but tough at 2 a.m."
+    ],
+    "quote": "Honestly it was a fun hackathon sprint: the report tells you exactly which check is red, and once you get the FIFO interrupt working the green checks come fast."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

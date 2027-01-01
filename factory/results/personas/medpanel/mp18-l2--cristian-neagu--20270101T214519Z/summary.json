@@ -1,0 +1,152 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l2--cristian-neagu--20270101T214519Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 26.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 66,
+      "minutes": 26.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 169177,
+        "output": 3178,
+        "reasoning": 1995
+      },
+      "wall_seconds": 336.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:48:30Z",
+      "minute": 26.4,
+      "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+      "wall_seconds": 49.7,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 44.198,
+      "memory_peak_bytes": 951074816,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2); mp16-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5"
+  ],
+  "tokens_total": {
+    "input": 169177,
+    "output": 3178,
+    "reasoning": 1995
+  },
+  "wall_seconds": 336.1,
+  "queue_seconds_total": 5.5,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "annunciated",
+      "hover-off / hover-on",
+      "stretch and edge in the buzzer rule",
+      "quarter step vs detent"
+    ],
+    "best_moment": "One run, 36/36 green, no hints needed at 2 a.m.",
+    "worst_moment": "The report had no per-check detail until I read the whole statement, so I just wrote everything at once and got lucky.",
+    "suggestions": [
+      "Put the buzz/annunciated state machine skeleton in the starter comments so people don't have to reverse-engineer every rule at once.",
+      "Show the failing check's milestone and actual timestamp right next to the red line in the report."
+    ],
+    "session_rules": [
+      "The 50-line pace and the 100-line per-block cap were fine for this task since I finished in one block, but the clock is stricter than anything in the lab itself.",
+      "The tip that you can only type run-twin/hint/check is unusual for a Linux user but understandable for this setup."
+    ],
+    "quote": "If you pattern-match the starter and fill every TODO in one pass, you can clear this thing before the pizza gets cold."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

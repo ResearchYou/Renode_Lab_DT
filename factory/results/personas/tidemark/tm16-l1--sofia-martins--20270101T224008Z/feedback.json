@@ -1,0 +1,46 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 1, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Many abbreviations in the statement and register table (POR, W1C, CPOL/CPHA, OSR, MSB) were not expanded where used, so I had to keep moving between the problem statement and the datasheet glossary.", "minutes": 8, "resolved_by": "datasheet glossary and careful rereading"},
+    {"what": "The first build failed because tm24.c did not include tm24_regs.h; the starter only included tm24.h, so TM24_REG_RESET was undeclared.", "minutes": 3, "resolved_by": "compiler error message"}
+  ],
+  "confusing_terms": [
+    "SPI (expanded only in the statement, not in the datasheet title area)",
+    "PROM, CRC, FIFO",
+    "POR_SEEN",
+    "W1C (write 1 to clear)",
+    "CPOL/CPHA",
+    "MSB",
+    "OSR (oversampling ratio) and OS codes",
+    "ELF (in the check table)",
+    "quiet time"
+  ],
+  "best_moment": "Seeing all 18 points pass on the first complete run after the include fix.",
+  "worst_moment": "The first twin run failed to build over a missing include that the starter file made easy to miss.",
+  "suggestions": [
+    "Expand each abbreviation at its first use in the statement and datasheet (POR, W1C, CPOL/CPHA, OSR, MSB, R/W).",
+    "Have the starter tm24.c already include tm24_regs.h, or remind the student in a comment that the register names are in that header.",
+    "State more explicitly whether T is sampled before, during or after the raw read frame and what tolerance the grader uses.",
+    "Say directly in the task table that tm24_fifo_times can be left unchanged at level 1."
+  ],
+  "session_rules": [
+    "The typing pace of 30 lines per 20-minute block is too tight for writing a whole driver; my tm24_run took 58 lines, so the block cost about 39 minutes, and I was left with only one line of allowance to fix the missing include.",
+    "The hard 60-line allowance per block nearly rejected a correct small fix; since deleting code is free but rewriting a line counts as typing, a one-line include fix after a failed build is stressful.",
+    "The session clock and fixed 20-minute blocks did not match how the work flowed: reading and maths fit in block 1, while the complete driver implementation and debugging really wanted one longer block."
+  ],
+  "quote": "It is a fair datasheet-style driver lab, but read the glossary first and make sure your starter file includes the register header before you run anything."
+}

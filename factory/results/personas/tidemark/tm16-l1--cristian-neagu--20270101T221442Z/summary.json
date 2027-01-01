@@ -1,0 +1,174 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm16-l1--cristian-neagu--20270101T221442Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 22.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 57,
+      "minutes": 22.8,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 242381,
+        "output": 3101,
+        "reasoning": 3118
+      },
+      "wall_seconds": 515.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T22:20:39Z",
+      "minute": 22.8,
+      "image_digest": "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3",
+      "wall_seconds": 51.6,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 45.026,
+      "memory_peak_bytes": 921751552,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T22:18:25Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T22:19:36Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm16-l1",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "c42e6f99904a721ae387ee8ae726d26b4d98e397",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2); tm15-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm16mx/l1-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm16mx/l1-first/output/batch/starter_l1@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3"
+  ],
+  "tokens_total": {
+    "input": 242381,
+    "output": 3101,
+    "reasoning": 3118
+  },
+  "wall_seconds": 515.6,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Forgot the tm24_regs.h include so the OS8/mode macros were undeclared; compile error told me exactly what was missing",
+        "minutes": 2,
+        "resolved_by": "check compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "PROM CRC-ERR vs STATUS bit naming was a lot to absorb at 2 a.m.",
+      "the latch wording in section 5 took a second read"
+    ],
+    "best_moment": "Seeing all 18/18 green on the very first twin run after writing the driver in one shot.",
+    "worst_moment": "The initial check compile error for a missing header line, which cost a round trip.",
+    "suggestions": [
+      "Auto-include tm24_regs.h in the starter or mention the include in the starter comment.",
+      "Show the host check compile errors inline faster; otherwise the loop is fine."
+    ],
+    "session_rules": [
+      "The typing pace counted 57 lines as 22.8 minutes of a 20-minute block, which felt a bit harsh for writing one file in one pass.",
+      "Having check free but run-twin gated on typing left was a little surprising, though I never hit the hard allowance.",
+      "Only one twin run was needed so the run limit was not a problem."
+    ],
+    "quote": "Datasheet is solid, I wrote the whole driver in one pass and it passed 18/18 first try; decent hackathon filler."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

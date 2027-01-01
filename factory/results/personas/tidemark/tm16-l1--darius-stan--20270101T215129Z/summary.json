@@ -1,0 +1,195 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm16-l1--darius-stan--20270101T215129Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 60.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 134564,
+        "output": 1653,
+        "reasoning": 2498
+      },
+      "wall_seconds": 131.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 159213,
+        "output": 1559,
+        "reasoning": 2950
+      },
+      "wall_seconds": 197.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:55:41Z",
+      "minute": 60.0,
+      "image_digest": "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3",
+      "wall_seconds": 52.6,
+      "queue_seconds": 7.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 44.934,
+      "memory_peak_bytes": 981143552,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 3,
+      "block": 2,
+      "at": "2027-01-01T21:53:45Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T21:52:40Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm16-l1",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "c42e6f99904a721ae387ee8ae726d26b4d98e397",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2); tm15-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm16mx/l1-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm16mx/l1-first/output/batch/starter_l1@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3"
+  ],
+  "tokens_total": {
+    "input": 293777,
+    "output": 3212,
+    "reasoning": 5448
+  },
+  "wall_seconds": 328.7,
+  "queue_seconds_total": 7.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "C pointers and int64 types in the datasheet formulas; wasn't sure if >> worked on negative numbers",
+        "minutes": 8,
+        "resolved_by": "host check passing the worked example"
+      },
+      {
+        "what": "first SPI read answer starting at rx[1] instead of rx[0]",
+        "minutes": 3,
+        "resolved_by": "hint 3"
+      }
+    ],
+    "confusing_terms": [
+      "oversampling code",
+      "single-shot conversion",
+      "auto-increment frame",
+      "PROM_CRC_ERR",
+      "centi-degC"
+    ],
+    "best_moment": "The whole twin run going green 18/18 on the first submit after only two edits.",
+    "worst_moment": "Staring at the datasheet formulas wondering whether signed 64-bit right shift in C floors toward minus infinity.",
+    "suggestions": [
+      "Show one small example of a full SPI frame in the starter comments",
+      "Maybe a note that int64_t right shift is arithmetic on this compiler"
+    ],
+    "session_rules": [
+      "The typing pace limit is weird for a coding task, I hit 36 lines in one block and it charged me 36 minutes, which doesn't match how fast I actually code.",
+      "The 40-line hard allowance forced me to cram statements onto single lines just to fit, that's not how I write code."
+    ],
+    "quote": "It's basically a datasheet puzzle with a compiler verdict, kind of cool actually, the emulator is nice."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

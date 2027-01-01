@@ -1,0 +1,42 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 33,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The first run died on CHIP_ID returning 0xFF; I did not know the chip boots slowly and needed a retry loop.",
+      "minutes": 5,
+      "resolved_by": "report message pointing at datasheet section 10"
+    }
+  ],
+  "confusing_terms": [
+    "watermark",
+    "FIFO / FIFO_LEVEL vs FIFO_DATA",
+    "oversampling",
+    "POR_SEEN",
+    "W1C"
+  ],
+  "best_moment": "Seeing 23/23 and all the FIFO sample lines come out in order on the second run.",
+  "worst_moment": "The first run gave almost no useful result because FAULT ID stopped everything else before the interesting checks even ran.",
+  "suggestions": [
+    "Give one small starter example of an interrupt handler so people who have never seen embedded C can copy the shape.",
+    "In the first failure, say in plain words that the ID read needs retrying after power-on instead of only pointing at section 10."
+  ],
+  "session_rules": [
+    "The typing pace is weird for a hazy Saturday hackathon session; I rewrote a chunk in one go and it charged 33 minutes for one block.",
+    "Limiting runs per block made me second-guess before pressing Run, though the report was detailed enough that two runs were enough."
+  ],
+  "quote": "Honestly the chip stuff looked scary but the report told me exactly what was wrong, and I finished all 23 points in two runs."
+}

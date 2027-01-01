@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [],
+  "best_moment": "Seeing the first full report come back green across all 14 checks, with the FIFO timing reconstruction matching every popped sample.",
+  "worst_moment": "Noticing that the emulated workqueue delivers the watermark handler in about 8 us every time, which hides the jitter a real Zephyr build would have against the 5 ms drain deadline.",
+  "suggestions": [
+    "Add a run variant with realistic interrupt/workqueue jitter so students see why the 5 ms deadline matters and cannot assume a fixed 4-sample drain.",
+    "Give the twin a way to make the brown-out visible on an edge or status source rather than needing a 2 ms STATUS poll, or say explicitly that polling is expected.",
+    "Show the first-run failure for the untouched starter (host suite red plus FAULT ID) in the docs so students know the intended starting point without burning a run."
+  ],
+  "session_rules": [
+    "The 80-typed-lines-per-20-minute pace and 160-line hard allowance are artificial for an expert: I wrote 64 lines and finished before the block was half used.",
+    "Charging a block 20 minutes even when solved in 13 minutes of character time is fine, but the mapping between typed lines and session minutes should be stated more plainly in the brief.",
+    "I did not need the hint ladder, so I cannot judge the hint quality from use; the small budget of 2 hints and 10 runs was not limiting."
+  ],
+  "quote": "A coherent, datasheet-driven sensor lab that an embedded expert can solve in one sitting, as long as you treat the emulator's unrealistically prompt interrupts as a teaching simplification."
+}

@@ -1,0 +1,38 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 27,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Whether to re-drive a point after a later detection loss, and whether the 6 s timeout still applies then; R1's note says it runs only until first detection, so I stopped re-driving after first proof.", "minutes": 5, "resolved_by": "re-read R1 and R3"}
+  ],
+  "confusing_terms": [
+    "R12's 'never drive a locked or occupied point' — 'locked' is not defined for a point itself, only for sections/panel bits",
+    "The into/from/allowed/due wording around release timing takes a careful read",
+    "grant / grantable / cleared vs accepted / proved are easy to conflate on first read"
+  ],
+  "best_moment": "The first twin run came back 24/24 with the timeout at 6.058 s and releases landing 10 ms after the destination leave, exactly as designed.",
+  "worst_moment": "The typing allowance forced me to rewrite the whole interlocking into dense compact C mid-block instead of writing it naturally.",
+  "suggestions": [
+    "Clarify in R12 what 'locked point' means and whether a held route may re-drive after a later detection loss.",
+    "Add a short timing diagram for acceptance, point proof, signal green, first-section occupancy and destination release.",
+    "Mention in the report or statement that 10 ms polling is comfortably inside every 100 ms bound."
+  ],
+  "session_rules": [
+    "The 80-typed-line pace per 20-minute block is unrealistic for an expert writing a full interlocking: pure functions plus the state machine came to 106 lines after compaction and cost 26.5 minutes in block 1.",
+    "The hard 160-line allowance counts rewritten/compacted lines and blocks `check`/`run-twin` until reduced, which forced me to delete and re-dense code rather than move work to the next block.",
+    "Blocks, runs, hints and check budgets felt reasonable otherwise; 10 runs and 2 hints were generous for this task."
+  ],
+  "quote": "A clean, well-specified interlocking exercise that an embedded expert can solve in one pass, though the twin's abstraction misses real point-machine and detection behaviour."
+}

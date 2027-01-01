@@ -194,3 +194,10 @@ scenarios:
     replay:    {past_red_suite: SS_RUN_ANYWAY=1, seed: SS_SEED}
     # 31 Dec: ss09, the first images of record: both matrices clean (160 rows), least margin 28 %.
     record:    {worktree: ~/lab-wt/slidestage-scn, ref: 9f91d5b3, images: {1: ss10-l1, 2: ss10-l2}}   # ss09 (30ad0f05) until 1 Jan 11:10
+  raillock:
+    title: RailLock
+    personas: raillock
+    image: raillock
+    replay:    {past_red_suite: RL_RUN_ANYWAY=1, seed: RL_SEED}
+    # 2 Jan: rl13, the first images of record: both matrices clean (234 rows with rl13a), least margin 40 %.
+    record:    {worktree: ~/lab-wt/raillock-scn, ref: f93b1b94, images: {1: rl13-l1, 2: rl13-l2}}

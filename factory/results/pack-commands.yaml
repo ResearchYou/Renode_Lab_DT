@@ -585,3 +585,21 @@ scenarios:
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/halo:hc25-l2
+  RailLock:
+    worktree: ~/lab-wt/raillock-scn
+    commit: f93b1b946895cd1175f9be31e3402264f7f3d07d
+    generator: 'python3 -B tests/pack.py {level} {out} --seeds 3,4'
+    note: 'levels 1-2, one pack a level; the images are of c5813f78; labkit 1.15.0; the rl13 matrix flew the pack before arm_need_swapped, which rl13a flew'
+    levels:
+      1:
+        pack: ~/lab-runs/rl13a/pack/l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/raillock:rl13-l1
+      2:
+        pack: ~/lab-runs/rl13a/pack/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/raillock:rl13-l2

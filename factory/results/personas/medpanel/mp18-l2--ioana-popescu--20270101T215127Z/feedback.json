@@ -1,0 +1,24 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 31,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Understanding how hysteresis and the 100 ms minimum duration work together from the wording in the statement", "minutes": 10, "resolved_by": "rereading problem.md section 'The conditions'"}],
+  "confusing_terms": ["annunciated", "latch", "raw condition", "hover-off and hover-on"],
+  "best_moment": "Seeing all 17 checks turn green on my very first run after rewriting the alarm state machine in one go.",
+  "worst_moment": "Before pressing Run, worrying that my 10 ms loop and buzzer toggling would be off by a few milliseconds and fail the timing checks.",
+  "suggestions": ["Add one short worked example of a silence followed by acknowledge, like E5 and E6, so the interaction between the mute and cleared latches is easier to picture.", "Explain 'annunciated' once with a simple phrase such as 'active or latched' right next to the term."],
+  "session_rules": ["The typing counter charged my 39-line edit as 31 minutes of session time even though the block was planned for 20 minutes, which was a bit surprising when it happened so fast.", "One block was enough for this lab, so the four-run per-block limit was not a problem; I used only one run."],
+  "quote": "The lab looks scary with all the alarm timing rules, but if you carefully separate active, latched and silenced states in one loop it actually comes together nicely."
+}

@@ -1,0 +1,27 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "C pointers and int64 types in the datasheet formulas; wasn't sure if >> worked on negative numbers", "minutes": 8, "resolved_by": "host check passing the worked example"},
+    {"what": "first SPI read answer starting at rx[1] instead of rx[0]", "minutes": 3, "resolved_by": "hint 3"}
+  ],
+  "confusing_terms": ["oversampling code", "single-shot conversion", "auto-increment frame", "PROM_CRC_ERR", "centi-degC"],
+  "best_moment": "The whole twin run going green 18/18 on the first submit after only two edits.",
+  "worst_moment": "Staring at the datasheet formulas wondering whether signed 64-bit right shift in C floors toward minus infinity.",
+  "suggestions": ["Show one small example of a full SPI frame in the starter comments", "Maybe a note that int64_t right shift is arithmetic on this compiler"],
+  "session_rules": ["The typing pace limit is weird for a coding task, I hit 36 lines in one block and it charged me 36 minutes, which doesn't match how fast I actually code.", "The 40-line hard allowance forced me to cram statements onto single lines just to fit, that's not how I write code."],
+  "quote": "It's basically a datasheet puzzle with a compiler verdict, kind of cool actually, the emulator is nice."
+}
