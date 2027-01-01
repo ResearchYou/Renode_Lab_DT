@@ -1,6 +1,6 @@
 # For the image after ud20
 
-From round `ud20-l1` (1 January 2027, six of six passed, two at the first judged run). No check changes.
+From round `ud20-l1` (1 January 2027, six of six passed, two at the first judged run). No check changes. Level 2 is below.
 
 1. **The sink speed.** Four of six sessions had the grader's host suite stop a controller whose sample suite was all green: it sank at 1.23 to 1.59 m/s
    after commanding 1.0 to 1.1 (limit 1.2). On the twin the same firmwares fail `rate-limits` too, so the verdicts are right, but each cost a run.
@@ -10,3 +10,15 @@ From round `ud20-l1` (1 January 2027, six of six passed, two at the first judged
    HOLD is never left for TAKEOFF and that FAILSAFE_LAND wins over both.
 3. The words: RC, cascade, feed-forward, anti-windup, total variation.
 4. The report: for a check that passes, the distance to its limit (3.464 of 3.5 looked like a clean pass).
+
+From round `ud20-l2` (1 January 2027, six of six passed, three at the first judged run).
+
+5. **A jump in the sample suite.** Five of six asked for it, and two stuck points are its absence: the jumped barometer is the hardest
+   detector and the sample suite never jumps. Add a noisy jump up and down of 1.5 m.
+6. **The slow barometer as it is.** Two sessions lost a run to a false alarm of their jump detector on values repeated four times, one of them
+   with its own slow test green, because that test drew new noise for every call. The sample suite's slow case has to hold `baro_alt` for
+   four calls with its noise, and include the 0.46 s pause.
+7. The stuck rule in one form everywhere: "A, A, A, A is harmless, A, A, A, A, A is a fault" (statement, header, check name).
+8. The host suite's line on a false alarm (`1 none`): which fault was reported, at which time, and the pattern that was fed.
+9. The fault table gives "30.5 to 52" and "32 to 52": say in the column's head that one moment in this range is drawn for every run. One
+   session took the first number for the time of the fault and planned for it.
