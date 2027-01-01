@@ -46,8 +46,37 @@ def test_codes_stay_with_their_session_and_missing_ones_show(root, tmp_path):
     codes = mf.load_codes(codes_file(tmp_path, "tank,t1--ana--20261224T010203Z,0,report"))
     points = mf.stuck_points(mf.load_sessions(root), codes)
     assert [(p["session"][:2], p["index"], p["code"], p["period"]) for p in points] == [
-        ("t0", 0, "uncoded", "old"), ("t1", 0, "report", "new"), ("t1", 1, "uncoded", "new")]
+        ("t0", 0, "uncoded", "to_16_dec"), ("t1", 0, "report", "23_24_dec"),
+        ("t1", 1, "uncoded", "23_24_dec")]
     assert [p["minutes"] for p in points] == [5.0, 10.0, 0.0]
+
+
+def test_periods_are_three_and_split_at_16_and_25_december():
+    assert mf.period_of("20261216") == "to_16_dec"
+    assert mf.period_of("20261223") == "23_24_dec"
+    assert mf.period_of("20261224") == "23_24_dec"
+    assert mf.period_of("20261225") == "from_25_dec"
+    assert [code for code, _, _ in mf.PERIODS] == ["to_16_dec", "23_24_dec", "from_25_dec"]
+
+
+def test_latest_round_choice_takes_the_tag_of_the_last_session_of_each_level(root):
+    # t1-l1 is older than t2-l1; t2-l2 is a different level and stands on its own.
+    session(root, "tank", "t1-l1--ana--20261224T010203Z", [{"what": "old", "minutes": 1}], [])
+    session(root, "tank", "t2-l1--ana--20261226T010203Z", [{"what": "new", "minutes": 2}], [])
+    session(root, "tank", "t2-l2--ana--20261225T010203Z", [{"what": "two", "minutes": 3}], [])
+    selected = mf.latest_round_sessions(mf.load_sessions(root))
+    assert sorted(s["session"].split("--", 1)[0] for s in selected) == ["t2-l1", "t2-l2"]
+    assert all(s["tag"] in {"t2-l1", "t2-l2"} for s in selected)
+
+
+def test_point_without_minutes_is_zero_in_latest_table(tmp_path, root):
+    session(root, "tank", "t2-l1--ana--20261230T010203Z", [{"what": "no minutes", "minutes": None}], [])
+    codes = mf.load_codes(codes_file(tmp_path, "tank,t2-l1--ana--20261230T010203Z,0,clock"))
+    points = mf.stuck_points(mf.load_sessions(root), codes)
+    assert [p["minutes"] for p in points if p["session"].startswith("t2-l1")] == [0.0]
+    text = mf.render(mf.load_sessions(root), codes)
+    assert "| tank | 1 | `t2-l1` | 1 | 1 |" in text
+    assert "| tank | 1 | `t2-l1` | 1 | 0 |" in text
 
 
 def test_an_unknown_code_is_refused(tmp_path):
@@ -68,3 +97,8 @@ def test_uncoded_lists_only_missing(root, tmp_path, capsys):
     path = codes_file(tmp_path, "tank,t1--ana--20261224T010203Z,0,clock", "tank,t0--ana--20261214T010203Z,0,wording")
     assert mf.main(["--personas", str(root), "--codes", str(path), "--uncoded"]) == 0
     assert capsys.readouterr().out == "tank,t1--ana--20261224T010203Z,1\t0 min\tb\n"
+
+
+def test_a_control_round_is_no_open_level(root):
+    session(root, "drift", "ps10--ana--20261228T010203Z", [{"what": "z", "minutes": 9}], [])
+    assert "drift" not in {s["scenario"] for s in mf.latest_round_sessions(mf.load_sessions(root))}

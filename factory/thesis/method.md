@@ -22,7 +22,7 @@ with the code it judges [@mares2021security], and so are simulated students who 
 
 - One group and one family of language models wrote the tasks, graders and mutants, played the
   readers and did most of the review. No outsider has audited the incidents below.
-- No student has used a scenario, so nothing here measures difficulty, time or learning.
+- One small pilot with students (GhostTag) left opinions and no measurements, so nothing here measures difficulty, time or learning.
 - No verdict was compared with physical hardware. In the strict sense the lab is a digital model and
   not a digital twin [@pfeiffer2025towards].
 - Most tasks have one reference. A correct solution of another design may be rejected, and only AquaLine

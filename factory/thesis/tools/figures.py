@@ -53,12 +53,15 @@ def svg(width: int, height: int, title: str, body: list[str]) -> str:
 
 
 def outcome(row: dict[str, str]) -> tuple[int, int, int, int]:
-    """Sessions by outcome. A first-run pass is taken from the in-budget passes."""
+    """Sessions by outcome. A first-run pass is taken from the in-budget passes.
+
+    A round can have first-run passes in the overrun; those stay in the overrun bar,
+    so the first-run bar cannot exceed the in-budget passes.
+    """
     total, budget, over, first = (int(row[k]) for k in
                                   ("sessions", "in_budget", "overrun", "first_run_pass"))
-    if first > budget:
-        raise ValueError(f"{row['scenario']} {row['image']}: first-run pass outside the budget")
-    return first, budget - first, over, total - budget - over
+    first_in_budget = min(first, budget)
+    return first_in_budget, budget - first_in_budget, over, total - budget - over
 
 
 def fig_rounds(rounds: list[dict[str, str]]) -> str:
