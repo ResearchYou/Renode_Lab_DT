@@ -15,3 +15,10 @@ From the round `rl13-l1` (six of six passed, four at the first judged run, 27 to
   (green from proof up to 900 ms after it).
 - "Allowed" and "due" of a release are defined by each other; three of six name them among the terms that took a second reading. One line of
   the example log annotated with both moments.
+
+From the round `rl13-l2` (six of six passed, three at the first judged run, 21 to 46 minutes):
+
+- `firmware/tests/run.sh` compiles `rl_pure.c` only. One of six lost three runs to one typo in three lines of `raillock.c`, and two more sessions of the two
+  rounds asked for it: the script also compiles `src/raillock.c` with the host compiler, syntax only (`-fsyntax-only` against the board header
+  and the few Zephyr names it uses), and prints every error. The report's `build` line gives all errors of the compiler, not the first.
+- E7's text: mask 7 is T1 and AW of route 6 and M, where train 1 still stands. One session took it for a mistake of the log.
