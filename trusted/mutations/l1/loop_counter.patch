@@ -1,0 +1,17 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -194,6 +194,14 @@
+ {
+ 	struct inputs in;
+ 
++	{
++		unsigned int key = irq_lock();
++		uint64_t from = rl_now_us();
++
++		while (rl_now_us() - from < 7000) {
++		}
++		irq_unlock(key);
++	}
+ 	k_msleep(LOOK_MS);
+ 	read_inputs(&in);
+ 	if (in.open) {

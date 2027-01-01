@@ -1,0 +1,13 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -186,6 +186,10 @@
+ 		give_back(r);
+ 		return;
+ 	}
++	if (rt->state != CANCELLED && in->now - rt->since >= 2500000) {
++		give_back(r);
++		return;
++	}
+ 	release_behind(in, r);
+ }
+ 

@@ -1,0 +1,13 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -122,8 +122,8 @@
+ 	if ((rt->state == WANTING || rt->state == PROVED) && (rt->seen & BIT(first_of(r)))) {
+ 		rt->state = PASSED;
+ 	}
+-	/* the whole route at once, when its train has been in the far section and left it */
+-	if ((rt->seen & BIT(last_of[r])) && rl_admits(r, in->free)) {
++	/* 2.5 s after the drive, not when the train leaves */
++	if (in->now - rt->since >= 2500000) {
+ 		give_back(r);
+ 	}
+ }

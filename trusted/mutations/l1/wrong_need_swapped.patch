@@ -1,0 +1,11 @@
+--- a/src/rl_pure.c
++++ b/src/rl_pure.c
+@@ -29,7 +29,7 @@
+ 		return 0;
+ 	}
+ 	/* the table's odd routes are the straight ones, through M */
+-	return (route & 1) ? 1 : 2;
++	return (route & 1) ? 2 : 1;
+ }
+ 
+ int rl_admits(int route, unsigned int free_mask)

@@ -1,0 +1,18 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -6,12 +6,12 @@
+ 
+ #define LOOK_MS 10
+ /* "failed" is due 6.0 to 6.1 s after the drive: aim at the middle */
+-#define FAILED_AFTER_US (RL_TIMEOUT_US + 50000)
++#define FAILED_AFTER_US RL_TIMEOUT_US
+ /* a cancelled route with a train in front of it: free again after 8.0 to 8.5 s */
+-#define LOCK_US (RL_CANCEL_LOCK_US + 250000)
++#define LOCK_US RL_CANCEL_LOCK_US
+ /* A circuit counts as free after 1.0 s without a break, and a release is due by 1.5 s.  A
+  * light vehicle lets it read free for a while; a release or a new route must not. */
+-#define FREE_AFTER_US (RL_FREE_US + 250000)
++#define FREE_AFTER_US RL_FREE_US
+ 
+ /* WANTING: set, its point not yet detected.  PROVED: may show green.  PASSED: its train is
+  * behind the signal, which therefore stays red however free the sections read later.

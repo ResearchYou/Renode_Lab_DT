@@ -1,0 +1,51 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -258,9 +258,47 @@
+ void rl_scan(void)
+ {
+ 	struct inputs in;
++	static int have_last;
++	static unsigned int last_free;
++	static int last_det[RL_POINTS][2];
++	static int last_open;
++	static uint32_t last_n;
++	static int last_op, last_route;
++	int active = 0;
++	int changed = 0;
+ 
+-	k_msleep(LOOK_MS);
++	k_msleep(1);
+ 	read_inputs(&in);
++	for (int r = 1; r <= RL_ROUTES; r++) {
++		if (routes[r].state != IDLE) {
++			active = 1;
++		}
++	}
++	if (!have_last || in.free != last_free || in.open != last_open) {
++		changed = 1;
++	}
++	for (int p = 0; p < RL_POINTS && !changed; p++) {
++		if (in.det[p][0] != last_det[p][0] || in.det[p][1] != last_det[p][1]) {
++			changed = 1;
++		}
++	}
++	if (in.open && (!last_open || in.req.n != last_n || in.req.op != last_op ||
++			in.req.route != last_route)) {
++		changed = 1;
++	}
++	have_last = 1;
++	last_free = in.free;
++	last_open = in.open;
++	last_n = in.req.n;
++	last_op = in.req.op;
++	last_route = in.req.route;
++	for (int p = 0; p < RL_POINTS; p++) {
++		last_det[p][0] = in.det[p][0];
++		last_det[p][1] = in.det[p][1];
++	}
++	if (!changed && !active) {
++		return;
++	}
+ 	if (in.open) {
+ 		handle_request(&in);
+ 	}

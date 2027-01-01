@@ -1,0 +1,13 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -98,9 +98,7 @@
+ 			continue;
+ 		}
+ 		in->free |= BIT(s);
+-		if (in->now - busy_at[s] >= FREE_AFTER_US) {
+-			in->counted |= BIT(s);
+-		}
++		in->counted |= BIT(s);
+ 	}
+ 	for (int p = 0; p < RL_POINTS; p++) {
+ 		in->det[p][0] = rl_det(p, 0);

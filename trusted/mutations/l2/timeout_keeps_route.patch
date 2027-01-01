@@ -1,0 +1,29 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -16,7 +16,7 @@
+ /* WANTING: set, its point not yet detected.  PROVED: may show green.  PASSED: its train is
+  * behind the signal, which therefore stays red however free the sections read later.
+  * CANCELLED: red, but still locked for a train that may not be able to stop. */
+-enum state { IDLE, WANTING, PROVED, PASSED, CANCELLED };
++enum state { IDLE, WANTING, PROVED, PASSED, CANCELLED, FAILED };
+ 
+ struct route {
+ 	enum state state;
+@@ -168,13 +168,16 @@
+ 	struct route *rt = &routes[r];
+ 	int p = point_of(r);
+ 
++	if (rt->state == FAILED) {
++		return;
++	}
+ 	rt->seen |= sections_of(r) & ~in->free;
+ 	if (rt->state == WANTING) {
+ 		if (in->det[p][rl_points_need(r, p) - 1]) {
+ 			rt->state = PROVED;
+ 		} else if (in->now - rt->since >= FAILED_AFTER_US) {
+ 			rl_answer(rt->n, RL_FAILED);
+-			give_back(r);
++			rt->state = FAILED;
+ 			return;
+ 		}
+ 	}

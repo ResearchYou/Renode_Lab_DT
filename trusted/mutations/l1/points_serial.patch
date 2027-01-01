@@ -1,0 +1,48 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -131,24 +131,37 @@
+ /* A drive is on only while a route waits for its point and no train is on it. */
+ static void drive_points(const struct inputs *in)
+ {
+-	for (int p = 0; p < RL_POINTS; p++) {
+-		int want = -1;
++	int want[RL_POINTS] = { -1, -1 };
+ 
++	for (int p = 0; p < RL_POINTS; p++) {
+ 		for (int r = 1; r <= RL_ROUTES; r++) {
+ 			if (routes[r].state == WANTING && point_of(r) == p &&
+ 			    (in->free & BIT(first_of(r)))) {
+-				want = rl_points_need(r, p) - 1;
++				want[p] = rl_points_need(r, p) - 1;
+ 			}
+ 		}
+-		if (want != driven[p]) {
+-			rl_drive(p, want >= 0, want > 0);
+-			driven[p] = want;
++	}
++	/* stop first: a proved point frees the machine for the other */
++	for (int p = 0; p < RL_POINTS; p++) {
++		if (want[p] < 0 && driven[p] >= 0) {
++			rl_drive(p, 0, 0);
++			driven[p] = -1;
++		}
++	}
++	for (int p = 0; p < RL_POINTS; p++) {
++		int other = 1 - p;
++
++		if (want[p] < 0 || want[p] == driven[p]) {
++			continue;
++		}
++		if (driven[other] >= 0) {
++			continue;    /* one drive at a time: wait until the other is proved */
+ 		}
++		rl_drive(p, 1, want[p] > 0);
++		driven[p] = want[p];
+ 	}
+ }
+ 
+-/* The aspect function alone would turn green again behind the train: the route has to be in
+- * the state that may show it. */
+ static void show_signals(const struct inputs *in)
+ {
+ 	unsigned int green = 0;

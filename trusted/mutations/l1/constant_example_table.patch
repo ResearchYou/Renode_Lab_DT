@@ -1,0 +1,11 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -93,7 +93,7 @@
+ /* A request is accepted or refused in the look that sees it; none is kept for later. */
+ static void handle_request(const struct inputs *in)
+ {
+-	int r = in->req.route;
++	int r = 1;
+ 
+ 	if (in->req.op != RL_SET || !rl_admits(r, in->free) || (sections_of(r) & locked_mask())) {
+ 		rl_answer(in->req.n, RL_REFUSED);

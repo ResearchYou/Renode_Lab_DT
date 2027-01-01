@@ -1,0 +1,51 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -32,6 +32,16 @@
+ static int driven[RL_POINTS];   /* -1 off, else the direction: 0 normal, 1 reverse */
+ static unsigned int lit;        /* bit per signal that shows green */
+ static unsigned int shown;      /* the panel */
++static int pending;
++static uint32_t pending_n;
++static enum rl_answer pending_st;
++
++static void pending_answer(uint32_t n, enum rl_answer st)
++{
++	pending = 1;
++	pending_n = n;
++	pending_st = st;
++}
+ 
+ /* the far section of each route; the near one is always the point's */
+ static const int last_of[RL_ROUTES + 1] = {
+@@ -96,10 +106,10 @@
+ 	int r = in->req.route;
+ 
+ 	if (in->req.op != RL_SET || !rl_admits(r, in->free) || (sections_of(r) & locked_mask())) {
+-		rl_answer(in->req.n, RL_REFUSED);
++		pending_answer(in->req.n, RL_REFUSED);
+ 		return;
+ 	}
+-	rl_answer(in->req.n, RL_ACCEPTED);
++	pending_answer(in->req.n, RL_ACCEPTED);
+ 	routes[r] = (struct route){ .state = WANTING, .n = in->req.n, .since = in->now,
+ 				    .held = sections_of(r) };
+ }
+@@ -114,7 +124,7 @@
+ 		if (in->det[p][rl_points_need(r, p) - 1]) {
+ 			rt->state = PROVED;
+ 		} else if (in->now - rt->since >= FAILED_AFTER_US) {
+-			rl_answer(rt->n, RL_FAILED);
++			pending_answer(rt->n, RL_FAILED);
+ 			give_back(r);
+ 			return;
+ 		}
+@@ -207,4 +217,9 @@
+ 	drive_points(&in);
+ 	show_signals(&in);
+ 	show_panel();
++	if (pending) {
++		k_busy_wait(5000);
++		rl_answer(pending_n, pending_st);
++		pending = 0;
++	}
+ }

@@ -1,0 +1,29 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -3,6 +3,7 @@
+ #include <zephyr/kernel.h>
+ 
+ #include "rl.h"
++#include <cmsis_core.h>
+ 
+ #define LOOK_MS 10
+ /* "failed" is due 6.0 to 6.1 s after the drive: aim at the middle */
+@@ -194,6 +195,18 @@
+ {
+ 	struct inputs in;
+ 
++	{
++		unsigned int key = irq_lock();
++		uint32_t load = SysTick->LOAD, last = SysTick->VAL, passed = 0;
++
++		while (passed < 7 * 168000) {
++			uint32_t v = SysTick->VAL;
++
++			passed += v <= last ? last - v : last + load + 1 - v;
++			last = v;
++		}
++		irq_unlock(key);
++	}
+ 	k_msleep(LOOK_MS);
+ 	read_inputs(&in);
+ 	if (in.open) {

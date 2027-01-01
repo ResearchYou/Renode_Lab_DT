@@ -1,0 +1,40 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -24,6 +24,7 @@
+ 	int64_t since;          /* when it was set (its drive began) or cancelled */
+ 	unsigned int held;      /* the sections it still locks */
+ 	unsigned int seen;      /* the sections its train has occupied */
++	int was_green;          /* the signal has been green */
+ };
+ 
+ struct inputs {
+@@ -212,15 +213,25 @@
+  * the state that may show it. */
+ static void show_signals(const struct inputs *in)
+ {
+-	unsigned int green = 0;
++	unsigned int green = lit;
+ 
+ 	for (int r = 1; r <= RL_ROUTES; r++) {
+-		if (routes[r].state == PROVED &&
+-		    rl_aspect(r, in->det[RL_P1][0], in->det[RL_P1][1], in->det[RL_P2][0],
+-			      in->det[RL_P2][1], in->free)) {
++		int want;
++
++		if (routes[r].state == IDLE || routes[r].state == CANCELLED) {
++			continue;
++		}
++		want = routes[r].state == PROVED &&
++		       rl_aspect(r, in->det[RL_P1][0], in->det[RL_P1][1], in->det[RL_P2][0],
++				 in->det[RL_P2][1], in->free);
++		if (want) {
++			routes[r].was_green = 1;
+ 			green |= BIT(signal_of[r]);
++		} else if (routes[r].was_green) {
++			green &= ~BIT(signal_of[r]);
+ 		}
+ 	}
++
+ 	for (int s = 0; s < RL_SIGNALS; s++) {
+ 		if ((green ^ lit) & BIT(s)) {
+ 			rl_green(s, (green & BIT(s)) != 0);

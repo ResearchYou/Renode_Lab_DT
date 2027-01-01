@@ -1,0 +1,11 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -194,7 +194,7 @@
+ {
+ 	struct inputs in;
+ 
+-	k_msleep(LOOK_MS);
++	k_yield();
+ 	read_inputs(&in);
+ 	if (in.open) {
+ 		handle_request(&in);

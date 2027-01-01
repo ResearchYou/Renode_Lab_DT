@@ -1,0 +1,23 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -134,7 +134,8 @@
+ 		cancel(in, r);
+ 		return;
+ 	}
+-	if (!rl_admits(r, in->counted) || (sections_of(r) & locked_mask())) {
++	if (!rl_admits(r, in->counted) || (sections_of(r) & locked_mask()) ||
++	    routes[r].state != IDLE) {
+ 		rl_answer(in->req.n, RL_REFUSED);
+ 		return;
+ 	}
+@@ -158,9 +159,7 @@
+ 	if (rt->seen & in->counted & last) {
+ 		rt->held &= ~last;
+ 	}
+-	if (!rt->held) {
+-		rt->state = IDLE;
+-	}
++	/* the route stays in the table until the end */
+ }
+ 
+ static void step_route(const struct inputs *in, int r)

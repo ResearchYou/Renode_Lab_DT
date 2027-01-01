@@ -1,0 +1,11 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -95,7 +95,7 @@
+ {
+ 	int r = in->req.route;
+ 
+-	if (in->req.op != RL_SET || !rl_admits(r, in->free) || (sections_of(r) & locked_mask())) {
++	if (in->req.op != RL_SET || (sections_of(r) & locked_mask())) {
+ 		rl_answer(in->req.n, RL_REFUSED);
+ 		return;
+ 	}

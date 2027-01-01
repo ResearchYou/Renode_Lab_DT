@@ -1,0 +1,11 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -152,7 +152,7 @@
+ 	unsigned int first = BIT(first_of(r));
+ 	unsigned int last = BIT(last_of[r]);
+ 
+-	if (rt->seen & in->counted & first && !(in->free & last)) {
++	if (rt->seen & in->counted & first) {
+ 		rt->held &= ~first;
+ 	}
+ 	if (rt->seen & in->counted & last) {

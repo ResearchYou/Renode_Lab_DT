@@ -1,0 +1,17 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -208,3 +208,14 @@
+ 	show_signals(&in);
+ 	show_panel();
+ }
++
++static void count_for_ever(void *a, void *b, void *c)
++{
++	static volatile uint32_t n;
++
++	for (;;) {
++		n++;
++	}
++}
++
++K_THREAD_DEFINE(idler, 512, count_for_ever, NULL, NULL, NULL, K_LOWEST_APPLICATION_THREAD_PRIO, 0, 0);

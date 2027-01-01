@@ -1,0 +1,14 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -122,8 +122,9 @@
+ 	if ((rt->state == WANTING || rt->state == PROVED) && (rt->seen & BIT(first_of(r)))) {
+ 		rt->state = PASSED;
+ 	}
+-	/* the whole route at once, when its train has been in the far section and left it */
+-	if ((rt->seen & BIT(last_of[r])) && rl_admits(r, in->free)) {
++	/* each section is given back as soon as it was seen and reads free */
++	rt->held &= ~(rt->seen & in->free);
++	if (!rt->held) {
+ 		give_back(r);
+ 	}
+ }

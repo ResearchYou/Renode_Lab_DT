@@ -1,0 +1,29 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -24,6 +24,7 @@
+ 	int64_t since;          /* when it was set (its drive began) or cancelled */
+ 	unsigned int held;      /* the sections it still locks */
+ 	unsigned int seen;      /* the sections its train has occupied */
++	unsigned int latched;   /* sections that were free long enough once */
+ };
+ 
+ struct inputs {
+@@ -151,11 +152,16 @@
+ 	struct route *rt = &routes[r];
+ 	unsigned int first = BIT(first_of(r));
+ 	unsigned int last = BIT(last_of[r]);
++	unsigned int free_ok;
+ 
+-	if (rt->seen & in->counted & first && !(in->free & last)) {
++	if (rt->state != CANCELLED) {
++		rt->latched |= rt->seen & in->counted;
++	}
++	free_ok = rt->state == CANCELLED ? in->counted : (in->counted | rt->latched);
++	if (rt->seen & free_ok & first && !(in->free & last)) {
+ 		rt->held &= ~first;
+ 	}
+-	if (rt->seen & in->counted & last) {
++	if (rt->seen & free_ok & last) {
+ 		rt->held &= ~last;
+ 	}
+ 	if (!rt->held) {

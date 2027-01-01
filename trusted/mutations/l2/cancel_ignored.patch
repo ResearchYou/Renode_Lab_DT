@@ -1,0 +1,22 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -114,17 +114,13 @@
+ {
+ 	struct route *rt = &routes[r];
+ 
++	(void)in;
+ 	if (rt->state == IDLE) {
+ 		return;
+ 	}
+-	rt->state = CANCELLED;
+-	rt->since = in->now;
+-	if (!rt->seen && (in->free & BIT(approach_of[r]))) {
+-		give_back(r);
+-	}
++	/* answered accepted, then ignored */
+ }
+ 
+-/* A request is accepted or refused in the look that sees it; none is kept for later. */
+ static void handle_request(const struct inputs *in)
+ {
+ 	int r = in->req.route;

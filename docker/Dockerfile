@@ -1,4 +1,4 @@
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.14.0
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.15.0
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
@@ -25,7 +25,7 @@ COPY firmware/ firmware_seed/
 COPY firmware/ harness/given/
 COPY renode/ renode/
 RUN rm -f harness/tools/stage.sh harness/tools/run_cluster.sh harness/tools/typed_lines.py \
-          harness/tools/flown_margins.py \
+          harness/tools/flown_margins.py harness/tools/expected_rows.py \
     && rm -rf harness/given/tests \
     && rm -f harness/given/src/rl_pure.c harness/given/src/rl_pure.h \
              harness/given/src/raillock.c \

@@ -1,0 +1,16 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -186,7 +186,12 @@
+ 		give_back(r);
+ 		return;
+ 	}
+-	release_behind(in, r);
++	if (rt->state == CANCELLED) {
++		release_behind(in, r);
++	} else if ((rt->seen & sections_of(r)) == sections_of(r) &&
++		   rl_admits(r, in->counted)) {
++		give_back(r);
++	}
+ }
+ 
+ /* A drive is on only while a route waits for its point and no train is on it. */

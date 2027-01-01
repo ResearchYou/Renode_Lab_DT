@@ -1,0 +1,15 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -181,11 +181,7 @@
+ 	if ((rt->state == WANTING || rt->state == PROVED) && (rt->seen & BIT(first_of(r)))) {
+ 		rt->state = PASSED;
+ 	}
+-	/* a train that has entered releases behind itself; the cancel lock counts no more */
+-	if (rt->state == CANCELLED && !rt->seen && in->now - rt->since >= LOCK_US) {
+-		give_back(r);
+-		return;
+-	}
++	/* a train that has entered releases behind itself; the cancel lock never ends */
+ 	release_behind(in, r);
+ }
+ 

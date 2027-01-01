@@ -1,0 +1,51 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -24,6 +24,8 @@
+ 	int64_t since;          /* when it was set (its drive began) or cancelled */
+ 	unsigned int held;      /* the sections it still locks */
+ 	unsigned int seen;      /* the sections its train has occupied */
++	int proved_ok;          /* detection was in the needed position last look */
++	int fell;               /* detection was lost on this look */
+ };
+ 
+ struct inputs {
+@@ -167,7 +169,11 @@
+ {
+ 	struct route *rt = &routes[r];
+ 	int p = point_of(r);
++	int need = rl_points_need(r, p);
++	int ok = need && in->det[p][need - 1];
+ 
++	rt->fell = rt->proved_ok && !ok;
++	rt->proved_ok = ok;
+ 	rt->seen |= sections_of(r) & ~in->free;
+ 	if (rt->state == WANTING) {
+ 		if (in->det[p][rl_points_need(r, p) - 1]) {
+@@ -201,6 +207,18 @@
+ 				want = rl_points_need(r, p) - 1;
+ 			}
+ 		}
++		if (want < 0) {
++			for (int r = 1; r <= RL_ROUTES; r++) {
++				int need = rl_points_need(r, p);
++
++				if (point_of(r) == p && need &&
++				    (routes[r].state == PROVED || routes[r].state == PASSED) &&
++				    !in->det[p][need - 1] && !(in->free & BIT(first_of(r))) &&
++				    (routes[r].fell || driven[p] >= 0)) {
++					want = need - 1;
++				}
++			}
++		}
+ 		if (want != driven[p]) {
+ 			rl_drive(p, want >= 0, want > 0);
+ 			driven[p] = want;
+@@ -208,8 +226,6 @@
+ 	}
+ }
+ 
+-/* The aspect function alone would turn green again behind the train: the route has to be in
+- * the state that may show it. */
+ static void show_signals(const struct inputs *in)
+ {
+ 	unsigned int green = 0;

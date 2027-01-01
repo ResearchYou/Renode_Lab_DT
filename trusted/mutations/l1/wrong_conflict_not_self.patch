@@ -1,0 +1,11 @@
+--- a/src/rl_pure.c
++++ b/src/rl_pure.c
+@@ -20,7 +20,7 @@
+ 
+ int rl_conflict(int a, int b)
+ {
+-	return known(a) && known(b) && (owns[a] & owns[b]) != 0;
++	return known(a) && known(b) && a != b && (owns[a] & owns[b]) != 0;
+ }
+ 
+ int rl_points_need(int route, int point)

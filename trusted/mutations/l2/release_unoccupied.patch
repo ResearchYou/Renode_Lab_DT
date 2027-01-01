@@ -1,0 +1,20 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -152,6 +152,9 @@
+ 	unsigned int first = BIT(first_of(r));
+ 	unsigned int last = BIT(last_of[r]);
+ 
++	if (rt->state != CANCELLED) {
++		rt->held &= ~(~rt->seen & in->counted & sections_of(r));
++	}
+ 	if (rt->seen & in->counted & first && !(in->free & last)) {
+ 		rt->held &= ~first;
+ 	}
+@@ -264,6 +267,7 @@
+ 	if (in.open) {
+ 		handle_request(&in);
+ 	}
++	drive_points(&in);
+ 	for (int r = 1; r <= RL_ROUTES; r++) {
+ 		if (routes[r].state != IDLE) {
+ 			step_route(&in, r);

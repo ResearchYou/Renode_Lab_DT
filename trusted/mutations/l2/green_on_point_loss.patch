@@ -1,0 +1,23 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -215,12 +215,18 @@
+ 	unsigned int green = 0;
+ 
+ 	for (int r = 1; r <= RL_ROUTES; r++) {
++		int p = point_of(r);
++		int need = rl_points_need(r, p);
++		int det_ok = need && in->det[p][need - 1];
++		int was_green = (lit & BIT(signal_of[r])) != 0;
++
+ 		if (routes[r].state == PROVED &&
+-		    rl_aspect(r, in->det[RL_P1][0], in->det[RL_P1][1], in->det[RL_P2][0],
+-			      in->det[RL_P2][1], in->free)) {
++		    (rl_aspect(r, in->det[RL_P1][0], in->det[RL_P1][1], in->det[RL_P2][0],
++			       in->det[RL_P2][1], in->free) || (was_green && !det_ok))) {
+ 			green |= BIT(signal_of[r]);
+ 		}
+ 	}
++
+ 	for (int s = 0; s < RL_SIGNALS; s++) {
+ 		if ((green ^ lit) & BIT(s)) {
+ 			rl_green(s, (green & BIT(s)) != 0);

@@ -10,7 +10,7 @@ PARTICIPANT = ("rl_pure.c", "rl_pure.h", "raillock.c")
 
 
 def test_base_image_and_one_level_argument():
-    assert DOCKERFILE.splitlines()[0] == "FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.14.0"
+    assert DOCKERFILE.splitlines()[0] == "FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.15.0"
     assert "ARG LEVEL=1" in DOCKERFILE and "ARG LEVEL=2" not in DOCKERFILE
 
 

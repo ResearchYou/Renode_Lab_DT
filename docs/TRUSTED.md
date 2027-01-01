@@ -131,10 +131,18 @@ Flown in `rl06-a` to `rl06-d`; at seed 1 the reference's `rail.log` and plan are
 ## The images (build step 4, first half)
 
 [`docker/Dockerfile`](../docker/Dockerfile) builds one image a level (`--build-arg LEVEL=1` or `2`) on the lab base
-with kit 1.14.0. `harness/` (tools, model, host suite, the yard's C#, `given/` = `firmware/` without the three
+with kit 1.15.0. `harness/` (tools, model, host suite, the yard's C#, `given/` = `firmware/` without the three
 participant files and `tests/`) is root's and closed to other users. The yard is compiled once in the build. The IDE
 image ([`docker/Dockerfile.ide`](../docker/Dockerfile.ide), [`docker-compose.yml`](../docker-compose.yml)) holds the
 level's starter and statement. The manifest is [`scenario.yaml`](../scenario.yaml), the participant's notes are
 [`renode/README.md`](../renode/README.md). The statements are
 [level 1](../ide/problem/problem.md) and [level 2](../levels/2/problem/problem.md), their sources
 [`STATEMENT-SOURCES.md`](STATEMENT-SOURCES.md). Hints are the next build step.
+
+## Instructor notes and the pack
+
+[`INSTRUCTOR.md`](INSTRUCTOR.md) says what the scenario grades, which checks every wrong program fails, how to run a row, the
+budgets and the busy limit, and what makes a run void. The rows are patches in [`trusted/mutations/`](../trusted/mutations/);
+their `EXPECTED` is written by [`expected_rows.py`](../trusted/tools/expected_rows.py).
+[`tests/pack.py`](../tests/pack.py) writes the pack of a level, and [`tests/test_mutants.py`](../tests/test_mutants.py)
+checks the patches, the names, the pack and the host suite of every row.

@@ -1,0 +1,20 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -198,7 +198,7 @@
+ 		for (int r = 1; r <= RL_ROUTES; r++) {
+ 			if (routes[r].state == WANTING && point_of(r) == p &&
+ 			    (in->free & BIT(first_of(r)))) {
+-				want = rl_points_need(r, p) - 1;
++				want = rl_points_need(r, p) == 1 ? 1 : 0;
+ 			}
+ 		}
+ 		if (want != driven[p]) {
+@@ -208,8 +208,6 @@
+ 	}
+ }
+ 
+-/* The aspect function alone would turn green again behind the train: the route has to be in
+- * the state that may show it. */
+ static void show_signals(const struct inputs *in)
+ {
+ 	unsigned int green = 0;

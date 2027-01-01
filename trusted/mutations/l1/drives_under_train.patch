@@ -1,0 +1,65 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -29,7 +29,8 @@
+ };
+ 
+ static struct route routes[RL_ROUTES + 1];
+-static int driven[RL_POINTS];   /* -1 off, else the direction: 0 normal, 1 reverse */
++static int driven[RL_POINTS];
++static int forced[RL_POINTS];   /* -1 off, else the direction: 0 normal, 1 reverse */
+ static unsigned int lit;        /* bit per signal that shows green */
+ static unsigned int shown;      /* the panel */
+ 
+@@ -71,6 +72,7 @@
+ {
+ 	routes[r].state = IDLE;
+ 	routes[r].held = 0;
++	forced[point_of(r)] = 0;
+ }
+ 
+ static void read_inputs(struct inputs *in)
+@@ -94,7 +96,14 @@
+ static void handle_request(const struct inputs *in)
+ {
+ 	int r = in->req.route;
++	int p = point_of(r);
++	int need = rl_points_need(r, p);
+ 
++	if (need && !in->det[p][need - 1]) {
++		rl_drive(p, 1, need > 1);
++		driven[p] = need - 1;
++		forced[p] = 1;
++	}
+ 	if (in->req.op != RL_SET || !rl_admits(r, in->free) || (sections_of(r) & locked_mask())) {
+ 		rl_answer(in->req.n, RL_REFUSED);
+ 		return;
+@@ -112,6 +121,7 @@
+ 	rt->seen |= sections_of(r) & ~in->free;
+ 	if (rt->state == WANTING) {
+ 		if (in->det[p][rl_points_need(r, p) - 1]) {
++			forced[p] = 0;
+ 			rt->state = PROVED;
+ 		} else if (in->now - rt->since >= FAILED_AFTER_US) {
+ 			rl_answer(rt->n, RL_FAILED);
+@@ -140,15 +150,19 @@
+ 				want = rl_points_need(r, p) - 1;
+ 			}
+ 		}
++		if (want >= 0) {
++			forced[p] = 0;
++		}
+ 		if (want != driven[p]) {
++			if (want < 0 && driven[p] >= 0 && forced[p]) {
++				continue;
++			}
+ 			rl_drive(p, want >= 0, want > 0);
+ 			driven[p] = want;
+ 		}
+ 	}
+ }
+ 
+-/* The aspect function alone would turn green again behind the train: the route has to be in
+- * the state that may show it. */
+ static void show_signals(const struct inputs *in)
+ {
+ 	unsigned int green = 0;

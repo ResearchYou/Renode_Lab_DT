@@ -1,0 +1,18 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -154,12 +154,12 @@
+ 	unsigned int green = 0;
+ 
+ 	for (int r = 1; r <= RL_ROUTES; r++) {
+-		if (routes[r].state == PROVED &&
+-		    rl_aspect(r, in->det[RL_P1][0], in->det[RL_P1][1], in->det[RL_P2][0],
+-			      in->det[RL_P2][1], in->free)) {
++		if ((routes[r].state == WANTING || routes[r].state == PROVED) &&
++		    in->now - routes[r].since >= 1000000) {
+ 			green |= BIT(signal_of[r]);
+ 		}
+ 	}
++
+ 	for (int s = 0; s < RL_SIGNALS; s++) {
+ 		if ((green ^ lit) & BIT(s)) {
+ 			rl_green(s, (green & BIT(s)) != 0);

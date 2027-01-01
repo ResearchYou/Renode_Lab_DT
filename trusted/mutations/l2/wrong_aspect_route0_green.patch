@@ -1,0 +1,13 @@
+--- a/src/rl_pure.c
++++ b/src/rl_pure.c
+@@ -41,7 +41,9 @@
+ {
+ 	int need;
+ 
+-	/* route 0 is no route: red */
++	if (route == 0) {
++		return 1;
++	}
+ 	if (!rl_admits(route, free_mask)) {
+ 		return 0;
+ 	}

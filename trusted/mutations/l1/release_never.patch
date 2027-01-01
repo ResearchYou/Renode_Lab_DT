@@ -1,0 +1,13 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -123,9 +123,7 @@
+ 		rt->state = PASSED;
+ 	}
+ 	/* the whole route at once, when its train has been in the far section and left it */
+-	if ((rt->seen & BIT(last_of[r])) && rl_admits(r, in->free)) {
+-		give_back(r);
+-	}
++	(void)rt;
+ }
+ 
+ /* A drive is on only while a route waits for its point and no train is on it. */

@@ -1,0 +1,18 @@
+--- a/src/rl_pure.c
++++ b/src/rl_pure.c
+@@ -45,9 +45,13 @@
+ 	if (!rl_admits(route, free_mask)) {
+ 		return 0;
+ 	}
++	(void)p1_n;
++	(void)p1_r;
++	(void)p2_n;
++	(void)p2_r;
+ 	need = rl_points_need(route, RL_P1);
+ 	if (need) {
+-		return need == 1 ? p1_n : p1_r;
++		return 1;
+ 	}
+-	return rl_points_need(route, RL_P2) == 1 ? p2_n : p2_r;
++	return 1;
+ }

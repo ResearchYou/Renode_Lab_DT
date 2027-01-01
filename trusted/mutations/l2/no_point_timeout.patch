@@ -1,0 +1,13 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -172,10 +172,6 @@
+ 	if (rt->state == WANTING) {
+ 		if (in->det[p][rl_points_need(r, p) - 1]) {
+ 			rt->state = PROVED;
+-		} else if (in->now - rt->since >= FAILED_AFTER_US) {
+-			rl_answer(rt->n, RL_FAILED);
+-			give_back(r);
+-			return;
+ 		}
+ 	}
+ 	if ((rt->state == WANTING || rt->state == PROVED) && (rt->seen & BIT(first_of(r)))) {

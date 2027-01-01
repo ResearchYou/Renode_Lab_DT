@@ -1,0 +1,83 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -4,14 +4,14 @@
+ 
+ #include "rl.h"
+ 
+-#define LOOK_MS 10
++#define LOOK_MS 95
+ /* "failed" is due 6.0 to 6.1 s after the drive: aim at the middle */
+-#define FAILED_AFTER_US (RL_TIMEOUT_US + 50000)
++#define FAILED_AFTER_US RL_TIMEOUT_US
+ /* a cancelled route with a train in front of it: free again after 8.0 to 8.5 s */
+-#define LOCK_US (RL_CANCEL_LOCK_US + 250000)
++#define LOCK_US RL_CANCEL_LOCK_US
+ /* A circuit counts as free after 1.0 s without a break, and a release is due by 1.5 s.  A
+  * light vehicle lets it read free for a while; a release or a new route must not. */
+-#define FREE_AFTER_US (RL_FREE_US + 250000)
++#define FREE_AFTER_US RL_FREE_US
+ 
+ /* WANTING: set, its point not yet detected.  PROVED: may show green.  PASSED: its train is
+  * behind the signal, which therefore stays red however free the sections read later.
+@@ -40,6 +40,8 @@
+ static unsigned int lit;        /* bit per signal that shows green */
+ static unsigned int shown;      /* the panel */
+ static int64_t busy_at[RL_SECTIONS];    /* the last look that read the circuit occupied */
++static int64_t free_at[RL_SECTIONS];    /* the first look that read it free after busy */
++static int prev_occ[RL_SECTIONS];
+ 
+ /* the far section of each route; the near one is always the point's */
+ static const int last_of[RL_ROUTES + 1] = {
+@@ -95,10 +97,15 @@
+ 	for (int s = 0; s < RL_SECTIONS; s++) {
+ 		if (!rl_tc(s)) {
+ 			busy_at[s] = in->now;
++			prev_occ[s] = 1;
+ 			continue;
+ 		}
++		if (prev_occ[s]) {
++			free_at[s] = in->now;
++			prev_occ[s] = 0;
++		}
+ 		in->free |= BIT(s);
+-		if (in->now - busy_at[s] >= FREE_AFTER_US) {
++		if (in->now - free_at[s] >= FREE_AFTER_US) {
+ 			in->counted |= BIT(s);
+ 		}
+ 	}
+@@ -244,6 +251,8 @@
+ 	/* what reads free at boot has been free for long enough */
+ 	for (int s = 0; s < RL_SECTIONS; s++) {
+ 		busy_at[s] = -FREE_AFTER_US;
++		free_at[s] = -FREE_AFTER_US;
++		prev_occ[s] = 0;
+ 	}
+ 	for (int p = 0; p < RL_POINTS; p++) {
+ 		driven[p] = -1;
+@@ -258,12 +267,11 @@
+ void rl_scan(void)
+ {
+ 	struct inputs in;
++	static int first = 1;
+ 
+-	k_msleep(LOOK_MS);
++	k_msleep(first ? 37 : LOOK_MS);
++	first = 0;
+ 	read_inputs(&in);
+-	if (in.open) {
+-		handle_request(&in);
+-	}
+ 	for (int r = 1; r <= RL_ROUTES; r++) {
+ 		if (routes[r].state != IDLE) {
+ 			step_route(&in, r);
+@@ -271,5 +279,10 @@
+ 	}
+ 	drive_points(&in);
+ 	show_signals(&in);
++	if (in.open) {
++		handle_request(&in);
++	}
++	drive_points(&in);
++	show_signals(&in);
+ 	show_panel();
+ }

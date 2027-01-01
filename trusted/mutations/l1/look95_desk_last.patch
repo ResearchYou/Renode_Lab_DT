@@ -1,0 +1,41 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -4,9 +4,9 @@
+ 
+ #include "rl.h"
+ 
+-#define LOOK_MS 10
++#define LOOK_MS 95
+ /* "failed" is due 6.0 to 6.1 s after the drive: aim at the middle */
+-#define FAILED_AFTER_US (RL_TIMEOUT_US + 50000)
++#define FAILED_AFTER_US RL_TIMEOUT_US
+ 
+ /* WANTING: set, its point not yet detected.  PROVED: may show green.  PASSED: its train is
+  * behind the signal, which therefore stays red however free the sections read later. */
+@@ -193,12 +193,11 @@
+ void rl_scan(void)
+ {
+ 	struct inputs in;
++	static int first = 1;
+ 
+-	k_msleep(LOOK_MS);
++	k_msleep(first ? 37 : LOOK_MS);
++	first = 0;
+ 	read_inputs(&in);
+-	if (in.open) {
+-		handle_request(&in);
+-	}
+ 	for (int r = 1; r <= RL_ROUTES; r++) {
+ 		if (routes[r].state != IDLE) {
+ 			step_route(&in, r);
+@@ -206,5 +205,10 @@
+ 	}
+ 	drive_points(&in);
+ 	show_signals(&in);
++	if (in.open) {
++		handle_request(&in);
++	}
++	drive_points(&in);
++	show_signals(&in);
+ 	show_panel();
+ }

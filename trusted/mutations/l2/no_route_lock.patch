@@ -1,0 +1,22 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -134,7 +134,8 @@
+ 		cancel(in, r);
+ 		return;
+ 	}
+-	if (!rl_admits(r, in->counted) || (sections_of(r) & locked_mask())) {
++	if (!rl_admits(r, in->counted) || routes[r].state != IDLE ||
++	    driven[point_of(r)] >= 0) {
+ 		rl_answer(in->req.n, RL_REFUSED);
+ 		return;
+ 	}
+@@ -143,9 +144,6 @@
+ 				    .held = sections_of(r) };
+ }
+ 
+-/* Behind its train a section is given back once the train was there, it counts as free and
+- * the train shows in the next one (the far section has no next).  Without the last condition
+- * a vehicle that has not yet reached the next circuit would be forgotten. */
+ static void release_behind(const struct inputs *in, int r)
+ {
+ 	struct route *rt = &routes[r];

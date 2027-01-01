@@ -1,0 +1,64 @@
+--- a/src/raillock.c
++++ b/src/raillock.c
+@@ -39,6 +39,16 @@
+ static int driven[RL_POINTS];   /* -1 off, else the direction: 0 normal, 1 reverse */
+ static unsigned int lit;        /* bit per signal that shows green */
+ static unsigned int shown;      /* the panel */
++static int pending;
++static uint32_t pending_n;
++static enum rl_answer pending_st;
++
++static void pending_answer(uint32_t n, enum rl_answer st)
++{
++	pending = 1;
++	pending_n = n;
++	pending_st = st;
++}
+ static int64_t busy_at[RL_SECTIONS];    /* the last look that read the circuit occupied */
+ 
+ /* the far section of each route; the near one is always the point's */
+@@ -130,22 +140,19 @@
+ 	int r = in->req.route;
+ 
+ 	if (in->req.op == RL_CANCEL) {
+-		rl_answer(in->req.n, RL_ACCEPTED);
++		pending_answer(in->req.n, RL_ACCEPTED);
+ 		cancel(in, r);
+ 		return;
+ 	}
+ 	if (!rl_admits(r, in->counted) || (sections_of(r) & locked_mask())) {
+-		rl_answer(in->req.n, RL_REFUSED);
++		pending_answer(in->req.n, RL_REFUSED);
+ 		return;
+ 	}
+-	rl_answer(in->req.n, RL_ACCEPTED);
++	pending_answer(in->req.n, RL_ACCEPTED);
+ 	routes[r] = (struct route){ .state = WANTING, .n = in->req.n, .since = in->now,
+ 				    .held = sections_of(r) };
+ }
+ 
+-/* Behind its train a section is given back once the train was there, it counts as free and
+- * the train shows in the next one (the far section has no next).  Without the last condition
+- * a vehicle that has not yet reached the next circuit would be forgotten. */
+ static void release_behind(const struct inputs *in, int r)
+ {
+ 	struct route *rt = &routes[r];
+@@ -173,7 +180,7 @@
+ 		if (in->det[p][rl_points_need(r, p) - 1]) {
+ 			rt->state = PROVED;
+ 		} else if (in->now - rt->since >= FAILED_AFTER_US) {
+-			rl_answer(rt->n, RL_FAILED);
++			pending_answer(rt->n, RL_FAILED);
+ 			give_back(r);
+ 			return;
+ 		}
+@@ -272,4 +279,9 @@
+ 	drive_points(&in);
+ 	show_signals(&in);
+ 	show_panel();
++	if (pending) {
++		k_busy_wait(5000);
++		rl_answer(pending_n, pending_st);
++		pending = 0;
++	}
+ }
