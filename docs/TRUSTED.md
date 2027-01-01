@@ -102,7 +102,8 @@ an answer is offered before the firmware's next write (`SPEC-DELTA-rl04.md`, 3).
 | [`trusted/tools/checks.py`](../trusted/tools/checks.py) | check ids, groups, weights (24 and 30) and the rows of a judged log |
 | [`firmware/tests/run.sh`](../firmware/tests/run.sh), [`test_pure.c`](../firmware/tests/test_pure.c) | the participant's sample suite, 24 known answers |
 | [`tests/data/pure/`](../tests/data/pure) | five accepted designs and sixteen wrong ones, one change each |
-| [`tests/`](../tests) | designs, cases, interface, check table, 1000 plans a level, cut logs |
+| [`trusted/tools/grade.py`](../trusted/tools/grade.py) | the grader: one graded run, exit 0 pass, 1 fail, 3 void; `stage.sh` also stages `trusted/given/` |
+| [`tests/`](../tests) | grader, designs, cases, interface, check table, 1000 plans a level, cut logs |
 
 The host suite judges the four functions by what they return, through `labkit.hostjudge`: expected values never reach
 the process that runs the participant's code. Judged are routes 1..8 (`rl_aspect` also route 0, red), points P1 and P2,
@@ -110,3 +111,13 @@ masks of the six sections and detection pairs (0,0), (1,0), (0,1); `rl_conflict`
 with any nonzero value, `rl_points_need` returns 0, 1 or 2 exactly. Both bits of a point at 1 are not judged. All cases
 are enumerated but 200 of `rl_aspect`, drawn anew in every run. The tests need `labkit` from the hub and the host's `cc`:
 `python -m pytest tests`.
+
+## The grader (build step 2, second half)
+
+[`grade.py`](../trusted/tools/grade.py) takes three files of the participant (`src/rl_pure.c`, `src/rl_pure.h`,
+`src/raillock.c`), builds them over `given/` as another user, runs the host suite there, compares the trusted files,
+then draws the seed and runs Renode with pace marks (61 slices of 2 s, busy limit 0.6). `labkit.completion` judges the
+ending before the yard's log is read; `run-completes` is one row, with the yard's reason (the 120 s cap) when it has
+one. Without an `END` line a run is measured against the time at which the host model's reference ends the same
+draw. There is no processor budget yet; the wall limit is 900 s. Environment variables are listed in the file's head.
+Flown in `rl06-a` to `rl06-d`; at seed 1 the reference's `rail.log` and plan are byte for byte those of `tests/data`.
