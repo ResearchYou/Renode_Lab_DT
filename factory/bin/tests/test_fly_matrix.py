@@ -18,6 +18,7 @@ mkdir -p "$out"
     v=pass; f=-
     case $l in broken*|starter*) v=fail; f=works ;; esac
     [ "$l" = "$FAILS" ] && { v=fail; f=works; }
+    n=$((n + 1)); case $out in *-rest*) [ "$n" -gt "${REACH:-99}" ] && v=not-run && f=- ;; esac
     printf '%s\\t0\\t%s\\t%s\\t1\\t1\\n' "$l" "$v" "$f"
   done; } > "$out/table.tsv"
 """
@@ -38,7 +39,9 @@ def flight(tmp_path):
         subprocess.run([*git, *args], check=True)
     (work / "version").write_text("only in the worktree\n")
     for level in (1, 2):
-        (tmp_path / f"pack/l{level}").mkdir(parents=True)
+        for tree in ("tree", "other"):
+            (tmp_path / f"pack/l{level}/{tree}").mkdir(parents=True)
+            (tmp_path / f"pack/l{level}/{tree}/CMakeLists.txt").touch()
         (tmp_path / f"pack/l{level}/ROWS.tsv").write_text(
             "".join(f"{label}\ttree\tSEED=1\n" for label in ("reference@s1", "reference@s1-again", "starter", "broken@s1")))
 
@@ -99,3 +102,29 @@ def test_a_scenario_may_have_one_expected_file_a_level(flight, tmp_path):
     done, _, _, out = flight("", "--expected", "EXPECTED_L{level}")
     assert done.returncode == 0, done.stderr
     assert "only_at_two" in (out / "compare-l2.txt").read_text() and "only_at_two" not in (out / "compare-l1.txt").read_text()
+
+
+def test_a_tree_without_a_build_file_does_not_fly(flight, tmp_path):
+    """gv07: `lab batch` refused the whole file for it, half an hour into the flight."""
+    (tmp_path / "pack/l2/tree/CMakeLists.txt").unlink()
+    done, calls, _, _ = flight()
+    assert done.returncode == 2 and not calls and "no CMakeLists.txt or Makefile at the top of: tree" in done.stderr
+
+
+def test_rows_a_pod_did_not_reach_fly_in_the_next_batch(flight, tmp_path, monkeypatch):
+    """ps23: 156 rows of nine minutes in one pod; after twelve hours 80 of them were left."""
+    with (tmp_path / "pack/l2/ROWS.tsv").open("a") as rows:
+        rows.write("".join(f"broken@s{n}\ttree\tSEED={n}\n" for n in (2, 3, 4, 5)))
+    monkeypatch.setenv("REACH", "2")
+    done, calls, log, out = flight()
+    assert done.returncode == 0, done.stderr
+    labels = [[line.split("\t")[0] for line in (out / f"{part}-l2.tsv").read_text().splitlines()] for part in ("rest", "rest2", "rest3")]
+    assert labels == [[f"broken@s{n}" for n in range(a, 6)] for a in (1, 3, 5)]
+    assert not (out / "rest2-l1.tsv").exists() and "start l2-rest3 1 rows" in log
+    assert "not-run" not in (out / "compare-l2.txt").read_text()
+
+
+def test_a_batch_that_flies_nothing_is_not_tried_for_ever(flight, monkeypatch):
+    monkeypatch.setenv("REACH", "0")
+    _, calls, log, _ = flight()
+    assert sum("rest" in c for c in calls) == 2 and "flew none of its 1 rows" in log and log.rstrip().endswith("done")
