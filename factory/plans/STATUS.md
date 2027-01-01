@@ -21,7 +21,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23` (two EXPECTED files, own compare script; one pod a level, 156 rows at levels 2 to 4, so into 2 January), AquaLine `aql29`, and the rest of GridSync's `gs09`, which is **not to be recorded** (LEDGER 14:38). Then PinVault `pv13`, ColdGate `cg18`, TimeCage `tc14`, MeterLink `mt10`, UndaVerde `uv22` (`80e896cf`), TideMark `tm16` (`ece0b6ec`), GridSync `gs10` (`76e7b9e1`) | |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23` (two EXPECTED files, own compare script; one pod a level, 156 rows at levels 2 to 4, so into 2 January), AquaLine `aql29`, and the rest of GridSync's `gs09`, which is **not to be recorded** (LEDGER 14:38). Then PinVault `pv13`, ColdGate `cg18`, TimeCage `tc14`, SteadyCut `mt10`, UndaVerde `uv22` (`80e896cf`), TideMark `tm16` (`ece0b6ec`), GridSync `gs10` (`76e7b9e1`) | |
 | `factory-gs10probe` | the new rows of GridSync `gs10`, one pod: `~/lab-runs/gs10/probe-l1`, `-l2`; `gs10` joins the queue when they end as `docs/MEASUREMENTS.md` predicts | about 15:10 |
 | `rl06` | Sonnet worker on `w354`: RailLock's grader, tree `~/lab-wt/raillock-scn` | 19:00 |
 | `helio3` | Sonnet worker on `w352`: HelioCharge's specification and host model, tree `~/lab-wt/mppt-probe` | 18:30 |

@@ -28,7 +28,6 @@ Difficulty, time and learning are not in the list, because the notes do not clai
 | 10 | RAM survives a reset in the emulator as it does on the chip (rows 23, 24) | STM32F4 measured: RAM is kept over `machine Reset` and the scenarios clear it where a power cut is meant. nRF52840 not measured | A `__noinit` counter in a GhostTag tag |
 | 11 | The rule "busy for more than half of the time" (labkit 1.12) blames no right design (new) | 4,000 drawn runs of a model machine, and every accepted design of the scenarios that carry it | The rule on every scenario, each with its slowest accepted design |
 | 12 | A round carried to a later image would have gone the same way if flown (new) | 399 of 403 judged runs repeat, the four others had been refused by a check that was wrong. What a participant does after another message is not known | One round flown twice, on the old image and on the new |
-| 13 | A processor budget stops no honest solution (row 28) | `results/BUDGET-AUDIT.md`: the budget is at least 2.4 times the dearest reference flight of each level audited, UndaVerde apart (1.4 to 1.5, by decision); the contract asks for three | The dearest accepted persona solution of each scenario against its budget, on a busy node |
 
 ## 3. Settled since 25 December
 
@@ -38,6 +37,7 @@ Difficulty, time and learning are not in the list, because the notes do not clai
 | 3 | A repaired grader does not reject right solutions of another design | 316 right programs beside the references pass on the images of record; 399 of 403 judged runs of personas repeat on a later image. It was not true everywhere: UndaVerde refused four right first runs (L, 1 January) |
 | 7 to 9, 13, 16 to 20, 22 | Ten matrices fail as predicted | Every wrong program of every level has a verdict on its image of record ([results-scenarios.md](results-scenarios.md), T3) |
 | 11 | A guesser of fault times passes 1 % of UnderDeck evaluations | `redteam_clock_pilot`: 0 of 1,000 native flights, refused at both flown seeds |
+| 28 | A processor budget stops no honest solution | 487 passed judged runs on 18 scenarios kept Renode's own record (`tools/persona_budget.py`). On 16 of them the dearest used at most 51 % of its budget; the same firmware differs by at most 1.55 between pods (832 reference flights), so these would have passed on any node seen. Two were too near: UndaVerde `uv17` (241 of 250 s, budget raised to 425 since; 1.60 to 1.83 times now) and SlideStage `ss09` (291 of 430 s), where three first drafts that hardly slept were stopped and called void; `ss10` tells them so |
 | 14, 15 | HALO's dead runs come from the transmit interrupt; bug B3 costs a deadline at every phase | `tx_enable_late`, `ref_plus_b3` and `persona_min` in the matrix of `hc25`, both levels |
 | 31 | Levels of at most 250 lines are neither at the ceiling nor at the floor | Refuted: 325 of 330 sessions that count passed in time. The rounds are at the ceiling |
 | 10, 26, 27 | Loop time, pods per hour, lost runs | Dropped: nothing in the argument rests on them |
