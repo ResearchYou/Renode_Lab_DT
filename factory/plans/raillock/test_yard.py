@@ -76,62 +76,147 @@ def test_the_route_table_keeps_two_trains_apart_up_to_four_grants():
     assert result["accidents"] == []
 
 
+# --- E1 and E2: the board and the panel -----------------------------------------------------
+class _BareBoard:
+    """Only the eight things E1 allows; no plan, plant or sim anywhere."""
+    def __init__(self):
+        self.now = 0
+        self.request = None
+        self.tc_val = {s: 1 for s in yard.SECTIONS}
+
+    def tc(self, sec):
+        return self.tc_val[sec]
+
+    def det(self, point):
+        return (1, 0) if point == "P1" else (1, 0)
+
+    def drive(self, point, on, direction=None):
+        pass
+
+    def green(self, signal, on):
+        pass
+
+    def answer(self, number, st):
+        pass
+
+    def locks(self, mask):
+        pass
+
+
+def test_fw_sees_only_the_board():
+    board = _BareBoard()
+    fw = yard.Fw(board, 2, yard.Policy())
+    fw.step()
+    full = yard.Sim(yard.draw(2, 1), yard.Policy())
+    fw2 = full.fw
+    names = ("sim", "plant", "plan")
+    for obj in (fw, fw2, fw2.board):
+        for a in names:
+            assert not hasattr(obj, a), (type(obj), a)
+        d = getattr(obj, "__dict__", {})
+        for k, v in d.items():
+            assert not isinstance(v, (yard.Sim, yard.Plant, yard.Plan)), (k, type(v))
+        for k in dir(obj):
+            v = getattr(obj, k, None)
+            assert not isinstance(v, (yard.Sim, yard.Plant, yard.Plan)), (k, type(v))
+    # the real Fw works on the bare board as well
+    board2 = _BareBoard()
+    fw3 = yard.Fw(board2, 2, yard.Policy())
+    board2.request = {"n": 1, "op": "set", "route": 7}
+    fw3.step()
+
+
+def test_the_panel_is_logged_and_release_is_gone():
+    for level in (1, 2):
+        plan = yard.draw(level, 1)
+        lines = yard.fly(plan, "reference")
+        assert any(" LOCKS mask=" in ln for ln in lines)
+        assert not any(" RELEASE " in ln for ln in lines)
+        # panel bits are set while a route holds the section and cleared at release
+        masks = [int(ln.split("mask=")[1]) for ln in lines if " LOCKS mask=" in ln]
+        assert masks[0] == 0 and max(masks) != 0 and masks[-1] == 0 or level == 2
+
+
+def test_trains_have_front_entry_and_rear_exit_logged():
+    plan = yard.draw(2, 1)
+    lines = yard.fly(plan, "reference")
+    enters = [ln for ln in lines if " TRAIN " in ln and "action=enter" in ln]
+    leaves = [ln for ln in lines if " TRAIN " in ln and "action=leave" in ln]
+    assert enters and leaves
+    # a train occupies two sections at once while its length crosses the boundary
+    by_tid = {}
+    for ln in lines:
+        if " TRAIN " not in ln:
+            continue
+        f = yard._fields(ln.split()[2:])
+        if f.get("action") == "enter":
+            by_tid.setdefault(f["id"], []).append(int(ln.split()[0]))
+    assert any(len(v) >= 2 for v in by_tid.values())
+
+
 # --- rows ------------------------------------------------------------------------------------
 # (checks that fail on every seed, checks that fail on some seeds); every other check passes.
 ROWS = {
     1: {
         "no_point_stop": ("points", ""),
-        "wrong_point_direction": ("answers grant lock points release run-completes safety", ""),
-        "green_before_detection": ("aspect safety", "answers grant lock release"),
-        "green_at_fixed_time": ("aspect safety", "answers grant lock release"),
+        "wrong_point_direction": ("points run-completes safety", ""),
+        "green_before_detection": ("answers aspect release safety", ""),
+        "green_at_fixed_time": ("aspect", "answers grant release safety"),
         "green_stays_on": ("aspect", ""),
-        "no_route_lock": ("answers lock release safety", ""),
-        "ignores_occupied": ("answers grant lock points safety", ""),
-        "no_point_timeout": ("answers grant", ""),
-        "timeout_keeps_route": ("answers grant safety", ""),
-        "drives_under_train": ("release safety", "points"),
-        "section_release_l1": ("answers grant lock points safety", ""),
-        "release_never": ("answers grant points release safety", ""),
-        "release_by_timer": ("answers aspect lock release safety", "grant points"),
+        "no_route_lock": ("answers lock safety", ""),
+        "ignores_occupied": ("answers aspect grant lock safety", "run-completes"),
+        "no_point_timeout": ("answers", ""),
+        "timeout_keeps_route": ("answers grant release safety", ""),
+        "drives_under_train": ("points release safety", ""),
+        "section_release_l1": ("release", ""),
+        "release_never": ("answers grant release safety", "run-completes"),
+        "release_by_timer": ("answers aspect grant lock release", "run-completes safety"),
         "green_on_occupied": ("aspect", ""),
         "always_refused": ("answers aspect grant points release run-completes safety", ""),
-        "accept_stay_red": ("answers aspect grant points release run-completes safety", ""),
-        "always_green": ("aspect grant release safety", ""),
-        "constant_example_table": ("answers aspect grant points release safety",
-                                   "lock run-completes"),
-        "no_failed_answer": ("answers", ""),
+        "accept_stay_red": ("aspect grant release run-completes safety", ""),
+        "always_green": ("aspect grant release safety", "answers points"),
+        "constant_example_table": ("answers aspect grant points release run-completes safety", "lock"),
+        "no_failed_answer": ("answers grant lock release", ""),
+        "panel_right_answers_wrong": ("answers grant lock points safety", ""),
     },
     2: {
-        "no_point_stop": ("points", ""),
-        "wrong_point_direction": ("answers grant lock points release safety", ""),
-        "green_before_detection": ("aspect", "answers cancel debounce grant lock safety"),
-        "green_at_fixed_time": ("answers aspect cancel grant lock", "safety"),
+        "no_point_stop": ("answers cancel grant points run-completes safety", ""),
+        "wrong_point_direction": ("answers aspect cancel grant points run-completes safety", ""),
+        "green_before_detection": ("answers aspect cancel grant points run-completes safety", ""),
+        "green_at_fixed_time": ("answers aspect cancel grant points run-completes safety", ""),
         "green_stays_on": ("aspect lock", ""),
-        "no_route_lock": ("answers grant lock points safety", ""),
-        "ignores_occupied": ("answers cancel grant lock points safety", "release"),
-        "no_point_timeout": ("answers grant", ""),
-        "timeout_keeps_route": ("answers grant release safety", ""),
-        "drives_under_train": ("debounce points safety", ""),
-        "release_never": ("answers grant lock release safety", ""),
-        "release_by_timer": ("answers aspect cancel grant lock release",
-                             "debounce points safety"),
         "green_on_occupied": ("aspect lock", ""),
-        "release_whole_l2": ("answers grant points safety", ""),
-        "release_unoccupied": ("answers aspect cancel grant lock points release "
+        "no_route_lock": ("answers cancel lock points release safety",
+                          "grant run-completes"),
+        "ignores_occupied": ("answers aspect cancel grant lock points release "
+                             "run-completes safety", ""),
+        "no_point_timeout": ("answers", ""),
+        "timeout_keeps_route": ("answers cancel grant release", ""),
+        "drives_under_train": ("points safety", ""),
+        "release_never": ("answers cancel lock release safety", ""),
+        "release_by_timer": ("answers aspect cancel grant lock release safety",
+                             "points run-completes"),
+        "release_whole_l2": ("answers cancel grant release run-completes safety", ""),
+        "release_unoccupied": ("answers aspect cancel grant lock release "
                                "run-completes safety", ""),
-        "no_debounce": ("debounce", ""),
-        "cancel_ignored": ("answers aspect cancel grant lock points safety", ""),
-        "cancel_immediate": ("answers cancel lock", ""),
-        "cancel_keeps": ("answers cancel grant lock points safety", ""),
-        "cancel_no_red": ("aspect cancel grant", "release"),
+        "no_debounce": ("answers debounce grant lock points safety", ""),
+        "cancel_ignored": ("answers aspect cancel grant release run-completes safety", ""),
+        "cancel_immediate": ("answers cancel lock release run-completes safety", ""),
+        "cancel_keeps": ("answers cancel grant release run-completes safety", ""),
+        "cancel_no_red": ("aspect cancel grant lock", ""),
         "green_on_point_loss": ("aspect", ""),
         "redrive_on_point_loss": ("points", ""),
+        "green_again": ("aspect grant", ""),
+        "cancel_lock_4s": ("answers cancel lock release run-completes safety", ""),
+        "cancel_lock_forever": ("answers cancel grant release run-completes safety", ""),
         "always_refused": ("answers aspect cancel grant points release run-completes safety", ""),
-        "accept_stay_red": ("answers aspect grant points release run-completes safety", ""),
-        "always_green": ("aspect cancel debounce grant release safety", ""),
-        "constant_example_table": ("answers aspect cancel grant points release safety",
-                                   "lock run-completes"),
-        "no_failed_answer": ("answers", ""),
+        "accept_stay_red": ("aspect cancel grant run-completes safety", ""),
+        "always_green": ("aspect cancel debounce grant release safety", "answers points"),
+        "constant_example_table": ("answers aspect cancel grant points release "
+                                   "run-completes safety", "lock"),
+        "no_failed_answer": ("answers grant lock release", ""),
+        "panel_right_answers_wrong": ("answers cancel debounce grant lock points "
+                                      "release safety", ""),
     },
 }
 CASES = [(level, name) for level in ROWS for name in ROWS[level]]
@@ -166,8 +251,8 @@ def test_reference_and_alternatives_pass(level):
 
 
 def test_range_ends_and_two_ends_together_pass():
-    # scan 5 ms and 20 ms, points one after the other or both at once, a level 1 design that
-    # waits up to the stated time before green, a level 2 design that debounces both edges:
+    # scan 5 ms and 20 ms, points one after the other or both at once, waits before green
+    # (0.9 s after the proof, both levels), a level 2 design that debounces both edges:
     # each end alone and the ends together (R-a).
     for level in (1, 2):
         for seed in SEEDS:
@@ -176,10 +261,10 @@ def test_range_ends_and_two_ends_together_pass():
                     (5, 20), (False, True), (False, True), (False, True)):
                 if level == 1 and both:
                     continue
-                if level == 2 and wait:
-                    continue
-                pol = yard.Policy(scan_ms=scan, drive_serial=serial, wait_green=wait,
-                                  debounce_occ_us=yard.DEBOUNCE_OCC_US if both else 0)
+                pol = yard.Policy(
+                    scan_ms=scan, drive_serial=serial,
+                    wait_before_green_us=(yard.WAIT_BEFORE_GREEN_US if wait else 0),
+                    debounce_occ_us=(yard.DEBOUNCE_OCC_US if (level == 2 and both) else 0))
                 got = yard.failed(yard.fly(plan, pol), plan)
                 assert not got, (level, scan, serial, wait, both, seed, got)
 
@@ -199,6 +284,12 @@ def test_no_accident_with_the_reference():
             lines = yard.fly(plan, "reference")
             assert not any(" ACCIDENT " in f" {ln} " for ln in lines), (level, seed)
             assert not yard.failed(lines, plan), (level, seed)
+
+
+def test_no_debounce_fails_safety_on_every_seed():
+    for seed in SEEDS:
+        plan = yard.draw(2, seed)
+        assert "safety" in yard.failed(yard.fly(plan, "no_debounce"), plan), seed
 
 
 # --- the validator ---------------------------------------------------------------------------
@@ -244,9 +335,10 @@ def test_rg_gap_and_every_situation_arise():
                 sit = yard.situations(lines, plan)
                 assert all(v > 0 for v in sit.values()), (level, seed, name, sit)
 
+
 def test_rg_cancel_without_approach_has_no_8s_lock():
-    # seeds 134 and 800 cancelled route 5 with nobody in AW; the route was given back
-    # at once and the 8 s lock does not follow, so the next request is not 0.8 s after it.
+    # cancel with nobody in the approach gives the route back at once; the request 0.3 s
+    # later is accepted and the 8 s lock does not follow.
     for seed in (134, 800):
         plan = yard.draw(2, seed)
         lines = yard.fly(plan, "reference")
