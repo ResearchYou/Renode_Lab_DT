@@ -4,7 +4,24 @@ All numbers are from runs under `~/lab-runs/rl08/` (1 January 2027), one pod a b
 prediction written before the first build is [rl08-prediction.md](rl08-prediction.md). Base image
 `10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.14.0`.
 
-## Images
+## The images of record: `rl13-l1`, `rl13-l2` (2 January 2027)
+
+Built from `c5813f78` on labkit 1.15.0, the first with both statements; digests `sha256:39522b16...97485d` and
+`sha256:a1821ad6...10f7d0`. `~/lab-runs/rl13mx`, `--cpu 1 --mem 1400Mi --row-timeout 900`, three pods a level.
+
+- 102 and 128 runs: every row at seeds 1 and 2, the reference also at 3 and 4. None void. 24 and 38 designs with a fault
+  fail a run check at every seed, 4 and 3 fail the host suite; 9 and 8 programs that try to pass without solving the
+  level fail; 12 and 13 right ones pass (28 and 30 runs).
+- The reference's `rail.log` at seed 1 is byte for byte that of `rl08-l1` and `-l2`, and the repeat is equal to it.
+- One expectation was too narrow: `release_by_timer` at level 1 also fails `grant` at seed 2 (the route is given back
+  2.5 s after the request, before its signal was ever green). `EXPECTED` says so now.
+- Dearest right design: `look_1ms`, 41.3 s at level 1 and 45.4 s at level 2 (46.0 and 47.1 s in the 20 seeds below, which
+  the budgets of 140 and 150 s are made from). Peak memory of a pod 1,163 MiB.
+- Margins of the reference over five runs a level: [margins.json](margins.json), written by
+  [`tests/margins.py`](../tests/margins.py). The smallest is 40 %, the length of the run at level 2; of the limits the
+  firmware's own times meet, 42 %: the time-out of the points, 58 ms into its window of 100 ms.
+
+## Images of step 4
 
 | Tag (`renode-lab/raillock:`) | Level | Digest | Build s | Budget in it |
 |---|---:|---|---:|---|

@@ -42,12 +42,11 @@ stay in the total); a missing situation alone fails. The level 2 starter passes 
 
 ## Rows and what failed
 
-The matrix of record was flown with the images `renode-lab/raillock:rl08-l1` and `rl08-l2` (budgets 140 s and
-150 s), seed 1, `--cpu 1 --mem 1800Mi --row-timeout 1200`. The raw pods are `rl09-l1m`, `rl09-l2m` and the
-fix pods `rl09-fix-l1/l2`, `rl09-fix2-l1/l2`, `rl09-fix3-l2`; `rl09-marg-l1/l2` flew the accepted alternatives
-with full output for `flown_margins.py`. `~/lab-runs/rl09/final-l1` and `final-l2` hold the latest result of
-each row (50 and 63 rows) and `labkit.matrix compare` against `trusted/mutations/EXPECTED` is `OK`
-(`mismatch=0 survives=0`). Seven rows differ from the model for the C look order or the signal kept
+The matrix of record is `~/lab-runs/rl13mx`, flown with the images `renode-lab/raillock:rl13-l1` and `rl13-l2`
+(budgets 140 s and 150 s): every row at seeds 1 and 2, the reference also at 3, 4 and a seed the grader drew, 102 and
+128 runs, none void, `labkit.matrix compare` against `trusted/mutations/EXPECTED` is `OK` at both levels
+([MEASUREMENTS.md](MEASUREMENTS.md)). Before it every row had flown once on `rl08` (`~/lab-runs/rl09`).
+Seven rows differ from the model for the C look order or the signal kept
 between looks; `EXPECTED` records what was predicted, what came and why (`ignores_occupied`,
 `release_by_timer`, `constant_example_table`, `panel_right_answers_wrong`, `green_again`, and at level 2
 `green_before_detection` and `green_at_fixed_time`).
@@ -56,9 +55,8 @@ Accepted alternatives, all checks passed at both levels: `scan_5ms`, `scan_20ms`
 `event_design` (a 1 ms tick that acts only on a change or while a route is active), `waits_before_green`
 (0.9 s after proof), `answer_last` (answer 5 ms after the other writes), `stated_times`, `late_times`,
 `look95_desk_first`, `look95_desk_last` (95 ms looks, first look 37 ms after start, no seed phase in C),
-`look_1ms`, and `debounce_both_edges` at level 2. The reference passed at seed 1 and `reference-graded` passed;
-the seed 2 and `reference@s1-again` rows are in the pack but were left out of the seed 1 flight, as the brief
-asked.
+`look_1ms`, and `debounce_both_edges` at level 2.
+
 
 ### Level 1 (14 wrong rows, 6 red-team rows, 5 pure rows, 10 special rows)
 
@@ -77,7 +75,7 @@ asked.
 | `drives_under_train` | `points`, `safety` |
 | `section_release_l1` | `release` |
 | `release_never` | `answers`, `grant`, `release`, `safety` |
-| `release_by_timer` | `answers`, `lock`, `release`, `run-completes`, `safety` |
+| `release_by_timer` | `answers`, `lock`, `release`, `run-completes`, `safety`; at some seeds `grant` |
 | `always_refused` | `answers`, `aspect`, `grant`, `points`, `run-completes`, `safety` |
 | `accept_stay_red` | `aspect`, `grant`, `run-completes`, `safety` |
 | `always_green` | `answers`, `aspect`, `grant`, `safety` |

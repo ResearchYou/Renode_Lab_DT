@@ -20,7 +20,7 @@ timeout_keeps_route: always=answers,grant,release,safety sometimes=- note=answer
 drives_under_train: always=points,safety sometimes=- note=drives the point on a refused request while a train is on it
 section_release_l1: always=release sometimes=- note=releases sections one by one at level 1
 release_never: always=answers,grant,release,safety sometimes=- note=never releases a route (normal or cancelled)
-release_by_timer: always=answers,lock,release,run-completes,safety sometimes=- note=predicted answers,aspect,grant,lock,release,safety from the model; came answers,lock,release,run-completes,safety at rl09-l1m: the same stale green (the model leaves SW green after the 2.5 s removal, C turns it red, so aspect and grant pass there); the different train progress then runs to the 120 s cap (run-completes fails)
+release_by_timer: always=answers,lock,release,run-completes,safety sometimes=grant note=predicted answers,aspect,grant,lock,release,safety from the model; came answers,lock,release,run-completes,safety at rl09-l1m: the same stale green (the model leaves SW green after the 2.5 s removal, C turns it red, so aspect and grant pass there); the different train progress then runs to the 120 s cap (run-completes fails); at seed 2 of the image (rl13) grant fails too: route 1 is given back 2.5 s after the request, before its signal ever shows green
 green_on_occupied: always=aspect sometimes=- note=keeps green whenever any route section is occupied
 scan_5ms: pass note=accepted alternative: a look every 5 ms
 scan_20ms: pass note=accepted alternative: a look every 20 ms
