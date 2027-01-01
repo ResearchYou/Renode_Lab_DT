@@ -1,0 +1,36 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 209,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "homing the second time when y was already at zero and closed; also my ramp math and a uint underflow", "minutes": 45, "resolved_by": "hint 2 and hint 3, plus making y actually move so the next home started open"},
+    {"what": "line moves wandered off the straight line because y was moved separately before x", "minutes": 35, "resolved_by": "own idea: interleave the minor axis steps with the major axis in the timer interrupt"}
+  ],
+  "confusing_terms": ["ramp", "trapezoid", "back-off", "debounce", "tick", "ENABLE", "soft limit", "ideal move", "minor axis", "Bresenham/line move", "slip offset"],
+  "best_moment": "Seeing the report go from 34/37 to 37/37 after the line-move fix.",
+  "worst_moment": "The run that wrote 64 MiB of log because my brake loop underflowed and spammed steps forever.",
+  "suggestions": [
+    "Cut the statement down a lot and put the key rules and examples first; there is way too much text to skim.",
+    "Show a small complete move and home example in the starter comments, not just one paragraph per rule.",
+    "Make the home report message say clearly when a home started with the switch already closed.",
+    "Warn in the report when a move took too long because two axes were run one after the other."
+  ],
+  "session_rules": [
+    "The 20-line-per-block typing pace was confusing when one fix needed ~40 lines; saying it cost 37 minutes made the block feel much longer.",
+    "Four runs per block is okay, but it is easy to burn them on one bug and then wait for the next block.",
+    "The block journal entries are useful, but typing pace plus minutes remaining should be shown in the terminal more often."
+  ],
+  "quote": "Cool sim, but the problem statement is a novel and home/coding in C almost broke me before it finally clicked."
+}

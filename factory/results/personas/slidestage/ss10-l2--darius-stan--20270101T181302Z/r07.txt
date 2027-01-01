@@ -1,0 +1,48 @@
+sandbox: participant code runs as uid 34683, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 114 of 114 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+SS_SEED=717084817 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 32.893, 'cpu_seconds': 32.362, 'cpu_budget_seconds': 430.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.329, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 8.8, 'virtual_seconds': 41.0, 'reached_seconds': 41.0, 'busy_limit': 2.0, 'busy': {'stage': 0.002066}, 'busy_last': {'stage': 0.0}, 'busy_exceeded': None, 'slice_cpu': [5.61, 0.21, 0.19, 0.21, 0.2, 0.2, 0.19, 0.21, 0.2, 0.1, 0.2, 0.2, 0.21, 0.29, 0.2, 0.3, 0.2, 0.2, 0.21, 0.19, 0.2, 0.21, 0.19, 0.21, 0.19, 0.21, 0.2, 0.19, 0.21, 0.2, 0.19, 0.21, 0.2, 0.2, 0.2, 0.2, 0.09, 0.21, 0.2, 0.3, 0.2, 0.21, 0.3, 0.2, 0.19, 0.21, 0.3, 0.2, 0.2, 0.2, 0.3, 0.2, 0.3, 0.3, 0.2, 0.3, 0.2, 0.3, 0.2, 0.3, 0.21, 0.2, 0.09, 0.11, 0.09, 0.11, 0.09, 0.11, 0.1, 0.1, 0.0, 0.1, 0.1, 0.2, 0.1, 0.0, 0.1, 0.1, 0.1, 0.1, 0.11, 0.1, 0.1, 0.09, 0.0, 0.2, 0.0, 0.1, 0.11, 0.1, 0.11, 0.09, 0.1, 0.1, 0.1, 0.1, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.09, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.09, 0.11, 0.1, 0.11, 0.1, 0.1, 0.09, 0.11, 0.1, 0.1, 0.1, 0.09, 0.1, 0.11, 0.0, 0.09, 0.11, 0.1, 0.09, 0.11, 0.1, 0.1, 0.0, 0.1, 0.11, 0.09, 0.1, 0.1, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.0, 0.1, 0.1, 0.1, 0.11, 0.1, 0.1, 0.09, 0.11, 0.09, 0.0, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.0, 0.1, 0.1, 0.11, 0.1, 0.1, 0.11, 0.1, 0.09, 0.11, 0.1, 0.1, 0.0, 0.09, 0.11, 0.09, 0.11, 0.1, 0.11, 0.09, 0.11, 0.1, 0.0, 0.1, 0.1, 0.1, 0.1, 0.11, 0.1, 0.09, 0.11, 0.09, 0.1, 0.0, 0.11, 0.1, 0.1, 0.1, 0.1, 0.11, 0.09], 'last_mark_s': 40.8, 'open_cpu': 0.322}
+[PASS] The simulation runs to the end of its plan: Renode reached 12.4 s
+[FAIL] R1: every request is answered once with the right status: request 2 (move, asked at 2.547040 s): the belt slipped on this move; answered done, expected fault
+[FAIL] R2: true position at ANS is the rounded target: request 4 (move, asked at 7.738988 s): axis y stands at step 0, the target is step 204
+[FAIL] R3: ANS position converts back to the true displacement: request 2 (move, asked at 2.547040 s): the answer says x = 11994 um (step 1156), the stage stands at step 1148
+[PASS] R4: no lost step during the run: passed
+[PASS] R5: every STEP pulse has ENABLE high: passed
+[PASS] R6: soft limits refused with no motion: passed
+[PASS] R7: 20 ms pause after a change of direction: passed
+[PASS] R8: every move answered within its deadline: passed
+[FAIL] R10: homes on a bouncing switch, back-off and slow approach: request 3 (home, asked at 3.240267 s): axis y: switch sequence at 7.720360 s: the y switch was never closed; switch edges: open at 6.777837 s, closed at 7.100908 s, open at 7.279378 s, closed at 7.720360 s
+[FAIL] R11: straight-line move within 2.0 steps of the line: request 4 (move, asked at 7.738988 s), both axes: 189.51 steps off the line, limit 2.0
+[FAIL] R12: STOP ramps down within the limits: request 25 (move, asked at 9.035882 s): 1591 steps after STOP at 9.055887 s, limit 10
+[FAIL] R13: drawn slip faults and the next home recovers: request 2 (move, asked at 2.547040 s): the belt slipped on this move; answered done, expected fault
+[PASS] R16: the processor is idle for at least half of the run: passed
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 3 -> 17).
+  fixed    run-completes: The simulation runs to the end of its plan
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=slidestage variant=level-2 passed=0 score=17/37 checks=10/17 verdict=fail
+=== Report ===
+17 of 37 points; 7 required checks failed
+[PASS] The firmware builds
+    hint: Only src/ss_pure.c, src/ss_pure.h and src/slidestage.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] R1: every request is answered once with the right status: request 2 (move, asked at 2.547040 s): the belt slipped on this move; answered done, expected fault
+[FAIL] R2: true position at ANS is the rounded target: request 4 (move, asked at 7.738988 s): axis y stands at step 0, the target is step 204
+[FAIL] R3: ANS position converts back to the true displacement: request 2 (move, asked at 2.547040 s): the answer says x = 11994 um (step 1156), the stage stands at step 1148
+[PASS] R4: no lost step during the run
+[PASS] R5: every STEP pulse has ENABLE high
+[PASS] R6: soft limits refused with no motion
+[PASS] R7: 20 ms pause after a change of direction
+[PASS] R8: every move answered within its deadline
+[FAIL] R10: homes on a bouncing switch, back-off and slow approach: request 3 (home, asked at 3.240267 s): axis y: switch sequence at 7.720360 s: the y switch was never closed; switch edges: open at 6.777837 s, closed at 7.100908 s, open at 7.279378 s, closed at 7.720360 s
+[FAIL] R11: straight-line move within 2.0 steps of the line: request 4 (move, asked at 7.738988 s), both axes: 189.51 steps off the line, limit 2.0
+[FAIL] R12: STOP ramps down within the limits: request 25 (move, asked at 9.035882 s): 1591 steps after STOP at 9.055887 s, limit 10
+[FAIL] R13: drawn slip faults and the next home recovers: request 2 (move, asked at 2.547040 s): the belt slipped on this move; answered done, expected fault
+[PASS] R16: the processor is idle for at least half of the run
+Full log: logs/run-07.log
+Full report: output/report.html

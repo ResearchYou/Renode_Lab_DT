@@ -1,0 +1,38 @@
+sandbox: participant code runs as uid 33734, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 114 of 114 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+SS_SEED=85242657 (replays this run)
+renode: {'exit_code': 153, 'cpu_abort': None, 'wall_seconds': 290.973, 'cpu_seconds': 281.943, 'cpu_budget_seconds': 430.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': 'stage.log', 'output_mib': 64.013, 'output_limit_mib': 64.0, 'end_reached': False, 'end_seen_in': [], 'planned_seconds': 8.8, 'virtual_seconds': None, 'reached_seconds': 6.0, 'busy_limit': 2.0, 'busy': {'stage': 0.859797}, 'busy_last': {'stage': 1.0}, 'busy_exceeded': None, 'slice_cpu': [7.17, 0.3, 0.29, 0.31, 8.57, 10.63, 9.98, 9.76, 10.45, 10.64, 10.56, 10.16, 10.15, 10.24, 9.74, 10.42, 11.33, 11.27, 10.56, 10.34, 10.4, 9.73, 9.77, 10.34, 10.78, 10.39, 10.27, 10.22, 10.46, 10.09], 'last_mark_s': 6.0, 'open_cpu': 6.623}
+[FAIL] The simulation runs to the end of its plan: the simulation was stopped at about 6.1 s of 8.8 s: with this firmware it wrote more than 64 MiB of logs, most of it stage.log. Firmware that keeps writing to an address or register the chip does not have gets a warning line for every access, and firmware that prints without a pause fills its console log.
+[NOT RUN] 13 checks not run because the emulated run failed
+Since the earlier run: 0 fixed, 1 broken, 0 still failing (points 17 -> 3).
+  BROKEN   run-completes: The simulation runs to the end of its plan
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=slidestage variant=level-2 passed=0 score=3/37 checks=3/17 verdict=fail
+=== Report ===
+3 of 37 points; 1 required check failed; 13 checks not run because the emulated run failed
+[PASS] The firmware builds
+    hint: Only src/ss_pure.c, src/ss_pure.h and src/slidestage.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[FAIL] The simulation runs to the end of its plan: the simulation was stopped at about 6.1 s of 8.8 s: with this firmware it wrote more than 64 MiB of logs, most of it stage.log. Firmware that keeps writing to an address or register the chip does not have gets a warning line for every access, and firmware that prints without a pause fills its console log.
+    hint: Look for a loop that polls a register or the clock, or prints, without sleeping, and for what the firmware last sent before the other side stopped.
+[NOT JUDGED] R1: every request is answered once with the right status: not run because the emulated run failed
+[NOT JUDGED] R2: true position at ANS is the rounded target: not run because the emulated run failed
+[NOT JUDGED] R3: ANS position converts back to the true displacement: not run because the emulated run failed
+[NOT JUDGED] R4: no lost step during the run: not run because the emulated run failed
+[NOT JUDGED] R5: every STEP pulse has ENABLE high: not run because the emulated run failed
+[NOT JUDGED] R6: soft limits refused with no motion: not run because the emulated run failed
+[NOT JUDGED] R7: 20 ms pause after a change of direction: not run because the emulated run failed
+[NOT JUDGED] R8: every move answered within its deadline: not run because the emulated run failed
+[NOT JUDGED] R10: homes on a bouncing switch, back-off and slow approach: not run because the emulated run failed
+[NOT JUDGED] R11: straight-line move within 2.0 steps of the line: not run because the emulated run failed
+[NOT JUDGED] R12: STOP ramps down within the limits: not run because the emulated run failed
+[NOT JUDGED] R13: drawn slip faults and the next home recovers: not run because the emulated run failed
+[NOT JUDGED] R16: the processor is idle for at least half of the run: not run because the emulated run failed
+Full log: logs/run-06.log
+Full report: output/report.html
+Your firmware did not let the run end (check run-completes), so it was judged as failed and this run counts.

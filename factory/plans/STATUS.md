@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 20:48
+Last update: 2027-01-01 21:20
 
 ## Clock
 
@@ -21,20 +21,20 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`; reordered 20:33, small ones first: GridSync asks for 8.8 GiB and held seven others back); `.reserve` is "5000 3" ("3600 2" without workers that fly). Running: PressGuard `ps23` (two EXPECTED files, own compare script; into 2 January), `gvr300` (300 draws of one reference), MedPanel `mp18` (`8041ff6a`, statement reworded, so its rounds fly again on it: `carry_round.py --reworded`). Then TideMark `tm16` (`ece0b6ec`), SteadyCut `mt10`, MeterLink `lk20` (`bf8a1888`), ColdGate `cg18`, VoltChain `bms18` (`e6933aa7`), CarpatSat `cs20` (`a3aaef52`, statements changed: regression and new rounds), GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to real time; `factory/thesis/tools/hold_pairs.py report ~/lab-runs/hold`) | |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`; reordered 20:33, small ones first: GridSync asks for 8.8 GiB and held seven others back); `.reserve` is "5000 3" ("3600 2" without workers that fly). Running: PressGuard `ps23` (two EXPECTED files, own compare script; until about 14:00 on 2 January), `gvr300` (300 draws of one reference), MedPanel `mp18` (`8041ff6a`, statement reworded, so its rounds fly again on it: `carry_round.py --reworded`). TideMark `tm16` (`ece0b6ec`). Then SteadyCut `mt10`, MeterLink `lk20` (`bf8a1888`), ColdGate `cg18`, VoltChain `bms18` (`e6933aa7`), CarpatSat `cs20` (`a3aaef52`, statements changed: regression and new rounds), GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to real time; `factory/thesis/tools/hold_pairs.py report ~/lab-runs/hold`) | |
 | `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done `ss10-l1`, `bn11-l2`, `ud20-l1`, `ud20-l2`; running `ss10-l2`; then `ud20-l3`, `bn11-l1`, `aql29-l1`, `aql29-l2` | no start after 2 Jan 14:30 |
 | `rl10` | DeepSeek on `w362`: RailLock's two statements, tree `~/lab-wt/raillock-scn` | 00:30 |
 | `rl09` | DeepSeek on `w361`: RailLock's wrong and other right designs in C, pack, EXPECTED, each flown once; tree `~/lab-wt/raillock-rows` | 00:30 |
 | `hc04` | DeepSeek on `w364`: HelioCharge's plant in C#, two firmwares, twin against host model; tree `~/lab-wt/heliocharge-scn` | 01:30 |
 | `sg06` | DeepSeek on `w365`: StreamGate's interface, two host suites, check table; tree `~/lab-wt/streamgate-scn` | 00:45 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w366`; `w363` waits for a free stream), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w369`; `w363`, `w366`, `w367`, `w368` wait for a free stream), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
 ## Next, in this order
 
-1. **Workers**: all six streams are taken (two sessions, `rl09`, `rl10`, `hc04`, `sg06`). Next: `fk01` on `w363` (wrong programs at their best constant, no pods); then briefs for the next images of the scenarios still on labkit 1.8.0 to 1.11.0.
+1. **Workers**: all six streams are taken (two sessions, `rl09`, `rl10`, `hc04`, `sg06`). The next free ones in this order: `fk01` on `w363` (wrong programs at their best constant, no pods), then the next images on labkit 1.15.0: `vg13` on `w366` (VanGate), `hc26` on `w368` (HALO), `qn26` on `w367` (QuakeNet). Briefs to write after them: YubiKey, GhostTag, StackWatch, QuietTick.
 2. RailLock's images are built (`rl08-l1`, `-l2`, `7ed7c812`); `rl10` writes the two statements side by side with `rl09`. **StreamGate**: the repaired host model is merged here (60 ms to react, all right servers pass 4 x 1000 plans, all wrong ones fail); `sg06` on `w365` comes next.
 3. **Flights as they end**: `mp18`, `ps23`, then the rest. A matrix with a loop of resets asks for 2560 MiB a pod only where the reset macro loads the ELF or fills the RAM (PinVault, CargoLog, StackWatch). Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`, PinVault `pv13`, AquaLine `aql29`.
