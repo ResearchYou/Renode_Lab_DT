@@ -73,6 +73,7 @@ STATED_TIMES = dict(timeout_us=6_000_000, lock_us=8_000_000, free_us=1_000_000) 
 LATE_TIMES = dict(timeout_us=6_080_000, lock_us=8_450_000, free_us=1_450_000)   # near the end
 WAIT_BEFORE_GREEN_US = 900_000  # alternative waits 0.9 s after proof (E7)
 POINT_FAULT_US = 6_500_000      # drawn point detection fault, > 6 s timeout + 1 s gap
+FAULT_LEAD_US = 20_000          # it begins this much before its request: both look orders meet it
 PANEL_US = 100_000              # panel bits right within 100 ms (E2)
 
 
@@ -1257,6 +1258,7 @@ class Sim:
         self.step_idx = 0
         self.step_active = False
         self.step_fire_scheduled = False
+        self.fault_begun = None      # (step, time) of the drawn detection fault
         self.event_times = {}
         self.plant_fired = set()
         self.lock_mask = 0
@@ -1431,6 +1433,14 @@ class Sim:
             return
         if self.open_n is not None:
             return
+        if st.point_fault:
+            if self.fault_begun is None or self.fault_begun[0] != idx:
+                self.fault_begun = (idx, t)
+                self.plant.force_det(st.point_fault, FAULT_LEAD_US + POINT_FAULT_US, "PFAULT")
+                self.schedule(t + FAULT_LEAD_US, "step_fire", idx)
+                return
+            if t < self.fault_begun[1] + FAULT_LEAD_US:
+                return
         self.req_n += 1
         n = self.req_n
         self.open_n = n
@@ -1438,8 +1448,6 @@ class Sim:
         self.open_step = idx
         self.board.request = {"n": n, "op": st.op, "route": st.route}
         self.say(f"REQ n={n} i={idx} op={st.op} route={st.route}")
-        if st.point_fault:
-            self.plant.force_det(st.point_fault, POINT_FAULT_US, "PFAULT")
         if self.pol.dispatch == "event":
             self.schedule_fw_tick(t)
         if idx == self.plan.plant_fallback_step:
@@ -1949,8 +1957,12 @@ def right_answer(A, plan, routes, t, route, asked=None):
     return True, amb
 
 
+class NotShown(str):
+    """Why a check says nothing: its situation did not come up, in a run that failed elsewhere."""
+
+
 def evaluate(lines, plan, numbers=None):
-    """{check: None (pass) or the first reason it failed}; raises Void."""
+    """{check: None (pass), the first reason it failed, or NotShown}; raises Void."""
     why = {c: None for c in CHECKS[plan.level]}
     judged = {c: 0 for c in CHECKS[plan.level]}
     A = _A(lines)
@@ -2081,7 +2093,8 @@ def evaluate(lines, plan, numbers=None):
                     free_start = allowed - DEBOUNCE_FREE_US
                     note_window("release: clear after free us", t_clear - free_start,
                                 DEBOUNCE_FREE_US, DEBOUNCE_FREE_US + DEBOUNCE_DUE_US)
-            hit("release")
+            if rl["failed_t"] is None and rl["cancel_t"] is None:
+                hit("release")  # behind a train: what a failed or a cancelled route gives back shows nothing of it
 
     req_steps = {i: st for i, st in enumerate(plan.steps) if st.kind == "req"}
     # ---- answers
@@ -2095,24 +2108,28 @@ def evaluate(lines, plan, numbers=None):
             bad("answers", f"request {n} is not in the plan")
             continue
         if not ans:
-            bad("answers", f"request {n} ({r['op']} {r['route']}) was never answered")
+            bad("answers", f"request {n} at {at(r['t'])} ({r['op']} {r['route']}) was never "
+                "answered")
             continue
         hit("answers")
         t0, first = ans[0]
         delay = t0 - r["t"]
         note("answers: answer delay us", max(0, delay), ANSWER_AT_ONCE_US)
         if delay > ANSWER_AT_ONCE_US + SCAN_TOL_US:
-            bad("answers", f"request {n} was answered after {delay} us, limit "
+            bad("answers", f"request {n} at {at(r['t'])} was answered after {delay} us, limit "
                 f"{ANSWER_AT_ONCE_US}")
         if r["op"] == "cancel":
             if plan.level == 2 and first != "accepted":
-                bad("answers", f"cancel request {n} was answered {first}")
-                bad("cancel", f"cancel request {n} was answered {first}")
+                text = (f"cancel request {n} (route {r['route']}) at {at(r['t'])} was answered "
+                        f"{first}")
+                bad("answers", text)
+                bad("cancel", text)
             if len(ans) > 1:
-                bad("answers", f"request {n} was answered {len(ans)} times")
+                bad("answers", f"request {n} at {at(r['t'])} was answered {len(ans)} times")
             continue
         if first == "failed":
-            bad("answers", f"request {n} was answered failed before accepted/refused")
+            bad("answers", f"request {n} at {at(r['t'])} was answered failed before "
+                "accepted/refused")
             continue
         if first == "accepted":
             # does the shadow owe a failed update?
@@ -2145,20 +2162,24 @@ def evaluate(lines, plan, numbers=None):
                             bad("answers", f"request {n}: failed answered {dt} us after the "
                                 f"drive, expected 6.0 to 6.1 s")
                     if len(ans) > 2:
-                        bad("answers", f"request {n} was answered {len(ans)} times")
+                        bad("answers", f"request {n} at {at(r['t'])} was answered {len(ans)} times")
             else:
                 if len(ans) != 1:
-                    bad("answers", f"request {n} was answered {len(ans)} times")
+                    bad("answers", f"request {n} at {at(r['t'])} was answered {len(ans)} times")
         else:
             if len(ans) != 1:
-                bad("answers", f"request {n} was answered {len(ans)} times")
+                bad("answers", f"request {n} at {at(r['t'])} was answered {len(ans)} times")
         exp, amb = right_answer(A, plan, routes, r["t"], r["route"])
         if exp and first == "refused" and not amb:
-            bad("answers", f"request {n} (route {r['route']}) could be granted but was refused")
-            bad("grant", f"request {n} (route {r['route']}) could be granted but was refused")
+            text = (f"request {n} (route {r['route']}) at {at(r['t'])} could be granted but "
+                    "was refused")
+            bad("answers", text)
+            bad("grant", text)
         if (not exp) and first == "accepted" and not amb:
-            bad("answers", f"request {n} (route {r['route']}) should have been refused")
-            bad("lock", f"request {n} (route {r['route']}) was accepted, expected refused")
+            text = (f"request {n} (route {r['route']}) at {at(r['t'])} was accepted, expected "
+                    "refused")
+            bad("answers", text)
+            bad("lock", text)
     # missing failed answers for accepted routes whose answer list had only accepted
     for n, drive_t in failed_due.items():
         pass
@@ -2180,7 +2201,6 @@ def evaluate(lines, plan, numbers=None):
     for p, ints in drive_ints.items():
         sec = POINT_SECTION[p]
         for (a, b, d) in ints:
-            hit("points")
             if A.occupied(sec, a) or any(x <= a < y for (x, y, mid) in A.occ_intervals(sec)):
                 bad("points", f"points {p} were driven at {at(a)} while {sec} held a train")
             # drive off after detection
@@ -2196,6 +2216,8 @@ def evaluate(lines, plan, numbers=None):
                         t_det = tt
                         break
             if t_det is not None and t_det <= end:
+                if a < t_det <= b:
+                    hit("points")  # the drive had to end because its detection came
                 dt = max(0, (b if b <= end else end) - t_det)
                 note("points: drive off us", dt, DRIVE_OFF_US)
                 if dt > DRIVE_OFF_US + SCAN_TOL_US:
@@ -2214,12 +2236,11 @@ def evaluate(lines, plan, numbers=None):
         proved = (d0[0] == 1) if pos == "normal" else (d0[1] == 1)
         if proved:
             continue
-        hit("points")
         has = any(p2 == p and on == 1 and dr == pos and rl["req_t"] <= td <= rl["acc_t"] + 7_000_000
                   for (td, p2, on, dr) in A.drive_edges)
         if not has:
-            bad("points", f"route {r} needed {p} {pos} but no drive in that direction "
-                f"was commanded")
+            bad("points", f"route {r}, accepted at {at(rl['acc_t'])}, needed {p} {pos} but no "
+                "drive in that direction was commanded within 7 s")
     # drive dir must match a route awaiting proof, and no drive under failed route
     for (t, p, on, dr) in A.drive_edges:
         if on != 1:
@@ -2247,7 +2268,8 @@ def evaluate(lines, plan, numbers=None):
         p, _ = ROUTE_POINT[A.reqs[n]["route"]]
         for (a, b, d) in drive_ints[p]:
             if a <= tf < b and b > tf + DRIVE_OFF_US + SCAN_TOL_US and b <= end:
-                bad("points", f"points {p} drive stayed on after failed answer at {at(tf)}")
+                bad("points", f"points {p} drive stayed on until {at(b)}, {b - tf} us after the "
+                    f"failed answer at {at(tf)}, limit {DRIVE_OFF_US}")
 
     # ---- aspect
     green_ints = {}
@@ -2338,12 +2360,14 @@ def evaluate(lines, plan, numbers=None):
             # if a section was occupied during green (except within 100ms)
             if g1 > end:
                 if t_fail is not None and t_fail + GREEN_OFF_US + SCAN_TOL_US < end:
-                    bad("aspect", f"signal {sig} (route {r}) stayed green after {at(t_fail)}")
+                    bad("aspect", f"signal {sig} (route {r}) was still green at the end, "
+                        f"{at(end)}; its condition failed at {at(t_fail)}, limit {GREEN_OFF_US} us")
             elif t_fail is not None:
                 note("aspect: green off us", max(0, g1 - t_fail), GREEN_OFF_US)
                 if g1 > t_fail + GREEN_OFF_US + SCAN_TOL_US:
-                    bad("aspect", f"signal {sig} (route {r}) stayed green until {at(g1)} "
-                        f"after condition failed at {at(t_fail)}")
+                    bad("aspect", f"signal {sig} (route {r}) stayed green until {at(g1)}, "
+                        f"{g1 - t_fail} us after its condition failed at {at(t_fail)}, limit "
+                        f"{GREEN_OFF_US}")
             if rl.get("cancel_t") is None and rl["failed_t"] is None and g0 > end:
                 pass
     if not green_seen:
@@ -2362,7 +2386,7 @@ def evaluate(lines, plan, numbers=None):
                                    and rl["req_t"] <= max(a1, a2)), None)
                         if r1 is not None and r2 is not None and conflict(r1, r2):
                             bad("lock", f"signals {s1} (route {r1}) and {s2} (route {r2}) were "
-                                f"green together")
+                                f"green together at {at(max(a1, a2))}")
                             hit("lock")
 
     # ---- grant
@@ -2398,10 +2422,8 @@ def evaluate(lines, plan, numbers=None):
         alive_green = [(a, b) for (a, b) in gl if rl["req_t"] <= a <= active_end]
         if rl["failed_t"] is None or (alive_green and alive_green[0][0] < rl["failed_t"]):
             if not alive_green:
-                if not (rl["failed_t"] is not None):
-                    bad("grant", f"route {r} was accepted at {at(acc)} but {sig} was never green")
-                else:
-                    bad("grant", f"route {r} was accepted at {at(acc)} but {sig} was never green")
+                bad("grant", f"route {r} was accepted at {at(acc)} but {sig} was never green, "
+                    f"limit {GREEN_REQUEST_US} us after the request")
             else:
                 hit("grant")
                 g0 = alive_green[0][0]
@@ -2436,7 +2458,8 @@ def evaluate(lines, plan, numbers=None):
         for sec, a in open_f.items():
             flick_iv.append((a, end + 1, sec))
         for (a, b, sec) in flick_iv:
-            hit("debounce")
+            if A.occupied(sec, a):
+                hit("debounce")  # over an empty circuit a flicker asks nothing of anybody
             for rl in routes:
                 if sec in rl["secs"] and rl["acc_t"] <= b and A.occupied(sec, a):
                     for (tt, m) in A.locks_edges:
@@ -2484,7 +2507,7 @@ def evaluate(lines, plan, numbers=None):
                 continue
             ans = A.answers.get(n, [])
             if not ans:
-                bad("cancel", f"cancel request {n} was never answered")
+                bad("cancel", f"cancel request {n} at {at(r['t'])} was never answered")
                 continue
             hit("cancel")
             tc = r["t"]
@@ -2498,21 +2521,23 @@ def evaluate(lines, plan, numbers=None):
                 note("cancel: signal red us", max(0, t_off - tc), GREEN_OFF_US)
                 if t_off - tc > GREEN_OFF_US + SCAN_TOL_US:
                     bad("cancel", f"cancel {n}: signal {sig} stayed green until {at(t_off)}, "
-                        f"{t_off - tc} us after the cancel")
+                        f"{t_off - tc} us after the cancel, limit {GREEN_OFF_US}")
             app = ROUTE_APPROACH[route]
             train_there = A.occupied(app, tc) or A.tc_at(app, tc) == 0
             rel_l = [rl for rl in routes if rl["route"] == route and rl["cancel_t"] == tc]
             rl0 = rel_l[-1] if rel_l else None
             if rl0 is None:
-                bad("cancel", f"cancel {n}: no route {route} lifetime")
+                bad("cancel", f"cancel {n} at {at(tc)}: route {route} was not set then (never "
+                    "accepted, failed or released before)")
                 continue
             if not train_there:
                 for s in ROUTE_SECTIONS[route]:
                     allowed, due = rl0["rel"][s]
                     if allowed is not None and due is not None and due + SCAN_TOL_US <= end:
                         if A.mask_at(due + SCAN_TOL_US) & SEC_BIT[s]:
-                            bad("cancel", f"cancel {n}: section {s} not cleared within 100 ms "
-                                f"with nobody in {app}")
+                            bad("cancel", f"cancel {n} at {at(tc)}: section {s} was still on the "
+                                f"panel at {at(due + SCAN_TOL_US)}, due at {at(due)} with nobody "
+                                f"in {app}")
             else:
                 entered = any(a > tc and a <= tc + CANCEL_LOCK_US
                               for s in ROUTE_SECTIONS[route]
@@ -2520,25 +2545,30 @@ def evaluate(lines, plan, numbers=None):
                 if not entered:
                     for s in ROUTE_SECTIONS[route]:
                         allowed, due = rl0["rel"][s]
-                        if due is not None and due + SCAN_TOL_US <= end:
-                            if A.mask_at(due + SCAN_TOL_US) & SEC_BIT[s]:
-                                bad("cancel", f"cancel {n}: lock on {s} did not end between "
-                                    f"8.0 and 8.5 s")
                         if allowed is not None and allowed - SCAN_TOL_US > tc:
                             tclr = next((tt for (tt, m) in A.locks_edges
                                          if tc + PANEL_US <= tt < tc + CANCEL_LOCK_US - SCAN_TOL_US
                                          and not (m & SEC_BIT[s]) and
                                          (A.mask_at(tt - 1) & SEC_BIT[s])), None)
                             if tclr is not None:
-                                bad("cancel", f"cancel {n}: section {s} released at {at(tclr)} "
-                                    f"before the 8 s lock ended")
+                                bad("cancel", f"cancel {n} at {at(tc)}: section {s} was released "
+                                    f"at {at(tclr)}, {tclr - tc} us later, lock {CANCEL_LOCK_US}")
+                        if due is not None and due + SCAN_TOL_US <= end:
+                            if A.mask_at(due + SCAN_TOL_US) & SEC_BIT[s]:
+                                gone = next((tt for (tt, m) in A.locks_edges
+                                             if tc <= tt < due and not (m & SEC_BIT[s])), None)
+                                bad("cancel", f"cancel {n} at {at(tc)}: section {s} " + (
+                                    f"was still on the panel at {at(due + SCAN_TOL_US)}, due at "
+                                    f"{at(due)}" if gone is None else
+                                    f"was released at {at(gone)}, {gone - tc} us later, lock "
+                                    f"{CANCEL_LOCK_US}, and was on the panel again when due"))
                 for n2, r2 in A.reqs.items():
                     if r2["t"] > tc and r2["op"] == "set" and r2["t"] < tc + CANCEL_LOCK_US:
                         if A.answers.get(n2) and A.answers[n2][0][1] == "accepted" and \
                                 conflict(r2["route"], route):
                             if not entered:
-                                bad("cancel", f"cancel {n}: conflicting request {n2} accepted "
-                                    f"during the 8 s lock")
+                                bad("cancel", f"cancel {n} at {at(tc)}: conflicting request {n2} at "
+                                    f"{at(r2['t'])} was accepted during the 8 s lock")
 
     # ---- lock already part of answers; green conflicts done
     # ---- safety
@@ -2567,10 +2597,10 @@ def evaluate(lines, plan, numbers=None):
             sec = final.get(mid)
             stopped = any(tid == mid for (_, tid, sec2) in A.stop_at) or sec in ("M", "L")
             if not (exited or (sec in ("M", "L") and stopped)):
-                bad("safety", f"train {mid} never reached its destination")
+                bad("safety", f"train {mid} had not reached its destination at the end, {at(end)}")
                 break
         elif not exited:
-            bad("safety", f"train {mid} never left the yard")
+            bad("safety", f"train {mid} had not left the yard at the end, {at(end)}")
             break
     hit("safety")
 
@@ -2579,19 +2609,21 @@ def evaluate(lines, plan, numbers=None):
     if end > RUN_CAP_US:
         bad("run-completes", f"the run ended at {at(end)} after the {RUN_CAP_US // 1_000_000} s cap")
 
-    # missing situations
-    missing = {"answers": "no request was judged", "points": "no point drive was judged",
-               "aspect": "no green signal was judged", "lock": "no conflict or occupancy "
-               "decision was judged", "release": "no route release was judged",
-               "debounce": "no flicker release was judged", "cancel": "no cancel request "
-               "was judged", "grant": "no grantable request was judged"}
+    # A check whose situation never came up has not passed.  Beside a check that failed it says nothing:
+    # one fault that ends the run early should not look like five.  Alone it fails.
+    stopped_early = any(why.values())
+    missing = {"answers": "no request was judged",
+               "points": "no point was driven until its detection came",
+               "aspect": "no signal showed green",
+               "lock": "no request was judged",
+               "release": "no route was given back behind its train",
+               "debounce": "no circuit flickered under a train",
+               "cancel": "no cancel request was judged",
+               "grant": "no request that had to be cleared was judged"}
     for c, text in missing.items():
-        if c in why and why[c] is None and not judged.get(c):
-            if c == "lock":
-                if not A.reqs:
-                    why[c] = text
-            else:
-                why[c] = text
+        if c in why and why[c] is None and not judged[c] and not (c == "lock" and A.reqs):
+            text = f"in this run {text}"
+            why[c] = NotShown(text) if stopped_early else text
     return why
 
 
@@ -2619,7 +2651,7 @@ def _rule_allowed(A, s, secs, i, owner, since):
 
 
 def failed(run, plan):
-    return frozenset(c for c, w in evaluate(run, plan).items() if w)
+    return frozenset(c for c, w in evaluate(run, plan).items() if w and not isinstance(w, NotShown))
 
 
 # --- policies, rows and the study -------------------------------------------------------------
@@ -2934,7 +2966,7 @@ def one(arg):
         keep = name == "reference" or name in ALTERNATIVES[level]
         numbers = {}
         why = evaluate(run, plan, numbers if keep else None)
-        out[name] = (frozenset(c for c, w in why.items() if w),
+        out[name] = (frozenset(c for c, w in why.items() if w and not isinstance(w, NotShown)),
                      situations(run, plan) if keep else None,
                      timings(run), numbers, rg_counts(run, plan) if keep else None,
                      why, (run[-1].split()[0], len(run)))
