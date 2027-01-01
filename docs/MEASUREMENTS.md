@@ -102,3 +102,14 @@ Never killed by any mutant: `chain-crc`, `chain-utilization` (was `chain-crc`,
 Host checks on `bms09-hosttests2`: `./test_main` `16 tests, all passed`; `pytest tests
 tools/tests` `73 passed in 16.88s`; `pack_sim.py` `TARGETS OK`; reference `./test_bms`
 `checks: 95 passed, 0 failed`; exit 0.
+
+## bms17 (labkit 1.8.0, commit fd08f3f5), 1 January 2027
+
+`bms17mx`: 151 rows a level (59 mutants and 5 red-team designs at two seeds or more, 6 accepted solutions, the reference at
+eight seeds and once again). Every row of the three levels gives what `EXPECTED` says; 59 of 59 mutants fail a run check.
+`docs/margins.json` holds the reference at seeds 7, 8 and 101 to 106 of each level; until bms16 it held two seeds. The smallest
+margin is 30 % (true current in the 120 ms before an opening, 35.0 of 50 A, the same at every seed); the dearest reference used
+228 of the 1200 processor seconds.
+
+Not covered yet: the run has no pace marks and no busy limit, and no row never sleeps or resets itself without end. Such a
+firmware uses the whole budget of 1200 s and is judged by how far the trusted logs came. Next image.
