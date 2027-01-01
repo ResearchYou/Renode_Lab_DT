@@ -1,0 +1,41 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Understanding how the corridor clock and slew_ppm should drive the phase timing instead of the local clock, and noticing my RESET handler used an uninitialised cn",
+      "minutes": 20,
+      "resolved_by": "rereading the statement and checking my own code"
+    }
+  ],
+  "confusing_terms": [
+    "CRC-16/CCITT-FALSE polynomial details",
+    "slew_ppm sign convention",
+    "holdover when SYNC is silent",
+    "corridor_phase offset modulo"
+  ],
+  "best_moment": "When the twin run showed 34 of 34 points and all 17 checks passed on the first try after wiring the corridor clock and fault flash.",
+  "worst_moment": "Realising halfway through control.c that I had mixed the local clock and corridor time and left cn uninitialised in the RESET branch.",
+  "suggestions": [
+    "Add a short warning in the statement about which clock to use for phase durations when slewing",
+    "Give one more worked example of a valid and invalid frame with a length field mismatch"
+  ],
+  "session_rules": [
+    "The work-block clock and the typed-line pace/allowance were tight; I had to stop mid-code twice even though I was making progress.",
+    "Knowing the hard allowance of 50 typed lines was useful for planning, but it did not feel like part of the lab itself."
+  ],
+  "quote": "It was a hard lab but the frame examples and the clear failure list in the report helped me get through it in one run."
+}

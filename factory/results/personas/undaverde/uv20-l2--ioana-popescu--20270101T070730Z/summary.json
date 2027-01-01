@@ -1,0 +1,207 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l2--ioana-popescu--20270101T070730Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 72.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 25.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 162151,
+        "output": 1750,
+        "reasoning": 1359
+      },
+      "wall_seconds": 37.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 35,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 87041,
+        "output": 1146,
+        "reasoning": 8436
+      },
+      "wall_seconds": 74.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 263676,
+        "output": 2413,
+        "reasoning": 2854
+      },
+      "wall_seconds": 364.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T07:10:10Z",
+      "minute": 72.8,
+      "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+      "wall_seconds": 306.9,
+      "queue_seconds": 95.9,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 211.005,
+      "memory_peak_bytes": 1022476288,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T07:07:44Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "started": "2027-01-01T07:09:44Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv18-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783"
+  ],
+  "tokens_total": {
+    "input": 512868,
+    "output": 5309,
+    "reasoning": 12649
+  },
+  "wall_seconds": 476.4,
+  "queue_seconds_total": 95.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding how the corridor clock and slew_ppm should drive the phase timing instead of the local clock, and noticing my RESET handler used an uninitialised cn",
+        "minutes": 20,
+        "resolved_by": "rereading the statement and checking my own code"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-16/CCITT-FALSE polynomial details",
+      "slew_ppm sign convention",
+      "holdover when SYNC is silent",
+      "corridor_phase offset modulo"
+    ],
+    "best_moment": "When the twin run showed 34 of 34 points and all 17 checks passed on the first try after wiring the corridor clock and fault flash.",
+    "worst_moment": "Realising halfway through control.c that I had mixed the local clock and corridor time and left cn uninitialised in the RESET branch.",
+    "suggestions": [
+      "Add a short warning in the statement about which clock to use for phase durations when slewing",
+      "Give one more worked example of a valid and invalid frame with a length field mismatch"
+    ],
+    "session_rules": [
+      "The work-block clock and the typed-line pace/allowance were tight; I had to stop mid-code twice even though I was making progress.",
+      "Knowing the hard allowance of 50 typed lines was useful for planning, but it did not feel like part of the lab itself."
+    ],
+    "quote": "It was a hard lab but the frame examples and the clear failure list in the report helped me get through it in one run."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

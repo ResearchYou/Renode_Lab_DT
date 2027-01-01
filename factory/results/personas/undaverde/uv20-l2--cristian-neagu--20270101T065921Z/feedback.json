@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 98,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [{"what": "green-wave failed by 0.2 ms because the corridor clock wobbled up to 2.8 ms off the grid", "minutes": 25, "resolved_by": "setting the clock straight from each SYNC frame instead of slewing slowly"}],
+  "confusing_terms": ["slew_ppm and how the cycle-length change limit relates to it", "the green band starts 0.2 ms after the platoon wording"],
+  "best_moment": "Seeing the whole report turn green on run 2 after fixing the clock sync.",
+  "worst_moment": "Run 1 showed 30/34 with only green-wave red by 0.2 ms and the red check was buried under all the PASS lines.",
+  "suggestions": ["Put failing checks first in the report output so people who only read the first red check see it immediately.", "The green-wave failure could say which controller is late and by how much relative to its offset."],
+  "session_rules": ["The blocks and typing pace felt strange: editing control.c past the pace made one block cost 40 minutes instead of 20.", "Something like typing-left would have been nice to see before hitting the hard allowance; I hit 119/100 and had to compact lines to avoid losing the block.", "The run budget of 22 was plenty, and check being free was great."],
+  "quote": "It's a fun two-run puzzle once you realize the corridor clock needs to snap to each SYNC, not drift for 2 ms."
+}
