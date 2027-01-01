@@ -1920,6 +1920,20 @@
       "lines": 2,
       "reason": "one sentence on how a run ends: a stop by the processor budget fails only before half of the planned time, and a jump to an address without memory ends the run at once; budget, checks and limits are the same"
      }
+    },
+    {
+     "from": "bms16-l3",
+     "to": "bms17-l3",
+     "judged_runs": 14,
+     "same": 14,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 2,
+      "reason": "one sentence on how a run ends: a stop by the processor budget fails only before half of the planned time, and a jump to an address without memory ends the run at once; budget, checks and limits are the same"
+     }
     }
    ],
    "error": null,

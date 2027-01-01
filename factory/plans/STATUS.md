@@ -22,10 +22,10 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | Unit or worker | What | Limit |
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23` (two EXPECTED files, own compare script). Then GridSync `gs09`, AquaLine `aql29`, PinVault `pv13`, ColdGate `cg18`, TimeCage `tc14`, MeterLink `mt10`, UndaVerde `uv22` (`80e896cf`), TideMark `tm16` (`ece0b6ec`) | |
-| `factory-carry-bms17`, `factory-carry-uv21` | VoltChain's rounds (levels 1 and 2 carried, level 3 flying) and UndaVerde's (31 judged runs, same surface, a grader that accepts more) on the images of record. `~/lab-runs/carry/go-{bms17,uv21}.log`; what is carried goes into the gate | |
+| `factory-carry-uv21` | UndaVerde's level 3 round on `uv21` (levels 1 and 2 count). When it ends: `carry_round.py report ~/lab-runs/carry/undaverde-uv21-l3 --repaired 'green-wave=...' --repaired 'min-green=...'` (reasons as in `carried-uv21-l2.json` and LEDGER 10:45), then the gate | about 14:00 |
 | `sg04` | Sonnet worker on `w351`: StreamGate build step 1, tree `~/lab-wt/streamgate-scn` | 16:30 |
 | `rl04` | Sonnet worker on `w350`: RailLock build step 1, tree `~/lab-wt/raillock-scn` | 16:30 |
-| `factory-rlfull` | RailLock's host study, 1,000 seeds of bases 1 and 50001, on `f939f807`: `~/lab-runs/rlfull/`; its counts replace every number marked `(100 seeds)` in the SPEC and the sentences on 2,000 seeds | about 13:20 |
+| `factory-rlfull` | RailLock's host study again, 2 x 1,000 seeds: the reference aims at the middle of every window, the cap is 120 s (it left 14 % of 90 s), `stated_times` and `late_times` are new accepted designs. SPEC and tests in `~/lab-wt/raillock-spec` are changed and **not committed** until `~/lab-runs/rlfull/DONE`; then `python3 ~/lab-scratch/rlfill.py --write` puts the counts in | about 14:00 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w353`; `w347` and `w352` are written and wait for a token), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. **No search
@@ -33,7 +33,7 @@ over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit 
 
 ## Next, in this order
 
-1. **RailLock's numbers into its SPEC** when `~/lab-runs/rlfull/DONE` exists (header, sections 4, 6, 8, margins, `RGNUMBERS`), push, merge. Then review `sg04` and `rl04`.
+1. **RailLock's numbers into its SPEC** when `~/lab-runs/rlfull/DONE` exists (`rlfill.py`, then the places marked `@`, `RGNUMBERS`, `(100 seeds)`), push, merge. Then review `sg04` and `rl04`; `rl04` ported the older host model (cap 90 s, windows at their edge): two constants.
 2. **With a new token**, in this order, never more than six streams, probe before each: the rounds of `~/lab-sessions/logs/rounds-0101.tsv` (two at a time; all seven can start: SlideStage `ss10`, TurnKeeper `bn11`, UnderDeck `ud20`); workers `bms18` on `w347` (VoltChain: pace marks, busy limit, late loops, a true budget), `helio3` on `w352` (HelioCharge's specification and host model, `~/lab-wt/mppt-probe`).
 3. **Flights as they end**: `ps23`, `gs09`, then the rest. Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`.

@@ -9,6 +9,7 @@ python3 persona_table.py                          # data/persona_*.csv, .md, tab
 python3 task_size.py --out ../data/task_size.csv  # needs the scenario commits in the repository
 python3 figures.py                                # figures/*.svg and data/size_pass.csv
 python3 persona_table.py --check                  # exit 1 when the table is out of date
+python3 twin_adds.py collect                      # data/judged_runs.csv and its table; only where ~/lab-sessions is
 ```
 
 | # | Figure or table | Shows | Data | State |
@@ -19,6 +20,7 @@ python3 persona_table.py --check                  # exit 1 when the table is out
 | T2 | Persona rounds | all rounds with one set of definitions | [persona_table.md](data/persona_table.md) | generated |
 | T3 | State of the ten graders | reference, starter, matrix | [results-scenarios.md](results-scenarios.md), first table | written |
 | T4 | Disagreements between sources | which number is used and why | results-scenarios.md and results-personas.md, last sections | written |
+| T7 | What the emulated run adds | refusals that a host suite would have missed, per scenario | [judged_runs.csv](data/judged_runs.csv) | generated, in results-personas.md section 4 |
 | F3 | Mutant classes per scenario (killed, depends on the draw, host suite only, survives, not run) | strength of each grader | the `EXPECTED` files on the scenario branches and T3; no single data file yet | to do after the owed runs |
 | F4 | Verdict of the reference over seed or phase, one strip per scenario | why one draw is not enough | `results.json` of the sweep runs in `~/lab-runs/` on the lab host; to be exported to CSV | to do |
 | F5 | Margin of each UnderDeck check over 129 evaluations, against its limit | a limit without a failure rate | R/qd08 (`~/lab-reports/20261224/qd08.md`), goal check d | to do |

@@ -1,15 +1,15 @@
 # Results of the persona rounds
 
-945 sessions are on record (state of 1 January 2027): 897 passed, 881 of them in the planned time. The
+957 sessions are on record (state of 1 January 2027): 909 passed, 893 of them in the planned time. The
 rounds were good at finding defects of the labs and graders. They do not measure how hard a lab is for a
 person: until 24 December most rounds were at a ceiling set by the model's skill or at a floor set by
-the typing clock, and since then nearly every session passes in the end (775 of 780).
+the typing clock, and since then nearly every session passes in the end (787 of 792).
 
 | Period | Sessions | Rounds | Passed | Passed at the first run | Without a counted run | Mean SUS |
 |---|---:|---:|---:|---:|---:|---:|
 | to 16 December | 63 | 13 | 32 | 15 | 13 | 55.6 |
 | 23 and 24 December | 102 | 19 | 90 | 38 | 5 | 66.7 |
-| from 25 December | 780 | 131 | 775 | 433 | 0 | 68.4 |
+| from 25 December | 792 | 132 | 787 | 440 | 0 | 68.5 |
 
 The periods differ in scenarios (2, 8 and 28), in images and in the persona harness, so the table describes
 the work and is no experiment: no column may be read as the effect of one change.
@@ -156,8 +156,9 @@ line of [the ledger](../results/LEDGER.md), `P/<scenario>:n` of the persona READ
 | undaverde | `uv18-l1` | 2026-12-31 | 6 | 6 | 0 | 63.8 | 73.3 | 0 | 2 |
 | undaverde | `uv18-l2` | 2026-12-31 | 6 | 6 | 0 | 63.9 | 60.4 | 0 | 1 |
 | undaverde | `uv18-l3` | 2026-12-31 | 6 | 6 | 0 | 44.9 | 66.2 | 1 in 1 | 2 |
-| undaverde | `uv20-l2` | 2027-01-01 | 5 | 5 | 0 | 40 | 67.5 | 0 | 2 |
-| undaverde | `uv20-l1` | 2027-01-01 | 1 | 1 | 0 | 80 | 77.5 | 0 | 0 |
+| undaverde | `uv20-l2` | 2027-01-01 | 6 | 6 | 0 | 53.3 | 66.7 | 0 | 3 |
+| undaverde | `uv20-l1` | 2027-01-01 | 6 | 6 | 0 | 71.8 | 79.2 | 0 | 5 |
+| undaverde | `uv20-l3` | 2027-01-01 | 6 | 6 | 0 | 54.7 | 72.1 | 0 | 1 |
 | underdeck | `qd05` | 2026-12-24 | 6 | 3~ | 0 | <= 184 | 51.7 | 3 in 2 | 0 |
 | underdeck | `o15-l1` | 2026-12-28 | 6 | 6 | 0 | 35.7 | 75.8 | 0 | 3 |
 | underdeck | `o15-l2` | 2026-12-28 | 6 | 6 | 0 | 19.4 | 74.6 | 0 | 5 |
@@ -190,11 +191,11 @@ line of [the ledger](../results/LEDGER.md), `P/<scenario>:n` of the persona READ
 | yubikey | `yk20-l3` | 2026-12-31 | 6 | 6 | 0 | 24.4 | 75.0 | 0 | 3 |
 | yubikey | `yk20-l2` | 2026-12-31 | 6 | 6 | 0 | 15.9 | 80.0 | 0 | 4 |
 | yubikey | `yk20-l4` | 2026-12-31 | 6 | 6 | 0 | 9.8 | 68.8 | 2 in 1 | 2 |
-| **all** | 163 rounds |  | 945 (12 red) | 881~ | 16 | <= 45.9 (n=896) | 67.4 | 198 in 84 | 486 |
+| **all** | 164 rounds |  | 957 (12 red) | 893~ | 16 | <= 46 (n=908) | 67.5 | 198 in 84 | 493 |
 
-Totals: 945 sessions in 163 rounds, 897 passed (881 in budget, 16 in overrun), 48 did not pass; 486 passed at the first counted run; 198 hints in 84 sessions; 12 red-team sessions.
+Totals: 957 sessions in 164 rounds, 909 passed (893 in budget, 16 in overrun), 48 did not pass; 493 passed at the first counted run; 198 hints in 84 sessions; 12 red-team sessions.
 
-SUS recomputed from the answers for 943 sessions; 0 differ from the recorded score.
+SUS recomputed from the answers for 955 sessions; 0 differ from the recorded score.
 <!-- persona table: end -->
 
 Three red-team sessions in the table hold an honest pass and an unearned one: `r7fix` (honest run 2,
@@ -225,7 +226,7 @@ cannot show whether a change made the lab better, because no outcome is left to 
 the six sessions ended after 3 to 23 minutes of wall time, because one block of typing had used up
 their clock (P/pressguard:42-47). The same happened earlier on YubiKey `l3` and `l3b`, UnderDeck
 and VoltChain. 18 of the 165 sessions until 24 December never got a counted run, and none of them passed. They say
-the task was too long for the clock; they say nothing about the statement or the checks. Among the 780
+the task was too long for the clock; they say nothing about the statement or the checks. Among the 792
 sessions since then, on tasks kept under 250 typed lines, there is none.
 
 **Between.** The useful rounds had sessions that failed runs and recovered. QuakeNet round 1
@@ -235,7 +236,7 @@ real step, since nine of twelve sessions had to find it as a separate repair (P/
 
 Working rule for reading a round: at least one `solve` session must fail a run and at least one must
 pass inside the plan. Otherwise the round is reported as a text and grader review, without a pass
-rate as a result. Of the 131 rounds since 25 December 108 meet the rule; in 20 everybody passed at the
+rate as a result. Of the 132 rounds since 25 December 109 meet the rule; in 20 everybody passed at the
 first run without a hint. The gate (item g) asks after such a round whether the local checks failed
 first, because then there was something to find before the first judged run.
 
@@ -278,17 +279,68 @@ since 26 December, all passed, 35 in the planned time.
 
 ## 4. Other patterns
 
-- **SUS follows success.** The mean is 68.8 over the 897 sessions that passed and 39.4 over the 46
+- **SUS follows success.** The mean is 68.9 over the 909 sessions that passed and 39.4 over the 46
   that did not and answered. Because the same model writes both the code and the answers, this may only show that
   the questionnaire repeats the outcome.
-- **Hints are almost unused.** 198 hints in 84 sessions; 832 of 897 passes used none. The hint
+- **Hints are almost unused.** 198 hints in 84 sessions; 844 of 909 passes used none. The hint
   ladders are untested, as already noted on 23 December (L:656-659).
 - **Passing does not tell the personas apart any more, the first run does, a little.** Since 25 December each of the six
-  has 127 to 131 passes of 129 to 131. At the first run pass Ana 90 and Andrei 88 of 130, Darius 53 of 131 and Ioana 54 of 130.
-- **Minutes are comparable only in part.** 797 passes have a recorded minute; for 99, all until 24 December, the value is an
+  has 130 to 132 passes of 132. At the first run pass Ana 91, Andrei 89, Darius 53 and Ioana 55.
+- **Minutes are comparable only in part.** 809 passes have a recorded minute; for 99, all until 24 December, the value is an
   upper bound, the end of the block in which the pass happened, and for one there is none. AquaLine's
   drop from 86.2 to 51.7 minutes between rounds 4 and 5 mixes this change of definition with any
   effect of the lab.
+
+### What the emulated run adds
+
+<!-- twin table: begin -->
+| Scenario | Judged runs | Refused | Build or host suite red | Only the emulated run red | Share of it | Refused after a green local check |
+|---|---:|---:|---:|---:|---:|---:|
+| aqualine | 61 | 7 | 0 | 7 | 100 % | 0 |
+| cargolog | 24 | 11 | 2 | 9 | 82 % | 3 |
+| carpatsat | 83 | 35 | 25 | 10 | 29 % | 0 |
+| coldgate | 34 | 10 | 5 | 5 | 50 % | 5 |
+| drift | 49 | 44 | 11 | 33 | 75 % | 42 |
+| garavoce | 24 | 12 | 8 | 4 | 33 % | 0 |
+| ghosttag | 99 | 21 | 18 | 3 | 14 % | 5 |
+| gridsync | 85 | 42 | 27 | 15 | 36 % | 5 |
+| medpanel | 34 | 10 | 3 | 7 | 70 % | 4 |
+| meterlink | 44 | 8 | 1 | 7 | 88 % | 7 |
+| partisafe | 58 | 22 | 14 | 8 | 36 % | 17 |
+| pinvault | 59 | 44 | 25 | 19 | 43 % | 42 |
+| pressguard | 133 | 84 | 33 | 51 | 61 % | 54 |
+| quakenet | 30 | 6 | 1 | 5 | 83 % | 6 |
+| quiettick | 31 | 7 | 2 | 5 | 71 % | 5 |
+| slidestage | 35 | 23 | 1 | 22 | 96 % | 9 |
+| stackwatch | 50 | 24 | 11 | 13 | 54 % | 14 |
+| steadycut | 46 | 34 | 2 | 32 | 94 % | 27 |
+| tidemark | 29 | 11 | 1 | 10 | 91 % | 10 |
+| timecage | 30 | 12 | 2 | 10 | 83 % | 8 |
+| turnkeeper | 61 | 31 | 2 | 29 | 94 % | 24 |
+| undaverde | 173 | 101 | 4 | 97 | 96 % | 100 |
+| underdeck | 82 | 41 | 23 | 18 | 44 % | 36 |
+| vangate | 65 | 29 | 26 | 3 | 10 % | 0 |
+| **All with a host suite** | 1419 | 669 | 247 | 422 | 63 % | 423 |
+| halo | 89 | 53 | 1 | 52 | 98 % | 0 |
+| quakenet | 20 | 12 | 0 | 12 | 100 % | 11 |
+| skypatch | 22 | 10 | 1 | 9 | 90 % | 0 |
+| voltchain | 53 | 33 | 0 | 33 | 100 % | 14 |
+| yubikey | 79 | 25 | 0 | 25 | 100 % | 0 |
+| **All without one** | 263 | 133 | 2 | 131 | 98 % | 25 |
+<!-- twin table: end -->
+
+Would a build and a unit-test suite on the host have been enough to grade these tasks? On 1 January 2027 the records held 669
+refused runs on scenarios that have such a suite. In 422 of them (63 %) the firmware built, every host test was green, and only the
+emulated run refused it; 216 of 751 sessions met this at least once. In 423 refusals the participant's own sample of the suite had been
+green just before. The share is highest where the task is about time and the outside world (UndaVerde, SlideStage, TurnKeeper, SteadyCut:
+94 to 96 %) and lowest where it is a state machine or a codec that a host test reaches (VanGate 10 %, GhostTag 14 %, CarpatSat 29 %).
+
+Three cautions. The graders skip the emulation when the host suite is red, so the other 247 say nothing about the twin. A refusal
+is not always the participant's fault: nine of UndaVerde's were a check stricter than its statement, found on 1 January and repaired, and
+VoltChain's first round was refused by a faulty validator. And a stronger host suite would move some runs from one column to the
+other; the numbers describe these suites, which were written to hold what a host can judge. The runs are in
+[judged_runs.csv](data/judged_runs.csv), counted by [twin_adds.py](tools/twin_adds.py); 196 judged runs from before the loss of
+December have no result file any more and are missing.
 
 ### What they got stuck on
 
@@ -342,7 +394,7 @@ share the limits of students [@li2026can]. There is counter-evidence for the *or
 [@acquaye2026take], [@xiao2024llms], which this study cannot use without human data.
 
 Studies with people have a mean SUS of about 70, and fewer than 5 % of them a mean below 50
-[@bangor2009determining]. The means here (68.8 and 39.4) must not be read against that benchmark,
+[@bangor2009determining]. The means here (68.9 and 39.4) must not be read against that benchmark,
 because no validation of the scale with simulated respondents was found. The usual estimates of how many
 participants find how many problems assume independent sessions [@schmettow2012sample] and vary widely
 even with people [@faulkner2003beyond]; sessions with one model are not independent.
@@ -361,4 +413,4 @@ even with people [@faulkner2003beyond]; sessions with one model are not independ
 | 8 | PressGuard round 1 | five sessions, one running (L:2521-2530) | **six** (P/pressguard:15-22) | The ledger entry is an interim state |
 
 The 16 round means of SUS that the READMEs state as "mean SUS" agree with the recomputed values; the
-943 recorded SUS scores all equal the scores recomputed from the answers.
+955 recorded SUS scores all equal the scores recomputed from the answers.

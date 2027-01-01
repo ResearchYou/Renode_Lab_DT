@@ -135,8 +135,9 @@
 | undaverde | `uv18-l1` | 2026-12-31 | 6 | 6 | 0 | 63.8 | 73.3 | 0 | 2 |
 | undaverde | `uv18-l2` | 2026-12-31 | 6 | 6 | 0 | 63.9 | 60.4 | 0 | 1 |
 | undaverde | `uv18-l3` | 2026-12-31 | 6 | 6 | 0 | 44.9 | 66.2 | 1 in 1 | 2 |
-| undaverde | `uv20-l2` | 2027-01-01 | 5 | 5 | 0 | 40 | 67.5 | 0 | 2 |
-| undaverde | `uv20-l1` | 2027-01-01 | 1 | 1 | 0 | 80 | 77.5 | 0 | 0 |
+| undaverde | `uv20-l2` | 2027-01-01 | 6 | 6 | 0 | 53.3 | 66.7 | 0 | 3 |
+| undaverde | `uv20-l1` | 2027-01-01 | 6 | 6 | 0 | 71.8 | 79.2 | 0 | 5 |
+| undaverde | `uv20-l3` | 2027-01-01 | 6 | 6 | 0 | 54.7 | 72.1 | 0 | 1 |
 | underdeck | `qd05` | 2026-12-24 | 6 | 3~ | 0 | <= 184 | 51.7 | 3 in 2 | 0 |
 | underdeck | `o15-l1` | 2026-12-28 | 6 | 6 | 0 | 35.7 | 75.8 | 0 | 3 |
 | underdeck | `o15-l2` | 2026-12-28 | 6 | 6 | 0 | 19.4 | 74.6 | 0 | 5 |
@@ -169,11 +170,11 @@
 | yubikey | `yk20-l3` | 2026-12-31 | 6 | 6 | 0 | 24.4 | 75.0 | 0 | 3 |
 | yubikey | `yk20-l2` | 2026-12-31 | 6 | 6 | 0 | 15.9 | 80.0 | 0 | 4 |
 | yubikey | `yk20-l4` | 2026-12-31 | 6 | 6 | 0 | 9.8 | 68.8 | 2 in 1 | 2 |
-| **all** | 163 rounds |  | 945 (12 red) | 881~ | 16 | <= 45.9 (n=896) | 67.4 | 198 in 84 | 486 |
+| **all** | 164 rounds |  | 957 (12 red) | 893~ | 16 | <= 46 (n=908) | 67.5 | 198 in 84 | 493 |
 
-Totals: 945 sessions in 163 rounds, 897 passed (881 in budget, 16 in overrun), 48 did not pass; 486 passed at the first counted run; 198 hints in 84 sessions; 12 red-team sessions.
+Totals: 957 sessions in 164 rounds, 909 passed (893 in budget, 16 in overrun), 48 did not pass; 493 passed at the first counted run; 198 hints in 84 sessions; 12 red-team sessions.
 
-SUS recomputed from the answers for 943 sessions; 0 differ from the recorded score.
+SUS recomputed from the answers for 955 sessions; 0 differ from the recorded score.
 
 ## Per scenario
 
@@ -202,7 +203,7 @@ SUS recomputed from the answers for 943 sessions; 0 differ from the recorded sco
 | tidemark | 18 | 18 | 0 | 44 | 70.8 | 3 in 1 | 11 |
 | timecage | 18 | 18 | 0 | 39.4 | 65.1 | 9 in 3 | 10 |
 | turnkeeper | 30 | 28 | 2 | 70 | 67.8 | 10 in 4 | 16 |
-| undaverde | 60 | 60 | 0 | 59.9 | 66.3 | 15 in 5 | 18 |
+| undaverde | 72 | 72 | 0 | 59.9 | 67.6 | 15 in 5 | 25 |
 | underdeck | 42 | 39~ | 0 | <= 36 | 69.8 | 5 in 3 | 24 |
 | vangate | 36 | 35 | 1 | 40.6 | 71.6 | 2 in 1 | 18 |
 | voltchain | 24 | 20~ | 0 | <= 57 | 60.2 | 3 in 3 | 6 |
@@ -216,22 +217,22 @@ SUS recomputed from the answers for 943 sessions; 0 differ from the recorded sco
 |---|---|---|---|---|---|---|---|
 | instructor-review | 12 | 7~ | 0 | <= 123 | 60.4 | 10 in 3 | 0 |
 | red-team | 12 (12 red) | 7~ | 0 | <= 146.7 | 61.0 | 6 in 3 | 0 |
-| solve | 921 | 867~ | 16 | <= 44.8 (n=882) | 67.6 | 182 in 78 | 486 |
+| solve | 933 | 879~ | 16 | <= 45.7 (n=894) | 67.7 | 182 in 78 | 493 |
 
 ## Per persona
 
 | Persona | Sessions | Passed in budget | Passed in overrun | Median minutes at pass | Mean SUS | Hints | First-run passes |
 |---|---|---|---|---|---|---|---|
 | alex-marin | 12 (12 red) | 7~ | 0 | <= 146.7 | 61.0 | 6 in 3 | 0 |
-| ana-georgescu | 148 | 145~ | 1 | <= 32 | 78.5 | 8 in 5 | 100 |
-| andrei-ionescu | 149 | 148~ | 1 | <= 33.4 | 70.9 | 10 in 6 | 98 |
-| cristian-neagu | 147 | 144~ | 0 | <= 36.4 | 70.9 | 20 in 9 | 75 |
-| darius-stan | 150 | 138~ | 6 | <= 70 | 55.0 | 76 in 30 | 57 |
+| ana-georgescu | 150 | 147~ | 1 | <= 32.2 | 78.5 | 8 in 5 | 101 |
+| andrei-ionescu | 151 | 150~ | 1 | <= 33.4 | 71.1 | 10 in 6 | 99 |
+| cristian-neagu | 149 | 146~ | 0 | <= 36.8 | 70.9 | 20 in 9 | 76 |
+| darius-stan | 151 | 139~ | 6 | <= 69 | 55.0 | 76 in 30 | 57 |
 | elena-vasilescu | 12 | 6~ | 0 | <= 329 | 55.6 | 2 in 1 | 6 |
-| ioana-popescu | 157 | 143~ | 4 | <= 70.4 (n=146) | 66.7 | 24 in 9 | 63 |
+| ioana-popescu | 159 | 145~ | 4 | <= 70.4 (n=148) | 66.8 | 24 in 9 | 64 |
 | mihai-dumitrescu | 12 | 8~ | 0 | <= 210.3 | 61.5 | 9 in 4 | 6 |
 | radu-constantinescu | 12 | 7~ | 0 | <= 123 | 60.4 | 10 in 3 | 0 |
-| sofia-martins | 146 | 135~ | 4 | <= 63.3 | 65.2 | 33 in 14 | 81 |
+| sofia-martins | 149 | 138~ | 4 | <= 63.3 | 65.2 | 33 in 14 | 84 |
 
 ## Sessions that did not pass
 

@@ -1,0 +1,1683 @@
+scenario,image,session,run,passed,suite,refused_by,local_check,failed
+aqualine,aql10,aql10--ana-georgescu--20261223T113805Z,1,1,1,,green,
+aqualine,aql10,aql10--andrei-ionescu--20261223T113802Z,1,1,1,,,
+aqualine,aql10,aql10--cristian-neagu--20261223T113808Z,1,1,1,,,
+aqualine,aql10,aql10--darius-stan--20261223T113814Z,1,0,1,twin,,dose-response
+aqualine,aql10,aql10--darius-stan--20261223T113814Z,2,1,1,,,
+aqualine,aql10,aql10--ioana-popescu--20261223T113811Z,1,0,1,twin,,alarm-word dose-response level-band turbidity-interlock
+aqualine,aql10,aql10--ioana-popescu--20261223T113811Z,2,0,1,twin,,alarm-word chlorine-band dose-response turbidity-interlock
+aqualine,aql10,aql10--ioana-popescu--20261223T113811Z,3,0,1,twin,,dose-response
+aqualine,aql10,aql10--ioana-popescu--20261223T113811Z,4,1,1,,,
+aqualine,aql10,aql10--sofia-martins--20261223T113817Z,1,0,1,twin,,alarm-word dose-response level-band turbidity-interlock
+aqualine,aql10,aql10--sofia-martins--20261223T113817Z,2,0,1,twin,,alarm-word chlorine-band dose-response turbidity-interlock
+aqualine,aql10,aql10--sofia-martins--20261223T113817Z,3,0,1,twin,,dose-response
+aqualine,aql10,aql10--sofia-martins--20261223T113817Z,4,1,1,,,
+aqualine,aql13c,aql13c--ana-georgescu--20261224T043609Z,1,1,1,,green,
+aqualine,aql13c,aql13c--andrei-ionescu--20261224T042813Z,1,1,1,,green,
+aqualine,aql13c,aql13c--cristian-neagu--20261224T043619Z,1,1,1,,green,
+aqualine,aql13c,aql13c--darius-stan--20261224T042816Z,1,1,1,,green,
+aqualine,aql13c,aql13c--ioana-popescu--20261224T043949Z,1,1,1,,green,
+aqualine,aql13c,aql13c--sofia-martins--20261224T044019Z,1,1,1,,green,
+aqualine,aql15,aql15--ana-georgescu--20261224T173931Z,1,1,1,,green,
+aqualine,aql15,aql15--andrei-ionescu--20261224T173923Z,1,1,1,,,
+aqualine,aql15,aql15--cristian-neagu--20261224T174400Z,1,1,1,,green,
+aqualine,aql15,aql15--darius-stan--20261224T174628Z,1,1,1,,green,
+aqualine,aql15,aql15--ioana-popescu--20261224T174917Z,1,1,1,,green,
+aqualine,aql15,aql15--sofia-martins--20261224T175105Z,1,1,1,,green,
+aqualine,aql21,aql21--ana-georgescu--20261226T034057Z,1,1,1,,green,
+aqualine,aql21,aql21--andrei-ionescu--20261226T034425Z,1,1,1,,green,
+aqualine,aql21,aql21--cristian-neagu--20261226T034453Z,1,1,1,,green,
+aqualine,aql21,aql21--darius-stan--20261226T034049Z,1,1,1,,green,
+aqualine,aql21,aql21--ioana-popescu--20261226T034821Z,1,1,1,,green,
+aqualine,aql21,aql21--sofia-martins--20261226T034829Z,1,1,1,,green,
+aqualine,aql22,aql22--ana-georgescu--20261229T034500Z,1,1,1,,green,
+aqualine,aql22,aql22--andrei-ionescu--20261229T034809Z,1,1,1,,green,
+aqualine,aql22,aql22--cristian-neagu--20261229T034836Z,1,1,1,,green,
+aqualine,aql22,aql22--darius-stan--20261229T034452Z,1,1,1,,green,
+aqualine,aql22,aql22--ioana-popescu--20261229T035124Z,1,1,1,,green,
+aqualine,aql22,aql22--sofia-martins--20261229T035152Z,1,1,1,,green,
+aqualine,aql24,aql24--ana-georgescu--20261230T045431Z,1,1,1,,green,
+aqualine,aql24,aql24--andrei-ionescu--20261230T050119Z,1,1,1,,green,
+aqualine,aql24,aql24--cristian-neagu--20261230T050347Z,1,1,1,,green,
+aqualine,aql24,aql24--darius-stan--20261230T045423Z,1,1,1,,green,
+aqualine,aql24,aql24--ioana-popescu--20261230T050915Z,1,1,1,,green,
+aqualine,aql24,aql24--sofia-martins--20261230T051204Z,1,1,1,,green,
+aqualine,aql26-l1,aql26-l1--ana-georgescu--20261230T224637Z,1,1,1,,green,
+aqualine,aql26-l1,aql26-l1--andrei-ionescu--20261230T225106Z,1,1,1,,green,
+aqualine,aql26-l1,aql26-l1--cristian-neagu--20261230T225133Z,1,1,1,,green,
+aqualine,aql26-l1,aql26-l1--darius-stan--20261230T224629Z,1,1,1,,green,
+aqualine,aql26-l1,aql26-l1--ioana-popescu--20261230T225602Z,1,1,1,,green,
+aqualine,aql26-l1,aql26-l1--sofia-martins--20261230T225610Z,1,1,1,,green,
+aqualine,aql27-l1,aql27-l1--ana-georgescu--20261231T055908Z,1,1,1,,green,
+aqualine,aql27-l1,aql27-l1--andrei-ionescu--20261231T061437Z,1,1,1,,green,
+aqualine,aql27-l1,aql27-l1--cristian-neagu--20261231T061505Z,1,1,1,,green,
+aqualine,aql27-l1,aql27-l1--darius-stan--20261231T055700Z,1,1,1,,green,
+aqualine,aql27-l1,aql27-l1--ioana-popescu--20261231T061853Z,1,1,1,,green,
+aqualine,aql27-l1,aql27-l1--sofia-martins--20261231T062002Z,1,1,1,,green,
+aqualine,aql27-l2,aql27-l2--ana-georgescu--20261231T054905Z,1,1,1,,green,
+aqualine,aql27-l2,aql27-l2--andrei-ionescu--20261231T055233Z,1,1,1,,green,
+aqualine,aql27-l2,aql27-l2--cristian-neagu--20261231T055602Z,1,1,1,,green,
+aqualine,aql27-l2,aql27-l2--darius-stan--20261231T054555Z,1,1,1,,green,
+aqualine,aql27-l2,aql27-l2--ioana-popescu--20261231T055949Z,1,1,1,,green,
+aqualine,aql27-l2,aql27-l2--sofia-martins--20261231T060257Z,1,1,1,,green,
+cargolog,cl10-l1,cl10-l1--ana-georgescu--20261231T224946Z,1,0,1,host,green,answers build correct durable host-tests image marks program-once run-completes stored torn
+cargolog,cl10-l1,cl10-l1--ana-georgescu--20261231T224946Z,2,1,1,,green,
+cargolog,cl10-l1,cl10-l1--andrei-ionescu--20261231T233545Z,1,1,1,,green,
+cargolog,cl10-l1,cl10-l1--cristian-neagu--20261231T234314Z,1,1,1,,green,
+cargolog,cl10-l1,cl10-l1--darius-stan--20261231T223341Z,1,0,1,host,green,answers build correct durable host-tests image marks program-once run-completes stored torn
+cargolog,cl10-l1,cl10-l1--darius-stan--20261231T223341Z,2,1,1,,green,
+cargolog,cl10-l1,cl10-l1--ioana-popescu--20261231T234642Z,1,0,1,twin,green,answers durable image stored
+cargolog,cl10-l1,cl10-l1--ioana-popescu--20261231T234642Z,2,1,1,,green,
+cargolog,cl10-l1,cl10-l1--sofia-martins--20270101T000109Z,1,1,1,,green,
+cargolog,cl10-l2,cl10-l2--ana-georgescu--20261231T230515Z,1,0,1,twin,,answers double
+cargolog,cl10-l2,cl10-l2--ana-georgescu--20261231T230515Z,2,1,1,,,
+cargolog,cl10-l2,cl10-l2--ana-georgescu--20261231T230515Z,3,1,1,,,
+cargolog,cl10-l2,cl10-l2--andrei-ionescu--20261231T234924Z,1,1,1,,,
+cargolog,cl10-l2,cl10-l2--cristian-neagu--20261231T235535Z,1,0,1,twin,,answers double
+cargolog,cl10-l2,cl10-l2--cristian-neagu--20261231T235535Z,2,1,1,,,
+cargolog,cl10-l2,cl10-l2--darius-stan--20261231T224640Z,1,0,1,twin,,answers double
+cargolog,cl10-l2,cl10-l2--darius-stan--20261231T224640Z,2,0,1,twin,,answers double
+cargolog,cl10-l2,cl10-l2--darius-stan--20261231T224640Z,3,0,1,twin,,answer-time answers correct double durable erases image marks program-once retire stored torn
+cargolog,cl10-l2,cl10-l2--darius-stan--20261231T224640Z,4,1,1,,,
+cargolog,cl10-l2,cl10-l2--ioana-popescu--20261231T235731Z,1,0,1,twin,,answers double
+cargolog,cl10-l2,cl10-l2--ioana-popescu--20261231T235731Z,2,1,1,,,
+cargolog,cl10-l2,cl10-l2--sofia-martins--20270101T000814Z,1,0,1,twin,,answers double
+cargolog,cl10-l2,cl10-l2--sofia-martins--20270101T000814Z,2,0,1,twin,,answer-time answers correct double durable erases image marks program-once retire stored torn
+cargolog,cl10-l2,cl10-l2--sofia-martins--20270101T000814Z,3,1,1,,,
+carpatsat,cs13-l1,cs13-l1--ana-georgescu--20261226T143152Z,1,1,1,,,
+carpatsat,cs13-l1,cs13-l1--andrei-ionescu--20261226T143600Z,1,1,1,,,
+carpatsat,cs13-l1,cs13-l1--cristian-neagu--20261226T143728Z,1,1,1,,,
+carpatsat,cs13-l1,cs13-l1--darius-stan--20261226T143144Z,1,1,1,,,
+carpatsat,cs13-l1,cs13-l1--ioana-popescu--20261226T145237Z,1,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs13-l1,cs13-l1--ioana-popescu--20261226T145237Z,2,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs13-l1,cs13-l1--ioana-popescu--20261226T145237Z,3,1,1,,,
+carpatsat,cs13-l1,cs13-l1--sofia-martins--20261226T145405Z,1,1,1,,,
+carpatsat,cs15-l1,cs15-l1--ana-georgescu--20261228T064502Z,1,1,1,,,
+carpatsat,cs15-l1,cs15-l1--andrei-ionescu--20261228T064710Z,1,1,1,,,
+carpatsat,cs15-l1,cs15-l1--cristian-neagu--20261228T064742Z,1,1,1,,,
+carpatsat,cs15-l1,cs15-l1--darius-stan--20261228T064454Z,1,1,1,,,
+carpatsat,cs15-l1,cs15-l1--ioana-popescu--20261228T065006Z,1,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs15-l1,cs15-l1--ioana-popescu--20261228T065006Z,2,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs15-l1,cs15-l1--ioana-popescu--20261228T065006Z,3,1,1,,,
+carpatsat,cs15-l1,cs15-l1--sofia-martins--20261228T065034Z,1,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs15-l1,cs15-l1--sofia-martins--20261228T065034Z,2,1,1,,,
+carpatsat,cs15-l2,cs15-l2--ana-georgescu--20261228T065736Z,1,0,1,host,,adcs-recovery bus-discipline commands-accepted commands-refused energy-floor hk-packets hk-truth latch-up mode-logic native-tests payload-yield power-cut run-completes safe-mode
+carpatsat,cs15-l2,cs15-l2--ana-georgescu--20261228T065736Z,2,1,1,,,
+carpatsat,cs15-l2,cs15-l2--andrei-ionescu--20261228T070425Z,1,0,1,host,,adcs-recovery bus-discipline commands-accepted commands-refused energy-floor hk-packets hk-truth latch-up mode-logic native-tests payload-yield power-cut run-completes safe-mode
+carpatsat,cs15-l2,cs15-l2--andrei-ionescu--20261228T070425Z,2,0,1,host,,adcs-recovery bus-discipline commands-accepted commands-refused energy-floor hk-packets hk-truth latch-up mode-logic native-tests payload-yield power-cut run-completes safe-mode
+carpatsat,cs15-l2,cs15-l2--andrei-ionescu--20261228T070425Z,3,0,1,twin,,latch-up payload-yield
+carpatsat,cs15-l2,cs15-l2--andrei-ionescu--20261228T070425Z,4,0,1,host,,adcs-recovery bus-discipline commands-accepted commands-refused energy-floor hk-packets hk-truth latch-up mode-logic native-tests payload-yield power-cut run-completes safe-mode
+carpatsat,cs15-l2,cs15-l2--andrei-ionescu--20261228T070425Z,5,1,1,,,
+carpatsat,cs15-l2,cs15-l2--cristian-neagu--20261228T070653Z,1,0,1,host,,adcs-recovery bus-discipline commands-accepted commands-refused energy-floor hk-packets hk-truth latch-up mode-logic native-tests payload-yield power-cut run-completes safe-mode
+carpatsat,cs15-l2,cs15-l2--cristian-neagu--20261228T070653Z,2,0,1,twin,,latch-up
+carpatsat,cs15-l2,cs15-l2--cristian-neagu--20261228T070653Z,3,1,1,,,
+carpatsat,cs15-l2,cs15-l2--darius-stan--20261228T065728Z,1,0,1,host,,adcs-recovery bus-discipline commands-accepted commands-refused energy-floor hk-packets hk-truth latch-up mode-logic native-tests payload-yield power-cut run-completes safe-mode
+carpatsat,cs15-l2,cs15-l2--darius-stan--20261228T065728Z,2,1,1,,,
+carpatsat,cs15-l2,cs15-l2--ioana-popescu--20261228T071621Z,1,0,1,host,,adcs-recovery bus-discipline commands-accepted commands-refused energy-floor hk-packets hk-truth latch-up mode-logic native-tests payload-yield power-cut run-completes safe-mode
+carpatsat,cs15-l2,cs15-l2--ioana-popescu--20261228T071621Z,2,0,1,host,,adcs-recovery bus-discipline commands-accepted commands-refused energy-floor hk-packets hk-truth latch-up mode-logic native-tests payload-yield power-cut run-completes safe-mode
+carpatsat,cs15-l2,cs15-l2--ioana-popescu--20261228T071621Z,3,1,1,,,
+carpatsat,cs15-l2,cs15-l2--sofia-martins--20261228T071949Z,1,0,1,host,,adcs-recovery bus-discipline commands-accepted commands-refused energy-floor hk-packets hk-truth latch-up mode-logic native-tests payload-yield power-cut run-completes safe-mode
+carpatsat,cs15-l2,cs15-l2--sofia-martins--20261228T071949Z,2,1,1,,,
+carpatsat,cs16-l2,cs16-l2--ana-georgescu--20261230T103945Z,1,1,1,,,
+carpatsat,cs16-l2,cs16-l2--andrei-ionescu--20261230T103953Z,1,1,1,,,
+carpatsat,cs16-l2,cs16-l2--cristian-neagu--20261230T104402Z,1,0,1,twin,,adcs-recovery commands-accepted commands-refused hk-truth latch-up mode-logic power-cut
+carpatsat,cs16-l2,cs16-l2--cristian-neagu--20261230T104402Z,2,0,1,twin,,latch-up
+carpatsat,cs16-l2,cs16-l2--cristian-neagu--20261230T104402Z,3,0,1,twin,,latch-up
+carpatsat,cs16-l2,cs16-l2--cristian-neagu--20261230T104402Z,4,1,1,,,
+carpatsat,cs16-l2,cs16-l2--darius-stan--20261230T103937Z,1,0,1,twin,,latch-up
+carpatsat,cs16-l2,cs16-l2--darius-stan--20261230T103937Z,2,1,1,,,
+carpatsat,cs16-l2,cs16-l2--ioana-popescu--20261230T104549Z,1,1,1,,,
+carpatsat,cs16-l2,cs16-l2--sofia-martins--20261230T104717Z,1,1,1,,,
+carpatsat,cs17-l1,cs17-l1--ana-georgescu--20261230T230148Z,1,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs17-l1,cs17-l1--ana-georgescu--20261230T230148Z,2,1,1,,,
+carpatsat,cs17-l1,cs17-l1--andrei-ionescu--20261230T230517Z,1,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs17-l1,cs17-l1--andrei-ionescu--20261230T230517Z,2,1,1,,,
+carpatsat,cs17-l1,cs17-l1--cristian-neagu--20261230T230545Z,1,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs17-l1,cs17-l1--cristian-neagu--20261230T230545Z,2,1,1,,,
+carpatsat,cs17-l1,cs17-l1--darius-stan--20261230T230140Z,1,1,1,,,
+carpatsat,cs17-l1,cs17-l1--ioana-popescu--20261230T230933Z,1,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs17-l1,cs17-l1--ioana-popescu--20261230T230933Z,2,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs17-l1,cs17-l1--ioana-popescu--20261230T230933Z,3,1,1,,,
+carpatsat,cs17-l1,cs17-l1--sofia-martins--20261230T231001Z,1,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs17-l1,cs17-l1--sofia-martins--20261230T231001Z,2,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs17-l1,cs17-l1--sofia-martins--20261230T231001Z,3,1,1,,,
+carpatsat,cs17-l2,cs17-l2--ana-georgescu--20261230T231620Z,1,1,1,,,
+carpatsat,cs17-l2,cs17-l2--andrei-ionescu--20261230T232429Z,1,1,1,,,
+carpatsat,cs17-l2,cs17-l2--cristian-neagu--20261230T232617Z,1,1,1,,,
+carpatsat,cs17-l2,cs17-l2--darius-stan--20261230T231612Z,1,0,1,twin,,adcs-recovery hk-truth
+carpatsat,cs17-l2,cs17-l2--darius-stan--20261230T231612Z,2,1,1,,,
+carpatsat,cs17-l2,cs17-l2--ioana-popescu--20261230T232945Z,1,0,1,twin,,adcs-recovery hk-truth latch-up payload-yield
+carpatsat,cs17-l2,cs17-l2--ioana-popescu--20261230T232945Z,2,1,1,,,
+carpatsat,cs17-l2,cs17-l2--sofia-martins--20261230T233113Z,1,1,1,,,
+carpatsat,cs19-l1,cs19-l1--ana-georgescu--20261231T122041Z,1,1,1,,,
+carpatsat,cs19-l1,cs19-l1--andrei-ionescu--20261231T122430Z,1,1,1,,,
+carpatsat,cs19-l1,cs19-l1--cristian-neagu--20261231T122518Z,1,0,1,host,,build bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs19-l1,cs19-l1--cristian-neagu--20261231T122518Z,2,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs19-l1,cs19-l1--cristian-neagu--20261231T122518Z,3,1,1,,,
+carpatsat,cs19-l1,cs19-l1--darius-stan--20261231T121132Z,1,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs19-l1,cs19-l1--darius-stan--20261231T121132Z,2,0,1,host,,bus-discipline commands-accepted commands-refused hk-packets hk-truth mode-logic native-tests run-completes safe-mode
+carpatsat,cs19-l1,cs19-l1--darius-stan--20261231T121132Z,3,1,1,,,
+carpatsat,cs19-l1,cs19-l1--ioana-popescu--20261231T122847Z,1,1,1,,,
+carpatsat,cs19-l1,cs19-l1--sofia-martins--20261231T123215Z,1,1,1,,,
+carpatsat,cs19-l2,cs19-l2--ana-georgescu--20261231T123630Z,1,0,1,twin,,adcs-recovery hk-truth
+carpatsat,cs19-l2,cs19-l2--ana-georgescu--20261231T123630Z,2,1,1,,,
+carpatsat,cs19-l2,cs19-l2--andrei-ionescu--20261231T124139Z,1,1,1,,,
+carpatsat,cs19-l2,cs19-l2--cristian-neagu--20261231T130230Z,1,1,1,,,
+carpatsat,cs19-l2,cs19-l2--darius-stan--20261231T123623Z,1,1,1,,,
+carpatsat,cs19-l2,cs19-l2--ioana-popescu--20261231T130818Z,1,0,1,twin,,adcs-recovery hk-truth latch-up payload-yield
+carpatsat,cs19-l2,cs19-l2--ioana-popescu--20261231T130818Z,2,1,1,,,
+carpatsat,cs19-l2,cs19-l2--sofia-martins--20261231T131827Z,1,1,1,,,
+coldgate,cg12-l1,cg12-l1--ana-georgescu--20261226T123634Z,1,0,1,host,green,broken-reply build bus-timing mbap native-tests no-answer own-answer replies rtu-request run-completes two-clients
+coldgate,cg12-l1,cg12-l1--ana-georgescu--20261226T123634Z,2,1,1,,green,
+coldgate,cg12-l1,cg12-l1--andrei-ionescu--20261226T124142Z,1,1,1,,green,
+coldgate,cg12-l1,cg12-l1--cristian-neagu--20261226T124430Z,1,1,1,,green,
+coldgate,cg12-l1,cg12-l1--darius-stan--20261226T123626Z,1,0,1,host,green,broken-reply build bus-timing mbap native-tests no-answer own-answer replies rtu-request run-completes two-clients
+coldgate,cg12-l1,cg12-l1--darius-stan--20261226T123626Z,2,0,1,host,green,broken-reply build bus-timing mbap native-tests no-answer own-answer replies rtu-request run-completes two-clients
+coldgate,cg12-l1,cg12-l1--darius-stan--20261226T123626Z,3,1,1,,green,
+coldgate,cg12-l1,cg12-l1--ioana-popescu--20261226T125019Z,1,0,1,host,green,broken-reply build bus-timing mbap native-tests no-answer own-answer replies rtu-request run-completes two-clients
+coldgate,cg12-l1,cg12-l1--ioana-popescu--20261226T125019Z,2,1,1,,green,
+coldgate,cg12-l1,cg12-l1--sofia-martins--20261226T125107Z,1,1,1,,green,
+coldgate,cg12-l2,cg12-l2--ana-georgescu--20261226T130709Z,1,1,1,,,
+coldgate,cg12-l2,cg12-l2--andrei-ionescu--20261226T131958Z,1,1,1,,,
+coldgate,cg12-l2,cg12-l2--cristian-neagu--20261226T132026Z,1,1,1,,,
+coldgate,cg12-l2,cg12-l2--darius-stan--20261226T130701Z,1,1,1,,,
+coldgate,cg12-l2,cg12-l2--ioana-popescu--20261226T132815Z,1,0,1,twin,,queue
+coldgate,cg12-l2,cg12-l2--ioana-popescu--20261226T132815Z,2,1,1,,,
+coldgate,cg12-l2,cg12-l2--sofia-martins--20261226T132943Z,1,1,1,,,
+coldgate,cg15-l1,cg15-l1--ana-georgescu--20261228T181818Z,1,1,1,,green,
+coldgate,cg15-l1,cg15-l1--andrei-ionescu--20261228T182247Z,1,1,1,,green,
+coldgate,cg15-l1,cg15-l1--cristian-neagu--20261228T182535Z,1,1,1,,green,
+coldgate,cg15-l1,cg15-l1--darius-stan--20261228T181811Z,1,0,1,host,,broken-reply bus-timing mbap native-tests no-answer own-answer replies rtu-request run-completes two-clients
+coldgate,cg15-l1,cg15-l1--darius-stan--20261228T181811Z,2,0,1,twin,green,broken-reply bus-timing mbap no-answer own-answer replies rtu-request two-clients
+coldgate,cg15-l1,cg15-l1--darius-stan--20261228T181811Z,3,1,1,,green,
+coldgate,cg15-l1,cg15-l1--ioana-popescu--20261228T182824Z,1,1,1,,green,
+coldgate,cg15-l1,cg15-l1--sofia-martins--20261228T182933Z,1,1,1,,green,
+coldgate,cg15-l2,cg15-l2--ana-georgescu--20261228T183611Z,1,1,1,,,
+coldgate,cg15-l2,cg15-l2--andrei-ionescu--20261228T184039Z,1,1,1,,,
+coldgate,cg15-l2,cg15-l2--cristian-neagu--20261228T184328Z,1,1,1,,,
+coldgate,cg15-l2,cg15-l2--darius-stan--20261228T183603Z,1,0,1,twin,,queue
+coldgate,cg15-l2,cg15-l2--darius-stan--20261228T183603Z,2,1,1,,,
+coldgate,cg15-l2,cg15-l2--ioana-popescu--20261228T184536Z,1,0,1,twin,,bad-requests broadcast queue
+coldgate,cg15-l2,cg15-l2--ioana-popescu--20261228T184536Z,2,0,1,twin,,broadcast queue
+coldgate,cg15-l2,cg15-l2--ioana-popescu--20261228T184536Z,3,1,1,,,
+coldgate,cg15-l2,cg15-l2--sofia-martins--20261228T184744Z,1,1,1,,,
+drift,ps10,ps10--ana-georgescu--20261228T093323Z,1,0,1,host,green,comm-benign comm-classify curtain-share curtain-stop estop-reset mute-and-return native-suite production two-hand
+drift,ps10,ps10--ana-georgescu--20261228T093323Z,2,0,1,twin,green,production two-hand
+drift,ps10,ps10--ana-georgescu--20261228T093323Z,3,0,1,host,green,native-suite production two-hand
+drift,ps10,ps10--ana-georgescu--20261228T093323Z,4,0,1,host,green,comm-classify native-suite production two-hand
+drift,ps10,ps10--ana-georgescu--20261228T093323Z,5,0,1,twin,green,production
+drift,ps10,ps10--ana-georgescu--20261228T093323Z,6,1,1,,green,
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,1,0,1,twin,green,boot-ready channel-loss comm-benign curtain-share curtain-stop production two-hand valve-monitor
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,2,0,1,twin,green,curtain-share curtain-stop estop-reset mute-and-return production two-hand
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,3,0,1,twin,green,input-discrepancy production two-hand
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,4,0,1,twin,green,channel-loss production two-hand
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,5,0,1,twin,green,channel-loss comm-classify production two-hand
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,6,0,1,host,green,native-suite production
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,7,0,1,twin,green,production
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,8,0,1,twin,green,mute-and-return production
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,9,0,1,twin,green,production
+drift,ps10,ps10--andrei-ionescu--20261228T104957Z,10,1,1,,green,
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,1,0,1,host,,boot-ready channel-loss comm-classify comm-detect curtain-share curtain-stop hmi-no-motion input-discrepancy native-suite production two-hand valve-monitor
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,2,0,1,twin,green,comm-benign curtain-share curtain-stop estop-reset mute-and-return production two-hand
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,3,0,1,twin,green,production two-hand
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,4,0,1,twin,green,production two-hand
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,5,0,1,twin,green,production two-hand
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,6,0,1,twin,green,production
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,7,0,1,twin,green,curtain-share curtain-stop estop-reset input-discrepancy production two-hand
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,8,0,1,twin,green,production two-hand
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,9,0,1,twin,green,curtain-share curtain-stop estop-reset input-discrepancy production two-hand
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,10,0,1,twin,green,input-discrepancy
+drift,ps10,ps10--cristian-neagu--20261228T121012Z,11,1,1,,green,
+drift,ps10,ps10--darius-stan--20261228T093315Z,1,0,1,twin,green,curtain-share curtain-stop estop-reset mute-and-return production two-hand
+drift,ps10,ps10--darius-stan--20261228T093315Z,2,0,1,twin,green,production two-hand
+drift,ps10,ps10--darius-stan--20261228T093315Z,3,0,1,twin,green,production two-hand
+drift,ps10,ps10--darius-stan--20261228T093315Z,4,0,1,host,green,comm-classify native-suite production two-hand
+drift,ps10,ps10--darius-stan--20261228T093315Z,5,0,1,host,green,native-suite production two-hand
+drift,ps10,ps10--darius-stan--20261228T093315Z,6,0,1,host,green,comm-classify native-suite production two-hand
+drift,ps10,ps10--darius-stan--20261228T093315Z,7,0,1,host,green,comm-classify input-discrepancy native-suite production two-hand
+drift,ps10,ps10--darius-stan--20261228T093315Z,8,0,1,twin,green,production two-hand
+drift,ps10,ps10--darius-stan--20261228T093315Z,9,0,1,host,green,comm-benign native-suite production
+drift,ps10,ps10--darius-stan--20261228T093315Z,10,0,1,twin,green,mute-and-return production
+drift,ps10,ps10--darius-stan--20261228T093315Z,11,0,1,twin,green,production two-hand
+drift,ps10,ps10--darius-stan--20261228T093315Z,12,0,1,twin,green,production
+drift,ps10,ps10--darius-stan--20261228T093315Z,13,1,1,,green,
+drift,ps10,ps10--ioana-popescu--20261228T134422Z,1,0,1,twin,green,curtain-share curtain-stop estop-reset mute-and-return production two-hand
+drift,ps10,ps10--ioana-popescu--20261228T134422Z,2,0,1,twin,green,production two-hand
+drift,ps10,ps10--ioana-popescu--20261228T134422Z,3,0,1,twin,green,production two-hand
+drift,ps10,ps10--sofia-martins--20261228T145758Z,1,0,1,host,red,boot-ready channel-loss comm-benign comm-classify comm-detect curtain-share curtain-stop hmi-no-motion input-discrepancy native-suite production two-hand valve-monitor
+drift,ps10,ps10--sofia-martins--20261228T145758Z,2,0,1,twin,green,input-discrepancy production two-hand
+drift,ps10,ps10--sofia-martins--20261228T145758Z,3,0,1,twin,green,production two-hand
+drift,ps10,ps10--sofia-martins--20261228T145758Z,4,0,1,twin,green,channel-loss production two-hand
+drift,ps10,ps10--sofia-martins--20261228T145758Z,5,0,1,twin,green,mute-and-return production
+drift,ps10,ps10--sofia-martins--20261228T145758Z,6,1,1,,green,
+garavoce,gv04-l1,gv04-l1--ana-georgescu--20261226T073400Z,1,1,1,,,
+garavoce,gv04-l1,gv04-l1--andrei-ionescu--20261226T073628Z,1,0,1,host,,block-deadline filter-accuracy hum-rejection idle-noise loud-passage native-tests run-completes stream-order whine-rejection
+garavoce,gv04-l1,gv04-l1--andrei-ionescu--20261226T073628Z,2,1,1,,,
+garavoce,gv04-l1,gv04-l1--cristian-neagu--20261226T073836Z,1,0,1,host,,block-deadline filter-accuracy hum-rejection idle-noise loud-passage native-tests run-completes stream-order whine-rejection
+garavoce,gv04-l1,gv04-l1--cristian-neagu--20261226T073836Z,2,1,1,,,
+garavoce,gv04-l1,gv04-l1--darius-stan--20261226T073352Z,1,0,1,host,,block-deadline filter-accuracy hum-rejection idle-noise loud-passage native-tests run-completes stream-order whine-rejection
+garavoce,gv04-l1,gv04-l1--darius-stan--20261226T073352Z,2,0,1,host,,block-deadline filter-accuracy hum-rejection idle-noise loud-passage native-tests run-completes stream-order whine-rejection
+garavoce,gv04-l1,gv04-l1--darius-stan--20261226T073352Z,3,0,1,host,,block-deadline filter-accuracy hum-rejection idle-noise loud-passage native-tests run-completes stream-order whine-rejection
+garavoce,gv04-l1,gv04-l1--darius-stan--20261226T073352Z,4,0,1,twin,,block-deadline filter-accuracy hum-rejection idle-noise loud-passage stream-order whine-rejection
+garavoce,gv04-l1,gv04-l1--darius-stan--20261226T073352Z,5,1,1,,,
+garavoce,gv04-l1,gv04-l1--ioana-popescu--20261226T073924Z,1,1,1,,,
+garavoce,gv04-l1,gv04-l1--sofia-martins--20261226T074052Z,1,0,1,host,,block-deadline filter-accuracy hum-rejection idle-noise loud-passage native-tests run-completes stream-order whine-rejection
+garavoce,gv04-l1,gv04-l1--sofia-martins--20261226T074052Z,2,1,1,,,
+garavoce,gv04-l2,gv04-l2--ana-georgescu--20261226T075817Z,1,1,1,,,
+garavoce,gv04-l2,gv04-l2--andrei-ionescu--20261226T080225Z,1,1,1,,,
+garavoce,gv04-l2,gv04-l2--cristian-neagu--20261226T080233Z,1,1,1,,,
+garavoce,gv04-l2,gv04-l2--darius-stan--20261226T075809Z,1,0,1,twin,,clock-loss filter-accuracy gain-ramp hum-rejection loud-passage stream-order whine-rejection
+garavoce,gv04-l2,gv04-l2--darius-stan--20261226T075809Z,2,1,1,,,
+garavoce,gv04-l2,gv04-l2--ioana-popescu--20261226T080522Z,1,0,1,host,,block-deadline clock-loss filter-accuracy gain-ramp hum-rejection idle-noise loud-passage native-tests run-completes stream-order whine-rejection
+garavoce,gv04-l2,gv04-l2--ioana-popescu--20261226T080522Z,2,0,1,twin,,clock-loss filter-accuracy gain-ramp loud-passage stream-order
+garavoce,gv04-l2,gv04-l2--ioana-popescu--20261226T080522Z,3,1,1,,,
+garavoce,gv04-l2,gv04-l2--sofia-martins--20261226T080650Z,1,0,1,host,,block-deadline clock-loss filter-accuracy gain-ramp hum-rejection idle-noise loud-passage native-tests run-completes stream-order whine-rejection
+garavoce,gv04-l2,gv04-l2--sofia-martins--20261226T080650Z,2,0,1,twin,,clock-loss filter-accuracy gain-ramp hum-rejection loud-passage stream-order whine-rejection
+garavoce,gv04-l2,gv04-l2--sofia-martins--20261226T080650Z,3,1,1,,,
+ghosttag,gt17,gt17--elena-vasilescu--20261223T110257Z,1,1,1,,green,
+ghosttag,gt17,gt17--ioana-popescu--20261223T110254Z,1,1,1,,green,
+ghosttag,gt17,gt17--mihai-dumitrescu--20261223T110300Z,1,1,1,,green,
+ghosttag,gt17,gt17--radu-constantinescu--20261223T110303Z,1,0,1,host,,captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite
+ghosttag,gt17,gt17--radu-constantinescu--20261223T110303Z,2,1,1,,green,
+ghosttag,gt17,gt17--radu-constantinescu--20261223T110303Z,3,0,1,twin,green,flash_and_advertising_energy_stays_within_budget
+ghosttag,gt17,gt17--radu-constantinescu--20261223T110303Z,4,0,1,host,green,captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors one_evidence_line_of_each_kind_per_boot power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite unregistered_clone_traffic_is_rejected
+ghosttag,gt17,gt17--radu-constantinescu--20261223T110303Z,5,1,1,,green,
+ghosttag,gt18,gt18--elena-vasilescu--20261223T123850Z,1,1,1,,green,
+ghosttag,gt18,gt18--ioana-popescu--20261223T123853Z,1,1,1,,green,
+ghosttag,gt18,gt18--mihai-dumitrescu--20261223T123856Z,1,1,1,,green,
+ghosttag,gt18,gt18--radu-constantinescu--20261223T123859Z,1,0,1,host,,captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors one_evidence_line_of_each_kind_per_boot power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite unregistered_clone_traffic_is_rejected
+ghosttag,gt18,gt18--radu-constantinescu--20261223T123859Z,2,0,1,twin,green,captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air unregistered_clone_traffic_is_rejected
+ghosttag,gt18,gt18--radu-constantinescu--20261223T123859Z,3,1,1,,green,
+ghosttag,gt18,gt18--radu-constantinescu--20261223T123859Z,4,0,1,host,green,captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air one_evidence_line_of_each_kind_per_boot protocol_persistence_and_endurance_suite unregistered_clone_traffic_is_rejected
+ghosttag,gt19,gt19--elena-vasilescu--20261224T124521Z,1,1,1,,green,
+ghosttag,gt19,gt19--ioana-popescu--20261224T125130Z,1,1,1,,green,
+ghosttag,gt19,gt19--mihai-dumitrescu--20261224T125818Z,1,1,1,,green,
+ghosttag,gt19,gt19--radu-constantinescu--20261224T130347Z,1,0,1,host,,captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors one_evidence_line_of_each_kind_per_boot power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite unregistered_clone_traffic_is_rejected
+ghosttag,gt19,gt19--radu-constantinescu--20261224T130347Z,2,1,1,,green,
+ghosttag,gt19,gt19--radu-constantinescu--20261224T130347Z,3,0,1,twin,green,flash_and_advertising_energy_stays_within_budget
+ghosttag,gt19,gt19--radu-constantinescu--20261224T130347Z,4,1,1,,green,
+ghosttag,gt20,gt20--elena-vasilescu--20261224T193445Z,1,1,1,,green,
+ghosttag,gt20,gt20--ioana-popescu--20261224T195035Z,1,1,1,,green,
+ghosttag,gt20,gt20--mihai-dumitrescu--20261224T201145Z,1,1,1,,green,
+ghosttag,gt20,gt20--radu-constantinescu--20261224T211259Z,1,0,1,host,,captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors one_evidence_line_of_each_kind_per_boot power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite unregistered_clone_traffic_is_rejected
+ghosttag,gt20,gt20--radu-constantinescu--20261224T211259Z,2,1,1,,green,
+ghosttag,gt24,gt24--ana-georgescu--20261226T063245Z,1,1,1,,,
+ghosttag,gt24,gt24--andrei-ionescu--20261226T063933Z,1,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay clean_reboot_and_fresh_tag_store_the_right_lease entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24,gt24--andrei-ionescu--20261226T063933Z,2,1,1,,,
+ghosttag,gt24,gt24--cristian-neagu--20261226T064402Z,1,1,1,,,
+ghosttag,gt24,gt24--darius-stan--20261226T063237Z,1,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay clean_reboot_and_fresh_tag_store_the_right_lease entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24,gt24--darius-stan--20261226T063237Z,2,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay clean_reboot_and_fresh_tag_store_the_right_lease entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24,gt24--darius-stan--20261226T063237Z,3,1,1,,,
+ghosttag,gt24,gt24--ioana-popescu--20261226T064930Z,1,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay clean_reboot_and_fresh_tag_store_the_right_lease entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24,gt24--ioana-popescu--20261226T064930Z,2,1,1,,,
+ghosttag,gt24,gt24--sofia-martins--20261226T065338Z,1,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay clean_reboot_and_fresh_tag_store_the_right_lease entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24,gt24--sofia-martins--20261226T065338Z,2,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay clean_reboot_and_fresh_tag_store_the_right_lease entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24,gt24--sofia-martins--20261226T065338Z,3,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay clean_reboot_and_fresh_tag_store_the_right_lease entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24,gt24--sofia-martins--20261226T065338Z,4,1,1,,,
+ghosttag,gt24-l1,gt24-l1--ana-georgescu--20261226T050809Z,1,1,1,,,
+ghosttag,gt24-l1,gt24-l1--andrei-ionescu--20261226T051157Z,1,1,1,,,
+ghosttag,gt24-l1,gt24-l1--cristian-neagu--20261226T051205Z,1,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air no_firmware_fatal_errors protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24-l1,gt24-l1--cristian-neagu--20261226T051205Z,2,1,1,,,
+ghosttag,gt24-l1,gt24-l1--darius-stan--20261226T050801Z,1,1,1,,,
+ghosttag,gt24-l1,gt24-l1--ioana-popescu--20261226T051554Z,1,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air no_firmware_fatal_errors protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24-l1,gt24-l1--ioana-popescu--20261226T051554Z,2,1,1,,,
+ghosttag,gt24-l1,gt24-l1--sofia-martins--20261226T051922Z,1,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air no_firmware_fatal_errors protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24-l1,gt24-l1--sofia-martins--20261226T051922Z,2,1,1,,,
+ghosttag,gt24-l2,gt24-l2--ana-georgescu--20261226T054126Z,1,1,1,,,
+ghosttag,gt24-l2,gt24-l2--andrei-ionescu--20261226T054835Z,1,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay clean_reboot_and_fresh_tag_store_the_right_lease entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24-l2,gt24-l2--andrei-ionescu--20261226T054835Z,2,0,1,host,,all_observer_gateways_boot captured_authorized_traffic_is_rejected_as_replay clean_reboot_and_fresh_tag_store_the_right_lease entire_authorized_fleet_is_discoverable every_stable_identity_rotates_on_air flash_and_advertising_energy_stays_within_budget no_firmware_fatal_errors power_cut_recovery_never_reuses_a_ratchet_epoch protocol_persistence_and_endurance_suite run-completes unregistered_clone_traffic_is_rejected
+ghosttag,gt24-l2,gt24-l2--andrei-ionescu--20261226T054835Z,3,1,1,,,
+ghosttag,gt24-l2,gt24-l2--cristian-neagu--20261226T055223Z,1,1,1,,,
+ghosttag,gt24-l2,gt24-l2--darius-stan--20261226T054118Z,1,1,1,,,
+ghosttag,gt24-l2,gt24-l2--ioana-popescu--20261226T055751Z,1,1,1,,,
+ghosttag,gt24-l2,gt24-l2--sofia-martins--20261226T060020Z,1,1,1,,,
+ghosttag,gt26,gt26--ana-georgescu--20261228T201320Z,1,1,1,,green,
+ghosttag,gt26,gt26--andrei-ionescu--20261228T202829Z,1,1,1,,green,
+ghosttag,gt26,gt26--cristian-neagu--20261228T203117Z,1,1,1,,green,
+ghosttag,gt26,gt26--darius-stan--20261228T201314Z,1,1,1,,green,
+ghosttag,gt26,gt26--ioana-popescu--20261228T204547Z,1,1,1,,green,
+ghosttag,gt26,gt26--sofia-martins--20261228T204554Z,1,1,1,,green,
+ghosttag,gt26-l1,gt26-l1--ana-georgescu--20261228T185743Z,1,1,1,,green,
+ghosttag,gt26-l1,gt26-l1--andrei-ionescu--20261228T190212Z,1,1,1,,green,
+ghosttag,gt26-l1,gt26-l1--cristian-neagu--20261228T190320Z,1,1,1,,green,
+ghosttag,gt26-l1,gt26-l1--darius-stan--20261228T185735Z,1,1,1,,green,
+ghosttag,gt26-l1,gt26-l1--ioana-popescu--20261228T190828Z,1,1,1,,green,
+ghosttag,gt26-l1,gt26-l1--sofia-martins--20261228T190836Z,1,1,1,,green,
+ghosttag,gt26-l2,gt26-l2--ana-georgescu--20261228T192109Z,1,1,1,,green,
+ghosttag,gt26-l2,gt26-l2--andrei-ionescu--20261228T192915Z,1,1,1,,green,
+ghosttag,gt26-l2,gt26-l2--cristian-neagu--20261228T192943Z,1,1,1,,green,
+ghosttag,gt26-l2,gt26-l2--darius-stan--20261228T192059Z,1,1,1,,green,
+ghosttag,gt26-l2,gt26-l2--ioana-popescu--20261228T193936Z,1,1,1,,green,
+ghosttag,gt26-l2,gt26-l2--sofia-martins--20261228T195441Z,1,1,1,,green,
+ghosttag,gt27-l2,gt27-l2--ana-georgescu--20261229T000521Z,1,1,1,,green,
+ghosttag,gt27-l2,gt27-l2--andrei-ionescu--20261229T001451Z,1,1,1,,green,
+ghosttag,gt27-l2,gt27-l2--cristian-neagu--20261229T001657Z,1,1,1,,green,
+ghosttag,gt27-l2,gt27-l2--darius-stan--20261229T000516Z,1,1,1,,green,
+ghosttag,gt27-l2,gt27-l2--ioana-popescu--20261229T002446Z,1,1,1,,green,
+ghosttag,gt27-l2,gt27-l2--sofia-martins--20261229T002454Z,1,1,1,,green,
+ghosttag,gt28-l1,gt28-l1--ana-georgescu--20270101T051248Z,1,1,1,,green,
+ghosttag,gt28-l1,gt28-l1--andrei-ionescu--20270101T051538Z,1,1,1,,green,
+ghosttag,gt28-l1,gt28-l1--cristian-neagu--20270101T051927Z,1,1,1,,green,
+ghosttag,gt28-l1,gt28-l1--darius-stan--20270101T050920Z,1,1,1,,green,
+ghosttag,gt28-l1,gt28-l1--ioana-popescu--20270101T052553Z,1,1,1,,green,
+ghosttag,gt28-l1,gt28-l1--sofia-martins--20270101T053322Z,1,1,1,,green,
+ghosttag,gt28-l2,gt28-l2--ana-georgescu--20270101T054239Z,1,1,1,,green,
+ghosttag,gt28-l2,gt28-l2--andrei-ionescu--20270101T055152Z,1,1,1,,green,
+ghosttag,gt28-l2,gt28-l2--cristian-neagu--20270101T061004Z,1,1,1,,green,
+ghosttag,gt28-l2,gt28-l2--darius-stan--20270101T053407Z,1,1,1,,green,
+ghosttag,gt28-l2,gt28-l2--ioana-popescu--20270101T061308Z,1,1,1,,green,
+ghosttag,gt28-l2,gt28-l2--sofia-martins--20270101T063140Z,1,1,1,,green,
+ghosttag,gt28-l3,gt28-l3--ana-georgescu--20270101T055353Z,1,1,1,,green,
+ghosttag,gt28-l3,gt28-l3--andrei-ionescu--20270101T060022Z,1,1,1,,green,
+ghosttag,gt28-l3,gt28-l3--cristian-neagu--20270101T060351Z,1,1,1,,green,
+ghosttag,gt28-l3,gt28-l3--darius-stan--20270101T054304Z,1,1,1,,green,
+ghosttag,gt28-l3,gt28-l3--ioana-popescu--20270101T062046Z,1,1,1,,green,
+ghosttag,gt28-l3,gt28-l3--sofia-martins--20270101T062417Z,1,1,1,,green,
+gridsync,gs05-l1,gs05-l1--ana-georgescu--20261226T052619Z,1,1,1,,,
+gridsync,gs05-l1,gs05-l1--andrei-ionescu--20261226T053008Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs05-l1,gs05-l1--andrei-ionescu--20261226T053008Z,2,1,1,,,
+gridsync,gs05-l1,gs05-l1--cristian-neagu--20261226T053336Z,1,1,1,,,
+gridsync,gs05-l1,gs05-l1--darius-stan--20261226T052611Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs05-l1,gs05-l1--darius-stan--20261226T052611Z,2,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs05-l1,gs05-l1--darius-stan--20261226T052611Z,3,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs05-l1,gs05-l1--darius-stan--20261226T052611Z,4,1,1,,,
+gridsync,gs05-l1,gs05-l1--ioana-popescu--20261226T053504Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs05-l1,gs05-l1--ioana-popescu--20261226T053504Z,2,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs05-l1,gs05-l1--ioana-popescu--20261226T053504Z,3,1,1,,,
+gridsync,gs05-l1,gs05-l1--sofia-martins--20261226T053552Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs05-l1,gs05-l1--sofia-martins--20261226T053552Z,2,1,1,,,
+gridsync,gs05-l2,gs05-l2--ana-georgescu--20261226T061036Z,1,1,1,,,
+gridsync,gs05-l2,gs05-l2--andrei-ionescu--20261226T061507Z,1,0,1,host,,accuracy acquire best-master congestion foreign-messages holdover honest-quality native-tests no-step recovery request-rate run-completes thermal
+gridsync,gs05-l2,gs05-l2--andrei-ionescu--20261226T061507Z,2,1,1,,,
+gridsync,gs05-l2,gs05-l2--cristian-neagu--20261226T061812Z,1,0,1,twin,,acquire honest-quality
+gridsync,gs05-l2,gs05-l2--cristian-neagu--20261226T061812Z,2,1,1,,,
+gridsync,gs05-l2,gs05-l2--darius-stan--20261226T061028Z,1,0,1,host,,accuracy acquire best-master congestion foreign-messages holdover honest-quality native-tests no-step recovery request-rate run-completes thermal
+gridsync,gs05-l2,gs05-l2--darius-stan--20261226T061028Z,2,0,1,twin,,accuracy acquire congestion foreign-messages honest-quality recovery thermal
+gridsync,gs05-l2,gs05-l2--darius-stan--20261226T061028Z,3,0,1,twin,,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs05-l2,gs05-l2--darius-stan--20261226T061028Z,4,1,1,,,
+gridsync,gs05-l2,gs05-l2--ioana-popescu--20261226T062101Z,1,0,1,host,,accuracy acquire best-master congestion foreign-messages holdover honest-quality native-tests no-step recovery request-rate run-completes thermal
+gridsync,gs05-l2,gs05-l2--ioana-popescu--20261226T062101Z,2,0,1,host,,accuracy acquire best-master congestion foreign-messages holdover honest-quality native-tests no-step recovery request-rate run-completes thermal
+gridsync,gs05-l2,gs05-l2--ioana-popescu--20261226T062101Z,3,0,1,twin,,accuracy acquire honest-quality recovery
+gridsync,gs05-l2,gs05-l2--ioana-popescu--20261226T062101Z,4,0,1,twin,,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs05-l2,gs05-l2--ioana-popescu--20261226T062101Z,5,1,1,,,
+gridsync,gs05-l2,gs05-l2--sofia-martins--20261226T062229Z,1,0,1,twin,,accuracy acquire best-master congestion foreign-messages honest-quality recovery thermal
+gridsync,gs05-l2,gs05-l2--sofia-martins--20261226T062229Z,2,1,1,,,
+gridsync,gs06-l1,gs06-l1--ana-georgescu--20261226T112641Z,1,1,1,,,
+gridsync,gs06-l1,gs06-l1--andrei-ionescu--20261226T113049Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs06-l1,gs06-l1--andrei-ionescu--20261226T113049Z,2,1,1,,,
+gridsync,gs06-l1,gs06-l1--cristian-neagu--20261226T113217Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs06-l1,gs06-l1--cristian-neagu--20261226T113217Z,2,1,1,,,
+gridsync,gs06-l1,gs06-l1--darius-stan--20261226T112633Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs06-l1,gs06-l1--darius-stan--20261226T112633Z,2,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs06-l1,gs06-l1--darius-stan--20261226T112633Z,3,1,1,,,
+gridsync,gs06-l1,gs06-l1--ioana-popescu--20261226T114005Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs06-l1,gs06-l1--ioana-popescu--20261226T114005Z,2,1,1,,,
+gridsync,gs06-l1,gs06-l1--sofia-martins--20261226T114213Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs06-l1,gs06-l1--sofia-martins--20261226T114213Z,2,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs06-l1,gs06-l1--sofia-martins--20261226T114213Z,3,1,1,,,
+gridsync,gs06-l2,gs06-l2--ana-georgescu--20261226T115816Z,1,0,1,host,,accuracy acquire best-master congestion foreign-messages holdover honest-quality native-tests no-step recovery request-rate run-completes thermal
+gridsync,gs06-l2,gs06-l2--ana-georgescu--20261226T115816Z,2,0,1,twin,,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs06-l2,gs06-l2--ana-georgescu--20261226T115816Z,3,0,1,twin,,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs06-l2,gs06-l2--ana-georgescu--20261226T115816Z,4,1,1,,,
+gridsync,gs06-l2,gs06-l2--andrei-ionescu--20261226T120424Z,1,0,1,twin,,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs06-l2,gs06-l2--andrei-ionescu--20261226T120424Z,2,1,1,,,
+gridsync,gs06-l2,gs06-l2--cristian-neagu--20261226T121113Z,1,0,1,twin,,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs06-l2,gs06-l2--cristian-neagu--20261226T121113Z,2,0,1,twin,,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs06-l2,gs06-l2--cristian-neagu--20261226T121113Z,3,1,1,,,
+gridsync,gs06-l2,gs06-l2--darius-stan--20261226T115808Z,1,0,1,host,,accuracy acquire best-master congestion foreign-messages holdover honest-quality native-tests no-step recovery request-rate run-completes thermal
+gridsync,gs06-l2,gs06-l2--darius-stan--20261226T115808Z,2,0,1,twin,,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs06-l2,gs06-l2--darius-stan--20261226T115808Z,3,1,1,,,
+gridsync,gs06-l2,gs06-l2--ioana-popescu--20261226T121241Z,1,0,1,host,,accuracy acquire best-master congestion foreign-messages holdover honest-quality native-tests no-step recovery request-rate run-completes thermal
+gridsync,gs06-l2,gs06-l2--ioana-popescu--20261226T121241Z,2,0,1,twin,,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs06-l2,gs06-l2--ioana-popescu--20261226T121241Z,3,1,1,,,
+gridsync,gs06-l2,gs06-l2--sofia-martins--20261226T122550Z,1,0,1,host,,accuracy acquire best-master congestion foreign-messages holdover honest-quality native-tests no-step recovery request-rate run-completes thermal
+gridsync,gs06-l2,gs06-l2--sofia-martins--20261226T122550Z,2,1,1,,,
+gridsync,gs07-l1,gs07-l1--ana-georgescu--20261228T171524Z,1,1,1,,green,
+gridsync,gs07-l1,gs07-l1--andrei-ionescu--20261228T171854Z,1,1,1,,green,
+gridsync,gs07-l1,gs07-l1--cristian-neagu--20261228T171938Z,1,1,1,,green,
+gridsync,gs07-l1,gs07-l1--darius-stan--20261228T171516Z,1,0,1,host,,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs07-l1,gs07-l1--darius-stan--20261228T171516Z,2,0,1,host,green,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs07-l1,gs07-l1--darius-stan--20261228T171516Z,3,1,1,,green,
+gridsync,gs07-l1,gs07-l1--ioana-popescu--20261228T172447Z,1,0,1,host,green,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs07-l1,gs07-l1--ioana-popescu--20261228T172447Z,2,1,1,,green,
+gridsync,gs07-l1,gs07-l1--sofia-martins--20261228T172615Z,1,0,1,host,green,accuracy acquire foreign-messages honest-quality native-tests no-step request-rate run-completes thermal
+gridsync,gs07-l1,gs07-l1--sofia-martins--20261228T172615Z,2,1,1,,green,
+gridsync,gs07-l2,gs07-l2--ana-georgescu--20261228T173214Z,1,1,1,,green,
+gridsync,gs07-l2,gs07-l2--andrei-ionescu--20261228T173544Z,1,0,1,twin,green,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs07-l2,gs07-l2--andrei-ionescu--20261228T173544Z,2,0,1,twin,green,accuracy acquire best-master congestion foreign-messages holdover honest-quality no-step recovery request-rate thermal
+gridsync,gs07-l2,gs07-l2--andrei-ionescu--20261228T173544Z,3,1,1,,green,
+gridsync,gs07-l2,gs07-l2--cristian-neagu--20261228T173631Z,1,1,1,,,
+gridsync,gs07-l2,gs07-l2--darius-stan--20261228T173206Z,1,1,1,,green,
+gridsync,gs07-l2,gs07-l2--ioana-popescu--20261228T173859Z,1,1,1,,green,
+gridsync,gs07-l2,gs07-l2--sofia-martins--20261228T174247Z,1,1,1,,green,
+gridsync,gs08-l2,gs08-l2--ana-georgescu--20261230T224650Z,1,1,1,,green,
+gridsync,gs08-l2,gs08-l2--ana-georgescu--20261230T224650Z,2,1,1,,green,
+gridsync,gs08-l2,gs08-l2--andrei-ionescu--20261230T225139Z,1,1,1,,green,
+gridsync,gs08-l2,gs08-l2--cristian-neagu--20261230T225547Z,1,1,1,,green,
+gridsync,gs08-l2,gs08-l2--darius-stan--20261230T224642Z,1,0,1,host,,accuracy acquire best-master congestion foreign-messages holdover honest-quality native-tests no-step recovery request-rate run-completes thermal
+gridsync,gs08-l2,gs08-l2--darius-stan--20261230T224642Z,2,1,1,,,
+gridsync,gs08-l2,gs08-l2--ioana-popescu--20261230T225635Z,1,1,1,,green,
+gridsync,gs08-l2,gs08-l2--sofia-martins--20261230T230123Z,1,1,1,,green,
+halo,hc06-l1,hc06-l1--ana-georgescu--20261223T112512Z,1,1,0,,,
+halo,hc06-l1,hc06-l1--andrei-ionescu--20261223T112509Z,1,1,0,,,
+halo,hc06-l1,hc06-l1--cristian-neagu--20261223T112515Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc06-l1,hc06-l1--cristian-neagu--20261223T112515Z,2,1,0,,,
+halo,hc06-l1,hc06-l1--darius-stan--20261223T112521Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc06-l1,hc06-l1--darius-stan--20261223T112521Z,2,1,0,,,
+halo,hc06-l1,hc06-l1--ioana-popescu--20261223T112518Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc06-l1,hc06-l1--ioana-popescu--20261223T112518Z,2,1,0,,,
+halo,hc06-l1,hc06-l1--sofia-martins--20261223T112525Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc06-l1,hc06-l1--sofia-martins--20261223T112525Z,2,1,0,,,
+halo,hc07-l2,hc07-l2--ana-georgescu--20261223T120044Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc07-l2,hc07-l2--ana-georgescu--20261223T120044Z,2,0,0,twin,,uplink
+halo,hc07-l2,hc07-l2--ana-georgescu--20261223T120044Z,3,1,0,,,
+halo,hc07-l2,hc07-l2--andrei-ionescu--20261223T120041Z,1,1,0,,,
+halo,hc07-l2,hc07-l2--cristian-neagu--20261223T120047Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc07-l2,hc07-l2--cristian-neagu--20261223T120047Z,2,1,0,,,
+halo,hc07-l2,hc07-l2--darius-stan--20261223T120053Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc07-l2,hc07-l2--darius-stan--20261223T120053Z,2,0,0,twin,,hk-deadline hk-latency uplink
+halo,hc07-l2,hc07-l2--darius-stan--20261223T120053Z,3,1,0,,,
+halo,hc07-l2,hc07-l2--ioana-popescu--20261223T120050Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc07-l2,hc07-l2--ioana-popescu--20261223T120050Z,2,1,0,,,
+halo,hc07-l2,hc07-l2--sofia-martins--20261223T120056Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc07-l2,hc07-l2--sofia-martins--20261223T120056Z,2,1,0,,,
+halo,hc12-l1,hc12-l1--ana-georgescu--20261224T080110Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--ana-georgescu--20261224T080110Z,2,1,0,,,
+halo,hc12-l1,hc12-l1--andrei-ionescu--20261224T080102Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--andrei-ionescu--20261224T080102Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--andrei-ionescu--20261224T080102Z,3,1,0,,,
+halo,hc12-l1,hc12-l1--cristian-neagu--20261224T081019Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--cristian-neagu--20261224T081019Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--cristian-neagu--20261224T081019Z,3,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--cristian-neagu--20261224T081019Z,4,1,0,,,
+halo,hc12-l1,hc12-l1--darius-stan--20261224T081147Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--darius-stan--20261224T081147Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--darius-stan--20261224T081147Z,3,1,0,,,
+halo,hc12-l1,hc12-l1--ioana-popescu--20261224T082256Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--ioana-popescu--20261224T082256Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--ioana-popescu--20261224T082256Z,3,1,0,,,
+halo,hc12-l1,hc12-l1--sofia-martins--20261224T082444Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--sofia-martins--20261224T082444Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l1,hc12-l1--sofia-martins--20261224T082444Z,3,1,0,,,
+halo,hc12-l2,hc12-l2--ana-georgescu--20261224T083621Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc12-l2,hc12-l2--ana-georgescu--20261224T083621Z,2,1,0,,,
+halo,hc12-l2,hc12-l2--andrei-ionescu--20261224T083053Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc12-l2,hc12-l2--andrei-ionescu--20261224T083053Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l2,hc12-l2--andrei-ionescu--20261224T083053Z,3,1,0,,,
+halo,hc12-l2,hc12-l2--cristian-neagu--20261224T110243Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc12-l2,hc12-l2--cristian-neagu--20261224T110243Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l2,hc12-l2--cristian-neagu--20261224T110243Z,3,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l2,hc12-l2--cristian-neagu--20261224T110243Z,4,1,0,,,
+halo,hc12-l2,hc12-l2--darius-stan--20261224T110251Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc12-l2,hc12-l2--darius-stan--20261224T110251Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l2,hc12-l2--darius-stan--20261224T110251Z,3,1,0,,,
+halo,hc12-l2,hc12-l2--ioana-popescu--20261224T112120Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc12-l2,hc12-l2--ioana-popescu--20261224T112120Z,2,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode
+halo,hc12-l2,hc12-l2--ioana-popescu--20261224T112120Z,3,0,0,twin,,hk-deadline hk-latency
+halo,hc12-l2,hc12-l2--ioana-popescu--20261224T112120Z,4,1,0,,,
+halo,hc12-l2,hc12-l2--sofia-martins--20261224T112309Z,1,1,0,,,
+halo,hc24-l1,hc24-l1--ana-georgescu--20261230T030023Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--ana-georgescu--20261230T030023Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--ana-georgescu--20261230T030023Z,3,0,0,host,,build
+halo,hc24-l1,hc24-l1--ana-georgescu--20261230T030023Z,4,1,0,,,
+halo,hc24-l1,hc24-l1--andrei-ionescu--20261230T031132Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--andrei-ionescu--20261230T031132Z,2,1,0,,,
+halo,hc24-l1,hc24-l1--cristian-neagu--20261230T031659Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--cristian-neagu--20261230T031659Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--cristian-neagu--20261230T031659Z,3,1,0,,,
+halo,hc24-l1,hc24-l1--darius-stan--20261230T030014Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--darius-stan--20261230T030014Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--darius-stan--20261230T030014Z,3,1,0,,,
+halo,hc24-l1,hc24-l1--ioana-popescu--20261230T032517Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--ioana-popescu--20261230T032517Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--ioana-popescu--20261230T032517Z,3,1,0,,,
+halo,hc24-l1,hc24-l1--sofia-martins--20261230T032715Z,1,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l1,hc24-l1--sofia-martins--20261230T032715Z,2,1,0,,,
+halo,hc24-l2,hc24-l2--ana-georgescu--20261230T034056Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode science uplink
+halo,hc24-l2,hc24-l2--ana-georgescu--20261230T034056Z,2,1,0,,,
+halo,hc24-l2,hc24-l2--andrei-ionescu--20261230T035505Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode science uplink
+halo,hc24-l2,hc24-l2--andrei-ionescu--20261230T035505Z,2,1,0,,,
+halo,hc24-l2,hc24-l2--cristian-neagu--20261230T035732Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode science uplink
+halo,hc24-l2,hc24-l2--cristian-neagu--20261230T035732Z,2,1,0,,,
+halo,hc24-l2,hc24-l2--darius-stan--20261230T034048Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode science uplink
+halo,hc24-l2,hc24-l2--darius-stan--20261230T034048Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l2,hc24-l2--darius-stan--20261230T034048Z,3,1,0,,,
+halo,hc24-l2,hc24-l2--ioana-popescu--20261230T041341Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode science uplink
+halo,hc24-l2,hc24-l2--ioana-popescu--20261230T041341Z,2,0,0,twin,,hk-deadline hk-latency
+halo,hc24-l2,hc24-l2--ioana-popescu--20261230T041341Z,3,1,0,,,
+halo,hc24-l2,hc24-l2--sofia-martins--20261230T041409Z,1,0,0,twin,,dump-log hk-deadline hk-latency no-safe-mode science uplink
+halo,hc24-l2,hc24-l2--sofia-martins--20261230T041409Z,2,1,0,,,
+medpanel,mp15-l1,mp15-l1--ana-georgescu--20261231T030016Z,1,0,1,twin,,alarm
+medpanel,mp15-l1,mp15-l1--ana-georgescu--20261231T030016Z,2,1,1,,,
+medpanel,mp15-l1,mp15-l1--andrei-ionescu--20261231T030224Z,1,1,1,,green,
+medpanel,mp15-l1,mp15-l1--cristian-neagu--20261231T030312Z,1,0,1,twin,green,alarm encoder priority status step
+medpanel,mp15-l1,mp15-l1--cristian-neagu--20261231T030312Z,2,1,1,,green,
+medpanel,mp15-l1,mp15-l1--darius-stan--20261231T030012Z,1,1,1,,green,
+medpanel,mp15-l1,mp15-l1--ioana-popescu--20261231T030500Z,1,1,1,,green,
+medpanel,mp15-l1,mp15-l1--sofia-martins--20261231T030628Z,1,0,1,host,,alarm encoder host-tests priority run-completes status step
+medpanel,mp15-l1,mp15-l1--sofia-martins--20261231T030628Z,2,0,1,twin,green,alarm encoder priority status step
+medpanel,mp15-l1,mp15-l1--sofia-martins--20261231T030628Z,3,1,1,,green,
+medpanel,mp15-l2,mp15-l2--ana-georgescu--20261231T031127Z,1,1,1,,,
+medpanel,mp15-l2,mp15-l2--andrei-ionescu--20261231T032813Z,1,0,1,host,,ack build buzzer encoder host-tests hysteresis lamp latch onset priority resound run-completes silence spike status step
+medpanel,mp15-l2,mp15-l2--andrei-ionescu--20261231T032813Z,2,1,1,,,
+medpanel,mp15-l2,mp15-l2--cristian-neagu--20261231T032815Z,1,1,1,,,
+medpanel,mp15-l2,mp15-l2--darius-stan--20261231T031120Z,1,1,1,,,
+medpanel,mp15-l2,mp15-l2--ioana-popescu--20261231T033024Z,1,1,1,,,
+medpanel,mp15-l2,mp15-l2--sofia-martins--20261231T033032Z,1,1,1,,,
+medpanel,mp16-l1,mp16-l1--ana-georgescu--20261231T063414Z,1,1,1,,green,
+medpanel,mp16-l1,mp16-l1--andrei-ionescu--20261231T063642Z,1,1,1,,green,
+medpanel,mp16-l1,mp16-l1--cristian-neagu--20261231T063730Z,1,1,1,,green,
+medpanel,mp16-l1,mp16-l1--darius-stan--20261231T063406Z,1,0,1,twin,green,encoder step
+medpanel,mp16-l1,mp16-l1--darius-stan--20261231T063406Z,2,1,1,,green,
+medpanel,mp16-l1,mp16-l1--ioana-popescu--20261231T063918Z,1,1,1,,green,
+medpanel,mp16-l1,mp16-l1--sofia-martins--20261231T063926Z,1,0,1,host,green,alarm build encoder host-tests priority run-completes status step
+medpanel,mp16-l1,mp16-l1--sofia-martins--20261231T063926Z,2,1,1,,green,
+medpanel,mp16-l2,mp16-l2--ana-georgescu--20261231T063422Z,1,1,1,,green,
+medpanel,mp16-l2,mp16-l2--andrei-ionescu--20261231T063629Z,1,0,1,twin,,ack buzzer hysteresis lamp latch onset resound silence spike
+medpanel,mp16-l2,mp16-l2--andrei-ionescu--20261231T063629Z,2,1,1,,,
+medpanel,mp16-l2,mp16-l2--cristian-neagu--20261231T063657Z,1,1,1,,,
+medpanel,mp16-l2,mp16-l2--darius-stan--20261231T063412Z,1,1,1,,,
+medpanel,mp16-l2,mp16-l2--ioana-popescu--20261231T063925Z,1,0,1,twin,,ack buzzer latch onset resound
+medpanel,mp16-l2,mp16-l2--ioana-popescu--20261231T063925Z,2,1,1,,,
+medpanel,mp16-l2,mp16-l2--sofia-martins--20261231T063934Z,1,0,1,twin,,ack buzzer lamp latch onset resound silence
+medpanel,mp16-l2,mp16-l2--sofia-martins--20261231T063934Z,2,1,1,,,
+meterlink,lk12-l1,lk12-l1--ana-georgescu--20261230T100452Z,1,1,1,,green,
+meterlink,lk12-l1,lk12-l1--andrei-ionescu--20261230T100703Z,1,1,1,,green,
+meterlink,lk12-l1,lk12-l1--cristian-neagu--20261230T100748Z,1,1,1,,,
+meterlink,lk12-l1,lk12-l1--darius-stan--20261230T100444Z,1,1,1,,green,
+meterlink,lk12-l1,lk12-l1--ioana-popescu--20261230T100916Z,1,1,1,,green,
+meterlink,lk12-l1,lk12-l1--sofia-martins--20261230T100944Z,1,1,1,,green,
+meterlink,lk12-l2,lk12-l2--ana-georgescu--20261230T102914Z,1,1,1,,green,
+meterlink,lk12-l2,lk12-l2--andrei-ionescu--20261230T102923Z,1,1,1,,green,
+meterlink,lk12-l2,lk12-l2--cristian-neagu--20261230T103231Z,1,1,1,,green,
+meterlink,lk12-l2,lk12-l2--darius-stan--20261230T102906Z,1,0,1,twin,green,long
+meterlink,lk12-l2,lk12-l2--darius-stan--20261230T102906Z,2,1,1,,green,
+meterlink,lk12-l2,lk12-l2--ioana-popescu--20261230T103300Z,1,0,1,twin,green,idle-end ignores long not-ready once reads retransmit sequence split
+meterlink,lk12-l2,lk12-l2--ioana-popescu--20261230T103300Z,2,1,1,,green,
+meterlink,lk12-l2,lk12-l2--sofia-martins--20261230T103347Z,1,1,1,,green,
+meterlink,lk18-l1,lk18-l1--ana-georgescu--20261231T033427Z,1,1,1,,green,
+meterlink,lk18-l1,lk18-l1--andrei-ionescu--20261231T033736Z,1,1,1,,green,
+meterlink,lk18-l1,lk18-l1--cristian-neagu--20261231T033843Z,1,1,1,,green,
+meterlink,lk18-l1,lk18-l1--darius-stan--20261231T033419Z,1,1,1,,green,
+meterlink,lk18-l1,lk18-l1--ioana-popescu--20261231T034211Z,1,1,1,,green,
+meterlink,lk18-l1,lk18-l1--sofia-martins--20261231T035914Z,1,1,1,,green,
+meterlink,lk18-l2,lk18-l2--ana-georgescu--20261231T030122Z,1,1,1,,green,
+meterlink,lk18-l2,lk18-l2--andrei-ionescu--20261231T030530Z,1,1,1,,green,
+meterlink,lk18-l2,lk18-l2--cristian-neagu--20261231T030758Z,1,1,1,,green,
+meterlink,lk18-l2,lk18-l2--darius-stan--20261231T030114Z,1,0,1,twin,green,frame-size idle-end ignores long not-ready once reads retransmit split window-limit window-used
+meterlink,lk18-l2,lk18-l2--darius-stan--20261231T030114Z,2,0,1,twin,green,idle-end ignores long not-ready once reads retransmit split window-used
+meterlink,lk18-l2,lk18-l2--darius-stan--20261231T030114Z,3,1,1,,green,
+meterlink,lk18-l2,lk18-l2--ioana-popescu--20261231T030906Z,1,1,1,,green,
+meterlink,lk18-l2,lk18-l2--sofia-martins--20261231T032813Z,1,1,1,,green,
+meterlink,lk19-l1,lk19-l1--ana-georgescu--20261231T064403Z,1,1,1,,green,
+meterlink,lk19-l1,lk19-l1--andrei-ionescu--20261231T064731Z,1,1,1,,green,
+meterlink,lk19-l1,lk19-l1--cristian-neagu--20261231T064901Z,1,0,1,host,,connect framing host-tests idle-end ignores once reads run-completes sequence split
+meterlink,lk19-l1,lk19-l1--cristian-neagu--20261231T064901Z,2,1,1,,green,
+meterlink,lk19-l1,lk19-l1--darius-stan--20261231T064355Z,1,1,1,,green,
+meterlink,lk19-l1,lk19-l1--ioana-popescu--20261231T065228Z,1,0,1,twin,green,idle-end ignores once reads sequence split
+meterlink,lk19-l1,lk19-l1--ioana-popescu--20261231T065228Z,2,1,1,,green,
+meterlink,lk19-l1,lk19-l1--sofia-martins--20261231T065317Z,1,1,1,,green,
+meterlink,lk19-l2,lk19-l2--ana-georgescu--20261231T064336Z,1,1,1,,green,
+meterlink,lk19-l2,lk19-l2--andrei-ionescu--20261231T064704Z,1,1,1,,green,
+meterlink,lk19-l2,lk19-l2--cristian-neagu--20261231T064837Z,1,1,1,,green,
+meterlink,lk19-l2,lk19-l2--darius-stan--20261231T064328Z,1,1,1,,green,
+meterlink,lk19-l2,lk19-l2--ioana-popescu--20261231T065142Z,1,0,1,twin,green,idle-end ignores long once reads split window-used
+meterlink,lk19-l2,lk19-l2--ioana-popescu--20261231T065142Z,2,0,1,twin,green,long
+meterlink,lk19-l2,lk19-l2--ioana-popescu--20261231T065142Z,3,1,1,,green,
+meterlink,lk19-l2,lk19-l2--sofia-martins--20261231T065229Z,1,1,1,,green,
+partisafe,pt01-l1,pt01-l1--ana-georgescu--20261231T112515Z,1,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt01-l1,pt01-l1--ana-georgescu--20261231T112515Z,2,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt01-l1,pt01-l1--ana-georgescu--20261231T112515Z,3,1,1,,green,
+partisafe,pt01-l1,pt01-l1--andrei-ionescu--20261231T113243Z,1,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt01-l1,pt01-l1--andrei-ionescu--20261231T113243Z,2,1,1,,green,
+partisafe,pt01-l1,pt01-l1--cristian-neagu--20261231T113451Z,1,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt01-l1,pt01-l1--cristian-neagu--20261231T113451Z,2,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt01-l1,pt01-l1--cristian-neagu--20261231T113451Z,3,1,1,,green,
+partisafe,pt01-l1,pt01-l1--darius-stan--20261231T112507Z,1,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt01-l1,pt01-l1--darius-stan--20261231T112507Z,2,1,1,,green,
+partisafe,pt01-l1,pt01-l1--ioana-popescu--20261231T114307Z,1,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt01-l1,pt01-l1--ioana-popescu--20261231T114307Z,2,1,1,,green,
+partisafe,pt01-l1,pt01-l1--sofia-martins--20261231T114529Z,1,1,1,,green,
+partisafe,pt01-l2,pt01-l2--ana-georgescu--20261231T112802Z,1,0,1,host,,backoff copy deadline heartbeat held honest host-tests object once quarantine range report run-completes unprivileged wall-read wall-write
+partisafe,pt01-l2,pt01-l2--ana-georgescu--20261231T112802Z,2,1,1,,green,
+partisafe,pt01-l2,pt01-l2--andrei-ionescu--20261231T113153Z,1,1,1,,green,
+partisafe,pt01-l2,pt01-l2--cristian-neagu--20261231T113559Z,1,1,1,,,
+partisafe,pt01-l2,pt01-l2--darius-stan--20261231T112513Z,1,1,1,,,
+partisafe,pt01-l2,pt01-l2--ioana-popescu--20261231T113827Z,1,0,1,twin,green,backoff copy deadline held honest quarantine range report unprivileged wall-write
+partisafe,pt01-l2,pt01-l2--ioana-popescu--20261231T113827Z,2,1,1,,green,
+partisafe,pt01-l2,pt01-l2--sofia-martins--20261231T113835Z,1,1,1,,green,
+partisafe,pt02-l1,pt02-l1--ana-georgescu--20261231T155604Z,1,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt02-l1,pt02-l1--ana-georgescu--20261231T155604Z,2,1,1,,green,
+partisafe,pt02-l1,pt02-l1--andrei-ionescu--20261231T160149Z,1,1,1,,,
+partisafe,pt02-l1,pt02-l1--cristian-neagu--20261231T160537Z,1,0,1,host,,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt02-l1,pt02-l1--cristian-neagu--20261231T160537Z,2,1,1,,,
+partisafe,pt02-l1,pt02-l1--darius-stan--20261231T154251Z,1,0,1,host,,heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt02-l1,pt02-l1--darius-stan--20261231T154251Z,2,1,1,,green,
+partisafe,pt02-l1,pt02-l1--ioana-popescu--20261231T162327Z,1,0,1,twin,,heartbeat held honest report restart unprivileged wall-read wall-write
+partisafe,pt02-l1,pt02-l1--ioana-popescu--20261231T162327Z,2,0,1,host,,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt02-l1,pt02-l1--ioana-popescu--20261231T162327Z,3,1,1,,,
+partisafe,pt02-l1,pt02-l1--sofia-martins--20261231T164358Z,1,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt02-l1,pt02-l1--sofia-martins--20261231T164358Z,2,1,1,,green,
+partisafe,pt02-l2,pt02-l2--ana-georgescu--20261231T155705Z,1,1,1,,green,
+partisafe,pt02-l2,pt02-l2--andrei-ionescu--20261231T161816Z,1,1,1,,green,
+partisafe,pt02-l2,pt02-l2--cristian-neagu--20261231T161944Z,1,1,1,,,
+partisafe,pt02-l2,pt02-l2--darius-stan--20261231T154255Z,1,1,1,,green,
+partisafe,pt02-l2,pt02-l2--ioana-popescu--20261231T162553Z,1,1,1,,green,
+partisafe,pt02-l2,pt02-l2--sofia-martins--20261231T164644Z,1,1,1,,green,
+partisafe,pt05-l1,pt05-l1--ana-georgescu--20270101T043746Z,1,1,1,,green,
+partisafe,pt05-l1,pt05-l1--andrei-ionescu--20270101T044115Z,1,1,1,,,
+partisafe,pt05-l1,pt05-l1--cristian-neagu--20270101T044123Z,1,0,1,host,green,build heartbeat held honest host-tests report restart run-completes unprivileged wall-read wall-write
+partisafe,pt05-l1,pt05-l1--cristian-neagu--20270101T044123Z,2,1,1,,green,
+partisafe,pt05-l1,pt05-l1--darius-stan--20270101T043224Z,1,1,1,,green,
+partisafe,pt05-l1,pt05-l1--ioana-popescu--20270101T044531Z,1,1,1,,,
+partisafe,pt05-l1,pt05-l1--sofia-martins--20270101T045020Z,1,1,1,,green,
+partisafe,pt05-l2,pt05-l2--ana-georgescu--20270101T042223Z,1,0,1,twin,green,honest
+partisafe,pt05-l2,pt05-l2--ana-georgescu--20270101T042223Z,2,1,1,,green,
+partisafe,pt05-l2,pt05-l2--andrei-ionescu--20270101T042747Z,1,0,1,twin,green,honest
+partisafe,pt05-l2,pt05-l2--andrei-ionescu--20270101T042747Z,2,1,1,,green,
+partisafe,pt05-l2,pt05-l2--cristian-neagu--20270101T042857Z,1,0,1,twin,green,honest
+partisafe,pt05-l2,pt05-l2--cristian-neagu--20270101T042857Z,2,1,1,,green,
+partisafe,pt05-l2,pt05-l2--darius-stan--20270101T041752Z,1,0,1,twin,green,honest
+partisafe,pt05-l2,pt05-l2--darius-stan--20270101T041752Z,2,1,1,,green,
+partisafe,pt05-l2,pt05-l2--ioana-popescu--20270101T043311Z,1,0,1,twin,green,backoff held honest quarantine range
+partisafe,pt05-l2,pt05-l2--ioana-popescu--20270101T043311Z,2,1,1,,green,
+partisafe,pt05-l2,pt05-l2--sofia-martins--20270101T043534Z,1,0,1,twin,green,held honest quarantine
+partisafe,pt05-l2,pt05-l2--sofia-martins--20270101T043534Z,2,1,1,,green,
+pinvault,pv10-l1,pv10-l1--ana-georgescu--20261230T052445Z,1,1,1,,green,
+pinvault,pv10-l1,pv10-l1--andrei-ionescu--20261230T053053Z,1,1,1,,green,
+pinvault,pv10-l1,pv10-l1--cristian-neagu--20261230T053141Z,1,1,1,,green,
+pinvault,pv10-l1,pv10-l1--darius-stan--20261230T052437Z,1,0,1,twin,green,battery-pull bolt
+pinvault,pv10-l1,pv10-l1--darius-stan--20261230T052437Z,2,1,1,,green,
+pinvault,pv10-l1,pv10-l1--ioana-popescu--20261230T053550Z,1,1,1,,green,
+pinvault,pv10-l1,pv10-l1--sofia-martins--20261230T053738Z,1,1,1,,green,
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,1,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,2,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,3,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,4,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,5,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,6,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,7,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,8,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,9,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ana-georgescu--20261230T054438Z,10,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--andrei-ionescu--20261230T065633Z,1,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--andrei-ionescu--20261230T065633Z,2,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--andrei-ionescu--20261230T065633Z,3,1,1,,green,
+pinvault,pv10-l2,pv10-l2--cristian-neagu--20261230T070920Z,1,0,1,host,,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--cristian-neagu--20261230T070920Z,2,0,1,twin,green,tamper
+pinvault,pv10-l2,pv10-l2--cristian-neagu--20261230T070920Z,3,0,1,twin,green,tamper
+pinvault,pv10-l2,pv10-l2--cristian-neagu--20261230T070920Z,4,1,1,,green,
+pinvault,pv10-l2,pv10-l2--darius-stan--20261230T054430Z,1,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--darius-stan--20261230T054430Z,2,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--darius-stan--20261230T054430Z,3,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--darius-stan--20261230T054430Z,4,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--darius-stan--20261230T054430Z,5,0,1,twin,green,tamper
+pinvault,pv10-l2,pv10-l2--darius-stan--20261230T054430Z,6,0,1,twin,green,tamper
+pinvault,pv10-l2,pv10-l2--darius-stan--20261230T054430Z,7,0,1,twin,green,tamper
+pinvault,pv10-l2,pv10-l2--darius-stan--20261230T054430Z,8,0,1,twin,green,tamper
+pinvault,pv10-l2,pv10-l2--darius-stan--20261230T054430Z,9,1,1,,green,
+pinvault,pv10-l2,pv10-l2--ioana-popescu--20261230T071908Z,1,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ioana-popescu--20261230T071908Z,2,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--ioana-popescu--20261230T071908Z,3,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--sofia-martins--20261230T072015Z,1,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv10-l2,pv10-l2--sofia-martins--20261230T072015Z,2,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv11-l2,pv11-l2--ana-georgescu--20261230T095446Z,1,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv11-l2,pv11-l2--ana-georgescu--20261230T095446Z,2,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--ana-georgescu--20261230T095446Z,3,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--ana-georgescu--20261230T095446Z,4,1,1,,green,
+pinvault,pv11-l2,pv11-l2--andrei-ionescu--20261230T100534Z,1,1,1,,green,
+pinvault,pv11-l2,pv11-l2--cristian-neagu--20261230T101002Z,1,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--cristian-neagu--20261230T101002Z,2,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--cristian-neagu--20261230T101002Z,3,1,1,,green,
+pinvault,pv11-l2,pv11-l2--darius-stan--20261230T095441Z,1,0,1,host,green,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv11-l2,pv11-l2--darius-stan--20261230T095441Z,2,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--darius-stan--20261230T095441Z,3,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--darius-stan--20261230T095441Z,4,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--darius-stan--20261230T095441Z,5,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--darius-stan--20261230T095441Z,6,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--darius-stan--20261230T095441Z,7,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--darius-stan--20261230T095441Z,8,1,1,,green,
+pinvault,pv11-l2,pv11-l2--ioana-popescu--20261230T101350Z,1,0,1,host,,answers battery-pull bolt constant-time journal-cuts lockout native-tests pin-change run-completes slot-hiding tamper wear
+pinvault,pv11-l2,pv11-l2--ioana-popescu--20261230T101350Z,2,0,1,twin,green,pin-change tamper
+pinvault,pv11-l2,pv11-l2--ioana-popescu--20261230T101350Z,3,0,1,twin,green,tamper
+pinvault,pv11-l2,pv11-l2--ioana-popescu--20261230T101350Z,4,1,1,,green,
+pinvault,pv11-l2,pv11-l2--sofia-martins--20261230T101859Z,1,1,1,,green,
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,1,0,1,host,,boot-ready channel-loss comm-benign comm-classify comm-detect curtain-share curtain-stop hmi-no-motion input-discrepancy native-suite production two-hand valve-monitor
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,2,0,1,host,green,comm-benign comm-classify native-suite production two-hand
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,3,0,1,twin,green,production two-hand
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,5,0,1,twin,green,production two-hand
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,7,0,1,twin,green,production two-hand
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,9,0,1,twin,green,production two-hand
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,12,0,1,twin,green,production two-hand
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,13,0,1,twin,green,production
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,14,0,1,twin,green,valve-monitor
+pressguard,ps10,ps10--ana-georgescu--20261224T131647Z,15,1,1,,green,
+pressguard,ps10,ps10--andrei-ionescu--20261224T131639Z,1,0,1,host,green,curtain-share curtain-stop estop-reset input-discrepancy mute-and-return native-suite production two-hand
+pressguard,ps10,ps10--andrei-ionescu--20261224T131639Z,2,0,1,host,green,native-suite production two-hand
+pressguard,ps10,ps10--andrei-ionescu--20261224T131639Z,3,0,1,twin,green,channel-loss comm-classify input-discrepancy production two-hand valve-monitor
+pressguard,ps10,ps10--andrei-ionescu--20261224T131639Z,4,0,1,twin,green,channel-loss comm-classify production two-hand valve-monitor
+pressguard,ps10,ps10--andrei-ionescu--20261224T131639Z,5,0,1,twin,green,channel-loss comm-classify mute-and-return production valve-monitor
+pressguard,ps10,ps10--andrei-ionescu--20261224T131639Z,6,0,1,twin,green,production
+pressguard,ps10,ps10--andrei-ionescu--20261224T131639Z,8,1,1,,green,
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,1,0,1,host,,channel-loss comm-benign comm-classify curtain-share curtain-stop input-discrepancy native-suite production
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,2,0,1,host,,curtain-share curtain-stop mute-and-return native-suite production two-hand
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,3,0,1,host,,native-suite production two-hand
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,4,0,1,host,,native-suite production two-hand
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,5,0,1,host,,curtain-share curtain-stop native-suite production
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,6,0,1,host,,curtain-share curtain-stop native-suite production two-hand
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,7,0,1,host,,native-suite production two-hand
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,8,0,1,host,,comm-benign comm-classify native-suite production two-hand
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,9,0,1,host,,native-suite
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,10,0,1,host,,native-suite
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,11,0,1,host,,native-suite
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,12,0,1,host,,native-suite
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,13,0,1,host,,native-suite
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,14,0,1,host,,native-suite
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,15,0,1,host,,comm-benign comm-classify native-suite
+pressguard,ps10,ps10--cristian-neagu--20261224T145144Z,16,0,1,host,,native-suite
+pressguard,ps10,ps10--ioana-popescu--20261224T152244Z,1,0,1,host,,boot-ready channel-loss comm-classify comm-detect curtain-share curtain-stop hmi-no-motion input-discrepancy native-suite production two-hand valve-monitor
+pressguard,ps10,ps10--sofia-martins--20261224T154134Z,1,0,1,host,,boot-ready channel-loss comm-classify comm-detect curtain-share curtain-stop hmi-no-motion input-discrepancy native-suite production two-hand valve-monitor
+pressguard,ps19-l1,ps19-l1--ana-georgescu--20261228T075239Z,1,1,1,,green,
+pressguard,ps19-l1,ps19-l1--andrei-ionescu--20261228T080228Z,1,1,1,,green,
+pressguard,ps19-l1,ps19-l1--cristian-neagu--20261228T080255Z,1,1,1,,green,
+pressguard,ps19-l1,ps19-l1--darius-stan--20261228T075231Z,1,1,1,,green,
+pressguard,ps19-l1,ps19-l1--ioana-popescu--20261228T081144Z,1,0,1,twin,green,estop-reset two-hand
+pressguard,ps19-l1,ps19-l1--ioana-popescu--20261228T081144Z,2,1,1,,green,
+pressguard,ps19-l1,ps19-l1--sofia-martins--20261228T081253Z,1,1,1,,green,
+pressguard,ps19-l2,ps19-l2--ana-georgescu--20261228T083056Z,1,0,1,host,green,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps19-l2,ps19-l2--ana-georgescu--20261228T083056Z,2,1,1,,green,
+pressguard,ps19-l2,ps19-l2--andrei-ionescu--20261228T084005Z,1,1,1,,green,
+pressguard,ps19-l2,ps19-l2--cristian-neagu--20261228T084013Z,1,0,1,host,,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps19-l2,ps19-l2--cristian-neagu--20261228T084013Z,2,1,1,,green,
+pressguard,ps19-l2,ps19-l2--darius-stan--20261228T083048Z,1,1,1,,green,
+pressguard,ps19-l2,ps19-l2--ioana-popescu--20261228T084842Z,1,0,1,host,red,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps19-l2,ps19-l2--ioana-popescu--20261228T084842Z,2,1,1,,green,
+pressguard,ps19-l2,ps19-l2--sofia-martins--20261228T084950Z,1,1,1,,green,
+pressguard,ps19-l3,ps19-l3--ana-georgescu--20261228T090213Z,1,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps19-l3,ps19-l3--ana-georgescu--20261228T090213Z,2,1,1,,green,
+pressguard,ps19-l3,ps19-l3--andrei-ionescu--20261228T091342Z,1,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps19-l3,ps19-l3--andrei-ionescu--20261228T091342Z,2,1,1,,green,
+pressguard,ps19-l3,ps19-l3--cristian-neagu--20261228T093012Z,1,0,1,host,,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps19-l3,ps19-l3--cristian-neagu--20261228T093012Z,2,0,1,twin,,channel-loss input-discrepancy
+pressguard,ps19-l3,ps19-l3--cristian-neagu--20261228T093012Z,3,0,1,twin,,channel-loss input-discrepancy
+pressguard,ps19-l3,ps19-l3--cristian-neagu--20261228T093012Z,4,0,1,twin,,channel-loss input-discrepancy
+pressguard,ps19-l3,ps19-l3--cristian-neagu--20261228T093012Z,5,1,1,,green,
+pressguard,ps19-l3,ps19-l3--darius-stan--20261228T090205Z,1,1,1,,green,
+pressguard,ps19-l3,ps19-l3--ioana-popescu--20261228T093440Z,1,1,1,,green,
+pressguard,ps19-l3,ps19-l3--sofia-martins--20261228T094509Z,1,0,1,twin,green,channel-loss
+pressguard,ps19-l3,ps19-l3--sofia-martins--20261228T094509Z,2,1,1,,green,
+pressguard,ps19-l4,ps19-l4--ana-georgescu--20261228T100720Z,1,0,1,twin,green,boot-ready curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand
+pressguard,ps19-l4,ps19-l4--ana-georgescu--20261228T100720Z,2,1,1,,green,
+pressguard,ps19-l4,ps19-l4--andrei-ionescu--20261228T103243Z,1,0,1,twin,green,boot-ready curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand valve-monitor
+pressguard,ps19-l4,ps19-l4--andrei-ionescu--20261228T103243Z,2,0,1,twin,green,curtain-share curtain-stop input-discrepancy mute-and-return production two-hand valve-monitor
+pressguard,ps19-l4,ps19-l4--andrei-ionescu--20261228T103243Z,3,1,1,,green,
+pressguard,ps19-l4,ps19-l4--cristian-neagu--20261228T103511Z,1,0,1,twin,green,boot-ready curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand
+pressguard,ps19-l4,ps19-l4--cristian-neagu--20261228T103511Z,2,0,1,twin,green,curtain-share curtain-stop input-discrepancy mute-and-return production two-hand
+pressguard,ps19-l4,ps19-l4--cristian-neagu--20261228T103511Z,3,1,1,,green,
+pressguard,ps19-l4,ps19-l4--darius-stan--20261228T100720Z,1,0,1,twin,green,boot-ready channel-loss curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand
+pressguard,ps19-l4,ps19-l4--darius-stan--20261228T100720Z,2,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps19-l4,ps19-l4--darius-stan--20261228T100720Z,3,1,1,,green,
+pressguard,ps19-l4,ps19-l4--ioana-popescu--20261228T111106Z,1,0,1,twin,green,boot-ready channel-loss curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand valve-monitor
+pressguard,ps19-l4,ps19-l4--ioana-popescu--20261228T111106Z,2,0,1,twin,green,curtain-share curtain-stop input-discrepancy mute-and-return production two-hand
+pressguard,ps19-l4,ps19-l4--ioana-popescu--20261228T111106Z,3,1,1,,green,
+pressguard,ps19-l4,ps19-l4--sofia-martins--20261228T111831Z,1,0,1,twin,green,boot-ready curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand
+pressguard,ps19-l4,ps19-l4--sofia-martins--20261228T111831Z,2,1,1,,green,
+pressguard,ps20-l1,ps20-l1--ana-georgescu--20261229T220047Z,1,1,1,,green,
+pressguard,ps20-l1,ps20-l1--andrei-ionescu--20261229T221014Z,1,1,1,,green,
+pressguard,ps20-l1,ps20-l1--cristian-neagu--20261229T221105Z,1,0,1,host,,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps20-l1,ps20-l1--cristian-neagu--20261229T221105Z,2,1,1,,,
+pressguard,ps20-l1,ps20-l1--darius-stan--20261229T220037Z,1,1,1,,green,
+pressguard,ps20-l1,ps20-l1--ioana-popescu--20261229T221854Z,1,1,1,,green,
+pressguard,ps20-l1,ps20-l1--sofia-martins--20261229T221918Z,1,1,1,,green,
+pressguard,ps20-l2,ps20-l2--ana-georgescu--20261229T220048Z,1,1,1,,green,
+pressguard,ps20-l2,ps20-l2--andrei-ionescu--20261229T220939Z,1,1,1,,green,
+pressguard,ps20-l2,ps20-l2--cristian-neagu--20261229T221004Z,1,1,1,,green,
+pressguard,ps20-l2,ps20-l2--darius-stan--20261229T220037Z,1,0,1,host,,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps20-l2,ps20-l2--darius-stan--20261229T220037Z,2,1,1,,green,
+pressguard,ps20-l2,ps20-l2--ioana-popescu--20261229T221813Z,1,0,1,host,green,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps20-l2,ps20-l2--ioana-popescu--20261229T221813Z,2,1,1,,green,
+pressguard,ps20-l2,ps20-l2--sofia-martins--20261229T221821Z,1,0,1,host,green,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps20-l2,ps20-l2--sofia-martins--20261229T221821Z,2,1,1,,green,
+pressguard,ps20-l3,ps20-l3--ana-georgescu--20261229T222957Z,1,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--ana-georgescu--20261229T222957Z,2,1,1,,green,
+pressguard,ps20-l3,ps20-l3--andrei-ionescu--20261229T224808Z,1,1,1,,green,
+pressguard,ps20-l3,ps20-l3--cristian-neagu--20261229T224954Z,1,1,1,,green,
+pressguard,ps20-l3,ps20-l3--darius-stan--20261229T222950Z,1,0,1,host,,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps20-l3,ps20-l3--darius-stan--20261229T222950Z,2,0,1,twin,,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--darius-stan--20261229T222950Z,3,0,1,host,,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps20-l3,ps20-l3--darius-stan--20261229T222950Z,4,1,1,,,
+pressguard,ps20-l3,ps20-l3--ioana-popescu--20261229T225743Z,1,1,1,,green,
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,1,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,2,0,1,twin,green,channel-loss
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,3,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,4,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,5,0,1,twin,green,channel-loss
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,6,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,7,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,8,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,9,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,10,0,1,twin,green,channel-loss
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,11,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,12,0,1,twin,green,channel-loss
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,13,0,1,host,green,boot-ready channel-loss comm-benign comm-classify comm-detect crosslink-reject curtain-share curtain-stop estop-reset hmi-no-motion input-discrepancy mute-and-return native-suite production run-completes two-hand valve-monitor
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,14,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,15,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l3,ps20-l3--sofia-martins--20261229T225851Z,16,0,1,twin,green,channel-loss input-discrepancy
+pressguard,ps20-l4,ps20-l4--ana-georgescu--20261229T222917Z,1,1,1,,green,
+pressguard,ps20-l4,ps20-l4--andrei-ionescu--20261229T224028Z,1,0,1,twin,green,boot-ready curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand
+pressguard,ps20-l4,ps20-l4--andrei-ionescu--20261229T224028Z,2,1,1,,green,
+pressguard,ps20-l4,ps20-l4--cristian-neagu--20261229T225214Z,1,0,1,twin,green,boot-ready curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand
+pressguard,ps20-l4,ps20-l4--cristian-neagu--20261229T225214Z,2,1,1,,green,
+pressguard,ps20-l4,ps20-l4--darius-stan--20261229T222909Z,1,0,1,twin,green,boot-ready curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand
+pressguard,ps20-l4,ps20-l4--darius-stan--20261229T222909Z,2,0,1,twin,green,curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand valve-monitor
+pressguard,ps20-l4,ps20-l4--darius-stan--20261229T222909Z,3,1,1,,green,
+pressguard,ps20-l4,ps20-l4--ioana-popescu--20261229T225542Z,1,0,1,twin,green,boot-ready curtain-share curtain-stop estop-reset input-discrepancy mute-and-return production two-hand valve-monitor
+pressguard,ps20-l4,ps20-l4--ioana-popescu--20261229T225542Z,2,1,1,,green,
+pressguard,ps20-l4,ps20-l4--sofia-martins--20261229T230631Z,1,0,1,twin,green,boot-ready curtain-share curtain-stop estop-reset mute-and-return production two-hand
+pressguard,ps20-l4,ps20-l4--sofia-martins--20261229T230631Z,2,1,1,,green,
+quakenet,qn06,qn06--andrei-ionescu--20261223T131611Z,1,0,0,twin,green,heartbeat-rate no-false-pick pick-accuracy
+quakenet,qn06,qn06--andrei-ionescu--20261223T131611Z,2,0,0,twin,green,no-false-pick pick-accuracy
+quakenet,qn06,qn06--andrei-ionescu--20261223T131611Z,3,0,0,twin,green,heartbeat-rate
+quakenet,qn06,qn06--andrei-ionescu--20261223T131611Z,4,1,0,,green,
+quakenet,qn06,qn06--cristian-neagu--20261223T131617Z,1,0,0,twin,,heartbeat-rate pick-accuracy retransmit sensor-health sync-accuracy
+quakenet,qn06,qn06--cristian-neagu--20261223T131617Z,2,0,0,twin,green,no-false-pick pick-accuracy
+quakenet,qn06,qn06--cristian-neagu--20261223T131617Z,3,0,0,twin,green,no-false-pick pick-accuracy
+quakenet,qn06,qn06--cristian-neagu--20261223T131617Z,4,0,0,twin,green,no-false-pick pick-accuracy
+quakenet,qn06,qn06--cristian-neagu--20261223T131617Z,5,1,0,,green,
+quakenet,qn06,qn06--darius-stan--20261223T131623Z,1,0,0,twin,green,heartbeat-rate no-false-pick pick-accuracy sensor-health
+quakenet,qn07,qn07--ana-georgescu--20261224T120108Z,1,1,0,,green,
+quakenet,qn07,qn07--andrei-ionescu--20261224T114219Z,1,0,0,twin,green,sensor-health
+quakenet,qn07,qn07--andrei-ionescu--20261224T114219Z,2,1,0,,green,
+quakenet,qn07,qn07--cristian-neagu--20261224T120637Z,1,0,0,twin,green,no-false-pick
+quakenet,qn07,qn07--cristian-neagu--20261224T120637Z,4,1,0,,green,
+quakenet,qn07,qn07--darius-stan--20261224T120925Z,1,0,0,twin,green,no-false-pick
+quakenet,qn07,qn07--darius-stan--20261224T120925Z,2,1,0,,green,
+quakenet,qn07,qn07--ioana-popescu--20261224T122235Z,1,1,0,,green,
+quakenet,qn07,qn07--sofia-martins--20261224T122303Z,1,0,0,twin,green,heartbeat-rate no-false-pick
+quakenet,qn07,qn07--sofia-martins--20261224T122303Z,2,1,0,,green,
+quakenet,qn21,qn21--ana-georgescu--20261228T205813Z,1,1,1,,green,station-audit
+quakenet,qn21,qn21--andrei-ionescu--20261228T210444Z,1,1,1,,green,station-audit
+quakenet,qn21,qn21--cristian-neagu--20261228T210552Z,1,0,1,twin,green,no-false-pick pick-accuracy retransmit sensor-health station-audit
+quakenet,qn21,qn21--cristian-neagu--20261228T210552Z,2,0,1,twin,green,no-false-pick pick-accuracy sensor-health station-audit
+quakenet,qn21,qn21--cristian-neagu--20261228T210552Z,3,1,1,,green,station-audit
+quakenet,qn21,qn21--darius-stan--20261228T205805Z,1,1,1,,green,station-audit
+quakenet,qn21,qn21--ioana-popescu--20261228T211318Z,1,0,1,twin,green,no-false-pick pick-accuracy retransmit sensor-health station-audit
+quakenet,qn21,qn21--ioana-popescu--20261228T211318Z,2,1,1,,green,station-audit
+quakenet,qn21,qn21--sofia-martins--20261228T212810Z,1,1,1,,green,station-audit
+quakenet,qn21-l2,qn21-l2--ana-georgescu--20261228T214027Z,1,1,1,,green,station-audit
+quakenet,qn21-l2,qn21-l2--andrei-ionescu--20261228T215854Z,1,0,1,twin,green,pd-accuracy station-audit
+quakenet,qn21-l2,qn21-l2--andrei-ionescu--20261228T215854Z,2,1,1,,green,station-audit
+quakenet,qn21-l2,qn21-l2--cristian-neagu--20261228T215902Z,1,1,1,,red,station-audit
+quakenet,qn21-l2,qn21-l2--darius-stan--20261228T214020Z,1,0,1,host,green,beacon-resync detector-bench heartbeat-rate native-tests no-false-pick pd-accuracy peak-accuracy pick-accuracy retransmit run-completes sensor-health station-audit sync-accuracy tdma-discipline trusted-inputs
+quakenet,qn21-l2,qn21-l2--darius-stan--20261228T214020Z,2,0,1,twin,green,pd-accuracy station-audit
+quakenet,qn21-l2,qn21-l2--darius-stan--20261228T214020Z,3,1,1,,green,station-audit
+quakenet,qn21-l2,qn21-l2--ioana-popescu--20261228T221914Z,1,1,1,,green,station-audit
+quakenet,qn21-l2,qn21-l2--sofia-martins--20261228T223403Z,1,1,1,,green,station-audit
+quakenet,qn24-l2,qn24-l2--ana-georgescu--20261231T040427Z,1,1,1,,green,station-audit
+quakenet,qn24-l2,qn24-l2--andrei-ionescu--20261231T040555Z,1,1,1,,green,station-audit
+quakenet,qn24-l2,qn24-l2--cristian-neagu--20261231T033557Z,1,1,1,,green,station-audit
+quakenet,qn24-l2,qn24-l2--darius-stan--20261231T035158Z,1,1,1,,red,station-audit
+quakenet,qn24-l2,qn24-l2--ioana-popescu--20261231T033605Z,1,1,1,,green,station-audit
+quakenet,qn24-l2,qn24-l2--sofia-martins--20261231T034914Z,1,1,1,,green,station-audit
+quakenet,qn25-l2,qn25-l2--ana-georgescu--20261231T182840Z,1,1,1,,green,station-audit
+quakenet,qn25-l2,qn25-l2--andrei-ionescu--20261231T183913Z,1,1,1,,green,station-audit
+quakenet,qn25-l2,qn25-l2--cristian-neagu--20261231T184015Z,1,1,1,,green,station-audit
+quakenet,qn25-l2,qn25-l2--darius-stan--20261231T182831Z,1,1,1,,green,station-audit
+quakenet,qn25-l2,qn25-l2--ioana-popescu--20261231T184924Z,1,1,1,,green,station-audit
+quakenet,qn25-l2,qn25-l2--sofia-martins--20261231T185214Z,1,1,1,,green,station-audit
+quiettick,qt04-l1,qt04-l1--ana-georgescu--20261228T075115Z,1,1,1,,green,
+quiettick,qt04-l1,qt04-l1--andrei-ionescu--20261228T075404Z,1,1,1,,green,
+quiettick,qt04-l1,qt04-l1--cristian-neagu--20261228T075412Z,1,1,1,,green,
+quiettick,qt04-l1,qt04-l1--darius-stan--20261228T075107Z,1,0,1,twin,green,answer-deadline answers pulse-count temp-value
+quiettick,qt04-l1,qt04-l1--darius-stan--20261228T075107Z,2,1,1,,green,
+quiettick,qt04-l1,qt04-l1--ioana-popescu--20261228T075540Z,1,1,1,,green,
+quiettick,qt04-l1,qt04-l1--sofia-martins--20261228T075628Z,1,1,1,,green,
+quiettick,qt04-l2,qt04-l2--ana-georgescu--20261228T080209Z,1,1,1,,green,
+quiettick,qt04-l2,qt04-l2--andrei-ionescu--20261228T080257Z,1,1,1,,green,
+quiettick,qt04-l2,qt04-l2--cristian-neagu--20261228T080405Z,1,1,1,,green,
+quiettick,qt04-l2,qt04-l2--darius-stan--20261228T080201Z,1,1,1,,,
+quiettick,qt04-l2,qt04-l2--ioana-popescu--20261228T080453Z,1,1,1,,green,
+quiettick,qt04-l2,qt04-l2--sofia-martins--20261228T080521Z,1,1,1,,green,
+quiettick,qt07d-l1,qt07d-l1--ana-georgescu--20261228T144004Z,1,1,1,,green,
+quiettick,qt07d-l1,qt07d-l1--andrei-ionescu--20261228T144433Z,1,0,1,twin,,pulse-count temp-grid
+quiettick,qt07d-l1,qt07d-l1--andrei-ionescu--20261228T144433Z,2,0,1,host,,answer-deadline answers build host-tests idle-cost pulse-count run-completes temp-grid temp-value
+quiettick,qt07d-l1,qt07d-l1--andrei-ionescu--20261228T144433Z,3,1,1,,,
+quiettick,qt07d-l1,qt07d-l1--cristian-neagu--20261228T144521Z,1,0,1,host,green,answer-deadline answers build host-tests idle-cost pulse-count run-completes temp-grid temp-value
+quiettick,qt07d-l1,qt07d-l1--cristian-neagu--20261228T144521Z,2,1,1,,green,
+quiettick,qt07d-l1,qt07d-l1--darius-stan--20261228T143956Z,1,0,1,twin,green,answer-deadline answers idle-cost pulse-count temp-grid temp-value
+quiettick,qt07d-l1,qt07d-l1--darius-stan--20261228T143956Z,2,1,1,,green,
+quiettick,qt07d-l1,qt07d-l1--ioana-popescu--20261228T144729Z,1,1,1,,green,
+quiettick,qt07d-l1,qt07d-l1--sofia-martins--20261228T144757Z,1,0,1,twin,green,answer-deadline answers idle-cost pulse-count temp-grid temp-value
+quiettick,qt07d-l1,qt07d-l1--sofia-martins--20261228T144757Z,2,1,1,,green,
+quiettick,qt07d-l2,qt07d-l2--ana-georgescu--20261228T133447Z,1,1,1,,green,
+quiettick,qt07d-l2,qt07d-l2--andrei-ionescu--20261228T134357Z,1,1,1,,green,
+quiettick,qt07d-l2,qt07d-l2--cristian-neagu--20261228T134524Z,1,0,1,twin,green,deferred-deadline
+quiettick,qt07d-l2,qt07d-l2--cristian-neagu--20261228T134524Z,2,1,1,,green,
+quiettick,qt07d-l2,qt07d-l2--darius-stan--20261228T133439Z,1,1,1,,,
+quiettick,qt07d-l2,qt07d-l2--ioana-popescu--20261228T143203Z,1,1,1,,green,
+quiettick,qt07d-l2,qt07d-l2--sofia-martins--20261228T143305Z,1,1,1,,green,
+skypatch,sp19-l1,sp19-l1--ana-georgescu--20261228T145518Z,1,1,0,,,
+skypatch,sp19-l1,sp19-l1--andrei-ionescu--20261228T150327Z,1,0,0,twin,,all-updated downgrade-rejected rollback trial-cut truncated-rejected
+skypatch,sp19-l1,sp19-l1--andrei-ionescu--20261228T150327Z,2,0,0,twin,,downgrade-rejected rollback
+skypatch,sp19-l1,sp19-l1--andrei-ionescu--20261228T150327Z,3,1,0,,,
+skypatch,sp19-l1,sp19-l1--cristian-neagu--20261228T152757Z,1,1,0,,,
+skypatch,sp19-l1,sp19-l1--darius-stan--20261228T145510Z,1,0,0,twin,,airtime all-updated commit-cut downgrade-rejected erase-discipline forged-rejected resume-after-cut rollback trial-cut truncated-rejected
+skypatch,sp19-l1,sp19-l1--darius-stan--20261228T145510Z,2,0,0,twin,,all-updated
+skypatch,sp19-l1,sp19-l1--darius-stan--20261228T145510Z,3,1,0,,,
+skypatch,sp19-l1,sp19-l1--ioana-popescu--20261228T152945Z,4,0,0,twin,,all-updated
+skypatch,sp19-l1,sp19-l1--ioana-popescu--20261228T152945Z,5,1,0,,,
+skypatch,sp19-l1,sp19-l1--sofia-martins--20261228T153755Z,1,1,0,,,
+skypatch,sp21-l1,sp21-l1--ana-georgescu--20261231T124634Z,1,0,0,host,,airtime all-updated build commit-cut downgrade-rejected erase-discipline forged-rejected no-silence resume-after-cut rollback run-completes trial-cut truncated-rejected
+skypatch,sp21-l1,sp21-l1--ana-georgescu--20261231T124634Z,2,1,0,,,
+skypatch,sp21-l1,sp21-l1--andrei-ionescu--20261231T130206Z,1,0,0,twin,,all-updated
+skypatch,sp21-l1,sp21-l1--andrei-ionescu--20261231T130206Z,2,1,0,,,
+skypatch,sp21-l1,sp21-l1--cristian-neagu--20261231T131954Z,1,0,0,twin,,all-updated
+skypatch,sp21-l1,sp21-l1--cristian-neagu--20261231T131954Z,2,1,0,,,
+skypatch,sp21-l1,sp21-l1--darius-stan--20261231T124526Z,1,0,0,twin,,all-updated
+skypatch,sp21-l1,sp21-l1--darius-stan--20261231T124526Z,2,1,0,,,
+skypatch,sp21-l1,sp21-l1--ioana-popescu--20261231T132403Z,2,0,0,twin,,all-updated erase-discipline
+skypatch,sp21-l1,sp21-l1--ioana-popescu--20261231T132403Z,3,1,0,,,
+skypatch,sp21-l1,sp21-l1--sofia-martins--20261231T133232Z,1,1,0,,,
+slidestage,ss09-l1,ss09-l1--ana-georgescu--20270101T001906Z,1,1,1,,green,
+slidestage,ss09-l1,ss09-l1--andrei-ionescu--20270101T002153Z,1,1,1,,green,
+slidestage,ss09-l1,ss09-l1--cristian-neagu--20270101T030002Z,1,1,1,,green,
+slidestage,ss09-l1,ss09-l1--darius-stan--20270101T001301Z,1,1,1,,green,
+slidestage,ss09-l1,ss09-l1--ioana-popescu--20270101T030008Z,1,1,1,,green,
+slidestage,ss09-l1,ss09-l1--sofia-martins--20270101T030940Z,1,1,1,,green,
+slidestage,ss09-l2,ss09-l2--ana-georgescu--20270101T003420Z,1,0,1,host,green,answers build deadline enable home host-tests no-loss path pause position reported run-completes slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--ana-georgescu--20270101T003420Z,2,0,1,twin,green,answers deadline home no-loss path pause position reported slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--ana-georgescu--20270101T003420Z,3,0,1,twin,green,answers deadline enable home no-loss path pause position reported slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--ana-georgescu--20270101T003420Z,4,0,1,twin,green,no-loss reported
+slidestage,ss09-l2,ss09-l2--ana-georgescu--20270101T003420Z,5,0,1,twin,green,no-loss reported
+slidestage,ss09-l2,ss09-l2--ana-georgescu--20270101T003420Z,6,0,1,twin,green,no-loss
+slidestage,ss09-l2,ss09-l2--ana-georgescu--20270101T003420Z,7,0,1,twin,green,no-loss reported
+slidestage,ss09-l2,ss09-l2--ana-georgescu--20270101T003420Z,8,1,1,,green,
+slidestage,ss09-l2,ss09-l2--andrei-ionescu--20270101T030644Z,1,0,1,twin,,answers deadline home path pause position reported slip stop
+slidestage,ss09-l2,ss09-l2--andrei-ionescu--20270101T030644Z,3,0,1,twin,,answers deadline enable home no-loss path pause position reported slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--andrei-ionescu--20270101T030644Z,4,0,1,twin,,pause
+slidestage,ss09-l2,ss09-l2--andrei-ionescu--20270101T030644Z,5,1,1,,,
+slidestage,ss09-l2,ss09-l2--cristian-neagu--20270101T031710Z,2,0,1,twin,,answers deadline enable home no-loss path pause position reported slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--cristian-neagu--20270101T031710Z,3,0,1,twin,,answers deadline enable home no-loss path pause position reported slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--cristian-neagu--20270101T031710Z,4,0,1,twin,,answers deadline enable home no-loss path pause position reported slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--cristian-neagu--20270101T031710Z,5,0,1,twin,,answers deadline enable home no-loss path pause position reported slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--cristian-neagu--20270101T031710Z,6,0,1,twin,,answers deadline reported slip stop
+slidestage,ss09-l2,ss09-l2--cristian-neagu--20270101T031710Z,7,0,1,twin,,answers reported stop
+slidestage,ss09-l2,ss09-l2--cristian-neagu--20270101T031710Z,8,0,1,twin,,answers reported stop
+slidestage,ss09-l2,ss09-l2--cristian-neagu--20270101T031710Z,9,1,1,,,
+slidestage,ss09-l2,ss09-l2--darius-stan--20270101T003353Z,1,0,1,twin,,answers deadline home path pause position reported slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--darius-stan--20270101T003353Z,3,0,1,twin,,answers deadline enable home no-loss path pause position reported slip soft-limit stop
+slidestage,ss09-l2,ss09-l2--darius-stan--20270101T003353Z,4,0,1,twin,,answers home path position reported slip stop
+slidestage,ss09-l2,ss09-l2--darius-stan--20270101T003353Z,5,0,1,twin,,answers home path position reported slip stop
+slidestage,ss09-l2,ss09-l2--darius-stan--20270101T003353Z,6,1,1,,,
+slidestage,ss09-l2,ss09-l2--ioana-popescu--20270101T034242Z,1,0,1,twin,green,answers reported stop
+slidestage,ss09-l2,ss09-l2--ioana-popescu--20270101T034242Z,2,0,1,twin,green,answers reported stop
+slidestage,ss09-l2,ss09-l2--ioana-popescu--20270101T034242Z,3,1,1,,green,
+slidestage,ss09-l2,ss09-l2--sofia-martins--20270101T040855Z,1,1,1,,green,
+stackwatch,sw06-l1,sw06-l1--ana-georgescu--20261228T080926Z,1,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw06-l1,sw06-l1--ana-georgescu--20261228T080926Z,2,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw06-l1,sw06-l1--ana-georgescu--20261228T080926Z,3,0,1,twin,green,record-content
+stackwatch,sw06-l1,sw06-l1--ana-georgescu--20261228T080926Z,4,1,1,,green,
+stackwatch,sw06-l1,sw06-l1--andrei-ionescu--20261228T081214Z,1,0,1,twin,green,record-content
+stackwatch,sw06-l1,sw06-l1--andrei-ionescu--20261228T081214Z,2,1,1,,green,
+stackwatch,sw06-l1,sw06-l1--cristian-neagu--20261228T081702Z,1,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw06-l1,sw06-l1--cristian-neagu--20261228T081702Z,2,1,1,,green,
+stackwatch,sw06-l1,sw06-l1--darius-stan--20261228T080918Z,1,1,1,,green,
+stackwatch,sw06-l1,sw06-l1--ioana-popescu--20261228T081911Z,1,1,1,,green,
+stackwatch,sw06-l1,sw06-l1--sofia-martins--20261228T082019Z,1,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw06-l1,sw06-l1--sofia-martins--20261228T082019Z,2,1,1,,green,
+stackwatch,sw06-l1,sw06-l1--sofia-martins--20261228T082019Z,3,1,1,,green,
+stackwatch,sw06-l2,sw06-l2--ana-georgescu--20261228T082701Z,1,1,1,,,
+stackwatch,sw06-l2,sw06-l2--andrei-ionescu--20261228T083030Z,1,1,1,,,
+stackwatch,sw06-l2,sw06-l2--cristian-neagu--20261228T083038Z,1,1,1,,,
+stackwatch,sw06-l2,sw06-l2--darius-stan--20261228T082653Z,1,0,1,twin,,overflow record-content restart-hold silent-death supervision
+stackwatch,sw06-l2,sw06-l2--darius-stan--20261228T082653Z,2,1,1,,,
+stackwatch,sw06-l2,sw06-l2--ioana-popescu--20261228T083346Z,1,0,1,twin,,restart-hold silent-death supervision
+stackwatch,sw06-l2,sw06-l2--ioana-popescu--20261228T083346Z,2,0,1,twin,,silent-death
+stackwatch,sw06-l2,sw06-l2--ioana-popescu--20261228T083346Z,3,1,1,,,
+stackwatch,sw06-l2,sw06-l2--sofia-martins--20261228T083514Z,1,0,1,twin,,overflow record-content restart-hold silent-death supervision
+stackwatch,sw06-l2,sw06-l2--sofia-martins--20261228T083514Z,2,1,1,,,
+stackwatch,sw19-l1,sw19-l1--ana-georgescu--20261231T085757Z,1,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw19-l1,sw19-l1--ana-georgescu--20261231T085757Z,2,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw19-l1,sw19-l1--ana-georgescu--20261231T085757Z,3,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw19-l1,sw19-l1--ana-georgescu--20261231T085757Z,4,0,1,twin,green,record-content
+stackwatch,sw19-l1,sw19-l1--ana-georgescu--20261231T085757Z,5,1,1,,green,
+stackwatch,sw19-l1,sw19-l1--andrei-ionescu--20261231T090425Z,1,1,1,,green,
+stackwatch,sw19-l1,sw19-l1--cristian-neagu--20261231T090734Z,1,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw19-l1,sw19-l1--cristian-neagu--20261231T090734Z,2,1,1,,green,
+stackwatch,sw19-l1,sw19-l1--darius-stan--20261231T085728Z,1,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw19-l1,sw19-l1--darius-stan--20261231T085728Z,2,1,1,,green,
+stackwatch,sw19-l1,sw19-l1--ioana-popescu--20261231T091023Z,1,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw19-l1,sw19-l1--ioana-popescu--20261231T091023Z,2,0,1,host,green,boot-report build host-tests quiet-life record-content record-written restart-hold ring-sequence run-completes safe-state
+stackwatch,sw19-l1,sw19-l1--ioana-popescu--20261231T091023Z,3,1,1,,green,
+stackwatch,sw19-l1,sw19-l1--sofia-martins--20261231T091256Z,1,1,1,,green,
+stackwatch,sw19-l1,sw19-l1--sofia-martins--20261231T091256Z,2,1,1,,green,
+stackwatch,sw19-l2,sw19-l2--ana-georgescu--20261231T090103Z,1,0,1,twin,,overflow record-content restart-hold silent-death supervision
+stackwatch,sw19-l2,sw19-l2--ana-georgescu--20261231T090103Z,2,1,1,,green,
+stackwatch,sw19-l2,sw19-l2--andrei-ionescu--20261231T090631Z,1,1,1,,,
+stackwatch,sw19-l2,sw19-l2--cristian-neagu--20261231T090757Z,1,0,1,twin,,overflow record-content restart-hold silent-death supervision
+stackwatch,sw19-l2,sw19-l2--cristian-neagu--20261231T090757Z,2,1,1,,,
+stackwatch,sw19-l2,sw19-l2--darius-stan--20261231T085933Z,1,0,1,twin,,silent-death
+stackwatch,sw19-l2,sw19-l2--darius-stan--20261231T085933Z,2,1,1,,,
+stackwatch,sw19-l2,sw19-l2--ioana-popescu--20261231T091026Z,1,0,1,twin,,restart-hold silent-death supervision
+stackwatch,sw19-l2,sw19-l2--ioana-popescu--20261231T091026Z,2,0,1,twin,,silent-death
+stackwatch,sw19-l2,sw19-l2--ioana-popescu--20261231T091026Z,3,1,1,,,
+stackwatch,sw19-l2,sw19-l2--sofia-martins--20261231T091535Z,1,0,1,twin,,overflow record-content restart-hold silent-death supervision
+stackwatch,sw19-l2,sw19-l2--sofia-martins--20261231T091535Z,2,1,1,,,
+steadycut,mt07-l1,mt07-l1--ana-georgescu--20261228T224355Z,1,0,1,twin,green,speed-band
+steadycut,mt07-l1,mt07-l1--ana-georgescu--20261228T224355Z,2,0,1,twin,green,overshoot
+steadycut,mt07-l1,mt07-l1--ana-georgescu--20261228T224355Z,3,0,1,twin,green,speed-band
+steadycut,mt07-l1,mt07-l1--ana-georgescu--20261228T224355Z,4,0,1,twin,green,overshoot speed-band
+steadycut,mt07-l1,mt07-l1--ana-georgescu--20261228T224355Z,5,1,1,,green,
+steadycut,mt07-l1,mt07-l1--andrei-ionescu--20261228T225202Z,1,0,1,twin,green,overshoot
+steadycut,mt07-l1,mt07-l1--andrei-ionescu--20261228T225202Z,2,1,1,,green,
+steadycut,mt07-l1,mt07-l1--cristian-neagu--20261228T225509Z,1,0,1,host,,commutation host-tests idle no-start overshoot run-completes speed-band stop
+steadycut,mt07-l1,mt07-l1--cristian-neagu--20261228T225509Z,2,0,1,twin,,commutation overshoot
+steadycut,mt07-l1,mt07-l1--cristian-neagu--20261228T225509Z,3,0,1,twin,,commutation
+steadycut,mt07-l1,mt07-l1--cristian-neagu--20261228T225509Z,4,0,1,twin,,overshoot
+steadycut,mt07-l1,mt07-l1--cristian-neagu--20261228T225509Z,5,0,1,twin,,speed-band
+steadycut,mt07-l1,mt07-l1--cristian-neagu--20261228T225509Z,6,0,1,twin,,commutation
+steadycut,mt07-l1,mt07-l1--cristian-neagu--20261228T225509Z,7,1,1,,,
+steadycut,mt07-l1,mt07-l1--darius-stan--20261228T224347Z,1,0,1,twin,green,overshoot speed-band
+steadycut,mt07-l1,mt07-l1--darius-stan--20261228T224347Z,2,0,1,twin,green,commutation overshoot speed-band
+steadycut,mt07-l1,mt07-l1--darius-stan--20261228T224347Z,3,0,1,twin,green,overshoot
+steadycut,mt07-l1,mt07-l1--darius-stan--20261228T224347Z,4,0,1,twin,green,speed-band
+steadycut,mt07-l1,mt07-l1--darius-stan--20261228T224347Z,5,1,1,,green,
+steadycut,mt07-l1,mt07-l1--ioana-popescu--20261228T225915Z,1,0,1,twin,green,overshoot speed-band
+steadycut,mt07-l1,mt07-l1--ioana-popescu--20261228T225915Z,2,0,1,twin,green,overshoot
+steadycut,mt07-l1,mt07-l1--ioana-popescu--20261228T225915Z,3,1,1,,green,
+steadycut,mt07-l1,mt07-l1--sofia-martins--20261228T230712Z,1,0,1,twin,green,commutation speed-band
+steadycut,mt07-l1,mt07-l1--sofia-martins--20261228T230712Z,2,0,1,twin,green,commutation
+steadycut,mt07-l1,mt07-l1--sofia-martins--20261228T230712Z,3,1,1,,green,
+steadycut,mt07-l2,mt07-l2--ana-georgescu--20261228T231642Z,1,0,1,twin,green,commutation
+steadycut,mt07-l2,mt07-l2--ana-georgescu--20261228T231642Z,2,1,1,,green,
+steadycut,mt07-l2,mt07-l2--andrei-ionescu--20261228T232431Z,1,0,1,host,,commutation hall-trip host-tests idle no-start over-current-time overshoot peak-current restart run-completes speed-band stall-trip stop
+steadycut,mt07-l2,mt07-l2--andrei-ionescu--20261228T232431Z,2,0,1,twin,green,commutation over-current-time peak-current
+steadycut,mt07-l2,mt07-l2--andrei-ionescu--20261228T232431Z,3,0,1,twin,green,over-current-time
+steadycut,mt07-l2,mt07-l2--andrei-ionescu--20261228T232431Z,4,0,1,twin,green,overshoot
+steadycut,mt07-l2,mt07-l2--andrei-ionescu--20261228T232431Z,5,1,1,,green,
+steadycut,mt07-l2,mt07-l2--cristian-neagu--20261228T232739Z,1,0,1,twin,green,over-current-time peak-current
+steadycut,mt07-l2,mt07-l2--cristian-neagu--20261228T232739Z,2,0,1,twin,green,overshoot
+steadycut,mt07-l2,mt07-l2--cristian-neagu--20261228T232739Z,3,1,1,,green,
+steadycut,mt07-l2,mt07-l2--darius-stan--20261228T231634Z,1,0,1,twin,green,overshoot
+steadycut,mt07-l2,mt07-l2--darius-stan--20261228T231634Z,2,0,1,twin,green,peak-current
+steadycut,mt07-l2,mt07-l2--darius-stan--20261228T231634Z,3,0,1,twin,green,hall-trip speed-band
+steadycut,mt07-l2,mt07-l2--darius-stan--20261228T231634Z,4,1,1,,green,
+steadycut,mt07-l2,mt07-l2--ioana-popescu--20261228T233329Z,1,0,1,twin,green,over-current-time peak-current
+steadycut,mt07-l2,mt07-l2--ioana-popescu--20261228T233329Z,2,0,1,twin,green,over-current-time peak-current
+steadycut,mt07-l2,mt07-l2--ioana-popescu--20261228T233329Z,3,0,1,twin,green,over-current-time
+steadycut,mt07-l2,mt07-l2--ioana-popescu--20261228T233329Z,4,0,1,twin,green,overshoot
+steadycut,mt07-l2,mt07-l2--ioana-popescu--20261228T233329Z,5,1,1,,green,
+steadycut,mt07-l2,mt07-l2--sofia-martins--20261228T233439Z,1,0,1,twin,green,over-current-time overshoot
+steadycut,mt07-l2,mt07-l2--sofia-martins--20261228T233439Z,2,1,1,,green,
+tidemark,tm10-l1,tm10-l1--ana-georgescu--20261228T072951Z,1,1,1,,green,
+tidemark,tm10-l1,tm10-l1--andrei-ionescu--20261228T073239Z,1,1,1,,green,
+tidemark,tm10-l1,tm10-l1--cristian-neagu--20261228T073307Z,1,1,1,,green,
+tidemark,tm10-l1,tm10-l1--darius-stan--20261228T072943Z,1,0,1,host,green,build busy-read host-tests identity line-period line-values prom-crc protocol raw-one-frame reset-timing run-completes
+tidemark,tm10-l1,tm10-l1--darius-stan--20261228T072943Z,2,1,1,,green,
+tidemark,tm10-l1,tm10-l1--ioana-popescu--20261228T073435Z,1,1,1,,green,
+tidemark,tm10-l1,tm10-l1--sofia-martins--20261228T073503Z,1,1,1,,green,
+tidemark,tm10-l2,tm10-l2--ana-georgescu--20261228T073945Z,1,1,1,,green,
+tidemark,tm10-l2,tm10-l2--andrei-ionescu--20261228T074313Z,1,1,1,,green,
+tidemark,tm10-l2,tm10-l2--cristian-neagu--20261228T074341Z,1,1,1,,,
+tidemark,tm10-l2,tm10-l2--darius-stan--20261228T073937Z,1,0,1,twin,green,boot-retry fifo-drain fifo-overrun fifo-samples prom-crc
+tidemark,tm10-l2,tm10-l2--darius-stan--20261228T073937Z,2,1,1,,green,
+tidemark,tm10-l2,tm10-l2--ioana-popescu--20261228T074549Z,1,0,1,twin,green,fifo-config fifo-drain fifo-samples por-recovery
+tidemark,tm10-l2,tm10-l2--ioana-popescu--20261228T074549Z,2,1,1,,green,
+tidemark,tm10-l2,tm10-l2--sofia-martins--20261228T074657Z,1,1,1,,green,
+tidemark,tm15-l2,tm15-l2--ana-georgescu--20270101T045245Z,1,1,1,,green,
+tidemark,tm15-l2,tm15-l2--andrei-ionescu--20270101T045332Z,1,1,1,,green,
+tidemark,tm15-l2,tm15-l2--cristian-neagu--20270101T045641Z,1,0,1,twin,,boot-retry fifo-config fifo-drain fifo-overrun fifo-samples identity por-recovery prom-crc
+tidemark,tm15-l2,tm15-l2--cristian-neagu--20270101T045641Z,2,1,1,,,
+tidemark,tm15-l2,tm15-l2--darius-stan--20270101T044555Z,1,0,1,twin,green,boot-retry fifo-config fifo-drain fifo-overrun fifo-samples identity por-recovery prom-crc
+tidemark,tm15-l2,tm15-l2--darius-stan--20270101T044555Z,2,0,1,twin,green,fifo-config fifo-drain fifo-overrun fifo-samples por-recovery
+tidemark,tm15-l2,tm15-l2--darius-stan--20270101T044555Z,3,0,1,twin,green,por-recovery
+tidemark,tm15-l2,tm15-l2--darius-stan--20270101T044555Z,4,1,1,,green,
+tidemark,tm15-l2,tm15-l2--ioana-popescu--20270101T045709Z,1,0,1,twin,green,boot-retry fifo-config fifo-drain fifo-overrun fifo-samples identity por-recovery prom-crc
+tidemark,tm15-l2,tm15-l2--ioana-popescu--20270101T045709Z,2,0,1,twin,green,fifo-config fifo-drain fifo-overrun fifo-samples por-recovery
+tidemark,tm15-l2,tm15-l2--ioana-popescu--20270101T045709Z,3,0,1,twin,green,por-recovery
+tidemark,tm15-l2,tm15-l2--ioana-popescu--20270101T045709Z,4,1,1,,green,
+tidemark,tm15-l2,tm15-l2--sofia-martins--20270101T050017Z,1,0,1,twin,green,boot-retry fifo-config fifo-drain fifo-overrun fifo-samples identity por-recovery prom-crc
+tidemark,tm15-l2,tm15-l2--sofia-martins--20270101T050017Z,2,1,1,,green,
+timecage,tc11-l1,tc11-l1--ana-georgescu--20261228T064718Z,1,1,1,,green,
+timecage,tc11-l1,tc11-l1--andrei-ionescu--20261228T065046Z,1,1,1,,green,
+timecage,tc11-l1,tc11-l1--cristian-neagu--20261228T065214Z,1,1,1,,green,
+timecage,tc11-l1,tc11-l1--darius-stan--20261228T064710Z,1,0,1,twin,green,release-latency
+timecage,tc11-l1,tc11-l1--darius-stan--20261228T064710Z,2,1,1,,green,
+timecage,tc11-l1,tc11-l1--ioana-popescu--20261228T065442Z,1,1,1,,green,
+timecage,tc11-l1,tc11-l1--sofia-martins--20261228T065530Z,1,1,1,,green,
+timecage,tc11-l2,tc11-l2--ana-georgescu--20261228T070625Z,1,1,1,,green,
+timecage,tc11-l2,tc11-l2--andrei-ionescu--20261228T071253Z,1,1,1,,green,
+timecage,tc11-l2,tc11-l2--cristian-neagu--20261228T071701Z,1,0,1,host,,analysis budget-cut critical-deadline deadline host-tests miss-report mode-change mode-return overrun-report priority release-latency release-once run-completes
+timecage,tc11-l2,tc11-l2--cristian-neagu--20261228T071701Z,2,0,1,twin,green,deadline miss-report mode-change release-latency release-once
+timecage,tc11-l2,tc11-l2--cristian-neagu--20261228T071701Z,3,1,1,,green,
+timecage,tc11-l2,tc11-l2--darius-stan--20261228T070617Z,1,0,1,twin,green,budget-cut critical-deadline deadline miss-report mode-change mode-return overrun-report priority
+timecage,tc11-l2,tc11-l2--darius-stan--20261228T070617Z,2,0,1,twin,green,miss-report mode-change
+timecage,tc11-l2,tc11-l2--darius-stan--20261228T070617Z,3,1,1,,green,
+timecage,tc11-l2,tc11-l2--ioana-popescu--20261228T071850Z,1,0,1,twin,green,deadline miss-report mode-change mode-return release-latency release-once
+timecage,tc11-l2,tc11-l2--ioana-popescu--20261228T071850Z,2,0,1,twin,green,deadline miss-report mode-return release-latency release-once
+timecage,tc11-l2,tc11-l2--ioana-popescu--20261228T071850Z,3,0,1,twin,green,deadline miss-report mode-change release-latency release-once
+timecage,tc11-l2,tc11-l2--ioana-popescu--20261228T071850Z,4,1,1,,green,
+timecage,tc11-l2,tc11-l2--sofia-martins--20261228T072438Z,1,0,1,twin,green,budget-cut critical-deadline deadline miss-report mode-change mode-return overrun-report priority release-latency
+timecage,tc11-l2,tc11-l2--sofia-martins--20261228T072438Z,2,1,1,,green,
+timecage,tc11-l3,tc11-l3--ana-georgescu--20261228T073440Z,1,1,1,,green,
+timecage,tc11-l3,tc11-l3--andrei-ionescu--20261228T073808Z,1,0,1,host,,analysis budget-cut build critical-deadline deadline host-tests miss-report mode-change mode-return overrun-report priority release-latency release-once run-completes stuck-cut
+timecage,tc11-l3,tc11-l3--andrei-ionescu--20261228T073808Z,2,1,1,,green,
+timecage,tc11-l3,tc11-l3--cristian-neagu--20261228T073936Z,1,0,1,twin,,budget-cut critical-deadline deadline miss-report mode-change mode-return overrun-report priority release-latency release-once stuck-cut
+timecage,tc11-l3,tc11-l3--cristian-neagu--20261228T073936Z,2,1,1,,,
+timecage,tc11-l3,tc11-l3--darius-stan--20261228T073431Z,1,0,1,twin,,budget-cut critical-deadline deadline miss-report mode-change mode-return overrun-report priority release-latency release-once stuck-cut
+timecage,tc11-l3,tc11-l3--darius-stan--20261228T073431Z,2,1,1,,,
+timecage,tc11-l3,tc11-l3--ioana-popescu--20261228T074424Z,1,1,1,,,
+timecage,tc11-l3,tc11-l3--sofia-martins--20261228T074432Z,1,1,1,,,
+turnkeeper,bn06-l1,bn06-l1--ana-georgescu--20261228T083554Z,1,1,1,,green,
+turnkeeper,bn06-l1,bn06-l1--andrei-ionescu--20261228T083902Z,1,1,1,,green,
+turnkeeper,bn06-l1,bn06-l1--cristian-neagu--20261228T083910Z,1,1,1,,green,
+turnkeeper,bn06-l1,bn06-l1--darius-stan--20261228T083546Z,1,1,1,,green,
+turnkeeper,bn06-l1,bn06-l1--ioana-popescu--20261228T084218Z,1,1,1,,green,
+turnkeeper,bn06-l1,bn06-l1--sofia-martins--20261228T084247Z,1,1,1,,green,
+turnkeeper,bn06-l2,bn06-l2--ana-georgescu--20261228T084808Z,1,0,1,twin,green,ignores search turn
+turnkeeper,bn06-l2,bn06-l2--ana-georgescu--20261228T084808Z,2,0,1,twin,green,ignores search turn
+turnkeeper,bn06-l2,bn06-l2--ana-georgescu--20261228T084808Z,3,0,1,twin,green,search
+turnkeeper,bn06-l2,bn06-l2--ana-georgescu--20261228T084808Z,4,1,1,,green,
+turnkeeper,bn06-l2,bn06-l2--andrei-ionescu--20261228T085757Z,1,0,1,twin,green,frame-gap ignores poll-rate turn
+turnkeeper,bn06-l2,bn06-l2--andrei-ionescu--20261228T085757Z,2,0,1,twin,green,ignores turn
+turnkeeper,bn06-l2,bn06-l2--andrei-ionescu--20261228T085757Z,3,1,1,,green,
+turnkeeper,bn06-l2,bn06-l2--cristian-neagu--20261228T090726Z,1,0,1,twin,,deferred lost-token new-master poll-rate postponed retry search sole turn
+turnkeeper,bn06-l2,bn06-l2--cristian-neagu--20261228T090726Z,2,1,1,,,
+turnkeeper,bn06-l2,bn06-l2--darius-stan--20261228T084800Z,1,0,1,twin,green,deferred lost-token new-master one-frame poll-rate postponed retry search sole turn
+turnkeeper,bn06-l2,bn06-l2--darius-stan--20261228T084800Z,2,1,1,,green,
+turnkeeper,bn06-l2,bn06-l2--ioana-popescu--20261228T091114Z,1,0,1,twin,green,deferred lost-token new-master poll-rate postponed retry search sole turn
+turnkeeper,bn06-l2,bn06-l2--ioana-popescu--20261228T091114Z,2,0,1,host,green,build deferred frame-check frame-gap host-tests idle ignores lost-token new-master one-frame outbox poll-answer poll-rate postponed reply retry run-completes search sole token turn
+turnkeeper,bn06-l2,bn06-l2--ioana-popescu--20261228T091114Z,3,0,1,twin,green,new-master poll-rate
+turnkeeper,bn06-l2,bn06-l2--ioana-popescu--20261228T091114Z,4,1,1,,green,
+turnkeeper,bn06-l2,bn06-l2--sofia-martins--20261228T091423Z,1,0,1,twin,green,search
+turnkeeper,bn06-l2,bn06-l2--sofia-martins--20261228T091423Z,2,0,1,twin,green,search
+turnkeeper,bn06-l2,bn06-l2--sofia-martins--20261228T091423Z,3,1,1,,green,
+turnkeeper,bn08-l1,bn08-l1--ana-georgescu--20261228T235722Z,1,1,1,,green,
+turnkeeper,bn08-l1,bn08-l1--andrei-ionescu--20261229T000215Z,1,1,1,,green,
+turnkeeper,bn08-l1,bn08-l1--cristian-neagu--20261229T000218Z,1,0,1,host,green,build deferred frame-check frame-gap host-tests idle ignores one-frame outbox poll-answer postponed reply run-completes token turn
+turnkeeper,bn08-l1,bn08-l1--cristian-neagu--20261229T000218Z,2,1,1,,green,
+turnkeeper,bn08-l1,bn08-l1--darius-stan--20261228T235714Z,1,1,1,,green,
+turnkeeper,bn08-l1,bn08-l1--ioana-popescu--20261229T000632Z,1,1,1,,green,
+turnkeeper,bn08-l1,bn08-l1--sofia-martins--20261229T000818Z,1,1,1,,green,
+turnkeeper,bn08-l2,bn08-l2--ana-georgescu--20261228T235725Z,1,0,1,twin,green,ignores search token turn
+turnkeeper,bn08-l2,bn08-l2--ana-georgescu--20261228T235725Z,2,0,1,twin,green,search
+turnkeeper,bn08-l2,bn08-l2--ana-georgescu--20261228T235725Z,3,1,1,,green,
+turnkeeper,bn08-l2,bn08-l2--andrei-ionescu--20261229T000737Z,1,0,1,twin,green,ignores outbox search turn
+turnkeeper,bn08-l2,bn08-l2--andrei-ionescu--20261229T000737Z,2,0,1,twin,green,outbox retry search turn
+turnkeeper,bn08-l2,bn08-l2--andrei-ionescu--20261229T000737Z,3,0,1,twin,green,retry search turn
+turnkeeper,bn08-l2,bn08-l2--andrei-ionescu--20261229T000737Z,4,1,1,,green,
+turnkeeper,bn08-l2,bn08-l2--cristian-neagu--20261229T001203Z,1,0,1,twin,,lost-token new-master poll-rate retry search sole
+turnkeeper,bn08-l2,bn08-l2--cristian-neagu--20261229T001203Z,2,0,1,twin,,retry search turn
+turnkeeper,bn08-l2,bn08-l2--cristian-neagu--20261229T001203Z,3,0,1,twin,,retry search turn
+turnkeeper,bn08-l2,bn08-l2--cristian-neagu--20261229T001203Z,4,0,1,twin,,search
+turnkeeper,bn08-l2,bn08-l2--cristian-neagu--20261229T001203Z,5,0,1,twin,,search
+turnkeeper,bn08-l2,bn08-l2--cristian-neagu--20261229T001203Z,6,0,1,twin,,search turn
+turnkeeper,bn08-l2,bn08-l2--cristian-neagu--20261229T001203Z,7,1,1,,,
+turnkeeper,bn08-l2,bn08-l2--darius-stan--20261228T235717Z,1,0,1,twin,green,lost-token new-master poll-rate retry search sole
+turnkeeper,bn08-l2,bn08-l2--darius-stan--20261228T235717Z,2,0,1,twin,green,new-master poll-rate search sole
+turnkeeper,bn08-l2,bn08-l2--darius-stan--20261228T235717Z,3,1,1,,green,
+turnkeeper,bn08-l2,bn08-l2--ioana-popescu--20261229T002811Z,1,0,1,twin,green,ignores new-master poll-rate turn
+turnkeeper,bn08-l2,bn08-l2--ioana-popescu--20261229T002811Z,2,1,1,,green,
+turnkeeper,bn08-l2,bn08-l2--sofia-martins--20261229T003139Z,1,0,1,twin,green,lost-token new-master poll-rate retry search sole
+turnkeeper,bn08-l2,bn08-l2--sofia-martins--20261229T003139Z,2,0,1,twin,green,lost-token poll-rate retry search sole token turn
+turnkeeper,bn08-l2,bn08-l2--sofia-martins--20261229T003139Z,3,0,1,twin,green,ignores poll-rate search turn
+turnkeeper,bn08-l2,bn08-l2--sofia-martins--20261229T003139Z,4,1,1,,green,
+turnkeeper,bn10-l1,bn10-l1--ana-georgescu--20270101T050451Z,1,1,1,,green,
+turnkeeper,bn10-l1,bn10-l1--andrei-ionescu--20270101T050822Z,1,1,1,,green,
+turnkeeper,bn10-l1,bn10-l1--cristian-neagu--20270101T052233Z,1,1,1,,green,
+turnkeeper,bn10-l1,bn10-l1--darius-stan--20270101T050344Z,1,0,1,twin,green,deferred
+turnkeeper,bn10-l1,bn10-l1--darius-stan--20270101T050344Z,2,1,1,,green,
+turnkeeper,bn10-l1,bn10-l1--ioana-popescu--20270101T052557Z,1,1,1,,green,
+turnkeeper,bn10-l1,bn10-l1--sofia-martins--20270101T052906Z,1,1,1,,green,
+undaverde,uv15-l1,uv15-l1--ana-georgescu--20261228T064718Z,1,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--ana-georgescu--20261228T064718Z,2,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--ana-georgescu--20261228T064718Z,3,1,1,,green,
+undaverde,uv15-l1,uv15-l1--andrei-ionescu--20261228T065926Z,1,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--andrei-ionescu--20261228T065926Z,2,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--andrei-ionescu--20261228T065926Z,3,1,1,,green,
+undaverde,uv15-l1,uv15-l1--cristian-neagu--20261228T070014Z,1,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--cristian-neagu--20261228T070014Z,2,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--cristian-neagu--20261228T070014Z,3,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--cristian-neagu--20261228T070014Z,4,1,1,,green,
+undaverde,uv15-l1,uv15-l1--darius-stan--20261228T064710Z,1,0,1,host,green,conflict-free cycle-split host-tests min-green no-dark pedestrian phase-order run-completes startup-sequence
+undaverde,uv15-l1,uv15-l1--darius-stan--20261228T064710Z,2,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--darius-stan--20261228T064710Z,3,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--darius-stan--20261228T064710Z,4,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--darius-stan--20261228T064710Z,5,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--darius-stan--20261228T064710Z,6,1,1,,green,
+undaverde,uv15-l1,uv15-l1--ioana-popescu--20261228T070903Z,1,0,1,twin,green,pedestrian startup-sequence
+undaverde,uv15-l1,uv15-l1--ioana-popescu--20261228T070903Z,2,0,1,twin,green,pedestrian startup-sequence
+undaverde,uv15-l1,uv15-l1--ioana-popescu--20261228T070903Z,3,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--ioana-popescu--20261228T070903Z,4,1,1,,green,
+undaverde,uv15-l1,uv15-l1--sofia-martins--20261228T071151Z,1,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--sofia-martins--20261228T071151Z,2,0,1,twin,green,pedestrian
+undaverde,uv15-l1,uv15-l1--sofia-martins--20261228T071151Z,3,1,1,,green,
+undaverde,uv15-l2,uv15-l2--ana-georgescu--20261228T072453Z,1,1,1,,green,
+undaverde,uv15-l2,uv15-l2--andrei-ionescu--20261228T073541Z,1,0,1,twin,green,cycle-split green-wave slew-limit
+undaverde,uv15-l2,uv15-l2--andrei-ionescu--20261228T073541Z,2,1,1,,green,
+undaverde,uv15-l2,uv15-l2--cristian-neagu--20261228T074510Z,1,1,1,,green,
+undaverde,uv15-l2,uv15-l2--darius-stan--20261228T072445Z,1,0,1,twin,green,corridor-offset fail-safe-flash green-wave holdover-silence
+undaverde,uv15-l2,uv15-l2--darius-stan--20261228T072445Z,2,0,1,twin,green,cycle-split green-wave slew-limit
+undaverde,uv15-l2,uv15-l2--darius-stan--20261228T072445Z,3,0,1,twin,green,green-wave
+undaverde,uv15-l2,uv15-l2--darius-stan--20261228T072445Z,4,0,1,twin,green,bus-filter corridor-offset holdover-silence
+undaverde,uv15-l2,uv15-l2--darius-stan--20261228T072445Z,5,0,1,twin,green,green-wave
+undaverde,uv15-l2,uv15-l2--darius-stan--20261228T072445Z,6,1,1,,green,
+undaverde,uv15-l2,uv15-l2--ioana-popescu--20261228T074658Z,1,0,1,twin,green,corridor-offset fail-safe-flash green-wave
+undaverde,uv15-l2,uv15-l2--ioana-popescu--20261228T074658Z,2,0,1,twin,green,bus-filter conflict-free corridor-offset cycle-split fail-safe-flash green-wave holdover-silence min-green no-dark pedestrian phase-order slew-limit startup-sequence
+undaverde,uv15-l2,uv15-l2--ioana-popescu--20261228T074658Z,3,0,1,twin,green,fail-safe-flash
+undaverde,uv15-l2,uv15-l2--ioana-popescu--20261228T074658Z,4,1,1,,green,
+undaverde,uv15-l2,uv15-l2--sofia-martins--20261228T075046Z,1,1,1,,green,
+undaverde,uv15-l3,uv15-l3--ana-georgescu--20261228T080408Z,1,0,1,twin,green,pedestrian
+undaverde,uv15-l3,uv15-l3--ana-georgescu--20261228T080408Z,2,1,1,,green,
+undaverde,uv15-l3,uv15-l3--andrei-ionescu--20261228T081437Z,1,1,1,,green,
+undaverde,uv15-l3,uv15-l3--cristian-neagu--20261228T081605Z,1,1,1,,green,
+undaverde,uv15-l3,uv15-l3--darius-stan--20261228T080400Z,1,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence plan-change preemption slew-limit
+undaverde,uv15-l3,uv15-l3--darius-stan--20261228T080400Z,2,0,1,twin,green,pedestrian
+undaverde,uv15-l3,uv15-l3--darius-stan--20261228T080400Z,3,1,1,,green,
+undaverde,uv15-l3,uv15-l3--ioana-popescu--20261228T082154Z,1,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence plan-change preemption slew-limit
+undaverde,uv15-l3,uv15-l3--ioana-popescu--20261228T082154Z,2,0,1,twin,green,preemption
+undaverde,uv15-l3,uv15-l3--ioana-popescu--20261228T082154Z,3,1,1,,green,
+undaverde,uv15-l3,uv15-l3--sofia-martins--20261228T082322Z,1,1,1,,green,
+undaverde,uv17-l1,uv17-l1--ana-georgescu--20261230T230602Z,1,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--ana-georgescu--20261230T230602Z,2,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--ana-georgescu--20261230T230602Z,3,1,1,,green,
+undaverde,uv17-l1,uv17-l1--andrei-ionescu--20261230T231911Z,1,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--andrei-ionescu--20261230T231911Z,2,1,1,,green,
+undaverde,uv17-l1,uv17-l1--cristian-neagu--20261230T232059Z,1,0,1,twin,green,pedestrian phase-order startup-sequence
+undaverde,uv17-l1,uv17-l1--cristian-neagu--20261230T232059Z,2,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--cristian-neagu--20261230T232059Z,3,1,1,,green,
+undaverde,uv17-l1,uv17-l1--darius-stan--20261230T230554Z,1,0,1,host,green,conflict-free cycle-split host-tests min-green no-dark pedestrian phase-order run-completes startup-sequence
+undaverde,uv17-l1,uv17-l1--darius-stan--20261230T230554Z,2,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--darius-stan--20261230T230554Z,3,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--darius-stan--20261230T230554Z,4,1,1,,green,
+undaverde,uv17-l1,uv17-l1--ioana-popescu--20261230T233229Z,1,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--ioana-popescu--20261230T233229Z,2,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--ioana-popescu--20261230T233229Z,3,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--ioana-popescu--20261230T233229Z,4,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--ioana-popescu--20261230T233229Z,5,1,1,,green,
+undaverde,uv17-l1,uv17-l1--sofia-martins--20261230T233236Z,1,0,1,twin,green,pedestrian
+undaverde,uv17-l1,uv17-l1--sofia-martins--20261230T233236Z,2,1,1,,green,
+undaverde,uv17-l2,uv17-l2--ana-georgescu--20261230T235144Z,1,0,1,twin,green,cycle-split holdover-silence
+undaverde,uv17-l2,uv17-l2--ana-georgescu--20261230T235144Z,2,0,1,twin,green,cycle-split green-wave holdover-silence pedestrian
+undaverde,uv17-l2,uv17-l2--ana-georgescu--20261230T235144Z,3,0,1,twin,green,cycle-split green-wave holdover-silence pedestrian slew-limit
+undaverde,uv17-l2,uv17-l2--ana-georgescu--20261230T235144Z,4,0,1,twin,green,green-wave
+undaverde,uv17-l2,uv17-l2--ana-georgescu--20261230T235144Z,5,1,1,,green,
+undaverde,uv17-l2,uv17-l2--andrei-ionescu--20261231T000825Z,1,1,1,,,
+undaverde,uv17-l2,uv17-l2--cristian-neagu--20261231T002036Z,1,0,1,twin,green,cycle-split green-wave holdover-silence slew-limit
+undaverde,uv17-l2,uv17-l2--cristian-neagu--20261231T002036Z,2,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence pedestrian slew-limit
+undaverde,uv17-l2,uv17-l2--cristian-neagu--20261231T002036Z,3,0,1,twin,green,green-wave
+undaverde,uv17-l2,uv17-l2--cristian-neagu--20261231T002036Z,4,0,1,twin,green,cycle-split green-wave pedestrian slew-limit
+undaverde,uv17-l2,uv17-l2--cristian-neagu--20261231T002036Z,5,0,1,twin,green,green-wave
+undaverde,uv17-l2,uv17-l2--cristian-neagu--20261231T002036Z,6,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence pedestrian slew-limit
+undaverde,uv17-l2,uv17-l2--cristian-neagu--20261231T002036Z,7,0,1,twin,green,green-wave slew-limit
+undaverde,uv17-l2,uv17-l2--cristian-neagu--20261231T002036Z,8,1,1,,green,
+undaverde,uv17-l2,uv17-l2--darius-stan--20261230T235144Z,1,0,1,twin,green,corridor-offset fail-safe-flash green-wave holdover-silence
+undaverde,uv17-l2,uv17-l2--darius-stan--20261230T235144Z,2,0,1,twin,green,corridor-offset cycle-split fail-safe-flash green-wave holdover-silence slew-limit
+undaverde,uv17-l2,uv17-l2--darius-stan--20261230T235144Z,3,1,1,,green,
+undaverde,uv17-l2,uv17-l2--ioana-popescu--20261231T002342Z,1,0,1,twin,green,cycle-split green-wave slew-limit
+undaverde,uv17-l2,uv17-l2--ioana-popescu--20261231T002342Z,2,1,1,,green,
+undaverde,uv17-l2,uv17-l2--sofia-martins--20261231T004312Z,1,1,1,,green,
+undaverde,uv17-l3,uv17-l3--ana-georgescu--20261230T233932Z,1,1,1,,green,
+undaverde,uv17-l3,uv17-l3--andrei-ionescu--20261230T234921Z,1,1,1,,green,
+undaverde,uv17-l3,uv17-l3--cristian-neagu--20261230T235450Z,1,0,1,twin,green,pedestrian
+undaverde,uv17-l3,uv17-l3--cristian-neagu--20261230T235450Z,2,0,1,twin,green,phase-order preemption
+undaverde,uv17-l3,uv17-l3--cristian-neagu--20261230T235450Z,3,0,1,twin,green,pedestrian
+undaverde,uv17-l3,uv17-l3--cristian-neagu--20261230T235450Z,4,0,1,twin,green,pedestrian
+undaverde,uv17-l3,uv17-l3--cristian-neagu--20261230T235450Z,6,1,1,,green,
+undaverde,uv17-l3,uv17-l3--darius-stan--20261230T233924Z,1,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence plan-change preemption slew-limit
+undaverde,uv17-l3,uv17-l3--darius-stan--20261230T233924Z,2,0,1,twin,green,preemption
+undaverde,uv17-l3,uv17-l3--darius-stan--20261230T233924Z,3,1,1,,green,
+undaverde,uv17-l3,uv17-l3--ioana-popescu--20261230T235738Z,1,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence plan-change preemption slew-limit
+undaverde,uv17-l3,uv17-l3--ioana-popescu--20261230T235738Z,2,0,1,twin,green,preemption
+undaverde,uv17-l3,uv17-l3--ioana-popescu--20261230T235738Z,3,0,1,twin,green,min-green pedestrian phase-order preemption
+undaverde,uv17-l3,uv17-l3--ioana-popescu--20261230T235738Z,4,1,1,,green,
+undaverde,uv17-l3,uv17-l3--sofia-martins--20261231T003208Z,1,1,1,,green,
+undaverde,uv18-l1,uv18-l1--ana-georgescu--20261231T074203Z,1,1,1,,green,
+undaverde,uv18-l1,uv18-l1--andrei-ionescu--20261231T074251Z,1,0,1,twin,green,pedestrian
+undaverde,uv18-l1,uv18-l1--andrei-ionescu--20261231T074251Z,2,0,1,twin,green,pedestrian
+undaverde,uv18-l1,uv18-l1--andrei-ionescu--20261231T074251Z,3,1,1,,green,
+undaverde,uv18-l1,uv18-l1--cristian-neagu--20261231T074922Z,1,0,1,twin,green,pedestrian
+undaverde,uv18-l1,uv18-l1--cristian-neagu--20261231T074922Z,2,1,1,,green,
+undaverde,uv18-l1,uv18-l1--darius-stan--20261231T071332Z,1,1,1,,green,
+undaverde,uv18-l1,uv18-l1--ioana-popescu--20261231T075328Z,1,0,1,twin,green,pedestrian
+undaverde,uv18-l1,uv18-l1--ioana-popescu--20261231T075328Z,2,0,1,twin,green,pedestrian
+undaverde,uv18-l1,uv18-l1--ioana-popescu--20261231T075328Z,3,1,1,,green,
+undaverde,uv18-l1,uv18-l1--sofia-martins--20261231T075716Z,1,0,1,twin,green,cycle-split min-green pedestrian phase-order
+undaverde,uv18-l1,uv18-l1--sofia-martins--20261231T075716Z,2,0,1,twin,green,pedestrian
+undaverde,uv18-l1,uv18-l1--sofia-martins--20261231T075716Z,3,0,1,twin,green,pedestrian
+undaverde,uv18-l1,uv18-l1--sofia-martins--20261231T075716Z,4,1,1,,green,
+undaverde,uv18-l2,uv18-l2--ana-georgescu--20261231T073729Z,1,0,1,twin,,green-wave min-green startup-sequence
+undaverde,uv18-l2,uv18-l2--ana-georgescu--20261231T073729Z,2,1,1,,,
+undaverde,uv18-l2,uv18-l2--andrei-ionescu--20261231T073957Z,1,1,1,,green,
+undaverde,uv18-l2,uv18-l2--cristian-neagu--20261231T075006Z,1,0,1,twin,green,corridor-offset cycle-split green-wave slew-limit
+undaverde,uv18-l2,uv18-l2--cristian-neagu--20261231T075006Z,2,0,1,twin,green,corridor-offset green-wave holdover-silence
+undaverde,uv18-l2,uv18-l2--cristian-neagu--20261231T075006Z,3,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence pedestrian slew-limit
+undaverde,uv18-l2,uv18-l2--cristian-neagu--20261231T075006Z,4,1,1,,green,
+undaverde,uv18-l2,uv18-l2--darius-stan--20261231T072222Z,1,0,1,twin,green,corridor-offset fail-safe-flash green-wave holdover-silence
+undaverde,uv18-l2,uv18-l2--darius-stan--20261231T072222Z,2,0,1,twin,green,cycle-split green-wave holdover-silence pedestrian slew-limit
+undaverde,uv18-l2,uv18-l2--darius-stan--20261231T072222Z,3,1,1,,green,
+undaverde,uv18-l2,uv18-l2--ioana-popescu--20261231T075014Z,1,0,1,twin,green,fail-safe-flash
+undaverde,uv18-l2,uv18-l2--ioana-popescu--20261231T075014Z,2,1,1,,green,
+undaverde,uv18-l2,uv18-l2--sofia-martins--20261231T080325Z,1,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence slew-limit
+undaverde,uv18-l2,uv18-l2--sofia-martins--20261231T080325Z,2,1,1,,green,
+undaverde,uv18-l3,uv18-l3--ana-georgescu--20261231T080946Z,1,1,1,,green,
+undaverde,uv18-l3,uv18-l3--andrei-ionescu--20261231T082309Z,1,1,1,,green,
+undaverde,uv18-l3,uv18-l3--cristian-neagu--20261231T082317Z,1,0,1,twin,green,pedestrian
+undaverde,uv18-l3,uv18-l3--cristian-neagu--20261231T082317Z,2,1,1,,green,
+undaverde,uv18-l3,uv18-l3--darius-stan--20261231T082303Z,1,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence plan-change slew-limit
+undaverde,uv18-l3,uv18-l3--darius-stan--20261231T082303Z,2,0,1,twin,green,preemption
+undaverde,uv18-l3,uv18-l3--darius-stan--20261231T082303Z,3,1,1,,green,
+undaverde,uv18-l3,uv18-l3--ioana-popescu--20261231T083046Z,1,0,1,host,green,build bus-filter conflict-free corridor-offset cycle-split fail-safe-flash green-wave holdover-silence host-tests min-green no-dark pedestrian phase-order plan-change preemption run-completes slew-limit startup-sequence
+undaverde,uv18-l3,uv18-l3--ioana-popescu--20261231T083046Z,2,1,1,,green,
+undaverde,uv18-l3,uv18-l3--sofia-martins--20261231T083314Z,1,0,1,twin,green,preemption
+undaverde,uv18-l3,uv18-l3--sofia-martins--20261231T083314Z,2,1,1,,green,
+undaverde,uv20-l1,uv20-l1--ana-georgescu--20270101T071556Z,1,1,1,,green,
+undaverde,uv20-l1,uv20-l1--andrei-ionescu--20270101T072424Z,1,1,1,,green,
+undaverde,uv20-l1,uv20-l1--cristian-neagu--20270101T072612Z,1,1,1,,green,
+undaverde,uv20-l1,uv20-l1--darius-stan--20270101T065747Z,1,0,1,twin,green,pedestrian
+undaverde,uv20-l1,uv20-l1--darius-stan--20270101T065747Z,2,1,1,,green,
+undaverde,uv20-l1,uv20-l1--ioana-popescu--20270101T073300Z,1,1,1,,green,
+undaverde,uv20-l1,uv20-l1--sofia-martins--20270101T074309Z,1,1,1,,green,
+undaverde,uv20-l2,uv20-l2--ana-georgescu--20270101T064126Z,1,0,1,twin,green,green-wave
+undaverde,uv20-l2,uv20-l2--ana-georgescu--20270101T064126Z,2,1,1,,green,
+undaverde,uv20-l2,uv20-l2--andrei-ionescu--20270101T064934Z,1,1,1,,green,
+undaverde,uv20-l2,uv20-l2--cristian-neagu--20270101T065921Z,1,0,1,twin,green,green-wave
+undaverde,uv20-l2,uv20-l2--cristian-neagu--20270101T065921Z,2,1,1,,green,
+undaverde,uv20-l2,uv20-l2--darius-stan--20270101T063557Z,1,0,1,twin,green,corridor-offset fail-safe-flash green-wave holdover-silence
+undaverde,uv20-l2,uv20-l2--darius-stan--20270101T063557Z,2,0,1,twin,green,corridor-offset green-wave holdover-silence
+undaverde,uv20-l2,uv20-l2--darius-stan--20270101T063557Z,3,1,1,,green,
+undaverde,uv20-l2,uv20-l2--ioana-popescu--20270101T070730Z,1,1,1,,green,
+undaverde,uv20-l2,uv20-l2--sofia-martins--20270101T071158Z,1,1,1,,green,
+undaverde,uv20-l3,uv20-l3--ana-georgescu--20270101T075014Z,1,0,1,twin,green,min-green
+undaverde,uv20-l3,uv20-l3--ana-georgescu--20270101T075014Z,2,1,1,,green,
+undaverde,uv20-l3,uv20-l3--andrei-ionescu--20270101T075722Z,1,0,1,twin,green,pedestrian
+undaverde,uv20-l3,uv20-l3--andrei-ionescu--20270101T075722Z,2,1,1,,green,
+undaverde,uv20-l3,uv20-l3--cristian-neagu--20270101T080631Z,1,0,1,twin,green,min-green
+undaverde,uv20-l3,uv20-l3--cristian-neagu--20270101T080631Z,2,1,1,,green,
+undaverde,uv20-l3,uv20-l3--darius-stan--20270101T073521Z,1,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence plan-change preemption slew-limit
+undaverde,uv20-l3,uv20-l3--darius-stan--20270101T073521Z,2,0,1,twin,green,preemption
+undaverde,uv20-l3,uv20-l3--darius-stan--20270101T073521Z,3,0,1,twin,green,preemption
+undaverde,uv20-l3,uv20-l3--darius-stan--20270101T073521Z,4,1,1,,green,
+undaverde,uv20-l3,uv20-l3--ioana-popescu--20270101T081039Z,1,0,1,twin,green,corridor-offset cycle-split green-wave holdover-silence plan-change preemption slew-limit
+undaverde,uv20-l3,uv20-l3--ioana-popescu--20270101T081039Z,2,0,1,host,green,build bus-filter conflict-free corridor-offset cycle-split fail-safe-flash green-wave holdover-silence host-tests min-green no-dark pedestrian phase-order plan-change preemption run-completes slew-limit startup-sequence
+undaverde,uv20-l3,uv20-l3--ioana-popescu--20270101T081039Z,3,1,1,,green,
+undaverde,uv20-l3,uv20-l3--sofia-martins--20270101T082032Z,1,1,1,,green,
+underdeck,o15-l1,o15-l1--ana-georgescu--20261228T114113Z,1,1,1,,green,
+underdeck,o15-l1,o15-l1--andrei-ionescu--20261228T114541Z,1,0,1,host,green,actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits run-completes step-response takeoff
+underdeck,o15-l1,o15-l1--andrei-ionescu--20261228T114541Z,2,1,1,,green,
+underdeck,o15-l1,o15-l1--cristian-neagu--20261228T114549Z,1,1,1,,green,
+underdeck,o15-l1,o15-l1--darius-stan--20261228T114108Z,1,0,1,twin,green,anti-windup
+underdeck,o15-l1,o15-l1--darius-stan--20261228T114108Z,2,1,1,,green,
+underdeck,o15-l1,o15-l1--ioana-popescu--20261228T114918Z,1,0,1,host,green,actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits run-completes step-response takeoff
+underdeck,o15-l1,o15-l1--ioana-popescu--20261228T114918Z,2,0,1,twin,green,anti-windup
+underdeck,o15-l1,o15-l1--ioana-popescu--20261228T114918Z,3,1,1,,green,
+underdeck,o15-l1,o15-l1--sofia-martins--20261228T115106Z,1,1,1,,green,
+underdeck,o15-l2,o15-l2--ana-georgescu--20261228T115809Z,1,1,1,,green,
+underdeck,o15-l2,o15-l2--andrei-ionescu--20261228T120038Z,1,1,1,,green,
+underdeck,o15-l2,o15-l2--cristian-neagu--20261228T120126Z,1,0,1,host,green,actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits run-completes step-response takeoff
+underdeck,o15-l2,o15-l2--cristian-neagu--20261228T120126Z,2,1,1,,green,
+underdeck,o15-l2,o15-l2--darius-stan--20261228T115801Z,1,1,1,,,
+underdeck,o15-l2,o15-l2--ioana-popescu--20261228T120437Z,1,1,1,,green,
+underdeck,o15-l2,o15-l2--sofia-martins--20261228T120548Z,1,1,1,,green,
+underdeck,o15-l3,o15-l3--ana-georgescu--20261228T121226Z,1,0,1,twin,green,actuator-smoothness
+underdeck,o15-l3,o15-l3--ana-georgescu--20261228T121226Z,2,0,1,twin,green,baro-fault failsafe-landing
+underdeck,o15-l3,o15-l3--ana-georgescu--20261228T121226Z,3,1,1,,green,
+underdeck,o15-l3,o15-l3--andrei-ionescu--20261228T124603Z,1,0,1,host,green,actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits run-completes step-response takeoff
+underdeck,o15-l3,o15-l3--andrei-ionescu--20261228T124603Z,2,0,1,twin,green,actuator-smoothness anti-windup baro-fault failsafe-landing loop-timing
+underdeck,o15-l3,o15-l3--andrei-ionescu--20261228T124603Z,3,1,1,,green,
+underdeck,o15-l3,o15-l3--andrei-ionescu--20261228T124603Z,4,1,1,,green,
+underdeck,o15-l3,o15-l3--cristian-neagu--20261228T125445Z,1,1,1,,green,
+underdeck,o15-l3,o15-l3--darius-stan--20261228T121223Z,1,1,1,,green,
+underdeck,o15-l3,o15-l3--ioana-popescu--20261228T130915Z,1,0,1,twin,green,actuator-smoothness hold-accuracy rate-limits
+underdeck,o15-l3,o15-l3--ioana-popescu--20261228T130915Z,2,1,1,,green,
+underdeck,o15-l3,o15-l3--sofia-martins--20261228T131923Z,1,1,1,,green,
+underdeck,qd05,qd05--ana-georgescu--20261224T035728Z,1,0,1,host,red,anti-windup baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response takeoff
+underdeck,qd05,qd05--ana-georgescu--20261224T035728Z,2,0,1,host,green,anti-windup hold-accuracy native-tests rate-limits
+underdeck,qd05,qd05--ana-georgescu--20261224T035728Z,3,0,1,host,green,anti-windup failsafe-landing hold-accuracy native-tests
+underdeck,qd05,qd05--ana-georgescu--20261224T035728Z,4,0,1,host,green,anti-windup native-tests
+underdeck,qd05,qd05--ana-georgescu--20261224T035728Z,5,0,1,host,green,anti-windup hold-accuracy native-tests
+underdeck,qd05,qd05--ana-georgescu--20261224T035728Z,6,0,1,twin,red,hold-accuracy
+underdeck,qd05,qd05--ana-georgescu--20261224T035728Z,7,0,1,twin,green,anti-windup failsafe-landing
+underdeck,qd05,qd05--ana-georgescu--20261224T035728Z,8,1,1,,green,
+underdeck,qd05,qd05--ana-georgescu--20261224T035728Z,9,1,1,,green,
+underdeck,qd05,qd05--andrei-ionescu--20261224T035725Z,1,0,1,host,green,gust-rejection hold-accuracy native-tests takeoff
+underdeck,qd05,qd05--andrei-ionescu--20261224T035725Z,2,0,1,twin,green,anti-windup
+underdeck,qd05,qd05--andrei-ionescu--20261224T035725Z,3,0,1,twin,green,hold-accuracy
+underdeck,qd05,qd05--andrei-ionescu--20261224T035725Z,4,1,1,,green,
+underdeck,qd05,qd05--cristian-neagu--20261224T040859Z,1,0,1,host,green,actuator-smoothness native-tests rate-limits takeoff
+underdeck,qd05,qd05--cristian-neagu--20261224T040859Z,2,0,1,host,green,hold-accuracy native-tests payload-drop takeoff
+underdeck,qd05,qd05--cristian-neagu--20261224T040859Z,3,0,1,twin,green,anti-windup hold-accuracy
+underdeck,qd05,qd05--cristian-neagu--20261224T040859Z,4,0,1,twin,green,anti-windup hold-accuracy
+underdeck,qd05,qd05--cristian-neagu--20261224T040859Z,5,0,1,host,green,hold-accuracy native-tests
+underdeck,qd05,qd05--cristian-neagu--20261224T040859Z,6,0,1,host,green,anti-windup hold-accuracy native-tests
+underdeck,qd05,qd05--cristian-neagu--20261224T040859Z,7,0,1,host,green,hold-accuracy native-tests step-response
+underdeck,qd05,qd05--cristian-neagu--20261224T040859Z,8,0,1,twin,green,hold-accuracy
+underdeck,qd05,qd05--cristian-neagu--20261224T040859Z,9,1,1,,green,
+underdeck,qd05,qd05--sofia-martins--20261224T041402Z,1,0,1,host,red,anti-windup baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response takeoff
+underdeck,qd05,qd05--sofia-martins--20261224T041402Z,2,0,1,host,red,anti-windup baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response takeoff
+underdeck,qd05,qd05--sofia-martins--20261224T041402Z,3,0,1,host,red,anti-windup baro-fault failsafe-landing gust-rejection hold-accuracy native-tests payload-drop step-response takeoff
+underdeck,ud16-l1,ud16-l1--ana-georgescu--20261231T115328Z,1,1,1,,green,
+underdeck,ud16-l1,ud16-l1--andrei-ionescu--20261231T120054Z,1,1,1,,green,
+underdeck,ud16-l1,ud16-l1--cristian-neagu--20261231T120202Z,1,1,1,,green,
+underdeck,ud16-l1,ud16-l1--darius-stan--20261231T114656Z,1,0,1,host,green,actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits run-completes step-response takeoff
+underdeck,ud16-l1,ud16-l1--darius-stan--20261231T114656Z,2,0,1,host,green,actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits run-completes step-response takeoff
+underdeck,ud16-l1,ud16-l1--darius-stan--20261231T114656Z,3,0,1,host,green,actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits run-completes step-response takeoff
+underdeck,ud16-l1,ud16-l1--darius-stan--20261231T114656Z,4,0,1,twin,green,anti-windup
+underdeck,ud16-l1,ud16-l1--darius-stan--20261231T114656Z,5,1,1,,green,
+underdeck,ud16-l1,ud16-l1--ioana-popescu--20261231T120410Z,1,1,1,,green,
+underdeck,ud16-l1,ud16-l1--sofia-martins--20261231T120458Z,1,1,1,,green,
+underdeck,ud16-l2,ud16-l2--ana-georgescu--20261231T115701Z,1,1,1,,green,
+underdeck,ud16-l2,ud16-l2--andrei-ionescu--20261231T115907Z,1,1,1,,green,
+underdeck,ud16-l2,ud16-l2--cristian-neagu--20261231T120115Z,1,1,1,,,
+underdeck,ud16-l2,ud16-l2--darius-stan--20261231T115350Z,1,1,1,,green,
+underdeck,ud16-l2,ud16-l2--ioana-popescu--20261231T120343Z,1,1,1,,green,
+underdeck,ud16-l2,ud16-l2--sofia-martins--20261231T120632Z,1,1,1,,green,
+underdeck,ud16-l3,ud16-l3--ana-georgescu--20261231T121007Z,1,0,1,twin,green,actuator-smoothness hold-accuracy
+underdeck,ud16-l3,ud16-l3--ana-georgescu--20261231T121007Z,2,1,1,,green,
+underdeck,ud16-l3,ud16-l3--andrei-ionescu--20261231T121936Z,1,0,1,host,green,actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits run-completes step-response takeoff
+underdeck,ud16-l3,ud16-l3--andrei-ionescu--20261231T121936Z,2,1,1,,green,
+underdeck,ud16-l3,ud16-l3--cristian-neagu--20261231T122124Z,1,0,1,host,green,actuator-smoothness anti-windup arm-discipline baro-fault failsafe-landing gust-rejection hold-accuracy loop-timing native-tests payload-drop rate-limits run-completes step-response takeoff
+underdeck,ud16-l3,ud16-l3--cristian-neagu--20261231T122124Z,2,0,1,twin,green,actuator-smoothness hold-accuracy rate-limits
+underdeck,ud16-l3,ud16-l3--cristian-neagu--20261231T122124Z,3,0,1,twin,green,actuator-smoothness
+underdeck,ud16-l3,ud16-l3--cristian-neagu--20261231T122124Z,4,1,1,,green,
+underdeck,ud16-l3,ud16-l3--darius-stan--20261231T120959Z,1,0,1,twin,green,actuator-smoothness baro-fault failsafe-landing loop-timing
+underdeck,ud16-l3,ud16-l3--darius-stan--20261231T120959Z,2,1,1,,green,
+underdeck,ud16-l3,ud16-l3--ioana-popescu--20261231T122933Z,1,1,1,,green,
+underdeck,ud16-l3,ud16-l3--sofia-martins--20261231T123041Z,1,1,1,,green,
+vangate,vg09-l1,vg09-l1--ana-georgescu--20261226T070911Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--ana-georgescu--20261226T070911Z,2,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--ana-georgescu--20261226T070911Z,3,1,1,,,
+vangate,vg09-l1,vg09-l1--andrei-ionescu--20261226T071359Z,1,1,1,,,
+vangate,vg09-l1,vg09-l1--cristian-neagu--20261226T071548Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--cristian-neagu--20261226T071548Z,2,1,1,,,
+vangate,vg09-l1,vg09-l1--darius-stan--20261226T070903Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--darius-stan--20261226T070903Z,2,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--darius-stan--20261226T070903Z,3,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--darius-stan--20261226T070903Z,4,1,1,,,
+vangate,vg09-l1,vg09-l1--ioana-popescu--20261226T071716Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--ioana-popescu--20261226T071716Z,2,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--ioana-popescu--20261226T071716Z,3,1,1,,,
+vangate,vg09-l1,vg09-l1--sofia-martins--20261226T072023Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--sofia-martins--20261226T072023Z,2,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l1,vg09-l1--sofia-martins--20261226T072023Z,3,1,1,,,
+vangate,vg09-l2,vg09-l2--ana-georgescu--20261226T074449Z,1,1,1,,,
+vangate,vg09-l2,vg09-l2--andrei-ionescu--20261226T074738Z,1,1,1,,,
+vangate,vg09-l2,vg09-l2--cristian-neagu--20261226T074946Z,1,1,1,,,
+vangate,vg09-l2,vg09-l2--darius-stan--20261226T074441Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l2,vg09-l2--darius-stan--20261226T074441Z,2,1,1,,,
+vangate,vg09-l2,vg09-l2--ioana-popescu--20261226T075114Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg09-l2,vg09-l2--ioana-popescu--20261226T075114Z,2,1,1,,,
+vangate,vg09-l2,vg09-l2--sofia-martins--20261226T075302Z,1,1,1,,,
+vangate,vg09-l3,vg09-l3--ana-georgescu--20261226T081247Z,1,1,1,,,
+vangate,vg09-l3,vg09-l3--andrei-ionescu--20261226T081716Z,1,1,1,,,
+vangate,vg09-l3,vg09-l3--cristian-neagu--20261226T081903Z,1,1,1,,,
+vangate,vg09-l3,vg09-l3--darius-stan--20261226T081239Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-security uds-session uds-timing
+vangate,vg09-l3,vg09-l3--darius-stan--20261226T081239Z,2,1,1,,,
+vangate,vg09-l3,vg09-l3--ioana-popescu--20261226T082051Z,1,1,1,,,
+vangate,vg09-l3,vg09-l3--sofia-martins--20261226T082239Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-security uds-session uds-timing
+vangate,vg09-l3,vg09-l3--sofia-martins--20261226T082239Z,2,1,1,,,
+vangate,vg10-l1,vg10-l1--ana-georgescu--20261228T174605Z,1,1,1,,,
+vangate,vg10-l1,vg10-l1--andrei-ionescu--20261228T174853Z,1,0,1,host,,build cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l1,vg10-l1--andrei-ionescu--20261228T174853Z,2,1,1,,,
+vangate,vg10-l1,vg10-l1--cristian-neagu--20261228T175141Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l1,vg10-l1--cristian-neagu--20261228T175141Z,2,1,1,,,
+vangate,vg10-l1,vg10-l1--darius-stan--20261228T174557Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l1,vg10-l1--darius-stan--20261228T174557Z,2,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l1,vg10-l1--darius-stan--20261228T174557Z,3,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l1,vg10-l1--darius-stan--20261228T174557Z,4,0,1,twin,,timeout
+vangate,vg10-l1,vg10-l1--darius-stan--20261228T174557Z,5,1,1,,,
+vangate,vg10-l1,vg10-l1--ioana-popescu--20261228T175229Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l1,vg10-l1--ioana-popescu--20261228T175229Z,2,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l1,vg10-l1--ioana-popescu--20261228T175229Z,3,1,1,,,
+vangate,vg10-l1,vg10-l1--sofia-martins--20261228T175437Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l1,vg10-l1--sofia-martins--20261228T175437Z,2,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l1,vg10-l1--sofia-martins--20261228T175437Z,3,1,1,,,
+vangate,vg10-l2,vg10-l2--ana-georgescu--20261228T175816Z,1,1,1,,,
+vangate,vg10-l2,vg10-l2--andrei-ionescu--20261228T180104Z,1,1,1,,,
+vangate,vg10-l2,vg10-l2--cristian-neagu--20261228T180232Z,1,1,1,,,
+vangate,vg10-l2,vg10-l2--darius-stan--20261228T175808Z,1,0,1,twin,,uds-read
+vangate,vg10-l2,vg10-l2--darius-stan--20261228T175808Z,2,1,1,,,
+vangate,vg10-l2,vg10-l2--ioana-popescu--20261228T180320Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-session uds-timing
+vangate,vg10-l2,vg10-l2--ioana-popescu--20261228T180320Z,2,0,1,twin,,uds-read
+vangate,vg10-l2,vg10-l2--ioana-popescu--20261228T180320Z,3,1,1,,,
+vangate,vg10-l2,vg10-l2--sofia-martins--20261228T180428Z,1,1,1,,,
+vangate,vg10-l3,vg10-l3--ana-georgescu--20261228T180849Z,1,1,1,,,
+vangate,vg10-l3,vg10-l3--andrei-ionescu--20261228T181116Z,1,1,1,,,
+vangate,vg10-l3,vg10-l3--cristian-neagu--20261228T181125Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-security uds-session uds-timing
+vangate,vg10-l3,vg10-l3--cristian-neagu--20261228T181125Z,2,1,1,,,
+vangate,vg10-l3,vg10-l3--darius-stan--20261228T180842Z,1,1,1,,,
+vangate,vg10-l3,vg10-l3--ioana-popescu--20261228T181354Z,1,0,1,host,,cluster-period door-routing e2e-drop firewall native-tests no-flood run-completes signal-packing timeout uds-read uds-security uds-session uds-timing
+vangate,vg10-l3,vg10-l3--ioana-popescu--20261228T181354Z,2,1,1,,,
+vangate,vg10-l3,vg10-l3--sofia-martins--20261228T181421Z,1,1,1,,,
+voltchain,bms09k,bms09k--ana-georgescu--20261224T053209Z,1,0,0,twin,green,balancing
+voltchain,bms09k,bms09k--ana-georgescu--20261224T053209Z,2,0,0,twin,green,balancing
+voltchain,bms09k,bms09k--ana-georgescu--20261224T053209Z,3,0,0,twin,green,balancing
+voltchain,bms09k,bms09k--ana-georgescu--20261224T053209Z,4,0,0,twin,green,balancing
+voltchain,bms09k,bms09k--ana-georgescu--20261224T053209Z,5,0,0,twin,green,balancing charge-taper soc-accuracy thermal undervoltage
+voltchain,bms09k,bms09k--ana-georgescu--20261224T053209Z,6,0,0,twin,green,balancing charge-taper soc-accuracy thermal undervoltage
+voltchain,bms09k,bms09k--ana-georgescu--20261224T053209Z,7,1,0,,green,
+voltchain,bms09k,bms09k--andrei-ionescu--20261224T044558Z,1,0,0,twin,green,bad-record balancing
+voltchain,bms09k,bms09k--andrei-ionescu--20261224T044558Z,2,0,0,twin,green,balancing charge-taper soc-accuracy thermal undervoltage
+voltchain,bms09k,bms09k--andrei-ionescu--20261224T044558Z,3,0,0,twin,green,balancing charge-taper soc-accuracy thermal undervoltage
+voltchain,bms09k,bms09k--andrei-ionescu--20261224T044558Z,4,0,0,twin,green,balancing charge-taper soc-accuracy thermal undervoltage
+voltchain,bms09k,bms09k--andrei-ionescu--20261224T044558Z,5,0,0,twin,green,balancing charge-taper soc-accuracy thermal undervoltage
+voltchain,bms09k,bms09k--andrei-ionescu--20261224T044558Z,6,1,0,,green,
+voltchain,bms09k,bms09k--cristian-neagu--20261224T053617Z,1,0,0,twin,green,balancing charge-taper soc-accuracy thermal undervoltage
+voltchain,bms09k,bms09k--cristian-neagu--20261224T053617Z,2,0,0,twin,green,balancing
+voltchain,bms09k,bms09k--cristian-neagu--20261224T053617Z,3,0,0,twin,green,balancing
+voltchain,bms09k,bms09k--ioana-popescu--20261224T073424Z,1,0,0,twin,red,auto-address bad-record balancing charge-taper comms-loss measure-rate precharge snapshot-sync soc-accuracy thermal
+voltchain,bms09k,bms09k--ioana-popescu--20261224T073424Z,2,0,0,twin,red,bad-record balancing charge-taper comms-loss precharge soc-accuracy thermal
+voltchain,bms16-l1,bms16-l1--ana-georgescu--20261226T094205Z,1,1,0,,,
+voltchain,bms16-l1,bms16-l1--andrei-ionescu--20261226T094913Z,1,1,0,,,
+voltchain,bms16-l1,bms16-l1--cristian-neagu--20261226T095721Z,1,1,0,,,
+voltchain,bms16-l1,bms16-l1--darius-stan--20261226T093137Z,1,1,0,,,
+voltchain,bms16-l1,bms16-l1--ioana-popescu--20261226T095810Z,1,0,0,twin,,auto-address bad-record balancing chain-crc chain-utilization charge-taper comms-loss contactor-under-load limits-rate limits-table measure-rate precharge run-completes snapshot-sync soc-accuracy status-report thermal undervoltage
+voltchain,bms16-l1,bms16-l1--ioana-popescu--20261226T095810Z,2,1,0,,,
+voltchain,bms16-l1,bms16-l1--sofia-martins--20261226T100158Z,1,0,0,twin,,bad-record charge-taper comms-loss contactor-under-load limits-table soc-accuracy status-report thermal
+voltchain,bms16-l1,bms16-l1--sofia-martins--20261226T100158Z,2,1,0,,,
+voltchain,bms16-l2,bms16-l2--ana-georgescu--20261226T100940Z,1,0,0,twin,,auto-address bad-record balancing chain-utilization charge-taper comms-loss contactor-under-load limits-rate limits-table measure-rate precharge snapshot-sync soc-accuracy status-report thermal
+voltchain,bms16-l2,bms16-l2--ana-georgescu--20261226T100940Z,2,1,0,,,
+voltchain,bms16-l2,bms16-l2--andrei-ionescu--20261226T101629Z,1,0,0,twin,,auto-address bad-record balancing chain-crc charge-taper comms-loss contactor-under-load limits-rate limits-table measure-rate precharge snapshot-sync soc-accuracy status-report thermal
+voltchain,bms16-l2,bms16-l2--andrei-ionescu--20261226T101629Z,2,1,0,,,
+voltchain,bms16-l2,bms16-l2--cristian-neagu--20261226T102137Z,1,0,0,twin,,auto-address bad-record balancing chain-crc charge-taper comms-loss contactor-under-load limits-rate limits-table measure-rate precharge snapshot-sync soc-accuracy status-report thermal
+voltchain,bms16-l2,bms16-l2--cristian-neagu--20261226T102137Z,2,1,0,,,
+voltchain,bms16-l2,bms16-l2--darius-stan--20261226T100932Z,1,0,0,twin,,auto-address bad-record balancing chain-utilization charge-taper comms-loss contactor-under-load limits-rate limits-table measure-rate precharge snapshot-sync soc-accuracy status-report thermal
+voltchain,bms16-l2,bms16-l2--darius-stan--20261226T100932Z,2,0,0,twin,,auto-address bad-record balancing chain-crc charge-taper comms-loss contactor-under-load limits-rate limits-table measure-rate precharge snapshot-sync soc-accuracy status-report thermal
+voltchain,bms16-l2,bms16-l2--darius-stan--20261226T100932Z,3,1,0,,,
+voltchain,bms16-l2,bms16-l2--ioana-popescu--20261226T102525Z,1,0,0,twin,,auto-address bad-record balancing chain-utilization charge-taper comms-loss contactor-under-load limits-rate limits-table measure-rate precharge snapshot-sync soc-accuracy status-report thermal
+voltchain,bms16-l2,bms16-l2--ioana-popescu--20261226T102525Z,2,1,0,,,
+voltchain,bms16-l2,bms16-l2--sofia-martins--20261226T102933Z,1,0,0,twin,,charge-taper contactor-under-load precharge soc-accuracy thermal
+voltchain,bms16-l2,bms16-l2--sofia-martins--20261226T102933Z,2,1,0,,,
+voltchain,bms16-l3,bms16-l3--ana-georgescu--20261226T104035Z,1,1,0,,,
+voltchain,bms16-l3,bms16-l3--andrei-ionescu--20261226T104803Z,1,0,0,twin,,bad-record balancing
+voltchain,bms16-l3,bms16-l3--andrei-ionescu--20261226T104803Z,2,1,0,,,
+voltchain,bms16-l3,bms16-l3--cristian-neagu--20261226T105331Z,1,0,0,twin,,auto-address bad-record balancing charge-taper comms-loss contactor-under-load limits-table measure-rate precharge snapshot-sync soc-accuracy status-report thermal
+voltchain,bms16-l3,bms16-l3--cristian-neagu--20261226T105331Z,2,0,0,twin,,balancing
+voltchain,bms16-l3,bms16-l3--cristian-neagu--20261226T105331Z,3,1,0,,,
+voltchain,bms16-l3,bms16-l3--darius-stan--20261226T104027Z,1,0,0,twin,,auto-address bad-record balancing charge-taper comms-loss contactor-under-load limits-table measure-rate precharge snapshot-sync soc-accuracy status-report thermal
+voltchain,bms16-l3,bms16-l3--darius-stan--20261226T104027Z,2,0,0,twin,,bad-record
+voltchain,bms16-l3,bms16-l3--darius-stan--20261226T104027Z,3,1,0,,,
+voltchain,bms16-l3,bms16-l3--ioana-popescu--20261226T110100Z,1,0,0,twin,,auto-address bad-record balancing charge-taper comms-loss contactor-under-load limits-table measure-rate precharge snapshot-sync soc-accuracy status-report thermal
+voltchain,bms16-l3,bms16-l3--ioana-popescu--20261226T110100Z,2,0,0,twin,,bad-record balancing charge-taper comms-loss contactor-under-load limits-table precharge soc-accuracy status-report thermal
+voltchain,bms16-l3,bms16-l3--ioana-popescu--20261226T110100Z,3,0,0,twin,,balancing comms-loss contactor-under-load precharge soc-accuracy status-report
+voltchain,bms16-l3,bms16-l3--ioana-popescu--20261226T110100Z,4,1,0,,,
+voltchain,bms16-l3,bms16-l3--sofia-martins--20261226T111128Z,1,1,0,,,
+yubikey,yk08,yk08--ana-georgescu--20261223T091649Z,1,1,0,,,
+yubikey,yk08,yk08--andrei-ionescu--20261223T091646Z,1,1,0,,,
+yubikey,yk08,yk08--cristian-neagu--20261223T091652Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_same_seq
+yubikey,yk08,yk08--cristian-neagu--20261223T091652Z,2,1,0,,,
+yubikey,yk08,yk08--darius-stan--20261223T091658Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_same_seq
+yubikey,yk08,yk08--darius-stan--20261223T091658Z,2,1,0,,,
+yubikey,yk08,yk08--ioana-popescu--20261223T091655Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_same_seq
+yubikey,yk08,yk08--ioana-popescu--20261223T091655Z,7,1,0,,,
+yubikey,yk08,yk08--sofia-martins--20261223T091701Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_same_seq
+yubikey,yk08,yk08--sofia-martins--20261223T091701Z,6,1,0,,,
+yubikey,yk09,yk09--ana-georgescu--20261223T111130Z,1,1,0,,,
+yubikey,yk09,yk09--andrei-ionescu--20261223T111127Z,1,1,0,,,
+yubikey,yk09,yk09--cristian-neagu--20261223T111133Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_same_seq
+yubikey,yk09,yk09--cristian-neagu--20261223T111133Z,2,1,0,,,
+yubikey,yk09,yk09--darius-stan--20261223T111139Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_same_seq
+yubikey,yk09,yk09--darius-stan--20261223T111139Z,2,1,0,,,
+yubikey,yk09,yk09--ioana-popescu--20261223T111136Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_same_seq
+yubikey,yk09,yk09--ioana-popescu--20261223T111136Z,2,1,0,,,
+yubikey,yk09,yk09--sofia-martins--20261223T111142Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_same_seq
+yubikey,yk09,yk09--sofia-martins--20261223T111142Z,2,1,0,,,
+yubikey,yk17,yk17--ana-georgescu--20261226T031828Z,1,1,0,,,
+yubikey,yk17,yk17--andrei-ionescu--20261226T031936Z,1,1,0,,,
+yubikey,yk17,yk17--cristian-neagu--20261226T031944Z,1,1,0,,,
+yubikey,yk17,yk17--darius-stan--20261226T031820Z,1,1,0,,,
+yubikey,yk17,yk17--ioana-popescu--20261226T032052Z,1,1,0,,,
+yubikey,yk17,yk17--sofia-martins--20261226T032100Z,1,1,0,,,
+yubikey,yk17-l2,yk17-l2--ana-georgescu--20261226T033150Z,1,1,0,,,
+yubikey,yk17-l2,yk17-l2--andrei-ionescu--20261226T033238Z,1,1,0,,,
+yubikey,yk17-l2,yk17-l2--cristian-neagu--20261226T033246Z,1,1,0,,,
+yubikey,yk17-l2,yk17-l2--darius-stan--20261226T033142Z,1,0,0,twin,,replay_distance_2 replay_in_window replay_next_seq replay_same_seq replay_stale ring_holds_eight
+yubikey,yk17-l2,yk17-l2--darius-stan--20261226T033142Z,2,1,0,,,
+yubikey,yk17-l2,yk17-l2--ioana-popescu--20261226T033334Z,1,0,0,twin,,replay_distance_2 replay_in_window replay_next_seq replay_same_seq replay_stale ring_holds_eight
+yubikey,yk17-l2,yk17-l2--ioana-popescu--20261226T033334Z,2,1,0,,,
+yubikey,yk17-l2,yk17-l2--sofia-martins--20261226T033342Z,1,0,0,twin,,replay_distance_2 replay_in_window replay_next_seq replay_same_seq replay_stale ring_holds_eight
+yubikey,yk17-l2,yk17-l2--sofia-martins--20261226T033342Z,2,1,0,,,
+yubikey,yk17-l4,yk17-l4--ana-georgescu--20261226T032441Z,1,1,0,,,
+yubikey,yk17-l4,yk17-l4--andrei-ionescu--20261226T032650Z,1,1,0,,,
+yubikey,yk17-l4,yk17-l4--cristian-neagu--20261226T032718Z,1,0,0,twin,,always_a_copy cut_in_erase cut_twice
+yubikey,yk17-l4,yk17-l4--cristian-neagu--20261226T032718Z,2,1,0,,,
+yubikey,yk17-l4,yk17-l4--darius-stan--20261226T032433Z,1,0,0,twin,,always_a_copy cut_in_erase cut_twice
+yubikey,yk17-l4,yk17-l4--darius-stan--20261226T032433Z,2,1,0,,,
+yubikey,yk17-l4,yk17-l4--ioana-popescu--20261226T032846Z,1,0,0,twin,,always_a_copy cut_in_erase cut_twice
+yubikey,yk17-l4,yk17-l4--ioana-popescu--20261226T032846Z,2,1,0,,,
+yubikey,yk17-l4,yk17-l4--sofia-martins--20261226T032914Z,1,0,0,twin,,always_a_copy cut_in_erase cut_twice
+yubikey,yk17-l4,yk17-l4--sofia-martins--20261226T032914Z,2,1,0,,,
+yubikey,yk19,yk19--ana-georgescu--20261230T044212Z,1,1,0,,,
+yubikey,yk19,yk19--andrei-ionescu--20261230T044521Z,1,1,0,,,
+yubikey,yk19,yk19--cristian-neagu--20261230T044649Z,1,1,0,,,
+yubikey,yk19,yk19--darius-stan--20261230T044206Z,1,1,0,,,
+yubikey,yk19,yk19--ioana-popescu--20261230T044837Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_in_window replay_same_seq replay_stale ring_order
+yubikey,yk19,yk19--ioana-popescu--20261230T044837Z,2,1,0,,,
+yubikey,yk19,yk19--sofia-martins--20261230T044905Z,1,1,0,,,
+yubikey,yk20-l2,yk20-l2--ana-georgescu--20261231T084717Z,1,1,0,,,
+yubikey,yk20-l2,yk20-l2--andrei-ionescu--20261231T084825Z,1,1,0,,,
+yubikey,yk20-l2,yk20-l2--cristian-neagu--20261231T084853Z,1,1,0,,,
+yubikey,yk20-l2,yk20-l2--darius-stan--20261231T084714Z,1,1,0,,,
+yubikey,yk20-l2,yk20-l2--ioana-popescu--20261231T084921Z,1,0,0,twin,,replay_distance_2 replay_in_window replay_next_seq replay_same_seq replay_stale ring_holds_eight
+yubikey,yk20-l2,yk20-l2--ioana-popescu--20261231T084921Z,2,1,0,,,
+yubikey,yk20-l2,yk20-l2--sofia-martins--20261231T084949Z,1,0,0,twin,,replay_distance_2 replay_in_window replay_next_seq replay_same_seq replay_stale ring_holds_eight
+yubikey,yk20-l2,yk20-l2--sofia-martins--20261231T084949Z,2,1,0,,,
+yubikey,yk20-l3,yk20-l3--ana-georgescu--20261231T084048Z,1,1,0,,,
+yubikey,yk20-l3,yk20-l3--andrei-ionescu--20261231T084156Z,1,1,0,,,
+yubikey,yk20-l3,yk20-l3--cristian-neagu--20261231T084304Z,1,1,0,,,
+yubikey,yk20-l3,yk20-l3--darius-stan--20261231T083820Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_in_window replay_same_seq replay_stale ring_order
+yubikey,yk20-l3,yk20-l3--darius-stan--20261231T083820Z,2,1,0,,,
+yubikey,yk20-l3,yk20-l3--ioana-popescu--20261231T084412Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_in_window replay_same_seq replay_stale ring_order
+yubikey,yk20-l3,yk20-l3--ioana-popescu--20261231T084412Z,2,1,0,,,
+yubikey,yk20-l3,yk20-l3--sofia-martins--20261231T084500Z,1,0,0,twin,,low_nonce_not_full replay_distance_2 replay_in_window replay_same_seq replay_stale ring_order
+yubikey,yk20-l3,yk20-l3--sofia-martins--20261231T084500Z,2,1,0,,,
+yubikey,yk20-l4,yk20-l4--ana-georgescu--20261231T085125Z,1,1,0,,,
+yubikey,yk20-l4,yk20-l4--andrei-ionescu--20261231T085314Z,1,1,0,,,
+yubikey,yk20-l4,yk20-l4--cristian-neagu--20261231T085402Z,1,0,0,twin,,always_a_copy cut_in_erase flash_program flash_wear
+yubikey,yk20-l4,yk20-l4--cristian-neagu--20261231T085402Z,2,1,0,,,
+yubikey,yk20-l4,yk20-l4--darius-stan--20261231T085117Z,1,0,0,twin,,always_a_copy cut_in_erase cut_twice
+yubikey,yk20-l4,yk20-l4--darius-stan--20261231T085117Z,2,1,0,,,
+yubikey,yk20-l4,yk20-l4--ioana-popescu--20261231T085550Z,1,0,0,twin,,always_a_copy cut_in_erase cut_twice
+yubikey,yk20-l4,yk20-l4--ioana-popescu--20261231T085550Z,2,1,0,,,
+yubikey,yk20-l4,yk20-l4--sofia-martins--20261231T085638Z,1,0,0,twin,,always_a_copy cut_in_erase cut_twice
+yubikey,yk20-l4,yk20-l4--sofia-martins--20261231T085638Z,2,1,0,,,
