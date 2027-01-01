@@ -2,7 +2,8 @@
 
 Both kinds of rows live in the file: the native 600-draw statistics and the flights on the
 images, told apart by the drawn field (native... / Renode, ...). Native rows need at least 300
-draws, image rows at least 9, and the image's worst value of a quantity must lie inside what the
+draws, image rows at least 9 (3 for the delay after a jump, which only level 2's third flight has,
+and which has a native row of its own), and the image's worst value of a quantity must lie inside what the
 native draws saw.
 """
 
@@ -59,7 +60,11 @@ def test_the_margin_follows_from_its_numbers_and_is_a_quarter_or_a_noise_rule(ro
     else:
         assert row["margin"] >= 0.25
     native = str(row["drawn"]).startswith("native")
-    assert row["draws"] >= (300 if native else 9), row["drawn"]
+    assert row["draws"] >= (300 if native else 3 if margins.of_the_jump(row) else 9), row["drawn"]
+
+
+def test_the_delay_after_a_jump_has_native_draws():
+    assert len([row for row in NATIVE if margins.of_the_jump(row)]) == 1
 
 
 def test_the_image_worst_lies_inside_the_native_range_where_both_have_it():

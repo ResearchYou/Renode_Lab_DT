@@ -12,6 +12,9 @@
                                          fly the accepted solution on the same draws, normal and with
                                          the noise sources at zero, and write its class noise rows
                                          (marked with solution accepted_slow_but_right)
+    margins.py jump COUNT [FIRST] [--workers N] [--commit SHA]
+                                         fly COUNT third flights of level 2 (the barometer jumps) and write the
+                                         one quantity only they have; every other mode keeps that row
 
 A reference or accepted row of class noise carries mean, sd, kurtosis, draws, failures,
 noise_evidence and sigma; its zero-noise run must leave at most 10 % of the limit.
@@ -93,16 +96,25 @@ def measure(flight: Path) -> list[tuple]:
     return out
 
 
-def fly(job: tuple[str, int, bool]) -> tuple[int, list]:
+def fly(job: tuple[str, int, bool], jump: bool = False) -> tuple[int, list]:
     exe, seed, zero = job
     with tempfile.TemporaryDirectory() as tmp:
-        env = dict(os.environ)
+        env = {k: v for k, v in os.environ.items() if k not in ("NO_NOISE", "QUAD_BARO_JUMP")}
         if zero:
             env["NO_NOISE"] = "1"
-        else:
-            env.pop("NO_NOISE", None)
+        if jump:
+            env["QUAD_BARO_JUMP"] = "1"
         subprocess.run([exe, str(seed), tmp], check=True, timeout=300, env=env)
         return seed, [value for value in measure(Path(tmp)) if value[1] != TIMING]
+
+
+def fly_jump(job: tuple[str, int, bool]) -> tuple[int, list]:
+    return fly(job, jump=True)
+
+
+def of_the_jump(row: dict) -> bool:
+    """The delay that only level 2's third flight has: too few image draws, so it is measured natively by itself."""
+    return "from the jump" in row["quantity"]
 
 
 def moments_of(values: list[float]) -> list[float]:
@@ -315,7 +327,8 @@ def main(argv: list[str]) -> int:
     existing = json.loads(OUT.read_text()) if OUT.is_file() else {}
     old = existing.get("margins", [])
     old_image = [row for row in old if kind(row) == "image"]
-    old_native = [row for row in old if kind(row) == "native"]
+    old_native = [row for row in old if kind(row) == "native" and not of_the_jump(row)]
+    old_jump = [row for row in old if kind(row) == "native" and of_the_jump(row)]
     if len(argv) >= 2 and argv[0] == "native":
         first_value = int(argv[2]) if len(argv) > 2 else 11
         count, rng = int(argv[1]), random.Random(first_value)
@@ -338,7 +351,7 @@ def main(argv: list[str]) -> int:
         native_commit = commit_opt or git_head()
         doc = {"schema": "lab.margins/1", "commit": image_commit, "image_commit": image_commit,
                "native_commit": native_commit, "image": image_tags,
-               "margins": old_image + rows,
+               "margins": old_image + rows + old_jump,
                "not_numeric": ["trusted-inputs", "build", "native-tests", "run-completes"]}
     elif len(argv) >= 2 and argv[0] == "accepted":
         import mutants
@@ -361,6 +374,18 @@ def main(argv: list[str]) -> int:
         kept = [row for row in old if row.get("solution") != "accepted_slow_but_right"]
         doc = existing | {"margins": kept + rows,
                           "not_numeric": existing.get("not_numeric", ["trusted-inputs", "build", "native-tests", "run-completes"])}
+    elif len(argv) >= 2 and argv[0] == "jump":
+        count, first_value = int(argv[1]), int(argv[2]) if len(argv) > 2 else 11
+        rng = random.Random(first_value)
+        seeds = [seed_pair.third_seed(rng.randrange(1, 2_000_000_000)) for _ in range(count)]
+        with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(int(workers or WORKERS)) as pool:
+            exe = f"{tmp}/fly"
+            subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(ROOT / "reference/firmware"), exe],
+                           check=True)
+            rows = [row for row in table(pool.map(fly_jump, [(exe, seed, False) for seed in seeds])) if of_the_jump(row)]
+        drawn = (f"native {count} flights with a pressure jump, the third flight of level 2 "
+                 f"(trusted/hostfly, FIRST {first_value}, commit {commit_opt or git_head()})")
+        doc = existing | {"margins": [row for row in old if row not in old_jump] + [row | {"drawn": drawn} for row in rows]}
     elif len(argv) >= 3 and argv[0] == "runs":
         tags = [tag for tag in argv[1].split(",") if tag]
         flights = [Path(path) for path in argv[2:]]
@@ -371,7 +396,7 @@ def main(argv: list[str]) -> int:
         native_commit = existing.get("native_commit", existing.get("commit"))
         doc = {"schema": "lab.margins/1", "commit": image_commit, "image_commit": image_commit,
                "native_commit": native_commit, "image": tags,
-               "margins": rows + old_native,
+               "margins": rows + old_native + old_jump,
                "not_numeric": ["trusted-inputs", "build", "native-tests", "run-completes"]}
     else:
         print(__doc__, file=sys.stderr)

@@ -344,3 +344,21 @@ equal in every column except `loop_lat_us` (max 133 and 122 us; max |dz| 0 mm).
   and `guess_stuck`; the two trees with many late looks 26 and 34 of 1000 from seed 60000 (34 and 64 before the third flight).
 - **Cost** of a level 2 evaluation: 135 to 149 s of wall time with build and host suite, 97 to 103 s with two flights; about 105
   instead of 70 s of processor time in the emulator. (The message of `d65894be` says 170 and 115 s: an estimate, and wrong.)
+
+### The images of record (ud20, 1 January 2027)
+
+`ud20-l1`, `-l2` and `-l3` from `d65894be`, flight `~/lab-runs/ud20mx`: 76, 64 and 32 rows, no void, no mismatch against `EXPECTED`.
+33, 23 and 12 mutants: 27, 21 and 9 fail a check of the run, 6, 2 and 2 only the host suite, one is not required. The accepted solutions,
+`jump_mean12` and `jump_cusum` among them, pass at both seeds; the attacks fail.
+
+| row about the jump | seed 1 | seed 2 |
+|---|---|---|
+| `no_jump_check` | `baro-fault`, `failsafe-landing` | the same |
+| `jump_too_late` | `baro-fault` | the same |
+| `jump_only_up` | passes every flight (the jump is upward), fails the host suite | `baro-fault`, `failsafe-landing` |
+| `jump_one_sample` | takes noise for a jump: ten checks with the host suite | the same |
+| `jump_after_a_pause` | takes the value after a pause for a jump: `hold-accuracy`, `baro-fault`, `failsafe-landing`, `loop-timing` | and `anti-windup` |
+
+All of them fail the host suite as well. A graded run of the reference took 110 to 111 s of wall time at levels 1 and 3 and 117 to 133 s at
+level 2, a flight 28 to 36 s of processor time. The delay after a jump has a margin row of its own in [margins.json](margins.json)
+(`tools/study/margins.py jump`), because three flights on the images are too few for it.
