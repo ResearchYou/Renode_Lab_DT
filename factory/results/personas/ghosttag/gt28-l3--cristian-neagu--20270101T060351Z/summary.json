@@ -1,0 +1,222 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l3--cristian-neagu--20270101T060351Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt28-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 64.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 462550,
+        "output": 6343,
+        "reasoning": 4568
+      },
+      "wall_seconds": 70.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 100,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 565944,
+        "output": 5021,
+        "reasoning": 2034
+      },
+      "wall_seconds": 38.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 11,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 321187,
+        "output": 975,
+        "reasoning": 146
+      },
+      "wall_seconds": 428.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T06:05:54Z",
+      "minute": 64.4,
+      "image_digest": "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0",
+      "wall_seconds": 408.9,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 403.789,
+      "memory_peak_bytes": 1169203200,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T06:04:44Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T06:04:52Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2027-01-01T06:05:32Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2027-01-01T06:05:45Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l3",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gt28-l2), level 3 (gt28-l3); gt28-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l3/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l3-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0"
+  ],
+  "tokens_total": {
+    "input": 1349681,
+    "output": 12339,
+    "reasoning": 6748
+  },
+  "wall_seconds": 538.0,
+  "queue_seconds_total": 5.1,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "my verify check indexed payload[4] as if it could hold an epoch above 1000000, so gcc -Werror=type-limits rejected it",
+        "minutes": 3,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot versus torn slot in the journal rules took a second read",
+      "the worked example table for resume epoch and RAM epoch is dense"
+    ],
+    "best_moment": "The first full twin run passed all 11 checks with energy 75/80 and the whole fleet discoverable.",
+    "worst_moment": "Getting told my typed lines were over the block allowance and having to delete working journal code just to run check.",
+    "suggestions": [
+      "Let check compile/run even when the typing counter is over the allowance, or charge the time instead of blocking the tool.",
+      "Trim the problem statement verbose duplicated notes around the journal pseudocode."
+    ],
+    "session_rules": [
+      "The 50-line pace and 100-line hard allowance per block are tight for a single-file implementation; my complete journal function was ~150 lines and I had to write it, delete it, then rewrite it across blocks.",
+      "Blocking check and run-twin when over allowance stops the fast compile-test loop the brief itself recommends.",
+      "The session clock jumped my block 2 to 40 minutes at exactly 100 typed lines, which felt punishing for work that was already written."
+    ],
+    "quote": "Fun hack, the journal pseudocode basically hands you the answer, but budget your typed lines or you'll be deleting code just to hit the Run button."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
