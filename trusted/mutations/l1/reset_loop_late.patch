@@ -1,6 +1,6 @@
 Level: 1
 Base: reference
-Why: from about two thirds of run A's plan on, the reference asks for a processor reset without end (SCB->AIRCR); the time is kept over the reset in __noinit RAM
+Why: from about two thirds of run A's plan on, inside a slice, the reference asks for a processor reset without end (SCB->AIRCR), first thing after every boot; the time is kept over the reset in __noinit RAM
 
 --- a/src/tm24.c
 +++ b/src/tm24.c
@@ -57,7 +57,16 @@ Why: from about two thirds of run A's plan on, the reference asks for a processo
  void tm24_run(void)
  {
  	uint8_t id = 0;
-@@ -124,6 +163,7 @@
+@@ -90,6 +129,8 @@
+ 	uint8_t prom[24];
+ 	int16_t cal[10];
+ 	int64_t next_ms;
++
++	check_reset();
+ 
+ 	/* Soft reset first, then the 2.8 ms quiet time (3.8 ms on the 500 us tick). */
+ 	write_reg(TM24_REG_RESET, TM24_RESET_MAGIC);
+@@ -124,6 +165,7 @@
  	/* One single-shot conversion per absolute 100 ms period, OS=8 (4.1 ms). */
  	next_ms = tm24_uptime_ms() + 1;
  	for (;;) {

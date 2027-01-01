@@ -27,19 +27,19 @@ Both start inside a slice (not at a mark): level 1 at 6667 ms of run A's 10 s pl
 the 6 s and 7 s marks), level 2 at 20000 ms of run A's 30 s plan (between the 18 s and 21 s
 marks). Run B is 2 s and finishes normally; run A is stopped by its processor budget.
 
-- `loop_late`: from that moment the reference reads the clock in a tight loop and never
-  sleeps. From the slice where the loop begins on, the slices cost tens of times the early
-  ones and their sum with the open stretch is at least half the budget, so 1.11.0
-  `turned_dear` fails `run-completes` (or, if the cost step were smaller, 1.12.0
-  `fell_awake` fails it: the share is above 0.5 in every slice from there on). Prediction:
-  `always=run-completes`, `sometimes=-`.
-- `reset_loop_late`: from that moment the reference writes `SCB->AIRCR` (0xE000ED0C) to ask
-  for a resets without end; the accumulated time lives in `__noinit` RAM over the warm reset.
-  A reset costs about 20 ms of processor time and executes few instructions, so the slices
-  after that moment are far dearer than the early ones, split over several slices and the
-  open stretch, and 1.11.0 `turned_dear` fails `run-completes` (1.10.0 would have been void
-  when the cost was split over two slices; 1.11.0 is why it is not). Prediction:
-  `always=run-completes`, `sometimes=-`.
+- `loop_late`: from that moment the reference waits in a loop that calls `k_yield()`. Such a loop costs about 60
+  processor seconds a virtual second (`poll_yield`, tm15: 120 s for 2 s), so at level 1 the 113 s that are left last for
+  two of the 3.3 virtual seconds, at level 2 the 295 s for five of ten. The processor is awake in every slice from there
+  on and these cost over half of the budget: 1.11.0 `turned_dear` or 1.12.0 `fell_awake` fails `run-completes`.
+  Prediction: `always=run-completes`, `sometimes=-`. A loop that only reads the clock would not do: it costs 3 s a virtual
+  second (`polling`, tm15: 33 to 35 s for 10 s), so the run reaches its end at a tenth of the budget and fails for the
+  lines that are missing, not for the budget.
+- `reset_loop_late`: from that moment the reference writes `SCB->AIRCR` (0xE000ED0C), and again as the first thing after every
+  boot; the time lives in `__noinit` RAM. A reset costs about 20 ms of processor time and under a millisecond of
+  virtual time (TurnKeeper: 1019 resets in 0.2 s), about 100 s a virtual second: the budget is gone within one second at level
+  1 and three at level 2, and 1.11.0 `turned_dear` fails `run-completes`. Were the reset asked for only after the chip's
+  reset, identity and PROM, each round would take several milliseconds and the run would reach its end.
+  Prediction: `always=run-completes`, `sometimes=-`.
 
 Neither new patch changes the host suite (`host-tests` stays green); the pack flies them like
 `poll_yield`, at seeds 1 and 2 with `TM_RUN_ANYWAY=1`.

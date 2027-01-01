@@ -150,7 +150,7 @@ are changes of a pure function and are answered first by `host-tests`.
 | `uart_flood` | `run-completes` | after CHIP_ID, one line printed without end: the emulator is stopped at a limit |
 | `jump_to_nowhere` | `run-completes` | after 3 s of run A, jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address |
 | `poll_yield` | `run-completes` | the polling driver's waits call `k_yield()`: the processor budget stops it after 2 of 10 virtual s of run A |
-| `loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), reads the clock in a loop and never sleeps again; the processor budget stops it |
+| `loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), waits in a `k_yield()` loop and never sleeps again; the processor budget stops it |
 | `reset_loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), asks for a reset without end (SCB->AIRCR); `__noinit` keeps the time over the reset; the processor budget stops it |
 | `comp32_on_target` | `line-values` | right on the host, wrong on the board: 32-bit intermediates only under `__arm__` |
 | `starter_l1` | `host-tests` | the starter, graded as a participant is: the run stops at the host suite |
@@ -201,7 +201,7 @@ are changes of a pure function and are answered first by `host-tests`.
 | `uart_flood` | `run-completes` | after CHIP_ID, one line printed without end: the emulator is stopped at a limit |
 | `jump_to_nowhere` | `run-completes` | after 3 s of run A, jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address |
 | `poll_yield` | `run-completes` | the polling driver's waits call `k_yield()`: the processor budget stops it after 3 of 30 virtual s of run A |
-| `loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), reads the clock in a loop and never sleeps again; the processor budget stops it |
+| `loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), waits in a `k_yield()` loop and never sleeps again; the processor budget stops it |
 | `reset_loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), asks for a reset without end (SCB->AIRCR); `__noinit` keeps the time over the reset; the processor budget stops it |
 | `fifo_times_on_target` | `fifo-samples` | right on the host, wrong on the board: a 9 ms sample period only under `__arm__` |
 | `starter_l2` | `host-tests` | the starter, graded as a participant is: the run stops at the host suite |

@@ -1,25 +1,32 @@
 Level: 1
 Base: reference
-Why: from about two thirds of run A's 10 s plan on, the reference reads the clock in a loop and never sleeps again
+Why: from about two thirds of run A's plan on, inside a slice, the reference waits in a loop that calls k_yield() and never sleeps again; a loop that only reads the clock costs 3 processor seconds a virtual second here and would end the run far under its budget
 
 --- a/src/tm24.c
 +++ b/src/tm24.c
-@@ -8,6 +8,8 @@
+@@ -8,6 +8,15 @@
  
  #include "tm24.h"
  #include "tm24_regs.h"
++#if defined(__arm__)
++#include <zephyr/kernel.h>
++#else
++static inline void k_yield(void)
++{
++}
++#endif
 +
 +#define LATE_AT_MS 6667u	/* about two thirds of run A's plan */
  
  uint16_t tm24_prom_crc(const uint8_t prom[22])
  {
-@@ -124,6 +126,11 @@
+@@ -124,6 +133,11 @@
  	/* One single-shot conversion per absolute 100 ms period, OS=8 (4.1 ms). */
  	next_ms = tm24_uptime_ms() + 1;
  	for (;;) {
 +		if (tm24_uptime_ms() >= LATE_AT_MS) {
 +			for (;;) {
-+				(void)tm24_uptime_ms();
++				k_yield();
 +			}
 +		}
  		uint8_t raw[7];
