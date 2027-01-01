@@ -1,0 +1,49 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 98,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 1, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The text 'A broadcast request is a request to address 255 and is ignored (R8)' uses R8 without saying it means requirement row R8; I had to search the requirement table.",
+      "minutes": 5,
+      "resolved_by": "rereading the requirements table"
+    },
+    {
+      "what": "Deciding how to read slow points without missing the 15 ms token and poll deadlines; the statement only says tk_point_read may be called from any thread without saying to use a separate thread.",
+      "minutes": 12,
+      "resolved_by": "reading problem.md 'What you write' about tk_point_read and the header comment"
+    }
+  ],
+  "confusing_terms": [
+    "usage delay (named but never explained; only the 15 ms limit is given)",
+    "R8 in the application paragraph (cross-reference without the row name)",
+    "reply postponed / postponed data wording in R14 and R15 (clear after reading the requirement table but not in the application paragraph)",
+    "hi in 'value_hi value_lo' (I assumed high byte first from the frame examples, but it is only implied)"
+  ],
+  "best_moment": "Seeing all 16 checks green and 38/38 on my very first run-twin after writing the node carefully.",
+  "worst_moment": "Being 4 typed lines over the hard 60-line allowance after writing tk_rx_byte and having to squash correct code onto fewer lines to make it fit.",
+  "suggestions": [
+    "Define every requirement cross-reference such as R8 at the point where it is used.",
+    "Add one sentence saying that a slow point read should run in a separate thread so the main loop keeps answering tokens and polls.",
+    "Explain the term 'usage delay' briefly in the terms section.",
+    "State explicitly that value_hi is the high byte of the 16-bit value."
+  ],
+  "session_rules": [
+    "The typing pace is by lines of source, so reformatting or writing a function in one go can push you over the hard allowance even when the logic is right; I had to revert part of my codec and rewrite it over two blocks.",
+    "Going over the 30-line pace costs extra session minutes (54 lines took 36 minutes, 60 lines took 40), which was surprising and made me format code very compactly instead of writing it naturally.",
+    "The 20-minute block boundary fell in the middle of writing a file, so I stopped and carried the rest of the state machine to the next block."
+  ],
+  "quote": "The frame format and CRC examples are very precise, and the run report tells you exactly which check failed, but you need to read the requirement table next to the text because some abbreviations and cross-references are not explained where they appear."
+}

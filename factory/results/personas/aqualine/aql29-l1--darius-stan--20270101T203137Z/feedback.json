@@ -1,0 +1,24 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "compiler -Werror=misleading-indentation on my one-line ifs, had to split lines three times", "minutes": 8, "resolved_by": "compiler error"}],
+  "confusing_terms": ["hysteresis", "anti-windup", "holding register", "coil", "VFD", "PDU", "latch"],
+  "best_moment": "All 47 checks went green on my very first twin run.",
+  "worst_moment": "Getting nagged by the compiler for writing compact one-line if statements.",
+  "suggestions": ["Way too much text in the statement; put the worked example next to each function and make the long prose shorter.", "Give a tiny Python-style pseudocode summary for each function.", "The compiler warning about indentation is annoying for one-liners; maybe not treat it as an error."],
+  "session_rules": ["Typing a whole rewrite in one go got counted as 32-36 lines and ate almost two blocks of time even though it took me like 15 minutes; the typing pace feels harsh for fast typists.", "The block clock is fine but 20 lines per 20 minutes made me scared to edit."],
+  "quote": "Honestly the sim is cool and the report is clear, I got all green first try, just skip the walls of text."
+}

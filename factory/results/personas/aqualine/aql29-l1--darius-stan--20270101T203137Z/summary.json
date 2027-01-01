@@ -1,0 +1,203 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql29-l1--darius-stan--20270101T203137Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql29-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 36.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 3,
+      "tokens": {
+        "input": 508065,
+        "output": 4572,
+        "reasoning": 4268
+      },
+      "wall_seconds": 128.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 108851,
+        "output": 429,
+        "reasoning": 79
+      },
+      "wall_seconds": 287.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:33:52Z",
+      "minute": 36.0,
+      "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+      "wall_seconds": 241.0,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 235.201,
+      "memory_peak_bytes": 940490752,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:33:02Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T20:33:22Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2027-01-01T20:33:33Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql29-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql27-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now aql29-l1, aql29-l2); aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1"
+  ],
+  "tokens_total": {
+    "input": 616916,
+    "output": 5001,
+    "reasoning": 4347
+  },
+  "wall_seconds": 415.2,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "compiler -Werror=misleading-indentation on my one-line ifs, had to split lines three times",
+        "minutes": 8,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "hysteresis",
+      "anti-windup",
+      "holding register",
+      "coil",
+      "VFD",
+      "PDU",
+      "latch"
+    ],
+    "best_moment": "All 47 checks went green on my very first twin run.",
+    "worst_moment": "Getting nagged by the compiler for writing compact one-line if statements.",
+    "suggestions": [
+      "Way too much text in the statement; put the worked example next to each function and make the long prose shorter.",
+      "Give a tiny Python-style pseudocode summary for each function.",
+      "The compiler warning about indentation is annoying for one-liners; maybe not treat it as an error."
+    ],
+    "session_rules": [
+      "Typing a whole rewrite in one go got counted as 32-36 lines and ate almost two blocks of time even though it took me like 15 minutes; the typing pace feels harsh for fast typists.",
+      "The block clock is fine but 20 lines per 20 minutes made me scared to edit."
+    ],
+    "quote": "Honestly the sim is cool and the report is clear, I got all green first try, just skip the walls of text."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}
