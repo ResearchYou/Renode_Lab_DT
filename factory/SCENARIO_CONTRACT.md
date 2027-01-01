@@ -231,6 +231,11 @@ differs; a regression run, which carries nothing). A real submission that passed
   requirement, not from the reference. `name: pass` rows: the slowest plausible design for each timing limit, a design at each
   end of a promised range, and one at the ends of two ranges together (AquaLine's reply wait and pause, 30 Dec). A check that
   needs a situation (a transient, a retry) must arise with every correct design (CarpatSat's R14 did not, 30 Dec).
+- **Rule 10a, the slowest allowed design, already in the host model.** Where the statement gives a reaction time, the accepted
+  designs hold one that sleeps that long and then looks at everything, once in each order of handling. Two events nearer than the
+  reaction time have no single right answer: the judge takes both, or the plan keeps them apart. (StreamGate's first model passed
+  1000 of 1000 seeds with five accepted designs, all of which answered within 0.6 ms; a server that looked once a millisecond
+  failed 31 of 40 flights under a limit of 50 ms, 1 Jan.)
 - **Rule 10b, a rule that follows from another.** Where a statement says that keeping rule A is enough for rule B, a model test
   and a `name: pass` row use up A's tolerance in the directions that hurt B most, and B passes. The margins table holds
   every comparison of a check, not its best known one. (UndaVerde's R10 promised the green wave to whoever keeps the grid
