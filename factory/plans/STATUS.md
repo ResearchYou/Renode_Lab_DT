@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 03:20
+Last update: 2027-01-01 04:44
 
 ## Clock
 
@@ -22,7 +22,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | Unit or worker | What | Limit |
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2", "4200 4" while a persona round runs (memory, CPU, beside what the workers hold already). Running: GhostTag `gt28` (packs `packb`, `6bff4cc4`, 213 rows, about 20 pod hours, from 00:47; level 1 flown) and VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours, from 03:35). UndaVerde `uv20` (`c0f46ef1`) is clean and waits for the 18 other seeds of its margins. Waiting, in this order: UndaVerde `uv20s` (those seeds), PressGuard `ps23` (`31162ad4`), GridSync `gs09` (`afcb7793`, 182 rows), AquaLine `aql29` (`306d0fda`, 383 rows), PinVault `pv13` (`80a21a57`, 210 rows; margins with `tests/margins.py --runs`, five draws), ColdGate `cg18` (`79f42684`, 133 rows of 2 to 5 minutes; margins with `tests/margins.py`), TimeCage `tc14` (`d67e2b1d`, 252 rows; when recorded, its entry in `pack-commands.yaml` becomes `trusted/tools/pack_rows.py --level {level} --out {out}`; `docs/margins.json` is still `tc12`), SteadyCut `mt10` (`12d14077`, 162 rows, one pack for everything: `tests/pack_rows.py --level {level} --part record --out {out}`, margins `tests/margins.py OUT COMMIT mt10`; when recorded, its supplementary packs leave `pack-commands.yaml`) | |
-| no worker | the engine was slow from 21:13 to about 02:30 and is quick again; the next briefs go out after its restart, when it answers within 5 s three times (`fepwait.sh` from 04:30) and 2.3 GB of memory are available | |
+| `ud19`, `kt20`, `rl01`, `sk23` | DeepSeek workers since 04:45 on briefs `w329` (UnderDeck on labkit 1.9.0), `w333` (labkit 1.10.0), `w334` (RailLock, specification and host model), `w336` (SkyPatch on labkit 1.9.0). When `ud19` is accepted, `w330` goes out in the same tree | 09:30, 10:30, 10:30, 10:00 |
 | `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: CargoLog `cl10` is done (12 of 12 passed), SlideStage `ss09` runs (level 1: three of six done, all at the first run; level 2: two sessions since 02:33), then PartiSafe `pt05` (level 2 with hints `partisafe-pt04-l2.md`, then level 1), TideMark `tm15` level 2 (R8 was reworded), TurnKeeper `bn10` level 1 (R4 was reworded). Two sessions at most (`sessions.max`), and none with less than 1,700 MiB available (`mem.min`); unit `hold-sessions` keeps `sessions.max` at 0 until 04:50 (restart of the engine); log `chain.log`. | 1 Jan 11:15 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w337`; `w336` is SkyPatch on labkit 1.9.0, for after the repeats; `w331`, UnderDeck's statement and rows for the third flight, is written after `w330` is done), reports `~/lab-reports/20261226/<id>.md`.
