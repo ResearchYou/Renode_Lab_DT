@@ -1,0 +1,28 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["clearwell", "anti-windup wording took a second read", "plant truth vs reading"],
+  "best_moment": "Seeing 47/47 green on the first twin run after writing all four control functions in one shot.",
+  "worst_moment": "Waiting over three minutes of wall time for a 30-second virtual run in Renode just to see results.",
+  "suggestions": [
+    "Make the twin run faster or give incremental output while it runs.",
+    "The starter already handles the whole Modbus/scheduler stack; a harder optional bus-level task would make it more interesting for people with embedded experience.",
+    "Show the actual register values in the report on failures, not just the check name and time."
+  ],
+  "session_rules": ["The typing pace and block clock were not obvious at first; I wrote everything at once and got charged over 30 minutes for a 20-minute block."],
+  "quote": "If you know C and Modbus, it's a quick win, but the emulator is painfully slow for what it does."
+}

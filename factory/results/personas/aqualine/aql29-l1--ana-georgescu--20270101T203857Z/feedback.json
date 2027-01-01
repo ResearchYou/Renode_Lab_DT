@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "round(clamp(...)): the statement did not say half-up; floorf(x + 0.5) matches the worked examples, but the rounding mode should be named",
+    "STATUS bit 0 described as valid for chlorine only while turb_valid ignores it: a sentence in the glossary would help students"
+  ],
+  "best_moment": "The first twin run came back 47/47 because the statement and the starter were precise enough to get the edge cases (overtemp latch, 2 s calm timer, anti-windup, integrator reset) right on the first try.",
+  "worst_moment": "Nothing actually went wrong; the only friction was remembering that bit 5 ORs the scheduler's VFD-offline flag with the loop's motor_fault.",
+  "suggestions": [
+    "State the rounding mode in the PI section and give one saturation example alongside the normal worked step",
+    "Add a short note that real VFD overtemp and turbidity debounce would be messier hardware, so mentors can frame the abstraction",
+    "Show the alarm word bit-5 OR semantics in a small table in the header as well as in registers.h comments"
+  ],
+  "session_rules": [
+    "The dynamic typing pace (lines per block, extra time when over pace) is unusual for a lab and adds bookkeeping noise; as an expert I typed the whole control.c in one block and was charged extra minutes for it.",
+    "The block boundary mid-task and the 'BLOCK DONE' ritual are fine for a study but a real participant would not think in 20-minute slices."
+  ],
+  "quote": "A clean, well-specified Modbus RTU control exercise: the starter does the hard bus work, and if you read the statement carefully the four control functions fall out almost mechanically."
+}

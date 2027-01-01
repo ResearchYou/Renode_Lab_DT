@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql29-l1--andrei-ionescu--20270101T203901Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql29-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 32.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 115,
+      "minutes": 32.9,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 281919,
+        "output": 3770,
+        "reasoning": 1470
+      },
+      "wall_seconds": 311.2,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:40:01Z",
+      "minute": 32.86,
+      "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+      "wall_seconds": 244.1,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 237.937,
+      "memory_peak_bytes": 986619904,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:39:52Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql29-l1",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on aql27-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now aql29-l1, aql29-l2); aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1"
+  ],
+  "tokens_total": {
+    "input": 281919,
+    "output": 3770,
+    "reasoning": 1470
+  },
+  "wall_seconds": 311.2,
+  "queue_seconds_total": 6.2,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "clearwell",
+      "anti-windup wording took a second read",
+      "plant truth vs reading"
+    ],
+    "best_moment": "Seeing 47/47 green on the first twin run after writing all four control functions in one shot.",
+    "worst_moment": "Waiting over three minutes of wall time for a 30-second virtual run in Renode just to see results.",
+    "suggestions": [
+      "Make the twin run faster or give incremental output while it runs.",
+      "The starter already handles the whole Modbus/scheduler stack; a harder optional bus-level task would make it more interesting for people with embedded experience.",
+      "Show the actual register values in the report on failures, not just the check name and time."
+    ],
+    "session_rules": [
+      "The typing pace and block clock were not obvious at first; I wrote everything at once and got charged over 30 minutes for a 20-minute block."
+    ],
+    "quote": "If you know C and Modbus, it's a quick win, but the emulator is painfully slow for what it does."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

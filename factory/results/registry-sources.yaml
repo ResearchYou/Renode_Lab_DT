@@ -136,7 +136,7 @@ scenarios:
     image: tidemark
     replay:    {past_red_suite: TM_RUN_ANYWAY=1, seed: TM_SEED}
     # Candidate since 27 Dec 07:10 (tm09): grader, statements, datasheet, hints, rows on tm09; the mutant matrix (step 5) is not flown.
-    record:    {worktree: ~/lab-wt/tidemark-marks, ref: 870c179b, images: {1: tm15-l1, 2: tm15-l2}}   # tm13 (4c1767e2) until 1 Jan 00:44
+    record:    {worktree: ~/lab-wt/tidemark-marks, ref: c42e6f99, images: {1: tm16-l1, 2: tm16-l2}}   # tm15 (870c179b) until 1 Jan 22:41
   coldgate:
     title: ColdGate
     personas: coldgate

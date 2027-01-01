@@ -232,6 +232,30 @@
      "first_run_passes_untroubled": 4,
      "judged_failures": 0,
      "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "aql29-l1",
+     "level": "1",
+     "last_started": "20270101T203137Z",
+     "sessions": 1,
+     "personas": 1,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": 36.0,
+     "minutes_known": 1,
+     "mean_sus": 70.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 1,
+     "local_checks": 3,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     }
    ],
    "carried": [],
@@ -1422,7 +1446,8 @@
      "aql24",
      "aql26-l1",
      "aql27-l2",
-     "aql27-l1"
+     "aql27-l1",
+     "aql29-l1"
     ],
     "tree_docs": [
      "aql10",
@@ -8457,26 +8482,26 @@
     {
      "tag": "ud20-l3",
      "level": "3",
-     "last_started": "20270101T200114Z",
-     "sessions": 3,
-     "personas": 3,
-     "passed": 3,
-     "passed_in_budget": 3,
-     "median_minutes_at_pass": 28.5,
-     "minutes_known": 3,
-     "mean_sus": 74.2,
+     "last_started": "20270101T201813Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 35.8,
+     "minutes_known": 6,
+     "mean_sus": 73.8,
      "hints_taken": 2,
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 1,
      "first_run_passes_no_hint": 1,
-     "sessions_with_local_checks": 3,
-     "local_checks": 3,
-     "local_checks_failed": 0,
-     "sessions_failed_local_first": 0,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
+     "local_checks_failed": 2,
+     "sessions_failed_local_first": 1,
      "first_run_passes_untroubled": 1,
-     "judged_failures": 2,
-     "judged_failures_after_green_local": 2
+     "judged_failures": 5,
+     "judged_failures_after_green_local": 5
     }
    ],
    "carried": [],
@@ -20113,12 +20138,28 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 28,
+      "passed": 328,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 28,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "block-deadline",
+        "build",
+        "clock-loss",
+        "filter-accuracy",
+        "gain-ramp",
+        "hum-rejection",
+        "idle-noise",
+        "loud-passage",
+        "native-tests",
+        "run-completes",
+        "stream-order",
+        "trusted-inputs",
+        "whine-rejection"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -21449,12 +21490,12 @@
    "worktree": "~/lab-wt/tidemark-marks",
    "image": "tidemark",
    "images": {
-    "1": "tm15-l1",
-    "2": "tm15-l2"
+    "1": "tm16-l1",
+    "2": "tm16-l2"
    },
    "persona_images": [
-    "tm15-l1",
-    "tm15-l2"
+    "tm16-l1",
+    "tm16-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -21563,7 +21604,7 @@
    ],
    "error": null,
    "branch": "dev/tidemark-pace-marks",
-   "commit": "870c179be9284bffc9dc0f9b46ea0a75db9f1ce6",
+   "commit": "c42e6f99904a721ae387ee8ae726d26b4d98e397",
    "manifest": {
     "present": true,
     "id": "stm32f4-tidemark",
@@ -21658,8 +21699,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 74,
-    "mutants": 50,
+    "patches": 78,
+    "mutants": 52,
     "red_team": [
      {
       "name": "starter_l1",
@@ -21711,12 +21752,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 31,
+      "killed": 33,
       "red_team": 3,
       "solution": 3
      },
      "2": {
-      "killed": 37,
+      "killed": 39,
       "host_only": 1,
       "red_team": 3,
       "solution": 2
@@ -21740,8 +21781,12 @@
     "split_patches": [
      "comp32_on_target",
      "fifo_times_on_target",
+     "loop_late",
+     "loop_late",
      "poll_yield",
-     "poll_yield"
+     "poll_yield",
+     "reset_loop_late",
+     "reset_loop_late"
     ],
     "host_suite": [
      "host-tests"
@@ -21775,13 +21820,13 @@
    "void": {
     "calls": [
      "trusted/tools/grade.py:102",
-     "trusted/tools/grade.py:227",
-     "trusted/tools/grade.py:288",
-     "trusted/tools/grade.py:293"
+     "trusted/tools/grade.py:231",
+     "trusted/tools/grade.py:292",
+     "trusted/tools/grade.py:297"
     ],
-    "kit_version": "1.9.0",
+    "kit_version": "1.12.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.12.0"
    },
    "run": {
     "sandbox": [
@@ -21800,7 +21845,7 @@
     "trusted_record": [
      "trusted/tools/grade.py:128",
      "trusted/tools/grade.py:130",
-     "trusted/tools/grade.py:265",
+     "trusted/tools/grade.py:269",
      "trusted/tools/table.py:36",
      "trusted/tools/table.py:72"
     ],
@@ -21818,7 +21863,7 @@
     ],
     "matrix_only": [
      "trusted/tools/grade.py:139",
-     "trusted/tools/grade.py:246"
+     "trusted/tools/grade.py:250"
     ]
    },
    "machines": [
@@ -21832,10 +21877,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "89c1dce3",
+     "commit": "ece0b6ec39d88e3c2a39fb93f1b6feb58af74966",
      "image": [
-      "tidemark:tm15-l1",
-      "tidemark:tm15-l2"
+      "tidemark:tm16-l1",
+      "tidemark:tm16-l2"
      ],
      "margins": [
       {
@@ -22062,13 +22107,13 @@
    },
    "on_disk": [
     {
-     "tag": "tm15-l1",
+     "tag": "tm16-l1",
      "level": "1",
-     "built_from": "89c1dce31ca4d827d2b1e5660f86a5617ec5f497",
+     "built_from": "ece0b6ec39d88e3c2a39fb93f1b6feb58af74966",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:c37e9cb0d389d1191f44868ec737a8d77ea6f4a8022966f0ccf86ed322a69f0c",
-     "build_log": "/home/ultra/lab-runs/tm15mx/build-l1.log",
+     "digest": "sha256:c2ce052720ebd1c5b0f5fc43b3962fd5e12d874f155fefe92cebf219b698f8a3",
+     "build_log": "/home/ultra/lab-runs/tm16mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -22099,7 +22144,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tm15mx/l1-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/tm16mx/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22112,8 +22157,8 @@
       "same": [
        {
         "pair": [
-         "tm15mx/l1-first reference@s1",
-         "tm15mx/l1-first reference@s1-again"
+         "tm16mx/l1-first reference@s1",
+         "tm16mx/l1-first reference@s1-again"
         ],
         "files": [
          "tm24-a.log",
@@ -22128,8 +22173,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 31,
-      "judged": 31,
+      "expected": 33,
+      "judged": 33,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -22176,13 +22221,13 @@
      }
     },
     {
-     "tag": "tm15-l2",
+     "tag": "tm16-l2",
      "level": "2",
-     "built_from": "89c1dce31ca4d827d2b1e5660f86a5617ec5f497",
+     "built_from": "ece0b6ec39d88e3c2a39fb93f1b6feb58af74966",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
-     "build_log": "/home/ultra/lab-runs/tm15mx/build-l2.log",
+     "digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+     "build_log": "/home/ultra/lab-runs/tm16mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -22215,7 +22260,7 @@
       "passed": 0,
       "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -22228,8 +22273,8 @@
       "same": [
        {
         "pair": [
-         "tm15mx/l2-first reference@s1",
-         "tm15mx/l2-first reference@s1-again"
+         "tm16mx/l2-first reference@s1",
+         "tm16mx/l2-first reference@s1-again"
         ],
         "files": [
          "tm24-a.log",
@@ -22244,8 +22289,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 38,
-      "judged": 38,
+      "expected": 40,
+      "judged": 40,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -28866,6 +28911,30 @@
      "first_run_passes_untroubled": 0,
      "judged_failures": 11,
      "judged_failures_after_green_local": 9
+    },
+    {
+     "tag": "bn11-l1",
+     "level": "1",
+     "last_started": "20270101T202903Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 79.1,
+     "minutes_known": 6,
+     "mean_sus": 73.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 12,
+     "local_checks_failed": 3,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
     }
    ],
    "carried": [
@@ -29622,7 +29691,8 @@
      "bn08-l1",
      "bn08-l2",
      "bn10-l1",
-     "bn11-l2"
+     "bn11-l2",
+     "bn11-l1"
     ],
     "tree_docs": [
      "bn05e-l1",

@@ -1,5 +1,5 @@
 scenario,subject,chips,machines,difficulty,level,image,commit,checks,starter_passes,typed_lines,wrong,wrong_judged,by_run,by_host,excused,red_team,right,reference_runs,margin,margin_check,equal_pairs,pairs,round,sessions,passed,first_run,minutes,sus
-AquaLine,Modbus RTU water treatment plant,STM32F4,6,2,1,aql29-l1,0fa687ce,30,18,131,81,81,76,2,3,6,1,4,25,response-timeout,1,1,,,,,,
+AquaLine,Modbus RTU water treatment plant,STM32F4,6,2,1,aql29-l1,0fa687ce,30,18,131,81,81,76,2,3,6,1,4,25,response-timeout,1,1,aql29-l1,1,1,1,36.0,70.0
 AquaLine,Modbus RTU water treatment plant,STM32F4,6,2,2,aql29-l2,0fa687ce,30,19,250,77,77,72,2,3,3,8,4,25,response-timeout,1,1,,,,,,
 VoltChain,battery management over a daisy chain,STM32F4,6,4,1,bms17-l1,fd08f3f5,18,10,136,59,59,59,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l1,6,6,4,34.9,72.5
 VoltChain,battery management over a daisy chain,STM32F4,6,4,2,bms17-l2,fd08f3f5,18,3,171,59,59,59,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l2,6,6,0,59.6,61.7
@@ -15,7 +15,7 @@ PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,3,ps2
 PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,4,ps20-l4,37be7c9e,17,2,166,65,65,60,5,0,8,1,4,,,1,1,ps20-l4,6,6,1,37.5,64.6
 UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,1,ud20-l1,d65894be,16,2,144,33,33,27,6,0,1,2,3,25,failsafe-landing,1,1,ud20-l1,6,6,2,39.4,74.2
 UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,2,ud20-l2,d65894be,16,2,86,23,23,21,2,0,3,4,3,25,failsafe-landing,1,1,ud20-l2,6,6,3,47.5,70.8
-UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,3,ud20-l3,d65894be,16,2,180,12,12,9,2,1,0,2,3,25,failsafe-landing,1,1,ud20-l3,3,3,1,28.5,74.2
+UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,3,ud20-l3,d65894be,16,2,180,12,12,9,2,1,0,2,3,25,failsafe-landing,1,1,ud20-l3,6,6,1,35.8,73.8
 QuakeNet,earthquake early warning for Bucharest,STM32F4,7,4,1,qn25-l1,c9089549,13,1,173,54,54,46,8,0,11,0,5,26,pick-accuracy,1,1,qn21,6,6,4,98.8,65.8
 QuakeNet,earthquake early warning for Bucharest,STM32F4,7,4,2,qn25-l2,c9089549,13,1,136,40,40,32,8,0,8,10,10,26,pd-accuracy,1,1,qn25-l2,6,6,6,48.1,72.1
 SkyPatch,power-cut-safe signed firmware updates for three mountain stations,STM32F4,5,4,1,sp22-l1,b05434df,14,4,190,28,28,27,0,1,7,5,26,30,resume-after-cut,1,1,sp21-l1,6,6,1,64.0,72.9
@@ -36,11 +36,11 @@ MedPanel,an infusion pump's alarm panel,STM32F4,1,3,2,mp18-l2,8041ff6a,18,8,96,4
 PartiSafe,a wall around a third party's plugin,STM32F4,1,3,1,pt05-l1,34595e02,19,2,134,23,23,23,0,0,6,8,8,32,heartbeat,2,2,pt05-l1,6,6,5,44.0,67.9
 PartiSafe,a wall around a third party's plugin,STM32F4,1,3,2,pt05-l2,34595e02,19,2,49,31,31,31,0,0,6,13,6,32,heartbeat,2,2,pt05-l2,6,6,0,26.2,66.7
 GaraVoce,the announcement filter of a railway station,STM32F4,1,3,1,gv08-l1,89382773,11,2,54,47,47,43,4,0,4,5,27,62,block-deadline,1,1,gv04-l1,6,6,2,37.0,73.8
-GaraVoce,the announcement filter of a railway station,STM32F4,1,3,2,gv08-l2,89382773,13,2,40,32,32,30,2,0,4,6,28,39,hum-rejection,1,1,gv04-l2,6,6,3,36.2,69.2
+GaraVoce,the announcement filter of a railway station,STM32F4,1,3,2,gv08-l2,89382773,13,2,40,32,32,30,2,0,4,6,328,39,hum-rejection,1,1,gv04-l2,6,6,3,36.2,69.2
 CarpatSat,the on-board computer of a student CubeSat,STM32F4,3,4,1,cs19-l1,2ac7fe43,11,2,188,9,9,9,0,0,0,6,3,29,bus-discipline,1,1,cs19-l1,6,6,4,65.0,65.4
 CarpatSat,the on-board computer of a student CubeSat,STM32F4,3,4,2,cs19-l2,2ac7fe43,16,2,99,19,19,19,0,0,1,10,4,29,bus-discipline,1,1,cs19-l2,6,6,4,48.6,62.5
-TideMark,write a driver from a datasheet,STM32F4,1,3,1,tm15-l1,89c1dce3,12,2,109,31,31,31,0,0,3,3,6,33,line-period,1,1,tm10-l1,6,6,5,41.8,74.2
-TideMark,write a driver from a datasheet,STM32F4,1,3,2,tm15-l2,89c1dce3,18,2,77,38,38,37,1,0,3,2,6,46,fifo-samples,1,1,tm15-l2,6,6,2,47.4,72.9
+TideMark,write a driver from a datasheet,STM32F4,1,3,1,tm16-l1,ece0b6ec,12,2,109,33,33,33,0,0,3,3,6,33,line-period,1,1,,,,,,
+TideMark,write a driver from a datasheet,STM32F4,1,3,2,tm16-l2,ece0b6ec,18,2,77,40,40,39,1,0,3,2,6,46,fifo-samples,1,1,,,,,,
 ColdGate,Modbus TCP to RTU gateway,"STM32F746, STM32F4",5,4,1,cg17-l1,5dc4e18d,12,2,189,31,31,31,0,0,1,2,3,94,replies,1,1,cg15-l1,6,6,5,77.0,68.8
 ColdGate,Modbus TCP to RTU gateway,"STM32F746, STM32F4",5,4,2,cg17-l2,5dc4e18d,18,15,182,20,20,20,0,0,1,5,3,62,broadcast,1,1,cg15-l2,6,6,4,49.5,73.8
 UndaVerde,a green wave on a boulevard,STM32F4,4,3,1,uv21-l1,1becacc3,11,2,157,23,23,23,0,0,2,3,21,37,startup-sequence,1,1,uv20-l1,6,6,5,71.8,79.2
@@ -53,7 +53,7 @@ QuietTick,a meter logger that sleeps,STM32F4,1,3,1,qt09-l1,43730f9b,10,2,91,20,2
 QuietTick,a meter logger that sleeps,STM32F4,1,3,2,qt09-l2,43730f9b,13,2,70,42,42,42,0,0,2,9,21,51,deferred-deadline,1,1,qt07d-l2,6,6,5,44.6,64.6
 StackWatch,a crash recorder that survives the reset,STM32F4,1,3,1,sw19-l1,9b16dc9f,11,2,105,23,23,23,0,0,3,10,23,63,run-completes,1,1,sw19-l1,6,6,2,52.5,72.5
 StackWatch,a crash recorder that survives the reset,STM32F4,1,3,2,sw19-l2,9b16dc9f,15,10,57,28,28,28,0,0,3,10,23,40,supervision,1,1,sw19-l2,6,6,1,46.8,65.4
-TurnKeeper,a master on a token-passing bus,STM32F4,1,4,1,bn11-l1,a6767fe3,16,2,174,30,30,30,0,0,4,8,21,33,outbox,1,1,,,,,,
+TurnKeeper,a master on a token-passing bus,STM32F4,1,4,1,bn11-l1,a6767fe3,16,2,174,30,30,30,0,0,4,8,21,33,outbox,1,1,bn11-l1,6,6,5,79.1,73.8
 TurnKeeper,a master on a token-passing bus,STM32F4,1,4,2,bn11-l2,a6767fe3,22,2,161,22,22,20,0,2,4,13,21,29,poll-rate,1,1,bn11-l2,6,6,0,80.7,60.4
 SteadyCut,the drive of a spindle motor,STM32F4,1,4,1,mt07-l1,9b1108e3,10,2,141,15,15,12,2,1,1,3,25,52,overshoot,1,1,mt07-l1,6,6,0,45.8,65.8
 SteadyCut,the drive of a spindle motor,STM32F4,1,4,2,mt07-l2,9b1108e3,15,2,65,26,26,24,1,1,1,6,25,34,peak-current,1,1,mt07-l2,6,6,0,33.1,67.5

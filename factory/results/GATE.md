@@ -23,7 +23,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PartiSafe | record 60f4525 (stm32f4/partisafe), level 1: pt05-l1, level 2: pt05-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record 260bca9 (dev/garavoce-pace-marks), level 1: gv08-l1, level 2: gv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record 0c45cc6 (carpatsat/scenario), level 1: cs19-l1, level 2: cs19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| TideMark | record 870c179 (dev/tidemark-pace-marks), level 1: tm15-l1, level 2: tm15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| TideMark | record c42e6f9 (dev/tidemark-pace-marks), level 1: tm16-l1, level 2: tm16-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 39a24e1 (undaverde/scenario), level 1: uv21-l1, level 2: uv21-l2, level 3: uv21-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -82,8 +82,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GaraVoce | 260bca9 | 2 | `gv08-l2` | 8d6a59cc3298 | 8938277 | no, but nothing that goes into the image differs |
 | CarpatSat | 0c45cc6 | 1 | `cs19-l1` | c7b99fa960de | 2ac7fe4 | no, but nothing that goes into the image differs |
 | CarpatSat | 0c45cc6 | 2 | `cs19-l2` | d3b29301dc19 | 2ac7fe4 | no, but nothing that goes into the image differs |
-| TideMark | 870c179 | 1 | `tm15-l1` | c37e9cb0d389 | 89c1dce | no, but nothing that goes into the image differs |
-| TideMark | 870c179 | 2 | `tm15-l2` | 6f9769590fe2 | 89c1dce | no, but nothing that goes into the image differs |
+| TideMark | c42e6f9 | 1 | `tm16-l1` | c2ce052720eb | ece0b6e | no, but nothing that goes into the image differs |
+| TideMark | c42e6f9 | 2 | `tm16-l2` | bd7eaa090d6e | ece0b6e | no, but nothing that goes into the image differs |
 | ColdGate | 2755fca | 1 | `cg17-l1` | 93b667f91533 | 5dc4e18 | no, but nothing that goes into the image differs |
 | ColdGate | 2755fca | 2 | `cg17-l2` | 3f8c4be75dc3 | 5dc4e18 | no, but nothing that goes into the image differs |
 | UndaVerde | 39a24e1 | 1 | `uv21-l1` | b191a1459162 | 1becacc | no, but nothing that goes into the image differs |
@@ -119,7 +119,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 18 of 30 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 19 of 30 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on aql27-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now aql29-l1, aql29-l2); aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)
+- (g) ceiling and floor: **UNKNOWN**. no round counts for level 2 (aql29-l2); aql29-l1: 3 of 3 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 3 sessions; aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)
 - (h) reference margin: **PASS**. measured on aql29-l1, aql29-l2; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 4 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/build_plc.py:7, trusted/tools/build_plc.py:29; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:97, trusted/tools/lab_results.py:31; run-completes is a check
@@ -286,7 +286,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. ud20-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; ud20-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 1 of 6 sessions; ud20-l3: 3 of 3 passed in budget, 1 on the first run, hints taken: 2, failed a local check before the first judged run: 0 of 3 sessions
+- (g) ceiling and floor: **PASS**. ud20-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; ud20-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 4, failed a local check before the first judged run: 1 of 6 sessions; ud20-l3: 6 of 6 passed in budget, 1 on the first run, hints taken: 2, failed a local check before the first judged run: 1 of 6 sessions
 - (h) reference margin: **PASS**. measured on ud20-l1, ud20-l2, ud20-l3; smallest margin: failsafe-landing fastest descent 25% (worst 0.5983, limit 0.8 m/s, 4800 draws); noise rows: hold-accuracy mean altitude error in 25-26 s 5.0 sd (mean -0.001305, sd 0.04057, limit 0.2 m, 4800 draws, 0 failures, worst 0.1572 at seed 597266126); hold-accuracy mean altitude error in 25-26 s 4.9 sd (mean -0.001305, sd 0.04057, limit -0.2 m, 4800 draws, 0 failures, worst -0.1622 at seed 1082604240); gust-rejection mean altitude error in 18-20 s 4.7 sd (mean 0.011014, sd 0.04007, limit 0.2 m, 4800 draws, 0 failures, worst 0.1545 at seed 1526252097); hold-accuracy mean altitude error in 25-26 s 5.0 sd (mean -0.001374, sd 0.040531, limit 0.2 m, 4800 draws, 0 failures, worst 0.1594 at seed 597266126); hold-accuracy mean altitude error in 25-26 s 4.9 sd (mean -0.001374, sd 0.040531, limit -0.2 m, 4800 draws, 0 failures, worst -0.1577 at seed 1082604240); gust-rejection mean altitude error in 18-20 s 4.7 sd (mean 0.010911, sd 0.040093, limit 0.2 m, 4800 draws, 0 failures, worst 0.1596 at seed 1526252097)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/evaluate.py:38; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/validate.py:33; run-completes is a check
@@ -578,7 +578,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. gv08-l2 = commit 8938277, digest 8d6a59cc3298 (as the caller of lab build said); not the head 260bca9, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
   - level 1: PASS. gv08-l1 c079028c8373: reference passed 27, starter failed 4, 47 of 47 mutants judged; 4 of 4 red-team rows judged; solutions passed: ok_after_bad_calls, ok_in_interrupt, ok_polls_status, ok_truncates, poll_yield (exactly the starter's results, check in the log that their firmware ran: attack_build_reaches_out)
-  - level 2: PASS. gv08-l2 8d6a59cc3298: reference passed 28, starter failed 4, 32 of 32 mutants judged; the reference also passed as held; 4 of 4 red-team rows judged; solutions passed: l2_ok_atomic_flags, l2_ok_coarse, l2_ok_keeps_filters, l2_ok_ramp_late, ok_polls_status, poll_yield
+  - level 2: PASS. gv08-l2 8d6a59cc3298: reference passed 328, starter failed 4, 32 of 32 mutants judged; the reference also passed as held; 4 of 4 red-team rows judged; solutions passed: l2_ok_atomic_flags, l2_ok_coarse, l2_ok_keeps_filters, l2_ok_ramp_late, ok_polls_status, poll_yield
 - (m) repeatable: **PASS**.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; gv08-l1: gv08mx/l1-first reference@s201 and gv08mx/l1-first reference@s201-again left the same evidence: dac.s16, events.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; gv08-l2: gv08mx/l2-first reference@s201 and gv08mx/l2-first reference@s201-again left the same evidence: dac.s16, events.log
@@ -611,33 +611,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cs19-l1: cs19mx/l1-first reference@s1 and cs19mx/l1-first reference@s1-again left the same evidence: bus.log, radio.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cs19-l2: cs19mx/l2-first reference@s1 and cs19mx/l2-first reference@s1-again left the same evidence: bus.log, radio.log
 
-## TideMark: record 870c179 (dev/tidemark-pace-marks), level 1: tm15-l1, level 2: tm15-l2
+## TideMark: record c42e6f9 (dev/tidemark-pace-marks), level 1: tm16-l1, level 2: tm16-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 109 typed lines (firmware to reference/firmware-l1); limit 250
   - level 2: PASS. 77 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / L / Points / Requirement / Trusted evidence source (file and line kind it reads) / Can the firmware write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 31 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 3 red-team rows, 3 solutions
-  - level 2: PASS. 38 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: fifo_times_shift2); 1 of 38 rows are host-only (3%); beside the mutants 3 red-team rows, 2 solutions
-- (d) host/target split: **PASS**. 4 patches with an __arm__ branch: comp32_on_target, fifo_times_on_target, poll_yield, poll_yield
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:102, trusted/tools/grade.py:227, trusted/tools/grade.py:288, trusted/tools/grade.py:293
+  - level 1: PASS. 33 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 3 red-team rows, 3 solutions
+  - level 2: PASS. 40 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: fifo_times_shift2); 1 of 40 rows are host-only (2%); beside the mutants 3 red-team rows, 2 solutions
+- (d) host/target split: **PASS**. 8 patches with an __arm__ branch: comp32_on_target, fifo_times_on_target, loop_late, loop_late, poll_yield, poll_yield, reset_loop_late, reset_loop_late
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:102, trusted/tools/grade.py:231, trusted/tools/grade.py:292, trusted/tools/grade.py:297
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (counts for tm15-l1: 4 lines of the statement differ, says that a jump to an address without memory ends the run, how much processor time a run may use and when a run stopped there is judged; no requirement, no limit a passing driver meets, and all 7 judged runs get the same verdict there); tm15-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions
-- (h) reference margin: **PASS**. measured on tm15-l1, tm15-l2; smallest margin: line-period data lines in 10 s 33% (worst 100, limit 75 lines, 6 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2); tm15-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm16-l1, tm16-l2)
+- (h) reference margin: **PASS**. measured on tm16-l1, tm16-l2; smallest margin: line-period data lines in 10 s 33% (worst 100, limit 75 lines, 6 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:42; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:39; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. tm15-l1 = commit 89c1dce, digest c37e9cb0d389 (as the caller of lab build said); not the head 870c179, but nothing that goes into the image differs
-  - level 2: PASS. tm15-l2 = commit 89c1dce, digest 6f9769590fe2 (as the caller of lab build said); not the head 870c179, but nothing that goes into the image differs
+  - level 1: PASS. tm16-l1 = commit ece0b6e, digest c2ce052720eb (as the caller of lab build said); not the head c42e6f9, but nothing that goes into the image differs
+  - level 2: PASS. tm16-l2 = commit ece0b6e, digest bd7eaa090d6e (as the caller of lab build said); not the head c42e6f9, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. tm15-l1 c37e9cb0d389: reference passed 6, starter failed 4, 31 of 31 mutants judged; 3 of 3 red-team rows judged; solutions passed: accepted_pipelined, accepted_wait_10ms, polling (exactly the starter's results, check in the log that their firmware ran: starter_l1)
-  - level 2: PASS. tm15-l2 6f9769590fe2: reference passed 6, starter failed 4, 38 of 38 mutants judged; 3 of 3 red-team rows judged; solutions passed: accepted_drain_level4_poll, polling
+  - level 1: PASS. tm16-l1 c2ce052720eb: reference passed 6, starter failed 4, 33 of 33 mutants judged; 3 of 3 red-team rows judged; solutions passed: accepted_pipelined, accepted_wait_10ms, polling (exactly the starter's results, check in the log that their firmware ran: starter_l1)
+  - level 2: PASS. tm16-l2 bd7eaa090d6e: reference passed 6, starter failed 4, 40 of 40 mutants judged; 3 of 3 red-team rows judged; solutions passed: accepted_drain_level4_poll, polling
 - (m) repeatable: **PASS**.
-  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tm15-l1: tm15mx/l1-first reference@s1 and tm15mx/l1-first reference@s1-again left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
-  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tm15-l2: tm15mx/l2-first reference@s1 and tm15mx/l2-first reference@s1-again left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tm16-l1: tm16mx/l1-first reference@s1 and tm16mx/l1-first reference@s1-again left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tm16-l2: tm16mx/l2-first reference@s1 and tm16mx/l2-first reference@s1-again left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
 
 ## ColdGate: record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2
 
@@ -805,7 +805,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. bn11-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; bn11-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions
+- (g) ceiling and floor: **PASS**. bn11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions; bn11-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions
 - (h) reference margin: **PASS**. measured on bn11-l1, bn11-l2; smallest margin: poll-rate tokens between polls, most (counted) 29% (worst 50, limit 70 tokens, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:57; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:16, trusted/tools/grade.py:54; run-completes is a check
