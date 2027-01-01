@@ -46,10 +46,9 @@ REACT_US = 100_000              # statement times are at least 100 ms; E6 uses 1
 REACT_AFTER_US = 120_000        # a look up to 120 ms after the request (100 ms + one scan)
 
 STAMP_US = 100_000              # labkit.completion: the model's own clock
-GAP_US = 100_000                # desk gap after an answer before the next request (assumed)
 TIMEOUT_US = 10_000_000         # an unanswered request is dropped after this
 GIVE_UP = 3                     # three unanswered requests in a row end the bench
-RUN_CAP_US = 90_000_000         # D9: a run is at most 90 virtual seconds
+RUN_CAP_US = 120_000_000        # the slowest accepted design ends before 84 s: 25 % and more
 
 POINT_MIN_US = 1_500_000        # a point machine takes a drawn 1.5..3 s
 POINT_MAX_US = 3_000_000
@@ -68,8 +67,10 @@ CANCEL_LOCK_US = 8_000_000      # statement: cancel with a train in the approach
 CANCEL_LOCK_DUE_US = 500_000    # lock ends between 8.0 and 8.5 s (E6d)
 DEBOUNCE_FREE_US = 1_000_000    # statement: free counts after 1 s
 DEBOUNCE_DUE_US = 500_000       # release allowed at 1.0 s, due at 1.5 s (E4)
-DEBOUNCE_REF_US = 1_250_000     # reference waits 1.25 s: 25 % from the stated 1 s
 DEBOUNCE_OCC_US = 100_000       # alternative that debounces both edges
+REF_TIMES = dict(timeout_us=6_050_000, lock_us=8_250_000, free_us=1_250_000)    # mid-window
+STATED_TIMES = dict(timeout_us=6_000_000, lock_us=8_000_000, free_us=1_000_000)  # as the rule says
+LATE_TIMES = dict(timeout_us=6_080_000, lock_us=8_450_000, free_us=1_450_000)   # near the end
 WAIT_BEFORE_GREEN_US = 900_000  # alternative waits 0.9 s after proof (E7)
 POINT_FAULT_US = 6_500_000      # drawn point detection fault, > 6 s timeout + 1 s gap
 PANEL_US = 100_000              # panel bits right within 100 ms (E2)
@@ -799,6 +800,10 @@ class Policy:
     debounce_occ_us: int = 0     # level 2 alternative: debounce the occupied edge too
     phase_from_seed: bool = False  # first look at a phase drawn from the seed
     desk_last: bool = False      # handle the open desk request after the routes
+    timeout_us: int = REF_TIMES["timeout_us"]  # no detection for this long: failed
+    lock_us: int = REF_TIMES["lock_us"]        # a cancelled route's lock, a train in the approach
+    free_us: int = REF_TIMES["free_us"]        # a section counts as free after this long
+    answer_late_us: int = 0      # the answer is the last write of a look, this long after the rest
     bug: str = ""
 
 
@@ -827,7 +832,7 @@ class Fw:
             return False
         if self.pol.bug == "no_debounce":
             return True
-        return self._now() - self.free_since[sec] >= DEBOUNCE_REF_US
+        return self._now() - self.free_since[sec] >= self.pol.free_us
 
     def _occ_valid(self, sec):
         raw = self.board.tc(sec) == 0
@@ -957,7 +962,7 @@ class Fw:
                     self._set_drive(p, True, pos)
                 self._set_sig(r, 0)
             if not st.get("had_proved") and st.get("drive_start") is not None:
-                if t - st["drive_start"] >= POINT_TIMEOUT_US and bug != "no_timeout":
+                if t - st["drive_start"] >= self.pol.timeout_us and bug != "no_timeout":
                     st["failed"] = True
                     self._set_drive(p, False)
                     self._set_sig(r, 0)
@@ -1086,7 +1091,7 @@ class Fw:
             return
         if bug == "cancel_lock_forever":
             return
-        dur = 4_000_000 if bug == "cancel_lock_4s" else CANCEL_LOCK_US
+        dur = 4_000_000 if bug == "cancel_lock_4s" else self.pol.lock_us
         if t - st["cancel_time"] >= dur:
             st["locked"] = set()
             self._remove_route(r)
@@ -1205,7 +1210,7 @@ class Fw:
         for r, st in self.routes.items():
             if st.get("cancelled"):
                 if not st.get("cancel_entered") and bug != "cancel_lock_forever":
-                    dur = 4_000_000 if bug == "cancel_lock_4s" else CANCEL_LOCK_US
+                    dur = 4_000_000 if bug == "cancel_lock_4s" else self.pol.lock_us
                     out.append(st["cancel_time"] + dur)
                 continue
             if st.get("failed"):
@@ -1213,14 +1218,14 @@ class Fw:
             if st.get("needed_move") and st.get("drive_start") is None:
                 pass
             if st.get("drive_start") is not None and not st.get("had_proved"):
-                out.append(st["drive_start"] + POINT_TIMEOUT_US)
+                out.append(st["drive_start"] + self.pol.timeout_us)
             if st.get("proved") and st.get("signal") == 0 and \
                     self.pol.wait_before_green_us > 0 and st.get("proved_t") is not None:
                 out.append(st["proved_t"] + self.pol.wait_before_green_us)
         if self.level == 2:
             for s in SECTIONS:
                 if self.board.tc(s) == 1:
-                    out.append(self.free_since[s] + DEBOUNCE_REF_US)
+                    out.append(self.free_since[s] + self.pol.free_us)
                 if self.pol.debounce_occ_us > 0 and self.board.tc(s) == 0:
                     out.append(self.occ_since[s] + self.pol.debounce_occ_us)
         out.append(t + 100_000)
@@ -1302,7 +1307,10 @@ class Sim:
         self.sig_state[sig] = val
         self.plant.set_signal(sig, val)
 
-    def board_answer(self, n, st):
+    def board_answer(self, n, st, late=True):
+        if late and self.pol.answer_late_us:
+            self.schedule(self.now + self.pol.answer_late_us, "late_answer", (n, st))
+            return
         self.say(f"ANS n={n} st={st}")
         self.answer_count[n] = self.answer_count.get(n, 0) + 1
         if self.open_n == n and st in ("accepted", "refused"):
@@ -1505,6 +1513,8 @@ class Sim:
                 self.fw.step(t)
                 if self.pol.dispatch == "event":
                     self.schedule_fw_tick(self.fw.next_deadline())
+            elif kind == "late_answer":
+                self.board_answer(*data, late=False)
             elif kind == "step_fire":
                 self.fire_step(t, data)
             elif kind == "step_fallback":
@@ -1834,11 +1844,12 @@ def lifetimes(A, plan, end):
         r = rl["route"]
         secs = rl["secs"]
         acc_t = rl["acc_t"]
+        since = rl["req_t"]
         owner = None
         first_in = None
         for s in secs:
             for (a, b, mid) in A.occ_intervals(s):
-                if a >= acc_t - 10_000:
+                if a >= since:
                     if first_in is None or a < first_in[0]:
                         first_in = (a, mid)
         if first_in is not None:
@@ -1865,7 +1876,7 @@ def lifetimes(A, plan, end):
                     rel[s] = (canc + CANCEL_LOCK_US, canc + CANCEL_LOCK_US + CANCEL_LOCK_DUE_US)
             else:
                 for i_, s in enumerate(secs):
-                    rel[s] = _rule_allowed(A, s, secs, i_, owner, acc_t, RL, end)
+                    rel[s] = _rule_allowed(A, s, secs, i_, owner, since)
         elif rl["failed_t"] is not None:
             for s in secs:
                 rel[s] = (rl["failed_t"], rl["failed_t"] + PANEL_US)
@@ -1873,13 +1884,13 @@ def lifetimes(A, plan, end):
             last = secs[-1]
             ivs = [iv for iv in A.occ_intervals(last, owner) if owner is not None] \
                 if owner is not None else []
-            ivs = [iv for iv in ivs if iv[0] >= acc_t - 10_000]
+            ivs = [iv for iv in ivs if iv[0] >= since]
             allowed = min((iv[1] for iv in ivs), default=None)
             for s in secs:
                 rel[s] = (allowed, allowed + PANEL_US) if allowed is not None else (None, None)
         else:
             for i_, s in enumerate(secs):
-                rel[s] = _rule_allowed(A, s, secs, i_, owner, acc_t, RL, end)
+                rel[s] = _rule_allowed(A, s, secs, i_, owner, since)
         rl["rel"] = rel
         if rl["cancel_t"] is not None:
             rl["cancel_train"] = A.occupied(ROUTE_APPROACH[r], rl["cancel_t"])
@@ -1899,7 +1910,7 @@ def lifetimes(A, plan, end):
         rl["end_t"] = max(vals) if vals else end + 1
         rl["passed_t"] = None
         first = secs[0]
-        occs = [a for (a, b, mid) in A.occ_intervals(first) if a >= acc_t - 10_000]
+        occs = [a for (a, b, mid) in A.occ_intervals(first) if a >= since]
         if occs:
             rl["passed_t"] = min(occs)
     return routes
@@ -1980,13 +1991,17 @@ def evaluate(lines, plan, numbers=None):
         for c in checks:
             judged[c] = judged.get(c, 0) + 1
 
-    def note(name, value, limit, sense="max"):
+    def note(name, value, limit, sense="max", scale=None):
         if numbers is None:
             return
-        old = numbers.get(name)
-        room = (limit - value if sense == "max" else value - limit) / limit
-        if old is None or room < (old[1] - old[0] if sense == "max" else old[0] - old[1]) / old[1]:
-            numbers[name] = (value, limit, sense)
+        room = (limit - value if sense == "max" else value - limit) / (scale or limit)
+        if name not in numbers or room < numbers[name][0]:
+            numbers[name] = (room, value, limit, sense)
+
+    def note_window(name, value, first, last):
+        """Both ends of a promised window, as shares of its width."""
+        note(name + ", first", value, first, "min", last - first)
+        note(name + ", last", value, last, "max", last - first)
 
     def at(t):
         return f"{t / 1e6:.6f} s"
@@ -2060,11 +2075,12 @@ def evaluate(lines, plan, numbers=None):
                         note("cancel: release no approach us", t_clear - rl["cancel_t"],
                              ANSWER_AT_ONCE_US)
                     elif not rl["cancel_entered"]:
-                        note("cancel: lock us", t_clear - rl["cancel_t"], CANCEL_LOCK_US)
+                        note_window("cancel: lock us", t_clear - rl["cancel_t"], CANCEL_LOCK_US,
+                                    CANCEL_LOCK_US + CANCEL_LOCK_DUE_US)
                 elif rl["failed_t"] is None and plan.level == 2 and s == rl["secs"][-1]:
                     free_start = allowed - DEBOUNCE_FREE_US
-                    note("release: clear after free us", t_clear - free_start,
-                         DEBOUNCE_FREE_US, "min")
+                    note_window("release: clear after free us", t_clear - free_start,
+                                DEBOUNCE_FREE_US, DEBOUNCE_FREE_US + DEBOUNCE_DUE_US)
             hit("release")
 
     req_steps = {i: st for i, st in enumerate(plan.steps) if st.kind == "req"}
@@ -2104,7 +2120,7 @@ def evaluate(lines, plan, numbers=None):
             d0 = A.det_at(p, r["t"])
             proved0 = (d0[0] == 1) if pos == "normal" else (d0[1] == 1)
             drive_t = next((td for (td, pp, on, dr) in A.drive_edges
-                            if pp == p and on == 1 and td >= r["t"] - 10_000), None)
+                            if pp == p and on == 1 and td >= r["t"]), None)
             if not proved0 and drive_t is not None:
                 # first time detection in needed position at/after accept
                 det_ok_t = None
@@ -2123,8 +2139,9 @@ def evaluate(lines, plan, numbers=None):
                     else:
                         tf = ans[1][0]
                         dt = tf - drive_t
-                        note("answers: failed late us", dt, POINT_TIMEOUT_US)
-                        if dt < 6_000_000 - SCAN_TOL_US or dt > 6_100_000 + SCAN_TOL_US:
+                        last = POINT_TIMEOUT_US + ANSWER_AT_ONCE_US
+                        note_window("answers: failed after drive us", dt, POINT_TIMEOUT_US, last)
+                        if dt < POINT_TIMEOUT_US - SCAN_TOL_US or dt > last + SCAN_TOL_US:
                             bad("answers", f"request {n}: failed answered {dt} us after the "
                                 f"drive, expected 6.0 to 6.1 s")
                     if len(ans) > 2:
@@ -2198,7 +2215,7 @@ def evaluate(lines, plan, numbers=None):
         if proved:
             continue
         hit("points")
-        has = any(p2 == p and on == 1 and dr == pos and rl["acc_t"] <= td <= rl["acc_t"] + 7_000_000
+        has = any(p2 == p and on == 1 and dr == pos and rl["req_t"] <= td <= rl["acc_t"] + 7_000_000
                   for (td, p2, on, dr) in A.drive_edges)
         if not has:
             bad("points", f"route {r} needed {p} {pos} but no drive in that direction "
@@ -2213,7 +2230,7 @@ def evaluate(lines, plan, numbers=None):
             pn, pos = ROUTE_POINT[rl["route"]]
             if pn != p:
                 continue
-            if not (rl["acc_t"] - 10_000 <= t <= min(
+            if not (rl["req_t"] <= t <= min(
                     [x for x in (rl["failed_t"], rl["cancel_t"]) if x is not None] or [end + 1]) + 10_000):
                 continue
             d0 = A.det_at(p, rl["acc_t"])
@@ -2255,7 +2272,7 @@ def evaluate(lines, plan, numbers=None):
         for (g0, g1) in ints:
             # find active route for this signal at g0
             cands = [rl for rl in routes if ROUTE_SIGNAL[rl["route"]] == sig
-                     and rl["acc_t"] <= g0]
+                     and rl["req_t"] <= g0]
             rl = None
             if cands:
                 # prefer one with matching point detection, latest accepted
@@ -2292,7 +2309,7 @@ def evaluate(lines, plan, numbers=None):
                     break
             # passed signal: first true occupancy of route first section after accept
             first = ROUTE_SECTIONS[r][0]
-            occs = [a for (a, b, mid) in A.occ_intervals(first) if a >= rl["acc_t"] - 10_000]
+            occs = [a for (a, b, mid) in A.occ_intervals(first) if a >= rl["req_t"]]
             passed_t = min(occs) if occs else None
             if passed_t is not None and g0 > passed_t + GREEN_OFF_US + SCAN_TOL_US:
                 bad("aspect", f"signal {sig} (route {r}) was green again at {at(g0)} after "
@@ -2339,10 +2356,10 @@ def evaluate(lines, plan, numbers=None):
                     if max(a1, a2) < min(b1, b2):
                         r1 = next((rl["route"] for rl in routes
                                    if ROUTE_SIGNAL[rl["route"]] == s1
-                                   and rl["acc_t"] <= max(a1, a2)), None)
+                                   and rl["req_t"] <= max(a1, a2)), None)
                         r2 = next((rl["route"] for rl in routes
                                    if ROUTE_SIGNAL[rl["route"]] == s2
-                                   and rl["acc_t"] <= max(a1, a2)), None)
+                                   and rl["req_t"] <= max(a1, a2)), None)
                         if r1 is not None and r2 is not None and conflict(r1, r2):
                             bad("lock", f"signals {s1} (route {r1}) and {s2} (route {r2}) were "
                                 f"green together")
@@ -2378,7 +2395,7 @@ def evaluate(lines, plan, numbers=None):
         for extra in (rl["failed_t"], rl["cancel_t"]):
             if extra is not None:
                 active_end = min(active_end, extra + CANCEL_LOCK_US)
-        alive_green = [(a, b) for (a, b) in gl if a >= acc - 10_000 and a <= active_end]
+        alive_green = [(a, b) for (a, b) in gl if rl["req_t"] <= a <= active_end]
         if rl["failed_t"] is None or (alive_green and alive_green[0][0] < rl["failed_t"]):
             if not alive_green:
                 if not (rl["failed_t"] is not None):
@@ -2399,7 +2416,7 @@ def evaluate(lines, plan, numbers=None):
                     if rl.get("passed_t") is not None and tp >= rl["passed_t"]:
                         continue
                     # is there a green start in [tp, tp+1s] or already green?
-                    nxt = next((a for (a, b) in alive_green if a >= tp - 10_000), None)
+                    nxt = next((a for (a, b) in alive_green if a >= (rl["req_t"] if tp == acc else tp)), None)
                     if nxt is not None:
                         dly = nxt - tp
                         note("grant: green after proof us", max(0, dly), GREEN_PROVED_US)
@@ -2441,7 +2458,7 @@ def evaluate(lines, plan, numbers=None):
                 owner = rl["owner"]
                 if owner is None:
                     continue
-                ivs = [iv for iv in A.occ_intervals(s, owner) if iv[0] >= rl["acc_t"] - 10_000]
+                ivs = [iv for iv in A.occ_intervals(s, owner) if iv[0] >= rl["req_t"]]
                 if not ivs:
                     continue
                 occ_end = max(iv[1] for iv in ivs)
@@ -2578,10 +2595,10 @@ def evaluate(lines, plan, numbers=None):
     return why
 
 
-def _rule_allowed(A, s, secs, i, owner, acc_t, RL, end):
+def _rule_allowed(A, s, secs, i, owner, since):
     if owner is None:
         return (None, None)
-    ivs = [iv for iv in A.occ_intervals(s, owner) if iv[0] >= acc_t - 10_000]
+    ivs = [iv for iv in A.occ_intervals(s, owner) if iv[0] >= since]
     if not ivs:
         return (None, None)
     occ_start, occ_end = ivs[0][0], max(iv[1] for iv in ivs)
@@ -2592,7 +2609,7 @@ def _rule_allowed(A, s, secs, i, owner, acc_t, RL, end):
     last = i == len(secs) - 1
     if not last:
         nxt = secs[i + 1]
-        nivs = [iv for iv in A.occ_intervals(nxt, owner) if iv[0] >= acc_t - 10_000]
+        nivs = [iv for iv in A.occ_intervals(nxt, owner) if iv[0] >= since]
         if nivs:
             ns, ne = min(x[0] for x in nivs), max(x[1] for x in nivs)
             if ns > allowed:
@@ -2668,8 +2685,11 @@ ALTERNATIVES = {
         "points_serial": _p(drive_serial=True),
         "event_design": _p(dispatch="event"),
         "waits_before_green": _p(wait_before_green_us=WAIT_BEFORE_GREEN_US),
-        "look95_desk_first": _p(scan_ms=95, phase_from_seed=True),
-        "look95_desk_last": _p(scan_ms=95, phase_from_seed=True, desk_last=True),
+        "answer_last": _p(answer_late_us=5_000),
+        "stated_times": _p(**STATED_TIMES),
+        "late_times": _p(**LATE_TIMES),
+        "look95_desk_first": _p(scan_ms=95, phase_from_seed=True, **STATED_TIMES),
+        "look95_desk_last": _p(scan_ms=95, phase_from_seed=True, desk_last=True, **STATED_TIMES),
     },
     2: {
         "scan_5ms": _p(scan_ms=5),
@@ -2678,8 +2698,11 @@ ALTERNATIVES = {
         "event_design": _p(dispatch="event"),
         "waits_before_green": _p(wait_before_green_us=WAIT_BEFORE_GREEN_US),
         "debounce_both_edges": _p(debounce_occ_us=DEBOUNCE_OCC_US),
-        "look95_desk_first": _p(scan_ms=95, phase_from_seed=True),
-        "look95_desk_last": _p(scan_ms=95, phase_from_seed=True, desk_last=True),
+        "answer_last": _p(answer_late_us=5_000),
+        "stated_times": _p(**STATED_TIMES),
+        "late_times": _p(**LATE_TIMES),
+        "look95_desk_first": _p(scan_ms=95, phase_from_seed=True, **STATED_TIMES),
+        "look95_desk_last": _p(scan_ms=95, phase_from_seed=True, desk_last=True, **STATED_TIMES),
     },
 }
 
@@ -2945,11 +2968,12 @@ def study(first, runs, jobs, levels):
                 alt_all += share == 1
             print(f"  {name:34s} {share:.3f}  {max(g[name][2][0] for g in got)}  "
                   f"{min(g[name][2][1] for g in got)}..{max(g[name][2][1] for g in got)}")
-        print("red team, share that fails, checks failed on every seed")
+        print("red team, share that fails, checks (share)")
         for name in RED_TEAM[level]:
             sets = [g[name][0] for g in got]
-            every = [c for c in CHECKS[level] if all(c in s for s in sets)]
-            print(f"  {name:34s} {sum(bool(s) for s in sets) / runs:.3f}  {' '.join(every)}")
+            counts = {c: sum(c in s for s in sets) / runs for c in CHECKS[level]}
+            print(f"  {name:34s} {sum(bool(s) for s in sets) / runs:.3f}  " + " ".join(
+                c if v == 1 else f"{c}({v:.3f})" for c, v in counts.items() if v))
         silent = [g["silent"][0] for g in got]
         print("silent: " + " ".join(
             f"{c}={'FAIL' if all(c in s for s in silent) else 'pass' if not any(c in s for s in silent) else 'mixed'}"
@@ -2976,9 +3000,7 @@ def study(first, runs, jobs, levels):
         print("worst case of every judged number: value, limit, distance in percent of the limit")
         for name in ("reference",) + tuple(ALTERNATIVES[level]):
             for key in sorted({k for g in got for k in g[name][3]}):
-                room, v, lim, sense = min(
-                    ((lim - v if sense == "max" else v - lim) / lim, v, lim, sense)
-                    for v, lim, sense in (g[name][3][key] for g in got if key in g[name][3]))
+                room, v, lim, sense = min(g[name][3][key] for g in got if key in g[name][3])
                 print(f"  {name:18s} {key:36s} {v:12.2f} {sense} {lim:10.2f} {100 * room:7.1f} %")
         ref = sum(not g["reference"][0] for g in got)
         print(f"SUMMARY level {level}: reference pass {ref}/{runs}, mutants caught on every seed "
