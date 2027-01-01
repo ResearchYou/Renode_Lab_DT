@@ -29,7 +29,7 @@ L2_RUN = ["fifo_per_sample", "overrun_ignored", "drain_delayed_6ms", "fifo_out_o
 # Both levels, no row number in SPEC section 6: the drivers run-completes is there for (tm11).
 LIMIT = ["spin_spi", "uart_flood"]
 # Both levels, C patches: the jump to nowhere (tm14, labkit 1.8.0) and the yielding polling loop.
-PATCH_LIMIT = ["jump_to_nowhere", "poll_yield"]
+PATCH_LIMIT = ["jump_to_nowhere", "poll_yield", "loop_late", "reset_loop_late"]
 # Right on the host, wrong on the board: an __arm__ branch no Python variant can stand for.
 L1_TARGET, L2_TARGET = ["comp32_on_target"], ["fifo_times_on_target"]
 # Pure rows that no run check fails on the image (docs/tm10-mismatches.md).
@@ -48,7 +48,7 @@ def test_expected_has_both_levels_and_the_spec_counts():
         assert set(mutants) == set(pure) | set(run) | set(target) | set(LIMIT) | set(PATCH_LIMIT), level
         assert len(pure) == (14 if level == 1 else 18)
         assert len(run) == (12 if level == 1 else 15)
-        assert len(mutants) == (31 if level == 1 else 38)
+        assert len(mutants) == (33 if level == 1 else 40)
         for name in PATCH_LIMIT:
             assert mutants[name].declared == "" and mutants[name].always == {"run-completes"}
             assert not mutants[name].sometimes and mutants[name].note
@@ -176,3 +176,13 @@ def test_trusted_md_documents_each_check_void_condition():
     for cid in set(checks.RUN_CHECKS_L1) | set(checks.RUN_CHECKS_L2):
         assert f"| `{cid}` |" in section, cid
     assert "Every check is the first check" in section
+
+
+def test_identity_failure_report_names_the_value_and_the_checks_not_reached(tmp_path):
+    findings, code = flight.run_variant("starter_l2", 1, 2, tmp_path, quiet=True)
+    ident = next(f for f in findings if f.id == "identity")
+    assert ident.status == "fail"
+    assert "rx=0xff, which the chip answers while it is not ready" in ident.detail
+    assert "datasheet section 10" in ident.detail
+    assert "the other checks found nothing to judge because of this one" in ident.detail
+    assert checks._not_ready(0x00) == ""        # another wrong value has no such reason

@@ -210,9 +210,13 @@ def emulate(results: Results, level: int, seed: int, work: Path, wall: dict) -> 
                 stem, ext = name.split(".")
                 shutil.copyfile(folder / name, OUT / f"{stem}-{run}.{ext}")
         results.log(f"run {run.upper()} UART", folder / "uart.log", tail_lines=60)
+        slices = {f"renode_slice_cpu_{run}": done.get("slice_cpu"),
+                  f"renode_open_cpu_{run}": done.get("open_cpu"),
+                  f"renode_slice_busy_{run}": done.get("slice_busy")}
         results.run_info(**{f"renode_cpu_seconds_{run}": done["cpu_seconds"],
                             f"renode_busy_{run}": done.get("busy", {}),
-                            f"renode_busy_last_{run}": done.get("busy_last", {})})
+                            f"renode_busy_last_{run}": done.get("busy_last", {}),
+                            **{key: value for key, value in slices.items() if value is not None}})
         # The budget is three times the dearest accepted driver, one that never sleeps, and a loaded machine makes a
         # run twice as dear at most: who was awake most of the time and used it up is too dear, however far it came.
         awake = max((done.get("busy") or {}).values(), default=0.0) > 0.5

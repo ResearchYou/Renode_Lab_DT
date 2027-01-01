@@ -88,7 +88,10 @@ says so in `run.matrix_only`.
   UART line: every run check is not judged.
 - `labkit.completion` blames the platform: wall clock limit, crash, a non-zero Renode exit,
   no end marker, or the processor budget used up at half of the plan or later by a firmware that
-  was awake for half of the time or less (the pace marks give the time reached and the share).
+  was not awake above half, did not turn dear in its later slices and did not stay awake
+  from some slice on (the pace marks give the time reached, the busy shares and the slices).
+  The 1.10.0, 1.11.0 and 1.12.0 rules are read only when the processor budget ended the run:
+  a run that ends is complete, and `polling`, awake 100 % all the time, passes.
 - A check's plan has nothing to judge (no brown-out or no 0xFF window in a level 2 run A) or a
   check raised an exception, and no other check failed.  A failed check beats a void one; the
   void ones are then left out and named in `run.not_judged`.
@@ -96,12 +99,17 @@ says so in `run.matrix_only`.
 
 Not void: the processor budget (run A 120 s at level 1, 310 s at level 2, run B 40 s) used up
 before half of the planned time, or at any time by a firmware that was awake for more than half of
-it. The budget is three times what the dearest accepted driver needs, one that never sleeps, and a
-loaded machine makes a run at most twice as dear, so it cannot be the machine: `uart_flood` came to
-6 of 10 s and was told four times out of four to run it again (matrix `tm14`). Also not void: the
-output limit, or a CPU abort of the only machine (a jump to an address with neither RAM nor flash).
-All of these fail `run-completes`.  The marks carry the busy shares of `n0` in the run's record
-(`renode_busy_a` / `_b`); no `busy_limit` is passed.
+the time at the last mark, or whose slices from some slice on cost more than 5 times the dearest
+before them together with the open stretch at least half the budget (a loop that begins late, for
+example resets), or which stayed above a 0.5 busy share in every finished slice from some slice
+on until at least half the budget was gone (a late loop that never sleeps). The budget is three
+times what the dearest accepted driver needs, one that never sleeps, and a loaded machine makes a
+run at most twice as dear, so it cannot be the machine. Also not void: the output limit, or a CPU
+abort of the only machine (a jump to an address with neither RAM nor flash). All of these fail
+`run-completes`. The marks carry the busy shares of `n0` in the run's record (`renode_busy_a` /
+`_b`), and `grade.py` also keeps `renode_slice_cpu_a/_b`, `renode_open_cpu_a/_b` and
+`renode_slice_busy_a/_b`; no `busy_limit` is passed. The image is built on `kit1.12.0`; the
+measurements below were taken on earlier images and say their labkit version.
 
 ## Wrong drivers and the check that answers each
 
@@ -142,6 +150,8 @@ are changes of a pure function and are answered first by `host-tests`.
 | `uart_flood` | `run-completes` | after CHIP_ID, one line printed without end: the emulator is stopped at a limit |
 | `jump_to_nowhere` | `run-completes` | after 3 s of run A, jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address |
 | `poll_yield` | `run-completes` | the polling driver's waits call `k_yield()`: the processor budget stops it after 2 of 10 virtual s of run A |
+| `loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), reads the clock in a loop and never sleeps again; the processor budget stops it |
+| `reset_loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), asks for a reset without end (SCB->AIRCR); `__noinit` keeps the time over the reset; the processor budget stops it |
 | `comp32_on_target` | `line-values` | right on the host, wrong on the board: 32-bit intermediates only under `__arm__` |
 | `starter_l1` | `host-tests` | the starter, graded as a participant is: the run stops at the host suite |
 | `starter_l1_anyway` | `host-tests`, `reset-timing`, `identity`, `prom-crc`, `busy-read`, `raw-one-frame`, `line-period`, `line-values`, `protocol` | starter shortcut control: prints nothing and drives nothing; fails run A and run B prom-crc |
@@ -191,6 +201,8 @@ are changes of a pure function and are answered first by `host-tests`.
 | `uart_flood` | `run-completes` | after CHIP_ID, one line printed without end: the emulator is stopped at a limit |
 | `jump_to_nowhere` | `run-completes` | after 3 s of run A, jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address |
 | `poll_yield` | `run-completes` | the polling driver's waits call `k_yield()`: the processor budget stops it after 3 of 30 virtual s of run A |
+| `loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), reads the clock in a loop and never sleeps again; the processor budget stops it |
+| `reset_loop_late` | `run-completes` | from two thirds of run A's plan on (inside a slice), asks for a reset without end (SCB->AIRCR); `__noinit` keeps the time over the reset; the processor budget stops it |
 | `fifo_times_on_target` | `fifo-samples` | right on the host, wrong on the board: a 9 ms sample period only under `__arm__` |
 | `starter_l2` | `host-tests` | the starter, graded as a participant is: the run stops at the host suite |
 | `starter_l2_anyway` | `host-tests`, `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-overrun`, `fifo-samples`, `por-recovery`, `boot-retry` | starter shortcut control (the level 1 driver): one CHIP_ID read gets 0xFF at level 2, FAULT ID and stop, so run A has no identity, PROM, FIFO or data (tm07-all, tm07b-starters) |

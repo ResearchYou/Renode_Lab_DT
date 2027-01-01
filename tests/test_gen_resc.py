@@ -66,3 +66,19 @@ def test_write_pair_writes_a_and_b_with_their_durations(tmp_path):
             assert 8_000_000 <= a["brownout_us"] <= 22_000_000
         assert str(out / "a" / "uart.log") in (out / "a" / "uart_hook.py").read_text()
         assert str(out / "b" / "tm24.log") in tb and str(out / "b" / "tm24.raw.log") in tb
+
+
+def test_the_script_restarts_from_flash_with_ram_kept_on_a_firmware_reset(tmp_path):
+    resc = gen_resc.write(2, 1, "/tmp/fw.elf", tmp_path, seconds=10.0)
+    rows = resc.read_text().splitlines()
+    resets = [row for row in rows if row.startswith("macro reset")]
+    assert resets == ['macro reset "sysbus.cpu VectorTableOffset 0x08000000; '
+                      'sysbus.nvic Frequency 168000000"']
+    assert "LoadELF" not in resets[0]
+    load = next(i for i, row in enumerate(rows) if row.startswith("sysbus LoadELF "))
+    assert rows[load + 1] == resets[0]
+    assert rows.index(resets[0]) < next(i for i, row in enumerate(rows) if row.startswith("emulation RunFor"))
+    for level in (1, 2):
+        out = tmp_path / f"pair{level}"
+        for path in gen_resc.write_pair(2, level, "/tmp/fw.elf", out):
+            assert resets[0] in path.read_text().splitlines()

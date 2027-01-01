@@ -237,6 +237,15 @@ def check_reset_timing(parsed: logparse.ParsedLog, uart: list[UartLine], plan: d
 
 
 # ---------------------------------------------------------------- identity
+WENT_NO_FURTHER = ("No PROM read and no configuration follow in the chip's log, so the other checks "
+                   "found nothing to judge because of this one")
+
+
+def _not_ready(rx: int) -> str:
+    """What the chip's answer 0xFF means; any other wrong value has no such reason."""
+    return ", which the chip answers while it is not ready after power-on (datasheet section 10)" if rx == 0xFF else ""
+
+
 def check_identity(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict,
                    level: int) -> Finding:
     """R2: CHIP_ID read after reset returns 0x24 before any PROM read or configuration."""
@@ -289,9 +298,9 @@ def check_identity(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict,
                           f"0x24; limit: CHIP_ID read before PROM read or configuration")
     if bad_ids:
         f, rx = bad_ids[0]
-        return _fail(cid, f"CHIP_ID frame {f.number} at {f.start_us} us returned rx=0x{rx:02x}; "
-                          f"limit 0x24 and no frame returns 0x24")
-    return _fail(cid, "no frame reads CHIP_ID (0x00) returning 0x24; limit exact 0x24")
+        return _fail(cid, f"CHIP_ID frame {f.number} at {f.start_us} us returned rx=0x{rx:02x}{_not_ready(rx)}; "
+                          f"limit 0x24 and no frame returns 0x24. {WENT_NO_FURTHER}")
+    return _fail(cid, f"no frame reads CHIP_ID (0x00) returning 0x24; limit exact 0x24. {WENT_NO_FURTHER}")
 
 
 # ---------------------------------------------------------------- prom-crc
@@ -986,7 +995,7 @@ def check_boot_retry(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dic
             bad_id = f
     if not valid:
         where = (f"last bad CHIP_ID frame {bad_id.number} at {bad_id.start_us} us rx="
-                 f"0x{bad_id.rx[1]:02x}") if bad_id else "no CHIP_ID frame"
+                 f"0x{bad_id.rx[1]:02x}{_not_ready(bad_id.rx[1])}") if bad_id else "no CHIP_ID frame"
         return _fail(cid, f"no CHIP_ID read returning rx=0x24 after the 0xFF window ended at "
                           f"{ff_end} us ({where}); limit valid rx=0x24 after the window")
     data = _data_lines(uart)

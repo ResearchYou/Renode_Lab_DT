@@ -288,6 +288,42 @@ not void; a failed check beats a void check; void only when nothing failed and o
 trusted-side fact is void) and `tests/test_listener.py` (a cut `tm24.log` or one without
 its `END` marker is void).
 
+## Base image and labkit 1.12.0 (tm16)
+
+The image is built on `10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.12.0`
+(labkit 1.12.0). `grade.py` calls `completion.judge` at line 223 with the record of
+`run_renode` and `pace=1.0` when the busy share at the last mark is above 0.5, else `0.5`
+(lines 222 to 224); the processor budgets (line 57) did not change. What labkit 1.10.0 to
+1.12.0 change in its verdicts, and why they stay the same for TideMark's accepted rows:
+
+- 1.10.0 fails `run-completes` when a finished slice exists, the open stretch costs more
+  than `LATE_FACTOR` (5.0) times the dearest finished slice and at least half the budget
+  (a late reset loop), and when a participant machine is above `AWAKE` (0.5) at the last
+  mark; the latter already failed at pace 1.0 or through the half-plan rule in TideMark.
+- 1.11.0 replaces the open-stretch-only rule by `turned_dear`: from some finished slice
+  on every later slice costs more than 5 times the dearest one before it, together with
+  the open stretch at least half the budget. A loop split over slices (our `loop_late` and
+  `reset_loop_late`) is now the firmware's. `Completion.stop` keeps `renode_slice_cpu` and
+  `renode_open_cpu`; `grade.py` puts them in `run` as `renode_slice_cpu_a/_b` and
+  `renode_open_cpu_a/_b` (lines 213 to 219).
+- 1.12.0 adds `slice_busy` and `fell_awake`: a participant machine above `awake` in every
+  finished slice from some slice on, with those slices and the open stretch at least half
+  the budget, fails `run-completes` with the moment from which it no longer slept.
+  `grade.py` keeps `renode_slice_busy_a/_b` beside `renode_busy_a/_b` (lines 213 to 219).
+- All these rules are read only after `cpu_exceeded` is true and the end was not reached
+  (`completion.judge`, `if over and ...`). A run that ends is complete: `polling`, which
+  is 100 % busy and awake all the time, passes (pinned by `test_t11` in `test_run_end.py`).
+  On a budget stop before half the plan the firmware fails (1.9.0); at half or later void;
+  a firmware awake above half at the last mark fails. No accepted row's verdict changes.
+
+`gen_resc.py` writes `macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic
+Frequency 168000000"` right after `sysbus LoadELF` (`RESET_MACRO`). Renode keeps flash and
+RAM over a reset (from the firmware or `machine Reset`) but forgets where the vector table
+is; the macro restarts the processor from flash with the RAM as it was, as the board does.
+The chip's model is a separate peripheral: it keeps its power and all its state over a CPU
+reset (no `BROWNOUT`, no `SOFT_RESET`, no new log line, nothing of it starts anew), so the
+trusted log continues across a reset. Only `Resc.power_cut` or a `LoadELF` clears RAM.
+
 ## Board listener, log assembly and oracle (tm06)
 
 - `uart.log` on the board is written by the trusted Renode line hook generated into each

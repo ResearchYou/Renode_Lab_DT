@@ -50,7 +50,7 @@ The grader reads two logs that your code cannot write: the chip's own log of eve
 | R8 | Fill the FIFO in continuous mode and never let it overflow or fill up towards its 16 samples; a FIFO that is never used does not count. | `fifo-overrun` | section 8 |
 | R9 | Empty the FIFO at each watermark with one read frame of FIFO_DATA that takes every sample present, and start it at most 5 ms after the interrupt. | `fifo-drain` | section 8 |
 | R10 | Print every sample you read once, in the order the chip made them. `T` is the uptime in ms at which the chip completed that sample; `P` and `C` are exactly its compensation. | `fifo-samples` | sections 7, 8, 9 |
-| R11 | When the chip has had a brown-out, print exactly one line `FAULT POR` within 50 ms, clear the flag that reports it, and take samples again within 100 ms of the brown-out. | `por-recovery` | sections 4, 10 |
+| R11 | When the chip has had a brown-out, print exactly one line `FAULT POR` within 50 ms, clear the flag that reports it, and take samples again within 100 ms of the brown-out. At power-on POR_SEEN is set too: clear it then without a line, because a `FAULT POR` line at power-on fails this check. | `por-recovery` | sections 4, 10 |
 | R13 | When the chip is slow to start, keep asking for CHIP_ID without hanging, and print the first data line within 100 ms of the chip answering. | `boot-retry` | section 10 |
 
 The other checks are about the grading itself:
@@ -118,7 +118,7 @@ The report lists every check with a sentence that says what was found. For a fai
 
 A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
-Run A may use 310 s of processor time of the emulator and run B 40 s (the reference has needed up to 20.1 s in run A and 7.0 s in run B). A run stopped at this limit fails when it had not come to half of its virtual time, or when your firmware kept the processor busy for more than half of the time. Any other run stopped there is not judged: the grading machine was probably busy, so run it again.
+Run A may use 310 s of processor time of the emulator and run B 40 s (the reference has needed up to 20.1 s in run A and 7.0 s in run B). A run stopped at this limit fails when your firmware used it up: the run had not come to half of its virtual time, your processor was found busy for more than half of the time, or the run got stuck later in a loop that never sleeps, for example one of resets. Otherwise it is not judged: the grading machine was probably busy, so run it again.
 
 ## 6. Glossary
 

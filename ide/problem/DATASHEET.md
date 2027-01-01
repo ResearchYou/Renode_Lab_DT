@@ -86,7 +86,7 @@ brown-out) and PROM_CRC_ERR (1 when the PROM CRC is bad).
 | Addr | Name | R/W | Reset | Description |
 |---|---|---|---|---|
 | 0x00 | CHIP_ID | R | 0x24 | identity byte |
-| 0x01 | STATUS | R/W1C | 0x10/0x30/0x00/0x20 | bits below; bits 4 and 5 kept across a soft reset |
+| 0x01 | STATUS | R/W1C (write 1 to clear) | 0x10/0x30/0x00/0x20 | bits below; bits 4 and 5 kept across a soft reset |
 | 0x02 | CONTROL | R/W | 0x00 | mode and oversampling |
 | 0x03 | INT_ENABLE | R/W | 0x00 | interrupt source enables |
 | 0x04 | FIFO_LEVEL | R | 0x00 | number of samples in the FIFO, 0 to 16 |
@@ -118,7 +118,7 @@ CONTROL (0x02):
 | Bits | Name | Values |
 |---|---|---|
 | 1:0 | MODE | 0 standby, 1 single shot, 2 continuous 100 Hz; 3 reserved |
-| 4:2 | OSR | 0 to 6: oversampling 1, 2, 4, 8, 16, 32, 64; 7 reserved |
+| 4:2 | OSR (oversampling ratio) | 0 to 6: oversampling 1, 2, 4, 8, 16, 32, 64; 7 reserved |
 | 7:5 | - | write 0, read 0 |
 
 After a single-shot conversion completes, MODE reads back 0 (standby). INT_ENABLE (0x03):
@@ -219,6 +219,11 @@ In continuous mode a conversion completes every 10.0 ms and its record is append
 instant. A record holds no time and no sequence number. The watermark interrupt rises at the
 instant the fourth sample is appended. Conversions go on while the FIFO is being read, so a
 read may find a sample that was appended after INT rose.
+
+General rule: if a watermark interrupt at `t` is followed by a drain of `n` samples
+(`n` = 4 when the drain starts before the next conversion, and more when it starts later),
+the newest of them was complete at `t + 10 (n - 4)` ms, and each older one 10 ms before the
+next.
 
 Example. The FIFO is empty and conversions complete at 1204, 1214, 1224 and 1234 ms after
 power-on. INT rises at 1234 ms. A read that starts before 1244 ms finds FIFO_LEVEL 4; the

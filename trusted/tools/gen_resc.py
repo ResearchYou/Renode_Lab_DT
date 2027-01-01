@@ -41,6 +41,9 @@ BUSY_MACHINES = ("n0",)
 # Renode's stm32f4_discovery-kit.repl maps memory the board does not have: 256 MiB at
 # 0x60000000 (fsmcBank1) and two writable ROM banks.  A jump there would slide through zeros.
 NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")
+# A reset the firmware asks for restarts it from flash and keeps the RAM, as on the board. Renode keeps both
+# memories but not the address of the vector table: without this macro the processor stands still at address 0.
+RESET_MACRO = 'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"'
 DEFAULT_SECONDS = {1: 10.0, 2: 30.0}
 RUN_B_SECONDS = 2.0
 
@@ -156,6 +159,7 @@ def _write(d: dict, level: int, elf: str | Path, out: str | Path, *,
         'machine LoadPlatformDescriptionFromString "gpioPortA: { 4 -> tm24@0 }"',
         "sysbus.nvic Frequency 168000000",
         f"sysbus LoadELF @{Path(elf).resolve()}",
+        RESET_MACRO,
         f'sysbus.spi1.tm24 LogPath "{tm24_raw}"',
         f'sysbus.spi1.tm24 Plan "{plan_path}"',
         f"python \"import sys; sys.path.insert(0, {str(out)!r})\"",

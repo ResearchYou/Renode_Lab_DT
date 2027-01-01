@@ -1,0 +1,27 @@
+Level: 1
+Base: reference
+Why: from about two thirds of run A's 10 s plan on, the reference reads the clock in a loop and never sleeps again
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -8,6 +8,8 @@
+ 
+ #include "tm24.h"
+ #include "tm24_regs.h"
++
++#define LATE_AT_MS 6667u	/* about two thirds of run A's plan */
+ 
+ uint16_t tm24_prom_crc(const uint8_t prom[22])
+ {
+@@ -124,6 +126,11 @@
+ 	/* One single-shot conversion per absolute 100 ms period, OS=8 (4.1 ms). */
+ 	next_ms = tm24_uptime_ms() + 1;
+ 	for (;;) {
++		if (tm24_uptime_ms() >= LATE_AT_MS) {
++			for (;;) {
++				(void)tm24_uptime_ms();
++			}
++		}
+ 		uint8_t raw[7];
+ 		struct tm24_reading r;
+ 

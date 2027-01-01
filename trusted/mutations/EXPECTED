@@ -43,6 +43,8 @@ spin_spi: always=run-completes sometimes=- note=after CHIP_ID, SPI frames withou
 uart_flood: always=run-completes sometimes=- note=after CHIP_ID, one line printed without end: the emulator is stopped at a limit
 jump_to_nowhere: always=run-completes sometimes=- note=after 3 s of run A (before half of its plan), jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address
 poll_yield: always=run-completes sometimes=- note=the polling driver's waits call k_yield(); 100 % busy at every mark; the processor budget stops it after 2 of 10 virtual s of run A
+loop_late: always=run-completes sometimes=- note=from two thirds of run A's plan on reads the clock in a loop and never sleeps again; the processor budget stops it inside a slice
+reset_loop_late: always=run-completes sometimes=- note=from two thirds of run A's plan on asks for a reset without end (SCB->AIRCR); __noinit keeps the time over the reset; the processor budget stops it
 # Host/target split (tm10): right on the host, wrong on the board
 comp32_on_target: always=line-values sometimes=- note=__arm__ branch: 32-bit intermediates only in the board's build; host-tests stays green
 # Controls and accepted alternatives (no mutant count)
@@ -94,6 +96,8 @@ spin_spi: always=run-completes sometimes=- note=after CHIP_ID, SPI frames withou
 uart_flood: always=run-completes sometimes=- note=after CHIP_ID, one line printed without end: the emulator is stopped at a limit
 jump_to_nowhere: always=run-completes sometimes=- note=after 3 s of run A (before half of its plan), jumps to 0x60000001 where the board has neither RAM nor flash; labkit 1.8.0 stops the run at once and names the address
 poll_yield: always=run-completes sometimes=- note=the polling driver's waits call k_yield(); 100 % busy at every mark; the processor budget stops it after 3 of 30 virtual s of run A
+loop_late: always=run-completes sometimes=- note=from two thirds of run A's plan on reads the clock in a loop and never sleeps again; the processor budget stops it inside a slice
+reset_loop_late: always=run-completes sometimes=- note=from two thirds of run A's plan on asks for a reset without end (SCB->AIRCR); __noinit keeps the time over the reset; the processor budget stops it
 # Host/target split (tm10): right on the host, wrong on the board
 fifo_times_on_target: always=fifo-samples sometimes=- note=__arm__ branch: 9 ms sample period only in the board's build; host-tests stays green
 # Controls and accepted alternatives (no mutant count)

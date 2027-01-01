@@ -215,3 +215,29 @@ def test_t9_a_jump_to_nowhere_fails_the_run_and_names_the_address(run):
     row = row_of(document, "run-completes")
     assert row["passed"] is False
     assert "0x60000001" in row["detail"] and "neither RAM nor flash" in row["detail"]
+
+
+def test_t10_the_run_record_keeps_the_slice_numbers_and_shares(run):
+    slices = [0.01] * 9
+    shares = {"n0": [0.01] * 9}
+    code, document, calls = run(overrides={"a": {
+        "slice_cpu": slices, "open_cpu": 0.02, "slice_busy": shares}})
+    assert code is None
+    assert document["run"]["renode_slice_cpu_a"] == slices
+    assert document["run"]["renode_open_cpu_a"] == 0.02
+    assert document["run"]["renode_slice_busy_a"] == shares
+    assert document["run"]["renode_busy_a"] == {"n0": 0.01}
+
+
+def test_t11_an_accepted_driver_awake_all_the_time_passes_when_its_run_ends(run):
+    # polling never sleeps: 100 % busy and dear slices. No 1.10 to 1.12 rule may touch a run
+    # that reached its end (they are only read when the processor budget ended the run).
+    code, document, calls = run(overrides={
+        "a": {"busy": {"n0": 1.0}, "busy_last": {"n0": 1.0},
+              "slice_cpu": [15.0] * 9, "open_cpu": 15.0, "slice_busy": {"n0": [1.0] * 9}},
+        "b": {"busy": {"n0": 1.0}, "busy_last": {"n0": 1.0},
+              "slice_cpu": [1.5] * 9, "open_cpu": 1.5, "slice_busy": {"n0": [1.0] * 9}},
+    })
+    assert code is None
+    assert calls == ["a", "b"]
+    assert row_of(document, "run-completes")["passed"] is True

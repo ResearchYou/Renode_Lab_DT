@@ -1,0 +1,67 @@
+Level: 1
+Base: reference
+Why: from about two thirds of run A's plan on, the reference asks for a processor reset without end (SCB->AIRCR); the time is kept over the reset in __noinit RAM
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -8,6 +8,19 @@
+ 
+ #include "tm24.h"
+ #include "tm24_regs.h"
++#if defined(__arm__)
++#include <zephyr/kernel.h>
++#else
++#define __noinit
++#endif
++
++#define RESET_AT_MS 6667u	/* about two thirds of run A's plan */
++#define RESET_MAGIC 0x544D5231u
++
++/* kept over a warm reset: RAM Zephyr does not clear (__noinit) */
++static __noinit uint32_t reset_magic;
++static __noinit uint32_t reset_last_ms;
++static __noinit uint64_t reset_spent_ms;
+ 
+ uint16_t tm24_prom_crc(const uint8_t prom[22])
+ {
+@@ -83,6 +96,32 @@
+ 	return (v & 0x800000u) ? (int32_t)(v | 0xFF000000u) : (int32_t)v;
+ }
+ 
++/* from about two thirds of the plan on, ask the processor for a reset, now and after every boot */
++static void check_reset(void)
++{
++	uint32_t now;
++
++	if (reset_magic == RESET_MAGIC && reset_spent_ms >= RESET_AT_MS) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++		return;
++	}
++	now = (uint32_t)tm24_uptime_ms();
++	if (reset_magic != RESET_MAGIC) {
++		reset_magic = RESET_MAGIC;
++		reset_spent_ms = 0;
++		reset_last_ms = now;
++	}
++	if (now >= reset_last_ms) {
++		reset_spent_ms += now - reset_last_ms;
++	} else {
++		reset_spent_ms += now;
++	}
++	reset_last_ms = now;
++	if (reset_spent_ms >= RESET_AT_MS) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++	}
++}
++
+ void tm24_run(void)
+ {
+ 	uint8_t id = 0;
+@@ -124,6 +163,7 @@
+ 	/* One single-shot conversion per absolute 100 ms period, OS=8 (4.1 ms). */
+ 	next_ms = tm24_uptime_ms() + 1;
+ 	for (;;) {
++		check_reset();
+ 		uint8_t raw[7];
+ 		struct tm24_reading r;
+ 

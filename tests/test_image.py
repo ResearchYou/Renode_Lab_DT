@@ -55,7 +55,7 @@ def test_pack_rows_and_trees(tmp_path):
     sys.path.insert(0, str(ROOT / "trusted" / "tools"))
     import pack
 
-    for level, count in ((1, 82), (2, 94)):
+    for level, count in ((1, 86), (2, 98)):
         out = tmp_path / f"l{level}"
         assert pack.write_pack(level, out) == count
         rows = [line.split("\t") for line in (out / "ROWS.tsv").read_text().splitlines()[1:]]
@@ -85,3 +85,10 @@ def test_pack_rows_and_trees(tmp_path):
         assert "k_yield()" in yielded and "tm24_sleep_" not in yielded
         jumped = (out / "jump_to_nowhere/src/tm24.c").read_text()
         assert "0x60000001u" in jumped
+        for late in ("loop_late", "reset_loop_late"):
+            source = (out / f"{late}/src/tm24.c").read_text()
+            assert "tm24_uptime_ms()" in source and ("LATE_AT_MS" in source or "RESET_AT_MS" in source)
+        clock = (out / "loop_late/src/tm24.c").read_text()
+        assert "LATE_AT_MS 6667u" in clock if level == 1 else "LATE_AT_MS 20000u" in clock
+        reset = (out / "reset_loop_late/src/tm24.c").read_text()
+        assert "0xE000ED0Cu" in reset and "__noinit" in reset

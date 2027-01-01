@@ -110,3 +110,9 @@ def test_it_states_the_chip_not_the_driver():
     for advice in ("evaluate them in signed 64-bit", "unless the pair is read in one frame",
                    "A raw read of both 24-bit values is one read frame", "t_wm - 30", "retry"):
         assert advice not in FLAT, advice
+
+
+def test_register_abbreviations_and_the_drain_rule_are_written_out():
+    assert "R/W1C (write 1 to clear)" in TEXT
+    assert "OSR (oversampling ratio)" in TEXT
+    assert ("the newest of them was complete at `t + 10 (n - 4)` ms") in FLAT

@@ -222,8 +222,10 @@ def test_the_statement_states_the_processor_budget_and_the_jump(level):
     text = " ".join(STATEMENTS[level].read_text().split())
     assert f"Run A may use {grade.LIMITS[(level, 'a')][0]:.0f} s of processor time" in text
     assert f"run B {grade.LIMITS[(level, 'b')][0]:.0f} s" in text
-    assert "fails when it had not come to half of its virtual time, or when your firmware kept the processor busy" in text
-    assert "Any other run stopped there is not judged" in text
+    assert "A run stopped at this limit fails when your firmware used it up:" in text
+    assert "the run had not come to half of its virtual time" in text
+    assert "your processor was found busy for more than half of the time" in text
+    assert "Otherwise it is not judged" in text
     assert "busy more than 60 %" not in text and "busy limit" not in text
     assert ("A run also ends at once, and fails, when your code jumps to an address where the "
             "chip has neither RAM nor flash; the report names the address.") in text
