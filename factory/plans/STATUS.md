@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 23:12
+Last update: 2027-01-01 23:20
 
 ## Clock
 
@@ -46,7 +46,7 @@ over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit 
 
 ## Waiting for the owner (work goes on without these)
 
-- Relay: 2.1 GB of memory in the FreeBSD VM `fbsd144`, about 3.5 GB of other projects' files in `/tmp`, root disk 96 % full.
+- Relay: 2.1 GB of memory in the FreeBSD VM `fbsd144`, about 5 GB of other projects' files in `/tmp` (memory), root disk 98 % full (870 MB free at 23:15; 7.9 GB of it is the package cache, 4 GB the journal, 5.9 GB Docker's build cache).
 - Credential rotation, then PR #3; which "global changes" go into the scenario branches (UI PR #4, PR #3, the kit).
 - Numbers or logs of the GhostTag student pilot, if any survive.
 - Renode findings (STMCAN reset defect, hang on a CPU abort, and the F4 platform file: memory the board lacks, 256 KiB of SRAM, timers at 10 MHz; a clock that slips at the end of a `RunFor`): may they be reported upstream; is there a board for a comparison; is it a thesis chapter.

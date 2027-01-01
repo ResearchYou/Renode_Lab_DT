@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l1--ana-georgescu--20270101T210845Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/medpanel:mp18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 32.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 129,
+      "minutes": 32.2,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 465764,
+        "output": 5508,
+        "reasoning": 11939
+      },
+      "wall_seconds": 313.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:09:45Z",
+      "minute": 32.5,
+      "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+      "wall_seconds": 51.5,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 45.378,
+      "memory_peak_bytes": 919990272,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T21:12:41Z",
+      "minute": 32.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+      "wall_seconds": 49.5,
+      "queue_seconds": 6.8,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 42.717,
+      "memory_peak_bytes": 923115520,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T21:09:35Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2); mp16-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d"
+  ],
+  "tokens_total": {
+    "input": 465764,
+    "output": 5508,
+    "reasoning": 11939
+  },
+  "wall_seconds": 313.0,
+  "queue_seconds_total": 12.9,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "push switch handling: I cached PC4 in the edge ISR and treated step as a level instead of a toggle on the debounced press",
+        "minutes": 12,
+        "resolved_by": "panel.log and the failing step check"
+      }
+    ],
+    "confusing_terms": [
+      "R15 jumps from R1..R4 straight to 15; the numbering makes you look for missing rules",
+      "note is a documented reply to a hypothetical question",
+      "the wording 'push press' in the check limit could mean press edge or whole hold; the check was 500 ms after the press event"
+    ],
+    "best_moment": "The edge-IRQ quadrature decode with bounce summing passed the encoder check first time and matches what real rotary encoders do.",
+    "worst_moment": "My step reverted to 1 on release and the row-0 write only showed S=10 during the hold, so the check 500 ms after the press reported step 1 while the log had looked plausible at a glance.",
+    "suggestions": [
+      "Say explicitly in the statement whether the push toggles on the press edge only or reflects the held level; this is the one easy trap in level 1.",
+      "Put the pin/bit mapping and the display write semantics in one short hardware section; they are currently split between problem.md, medpanel.h and renode/README.md.",
+      "Explain what the silence and ack keys are for at level 1 or note that they are unused to avoid students wiring them."
+    ],
+    "session_rules": [
+      "The typing pace is charged harshly: writing both source files in one go cost 32 minutes for a 20-minute block even though the work was one pass; a mentor with an editor would be surprised by the penalty.",
+      "The block clock made me think about budgeting lines rather than code quality; fine for a study, not something I would want in a real lab.",
+      "Two runs were plenty and the 10-run budget was generous for this task."
+    ],
+    "quote": "A clean, realistic level-1 warm-up: real Zephyr GPIO work, a real bounce pattern, and one subtle toggle-vs-level trap in the push switch."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

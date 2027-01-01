@@ -125,9 +125,15 @@ was no verdict, a model that agreed with itself. Evidence is given as lines of t
 | 51 | **The judge counted from the firmware's answer** (RailLock). In the model all outputs of one look carry one time. A design that answers last, right by every rule, failed on 20 of 20 seeds | A difference of 7 us between model and emulator | Every duty counts from its trusted cause; an accepted design that answers 5 ms late is in every model | L:5680 |
 | 52 | **A model that agreed with itself** (StreamGate). A server that looks every 40 ms passed 2,000 of 2,000 modelled runs and failed its first three emulated ones: plan and looks lay on one 20 ms grid, which hid that it needs two looks. The worker also read a silent server as a slow `send`; the capture and the stack's source showed a full receive pool | The first emulated flights of every accepted design | Looks start at a drawn phase; a cause is shown from a capture or from source before a design is dropped for it | L:5683 |
 | 53 | **Caught for its constant, not for what it lacks** (HelioCharge). The fixed duty "chosen in hindsight" and the fraction of the open voltage failed on every draw; with other constants the same two designs passed 20 of 20, and the first level could be solved without the thing it teaches | The review scanned the constant instead of reading the row | The host model tunes every wrong design that has a free constant (`--tune`); the best one has to fail, or the situations change | L:5702 |
+| 54 | **A pass from the print** (YubiKey, three levels of record). The statement lists the requests in order with their right answers. A token that counts them and keeps no memory passed 32 of 32 checks; one that never restores its memory after a power cut passed 32 of 32, one that compares no challenge 16 of 16. Eight requests drawn in between stopped the first, not one that goes by the printed distances (162 of 200 draws), and their sequence numbers would have given them away | The question what the best program is that knows the statement and skips the lesson. 85 patches of the matrix and 30 persona sessions had not asked it | The contract asks for such a program at every level (the other scenarios are still to be read for it); drawn stimuli carry no field that tells them from the printed ones | L:5750, L:5759 |
+| 55 | **A right filter refused** (UnderDeck). A check of the host suite called the altitude filter once, straight after the calibration, and asked that it moves. A Kalman filter that starts with zero covariance cannot yet; the same program flies clean at every replayed seed | A persona whose run was refused, and the replay of refused programs on the emulator without the suite | Written down for the next image: the check flies for a second, with both kinds of first covariance as accepted rows | L:5757 |
 
-Six of the sixteen (40, 41, 49 to 52) are graders that would refuse or confuse somebody who had done nothing wrong. A matrix of wrong programs cannot
+Seven of the eighteen (40, 41, 49 to 52, 55) are graders that would refuse or confuse somebody who had done nothing wrong. A matrix of wrong programs cannot
 show that, however complete: it took right programs by another hand, readers who failed, and the emulator against the model.
+
+Rows 53 and 54 are the other side. A mutant is the right program with one fault, so a matrix looks at the neighbourhood of the reference; a persona tries to
+solve the task, so a round looks at honest solutions. A program that is far from both, written by somebody who knows the statement and wants the pass without the lesson, is
+in neither. It has to be written on purpose, one for every level, and made as good as its author can make it.
 
 ## 2. The scenario contract
 
@@ -137,7 +143,7 @@ harness outside the participant's paths; a run within 4 CPUs, 4 GiB and 5 minute
 the check it targets; and persona sessions. A program, `factory/bin/gate`, reads thirteen items of it from the repository and from the records of
 the flights, so that "done" is not a matter of opinion (section 8 lists them).
 
-The contract was not designed, it grew. Its first version had 73 lines, today's has 448, and most of what was added names the incident that caused it. Two
+The contract was not designed, it grew. Its first version had 73 lines, today's has 477, and most of what was added names the incident that caused it. Two
 clauses need a remark.
 
 - *Determinism* ("the same firmware gives the same check results on every run") was written before fault plans and start phases were

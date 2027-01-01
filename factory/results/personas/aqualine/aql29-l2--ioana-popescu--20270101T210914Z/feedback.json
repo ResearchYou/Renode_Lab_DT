@@ -1,0 +1,35 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Understanding the difference between the three retries for a bad or silent answer and the separate busy retry in mb_transact", "minutes": 10, "resolved_by": "re-reading problem.md section The transaction"},
+    {"what": "Getting the poll table timing right, including offline probes every second and not catching up missed polls in a burst", "minutes": 12, "resolved_by": "problem.md and the comments in test_master.c"}
+  ],
+  "confusing_terms": ["PDU address", "anti-windup", "3.5 character times T3.5", "mirror values", "echo frame"],
+  "best_moment": "When test_master finally said all pass and the first twin run showed 47 of 47 points green.",
+  "worst_moment": "When check first showed 11 failures in test_master while sched.c was still the starter stub.",
+  "suggestions": [
+    "Give a short example of the request/response timing for a silent unit next to the transaction rules.",
+    "Show in the problem statement how much time a retry chain takes so it is easier to plan the poll periods."
+  ],
+  "session_rules": [
+    "The typing pace is strict: my transact.c edit counted 42 typed lines and turned a 20-minute block into 34 minutes.",
+    "Having 50 typed lines as a hard allowance made me compress code onto single lines even when I would normally format it more clearly.",
+    "The run budget of 18 runs was plenty; I only needed one twin run.",
+    "The free check command was very useful because I could fix the host tests before using a twin run."
+  ],
+  "quote": "It was a hard lab but the tests told me clearly what was missing, and seeing all 47 checks pass on the first run felt great."
+}
