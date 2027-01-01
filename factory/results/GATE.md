@@ -25,7 +25,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | CarpatSat | record 0c45cc6 (carpatsat/scenario), level 1: cs19-l1, level 2: cs19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record 870c179 (dev/tidemark-pace-marks), level 1: tm15-l1, level 2: tm15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 2755fca (dev/coldgate-pace-marks), level 1: cg17-l1, level 2: cg17-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| UndaVerde | record 9ede10d (undaverde/scenario), level 1: uv20-l1, level 2: uv20-l2, level 3: uv20-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| UndaVerde | record 9ede10d (undaverde/scenario), level 1: uv20-l1, level 2: uv20-l2, level 3: uv20-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuietTick | record 20d082c (quiettick/scenario), level 1: qt09-l1, level 2: qt09-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record 9eb29d9 (stackwatch/scenario), level 1: sw19-l1, level 2: sw19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -684,7 +684,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no round counts for level 3 (uv20-l3); uv20-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; uv20-l2: 5 of 5 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)
+- (g) ceiling and floor: **PASS**. uv20-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions; uv20-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; uv20-l3: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions
 - (h) reference margin: **PASS**. measured on uv20-l1, uv20-l2, uv20-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:57; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:54; run-completes is a check

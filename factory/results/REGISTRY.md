@@ -357,8 +357,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UndaVerde | `uv18-l1` | 6 | 6 | 6 | 63.8 | 73.3 | 0 | 0 | 2 |
 | UndaVerde | `uv18-l2` | 6 | 6 | 6 | 63.9 | 60.4 | 0 | 0 | 1 |
 | UndaVerde | `uv18-l3` | 6 | 6 | 6 | 44.9 | 66.2 | 1 | 0 | 2 |
-| UndaVerde | `uv20-l1` (current) | 1 | 1 | 1 | 80 | 77.5 | 0 | 0 | 0 |
-| UndaVerde | `uv20-l2` (current) | 5 | 5 | 5 | 40 | 67.5 | 0 | 0 | 2 |
+| UndaVerde | `uv20-l2` (current) | 6 | 6 | 6 | 53.3 | 66.7 | 0 | 0 | 3 |
+| UndaVerde | `uv20-l1` (current) | 6 | 6 | 6 | 71.8 | 79.2 | 0 | 0 | 5 |
+| UndaVerde | `uv20-l3` (current) | 6 | 6 | 6 | 54.7 | 72.1 | 0 | 0 | 1 |
 | TimeCage | `tc11-l1` | 6 | 6 | 6 | 47.9 | 72.9 | 0 | 0 | 5 |
 | TimeCage | `tc11-l2` | 6 | 6 | 6 | 47.8 | 56.7 | 8 | 0 | 2 |
 | TimeCage | `tc11-l3` | 6 | 6 | 6 | 33.1 | 65.8 | 1 | 0 | 3 |
@@ -405,7 +406,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | CarpatSat | `cs19-l1`, `cs19-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1`, `cs17-l2`, `cs19-l1`, `cs19-l2` | `cs12-l1`, `cs17-l2`, `k18-cs18-l2` | none |
 | TideMark | `tm15-l1`, `tm15-l2` | none | `tm10-l1`, `tm10-l2`, `tm15-l2` | `k19-tm14-l1`, `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
-| UndaVerde | `uv20-l1`, `uv20-l2`, `uv20-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3`, `uv20-l1`, `uv20-l2` | none | none |
+| UndaVerde | `uv20-l1`, `uv20-l2`, `uv20-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3`, `uv20-l2`, `uv20-l1`, `uv20-l3` | none | none |
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt09-l1`, `qt09-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2`, `sw19-l1`, `sw19-l2` | `sw05d-lN` | none |
