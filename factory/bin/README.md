@@ -65,6 +65,7 @@ carry_round.py report ~/lab-runs/carry/coldgate-cg17-l1    # writes results/pers
 ```
 
 Both surfaces must be under `~/lab-sessions/surfaces/<image>-<tag>` (`session.py extract`). The rule is in the contract, section 7.
+`report ... --repaired 'green-wave=why'` (again for each check) ends a session where a submission passes now that a check had refused wrongly.
 
 When the statement did change, `pack --changed` packs the round for a **regression run**: `report` writes `OUT/REGRESSION.json`, the gate reads
 nothing of it. Fly it on every new image whose host suite, checks or statement moved: a firmware of a real session that passed and now fails is a

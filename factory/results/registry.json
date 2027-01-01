@@ -23423,6 +23423,41 @@
      "judged_runs": 7,
      "same": 7,
      "carried": true
+    },
+    {
+     "from": "uv20-l2",
+     "to": "uv21-l2",
+     "judged_runs": 8,
+     "same": 6,
+     "carried": true,
+     "repaired": {
+      "green-wave": "the band may begin 8 ms after the platoon; it had 2 ms to spare, while R10 promises the wave to whoever keeps the grid within 5 ms (R9)"
+     },
+     "ended_sooner": 2,
+     "facts": {
+      "tag": "uv20-l2",
+      "level": "2",
+      "last_started": "20270101T071158Z",
+      "sessions": 6,
+      "personas": 6,
+      "passed": 6,
+      "passed_in_budget": 6,
+      "median_minutes_at_pass": 53.3,
+      "minutes_known": 6,
+      "mean_sus": 66.7,
+      "hints_taken": 0,
+      "sessions_with_hints": 0,
+      "blocks_rejected": 0,
+      "first_run_passes": 5,
+      "first_run_passes_no_hint": 5,
+      "sessions_with_local_checks": 6,
+      "local_checks": 10,
+      "local_checks_failed": 0,
+      "sessions_failed_local_first": 0,
+      "first_run_passes_untroubled": 5,
+      "judged_failures": 2,
+      "judged_failures_after_green_local": 2
+     }
     }
    ],
    "error": null,

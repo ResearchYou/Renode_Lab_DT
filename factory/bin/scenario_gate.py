@@ -316,6 +316,9 @@ def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
     judged = set(entry["images"].values())
     labels, words, counted = [], [], {}  # counted: judged tag -> verdict of the round that counts for it
     for r in rounds:
+        carried = next((c for c in entry.get("carried", []) if c["from"] == r["tag"] and c["to"] in judged), None)
+        if carried and carried["carried"]:
+            r = r | carried.get("facts", {})
         if r.get("first_run_passes_untroubled", r["first_run_passes_no_hint"]) == r["sessions"]:
             labels.append("FAIL-EASY")
         elif r["passed_in_budget"] == 0:
@@ -327,15 +330,20 @@ def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
         if r.get("sessions_with_local_checks"):
             words[-1] += (f", failed a local check before the first judged run: "
                           f"{r['sessions_failed_local_first']} of {r['sessions']} sessions")
-        carried = next((c for c in entry.get("carried", []) if c["from"] == r["tag"] and c["to"] in judged), None)
         if r["tag"] in judged:
             counted[r["tag"]] = labels[-1]
         elif carried and carried["carried"]:
             counted[carried["to"]] = labels[-1]
             text = carried.get("reworded")
             seen = f"{text['lines']} lines of the statement differ, {text['reason']}" if text else "the participant sees the same bytes"
-            words[-1] += (f" (counts for {carried['to']}: {seen}, and all "
-                          f"{carried['judged_runs']} judged runs get the same verdict there)")
+            sooner = carried.get("ended_sooner", 0)
+            runs = f"all {carried['judged_runs']} judged runs" if not sooner else \
+                f"{carried['same']} of {carried['judged_runs']} judged runs"
+            words[-1] += f" (counts for {carried['to']}: {seen}, and {runs} get the same verdict there"
+            if sooner:
+                words[-1] += (f"; {sooner} sessions end sooner, counted so: their run had failed only in a check repaired since ("
+                              + "; ".join(f"`{check}`: {why}" for check, why in sorted(carried["repaired"].items())) + ")")
+            words[-1] += ")"
         elif carried:
             words[-1] += (f" (does not count for {carried['to']}: {carried['judged_runs'] - carried['same']} of "
                           f"{carried['judged_runs']} judged runs do not repeat there)")

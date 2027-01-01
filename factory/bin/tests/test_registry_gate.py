@@ -185,7 +185,7 @@ def test_the_contract_defines_every_item_and_rule() -> None:
     text = (BIN.parent / "SCENARIO_CONTRACT.md").read_text()
     assert [key for key, _, _ in gate.ITEMS if f"\n| ({key}) " not in text] == []
     rules = text.partition("### Rules that came from an incident\n\n- ")[2].partition("\n\n")[0].split("\n- ")
-    assert len(rules) == 9 and all(len(rule.splitlines()) <= 4 for rule in rules)
+    assert len(rules) == 12 and all(len(rule.splitlines()) <= 6 for rule in rules)
 
 
 def test_an_empty_scenario_is_never_a_pass(world) -> None:
@@ -690,6 +690,24 @@ def test_every_level_needs_a_round_that_counts(rounds: list, carry: list, status
     entry = {"rounds": rounds, "carried": carry, "persona_images": ["e2-l1", "e2-l2"], "images": {"1": "e2-l1", "2": "e2-l2"}}
     got, text, _ = gate.difficulty(entry)
     assert got == status and words in text
+
+
+@pytest.mark.parametrize("hint_at, shown", [("00:02:30", "FAIL-EASY"), ("00:01:00", "PASS")])
+def test_a_session_that_ends_sooner_counts_as_it_would_have_gone(world, tmp_path: Path, hint_at: str, shown: str) -> None:
+    def run(n: int, passed: bool) -> dict:
+        return {"passed": passed, "minute": 10.0 * n, "started": f"2026-01-01T00:0{n}:00Z"}
+    docs = [summary("d1--ana--20260101T000000Z", "demo:d1", runs=[run(2, False), run(3, True)], minutes_at_pass=30.0,
+                    passed_in_budget=False, minutes_budget=25, hints=[{"n": 1, "at": f"2026-01-01T{hint_at}Z"}]),
+            summary("d1--bob--20260101T000000Z", "demo:d1", passed_in_budget=True, runs=[run(2, True)])]
+    write(tmp_path / "personas/demo", {"carried-d2.json": json.dumps(carried("d1", "d2") | {
+        "judged_runs": 2, "same": 1, "repaired": {"answers": "1 ms at the edge"},
+        "ended_sooner": [{"session": docs[0]["session_id"], "run": "ana-r01", "failed_then": ["answers"]}]})})
+    item = items(world(rounds=docs, images={"all": "d2"}))["g"]
+    assert item.shown == shown
+    hints = 0 if shown == "FAIL-EASY" else 1  # the hint after the first run was never asked for
+    assert f"2 of 2 passed in budget, 2 on the first run, hints taken: {hints}" in item.evidence
+    assert "1 of 2 judged runs get the same verdict there; 1 sessions end sooner" in item.evidence
+    assert "`answers`: 1 ms at the edge" in item.evidence
 
 
 # ---- margins

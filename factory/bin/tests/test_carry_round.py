@@ -135,6 +135,40 @@ def test_one_run_that_does_not_repeat_stops_it(world, change, now):
     assert (doc["carried"], doc["same"], [d["now"] for d in doc["differs"]]) == (False, 3, [now])
 
 
+TWIN_GREEN = {"ana-r02@s7": ("pass", "-")}  # the check `answers` had refused a right submission
+
+
+def test_a_repaired_check_ends_the_session_where_its_run_passes_now(world):
+    pack(world)
+    flown = {k: v for k, v in (SAME | TWIN_GREEN).items() if not k.startswith("ana-r03")}  # what followed was never written
+    assert not fly(world, flown)["carried"]
+    doc = cr.report(world / "out", {"answers": "1 ms at the edge"})
+    assert (doc["carried"], doc["same"], doc["judged_runs"], doc["left_out"], doc["differs"]) == (True, 2, 3, 1, [])
+    assert doc["ended_sooner"] == [{"session": "d1--ana--20260101T000000Z", "run": "ana-r02", "failed_then": ["answers"]}]
+    assert doc["repaired"] == {"answers": "1 ms at the edge"}
+
+
+@pytest.mark.parametrize("change, repaired", [
+    (TWIN_GREEN, {"native-tests": "why"}),                       # it had failed in a check nobody repaired
+    ({"ana-r02@s7": ("fail", "native-tests")}, {"answers": "why"}),  # it fails still, for something else
+    (TWIN_GREEN | {"bob-r01@s3": ("fail", "answers")}, {"answers": "why"}),  # a pass that fails now
+    (TWIN_GREEN | {"ana-r01@any": ("fail", "answers")}, {"answers": "why"}),  # the session went another way before
+])
+def test_a_repaired_check_excuses_nothing_else(world, change, repaired):
+    pack(world)
+    fly(world, SAME | change)
+    assert not cr.report(world / "out", repaired)["carried"]
+
+
+def test_a_repair_needs_its_reason(world, capsys):
+    pack(world)
+    fly(world, SAME | TWIN_GREEN)
+    command = ["--results", str(world / "results"), "report", str(world / "out"), "--repaired"]
+    assert cr.main([*command, "answers"]) == 2 and "needs CHECK=REASON" in capsys.readouterr().err
+    assert cr.main([*command, "answers=1 ms at the edge"]) == 0
+    assert "ana-r02: fail ['answers'] -> pass, the session ends there" in capsys.readouterr().out
+
+
 def test_a_row_that_did_not_fly_stops_it(world):
     pack(world)
     doc = fly(world, {k: v for k, v in SAME.items() if k != "bob-r01@s4"})

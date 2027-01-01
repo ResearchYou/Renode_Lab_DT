@@ -15,6 +15,11 @@ on (1) and writes one row per submission and seed; `report` writes (2) to
 MAX_REWORDED lines, and only in what it says about how a run is ended, repeated or reported, never in a requirement, a
 number the firmware is judged by, or a hint. The reason and the number of lines go into the record and the gate prints them.
 
+`report --repaired CHECK=REASON` is the one exception to (2): the grader had refused what its own statement allows, CHECK
+was repaired, and a submission that failed in no other check passes now. The session would have ended there, so its later
+submissions are left out; everything before repeats as usual. The registry counts such a session as it would have gone
+(`ended_sooner`), and the gate prints the reason. A pass that turns into a fail, or a fail for other checks, still stops the round.
+
 Not repeated: the local checks a persona ran before a judged run (they are the host suite a judged run starts with),
 and the wording of the grader's report. No model is called and nothing is flown here.
 
@@ -171,12 +176,24 @@ def pack(out: Path, name: str, source: dict[str, Any], old: str, new: str, sessi
     return found
 
 
-def report(out: Path) -> dict[str, Any]:
-    """What the new image said beside what the personas were told; `carried` only when all of it agrees."""
+def reasons(given: list[str]) -> dict[str, str]:
+    """CHECK=REASON of the command line; an error without the words."""
+    pairs = [text.partition("=") for text in given]
+    if any(not check.strip() or not why.strip() for check, _, why in pairs):
+        raise CarryError("--repaired needs CHECK=REASON, the reason in words")
+    return {check.strip(): why.strip() for check, _, why in pairs}
+
+
+def report(out: Path, repaired: dict[str, str] | None = None) -> dict[str, Any]:
+    """What the new image said beside what the personas were told; `carried` only when all of it agrees.
+
+    `repaired` names the checks that had refused right submissions, each with its reason."""
     index = json.loads((out / "INDEX.json").read_text(encoding="utf-8"))
     rows = replay_rejected.table_rows(out)
-    compared, differs = [], []
+    compared, differs, sooner, ended = [], [], [], set()
     for item in index["runs"]:
+        if item["session"] in ended:  # never written, had the grader been right
+            continue
         keys = [f"{item['label']}@s{seed}" for seed in item["seeds"]] or [f"{item['label']}@any"]
         mine = [rows[key] for key in keys if key in rows]
         words = {word for word, _ in mine}
@@ -185,13 +202,17 @@ def report(out: Path) -> dict[str, Any]:
         failed = sorted({check for _, red in mine for check in red})
         line = {"run": item["label"], "seeds": item["seeds"], "then": item["verdict"], "now": now}
         compared.append(line)
-        if (now, failed) != (item["verdict"], item["failed"]):
+        if (item["verdict"], now) == ("fail", "pass") and item["failed"] and set(item["failed"]) <= set(repaired or {}):
+            ended.add(item["session"])
+            sooner.append({"session": item["session"], "run": item["label"], "failed_then": item["failed"]})
+        elif (now, failed) != (item["verdict"], item["failed"]):
             differs.append(line | {"failed_then": item["failed"], "failed_now": failed})
     words = index.get("reworded")
     changed = bool(index.get("surface_differs")) and not words
     return {"schema": "persona.regression/1" if changed else "persona.carried/1", **{k: index[k] for k in ("image", "from", "to", "surface_sha256", "surface_files")},
-            "judged_runs": len(compared), "same": len(compared) - len(differs), "carried": not differs and not changed,
-            **({"reworded": words} if words else {}), "differs": differs, "runs": compared, "flown_in": str(out).replace(str(Path.home()), "~"),
+            "judged_runs": len(compared), "same": len(compared) - len(differs) - len(sooner), "carried": not differs and not changed,
+            **({"reworded": words} if words else {}),
+            **({"repaired": repaired, "ended_sooner": sooner, "left_out": len(index["runs"]) - len(compared)} if sooner else {}), "differs": differs, "runs": compared, "flown_in": str(out).replace(str(Path.home()), "~"),
             "written": datetime.now().isoformat(timespec="minutes")}
 
 
@@ -209,10 +230,12 @@ def main(argv: list[str] | None = None) -> int:
     make.add_argument("--sessions", type=Path, default=SESSIONS)
     show = sub.add_parser("report")
     show.add_argument("out", type=Path)
+    show.add_argument("--repaired", action="append", default=[], metavar="CHECK=REASON",
+                      help="this check had refused right submissions and is repaired: a session ends where its run passes now")
     args = parser.parse_args(argv)
     try:
         if args.what == "report":
-            doc = report(args.out)
+            doc = report(args.out, reasons(args.repaired))
             index = json.loads((args.out / "INDEX.json").read_text(encoding="utf-8"))
             regression = bool(index.get("surface_differs")) and not index.get("reworded")
             target = args.out / "REGRESSION.json" if regression else \
@@ -220,6 +243,8 @@ def main(argv: list[str] | None = None) -> int:
             target.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
             print(f"{doc['from']} -> {doc['to']}: {doc['same']} of {doc['judged_runs']} judged runs repeat; "
                   f"{'regression only' if regression else 'carried' if doc['carried'] else 'NOT carried'}")
+            for line in doc.get("ended_sooner", []):
+                print(f"  {line['run']}: fail {line['failed_then']} -> pass, the session ends there")
             for line in doc["differs"]:
                 print(f"  {line['run']}: {line['then']} {line['failed_then']} -> {line['now']} {line['failed_now']}")
             return 1 if doc["differs"] else 0

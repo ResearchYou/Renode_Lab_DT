@@ -1,0 +1,100 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/undaverde",
+ "from": "uv20-l2",
+ "to": "uv21-l2",
+ "surface_sha256": "80777e33666e2890e5b996ff7fb8be7c19b3b2e88154630b1a2e6641d717a4ad",
+ "surface_files": 15,
+ "judged_runs": 8,
+ "same": 6,
+ "carried": true,
+ "repaired": {
+  "green-wave": "the band may begin 8 ms after the platoon; it had 2 ms to spare, while R10 promises the wave to whoever keeps the grid within 5 ms (R9)"
+ },
+ "ended_sooner": [
+  {
+   "session": "uv20-l2--ana-georgescu--20270101T064126Z",
+   "run": "ana-georgescu-r01",
+   "failed_then": [
+    "green-wave"
+   ]
+  },
+  {
+   "session": "uv20-l2--cristian-neagu--20270101T065921Z",
+   "run": "cristian-neagu-r01",
+   "failed_then": [
+    "green-wave"
+   ]
+  }
+ ],
+ "left_out": 2,
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    696026665
+   ],
+   "then": "fail",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    2047275017
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    315593742
+   ],
+   "then": "fail",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    440750266
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    804614882
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r03",
+   "seeds": [
+    380405184
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    1314418928
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    583357768
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/undaverde-uv21-l2",
+ "written": "2027-01-01T13:11"
+}

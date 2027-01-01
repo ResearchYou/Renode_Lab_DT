@@ -227,6 +227,11 @@ with one exception (`pack --reworded REASON`, since 31 December): the statement 
 how a run is ended, repeated or reported (the paragraph every new version of the kit changes). Whoever carries the round reads the diff; a requirement,
 a number the firmware is judged by, a file or a hint is never "reworded". The gate prints the reason and the number of lines beside the round.
 
+The other exception is a repaired check (`report --repaired CHECK=REASON`, since 1 January): the grader had refused what its own statement
+allows, and the submission that failed in no other check passes now. The session would have ended there; its later submissions, which the wrong
+verdict caused, are left out, and the gate counts it so (passed on that run, with the hints and local checks before it). What came before has
+to repeat, and so has every other session. (UndaVerde's `green-wave` refused two of six first runs of `uv20-l2` by 0.2 and 0.4 ms.)
+
 An image whose host suite, checks or statement changed flies the last round's submissions as well (`pack --changed` when the surface
 differs; a regression run, which carries nothing). A real submission that passed and now fails is explained before the image is of record.
 

@@ -940,21 +940,47 @@ def round_facts(tag: str, docs: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def persona_rounds(results: Path) -> list[dict[str, Any]]:
-    """Rounds in the order they were run: one per image tag."""
+def sessions_by_tag(results: Path) -> dict[str, list[dict[str, Any]]]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for path, doc in round_table.load_summaries(results):
         doc.setdefault("session_id", path.parent.name)
         tag = str(doc.get("image") or "").rpartition(":")[2] or doc["session_id"].split("--")[0]
         groups.setdefault(tag, []).append(doc)
-    return sorted((round_facts(tag, docs) for tag, docs in groups.items()), key=lambda r: (r["last_started"], r["tag"]))
+    return groups
+
+
+def persona_rounds(results: Path) -> list[dict[str, Any]]:
+    """Rounds in the order they were run: one per image tag."""
+    return sorted((round_facts(tag, docs) for tag, docs in sessions_by_tag(results).items()), key=lambda r: (r["last_started"], r["tag"]))
+
+
+def ended_at(doc: dict[str, Any], folder: str) -> dict[str, Any]:
+    """The session as it goes when its run `folder` (r02: the second of its runs) passes and ends it."""
+    runs = doc["runs"][:int(folder[1:])]
+    last = runs[-1] | {"passed": True}
+    minutes, budget = last.get("minute"), doc.get("minutes_budget")
+    return doc | {
+        "runs": [*runs[:-1], last], "passed": True, "end_reason": "passed", "minutes_at_pass": minutes,
+        "passed_in_budget": minutes is None or budget is None or minutes <= budget,
+        "checks": [check for check in doc.get("checks") or [] if started(check) < started(last)],
+        "hints": [hint for hint in doc.get("hints") or [] if str(hint.get("at") or "") < started(last)]}
 
 
 def carried_rounds(results: Path) -> list[dict[str, Any]]:
-    """What carry_round.py wrote: which round's judged runs repeat on which later image."""
-    docs = [json.loads(read(path)) for path in sorted(results.glob("carried-*.json"))]
-    keys = ("from", "to", "judged_runs", "same", "carried", "reworded")
-    return [{key: doc[key] for key in keys if key in doc} for doc in docs]
+    """What carry_round.py wrote: which round's judged runs repeat on which later image.
+
+    Where a repaired check ends sessions sooner, `facts` counts the round as it goes on the new image."""
+    found = []
+    for path in sorted(results.glob("carried-*.json")):
+        doc = json.loads(read(path))
+        entry = {key: doc[key] for key in ("from", "to", "judged_runs", "same", "carried", "reworded", "repaired") if key in doc}
+        sooner = {line["session"]: line["run"].rpartition("-")[2] for line in doc.get("ended_sooner", [])}
+        if sooner:
+            docs = [ended_at(one, sooner[one["session_id"]]) if one["session_id"] in sooner else one
+                    for one in sessions_by_tag(results)[doc["from"]]]
+            entry |= {"ended_sooner": len(sooner), "facts": round_facts(doc["from"], docs)}
+        found.append(entry)
+    return found
 
 
 def image_tags(tree: Path, image: str, results: Path, rounds: list[dict[str, Any]]) -> dict[str, list[str]]:
