@@ -83,3 +83,16 @@ Shares are the highest in the run (the last mark's share since the start); the r
 | `poll_yield` | 2 | no mark | 60 % | 380.1 | 410.7 | 452 |
 
 Lost count at a reset, measured in `pv13-probe2` (same firmware and model with an extra instruction count in the front's log, level 2, seed 11): by the 90 % mark the reference had executed 5,464,552 instructions, the kit recovered 1,210,391 (lost 4,254,161, 77.8 %); `slow` recovered 332,936,790 of 954,570,405 (lost 65.1 %), 1.01 % marked against 2.88 % actual. The marked share is always at or below the actual one, so the undercount is on the safe side. `front.log` and `uart.log` are byte-identical to `pv12` for seeds 11 to 14 at both levels (seed 14 of `pv12` flown from `pv12-l1`/`pv12-l2` as `pv13-old-l1`/`pv13-old-l2`), with no RESULT line differing.
+
+## The images pv13 (1 January 2027)
+
+`pv13-l1` and `pv13-l2` (commit `495c78b6`, labkit 1.10.0) flew the whole matrix: 109 rows at level 1 (`pv13mx`) and 105 at
+level 2 (first rows in `pv13mx`, the rest in `pv13b`), none void, no row differs from `EXPECTED`. 44 and 37 wrong firmwares
+fail a check of the run, the 4 and 6 attacks fail, the 2 and 5 accepted designs pass. The reference's `front.log` of one seed is
+the same byte for byte in two runs at each level, and no margin moved.
+
+- Reference: 78 to 81 s a graded row at level 1, 137 to 147 s at level 2, 801 to 907 MiB.
+- `reset_loop_late` ends in two ways. At level 1 the next part begins 2.8 s after the loop, with an empty store, and ends
+  it: 126 s, `answers` and `constant-time` fail. The prediction had said `run-completes` and was corrected. At level 2
+  the loop lasts until the processor budget: 424 s, `run-completes`.
+- Peak of a loop of resets: 1,430 MiB at level 1 and 1,929 MiB at level 2. The first flight of level 2 at 1,536 MiB lost both its pods there.

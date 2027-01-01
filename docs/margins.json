@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "5912e9a8",
+ "commit": "0aea5144",
  "image": [
-  "renode-lab/pinvault:pv12-l1",
-  "renode-lab/pinvault:pv12-l2"
+  "renode-lab/pinvault:pv13-l1",
+  "renode-lab/pinvault:pv13-l2"
  ],
  "margins": [
   {
@@ -15,7 +15,7 @@
    "limit": 100.0,
    "worst": 0.0275,
    "worst_draw": "seed 11",
-   "draws": 3,
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
   },
@@ -56,7 +56,7 @@
    "limit": 100.0,
    "worst": 0.027,
    "worst_draw": "seed 11",
-   "draws": 3,
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
   },
@@ -96,8 +96,8 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0235,
-   "worst_draw": "seed 13",
-   "draws": 3,
+   "worst_draw": "seed 15",
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9998
   },
@@ -138,7 +138,7 @@
    "limit": 0.5,
    "worst": 0.0,
    "worst_draw": "seed 11",
-   "draws": 3,
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 1.0
   },
@@ -150,8 +150,8 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0321,
-   "worst_draw": "seed 13",
-   "draws": 3,
+   "worst_draw": "seed 15",
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
   },
@@ -192,7 +192,7 @@
    "limit": 100.0,
    "worst": 0.028,
    "worst_draw": "seed 11",
-   "draws": 3,
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
   },
@@ -205,7 +205,7 @@
    "limit": 100.0,
    "worst": 0.028,
    "worst_draw": "seed 11",
-   "draws": 3,
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
   },
@@ -218,7 +218,7 @@
    "limit": 0.5,
    "worst": 0.0,
    "worst_draw": "seed 11",
-   "draws": 3,
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 1.0
   },
@@ -231,7 +231,7 @@
    "limit": 0.5,
    "worst": 0.0,
    "worst_draw": "seed 11",
-   "draws": 3,
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 1.0
   },
@@ -243,8 +243,8 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0321,
-   "worst_draw": "seed 13",
-   "draws": 3,
+   "worst_draw": "seed 15",
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
   },
@@ -256,8 +256,8 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0321,
-   "worst_draw": "seed 13",
-   "draws": 3,
+   "worst_draw": "seed 15",
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9997
   },
@@ -269,8 +269,8 @@
    "sense": "max",
    "limit": 100.0,
    "worst": 0.0416,
-   "worst_draw": "seed 13",
-   "draws": 3,
+   "worst_draw": "seed 15",
+   "draws": 5,
    "drawn": "runs of the reference on Renode",
    "margin": 0.9996
   },
