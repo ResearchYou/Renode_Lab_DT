@@ -1,0 +1,94 @@
+# RailLock: the trusted yard (build step 1)
+
+One STM32F4 (`stm32f4_disco`), one C# model [`InterlockingPlant.cs`](../trusted/renode/InterlockingPlant.cs),
+host model [`yard.py`](../trusted/model/yard.py) (a byte copy of the hub's; never changed here). The plan text
+([`gen_plan.py`](../trusted/tools/gen_plan.py)) holds all that `yard.draw` drew; the model draws nothing.
+[`judge.py`](../trusted/tools/judge.py) runs `yard.evaluate` on log and plan, and with `--row` prints the host
+model's verdict and the first record at which the two logs differ.
+
+## Board
+
+| Signal | Where |
+|---|---|
+| outputs: P1 drive, P1 direction (1 reverse), P2 drive, P2 direction | PD0..PD3 |
+| outputs: green SW, SE, M1, L1, M2, L2 (low is red) | PD4..PD9 |
+| inputs: track circuits AW, T1, M, L, T2, AE (1 free) | PE0..PE5 |
+| inputs: P1 normal, P1 reverse, P2 normal, P2 reverse | PE6..PE9 |
+| desk: `OP` 0x00, `ROUTE` 0x04, `ANS_ST` 0x08, `REQ_ID` 0x0C, `LOCKS` 0x10, `ANS_N` 0x14 | 0x50000000 |
+
+The model writes `OP` (0 once the request is answered), `ROUTE` and `REQ_ID`; a firmware write to one of them is
+logged as `BADWRITE` and ignored, and a register never answers a request by itself. The inputs are driven from
+time 0, before the processor runs. A write to `ANS_ST` answers request `ANS_N` (`rl_answer` writes both).
+[`rl.h`](../firmware/include/rl.h) is the whole board API; `main.c` calls `rl_start()` once and then `rl_scan()`
+for ever, and the scan period or event design lives in the participant's `rl_scan`.
+
+## Time
+
+The model keeps one heap of events and one timer; times are whole microseconds, computed as `yard.py` computes
+them, so equal firmware outputs give equal logs. An output edge or register access first calls the processor's
+`SyncTime`, runs the events due by then, and is logged at that time. The point travel and train start delays
+come from the plan's raw draw words, taken in the order the host model draws them.
+
+## What a bench step waits for
+
+A step is started by its delay after the step before it ended, or by an event of the yard plus its delay. A
+fallback time, counted from the step before it ending, starts it if the event never comes (`yard.py`,
+`arm_next`, `check_step_trigger`, `fire_fallback`).
+
+| Step waits for | `yard.py` key | Used for |
+|---|---|---|
+| the front of train 1, 2 or 3 entering a section | `front:1:T1`, `front:1:M\|L`, `front:2:T2`, `front:3:M\|L` | requests under or behind a train |
+| train 1 or 2 leaving the yard, train 3 leaving | `out:2`, `out:1`, `out:3` | next route, train 3's spawn, the last wait |
+| a signal turning green | `sigon:<signal>` | conflicting request, cancel |
+| train 1 stopping at a signal | `stop:1` | level 2 gain request |
+| train 3 reaching the braking point | `brake:3:<signal>` | level 2 cancel past the braking point |
+| the step before it (delay only) | `delay` | first requests, retries, cancel lock refusals |
+
+A request step ends with the firmware's `accepted` or `refused` answer (a step that expects `failed` ends with the
+`failed` answer, or 8 s after the request), and a request unanswered for 10 s is dropped; three in a row end the
+bench (`GIVEUP`). A `spawn` step places a train, a `wait` step only waits. Plant events (`flicker`, `pdrop`) start
+at their key plus delay, with their own fallbacks; a point fault starts with its request (`PFAULT`, 6.5 s).
+The bench ends when the last step does: `END` follows at the next 100 ms; nothing of the plan happens after the
+bench ends. At 120 s the model logs `CAP` and ends.
+
+## Log
+
+`rail.log` lines are those of `yard.py` (SPEC section 2), `STAMP` every 100 ms by the model's own clock and `END`.
+A run without a `MODEL` line, or without `END`, is no run (Renode exits 0 after a C# compile error). The console
+line `SCANSTAT` (looks at `OP`, their spacing, input edge to look) is a measurement and not part of the log.
+
+## Script (D4)
+
+[`gen_resc.py`](../trusted/tools/gen_resc.py): `fsmcBank1`, `rom1`, `rom2` unregistered after the platform;
+`macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"` after `LoadELF`; quantum
+100 us, serial execution, advance immediately. A reset of the processor keeps the model's whole state and drives the
+board's inputs again (the port's own reset may clear them); the board's output pins fall with the processor's reset.
+
+## Running it
+
+`stage.sh DIR` stages firmware, tools, model and plans (seeds 1..3); in the pod
+`run_cluster.sh "label:level:seed:limit_s:variant:defs"` builds and flies each (`variant` is `stub` or `smoke`).
+The smoke (`trusted/smoke/smoke/`) is the host model's reference policy in C with one `-D` switch per wrong row.
+
+## Flown
+
+Every row is the smoke with one switch. `rl04-p3` and `p5` flew eight rows a level at seeds 1 to 3 against the first `yard.py`,
+`rl04-p6` (level 1) and `rl04-p7` (level 2) fly the one of this tree at seed 1:
+
+| Level | Row | Failed checks, twin and host model alike |
+|---|---|---|
+| 1, 2 | reference (twice, equal to the byte), `stated_times`, `answer_last`, `look95_desk_first` | none |
+| 1 | the stubs (`silent`) | answers points aspect lock release grant safety |
+| 1 | `green_before_detection` | answers aspect release safety |
+| 1 | `no_point_stop` | points |
+| 1 | `no_route_lock` | answers lock safety |
+| 1 | `ignores_occupied` | answers aspect lock grant safety |
+| 1 | `no_point_timeout` | answers |
+| 2 | the stubs (`silent`) | answers points aspect lock release debounce cancel grant safety |
+| 2 | `no_debounce`, `release_without_next` | answers points lock debounce grant safety |
+| 2 | `release_whole_l2` | answers release cancel grant safety |
+| 2 | `cancel_immediate` | answers lock release cancel safety |
+| 2 | `green_on_point_loss` | aspect |
+
+In 21 of these 22 logs the records are the host model's in its order; `ignores_occupied` parts where a request due at the instant of
+an answer is offered before the firmware's next write (`SPEC-DELTA-rl04.md`, 3). With the cap at 120 s no row runs into it at seed 1.
