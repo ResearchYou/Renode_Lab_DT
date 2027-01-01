@@ -1,0 +1,34 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 105,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Forgot to write the commit word after encode_record, so every record showed commit=missing", "minutes": 20, "resolved_by": "flash dump from the sample check"}
+  ],
+  "confusing_terms": ["torn slot", "uncertain slot", "resume epoch vs lease_end", "generation vs erase count", "commit word"],
+  "best_moment": "Seeing the whole swarm pass 11/11 on my first twin run with energy 75/80.",
+  "worst_moment": "Staring at the journal dump after three blocks of work and seeing commit=missing on every slot.",
+  "suggestions": [
+    "Put the packet example and journal pseudocode closer to the top; the statement is too long.",
+    "Explain resume epoch and lease_end with a small timeline picture.",
+    "Show the commit word in the record example table even though encode_record leaves it erased."
+  ],
+  "session_rules": [
+    "The block clock and typing allowance are weird: I lost extra session minutes whenever I typed more than 20 lines in a block, even though the code compiled fine.",
+    "Having only 40 typed lines per block made me split a single function across blocks and compress braces onto one line.",
+    "The run budget of 18 was plenty for me since I passed on run 1, and check was free so I used it a lot."
+  ],
+  "quote": "Too much text at the start, but the sim is cool and the flash dump actually tells you what broke."
+}

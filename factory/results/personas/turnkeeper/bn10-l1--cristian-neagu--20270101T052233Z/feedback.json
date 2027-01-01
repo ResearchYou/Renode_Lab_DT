@@ -1,0 +1,36 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 32,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Getting the CRC inversion and byte order straight between tk_header_crc/tk_data_crc and what goes on the wire", "minutes": 8, "resolved_by": "problem.md examples and host check"}
+  ],
+  "confusing_terms": [
+    "check value before inversion vs the inverted bytes on the bus",
+    "postponed vs deferred wording in R14/R15",
+    "successor / token ring wording"
+  ],
+  "best_moment": "Typing check once, seeing 18/18, then hitting run-twin and getting 38/38 on the first try.",
+  "worst_moment": "Realizing I blew past the block typing allowance and had to cram the code into fewer lines before check would even start.",
+  "suggestions": [
+    "Put a tiny worked tx/rx trace for a frame with data in the starter comments so the byte order is obvious at a glance.",
+    "Show the check result summary in the native check output for the node logic too, not just the codec."
+  ],
+  "session_rules": [
+    "The block typing allowance counts new or rewritten lines and can reject a block if you go over; compressing code just to satisfy it felt artificial.",
+    "The block time charge jumped from 20 to 30 minutes because I typed 75 lines over a 50-line pace, which was surprising mid-block."
+  ],
+  "quote": "Honestly pretty fun: dense spec, but once the frame codec clicked the whole thing went green in one run."
+}

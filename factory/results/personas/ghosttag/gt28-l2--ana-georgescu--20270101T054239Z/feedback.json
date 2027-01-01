@@ -1,0 +1,38 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "encode_record leaves bytes 36..39 as 0xff instead of the commit word, so my first records had commit=missing and 12 sample checks failed until I wrote the commit word myself", "minutes": 8, "resolved_by": "check output and journal dump"},
+    {"what": "the uncertain-slot rule for the no-valid-record path: I initially only applied the two-lease skip when a valid record was found, failing journal checkpoints 1 and 3", "minutes": 5, "resolved_by": "check output and rereading the pseudocode"}
+  ],
+  "confusing_terms": [
+    "uncertain slot: the wording 'between the newest valid record and the first erased slot of its page' plus the slot-101 special case took a second read to model correctly",
+    "resume epoch vs RAM epoch: clear in the table, easy to confuse in the code before reading the worked example"
+  ],
+  "best_moment": "Seeing the full twin run come back 11/11 with the tag 1 power-cut flash dump matching the reference byte for byte and energy at 75/80.",
+  "worst_moment": "The first check had 12 failures and the journal dumps showed every record with commit=missing, which I initially thought was my CRC or write ordering before noticing encode_record does not fill the commit field.",
+  "suggestions": [
+    "Have encode_record fill the commit word or state explicitly in its comment that the caller must write bytes 36..39",
+    "Add a one-line comment on the no-valid-record path that corrupt non-erased slots also trigger the two-lease skip",
+    "Mention in the flash realism notes that a real nRF52840 brownout during flash write can leave controller/cache state different from the twin's clean torn-slot model"
+  ],
+  "session_rules": [
+    "The 80-line typing pace with a hard 160-line allowance is odd for an expert: writing about 150 lines of straightforward C in one sitting cost 38.5 minutes of session time instead of 20.",
+    "Block boundaries and BLOCK DONE markers interrupted the flow even though the task was solved in two blocks.",
+    "10 twin runs and 2 hints were generous for a level-2 task; I used only one twin run and no hints."
+  ],
+  "quote": "A solid, deterministic journal-recovery exercise let down slightly by a helper that silently leaves the commit word erased."
+}

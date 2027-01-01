@@ -1,0 +1,46 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 99,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Lots of unexplained jargon in the statement (MS/TP, BACnet, CRC, reflected polynomial, usage delay), and the title says level 1 but the header declares level-2 functions tk_next_address and tk_slot_us and the statement mentions level 2; I spent time checking the host tests to see whether those two were graded.",
+      "minutes": 8,
+      "resolved_by": "re-reading problem.md examples and firmware/tests/test_frame.c"
+    }
+  ],
+  "confusing_terms": [
+    "MS/TP",
+    "BACnet",
+    "CRC",
+    "reflected polynomial",
+    "usage delay",
+    "master that is alone (level 2)",
+    "tk_slot_us formula (only visible in the test, not in the statement)"
+  ],
+  "best_moment": "Seeing my very first run-twin pass all 16 checks and 38/38 points after worrying about the C plumbing.",
+  "worst_moment": "The typing meter said 103 lines after I wrote the whole codec, 43 lines over the block allowance, so I had to revert half of it and redo it in the next block.",
+  "suggestions": [
+    "Define MS/TP, BACnet and CRC on first use, or note which terms are just background.",
+    "State explicitly that data of frames for us is at most 16 bytes and longer frames can be counted through without being delivered, since that was only inferable from the host test.",
+    "Say clearly whether level-1 grading calls tk_next_address and tk_slot_us, and either give their formulas in the statement or remove them from the level-1 header."
+  ],
+  "session_rules": [
+    "The typing pace is counted in changed lines only after I write or edit, and the block length grows with typed lines (56 lines cost 37 minutes, not the 20-minute block); I would have liked a warning before the write that I was over the 60-line allowance.",
+    "Because the block allowance is 60 lines and the full solution is about 110 lines, writing everything as one file had to be split across blocks; deleting code to fit was odd.",
+    "Runs at most 4 per block and 16 total were fine; check 6 per block was enough and useful."
+  ],
+  "quote": "It is a token-bus lab where you write the frame codec and the node, and once the CRC conventions clicked my first run passed everything."
+}

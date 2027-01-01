@@ -1,0 +1,212 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l2--ana-georgescu--20270101T054239Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt28-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 38.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 154,
+      "minutes": 38.5,
+      "runs": 0,
+      "checks": 4,
+      "tokens": {
+        "input": 730804,
+        "output": 4485,
+        "reasoning": 11515
+      },
+      "wall_seconds": 141.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 326718,
+        "output": 814,
+        "reasoning": 347
+      },
+      "wall_seconds": 380.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:45:06Z",
+      "minute": 38.5,
+      "image_digest": "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb",
+      "wall_seconds": 367.1,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 361.678,
+      "memory_peak_bytes": 1114398720,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:44:16Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T05:44:24Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2027-01-01T05:44:37Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2027-01-01T05:44:48Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gt28-l2), level 3 (gt28-l3); gt28-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l2/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l2-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb"
+  ],
+  "tokens_total": {
+    "input": 1057522,
+    "output": 5299,
+    "reasoning": 11862
+  },
+  "wall_seconds": 521.6,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "encode_record leaves bytes 36..39 as 0xff instead of the commit word, so my first records had commit=missing and 12 sample checks failed until I wrote the commit word myself",
+        "minutes": 8,
+        "resolved_by": "check output and journal dump"
+      },
+      {
+        "what": "the uncertain-slot rule for the no-valid-record path: I initially only applied the two-lease skip when a valid record was found, failing journal checkpoints 1 and 3",
+        "minutes": 5,
+        "resolved_by": "check output and rereading the pseudocode"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot: the wording 'between the newest valid record and the first erased slot of its page' plus the slot-101 special case took a second read to model correctly",
+      "resume epoch vs RAM epoch: clear in the table, easy to confuse in the code before reading the worked example"
+    ],
+    "best_moment": "Seeing the full twin run come back 11/11 with the tag 1 power-cut flash dump matching the reference byte for byte and energy at 75/80.",
+    "worst_moment": "The first check had 12 failures and the journal dumps showed every record with commit=missing, which I initially thought was my CRC or write ordering before noticing encode_record does not fill the commit field.",
+    "suggestions": [
+      "Have encode_record fill the commit word or state explicitly in its comment that the caller must write bytes 36..39",
+      "Add a one-line comment on the no-valid-record path that corrupt non-erased slots also trigger the two-lease skip",
+      "Mention in the flash realism notes that a real nRF52840 brownout during flash write can leave controller/cache state different from the twin's clean torn-slot model"
+    ],
+    "session_rules": [
+      "The 80-line typing pace with a hard 160-line allowance is odd for an expert: writing about 150 lines of straightforward C in one sitting cost 38.5 minutes of session time instead of 20.",
+      "Block boundaries and BLOCK DONE markers interrupted the flow even though the task was solved in two blocks.",
+      "10 twin runs and 2 hints were generous for a level-2 task; I used only one twin run and no hints."
+    ],
+    "quote": "A solid, deterministic journal-recovery exercise let down slightly by a helper that silently leaves the commit word erased."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

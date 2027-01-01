@@ -1,0 +1,38 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 26,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 5,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "SipHash final block: my loop left exactly 8 bytes in the final word instead of processing them as a full block and emitting the separate length word for lengths that are multiples of 8; only lengths 8, 16, 24... failed", "minutes": 4, "resolved_by": "problem.md SipHash checkpoints and the single failing vector length=8"}
+  ],
+  "confusing_terms": [
+    "ratchet epoch wording: the packet says persistent ratchet epoch while level 1 keeps it only in RAM",
+    "domain-separated is defined twice in different words, which is mildly redundant"
+  ],
+  "best_moment": "Seeing the host suite go from 63/70 to 70/70 after one one-character loop-condition fix, and the twin finishing 8/8 on the first full run.",
+  "worst_moment": "Realising ghost_verify_payload ratchets from epoch 0 for every packet, which on a real nRF52840 with epochs near 1,000,000 would be painfully slow on a gateway.",
+  "suggestions": [
+    "Warn students that SipHash-2-4 emits a separate final length word for lengths that are multiples of 8; the checkpoints show it but only after you know what to look for.",
+    "Let the verifier use a cached or supplied epoch key, or narrow the epoch range, so the ratchet-from-zero cost is realistic on real hardware.",
+    "Say explicitly at level 1 that flags are limited to 0 or GHOST_FLAG_DISTRESS in the verifier, matching the packet section.",
+    "Mention in the README that a twin run takes several minutes wall-clock; the 227 s wait for 8 virtual seconds surprises people."
+  ],
+  "session_rules": [
+    "The 160-line block allowance with a 2x-pace cost is odd for an expert: I typed 105 lines (about 26 minutes billed) and the block accounting is not something a real classmate would ever see.",
+    "Hint topics and the 10-run cap look reasonable; I did not need hints.",
+    "Shell was restricted to check/run-twin/hint/typing-left, which felt artificial in an IDE-like session but did not block the work."
+  ],
+  "quote": "A crisp, fully specified crypto firmware warm-up that a Zephyr engineer finishes in half an hour, though the gateway verification model is not what I would ship on real hardware."
+}

@@ -1,0 +1,24 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 71,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["reflected polynomial", "MS/TP", "Reply Postponed", "data check"],
+  "best_moment": "The host checks passing 18 of 18 on my first try, and then the twin run passing all 16 checks on the first run.",
+  "worst_moment": "The beginning felt intimidating because the frame format had two CRCs and I had never implemented a CRC before.",
+  "suggestions": ["Maybe show one small worked example of the CRC loop in the statement, not just the check values, for students who have not met CRCs before."],
+  "session_rules": ["The typed-line allowance was strict: my first block of 47 lines counted as 40 typed lines and cost 32 minutes, so I had to stop before starting the second file. The rule about deleting/moving being free is not obvious in the journal instructions."],
+  "quote": "It is a hard-looking lab, but the statement really gives you every number, and passing on the first run felt great."
+}

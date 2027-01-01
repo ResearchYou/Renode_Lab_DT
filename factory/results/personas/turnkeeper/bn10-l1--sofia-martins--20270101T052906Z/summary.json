@@ -1,0 +1,210 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn10-l1--sofia-martins--20270101T052906Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/turnkeeper:bn10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 96.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 22.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 323614,
+        "output": 4833,
+        "reasoning": 9396
+      },
+      "wall_seconds": 124.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 182351,
+        "output": 1433,
+        "reasoning": 1813
+      },
+      "wall_seconds": 24.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 278242,
+        "output": 2046,
+        "reasoning": 8351
+      },
+      "wall_seconds": 100.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:32:18Z",
+      "minute": 96.66,
+      "image_digest": "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2",
+      "wall_seconds": 49.4,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.781,
+      "memory_peak_bytes": 925130752,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:30:58Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T05:31:24Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn10-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "fe0dad84b56f3c7de7220127b09a7fd2b022e518",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn10mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn10mx/l1-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2"
+  ],
+  "tokens_total": {
+    "input": 784207,
+    "output": 8312,
+    "reasoning": 19560
+  },
+  "wall_seconds": 248.7,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 99,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Lots of unexplained jargon in the statement (MS/TP, BACnet, CRC, reflected polynomial, usage delay), and the title says level 1 but the header declares level-2 functions tk_next_address and tk_slot_us and the statement mentions level 2; I spent time checking the host tests to see whether those two were graded.",
+        "minutes": 8,
+        "resolved_by": "re-reading problem.md examples and firmware/tests/test_frame.c"
+      }
+    ],
+    "confusing_terms": [
+      "MS/TP",
+      "BACnet",
+      "CRC",
+      "reflected polynomial",
+      "usage delay",
+      "master that is alone (level 2)",
+      "tk_slot_us formula (only visible in the test, not in the statement)"
+    ],
+    "best_moment": "Seeing my very first run-twin pass all 16 checks and 38/38 points after worrying about the C plumbing.",
+    "worst_moment": "The typing meter said 103 lines after I wrote the whole codec, 43 lines over the block allowance, so I had to revert half of it and redo it in the next block.",
+    "suggestions": [
+      "Define MS/TP, BACnet and CRC on first use, or note which terms are just background.",
+      "State explicitly that data of frames for us is at most 16 bytes and longer frames can be counted through without being delivered, since that was only inferable from the host test.",
+      "Say clearly whether level-1 grading calls tk_next_address and tk_slot_us, and either give their formulas in the statement or remove them from the level-1 header."
+    ],
+    "session_rules": [
+      "The typing pace is counted in changed lines only after I write or edit, and the block length grows with typed lines (56 lines cost 37 minutes, not the 20-minute block); I would have liked a warning before the write that I was over the 60-line allowance.",
+      "Because the block allowance is 60 lines and the full solution is about 110 lines, writing everything as one file had to be split across blocks; deleting code to fit was odd.",
+      "Runs at most 4 per block and 16 total were fine; check 6 per block was enough and useful."
+    ],
+    "quote": "It is a token-bus lab where you write the frame codec and the node, and once the CRC conventions clicked my first run passed everything."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

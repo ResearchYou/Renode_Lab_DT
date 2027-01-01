@@ -1,0 +1,250 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l3--darius-stan--20270101T054304Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt28-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 101.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 174466,
+        "output": 1915,
+        "reasoning": 1125
+      },
+      "wall_seconds": 38.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 249515,
+        "output": 1559,
+        "reasoning": 8795
+      },
+      "wall_seconds": 73.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 397270,
+        "output": 1944,
+        "reasoning": 5253
+      },
+      "wall_seconds": 50.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 261636,
+        "output": 1122,
+        "reasoning": 529
+      },
+      "wall_seconds": 459.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:45:52Z",
+      "minute": 101.0,
+      "image_digest": "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0",
+      "wall_seconds": 439.8,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 434.474,
+      "memory_peak_bytes": 1158844416,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:43:13Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T05:43:34Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2027-01-01T05:44:48Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2027-01-01T05:45:25Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 3,
+      "started": "2027-01-01T05:45:37Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l3",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gt28-l2), level 3 (gt28-l3); gt28-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l3/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l3-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0"
+  ],
+  "tokens_total": {
+    "input": 1082887,
+    "output": 6540,
+    "reasoning": 15702
+  },
+  "wall_seconds": 622.1,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 105,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Forgot to write the commit word after encode_record, so every record showed commit=missing",
+        "minutes": 20,
+        "resolved_by": "flash dump from the sample check"
+      }
+    ],
+    "confusing_terms": [
+      "torn slot",
+      "uncertain slot",
+      "resume epoch vs lease_end",
+      "generation vs erase count",
+      "commit word"
+    ],
+    "best_moment": "Seeing the whole swarm pass 11/11 on my first twin run with energy 75/80.",
+    "worst_moment": "Staring at the journal dump after three blocks of work and seeing commit=missing on every slot.",
+    "suggestions": [
+      "Put the packet example and journal pseudocode closer to the top; the statement is too long.",
+      "Explain resume epoch and lease_end with a small timeline picture.",
+      "Show the commit word in the record example table even though encode_record leaves it erased."
+    ],
+    "session_rules": [
+      "The block clock and typing allowance are weird: I lost extra session minutes whenever I typed more than 20 lines in a block, even though the code compiled fine.",
+      "Having only 40 typed lines per block made me split a single function across blocks and compress braces onto one line.",
+      "The run budget of 18 was plenty for me since I passed on run 1, and check was free so I used it a lot."
+    ],
+    "quote": "Too much text at the start, but the sim is cool and the flash dump actually tells you what broke."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

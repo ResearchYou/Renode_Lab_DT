@@ -1,0 +1,42 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 73,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Getting SipHash's little-endian words and the final partial block with length << 56 right from the description alone",
+      "minutes": 15,
+      "resolved_by": "problem.md SipHash checkpoints and the sample vectors"
+    },
+    {
+      "what": "Understanding how the EID domain byte and the XOR-masked MAC key keep the two SipHash uses separate",
+      "minutes": 10,
+      "resolved_by": "re-reading problem.md \"For a packet at epoch e\" and \"domain-separated\""
+    }
+  ],
+  "confusing_terms": ["domain-separated", "constant-time comparison", "wire contract"],
+  "best_moment": "Seeing SipHash pass all 64 vectors on the first run and then all 113 host checks pass on the first twin run.",
+  "worst_moment": "Writing all four TODOs at once and having check refuse to start because I was 8 typed lines over the allowance.",
+  "suggestions": [
+    "In the sample suite, make the tampered-flags check note that it can pass trivially while ghost_verify_payload is still a false stub.",
+    "Add a small hint next to the packet section about which byte ranges to compare in constant time, since bytes 12..27 are easy to miss on a first pass."
+  ],
+  "session_rules": [
+    "The 25-typed-lines pace per 20-minute block and the 50-line hard allowance were a surprise; the first block cost me 33 minutes for 41 lines before I even noticed.",
+    "I appreciated that check was free and did not consume a twin run, and 18 runs was plenty.",
+    "The block clock and the requirement to end each block with journal notes sometimes interrupted me right when the code was going well."
+  ],
+  "quote": "It is a really satisfying lab once SipHash clicks, and seeing the gateways reject the clone and the replay is worth the effort."
+}

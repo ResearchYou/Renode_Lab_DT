@@ -1,0 +1,38 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 119,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 3, 3, 4, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "compiler said best.* may be used uninitialized even though I only use it when have is true", "minutes": 12, "resolved_by": "compiler error and adding = {0}"},
+    {"what": "records had commit=missing because encode_record left bytes 36..39 as 0xff and I never wrote 0xc01117ed", "minutes": 12, "resolved_by": "journal dump in check output"}
+  ],
+  "confusing_terms": [
+    "resume epoch vs RAM epoch",
+    "uncertain slot",
+    "lease_end",
+    "generation vs erase count"
+  ],
+  "best_moment": "Seeing all 11 twin checks green on the first submit after the sample tests finally passed.",
+  "worst_moment": "Getting a wall of 400 lines of compiler text for a one-line uninitialized struct error.",
+  "suggestions": [
+    "Put a short input/output example at the top of the statement instead of that giant table.",
+    "The commit word is supposed to be written by my code but encode_record leaves it erased; say that explicitly in the TODO comment."
+  ],
+  "session_rules": [
+    "Counting typed lines and charging extra minutes for over 20 lines per block felt weird but ok.",
+    "The 40-line hard allowance meant I had to split one function across two blocks and couldn't compile it for a whole block."
+  ],
+  "quote": "Cool sim, but the problem statement is way too much text for a hackathon night."
+}

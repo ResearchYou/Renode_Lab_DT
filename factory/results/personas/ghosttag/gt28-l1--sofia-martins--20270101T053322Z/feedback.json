@@ -1,0 +1,42 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 63,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 2
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "SipHash-2-4 key setup: the statement says the 16-byte key is two little-endian words but not which of the four state words is XORed with which key word; my v1 and v2 were wrong until I compared the printed state with the checkpoint in problem.md", "minutes": 12, "resolved_by": "the state checkpoints in problem.md (hint 2 did not give the SipRound or key mixing)"},
+    {"what": "The SipRound rotations (13,16,32,21,17) are not written in problem.md; 'canonical SipHash-2-4' assumes the reader already knows the paper", "minutes": 5, "resolved_by": "I used the standard SipHash-2-4 round from what I knew and checked it against the 64 vectors"}
+  ],
+  "confusing_terms": [
+    "canonical SipHash-2-4 (no SipRound equations or rotation amounts given)",
+    "Zephyr",
+    "Renode",
+    "RTOS (mentioned in does_not_know / my notes, not defined in problem.md)",
+    "which key word mixes into v0/v1/v2/v3 (only the checkpoints revealed it)",
+    "the bullet 'reject malformed headers and epochs above 1,000,000' is listed under build_with_epoch_key, which returns void, so it is unclear it belongs to ghost_verify_payload"
+  ],
+  "best_moment": "Seeing the epoch-16 ratchet key and the worked 28-byte packet match exactly on the first try after I wrote the input layout down as equations.",
+  "worst_moment": "All 64 SipHash vectors failing because of one swapped key word in the state setup, with the checkpoint the only clue.",
+  "suggestions": [
+    "Write out the SipRound equations and the exact IV^key mapping in problem.md instead of assuming canonical SipHash knowledge.",
+    "Move the 'reject malformed headers and epochs above 1,000,000' bullet to the ghost_verify_payload section since build_with_epoch_key returns void.",
+    "Define Zephyr and Renode briefly in the words table.",
+    "Make hint 2 actually include the SipHash key setup and SipRound, since it currently only says to start with TODO 1."
+  ],
+  "session_rules": [
+    "The typing pace of 30 lines per 20-minute block is tight for writing C; I went over it in both blocks and was charged extra minutes.",
+    "The block clock was transparent enough, and typing-left helped me see when I was near the 60-line allowance."
+  ],
+  "quote": "It is a solid crypto-and-wire lab, but bring the SipHash round equations with you or you will spend your first hour guessing them."
+}

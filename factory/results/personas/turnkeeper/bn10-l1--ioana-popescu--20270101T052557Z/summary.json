@@ -1,0 +1,173 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn10-l1--ioana-popescu--20270101T052557Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 71.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 168225,
+        "output": 2849,
+        "reasoning": 7907
+      },
+      "wall_seconds": 96.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 39.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 134446,
+        "output": 1624,
+        "reasoning": 2720
+      },
+      "wall_seconds": 80.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:27:59Z",
+      "minute": 71.2,
+      "image_digest": "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2",
+      "wall_seconds": 51.7,
+      "queue_seconds": 7.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 44.263,
+      "memory_peak_bytes": 933826560,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:27:25Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn10-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "fe0dad84b56f3c7de7220127b09a7fd2b022e518",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn10mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn10mx/l1-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2"
+  ],
+  "tokens_total": {
+    "input": 302671,
+    "output": 4473,
+    "reasoning": 10627
+  },
+  "wall_seconds": 177.6,
+  "queue_seconds_total": 7.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 71,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "reflected polynomial",
+      "MS/TP",
+      "Reply Postponed",
+      "data check"
+    ],
+    "best_moment": "The host checks passing 18 of 18 on my first try, and then the twin run passing all 16 checks on the first run.",
+    "worst_moment": "The beginning felt intimidating because the frame format had two CRCs and I had never implemented a CRC before.",
+    "suggestions": [
+      "Maybe show one small worked example of the CRC loop in the statement, not just the check values, for students who have not met CRCs before."
+    ],
+    "session_rules": [
+      "The typed-line allowance was strict: my first block of 47 lines counted as 40 typed lines and cost 32 minutes, so I had to stop before starting the second file. The rule about deleting/moving being free is not obvious in the journal instructions."
+    ],
+    "quote": "It is a hard-looking lab, but the statement really gives you every number, and passing on the first run felt great."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

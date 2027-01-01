@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 51,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["domain-separated", "MAC", "ratchet lane", "constant-time comparison"],
+  "best_moment": "The host suite went 70/70 on the first check, and then the whole Renode swarm passed 8/8 on my first twin run.",
+  "worst_moment": "Waiting about four minutes for Renode to finish the 8-second simulation just to see a result I already expected.",
+  "suggestions": ["Show the twin validation summary earlier instead of burying it after all three gateway logs.", "Give a quick native check option that includes the full host suite, not just the sample."],
+  "session_rules": ["The counting of typed lines and 20-minute blocks felt odd for a hackathon; I typed 77 lines and got charged 31 minutes for one block.", "The check and run-twin distinction was fine, but the per-block typing allowance is annoying when you just want to paste a whole SipHash implementation."],
+  "quote": "It was surprisingly smooth: write SipHash and the rest, hit check, then the Renode swarm just went green on the first try."
+}

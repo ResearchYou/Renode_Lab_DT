@@ -1,0 +1,254 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l1--sofia-martins--20270101T053322Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt28-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 59.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 46,
+      "minutes": 30.7,
+      "runs": 0,
+      "checks": 6,
+      "tokens": {
+        "input": 696966,
+        "output": 5408,
+        "reasoning": 10889
+      },
+      "wall_seconds": 145.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 451172,
+        "output": 3172,
+        "reasoning": 1543
+      },
+      "wall_seconds": 378.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:36:33Z",
+      "minute": 59.34,
+      "image_digest": "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89",
+      "wall_seconds": 328.7,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker1",
+      "cmd_seconds": 322.738,
+      "memory_peak_bytes": 991842304,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 2,
+      "block": 1,
+      "at": "2027-01-01T05:33:42Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:33:31Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T05:33:53Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2027-01-01T05:34:21Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 1,
+      "started": "2027-01-01T05:34:45Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "started": "2027-01-01T05:35:22Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 6,
+      "block": 1,
+      "started": "2027-01-01T05:35:34Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 7,
+      "block": 2,
+      "started": "2027-01-01T05:36:01Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 8,
+      "block": 2,
+      "started": "2027-01-01T05:36:20Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gt28-l2), level 3 (gt28-l3); gt28-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l1/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l1-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89"
+  ],
+  "tokens_total": {
+    "input": 1148138,
+    "output": 8580,
+    "reasoning": 12432
+  },
+  "wall_seconds": 523.7,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 63,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 2
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "SipHash-2-4 key setup: the statement says the 16-byte key is two little-endian words but not which of the four state words is XORed with which key word; my v1 and v2 were wrong until I compared the printed state with the checkpoint in problem.md",
+        "minutes": 12,
+        "resolved_by": "the state checkpoints in problem.md (hint 2 did not give the SipRound or key mixing)"
+      },
+      {
+        "what": "The SipRound rotations (13,16,32,21,17) are not written in problem.md; 'canonical SipHash-2-4' assumes the reader already knows the paper",
+        "minutes": 5,
+        "resolved_by": "I used the standard SipHash-2-4 round from what I knew and checked it against the 64 vectors"
+      }
+    ],
+    "confusing_terms": [
+      "canonical SipHash-2-4 (no SipRound equations or rotation amounts given)",
+      "Zephyr",
+      "Renode",
+      "RTOS (mentioned in does_not_know / my notes, not defined in problem.md)",
+      "which key word mixes into v0/v1/v2/v3 (only the checkpoints revealed it)",
+      "the bullet 'reject malformed headers and epochs above 1,000,000' is listed under build_with_epoch_key, which returns void, so it is unclear it belongs to ghost_verify_payload"
+    ],
+    "best_moment": "Seeing the epoch-16 ratchet key and the worked 28-byte packet match exactly on the first try after I wrote the input layout down as equations.",
+    "worst_moment": "All 64 SipHash vectors failing because of one swapped key word in the state setup, with the checkpoint the only clue.",
+    "suggestions": [
+      "Write out the SipRound equations and the exact IV^key mapping in problem.md instead of assuming canonical SipHash knowledge.",
+      "Move the 'reject malformed headers and epochs above 1,000,000' bullet to the ghost_verify_payload section since build_with_epoch_key returns void.",
+      "Define Zephyr and Renode briefly in the words table.",
+      "Make hint 2 actually include the SipHash key setup and SipRound, since it currently only says to start with TODO 1."
+    ],
+    "session_rules": [
+      "The typing pace of 30 lines per 20-minute block is tight for writing C; I went over it in both blocks and was charged extra minutes.",
+      "The block clock was transparent enough, and typing-left helped me see when I was near the 60-line allowance."
+    ],
+    "quote": "It is a solid crypto-and-wire lab, but bring the SipHash round equations with you or you will spend your first hour guessing them."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

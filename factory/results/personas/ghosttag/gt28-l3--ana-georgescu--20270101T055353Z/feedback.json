@@ -1,0 +1,36 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 44,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "uncertain slot when the newest record is in slot 101",
+    "torn body vs torn slot",
+    "resume epoch vs RAM epoch wording in the table"
+  ],
+  "best_moment": "The twin came back with all 11 checks green, energy 75/80, and the tag-1 flash ending exactly where the journal contract predicted.",
+  "worst_moment": "Being told at the terminal that my 160 typed lines were two lines over the block allowance before check would even start.",
+  "suggestions": [
+    "Show the typed-line count incrementally or warn before a large edit so participants can split work across blocks.",
+    "Keep the journal dump on every failing journal check; it is the single most useful diagnostic in the lab.",
+    "The sample suite is listed as different from the graded suite, which is fair, but naming which recovery fixtures are only graded would help students calibrate their own tests."
+  ],
+  "session_rules": [
+    "The typing allowance counts new or rewritten lines, and hitting 160 lines billed 40 minutes for the block; that accounting is not obvious until check refuses to start.",
+    "Deleting blank lines seemed not to reduce the typed-line count; only removing actual code lines did.",
+    "The 20-minute block framing with a hard 160-line cap makes a single big edit risky; next time I would split TODOs across blocks."
+  ],
+  "quote": "It is a tight, well-specified firmware contract that feels like real flash-journal work, with a useful simulator attached."
+}

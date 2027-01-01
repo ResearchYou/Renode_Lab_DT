@@ -1,0 +1,212 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l1--ioana-popescu--20270101T052553Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt28-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 52.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 41,
+      "minutes": 32.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 279213,
+        "output": 3787,
+        "reasoning": 2841
+      },
+      "wall_seconds": 60.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 167367,
+        "output": 834,
+        "reasoning": 333
+      },
+      "wall_seconds": 17.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 278462,
+        "output": 1900,
+        "reasoning": 346
+      },
+      "wall_seconds": 350.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:27:25Z",
+      "minute": 52.8,
+      "image_digest": "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89",
+      "wall_seconds": 331.3,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker1",
+      "cmd_seconds": 324.756,
+      "memory_peak_bytes": 1104961536,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:26:37Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T05:26:58Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gt28-l2), level 3 (gt28-l3); gt28-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l1/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l1-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89"
+  ],
+  "tokens_total": {
+    "input": 725042,
+    "output": 6521,
+    "reasoning": 3520
+  },
+  "wall_seconds": 428.6,
+  "queue_seconds_total": 6.5,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 73,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Getting SipHash's little-endian words and the final partial block with length << 56 right from the description alone",
+        "minutes": 15,
+        "resolved_by": "problem.md SipHash checkpoints and the sample vectors"
+      },
+      {
+        "what": "Understanding how the EID domain byte and the XOR-masked MAC key keep the two SipHash uses separate",
+        "minutes": 10,
+        "resolved_by": "re-reading problem.md \"For a packet at epoch e\" and \"domain-separated\""
+      }
+    ],
+    "confusing_terms": [
+      "domain-separated",
+      "constant-time comparison",
+      "wire contract"
+    ],
+    "best_moment": "Seeing SipHash pass all 64 vectors on the first run and then all 113 host checks pass on the first twin run.",
+    "worst_moment": "Writing all four TODOs at once and having check refuse to start because I was 8 typed lines over the allowance.",
+    "suggestions": [
+      "In the sample suite, make the tampered-flags check note that it can pass trivially while ghost_verify_payload is still a false stub.",
+      "Add a small hint next to the packet section about which byte ranges to compare in constant time, since bytes 12..27 are easy to miss on a first pass."
+    ],
+    "session_rules": [
+      "The 25-typed-lines pace per 20-minute block and the 50-line hard allowance were a surprise; the first block cost me 33 minutes for 41 lines before I even noticed.",
+      "I appreciated that check was free and did not consume a twin run, and 18 runs was plenty.",
+      "The block clock and the requirement to end each block with journal notes sometimes interrupted me right when the code was going well."
+    ],
+    "quote": "It is a really satisfying lab once SipHash clicks, and seeing the gateways reject the clone and the replay is worth the effort."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

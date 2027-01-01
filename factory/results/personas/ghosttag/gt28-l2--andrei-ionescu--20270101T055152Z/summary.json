@@ -1,0 +1,162 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l2--andrei-ionescu--20270101T055152Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt28-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 39.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 137,
+      "minutes": 39.1,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 600257,
+        "output": 5399,
+        "reasoning": 8930
+      },
+      "wall_seconds": 500.3,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:53:49Z",
+      "minute": 39.14,
+      "image_digest": "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb",
+      "wall_seconds": 379.4,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 373.668,
+      "memory_peak_bytes": 1311723520,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:53:36Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gt28-l2), level 3 (gt28-l3); gt28-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l2/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l2-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb"
+  ],
+  "tokens_total": {
+    "input": 600257,
+    "output": 5399,
+    "reasoning": 8930
+  },
+  "wall_seconds": 500.3,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "uncertain slot vs torn slot \u2014 the distinction only clicked from the worked slot-101 example",
+      "resume epoch vs RAM epoch vs lease_end \u2014 three nearby names for related counters",
+      "journal_next is yours to define, the comment says so but the name suggests the contract cares"
+    ],
+    "best_moment": "The sample suite went 109/109 on the first check and the twin scored 11/11 on the first run without spending a single hint.",
+    "worst_moment": "Nothing actually broke, but dreading a hidden graded corruption fixture that the thin sample suite does not cover made me re-read the uncertainty rules three times.",
+    "suggestions": [
+      "Give two or three graded-style fixtures in the sample suite for slot-101 rollover and torn commits over both pages, not just one torn body and one rollover",
+      "The task is almost purely transcribing the pseudocode; add a twist (e.g. a torn erase or a deliberately misleading record) so it feels like firmware debugging rather than spec typing",
+      "The starter already has the crypto and record helpers, which is fine, but the whole lab is over in one sitting for anyone comfortable with bit manipulation and flash append logs"
+    ],
+    "session_rules": [
+      "Typing lines instead of wall-clock work is weird: I typed 137 lines in one shot and the block was charged 39 minutes for it, even though I implemented and validated everything in one pass",
+      "Refusing to run check while 11 lines over the allowance made no sense architecturally; count time per block, not diff lines",
+      "The 70-line pace per block punishes writing the whole file at once, which is exactly how I work"
+    ],
+    "quote": "It is a clean flash-journal spec that you can transcribe and pass first try, though it feels more like a spec-reading test than an RTOS lab."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}
